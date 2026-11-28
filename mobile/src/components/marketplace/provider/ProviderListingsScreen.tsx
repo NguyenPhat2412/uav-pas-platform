@@ -1,11 +1,9 @@
 import React, {useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Image, StyleSheet, View} from 'react-native';
 import {Award, Layers, Package, Pause, Plane, Play, Plus, Send, Tag, Trash2, X} from 'lucide-react-native';
+import {resolveListingCoverSource} from '@/components/marketplace/catalog/listing-cover';
 import {ProviderTemplateQuickCard} from '@/components/marketplace/provider/ProviderTemplateQuickCard';
-import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/shared/IllustrativeDisclaimer';
+import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {cleanEntityName} from '@/utils/clean-text';
 import {
     AppText,
@@ -47,7 +45,7 @@ import type {
     PricingModel,
 } from '@/shared/types/marketplace.types';
 import type {MissionType} from '@/shared/types/mission.types';
-import {colors, spacing} from '@/styles/tokens';
+import {colors, radius, spacing} from '@/styles/tokens';
 
 type CreateMode = 'TEMPLATE' | 'CUSTOM';
 
@@ -117,11 +115,7 @@ export function ProviderListingsScreen() {
             <Button
                 icon={showCreate ? X : Plus}
                 tone={showCreate ? 'secondary' : 'primary'}
-                label={
-                    showCreate
-                        ? t('common.cancel')
-                        : t('mobile.provider.newListingBtn')
-                }
+                label={showCreate ? t('common.cancel') : t('mobile.provider.newListingBtn')}
                 onPress={() => setShowCreate(prev => !prev)}
             />
 
@@ -149,10 +143,7 @@ export function ProviderListingsScreen() {
                                         toast.show(t('mobile.provider.listingCreatedToast'), 'success');
                                     },
                                     onError: err =>
-                                        toast.show(
-                                            extractActionableError(err, t('mobile.provider.saveError')),
-                                            'error',
-                                        ),
+                                        toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
                                 })
                             }
                         />
@@ -230,9 +221,7 @@ export function ProviderListingsScreen() {
                 </Card>
             ) : null}
 
-            <SectionTitle
-                title={t('mobile.provider.myListingsTitle', {count: listings.length})}
-            />
+            <SectionTitle title={t('mobile.provider.myListingsTitle', {count: listings.length})}/>
 
             {listingsQuery.isPending && !listings.length ? (
                 <LoadingState/>
@@ -256,75 +245,88 @@ export function ProviderListingsScreen() {
                     }
                 />
             ) : (
-                listings.map(item => (
-                    <Card key={item.id}>
-                        <View style={styles.badgeRow}>
-                            <Badge
-                                label={listingTypeLabel(item.listingType)}
-                                background={colors.slateLight}
-                                color={colors.slateDark}
-                            />
-                            <Badge
-                                label={moderationStatusLabel(item.moderationStatus)}
-                                background={
-                                    item.moderationStatus === 'PUBLISHED'
-                                        ? colors.primaryLight
-                                        : item.moderationStatus === 'REJECTED'
-                                          ? colors.dangerLight
-                                          : colors.warningLight
-                                }
-                                color={
-                                    item.moderationStatus === 'PUBLISHED'
-                                        ? colors.primary
-                                        : item.moderationStatus === 'REJECTED'
-                                          ? colors.danger
-                                          : colors.warning
-                                }
-                            />
-                        </View>
-                        <AppText variant="title" numberOfLines={2}>
-                            {cleanEntityName(item.title)}
-                        </AppText>
-                        <View style={styles.priceRow}>
-                            <AppText variant="title" style={styles.price} numberOfLines={1}>
-                                {formatVndCompact(item.basePriceVnd)} / {pricingUnitLabel(item.pricingModel)}
-                            </AppText>
-                            <IllustrativeBadge/>
-                        </View>
-                        {item.moderationNote ? (
-                            <AppText variant="caption" style={styles.danger}>
-                                {item.moderationNote}
-                            </AppText>
-                        ) : null}
-                        <View style={styles.row}>
-                            {(item.moderationStatus === 'PUBLISHED' ||
-                                item.moderationStatus === 'PAUSED') && (
+                listings.map(item => {
+                    const cover = resolveListingCoverSource(item);
+                    const cleanTitle = cleanEntityName(item.title);
+                    return (
+                        <Card key={item.id} style={styles.itemCard}>
+                            <View style={styles.itemTop}>
+                                {cover ? (
+                                    <Image source={cover} style={styles.thumb} resizeMode="cover" accessibilityLabel={cleanTitle}/>
+                                ) : (
+                                    <View style={styles.thumbFallback}>
+                                        <Layers size={22} color={colors.primary}/>
+                                    </View>
+                                )}
+                                <View style={styles.flex}>
+                                    <View style={styles.badgeRow}>
+                                        <Badge
+                                            label={listingTypeLabel(item.listingType)}
+                                            background={colors.slateLight}
+                                            color={colors.slateDark}
+                                        />
+                                        <Badge
+                                            label={moderationStatusLabel(item.moderationStatus)}
+                                            background={
+                                                item.moderationStatus === 'PUBLISHED'
+                                                    ? colors.emeraldLight
+                                                    : item.moderationStatus === 'REJECTED'
+                                                      ? colors.dangerLight
+                                                      : colors.warningLight
+                                            }
+                                            color={
+                                                item.moderationStatus === 'PUBLISHED'
+                                                    ? colors.emerald
+                                                    : item.moderationStatus === 'REJECTED'
+                                                      ? colors.danger
+                                                      : colors.warning
+                                            }
+                                        />
+                                    </View>
+                                    <AppText variant="title" numberOfLines={2} style={styles.itemTitle}>
+                                        {cleanTitle}
+                                    </AppText>
+                                    <AppText variant="title" style={styles.price} numberOfLines={1}>
+                                        {formatVndCompact(item.basePriceVnd)} / {pricingUnitLabel(item.pricingModel)}
+                                    </AppText>
+                                </View>
+                            </View>
+
+                            {item.moderationNote ? (
+                                <AppText variant="caption" style={styles.danger}>
+                                    {item.moderationNote}
+                                </AppText>
+                            ) : null}
+
+                            <View style={styles.row}>
+                                {(item.moderationStatus === 'PUBLISHED' || item.moderationStatus === 'PAUSED') && (
+                                    <Button
+                                        size="sm"
+                                        tone="secondary"
+                                        style={styles.flex}
+                                        icon={item.moderationStatus === 'PAUSED' ? Play : Pause}
+                                        loading={mutations.toggleListingPause.isPending && mutations.toggleListingPause.variables === item.id}
+                                        label={item.moderationStatus === 'PAUSED' ? t('mobile.provider.resumeListingBtn') : t('mobile.provider.pauseListingBtn')}
+                                        onPress={() => mutations.toggleListingPause.mutate(item.id)}
+                                    />
+                                )}
                                 <Button
                                     size="sm"
-                                    tone="secondary"
-                                    style={styles.flex}
-                                    icon={item.moderationStatus === 'PAUSED' ? Play : Pause}
-                                    loading={mutations.toggleListingPause.isPending && mutations.toggleListingPause.variables === item.id}
-                                    label={item.moderationStatus === 'PAUSED' ? t('mobile.provider.resumeListingBtn') : t('mobile.provider.pauseListingBtn')}
-                                    onPress={() => mutations.toggleListingPause.mutate(item.id)}
+                                    tone="ghost"
+                                    icon={Trash2}
+                                    loading={mutations.deleteListing.isPending && mutations.deleteListing.variables === item.id}
+                                    label={t('mobile.overnight.deleteListingBtn')}
+                                    onPress={() =>
+                                        mutations.deleteListing.mutate(item.id, {
+                                            onSuccess: () => toast.show(t('mobile.overnight.listingDeletedToast'), 'info'),
+                                            onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                                        })
+                                    }
                                 />
-                            )}
-                            <Button
-                                size="sm"
-                                tone="ghost"
-                                icon={Trash2}
-                                loading={mutations.deleteListing.isPending && mutations.deleteListing.variables === item.id}
-                                label={t('mobile.overnight.deleteListingBtn')}
-                                onPress={() =>
-                                    mutations.deleteListing.mutate(item.id, {
-                                        onSuccess: () => toast.show(t('mobile.overnight.listingDeletedToast'), 'info'),
-                                        onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
-                                    })
-                                }
-                            />
-                        </View>
-                    </Card>
-                ))
+                            </View>
+                        </Card>
+                    );
+                })
             )}
             <IllustrativeFooterNote/>
         </Screen>
@@ -332,15 +334,21 @@ export function ProviderListingsScreen() {
 }
 
 const styles = StyleSheet.create({
-    row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6},
-    flex: {flex: 1},
-    badgeRow: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        gap: spacing.xs,
+    itemCard: {padding: spacing.md, gap: spacing.sm},
+    itemTop: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
+    thumb: {width: 72, height: 72, borderRadius: radius.control, backgroundColor: colors.slateLight},
+    thumbFallback: {
+        width: 72,
+        height: 72,
+        borderRadius: radius.control,
+        backgroundColor: colors.primaryLight,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
-    price: {color: colors.primary, fontWeight: '700'},
+    itemTitle: {fontSize: 15, lineHeight: 20, marginTop: 4},
+    row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    flex: {flex: 1},
+    badgeRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
+    price: {color: colors.primary, fontWeight: '800', marginTop: 2},
     danger: {color: colors.danger, fontWeight: '600'},
 });

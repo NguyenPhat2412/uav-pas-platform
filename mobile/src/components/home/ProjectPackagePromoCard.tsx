@@ -1,97 +1,91 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Image, Pressable, StyleSheet, View, type ImageSourcePropType} from 'react-native';
 import {useRouter} from 'expo-router';
-import {ArrowRight, FolderKanban, MapPin, Navigation} from 'lucide-react-native';
-import {AppText, Button, GlassSurface} from '@/components/ui';
+import {ChevronRight, FolderKanban, MapPin, Navigation} from 'lucide-react-native';
+import {AppText, Card} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {colors, radius, spacing} from '@/styles/tokens';
 
+const PROMO_THUMB = require('../../../assets/services/service-ortho-2d-map.webp') as ImageSourcePropType;
+
 /**
- * Liquid Glass "Gói theo dự án" card on Home (S1-mobile.md #2 & UI-GUIDE §3.1):
- * guides customers into project-scoped service subscriptions with concise visual step pills.
+ * Compact visual "Gói theo dự án" Shopee-style promo card on Home.
  */
 export function ProjectPackagePromoCard() {
     const {t} = useI18n();
     const router = useRouter();
 
     return (
-        <GlassSurface style={styles.glass} fallback={styles.fallback}>
-            <View style={styles.topRow}>
-                <View style={styles.iconBox}>
-                    <FolderKanban size={20} color={colors.primary}/>
-                </View>
+        <Card style={styles.card}>
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('mobile.overnight.projectPromoTitle')}
+                onPress={() => router.navigate('/customer/missions')}
+                style={({pressed}) => [styles.inner, pressed && styles.pressed]}>
+                <Image
+                    source={PROMO_THUMB}
+                    style={styles.thumb}
+                    resizeMode="cover"
+                    accessibilityLabel={t('mobile.overnight.projectPromoTitle')}
+                />
                 <View style={styles.flex}>
-                    <AppText variant="title" numberOfLines={1}>
-                        {t('mobile.overnight.projectPromoTitle')}
-                    </AppText>
-                    <AppText variant="caption" numberOfLines={2}>
+                    <View style={styles.titleRow}>
+                        <AppText variant="title" style={styles.title} numberOfLines={1}>
+                            {t('mobile.overnight.projectPromoTitle')}
+                        </AppText>
+                        <ChevronRight size={17} color={colors.primary}/>
+                    </View>
+                    <AppText variant="caption" style={styles.sub} numberOfLines={2}>
                         {t('mobile.overnight.projectPromoSub')}
                     </AppText>
+                    <View style={styles.stepsRow}>
+                        <View style={styles.stepPill}>
+                            <FolderKanban size={11} color={colors.primary}/>
+                            <AppText variant="caption" style={styles.stepText} numberOfLines={1}>
+                                {t('mobile.overnight.projectPromoStep1')}
+                            </AppText>
+                        </View>
+                        <View style={styles.stepPill}>
+                            <MapPin size={11} color={colors.primary}/>
+                            <AppText variant="caption" style={styles.stepText} numberOfLines={1}>
+                                {t('mobile.overnight.projectPromoStep2')}
+                            </AppText>
+                        </View>
+                        <View style={styles.stepPill}>
+                            <Navigation size={11} color={colors.primary}/>
+                            <AppText variant="caption" style={styles.stepText} numberOfLines={1}>
+                                {t('mobile.overnight.projectPromoStep3')}
+                            </AppText>
+                        </View>
+                    </View>
                 </View>
-            </View>
-
-            <View style={styles.stepsRow}>
-                <View style={styles.stepChip}>
-                    <FolderKanban size={13} color={colors.slateDark}/>
-                    <AppText variant="caption" style={styles.stepText} numberOfLines={1}>
-                        {t('mobile.overnight.projectPromoStep1')}
-                    </AppText>
-                </View>
-                <View style={styles.stepChip}>
-                    <MapPin size={13} color={colors.slateDark}/>
-                    <AppText variant="caption" style={styles.stepText} numberOfLines={1}>
-                        {t('mobile.overnight.projectPromoStep2')}
-                    </AppText>
-                </View>
-                <View style={styles.stepChip}>
-                    <Navigation size={13} color={colors.slateDark}/>
-                    <AppText variant="caption" style={styles.stepText} numberOfLines={1}>
-                        {t('mobile.overnight.projectPromoStep3')}
-                    </AppText>
-                </View>
-            </View>
-
-            <Button
-                size="sm"
-                icon={ArrowRight}
-                label={t('mobile.overnight.projectPromoCta')}
-                onPress={() => router.navigate('/customer/missions')}
-            />
-        </GlassSurface>
+            </Pressable>
+        </Card>
     );
 }
 
 const styles = StyleSheet.create({
-    glass: {
-        borderRadius: radius.card,
-        padding: spacing.md,
-        gap: spacing.sm,
-        borderWidth: 1,
-        borderColor: colors.glassBorderSelected,
+    card: {
+        padding: spacing.sm,
+        borderColor: colors.primarySoftBorder,
+        backgroundColor: colors.brandSoftBg,
     },
-    fallback: {backgroundColor: colors.surface},
-    topRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    iconBox: {
-        width: 42,
-        height: 42,
-        borderRadius: radius.card,
-        backgroundColor: colors.primaryLight,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    stepsRow: {flexDirection: 'row', gap: spacing.xs},
-    stepChip: {
-        flex: 1,
-        minWidth: 0,
+    inner: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
+    thumb: {width: 82, height: 82, borderRadius: radius.control, backgroundColor: colors.slateLight},
+    titleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4},
+    title: {color: colors.text, fontWeight: '700', flex: 1},
+    sub: {color: colors.textSecondary, marginTop: 2, lineHeight: 16},
+    stepsRow: {flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 6},
+    stepPill: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
-        paddingVertical: 6,
+        gap: 3,
         paddingHorizontal: 6,
-        borderRadius: radius.control,
-        backgroundColor: colors.slateLight,
+        paddingVertical: 3,
+        borderRadius: 6,
+        backgroundColor: colors.surface,
     },
-    stepText: {color: colors.slateDark, fontWeight: '600', flexShrink: 1},
+    stepText: {color: colors.slateDark, fontSize: 10.5, fontWeight: '600'},
     flex: {flex: 1},
+    pressed: {opacity: 0.78},
 });

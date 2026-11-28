@@ -7,7 +7,7 @@ import {
 } from 'lucide-react-native';
 import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
-    AppText, Badge, Button, Card, ChipGroup, EmptyState, ErrorState, GlassSurface, LoadingState, Screen, SectionTitle, TextField,
+    AppText, Badge, Button, Card, ChipGroup, EmptyState, ErrorState, GlassSurface, LoadingState, ScaledText, Screen, SectionTitle, TextField,
 } from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
@@ -64,15 +64,9 @@ export function ServicesScreen() {
     const active =
         filterState.sig === paramSignature
             ? filterState
-            : {
-                  sig: paramSignature,
-                  keyword: requestedQ,
-                  leaseFilter: requestedType,
-                  missionFilter: requestedMission,
-              };
+            : {sig: paramSignature, keyword: requestedQ, leaseFilter: requestedType, missionFilter: requestedMission};
 
-    const setKeyword = (keyword: string) =>
-        setFilterState({...active, sig: paramSignature, keyword});
+    const setKeyword = (keyword: string) => setFilterState({...active, sig: paramSignature, keyword});
     const setLeaseFilter = (leaseFilter: LeaseFilter) =>
         setFilterState({
             ...active,
@@ -129,10 +123,14 @@ export function ServicesScreen() {
         {value: 'price_desc', label: t('mobile.marketplace.sortPriceDesc'), icon: ArrowUpDown},
     ];
 
-    const categoryChips = WEB_SERVICE_CATEGORIES.map(cat => ({
-        value: cat.key,
-        label: t(cat.labelKey),
-    }));
+    const sortTabs: { value: ListingSortOption; label: string }[] = [
+        {value: 'featured', label: t('mobile.shop.sortBarPopular')},
+        {value: 'rating', label: t('mobile.shop.sortBarRating')},
+        {value: 'price_asc', label: t('mobile.shop.sortBarPriceAsc')},
+        {value: 'price_desc', label: t('mobile.shop.sortBarPriceDesc')},
+    ];
+
+    const categoryChips = WEB_SERVICE_CATEGORIES.map(cat => ({value: cat.key, label: t(cat.labelKey)}));
     const listings = listingsQuery.data?.content ?? [];
     const activeStandard = (services.data ?? []).filter(service => service.active);
 
@@ -184,16 +182,10 @@ export function ServicesScreen() {
                             filtersExpanded && styles.filterBtnActive,
                             pressed && styles.pressed,
                         ]}>
-                        <SlidersHorizontal
-                            size={18}
-                            color={filtersExpanded ? colors.white : colors.slateDark}
-                        />
+                        <SlidersHorizontal size={17} color={filtersExpanded ? colors.white : colors.primary}/>
                         <AppText
                             variant="caption"
-                            style={[
-                                styles.filterBtnText,
-                                filtersExpanded && styles.filterBtnTextActive,
-                            ]}>
+                            style={[styles.filterBtnText, filtersExpanded && styles.filterBtnTextActive]}>
                             {t('mobile.shop.filterToggleBtn')}
                         </AppText>
                     </Pressable>
@@ -204,6 +196,33 @@ export function ServicesScreen() {
                     value={activeCategoryKey}
                     onChange={handleSelectCategoryKey}
                 />
+
+                <View style={styles.sortBar} accessibilityRole="tablist">
+                    {sortTabs.map(tab => {
+                        const isActive = sortBy === tab.value;
+                        return (
+                            <Pressable
+                                key={tab.value}
+                                accessibilityRole="tab"
+                                accessibilityLabel={tab.label}
+                                accessibilityState={{selected: isActive}}
+                                onPress={() => setSortBy(tab.value)}
+                                style={({pressed}) => [
+                                    styles.sortTab,
+                                    isActive && styles.sortTabActive,
+                                    pressed && styles.pressed,
+                                ]}>
+                                <ScaledText
+                                    numberOfLines={1}
+                                    adjustsFontSizeToFit
+                                    minimumFontScale={0.78}
+                                    style={[styles.sortText, isActive && styles.sortTextActive]}>
+                                    {tab.label}
+                                </ScaledText>
+                            </Pressable>
+                        );
+                    })}
+                </View>
 
                 {filtersExpanded && (
                     <Card style={styles.filterDrawer}>
@@ -225,7 +244,7 @@ export function ServicesScreen() {
                 )}
 
                 <View style={styles.escrowBar}>
-                    <ShieldCheck size={15} color={colors.primary}/>
+                    <ShieldCheck size={15} color={colors.emerald}/>
                     <AppText variant="caption" style={styles.escrowText} numberOfLines={1}>
                         {t('mobile.shop.escrowMicroHint')}
                     </AppText>
@@ -322,39 +341,20 @@ export function ServicesScreen() {
 const styles = StyleSheet.create({
     topControls: {gap: spacing.sm},
     searchRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    filterBtn: {
-        minHeight: 48,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: spacing.md,
-        borderRadius: radius.control,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.inputBorder,
-    },
-    filterBtnActive: {backgroundColor: colors.slate900, borderColor: colors.slate900},
-    filterBtnText: {color: colors.slateDark, fontWeight: '600'},
+    filterBtn: {minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, borderRadius: radius.control, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primarySoftBorder},
+    filterBtnActive: {backgroundColor: colors.primary, borderColor: colors.primary},
+    filterBtnText: {color: colors.primary, fontWeight: '700'},
     filterBtnTextActive: {color: colors.white},
+    sortBar: {flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.card, padding: 3, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
+    sortTab: {flex: 1, minHeight: 34, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4},
+    sortTabActive: {backgroundColor: colors.primaryLight},
+    sortText: {fontSize: 12, fontWeight: '600', color: colors.textSecondary},
+    sortTextActive: {color: colors.primary, fontWeight: '700'},
     filterDrawer: {gap: spacing.sm, padding: spacing.md},
-    escrowBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: spacing.sm,
-        paddingVertical: 7,
-        borderRadius: radius.control,
-        backgroundColor: colors.primaryLight,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.primarySoftBorder,
-    },
-    escrowText: {flex: 1, color: colors.slateDark, fontWeight: '600'},
+    escrowBar: {flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingVertical: 7, borderRadius: radius.control, backgroundColor: colors.emeraldLight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.emeraldBorder},
+    escrowText: {flex: 1, color: colors.emerald, fontWeight: '600'},
     assistantBtn: {width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'},
-    assistantBtnFallback: {
-        backgroundColor: colors.surface,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.border,
-    },
+    assistantBtnFallback: {backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
     pressed: {opacity: 0.72},
     flex: {flex: 1},
 });

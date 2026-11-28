@@ -9,7 +9,7 @@ import {SafeAreaView, useSafeAreaInsets, type Edge} from 'react-native-safe-area
 import {usePathname} from 'expo-router';
 import {AlertTriangle, Eye, EyeOff, Inbox, type LucideIcon} from 'lucide-react-native';
 import {GlassSurface, liquidGlass} from './Glass';
-import {colors, font, radius, spacing} from '@/styles/tokens';
+import {cardShadow, colors, font, radius, spacing} from '@/styles/tokens';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {OfflineBanner} from '@/components/shared/OfflineBanner';
 import {useI18n} from '@/providers/I18nContext';
@@ -313,7 +313,7 @@ export const styles = StyleSheet.create({
     column: {width: '100%', alignSelf: 'center', gap: spacing.lg},
     card: {
         backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.lg, borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.border, gap: spacing.sm, overflow: 'hidden',
+        borderColor: colors.border, gap: spacing.sm, overflow: 'hidden', ...cardShadow,
     },
     pressed: {opacity: 0.75},
     disabled: {opacity: 0.5},

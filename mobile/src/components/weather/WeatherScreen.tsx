@@ -27,14 +27,14 @@ type HourMode = 'now' | typeof WEATHER_HOUR_SLOTS[number] | 'custom';
 
 function Metric({icon: Icon, label, value, children}: { icon: LucideIcon; label: string; value: string; children?: React.ReactNode }) {
     return (
-        <View style={styles.metric} accessible accessibilityLabel={`${label}: ${value}`}>
-            <View style={styles.metricIcon}><Icon size={18} color={colors.slateDark}/></View>
-            <View style={styles.flex}>
-                <AppText variant="caption">{label}</AppText>
-                <View style={styles.valueRow}>
-                    <AppText variant="title">{value}</AppText>
-                    {children}
-                </View>
+        <View style={styles.metricTile} accessible accessibilityLabel={`${label}: ${value}`}>
+            <View style={styles.metricHead}>
+                <View style={styles.metricIcon}><Icon size={15} color={colors.primary}/></View>
+                <AppText variant="caption" numberOfLines={1} style={styles.flex}>{label}</AppText>
+            </View>
+            <View style={styles.valueRow}>
+                <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{value}</AppText>
+                {children}
             </View>
         </View>
     );
@@ -61,7 +61,7 @@ function Details({data, onSelectWindow}: { data: WeatherAssessment; onSelectWind
             </Card>
             {data.clearance !== 'UNAVAILABLE' && (
                 <>
-                    <Card>
+                    <View style={styles.metricGrid}>
                         <Metric icon={Wind} label={t('weather.preflight.wind10m')} value={ms(data.windSpeed10mMs)}/>
                         <Metric icon={Wind} label={t('weather.preflight.windFlight')} value={`${ms(data.windSpeed80mMs)} / ${ms(data.windSpeed120mMs)}`}/>
                         <Metric icon={Wind} label={t('weather.preflight.gusts')} value={ms(data.windGustsMs)}/>
@@ -75,7 +75,7 @@ function Details({data, onSelectWindow}: { data: WeatherAssessment; onSelectWind
                         <Metric icon={Eye} label={t('weather.preflight.visibility')} value={data.visibilityMeters == null ? '—' : `${formatNumber(Math.round(data.visibilityMeters / 100) / 10)} km`}/>
                         <Metric icon={Compass} label={t('weather.preflight.kp')} value={data.kpIndex == null ? '—' : formatNumber(data.kpIndex, {maximumFractionDigits: 1})}/>
                         <Metric icon={BatteryMedium} label={t('weather.preflight.battery')} value={`×${formatNumber(data.batteryDrainMultiplier, {maximumFractionDigits: 2})}`}/>
-                    </Card>
+                    </View>
                     <Card>
                         <SectionTitle title={t('weather.preflight.windows')}/>
                         {data.recommendedWindows.length === 0 ? <AppText variant="small">{t('weather.preflight.noWindows')}</AppText>
@@ -305,9 +305,20 @@ const styles = StyleSheet.create({
     hourChipText: {fontWeight: '600', color: colors.textSecondary},
     hourChipTextActive: {fontWeight: '700', color: colors.primary},
     metaText: {marginBottom: 2},
-    metric: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 6},
-    metricIcon: {width: 36, height: 36, borderRadius: radius.control, backgroundColor: colors.slateLight, alignItems: 'center', justifyContent: 'center'},
-    valueRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    metricGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
+    metricTile: {
+        flexBasis: '47%',
+        flexGrow: 1,
+        backgroundColor: colors.surface,
+        borderRadius: radius.card,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.border,
+        padding: spacing.md,
+        gap: 6,
+    },
+    metricHead: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
+    metricIcon: {width: 28, height: 28, borderRadius: radius.control, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center'},
+    valueRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     window: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 8},
     windowTime: {fontWeight: '600'},
     useWindow: {color: colors.primary, fontWeight: '600'},

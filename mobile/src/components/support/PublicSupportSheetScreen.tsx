@@ -1,9 +1,10 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import { usePathname, useRouter } from 'expo-router';
-import { Radio, RotateCcw, Send, Sparkles } from 'lucide-react-native';
-import { AssistantMascot } from '@/components/assistant/AssistantMascot';
-import { MobileSupportContactCard } from '@/components/support/MobileSupportContactCard';
+import {usePathname, useRouter} from 'expo-router';
+import {Radio, RotateCcw, Send, Sparkles} from 'lucide-react-native';
+import {AssistantMascot} from '@/components/assistant/AssistantMascot';
+import {MobileSupportContactCard} from '@/components/support/MobileSupportContactCard';
+import {SupportFaqCard} from '@/components/support/SupportFaqCard';
 import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatusRow';
 import {
     AppText,
@@ -18,6 +19,7 @@ import {
     SectionTitle,
     TextField,
 } from '@/components/ui';
+import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {signInErrorText} from '@/forms/sign-in-flow';
 import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
 import {useSupportOutboxMobile} from '@/hooks/useSupportOutboxMobile';
@@ -32,7 +34,7 @@ import {
 } from '@/shared/utils/message-status';
 import {formatSupportTime, formatSupportTopic, SUPPORT_TOPIC_OPTIONS} from '@/shared/utils/support-format';
 import {cleanEntityName} from '@/utils/clean-text';
-import {colors, font, radius, spacing} from '@/styles/tokens';
+import {cardShadow, colors, font, radius, spacing} from '@/styles/tokens';
 
 const TOPIC_CHIPS = SUPPORT_TOPIC_OPTIONS.map(option => ({value: option.value, label: option.label}));
 
@@ -74,7 +76,7 @@ function SupportMessageBubble({message, youLabel, adminFallback, receipt, onRetr
     );
 }
 
-/** Visitor & customer direct contact + live 2-way support chat form-sheet screen. */
+/** Visitor & customer Help Center: AI Concierge -> Quick FAQs -> Direct Contact -> Live 2-way Support Chat. */
 export function PublicSupportSheetScreen() {
     const {t, locale} = useI18n();
     const {status, user} = useAuth();
@@ -98,7 +100,6 @@ export function PublicSupportSheetScreen() {
     } = usePublicSupportSession(isActiveRoute);
 
     const [refreshing, setRefreshing] = useState(false);
-
     const [topic, setTopic] = useState<SupportTopic>('GENERAL_SUPPORT');
     const [fullNameInput, setFullNameInput] = useState<string | null>(null);
     const [organization, setOrganization] = useState('');
@@ -192,12 +193,15 @@ export function PublicSupportSheetScreen() {
     const mergedMessages = mergeMessagesWithOutbox(session?.messages ?? [], outbox, visitorToken);
 
     return (
-        <Screen onRefresh={() => void handleRefresh()} refreshing={refreshing}>
+        <Screen
+            onRefresh={() => void handleRefresh()}
+            refreshing={refreshing}
+            contentStyle={styles.scrollClearance}>
             {isCustomerSupportTab && (
-                <Card style={styles.aiConciergeCard}>
+                <BrandGradientBox variant="brand" style={styles.aiConciergeCard}>
                     <View style={styles.aiRow}>
                         <View style={styles.aiMascotBox}>
-                            <AssistantMascot size={28}/>
+                            <AssistantMascot size={30}/>
                         </View>
                         <View style={styles.flex}>
                             <AppText variant="title" style={styles.aiTitle}>
@@ -210,14 +214,17 @@ export function PublicSupportSheetScreen() {
                     </View>
                     <Button
                         size="sm"
+                        tone="secondary"
                         icon={Sparkles}
                         label={t('mobile.shop.aiSupportOpenBtn')}
                         onPress={() =>
                             router.push(status === 'signed-in' ? '/customer/assistant' : '/login')
                         }
                     />
-                </Card>
+                </BrandGradientBox>
             )}
+
+            <SupportFaqCard/>
 
             <MobileSupportContactCard/>
 
@@ -294,29 +301,29 @@ export function PublicSupportSheetScreen() {
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
+    scrollClearance: {paddingBottom: spacing.xxl},
     aiConciergeCard: {
-        backgroundColor: colors.slate900,
-        borderColor: colors.slateDark,
-        gap: spacing.sm,
+        borderRadius: radius.sheet,
+        padding: spacing.lg,
+        gap: spacing.md,
+        ...cardShadow,
     },
-    aiRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    aiRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     aiMascotBox: {
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         borderRadius: radius.card,
         backgroundColor: colors.surface,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    aiTitle: {color: colors.white},
-    aiDesc: {color: colors.border},
+    aiTitle: {color: colors.white, fontWeight: '700'},
+    aiDesc: {color: colors.headerSubWhite, marginTop: 2},
     topicSection: {gap: spacing.xs},
-    topicLabel: {fontSize: font.small, fontWeight: '600', color: colors.text},
     errorText: {color: colors.danger},
     sessionHeader: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
     sessionMeta: {flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm},
-    // Tall even with a single message, so the conversation reads as the main thing on the screen.
-    threadCard: {gap: spacing.md, minHeight: 360},
+    threadCard: {gap: spacing.md, minHeight: 320},
     bubbleWrap: {maxWidth: '88%', gap: 4},
     bubbleWrapVisitor: {alignSelf: 'flex-end', alignItems: 'flex-end'},
     bubbleWrapAdmin: {alignSelf: 'flex-start', alignItems: 'flex-start'},

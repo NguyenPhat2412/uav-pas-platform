@@ -1,48 +1,26 @@
 import React, {useMemo} from 'react';
-import {Alert, StyleSheet, View} from 'react-native';
+import {Alert, Image, StyleSheet, View} from 'react-native';
 import {Stack, useLocalSearchParams, useRouter} from 'expo-router';
+import MapView, {Polygon} from 'react-native-maps';
 import {
-    CalendarClock,
-    Compass,
-    Edit3,
-    FolderKanban,
-    Layers,
-    MapPin,
-    Pause,
-    Play,
-    Plus,
-    Trash2,
-    XCircle,
+    CalendarClock, Compass, Edit3, Layers, MapPin, Pause, Play, Plus, Radar, Trash2, XCircle,
 } from 'lucide-react-native';
 import {HeaderIconButton} from '@/components/layout/AppHeader';
+import {resolveProjectCoverSource} from '@/components/marketplace/catalog/listing-cover';
 import {MissionRow} from '@/components/mission/MissionBits';
+import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/shared/IllustrativeDisclaimer';
-import {cleanEntityName} from '@/utils/clean-text';
-import {
-    AppText,
-    Badge,
-    Button,
-    Card,
-    EmptyState,
-    ErrorState,
-    LoadingState,
-    Screen,
-    SectionTitle,
+    AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle,
 } from '@/components/ui';
 import {useMissionList} from '@/hooks/useCustomerMissions';
-import {
-    useProjectDetail,
-    useProjectMutations,
-    useProjectSubscriptions,
-} from '@/hooks/useProjects';
+import {useProjectDetail, useProjectMutations, useProjectSubscriptions} from '@/hooks/useProjects';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {extractActionableError, formatVndCompact} from '@/shared/forms/marketplace-forms';
 import type {ProjectScheduleType, ProjectSubscriptionStatus} from '@/shared/types/project.types';
-import {colors, spacing} from '@/styles/tokens';
+import {cleanEntityName} from '@/utils/clean-text';
+import {parseGeoJsonPolygonCoordinates} from '@/utils/map-shapes';
+import {airspaceMapTone, colors, radius, spacing} from '@/styles/tokens';
 
 function scheduleLabel(type: ProjectScheduleType, t: (key: string) => string): string {
     if (type === 'WEEKLY') return t('mobile.overnight.scheduleWeekly');
@@ -57,11 +35,12 @@ function statusBadgeTone(status: ProjectSubscriptionStatus, t: (key: string) => 
     if (status === 'ENDED') {
         return {label: t('mobile.overnight.subEnded'), bg: colors.slateLight, fg: colors.slateDark};
     }
-    return {label: t('mobile.overnight.subActive'), bg: colors.primaryLight, fg: colors.primary};
+    return {label: t('mobile.overnight.subActive'), bg: colors.emeraldLight, fg: colors.emerald};
 }
 
 /**
- * Project Detail Screen (`GET /api/v1/projects/{id}` + `/subscriptions` + orders, S1-mobile.md #3).
+ * Rich Visual Project Detail Screen (`GET /api/v1/projects/{id}` + subscriptions + orders):
+ * displays live MapView polygon or editorial hero cover, subscription thumbnails, and safe delete footer.
  */
 export function ProjectDetailScreen() {
     const {t, formatDate} = useI18n();
@@ -79,6 +58,11 @@ export function ProjectDetailScreen() {
         const all = ordersQuery.data?.pages.flatMap(page => page.content) ?? [];
         return all.filter(m => m.projectId == null || m.projectId === projectId);
     }, [ordersQuery.data, projectId]);
+
+    const polygon = useMemo(
+        () => parseGeoJsonPolygonCoordinates(detail.data?.areaGeoJson),
+        [detail.data?.areaGeoJson],
+    );
 
     const handleRefresh = () => {
         void detail.refetch();
@@ -128,6 +112,8 @@ export function ProjectDetailScreen() {
 
     const project = detail.data;
     const subs = subsQuery.data ?? [];
+    const cleanName = cleanEntityName(project.name);
+    const heroCover = resolveProjectCoverSource(cleanName, project.province);
 
     return (
         <Screen
@@ -135,7 +121,7 @@ export function ProjectDetailScreen() {
             refreshing={detail.isRefetching || subsQuery.isRefetching}>
             <Stack.Screen
                 options={{
-                    title: cleanEntityName(project.name),
+                    title: cleanName,
                     headerRight: () => (
                         <HeaderIconButton
                             icon={Edit3}
@@ -151,37 +137,54 @@ export function ProjectDetailScreen() {
                 }}
             />
 
-            <Card>
-                <View style={styles.topRow}>
-                    <FolderKanban size={22} color={colors.primary}/>
-                    <View style={styles.flex}>
-                        <AppText variant="heading" numberOfLines={2}>
-                            {cleanEntityName(project.name)}
-                        </AppText>
-                        <View style={styles.metaRow}>
-                            <MapPin size={14} color={colors.slate}/>
-                            <AppText variant="caption" numberOfLines={1}>
-                                {project.province}
+            <Card style={styles.heroCard}>
+                {polygon.length >= 3 ? (
+                    <View style={styles.mapFrame}>
+                        <MapView
+                            style={StyleSheet.absoluteFill}
+                            pointerEvents="none"
+                            scrollEnabled={false}
+                            zoomEnabled={false}
+                            initialRegion={{
+                                latitude: polygon[0].latitude,
+                                longitude: polygon[0].longitude,
+                                latitudeDelta: 0.032,
+                                longitudeDelta: 0.032,
+                            }}>
+                            <Polygon
+                                coordinates={polygon}
+                                strokeColor={airspaceMapTone.CORRIDOR.stroke}
+                                fillColor={airspaceMapTone.CORRIDOR.fill}
+                                strokeWidth={2.5}
+                            />
+                        </MapView>
+                        <View style={styles.zonePill}>
+                            <Radar size={12} color={colors.white}/>
+                            <AppText variant="caption" style={styles.zonePillText}>
+                                {t('mobile.shop.projectZoneBadge')}
                             </AppText>
                         </View>
                     </View>
-                </View>
-                {project.note ? <AppText variant="small">{project.note}</AppText> : null}
-                <View style={styles.actionRow}>
+                ) : (
+                    <Image source={heroCover} style={styles.heroImg} resizeMode="cover" accessibilityLabel={cleanName}/>
+                )}
+
+                <View style={styles.heroBody}>
+                    <AppText variant="heading" numberOfLines={2}>
+                        {cleanName}
+                    </AppText>
+                    <View style={styles.metaRow}>
+                        <MapPin size={14} color={colors.primary}/>
+                        <AppText variant="caption" numberOfLines={1}>
+                            {project.province}
+                        </AppText>
+                    </View>
+                    {project.note ? <AppText variant="small">{project.note}</AppText> : null}
                     <Button
                         size="sm"
                         icon={Plus}
                         label={t('mobile.overnight.subscribeForProjectBtn')}
                         onPress={() => router.navigate('/customer/services')}
-                        style={styles.flex}
-                    />
-                    <Button
-                        size="sm"
-                        tone="danger"
-                        icon={Trash2}
-                        loading={mutations.deleteProject.isPending}
-                        label={t('mobile.overnight.deleteProjectAction')}
-                        onPress={confirmDelete}
                     />
                 </View>
             </Card>
@@ -212,55 +215,50 @@ export function ProjectDetailScreen() {
                 subs.map(sub => {
                     const tone = statusBadgeTone(sub.status, t);
                     const isPaused = sub.status === 'PAUSED';
+                    const subTitle = cleanEntityName(sub.listingTitle) || `#${sub.listingId}`;
                     return (
-                        <Card key={sub.id}>
-                            <View style={styles.rowBetween}>
-                                <Badge label={scheduleLabel(sub.scheduleType, t)} background={colors.slateLight} color={colors.slateDark}/>
-                                <Badge label={tone.label} background={tone.bg} color={tone.fg}/>
-                            </View>
-                            <AppText variant="title" numberOfLines={2}>
-                                {cleanEntityName(sub.listingTitle) || `#${sub.listingId}`}
-                            </AppText>
-                            <View style={styles.metaRow}>
-                                <CalendarClock size={13} color={colors.slate}/>
-                                <AppText variant="caption" numberOfLines={1}>
-                                    {formatDate(sub.startDate, {dateStyle: 'medium'})}
-                                </AppText>
-                            </View>
-                            {sub.estimatedTotalVnd != null ? (
-                                <View style={styles.priceRow}>
-                                    <AppText variant="title" style={styles.price} numberOfLines={1}>
-                                        {formatVndCompact(sub.estimatedTotalVnd)}
+                        <Card key={sub.id} style={styles.subCard}>
+                            <View style={styles.subTop}>
+                                <Image
+                                    source={resolveProjectCoverSource(subTitle, project.province)}
+                                    style={styles.subThumb}
+                                    resizeMode="cover"
+                                    accessibilityLabel={subTitle}
+                                />
+                                <View style={styles.flex}>
+                                    <View style={styles.rowBetween}>
+                                        <Badge label={scheduleLabel(sub.scheduleType, t)} background={colors.slateLight} color={colors.slateDark}/>
+                                        <Badge label={tone.label} background={tone.bg} color={tone.fg}/>
+                                    </View>
+                                    <AppText variant="title" numberOfLines={2} style={styles.subTitle}>
+                                        {subTitle}
                                     </AppText>
-                                    <IllustrativeBadge/>
+                                    <View style={styles.metaRow}>
+                                        <CalendarClock size={12} color={colors.slate}/>
+                                        <AppText variant="caption" numberOfLines={1}>
+                                            {formatDate(sub.startDate, {dateStyle: 'medium'})}
+                                        </AppText>
+                                    </View>
+                                    {sub.estimatedTotalVnd != null ? (
+                                        <AppText variant="title" style={styles.price} numberOfLines={1}>
+                                            {formatVndCompact(sub.estimatedTotalVnd)}
+                                        </AppText>
+                                    ) : null}
                                 </View>
-                            ) : null}
+                            </View>
                             {sub.status !== 'ENDED' ? (
                                 <View style={styles.actionRow}>
                                     <Button
                                         size="sm"
                                         tone="secondary"
                                         icon={isPaused ? Play : Pause}
-                                        label={
-                                            isPaused
-                                                ? t('mobile.overnight.resumeSubBtn')
-                                                : t('mobile.overnight.pauseSubBtn')
-                                        }
+                                        label={isPaused ? t('mobile.overnight.resumeSubBtn') : t('mobile.overnight.pauseSubBtn')}
                                         onPress={() =>
                                             mutations.updateSubscription.mutate(
+                                                {projectId, subId: sub.id, payload: {status: isPaused ? 'ACTIVE' : 'PAUSED'}},
                                                 {
-                                                    projectId,
-                                                    subId: sub.id,
-                                                    payload: {status: isPaused ? 'ACTIVE' : 'PAUSED'},
-                                                },
-                                                {
-                                                    onSuccess: () =>
-                                                        toast.show(t('mobile.overnight.subUpdatedToast'), 'success'),
-                                                    onError: err =>
-                                                        toast.show(
-                                                            extractActionableError(err, t('mobile.provider.saveError')),
-                                                            'error',
-                                                        ),
+                                                    onSuccess: () => toast.show(t('mobile.overnight.subUpdatedToast'), 'success'),
+                                                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
                                                 },
                                             )
                                         }
@@ -275,13 +273,8 @@ export function ProjectDetailScreen() {
                                             mutations.cancelSubscription.mutate(
                                                 {projectId, subId: sub.id},
                                                 {
-                                                    onSuccess: () =>
-                                                        toast.show(t('mobile.overnight.subCancelledToast'), 'info'),
-                                                    onError: err =>
-                                                        toast.show(
-                                                            extractActionableError(err, t('mobile.provider.saveError')),
-                                                            'error',
-                                                        ),
+                                                    onSuccess: () => toast.show(t('mobile.overnight.subCancelledToast'), 'info'),
+                                                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
                                                 },
                                             )
                                         }
@@ -323,17 +316,34 @@ export function ProjectDetailScreen() {
                     />
                 ))
             )}
+
+            <Button
+                size="sm"
+                tone="ghost"
+                icon={Trash2}
+                loading={mutations.deleteProject.isPending}
+                label={t('mobile.overnight.deleteProjectAction')}
+                onPress={confirmDelete}
+            />
             <IllustrativeFooterNote/>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    topRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    heroCard: {padding: 0, overflow: 'hidden', gap: 0},
+    mapFrame: {height: 170, backgroundColor: colors.slateLight},
+    heroImg: {width: '100%', height: 164, backgroundColor: colors.slateLight},
+    zonePill: {position: 'absolute', right: spacing.sm, top: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.control, backgroundColor: colors.overlayPill},
+    zonePillText: {color: colors.white, fontWeight: '700', fontSize: 11},
+    heroBody: {padding: spacing.lg, gap: spacing.sm},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: 4},
+    subCard: {padding: spacing.md, gap: spacing.sm},
+    subTop: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
+    subThumb: {width: 72, height: 72, borderRadius: radius.control, backgroundColor: colors.slateLight},
+    subTitle: {marginTop: 4, fontSize: 15, lineHeight: 20},
     rowBetween: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
-    priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6},
-    price: {color: colors.primary, fontWeight: '700'},
-    actionRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs},
+    price: {color: colors.primary, fontWeight: '800', marginTop: 2},
+    actionRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
 });

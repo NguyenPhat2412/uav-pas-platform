@@ -1,15 +1,18 @@
 import React from 'react';
 import {ActivityIndicator, Alert, Pressable, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import {ArrowRightLeft, Camera, ChevronRight, Languages, Store, UserRound, type LucideIcon} from 'lucide-react-native';
+import {ArrowRightLeft, Bell, Camera, ChevronRight, Languages, Settings, Store, UserRound, type LucideIcon} from 'lucide-react-native';
 import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
-import {HeaderIconButton} from '@/components/layout/AppHeader';
+import {OrderStatusBarCard} from '@/components/home/OrderStatusBarCard';
 import {AccountFooterActions} from '@/components/profile/AccountFooterActions';
 import {AccountQuickGrid} from '@/components/profile/AccountQuickGrid';
 import {PushDeviceCard} from '@/components/profile/PushDeviceCard';
 import {UserAvatar} from '@/components/profile/UserAvatar';
-import {AppText, Badge, Button, Card, Screen} from '@/components/ui';
+import {AppText, Badge, Button, Card, ScaledText, Screen} from '@/components/ui';
+import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
+import {useNotifications} from '@/hooks/useNotifications';
 import {useAvatarMutations} from '@/hooks/useProfile';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -106,8 +109,8 @@ export function AvatarButton() {
             accessibilityRole="button"
             accessibilityLabel={user?.avatarUrl ? t('avatar.change') : t('avatar.upload')}
             style={({pressed}) => pressed && styles.pressed}>
-            <View>
-                <UserAvatar size={64}/>
+            <View style={styles.avatarRing}>
+                <UserAvatar size={62}/>
                 {busy && (
                     <View style={styles.avatarBusy}>
                         <ActivityIndicator color={colors.white}/>
@@ -115,18 +118,21 @@ export function AvatarButton() {
                 )}
             </View>
             <View style={styles.cameraBadge}>
-                <Camera size={14} color={colors.slateDark}/>
+                <Camera size={13} color={colors.primary}/>
             </View>
         </Pressable>
     );
 }
 
 /**
- * Shopee-inspired "Tôi" (Me) hub uniting Buyer account shortcuts + Prominent Seller Center ("Kênh Người Bán").
+ * Shopee-inspired "Tôi" (Me) hub: Crimson profile header -> 5-icon Order Status Bar ->
+ * Account quick shortcuts -> Seller Center -> Device notifications & Footer actions.
  */
 export function AccountScreen() {
     const {t} = useI18n();
     const {status, user, switchPortal} = useAuth();
+    const {unreadCount} = useNotifications();
+    const insets = useSafeAreaInsets();
     const router = useRouter();
 
     if (status !== 'signed-in') {
@@ -162,40 +168,76 @@ export function AccountScreen() {
 
     return (
         <Screen>
-            <Card style={styles.identityCard}>
-                <View style={styles.identity}>
-                    <AvatarButton/>
-                    <View style={styles.flex}>
-                        <AppText variant="title" numberOfLines={1}>
-                            {name}
-                        </AppText>
-                        <AppText variant="small" numberOfLines={1}>
-                            {user?.email}
-                        </AppText>
-                        {user?.role ? (
-                            <Badge
-                                label={displayLabel(user.role)}
-                                background={colors.slateLight}
-                                color={colors.slateDark}
-                            />
-                        ) : null}
-                    </View>
-                </View>
-            </Card>
+            <Stack.Screen options={{headerShown: false}}/>
 
-            {canSwitchToOps && (
-                <Stack.Screen
-                    options={{
-                        headerRight: () => (
-                            <HeaderIconButton
-                                icon={ArrowRightLeft}
-                                label={t('mobile.workspace.switchToOperations')}
-                                onPress={() => void enterOperationsPortal()}
-                            />
-                        ),
-                    }}
-                />
-            )}
+            <View style={[styles.headerBleed, {marginTop: -(insets.top + spacing.lg)}]}>
+                <BrandGradientBox
+                    variant="brand"
+                    style={[styles.heroHeader, {paddingTop: insets.top + spacing.sm}]}>
+                    <View style={styles.topActionsRow}>
+                        <AppText variant="title" style={styles.pageTitle}>
+                            {t('mobile.nav.me')}
+                        </AppText>
+                        <View style={styles.headerIcons}>
+                            {canSwitchToOps ? (
+                                <Pressable
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t('mobile.workspace.switchToOperations')}
+                                    onPress={() => void enterOperationsPortal()}
+                                    style={({pressed}) => [styles.iconBtn, pressed && styles.pressed]}>
+                                    <ArrowRightLeft size={17} color={colors.white}/>
+                                </Pressable>
+                            ) : null}
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={t('nav.notifications')}
+                                onPress={() => router.push('/customer/notifications')}
+                                style={({pressed}) => [styles.iconBtn, pressed && styles.pressed]}>
+                                <Bell size={17} color={colors.white}/>
+                                {unreadCount > 0 ? (
+                                    <View style={styles.badgeDot}>
+                                        <ScaledText style={styles.badgeDotText}>
+                                            {unreadCount > 99 ? '99+' : unreadCount}
+                                        </ScaledText>
+                                    </View>
+                                ) : null}
+                            </Pressable>
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={t('mobile.account.moreTitle')}
+                                onPress={() => router.push('/customer/account-more')}
+                                style={({pressed}) => [styles.iconBtn, pressed && styles.pressed]}>
+                                <Settings size={17} color={colors.white}/>
+                            </Pressable>
+                        </View>
+                    </View>
+
+                    <View style={styles.identity}>
+                        <AvatarButton/>
+                        <View style={styles.flex}>
+                            <AppText variant="heading" style={styles.userName} numberOfLines={1}>
+                                {name}
+                            </AppText>
+                            <AppText variant="caption" style={styles.userEmail} numberOfLines={1}>
+                                {user?.email}
+                            </AppText>
+                            {user?.role ? (
+                                <View style={styles.roleWrap}>
+                                    <Badge
+                                        label={displayLabel(user.role)}
+                                        background={colors.overlayLight}
+                                        color={colors.white}
+                                    />
+                                </View>
+                            ) : null}
+                        </View>
+                    </View>
+                </BrandGradientBox>
+            </View>
+
+            <View style={styles.orderOverlap}>
+                <OrderStatusBarCard/>
+            </View>
 
             <AccountQuickGrid/>
 
@@ -237,56 +279,32 @@ export function AccountScreen() {
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    identityCard: {padding: spacing.md},
-    identity: {flexDirection: 'row', alignItems: 'center', gap: spacing.lg},
-    avatarBusy: {
-        ...StyleSheet.absoluteFill,
-        borderRadius: 32,
-        backgroundColor: 'rgba(0,0,0,0.35)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    cameraBadge: {
-        position: 'absolute',
-        right: -2,
-        bottom: -2,
-        width: 26,
-        height: 26,
-        borderRadius: 13,
-        backgroundColor: colors.surface,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.border,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    headerBleed: {marginHorizontal: -spacing.lg, marginTop: -spacing.lg},
+    heroHeader: {paddingHorizontal: spacing.lg, paddingBottom: 38, gap: spacing.md, borderBottomLeftRadius: 24, borderBottomRightRadius: 24},
+    topActionsRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+    pageTitle: {color: colors.white, fontWeight: '700'},
+    headerIcons: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
+    iconBtn: {width: 36, height: 36, borderRadius: 18, backgroundColor: colors.overlayLight, alignItems: 'center', justifyContent: 'center'},
+    badgeDot: {position: 'absolute', top: -2, right: -3, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center'},
+    badgeDotText: {fontSize: 10, fontWeight: '800', color: colors.primary},
+    identity: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
+    avatarRing: {borderWidth: 2, borderColor: colors.headerBorderWhite, borderRadius: 34, padding: 2},
+    userName: {color: colors.white, fontSize: 20},
+    userEmail: {color: colors.headerSubWhite, marginTop: 2},
+    roleWrap: {marginTop: 6},
+    orderOverlap: {marginTop: -26},
+    avatarBusy: {...StyleSheet.absoluteFill, borderRadius: 32, backgroundColor: colors.overlayDark, alignItems: 'center', justifyContent: 'center'},
+    cameraBadge: {position: 'absolute', right: -1, bottom: -1, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primarySoftBorder, alignItems: 'center', justifyContent: 'center'},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm},
-    rowIcon: {
-        width: 36,
-        height: 36,
-        borderRadius: radius.control,
-        backgroundColor: colors.slateLight,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    rowIcon: {width: 36, height: 36, borderRadius: radius.control, backgroundColor: colors.slateLight, alignItems: 'center', justifyContent: 'center'},
     rowIconDanger: {backgroundColor: colors.dangerLight},
     danger: {color: colors.danger, fontWeight: '600'},
-    sellerCenterCard: {
-        backgroundColor: colors.slate900,
-        borderColor: colors.slateDark,
-        gap: spacing.sm,
-    },
+    sellerCenterCard: {backgroundColor: colors.slate900, borderColor: colors.slateDark, gap: spacing.sm},
     sellerTopRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    sellerBadgeBox: {
-        width: 40,
-        height: 40,
-        borderRadius: radius.card,
-        backgroundColor: colors.primary,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    sellerBadgeBox: {width: 40, height: 40, borderRadius: radius.card, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center'},
     sellerEyebrow: {color: colors.primarySoftBorder, fontWeight: '700'},
     sellerTitle: {color: colors.white},
     sellerDesc: {color: colors.border},
-    pressed: {opacity: 0.7},
+    pressed: {opacity: 0.72},
     version: {textAlign: 'center'},
 });

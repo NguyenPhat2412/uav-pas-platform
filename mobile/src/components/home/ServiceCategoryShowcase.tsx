@@ -18,7 +18,7 @@ import {
     type ServiceCategoryDef,
     type ServiceCategoryIconName,
 } from '@/shared/lib/marketplace/service-categories';
-import {colors, font, spacing} from '@/styles/tokens';
+import {categoryPalette, colors, font, radius, spacing} from '@/styles/tokens';
 
 const CATEGORY_ICONS: Record<ServiceCategoryIconName, LucideIcon> = {
     Sparkles,
@@ -30,10 +30,17 @@ const CATEGORY_ICONS: Record<ServiceCategoryIconName, LucideIcon> = {
     Package,
 };
 
+function paletteFor(key: string) {
+    return (
+        categoryPalette[key as keyof typeof categoryPalette] ?? {
+            bg: colors.primaryLight,
+            fg: colors.primary,
+        }
+    );
+}
+
 /**
- * Shopee-style Circular Category Icon Grid (UI-GUIDE §3.1 & UI-REVIEW-9-FIXES #8):
- * reads directly from the shared `SERVICE_CATEGORIES` taxonomy synced from web
- * (`@/shared/lib/marketplace/service-categories`) so Web and Mobile stay 100% unified.
+ * Shopee-style Colorful Category Icon Grid synced from `@/shared/lib/marketplace/service-categories`.
  */
 export function ServiceCategoryShowcase() {
     const {t} = useI18n();
@@ -63,6 +70,7 @@ export function ServiceCategoryShowcase() {
                 {SERVICE_CATEGORIES.map(cat => {
                     const Icon = CATEGORY_ICONS[cat.icon] ?? Package;
                     const label = t(cat.labelKey);
+                    const tone = paletteFor(cat.key);
                     return (
                         <Pressable
                             key={cat.key}
@@ -70,8 +78,8 @@ export function ServiceCategoryShowcase() {
                             accessibilityLabel={label}
                             onPress={() => handleOpenCategory(cat)}
                             style={({pressed}) => [styles.cell, pressed && styles.pressed]}>
-                            <View style={styles.iconCircle}>
-                                <Icon size={21} color={colors.primary} strokeWidth={1.85}/>
+                            <View style={[styles.iconTile, {backgroundColor: tone.bg}]}>
+                                <Icon size={21} color={tone.fg} strokeWidth={2}/>
                             </View>
                             <AppText
                                 variant="caption"
@@ -93,11 +101,10 @@ const styles = StyleSheet.create({
     card: {paddingVertical: spacing.md, paddingHorizontal: spacing.xs},
     grid: {flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md},
     cell: {width: '33.33%', alignItems: 'center', gap: 6, paddingHorizontal: 4},
-    iconCircle: {
-        width: 46,
-        height: 46,
-        borderRadius: 23,
-        backgroundColor: colors.primaryLight,
+    iconTile: {
+        width: 48,
+        height: 48,
+        borderRadius: radius.sheet,
         alignItems: 'center',
         justifyContent: 'center',
     },

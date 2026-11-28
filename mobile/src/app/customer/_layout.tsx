@@ -1,6 +1,7 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Redirect, Stack, usePathname} from 'expo-router';
+import {StatusBar} from 'expo-status-bar';
 import {useOrderRealtimeSync} from '@/hooks/useOrders';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -24,9 +25,15 @@ export default function CustomerLayout() {
     if (status !== 'signed-in' && PRIVATE_CUSTOMER_ROUTE.test(pathname)) {
         return <Redirect href="/login"/>;
     }
+    const isLightStatus =
+        pathname.endsWith('/home') ||
+        pathname === '/customer' ||
+        (status === 'signed-in' && pathname.endsWith('/account')) ||
+        (pathname.startsWith('/customer/marketplace/') && !pathname.endsWith('/subscribe'));
     return (
         <AssistantProvider>
             <View style={styles.fill}>
+                <StatusBar style={isLightStatus ? 'light' : 'dark'}/>
                 <Stack screenOptions={detailHeader}>
                     <Stack.Screen name="(tabs)" options={{headerShown: false}}/>
                     <Stack.Screen name="orders/index" options={{title: t('mobile.overnight.navOrders')}}/>

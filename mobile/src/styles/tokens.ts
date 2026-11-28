@@ -34,6 +34,48 @@ export const colors = {
     glassBorderSelected: 'rgba(171, 37, 35, 0.45)',
     glassSheetSurface: 'rgba(248, 250, 252, 0.98)',
     sheetBackdrop: 'rgba(15, 23, 42, 0.42)',
+    brandDeep: '#8c1715',
+    brandBright: '#cf352e',
+    brandSoftBg: '#fff5f5',
+    amberText: '#c2410c',
+    amberLight: '#fff7ed',
+    amberBorder: '#fed7aa',
+    emerald: '#047857',
+    emeraldLight: '#ecfdf5',
+    emeraldBorder: '#a7f3d0',
+    blue: '#1d4ed8',
+    blueLight: '#eff6ff',
+    violet: '#6d28d9',
+    violetLight: '#f5f3ff',
+    teal: '#0f766e',
+    tealLight: '#f0fdfa',
+    overlayDark: 'rgba(15, 23, 42, 0.56)',
+    overlayPill: 'rgba(15, 23, 42, 0.68)',
+    overlayLight: 'rgba(255, 255, 255, 0.22)',
+    headerBorderWhite: 'rgba(255, 255, 255, 0.30)',
+    headerSubWhite: 'rgba(255, 255, 255, 0.88)',
+} as const;
+
+/** Shopee-inspired crimson commerce gradient for Customer Home & Me headers. */
+export const brandGradient = ['#8c1715', '#ab2523', '#cf352e'] as const;
+
+/** Soft iOS elevation shadow shared by cards so surfaces pop cleanly over #f8fafc. */
+export const cardShadow = {
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: {width: 0, height: 3},
+    elevation: 2,
+} as const;
+
+/** Distinct Shopee-style icon circle accents per service category. */
+export const categoryPalette = {
+    AREA_INSPECTION: {bg: '#fff1f2', fg: '#ab2523'},
+    DATA_COLLECTION: {bg: '#eff6ff', fg: '#1d4ed8'},
+    AERIAL_RECORDING: {bg: '#f5f3ff', fg: '#6d28d9'},
+    UAV_RENTAL: {bg: '#ecfdf5', fg: '#047857'},
+    WET_LEASE: {bg: '#fff7ed', fg: '#c2410c'},
+    DRY_LEASE: {bg: '#f0fdfa', fg: '#0f766e'},
 } as const;
 
 /** App background, top to bottom: a clear brand red tint under the header, warm ivory, then cool slate by the tab bar. */
