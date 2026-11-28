@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Resolves mission ownership and locks before a workflow reads or mutates it.
@@ -54,9 +55,13 @@ public class MissionAccessServiceImpl implements MissionAccessService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Mission accessible(Long id, Authentication authentication) {
         Mission mission = find(id);
         enforceVisibility(mission, authentication);
+        if (mission.getService() != null) {
+            mission.getService().getMaxWindMs();
+        }
         return mission;
     }
 

@@ -321,7 +321,9 @@
 }
 
 /* Native selects: regular weight (labels around them are bold) and one consistent chevron. */
-:root[data-portal] :is(#workspace, #content) select {
+:root[data-portal] :is(#workspace, #content, [role="dialog"]) select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
     appearance: none;
     font-weight: 400;
     padding-right: 2.25rem;
@@ -329,6 +331,14 @@
     background-repeat: no-repeat;
     background-position: right 0.7rem center;
     background-size: 1rem;
+}
+
+:root[data-portal] :is(#workspace, #content, [role="dialog"]) select::picker-icon {
+    display: none;
+}
+
+:root[data-portal] :is(#workspace, #content, [role="dialog"]) select::-ms-expand {
+    display: none;
 }
 
 /* A page root laid out as a column (customer and operations pages) spaces its blocks like the shell does. */

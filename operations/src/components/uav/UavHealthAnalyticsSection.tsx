@@ -123,11 +123,11 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                         <table className="w-full border-collapse text-left text-xs">
                             <thead>
                                 <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                                    <th className="px-3 py-2.5 whitespace-nowrap">{isEn ? 'UAV / 3D Airframe' : 'Thiết bị / Khung thân 3D'}</th>
-                                    <th className="px-3 py-2.5 whitespace-nowrap">{isEn ? 'Health & SOH' : 'Sức khỏe & Pin SOH'}</th>
-                                    <th className="px-3 py-2.5 whitespace-nowrap">{isEn ? 'Flight Hours & Cycles' : 'Giờ bay & Chu kỳ Pin'}</th>
-                                    <th className="px-3 py-2.5 whitespace-nowrap">{isEn ? 'Next Service' : 'Hạn Bảo dưỡng'}</th>
-                                    <th className="px-3 py-2.5 whitespace-nowrap">{isEn ? 'Engineering Recommendation' : 'Khuyến nghị Kỹ thuật'}</th>
+                                    <th className="px-2.5 py-2.5 whitespace-nowrap">{isEn ? 'UAV / 3D Airframe' : 'Thiết bị / Khung thân 3D'}</th>
+                                    <th className="px-2.5 py-2.5 whitespace-nowrap">{isEn ? 'Health & SOH' : 'Sức khỏe & Pin SOH'}</th>
+                                    <th className="px-2.5 py-2.5 whitespace-nowrap">{isEn ? 'Flight Hours & Cycles' : 'Giờ bay & Chu kỳ Pin'}</th>
+                                    <th className="px-2.5 py-2.5 whitespace-nowrap">{isEn ? 'Next Service' : 'Hạn Bảo dưỡng'}</th>
+                                    <th className="px-2.5 py-2.5 whitespace-nowrap">{isEn ? 'Engineering Recommendation' : 'Khuyến nghị Kỹ thuật'}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 bg-white">
@@ -142,7 +142,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
 
                                     return (
                                         <tr key={item.uavId} className="hover:bg-slate-50/80">
-                                            <td className="px-3 py-2.5 align-top">
+                                            <td className="px-2.5 py-2.5 align-top">
                                                 <div className="font-bold text-slate-900">{item.model}</div>
                                                 <div className="font-mono text-[11px] text-slate-500">{item.serialNumber}</div>
                                                 <span
@@ -151,8 +151,8 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                     {isEn ? airframe.labelEn : airframe.labelVi}
                                                 </span>
                                             </td>
-                                            <td className="px-3 py-2.5 align-top">
-                                                <div className="flex items-center gap-2">
+                                            <td className="px-2.5 py-2.5 align-top">
+                                                <div className="flex items-center gap-1.5 whitespace-nowrap">
                                                     <strong className="text-sm font-extrabold text-slate-900">
                                                         {item.healthScore}%
                                                     </strong>
@@ -161,7 +161,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                         SOH {item.batteryStateOfHealthPct}%
                                                     </span>
                                                 </div>
-                                                <div className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-slate-200">
+                                                <div className="mt-1.5 h-1.5 w-24 overflow-hidden rounded-full bg-slate-200">
                                                     <div
                                                         className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                                                             item.healthScore >= 82
@@ -177,7 +177,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                     {isEn ? 'Motor Eff.' : 'Động cơ'}: {item.motorHealthPct}%
                                                 </div>
                                             </td>
-                                            <td className="px-3 py-2.5 align-top font-mono text-[11px] text-slate-700">
+                                            <td className="px-2.5 py-2.5 align-top font-mono text-[11px] text-slate-700 whitespace-nowrap">
                                                 <div>
                                                     {formatNumber(item.totalFlightHours)} h · {item.completedMissionsCount}{' '}
                                                     {isEn ? 'missions' : 'chuyến'}
@@ -186,7 +186,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                     {item.estimatedBatteryCycles} {isEn ? 'battery cycles' : 'chu kỳ sạc'}
                                                 </div>
                                             </td>
-                                            <td className="px-3 py-2.5 align-top">
+                                            <td className="px-2.5 py-2.5 align-top whitespace-nowrap">
                                                 <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${urgencyTone}`}>
                                                     {item.healthTier}
                                                 </span>
@@ -194,8 +194,8 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                     {isEn ? 'In' : 'Còn'} {formatNumber(item.predictedRemainingHours)} h
                                                 </div>
                                             </td>
-                                            <td className="px-3 py-2.5 align-top">
-                                                <p className="m-0 max-w-xs text-xs leading-relaxed text-slate-600">
+                                            <td className="px-2.5 py-2.5 align-top">
+                                                <p className="m-0 max-w-[220px] text-xs leading-relaxed text-slate-600">
                                                     {item.recommendation}
                                                 </p>
                                                 {onSelectUav && (

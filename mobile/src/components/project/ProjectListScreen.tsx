@@ -1,6 +1,6 @@
-import React, {useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import {Image, Pressable, StyleSheet, View} from 'react-native';
-import {Stack, useRouter} from 'expo-router';
+import {Stack, useFocusEffect, useRouter} from 'expo-router';
 import {
     ChevronRight,
     Compass,
@@ -46,7 +46,14 @@ export function ProjectListScreen() {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<ProjectFilter>('ALL');
     const query = useProjectList(search);
+    const {refetch: refetchProjects} = query;
     const listingsQuery = usePublicListings({sortBy: 'featured', size: 4});
+
+    useFocusEffect(
+        useCallback(() => {
+            if (status === 'signed-in') void refetchProjects();
+        }, [status, refetchProjects]),
+    );
 
     const projects = useMemo(() => query.data?.content ?? [], [query.data?.content]);
 

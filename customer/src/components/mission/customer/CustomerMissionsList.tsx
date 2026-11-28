@@ -107,7 +107,7 @@ function Missions() {
                             setProjectId(e.target.value ? Number(e.target.value) : '');
                             setFilters(v => ({...v, page: 0}));
                         }}
-                        className="h-10 rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
+                        className="h-10 appearance-none rounded-control border border-slate-200 bg-white pl-3 pr-8 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
                     >
                         <option value="">{t('marketplaceShop.allProjects')}</option>
                         {projects.map(p => (

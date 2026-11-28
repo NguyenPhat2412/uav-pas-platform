@@ -8,6 +8,7 @@ import {PageGuard} from '@/components/customer/CustomerLayout';
 import {Status} from '@/components/customer/CustomerUi';
 import {ProjectSubscriptionsSection} from '@/components/project/ProjectSubscriptionsSection';
 import {ProjectUpsertDialog} from '@/components/project/ProjectUpsertDialog';
+import {ProjectZoneMapPreview} from '@/components/project/ProjectZoneMapPreview';
 import {IllustratedEmptyState} from '@/components/shared/IllustratedEmptyState';
 import {Alert, Button} from '@/components/ui';
 import {extractActionableError} from '@/forms/marketplace-forms';
@@ -205,6 +206,8 @@ function CustomerProjectsView() {
                                         </Button>
                                     </div>
                                 </div>
+
+                                <ProjectZoneMapPreview key={activeProject.id} areaGeoJson={activeProject.areaGeoJson}/>
 
                                 {confirmDeleteId === activeProject.id && (
                                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-control border border-rose-200 bg-rose-50 p-3 text-xs text-danger">
