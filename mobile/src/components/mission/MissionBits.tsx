@@ -12,8 +12,8 @@ import {colors, radius, spacing} from '@/styles/tokens';
 
 const TONE: Record<StatusTone, { background: string; color: string }> = {
     neutral: {background: colors.slateLight, color: colors.textSecondary},
-    progress: {background: colors.blueLight, color: colors.blue},
-    success: {background: colors.emeraldLight, color: colors.emerald},
+    progress: {background: colors.primaryLight, color: colors.primary},
+    success: {background: colors.slateDark, color: colors.white},
     warning: {background: colors.warningLight, color: colors.warning},
     danger: {background: colors.dangerLight, color: colors.danger},
 };

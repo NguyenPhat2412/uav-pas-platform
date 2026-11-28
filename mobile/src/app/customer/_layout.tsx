@@ -9,7 +9,7 @@ import {AssistantProvider} from '@/providers/AssistantContext';
 import {detailHeader} from '@/components/layout/TabStack';
 import {AppSplash} from '@/components/shared/AppStatusViews';
 
-const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|notifications|assistant|provider(\/|$))/;
+const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|provider(\/|$))/;
 
 /**
  * Customer Marketplace & Booking stack: supports Guest browsing across discovery tabs, listing pages, and partner
@@ -45,7 +45,7 @@ export default function CustomerLayout() {
                     <Stack.Screen name="mission/[id]/index" options={{title: t('mobile.nav.missionDetail')}}/>
                     <Stack.Screen name="mission/[id]/edit" options={{title: t('missionDetail.editDraft')}}/>
                     <Stack.Screen name="weather" options={{title: t('mobile.nav.weather')}}/>
-                    <Stack.Screen name="notifications" options={{title: t('nav.notifications')}}/>
+                    <Stack.Screen name="support" options={{title: t('mobile.support.publicTitle')}}/>
                     <Stack.Screen name="billing" options={{title: t('nav.billing')}}/>
                     <Stack.Screen name="invoices/[id]" options={{title: t('mobile.billing.payTitle')}}/>
                     <Stack.Screen name="profile" options={{title: t('mobile.account.profile')}}/>

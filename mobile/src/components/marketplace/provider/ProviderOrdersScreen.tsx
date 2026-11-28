@@ -126,7 +126,7 @@ export function ProviderOrdersScreen() {
 
             {requireEscrowBeforeStart ? (
                 <View style={styles.escrowHint}>
-                    <ShieldCheck size={15} color={colors.emerald}/>
+                    <ShieldCheck size={15} color={colors.primary}/>
                     <AppText variant="caption" style={styles.escrowText}>
                         {t('mobile.provider.escrowBeforeStartNotice')}
                     </AppText>
@@ -312,13 +312,13 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.xs,
-        backgroundColor: colors.emeraldLight,
+        backgroundColor: colors.primaryLight,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.emeraldBorder,
+        borderColor: colors.primarySoftBorder,
         borderRadius: radius.control,
         padding: spacing.sm,
     },
-    escrowText: {flex: 1, color: colors.emerald, fontWeight: '600'},
+    escrowText: {flex: 1, color: colors.slateDark, fontWeight: '600'},
     row: {flexDirection: 'row', gap: spacing.xs},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     actionStack: {gap: spacing.xs, paddingTop: spacing.xs},

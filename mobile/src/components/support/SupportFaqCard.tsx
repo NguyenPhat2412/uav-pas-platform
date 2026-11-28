@@ -10,7 +10,7 @@ import {colors, spacing} from '@/styles/tokens';
  */
 export function SupportFaqCard() {
     const {t} = useI18n();
-    const [openIdx, setOpenIdx] = useState<number | null>(0);
+    const [openIdx, setOpenIdx] = useState<number | null>(null);
 
     const faqs = [
         {q: t('mobile.shop.supportFaqQ1'), a: t('mobile.shop.supportFaqA1')},

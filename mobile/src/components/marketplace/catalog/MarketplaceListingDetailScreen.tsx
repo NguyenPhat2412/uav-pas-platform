@@ -160,11 +160,10 @@ export function MarketplaceListingDetailScreen() {
                     </View>
 
                     <View style={styles.guaranteeBar}>
-                        <ShieldCheck size={16} color={colors.emerald}/>
-                        <View style={styles.flex}>
-                            <AppText variant="caption" style={styles.guaranteeTitle}>{t('mobile.shop.guaranteeStripTitle')}</AppText>
-                            <AppText variant="caption" style={styles.guaranteeSub} numberOfLines={2}>{t('mobile.shop.guaranteeStripItems')}</AppText>
-                        </View>
+                        <ShieldCheck size={15} color={colors.primary}/>
+                        <AppText variant="caption" style={styles.guaranteeSub} numberOfLines={1}>
+                            {t('mobile.shop.guaranteeStripItems')}
+                        </AppText>
                     </View>
                 </Card>
 
@@ -220,7 +219,7 @@ export function MarketplaceListingDetailScreen() {
                 priceLabel={formatVndCompact(subtotal)}
                 hasShop={false}
                 canBook={canBook}
-                onChatPress={() => router.navigate('/customer/support')}
+                onChatPress={() => router.push('/customer/support')}
                 onCheckoutPress={handleSubscribeForProject}
             />
         </View>
@@ -241,17 +240,17 @@ const styles = StyleSheet.create({
     bookedTag: {color: colors.textSecondary, fontWeight: '600'},
     guaranteeBar: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: spacing.sm,
-        padding: spacing.sm,
+        alignItems: 'center',
+        gap: spacing.xs,
+        paddingHorizontal: spacing.sm,
+        paddingVertical: 8,
         borderRadius: radius.control,
-        backgroundColor: colors.emeraldLight,
+        backgroundColor: colors.primaryLight,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.emeraldBorder,
-        marginTop: 4,
+        borderColor: colors.primarySoftBorder,
+        marginTop: 2,
     },
-    guaranteeTitle: {color: colors.emerald, fontWeight: '700'},
-    guaranteeSub: {color: colors.slateDark, lineHeight: 16},
+    guaranteeSub: {flex: 1, color: colors.slateDark, fontWeight: '600'},
     bold: {fontWeight: '700', color: colors.text},
     priceText: {color: colors.primary, fontWeight: '800'},
     presetRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},

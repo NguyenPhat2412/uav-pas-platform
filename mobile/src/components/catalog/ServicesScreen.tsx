@@ -244,7 +244,7 @@ export function ServicesScreen() {
                 )}
 
                 <View style={styles.escrowBar}>
-                    <ShieldCheck size={15} color={colors.emerald}/>
+                    <ShieldCheck size={15} color={colors.primary}/>
                     <AppText variant="caption" style={styles.escrowText} numberOfLines={1}>
                         {t('mobile.shop.escrowMicroHint')}
                     </AppText>
@@ -351,8 +351,8 @@ const styles = StyleSheet.create({
     sortText: {fontSize: 12, fontWeight: '600', color: colors.textSecondary},
     sortTextActive: {color: colors.primary, fontWeight: '700'},
     filterDrawer: {gap: spacing.sm, padding: spacing.md},
-    escrowBar: {flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingVertical: 7, borderRadius: radius.control, backgroundColor: colors.emeraldLight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.emeraldBorder},
-    escrowText: {flex: 1, color: colors.emerald, fontWeight: '600'},
+    escrowBar: {flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingVertical: 7, borderRadius: radius.control, backgroundColor: colors.primaryLight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.primarySoftBorder},
+    escrowText: {flex: 1, color: colors.slateDark, fontWeight: '600'},
     assistantBtn: {width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'},
     assistantBtnFallback: {backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
     pressed: {opacity: 0.72},

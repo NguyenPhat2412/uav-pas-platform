@@ -9,13 +9,13 @@ export interface RouteMeta {
 }
 
 export const ROUTE_META: RouteMeta = {
-    id: 'customer.notifications',
+    id: 'customer.tabs.notifications',
     portal: 'customer',
     section: 'notifications',
-    requiresAuth: true,
+    requiresAuth: false,
 };
 
-/** Expo Router screen entry for the customer notifications screen, opened from the bell on the home header. */
-export default function CustomerNotificationsRoute() {
+/** Expo Router tab entry for the customer notifications inbox (Shopee-style tab 4). */
+export default function CustomerNotificationsTabRoute() {
     return <NotificationsScreen/>;
 }

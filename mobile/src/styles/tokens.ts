@@ -68,14 +68,14 @@ export const cardShadow = {
     elevation: 2,
 } as const;
 
-/** Distinct Shopee-style icon circle accents per service category. */
+/** Strict 3-color 60-30-10 category accents (brand crimson tint & structural slate). */
 export const categoryPalette = {
-    AREA_INSPECTION: {bg: '#fff1f2', fg: '#ab2523'},
-    DATA_COLLECTION: {bg: '#eff6ff', fg: '#1d4ed8'},
-    AERIAL_RECORDING: {bg: '#f5f3ff', fg: '#6d28d9'},
-    UAV_RENTAL: {bg: '#ecfdf5', fg: '#047857'},
-    WET_LEASE: {bg: '#fff7ed', fg: '#c2410c'},
-    DRY_LEASE: {bg: '#f0fdfa', fg: '#0f766e'},
+    AREA_INSPECTION: {bg: '#fdf2f2', fg: '#ab2523'},
+    DATA_COLLECTION: {bg: '#f1f5f9', fg: '#334155'},
+    AERIAL_RECORDING: {bg: '#fdf2f2', fg: '#ab2523'},
+    UAV_RENTAL: {bg: '#f1f5f9', fg: '#334155'},
+    WET_LEASE: {bg: '#fdf2f2', fg: '#ab2523'},
+    DRY_LEASE: {bg: '#f1f5f9', fg: '#334155'},
 } as const;
 
 /** App background, top to bottom: a clear brand red tint under the header, warm ivory, then cool slate by the tab bar. */

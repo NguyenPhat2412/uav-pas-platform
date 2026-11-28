@@ -3,17 +3,17 @@ import {ActivityIndicator, Alert, Pressable, StyleSheet, View} from 'react-nativ
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import {ArrowRightLeft, Bell, Camera, ChevronRight, Languages, Settings, Store, UserRound, type LucideIcon} from 'lucide-react-native';
+import {ArrowRightLeft, Camera, ChevronRight, Languages, MessageCircle, Settings, Store, UserRound, type LucideIcon} from 'lucide-react-native';
 import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
 import {OrderStatusBarCard} from '@/components/home/OrderStatusBarCard';
 import {AccountFooterActions} from '@/components/profile/AccountFooterActions';
 import {AccountQuickGrid} from '@/components/profile/AccountQuickGrid';
 import {PushDeviceCard} from '@/components/profile/PushDeviceCard';
 import {UserAvatar} from '@/components/profile/UserAvatar';
-import {AppText, Badge, Button, Card, ScaledText, Screen} from '@/components/ui';
+import {AppText, Badge, Card, ScaledText, Screen} from '@/components/ui';
 import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
-import {useNotifications} from '@/hooks/useNotifications';
 import {useAvatarMutations} from '@/hooks/useProfile';
+import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
@@ -69,12 +69,7 @@ export function AvatarButton() {
         if (!AVATAR_TYPES.includes(contentType)) return toast.show(t('avatar.wrongType'), 'error');
         if ((asset.fileSize ?? 0) > AVATAR_MAX_BYTES) return toast.show(t('avatar.tooLarge'), 'error');
         upload.mutate(
-            {
-                uri: asset.uri,
-                name: asset.fileName ?? `avatar-${Date.now()}.${contentType.split('/')[1] ?? 'jpg'}`,
-                contentType,
-                size: asset.fileSize ?? 0,
-            },
+            {uri: asset.uri, name: asset.fileName ?? `avatar-${Date.now()}.${contentType.split('/')[1] ?? 'jpg'}`, contentType, size: asset.fileSize ?? 0},
             {
                 onSuccess: () => toast.show(t('avatar.saved'), 'success'),
                 onError: () => toast.show(t('avatar.uploadFailed'), 'error'),
@@ -87,17 +82,14 @@ export function AvatarButton() {
             {text: t('mobile.files.camera'), onPress: () => void pick('camera')},
             {text: t('mobile.files.library'), onPress: () => void pick('library')},
             ...(user?.avatarUrl
-                ? [
-                      {
-                          text: t('avatar.remove'),
-                          style: 'destructive' as const,
-                          onPress: () =>
-                              remove.mutate(undefined, {
-                                  onSuccess: () => toast.show(t('avatar.removed'), 'success'),
-                                  onError: () => toast.show(t('avatar.removeFailed'), 'error'),
-                              }),
-                      },
-                  ]
+                ? [{
+                    text: t('avatar.remove'),
+                    style: 'destructive' as const,
+                    onPress: () => remove.mutate(undefined, {
+                        onSuccess: () => toast.show(t('avatar.removed'), 'success'),
+                        onError: () => toast.show(t('avatar.removeFailed'), 'error'),
+                    }),
+                }]
                 : []),
             {text: t('common.cancel'), style: 'cancel'},
         ]);
@@ -125,13 +117,14 @@ export function AvatarButton() {
 }
 
 /**
- * Shopee-inspired "Tôi" (Me) hub: Crimson profile header -> 5-icon Order Status Bar ->
- * Account quick shortcuts -> Seller Center -> Device notifications & Footer actions.
+ * Shopee-style "Tôi" (Me) hub in strict 60-30-10 palette:
+ * Crimson header (with Support Chat & Settings) -> 5-icon Order Bar ->
+ * Account Quick Grid -> Compact Seller Center strip -> Push & Footer actions.
  */
 export function AccountScreen() {
     const {t} = useI18n();
     const {status, user, switchPortal} = useAuth();
-    const {unreadCount} = useNotifications();
+    const {unreadCount} = usePublicSupportSession(false);
     const insets = useSafeAreaInsets();
     const router = useRouter();
 
@@ -145,11 +138,8 @@ export function AccountScreen() {
                     showSellerTeaser
                 />
                 <Card>
-                    <AccountRow
-                        icon={Languages}
-                        label={t('mobile.account.moreTitle')}
-                        onPress={() => router.push('/customer/account-more')}
-                    />
+                    <AccountRow icon={MessageCircle} label={t('mobile.nav.support')} onPress={() => router.push('/customer/support')}/>
+                    <AccountRow icon={Languages} label={t('mobile.account.moreTitle')} onPress={() => router.push('/customer/account-more')}/>
                 </Card>
                 <AppText variant="caption" style={styles.version}>
                     NguyenPhat2412 · UAV PAS
@@ -175,9 +165,7 @@ export function AccountScreen() {
                     variant="brand"
                     style={[styles.heroHeader, {paddingTop: insets.top + spacing.sm}]}>
                     <View style={styles.topActionsRow}>
-                        <AppText variant="title" style={styles.pageTitle}>
-                            {t('mobile.nav.me')}
-                        </AppText>
+                        <AppText variant="title" style={styles.pageTitle}>{t('mobile.nav.me')}</AppText>
                         <View style={styles.headerIcons}>
                             {canSwitchToOps ? (
                                 <Pressable
@@ -190,10 +178,10 @@ export function AccountScreen() {
                             ) : null}
                             <Pressable
                                 accessibilityRole="button"
-                                accessibilityLabel={t('nav.notifications')}
-                                onPress={() => router.push('/customer/notifications')}
+                                accessibilityLabel={t('mobile.nav.support')}
+                                onPress={() => router.push('/customer/support')}
                                 style={({pressed}) => [styles.iconBtn, pressed && styles.pressed]}>
-                                <Bell size={17} color={colors.white}/>
+                                <MessageCircle size={17} color={colors.white}/>
                                 {unreadCount > 0 ? (
                                     <View style={styles.badgeDot}>
                                         <ScaledText style={styles.badgeDotText}>
@@ -215,19 +203,11 @@ export function AccountScreen() {
                     <View style={styles.identity}>
                         <AvatarButton/>
                         <View style={styles.flex}>
-                            <AppText variant="heading" style={styles.userName} numberOfLines={1}>
-                                {name}
-                            </AppText>
-                            <AppText variant="caption" style={styles.userEmail} numberOfLines={1}>
-                                {user?.email}
-                            </AppText>
+                            <AppText variant="heading" style={styles.userName} numberOfLines={1}>{name}</AppText>
+                            <AppText variant="caption" style={styles.userEmail} numberOfLines={1}>{user?.email}</AppText>
                             {user?.role ? (
                                 <View style={styles.roleWrap}>
-                                    <Badge
-                                        label={displayLabel(user.role)}
-                                        background={colors.overlayLight}
-                                        color={colors.white}
-                                    />
+                                    <Badge label={displayLabel(user.role)} background={colors.overlayLight} color={colors.white}/>
                                 </View>
                             ) : null}
                         </View>
@@ -241,28 +221,31 @@ export function AccountScreen() {
 
             <AccountQuickGrid/>
 
-            <Card style={styles.sellerCenterCard} onPress={() => router.push('/customer/provider')}>
+            <Card
+                style={styles.sellerCenterCard}
+                onPress={() => router.push('/customer/provider')}
+                accessibilityLabel={t('mobile.shop.sellerOpenBtn')}>
                 <View style={styles.sellerTopRow}>
                     <View style={styles.sellerBadgeBox}>
-                        <Store size={20} color={colors.white}/>
+                        <Store size={19} color={colors.white}/>
                     </View>
                     <View style={styles.flex}>
-                        <AppText variant="caption" style={styles.sellerEyebrow}>
-                            {t('mobile.shop.sellerCardBadge')}
+                        <AppText variant="title" style={styles.sellerTitle} numberOfLines={1}>
+                            {t('mobile.provider.hubEntry')}
                         </AppText>
-                        <AppText variant="title" style={styles.sellerTitle}>
-                            {t('mobile.shop.sellerCardTitle')}
+                        <AppText variant="caption" style={styles.sellerDesc} numberOfLines={1}>
+                            {t('mobile.provider.accountBannerDesc')}
                         </AppText>
                     </View>
+                    <ChevronRight size={19} color={colors.border}/>
                 </View>
-                <AppText variant="small" style={styles.sellerDesc}>
-                    {t('mobile.shop.sellerCardDesc')}
-                </AppText>
-                <Button
-                    size="sm"
-                    icon={Store}
-                    label={t('mobile.shop.sellerOpenBtn')}
-                    onPress={() => router.push('/customer/provider')}
+            </Card>
+
+            <Card style={styles.supportCard}>
+                <AccountRow
+                    icon={MessageCircle}
+                    label={t('mobile.support.publicTitle')}
+                    onPress={() => router.push('/customer/support')}
                 />
             </Card>
 
@@ -279,7 +262,7 @@ export function AccountScreen() {
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    headerBleed: {marginHorizontal: -spacing.lg, marginTop: -spacing.lg},
+    headerBleed: {marginHorizontal: -spacing.lg},
     heroHeader: {paddingHorizontal: spacing.lg, paddingBottom: 38, gap: spacing.md, borderBottomLeftRadius: 24, borderBottomRightRadius: 24},
     topActionsRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
     pageTitle: {color: colors.white, fontWeight: '700'},
@@ -295,16 +278,16 @@ const styles = StyleSheet.create({
     orderOverlap: {marginTop: -26},
     avatarBusy: {...StyleSheet.absoluteFill, borderRadius: 32, backgroundColor: colors.overlayDark, alignItems: 'center', justifyContent: 'center'},
     cameraBadge: {position: 'absolute', right: -1, bottom: -1, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primarySoftBorder, alignItems: 'center', justifyContent: 'center'},
-    row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm},
+    row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs},
     rowIcon: {width: 36, height: 36, borderRadius: radius.control, backgroundColor: colors.slateLight, alignItems: 'center', justifyContent: 'center'},
     rowIconDanger: {backgroundColor: colors.dangerLight},
     danger: {color: colors.danger, fontWeight: '600'},
-    sellerCenterCard: {backgroundColor: colors.slate900, borderColor: colors.slateDark, gap: spacing.sm},
-    sellerTopRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    sellerBadgeBox: {width: 40, height: 40, borderRadius: radius.card, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center'},
-    sellerEyebrow: {color: colors.primarySoftBorder, fontWeight: '700'},
-    sellerTitle: {color: colors.white},
-    sellerDesc: {color: colors.border},
+    sellerCenterCard: {backgroundColor: colors.slate900, borderColor: colors.slateDark, padding: spacing.md},
+    sellerTopRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
+    sellerBadgeBox: {width: 40, height: 40, borderRadius: radius.control, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center'},
+    sellerTitle: {color: colors.white, fontSize: 15.5},
+    sellerDesc: {color: colors.border, marginTop: 1},
+    supportCard: {paddingVertical: spacing.xs, paddingHorizontal: spacing.md},
     pressed: {opacity: 0.72},
     version: {textAlign: 'center'},
 });

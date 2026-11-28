@@ -10,12 +10,12 @@ import {
 } from 'react-native';
 import {useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Bell, CloudSun, LogIn, Search, ShieldCheck} from 'lucide-react-native';
+import {CloudSun, LogIn, MessageCircle, Search, ShieldCheck} from 'lucide-react-native';
 import {UserAvatar} from '@/components/profile/UserAvatar';
 import {AppLogo} from '@/components/shared/BrandMark';
 import {AppText, Badge, CONTENT_WIDTH, ScaledText} from '@/components/ui';
 import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
-import {useNotifications} from '@/hooks/useNotifications';
+import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {cleanEntityName} from '@/utils/clean-text';
@@ -34,7 +34,7 @@ const HERO_IMAGES: readonly ImageSourcePropType[] = [
 export function MarketplaceSearchHero() {
     const {t, formatDate} = useI18n();
     const {status, user} = useAuth();
-    const {unreadCount} = useNotifications();
+    const {unreadCount} = usePublicSupportSession(false);
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const {width} = useWindowDimensions();
@@ -112,22 +112,22 @@ export function MarketplaceSearchHero() {
                             <CloudSun size={18} color={colors.white}/>
                         </Pressable>
 
-                        {status === 'signed-in' ? (
-                            <Pressable
-                                accessibilityRole="button"
-                                accessibilityLabel={t('nav.notifications')}
-                                onPress={() => router.push('/customer/notifications')}
-                                style={({pressed}) => [styles.circleBtn, pressed && styles.pressed]}>
-                                <Bell size={18} color={colors.white}/>
-                                {unreadCount > 0 ? (
-                                    <View style={styles.bellBadge}>
-                                        <ScaledText style={styles.bellBadgeText} numberOfLines={1}>
-                                            {unreadCount > 99 ? '99+' : unreadCount}
-                                        </ScaledText>
-                                    </View>
-                                ) : null}
-                            </Pressable>
-                        ) : (
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={t('mobile.nav.support')}
+                            onPress={() => router.push('/customer/support')}
+                            style={({pressed}) => [styles.circleBtn, pressed && styles.pressed]}>
+                            <MessageCircle size={18} color={colors.white}/>
+                            {unreadCount > 0 ? (
+                                <View style={styles.bellBadge}>
+                                    <ScaledText style={styles.bellBadgeText} numberOfLines={1}>
+                                        {unreadCount > 99 ? '99+' : unreadCount}
+                                    </ScaledText>
+                                </View>
+                            ) : null}
+                        </Pressable>
+
+                        {status !== 'signed-in' ? (
                             <Pressable
                                 accessibilityRole="button"
                                 accessibilityLabel={t('mobile.shop.signInShort')}
@@ -138,7 +138,7 @@ export function MarketplaceSearchHero() {
                                     {t('mobile.shop.signInShort')}
                                 </ScaledText>
                             </Pressable>
-                        )}
+                        ) : null}
                     </View>
                 </View>
 

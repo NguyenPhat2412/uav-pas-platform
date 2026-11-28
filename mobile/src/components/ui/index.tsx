@@ -80,7 +80,7 @@ export function Screen({children, onRefresh, refreshing = false, scroll = true, 
     const scrolled = useRef(0);
     const insets = useSafeAreaInsets();
     const pathname = usePathname();
-    const isTabRoot = /^\/(customer|operations)\/(?:\(tabs\)\/)?(home|missions|services|support|account|sar|fleet|weather)\/?$/.test(pathname);
+    const isTabRoot = /^\/(customer|operations)\/(?:\(tabs\)\/)?(home|missions|services|notifications|account|sar|fleet|weather)\/?$/.test(pathname);
     const top = edges.includes('top') ? insets.top : 0;
     const reveal = useCallback(() => {
         requestAnimationFrame(() => {

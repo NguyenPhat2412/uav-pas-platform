@@ -269,14 +269,14 @@ export function ProviderListingsScreen() {
                                             label={moderationStatusLabel(item.moderationStatus)}
                                             background={
                                                 item.moderationStatus === 'PUBLISHED'
-                                                    ? colors.emeraldLight
+                                                    ? colors.primaryLight
                                                     : item.moderationStatus === 'REJECTED'
                                                       ? colors.dangerLight
                                                       : colors.warningLight
                                             }
                                             color={
                                                 item.moderationStatus === 'PUBLISHED'
-                                                    ? colors.emerald
+                                                    ? colors.primary
                                                     : item.moderationStatus === 'REJECTED'
                                                       ? colors.danger
                                                       : colors.warning

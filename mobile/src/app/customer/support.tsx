@@ -9,15 +9,13 @@ export interface RouteMeta {
 }
 
 export const ROUTE_META: RouteMeta = {
-    id: 'customer.tabs.support',
+    id: 'customer.support',
     portal: 'customer',
     section: 'support',
-    requiresAuth: true,
+    requiresAuth: false,
 };
 
-/**
- * Expo Router tab screen entry for customer direct contact and 2-way live support chat.
- */
+/** Expo Router stack route for customer AI concierge, FAQs & live 2-way support chat. */
 export default function CustomerSupportRoute() {
     return <PublicSupportSheetScreen/>;
 }

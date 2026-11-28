@@ -1,16 +1,19 @@
 import React from 'react';
 import {NativeTabs} from 'expo-router/native-tabs';
-import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
+import {useNotifications} from '@/hooks/useNotifications';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {colors} from '@/styles/tokens';
 
 /**
- * System Liquid Glass tab bar ordered along the e-commerce buyer & seller journey:
- * Trang chủ -> Khám phá -> Đơn bay -> Hỗ trợ -> Tôi
+ * System Liquid Glass tab bar aligned with Shopee buyer & seller journey:
+ * Trang chủ -> Khám phá -> Dự án -> Thông báo -> Tôi
  */
 export default function CustomerTabs() {
     const {t} = useI18n();
-    const {unreadCount} = usePublicSupportSession(false);
+    const {status} = useAuth();
+    const {unreadCount} = useNotifications();
+    const badgeCount = status === 'signed-in' ? unreadCount : 0;
     return (
         <NativeTabs tintColor={colors.primary} minimizeBehavior="never" disableTransparentOnScrollEdge>
             <NativeTabs.Trigger name="home">
@@ -25,10 +28,10 @@ export default function CustomerTabs() {
                 <NativeTabs.Trigger.Icon sf={{default: 'folder', selected: 'folder.fill'}} md="folder"/>
                 <NativeTabs.Trigger.Label>{t('mobile.overnight.navProjects')}</NativeTabs.Trigger.Label>
             </NativeTabs.Trigger>
-            <NativeTabs.Trigger name="support">
-                <NativeTabs.Trigger.Icon sf={{default: 'bubble.left.and.text.bubble.right', selected: 'bubble.left.and.text.bubble.right.fill'}} md="support_agent"/>
-                <NativeTabs.Trigger.Label>{t('mobile.nav.support')}</NativeTabs.Trigger.Label>
-                {unreadCount > 0 && <NativeTabs.Trigger.Badge>{unreadCount > 99 ? '99+' : String(unreadCount)}</NativeTabs.Trigger.Badge>}
+            <NativeTabs.Trigger name="notifications">
+                <NativeTabs.Trigger.Icon sf={{default: 'bell', selected: 'bell.fill'}} md="notifications"/>
+                <NativeTabs.Trigger.Label>{t('nav.notifications')}</NativeTabs.Trigger.Label>
+                {badgeCount > 0 && <NativeTabs.Trigger.Badge>{badgeCount > 99 ? '99+' : String(badgeCount)}</NativeTabs.Trigger.Badge>}
             </NativeTabs.Trigger>
             <NativeTabs.Trigger name="account">
                 <NativeTabs.Trigger.Icon sf={{default: 'person.crop.circle', selected: 'person.crop.circle.fill'}} md="account_circle"/>

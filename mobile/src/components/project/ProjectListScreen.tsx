@@ -5,9 +5,7 @@ import {
     ChevronRight,
     Compass,
     FolderKanban,
-    Layers,
     MapPin,
-    PackageCheck,
     Plus,
     Radar,
 } from 'lucide-react-native';
@@ -17,7 +15,6 @@ import {resolveProjectCoverSource} from '@/components/marketplace/catalog/listin
 import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
 import {
     AppText,
-    Badge,
     Button,
     Card,
     ChipGroup,
@@ -39,9 +36,8 @@ import {colors, radius, spacing} from '@/styles/tokens';
 type ProjectFilter = 'ALL' | 'WITH_PLAN' | 'NEW';
 
 /**
- * Rich Visual Customer Projects Hub (`GET /api/v1/projects`):
- * Summary KPIs -> Filter tabs -> Visual Project Cards with domain imagery & quick actions
- * -> Recommended packages grid so the screen stays rich and actionable.
+ * Compact Visual Customer Projects Hub (`GET /api/v1/projects`) in strict 60-30-10 palette:
+ * 3 KPI counters -> Search & Filter -> Scannable Photo Project Cards -> Suggested Packages.
  */
 export function ProjectListScreen() {
     const {t} = useI18n();
@@ -65,12 +61,8 @@ export function ProjectListScreen() {
     }, [projects]);
 
     const visibleProjects = useMemo(() => {
-        if (filter === 'WITH_PLAN') {
-            return projects.filter(p => (p.activeSubscriptionCount ?? 0) > 0);
-        }
-        if (filter === 'NEW') {
-            return projects.filter(p => (p.activeSubscriptionCount ?? 0) === 0);
-        }
+        if (filter === 'WITH_PLAN') return projects.filter(p => (p.activeSubscriptionCount ?? 0) > 0);
+        if (filter === 'NEW') return projects.filter(p => (p.activeSubscriptionCount ?? 0) === 0);
         return projects;
     }, [filter, projects]);
 
@@ -110,21 +102,15 @@ export function ProjectListScreen() {
             <View style={styles.statsRow}>
                 <Card style={styles.statTile}>
                     <ScaledText style={styles.statVal}>{totals.count}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {t('mobile.shop.projectStatsTotal')}
-                    </AppText>
+                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsTotal')}</AppText>
                 </Card>
                 <Card style={styles.statTile}>
                     <ScaledText style={[styles.statVal, styles.statPrimary]}>{totals.subs}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {t('mobile.shop.projectStatsActive')}
-                    </AppText>
+                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsActive')}</AppText>
                 </Card>
                 <Card style={styles.statTile}>
                     <ScaledText style={styles.statVal}>{totals.orders}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {t('mobile.shop.projectStatsOrders')}
-                    </AppText>
+                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsOrders')}</AppText>
                 </Card>
             </View>
 
@@ -170,6 +156,8 @@ export function ProjectListScreen() {
                 visibleProjects.map(project => {
                     const cleanName = cleanEntityName(project.name);
                     const cover = resolveProjectCoverSource(cleanName, project.province);
+                    const subsText = t('mobile.overnight.projectSubsCount', {count: project.activeSubscriptionCount ?? 0});
+                    const ordersText = t('mobile.overnight.projectOrdersCount', {count: project.missionCount ?? 0});
                     return (
                         <Card
                             key={project.id}
@@ -183,73 +171,42 @@ export function ProjectListScreen() {
                             accessibilityLabel={cleanName}>
                             <View style={styles.cardMain}>
                                 <View style={styles.thumbWrap}>
-                                    <Image
-                                        source={cover}
-                                        style={styles.thumb}
-                                        resizeMode="cover"
-                                        accessibilityLabel={cleanName}
-                                    />
+                                    <Image source={cover} style={styles.thumb} resizeMode="cover" accessibilityLabel={cleanName}/>
                                     {project.areaGeoJson ? (
-                                        <View style={styles.zoneTag}>
+                                        <View style={styles.zoneDot}>
                                             <Radar size={10} color={colors.white}/>
                                         </View>
                                     ) : null}
                                 </View>
                                 <View style={styles.flex}>
                                     <View style={styles.titleRow}>
-                                        <AppText variant="title" numberOfLines={2} style={styles.flex}>
+                                        <AppText variant="title" numberOfLines={2} style={styles.title}>
                                             {cleanName}
                                         </AppText>
                                         <ChevronRight size={17} color={colors.muted}/>
                                     </View>
                                     <View style={styles.metaRow}>
-                                        <MapPin size={12} color={colors.slate}/>
+                                        <MapPin size={12} color={colors.muted}/>
                                         <AppText variant="caption" numberOfLines={1} style={styles.flex}>
                                             {project.province}
                                         </AppText>
                                     </View>
-                                    <View style={styles.badgeRow}>
-                                        <Badge
-                                            icon={Layers}
-                                            label={t('mobile.overnight.projectSubsCount', {
-                                                count: project.activeSubscriptionCount ?? 0,
-                                            })}
-                                            background={colors.primaryLight}
-                                            color={colors.primary}
-                                        />
-                                        <Badge
-                                            icon={PackageCheck}
-                                            label={t('mobile.overnight.projectOrdersCount', {
-                                                count: project.missionCount ?? 0,
-                                            })}
-                                            background={colors.slateLight}
-                                            color={colors.slateDark}
-                                        />
+                                    <View style={styles.bottomRow}>
+                                        <ScaledText style={styles.countsText} numberOfLines={1}>
+                                            {subsText} · {ordersText}
+                                        </ScaledText>
+                                        <Pressable
+                                            accessibilityRole="button"
+                                            accessibilityLabel={`${t('mobile.shop.projectAddServiceCta')} ${cleanName}`}
+                                            onPress={() => router.navigate('/customer/services')}
+                                            style={({pressed}) => [styles.addPill, pressed && styles.pressed]}>
+                                            <Plus size={12} color={colors.primary}/>
+                                            <ScaledText style={styles.addPillText} numberOfLines={1}>
+                                                {t('mobile.shop.projectAddServiceCta')}
+                                            </ScaledText>
+                                        </Pressable>
                                     </View>
                                 </View>
-                            </View>
-
-                            <View style={styles.cardFooter}>
-                                {project.areaGeoJson ? (
-                                    <Badge
-                                        icon={Radar}
-                                        label={t('mobile.shop.projectZoneBadge')}
-                                        background={colors.emeraldLight}
-                                        color={colors.emerald}
-                                    />
-                                ) : (
-                                    <View/>
-                                )}
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`${t('mobile.shop.projectAddServiceCta')} ${cleanName}`}
-                                    onPress={() => router.navigate('/customer/services')}
-                                    style={({pressed}) => [styles.addPlanBtn, pressed && styles.pressed]}>
-                                    <Plus size={13} color={colors.primary}/>
-                                    <ScaledText style={styles.addPlanText} numberOfLines={1}>
-                                        {t('mobile.shop.projectAddServiceCta')}
-                                    </ScaledText>
-                                </Pressable>
                             </View>
                         </Card>
                     );
@@ -292,49 +249,18 @@ const styles = StyleSheet.create({
     statVal: {fontSize: 20, fontWeight: '800', color: colors.text},
     statPrimary: {color: colors.primary},
     controls: {gap: spacing.sm},
-    projectCard: {padding: spacing.md, gap: spacing.sm},
-    cardMain: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
-    thumbWrap: {
-        width: 82,
-        height: 82,
-        borderRadius: radius.control,
-        overflow: 'hidden',
-        backgroundColor: colors.slateLight,
-    },
+    projectCard: {padding: spacing.sm + 2, gap: 0},
+    cardMain: {flexDirection: 'row', gap: spacing.md, alignItems: 'center'},
+    thumbWrap: {width: 74, height: 74, borderRadius: radius.control, overflow: 'hidden', backgroundColor: colors.slateLight},
     thumb: {width: '100%', height: '100%'},
-    zoneTag: {
-        position: 'absolute',
-        bottom: 4,
-        right: 4,
-        width: 20,
-        height: 20,
-        borderRadius: 10,
-        backgroundColor: colors.emerald,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    zoneDot: {position: 'absolute', bottom: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center'},
     titleRow: {flexDirection: 'row', alignItems: 'flex-start', gap: 4},
+    title: {flex: 1, fontSize: 15, lineHeight: 20},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2},
-    badgeRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: 6},
-    cardFooter: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: spacing.sm,
-        paddingTop: spacing.xs,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: colors.border,
-    },
-    addPlanBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        borderRadius: radius.control,
-        backgroundColor: colors.primaryLight,
-    },
-    addPlanText: {fontSize: 12, fontWeight: '700', color: colors.primary},
+    bottomRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, marginTop: 6},
+    countsText: {fontSize: 12, fontWeight: '700', color: colors.slateDark},
+    addPill: {flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.control, backgroundColor: colors.primaryLight},
+    addPillText: {fontSize: 11.5, fontWeight: '700', color: colors.primary},
     recSection: {gap: spacing.sm, marginTop: spacing.xs},
     viewAll: {color: colors.primary, fontWeight: '700'},
     flex: {flex: 1},

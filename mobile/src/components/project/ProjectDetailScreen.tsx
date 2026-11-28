@@ -35,7 +35,7 @@ function statusBadgeTone(status: ProjectSubscriptionStatus, t: (key: string) => 
     if (status === 'ENDED') {
         return {label: t('mobile.overnight.subEnded'), bg: colors.slateLight, fg: colors.slateDark};
     }
-    return {label: t('mobile.overnight.subActive'), bg: colors.emeraldLight, fg: colors.emerald};
+    return {label: t('mobile.overnight.subActive'), bg: colors.primaryLight, fg: colors.primary};
 }
 
 /**
