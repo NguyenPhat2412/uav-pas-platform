@@ -91,10 +91,10 @@ function CustomerShopeeHomeBody() {
 
     return (
         <div className="flex flex-1 flex-col gap-4 bg-background p-3.5 sm:p-5">
-            {/* Search Bar + Single Primary CTA */}
+            {/* Signature Shopee Crimson Brand Search Header */}
             <form
                 onSubmit={handleSearch}
-                className="flex flex-wrap items-center gap-2.5 rounded-panel border border-slate-200 bg-card p-3"
+                className="flex flex-wrap items-center gap-2.5 rounded-panel bg-gradient-to-r from-[#8c1715] via-[#ab2523] to-[#cf352e] p-3.5 shadow-sm"
             >
                 <label className="relative min-w-[200px] flex-1">
                     <span className="sr-only">{t('common.search')}</span>
@@ -104,12 +104,12 @@ function CustomerShopeeHomeBody() {
                         value={searchText}
                         onChange={e => setSearchText(e.target.value)}
                         placeholder={t('marketplaceShop.searchPlaceholder')}
-                        className="h-11 w-full rounded-control border border-slate-200 bg-white pr-3 pl-10 text-sm text-slate-900 outline-none focus:border-primary"
+                        className="h-11 w-full rounded-control border border-white/20 bg-white pr-3 pl-10 text-sm text-slate-900 shadow-xs outline-none focus:border-white"
                     />
                 </label>
                 <Link
                     href="/customer/services"
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-control bg-primary px-4 text-xs font-bold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-control bg-slate-950 px-4 text-xs font-bold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-slate-800"
                 >
                     {t('marketplaceShop.subscribeForProject')}
                 </Link>

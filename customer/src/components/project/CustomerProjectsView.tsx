@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {FolderKanban, MapPin, Pencil, Plus, Search, Trash2} from 'lucide-react';
+import {FolderKanban, MapPin, Pencil, Plus, Radar, Search, Trash2} from 'lucide-react';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {Status} from '@/components/customer/CustomerUi';
 import {ProjectSubscriptionsSection} from '@/components/project/ProjectSubscriptionsSection';
@@ -16,6 +16,7 @@ import {useMissions} from '@/hooks/useCustomerMissions';
 import {useCustomerProjects, useProjectActions} from '@/hooks/useCustomerProjects';
 import {ApiError} from '@/lib/api';
 import {formatShortDate} from '@/lib/format';
+import {resolveEntityCoverImage} from '@/lib/marketplace/cover-resolver';
 import {toMissionSlug} from '@/lib/url-slugs';
 import {useI18n} from '@/providers/I18nContext';
 import type {CustomerProject} from '@/types/project.types';
@@ -137,23 +138,43 @@ function CustomerProjectsView() {
                         <div className="grid gap-2">
                             {projects.map(proj => {
                                 const selected = activeProject?.id === proj.id;
+                                const thumbSrc = resolveEntityCoverImage(proj.name, proj.province);
                                 return (
                                     <button
                                         key={proj.id}
                                         type="button"
                                         onClick={() => setSelectedId(proj.id)}
-                                        className={`flex w-full cursor-pointer flex-col gap-1 rounded-panel border p-3.5 text-left transition-colors ${
+                                        className={`flex w-full cursor-pointer items-center gap-3 rounded-panel border p-3 text-left transition-colors ${
                                             selected
                                                 ? 'border-primary bg-uav-red-light/50'
                                                 : 'border-slate-200 bg-card hover:bg-slate-50'
                                         }`}
                                     >
-                                        <strong className="line-clamp-2 text-sm font-semibold text-slate-900">
-                                            {proj.name}
-                                        </strong>
-                                        <span className="inline-flex items-center gap-1 truncate whitespace-nowrap text-xs text-slate-500">
-                                            <MapPin size={12} aria-hidden="true"/>
-                                            {proj.province}
+                                        <span className="relative h-13 w-13 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={thumbSrc}
+                                                alt={proj.name}
+                                                loading="lazy"
+                                                className="h-full w-full object-cover"
+                                            />
+                                            {proj.areaGeoJson && (
+                                                <span
+                                                    title={t('missionMonitor.planTitle')}
+                                                    className="absolute right-1 bottom-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white shadow-xs"
+                                                >
+                                                    <Radar size={9} aria-hidden="true"/>
+                                                </span>
+                                            )}
+                                        </span>
+                                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                                            <strong className="line-clamp-2 text-sm font-semibold text-slate-900">
+                                                {proj.name}
+                                            </strong>
+                                            <span className="inline-flex items-center gap-1 truncate whitespace-nowrap text-xs text-slate-500">
+                                                <MapPin size={12} aria-hidden="true"/>
+                                                {proj.province}
+                                            </span>
                                         </span>
                                     </button>
                                 );

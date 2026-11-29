@@ -132,10 +132,21 @@ export function MarketplaceListingCard({
                             </span>
                         </div>
                     )}
-                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start">
-                        <span className="rounded-badge bg-slate-950/80 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
-                            {typeText(item.listingType)}
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-badge bg-primary px-2 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                            <CheckCircle2 size={11} aria-hidden="true"/>
+                            <span>Mall</span>
                         </span>
+                        {item.deliverySlaHours != null ? (
+                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-950/75 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs tabular-nums">
+                                <Clock3 size={11} aria-hidden="true"/>
+                                {item.deliverySlaHours}h
+                            </span>
+                        ) : (
+                            <span className="rounded-badge bg-slate-950/75 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+                                {typeText(item.listingType)}
+                            </span>
+                        )}
                     </div>
                 </Link>
 
@@ -152,40 +163,33 @@ export function MarketplaceListingCard({
 
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 tabular-nums">
                         <span className="inline-flex items-center gap-1">
-                            <MapPin size={13} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                            <MapPin size={12} className="shrink-0 text-slate-400" aria-hidden="true"/>
                             {item.province}
                         </span>
-                        {item.deliverySlaHours != null && (
-                            <span className="inline-flex items-center gap-1">
-                                <Clock3 size={13} className="shrink-0 text-slate-400" aria-hidden="true"/>
-                                {item.deliverySlaHours}h
-                            </span>
-                        )}
+                        <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600">
+                            {typeText(item.listingType)}
+                        </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 tabular-nums">
+                    <div className="flex items-baseline gap-1 pt-0.5 tabular-nums">
                         <span className="text-base font-bold text-primary">
                             {formatVndCompact(item.basePriceVnd)}
                         </span>
                         <span className="text-[11px] text-slate-500">/ {unitText(item.pricingModel)}</span>
-                        {!isEnhancedCard && (
-                            <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                {t('marketplaceShop.illustrative')}
-                            </span>
-                        )}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-600 tabular-nums">
-                        <span className="inline-flex items-center gap-1 rounded-badge bg-uav-red-light px-2 py-0.5 text-[11px] leading-tight font-semibold text-primary">
-                            <CheckCircle2 size={12} className="shrink-0" aria-hidden="true"/>
-                            <span>{t('publicSite.catalog.verifiedPartner')}</span>
-                        </span>
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
                         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-slate-700">
                             <Star size={12} className="shrink-0 fill-amber-400 text-amber-500" aria-hidden="true"/>
                             {badge.reviewCount > 0
                                 ? `${badge.ratingAvg.toFixed(1)} (${badge.reviewCount})`
                                 : t('publicSite.catalog.newListing')}
                         </span>
+                        {badge.verified && (
+                            <span className="truncate text-[11px] font-medium text-slate-500">
+                                {t('publicSite.catalog.verifiedPartner')}
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>
