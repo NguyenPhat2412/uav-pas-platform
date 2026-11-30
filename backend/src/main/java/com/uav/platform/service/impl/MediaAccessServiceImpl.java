@@ -2,6 +2,7 @@ package com.uav.platform.service.impl;
 
 import com.uav.platform.dao.IEquipmentDao;
 import com.uav.platform.dao.IMissionDao;
+import com.uav.platform.dao.IProviderProfileDao;
 import com.uav.platform.dao.IStationDao;
 import com.uav.platform.dao.IUavDao;
 import com.uav.platform.entity.MediaAsset;
@@ -12,6 +13,7 @@ import com.uav.platform.service.PermissionService;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,9 @@ public class MediaAccessServiceImpl implements MediaAccessService {
     private final IStationDao stations;
     private final IUavDao uavs;
     private final IEquipmentDao equipment;
+
+    @Autowired(required = false)
+    private IProviderProfileDao providerProfiles;
 
     @Override
     public com.uav.platform.dao.base.HibernateSpecification<MediaAsset> readableBy(String actor) {
@@ -84,6 +89,25 @@ public class MediaAccessServiceImpl implements MediaAccessService {
                 if (!permissions.has(auth, write ? "INVENTORY_ITEM_UPDATE" : "INVENTORY_VIEW")
                         || !equipment.existsById(resourceId)) throw denied();
             }
+            case "PROVIDER_DOCUMENT" -> {
+                if (providerProfiles == null) throw denied();
+                var provider = providerProfiles.findById(resourceId).orElseThrow(MediaAccessServiceImpl::denied);
+                boolean isOwner =
+                        provider.getUser() != null
+                                && java.util.Objects.equals(provider.getUser().getUsername(), actor);
+                if (write) {
+                    if (!isOwner
+                            || provider.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {
+                        throw denied();
+                    }
+                } else {
+                    boolean canModerate =
+                            permissions.has(auth, "MARKETPLACE_MODERATE")
+                                    || permissions.has(auth, "MEDIA_VIEW")
+                                    || permissions.has(auth, "MEDIA_DELETE");
+                    if (!isOwner && !canModerate) throw denied();
+                }
+            }
             default -> throw new IllegalArgumentException("Unsupported linked resource type");
         }
     }
@@ -99,9 +123,12 @@ public class MediaAccessServiceImpl implements MediaAccessService {
         requireLink(asset.getLinkedEntityType(), asset.getLinkedEntityId(), actor, write);
         if (!java.util.Objects.equals(asset.getUploadedBy(), actor)
                 && !permissions.has(auth, "MEDIA_DELETE")) {
-            // Mission participants may view confirmed linked outputs but cannot overwrite another
-            // uploader's file.
-            if (write || !"MISSION".equals(asset.getLinkedEntityType())) throw denied();
+            // Mission participants and KYC moderators may view confirmed linked files but cannot overwrite them.
+            boolean delegatedRead =
+                    !write
+                            && ("MISSION".equals(asset.getLinkedEntityType())
+                                    || "PROVIDER_DOCUMENT".equals(asset.getLinkedEntityType()));
+            if (!delegatedRead) throw denied();
         }
     }
 

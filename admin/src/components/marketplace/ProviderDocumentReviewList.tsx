@@ -63,6 +63,7 @@ export function ProviderDocumentReviewList({
         const isImagePreview = Boolean(
             resolvedUrl && /^https?:\/\/.+\.(?:png|jpe?g|webp)(\?.*)?$/i.test(resolvedUrl),
         );
+        const isManagedStorage = Boolean(doc.mediaAssetId);
         const upperStatus = (doc.status || 'PENDING').toUpperCase();
         const statusTone =
             upperStatus === 'APPROVED' || upperStatus === 'VERIFIED'
@@ -83,6 +84,11 @@ export function ProviderDocumentReviewList({
                             <span className={`rounded-badge border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${statusTone}`}>
                                 {docStatusLabel(doc.status)}
                             </span>
+                            {isManagedStorage && (
+                                <span className="rounded-badge border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-slate-700">
+                                    R2 / MinIO
+                                </span>
+                            )}
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted">
                             <span className="font-mono">

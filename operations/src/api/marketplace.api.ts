@@ -42,6 +42,30 @@ export const marketplaceApi = {
         apiClient.post<ProviderDocument>(API_ROUTES.marketplace.providerDocuments, payload),
     deleteDocument: (id: number) =>
         apiClient.delete<void>(API_ROUTES.marketplace.providerDocumentById(id)),
+    uploadDocumentFile: async (file: File): Promise<{mediaId: number}> => {
+        const mime = file.type || 'application/octet-stream';
+        const signed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerDocumentUploadUrl,
+            {
+                originalName: file.name,
+                contentType: mime,
+                size: file.size,
+                type: mime === 'application/pdf' ? 'DOCUMENT' : 'IMAGE',
+            },
+        );
+        const putRes = await fetch(signed.url, {
+            method: 'PUT',
+            headers: {'If-None-Match': '*', 'Content-Type': mime},
+            body: file,
+        });
+        if (!putRes.ok) {
+            throw new Error(`Tải tệp lên kho lưu trữ thất bại (HTTP ${putRes.status}).`);
+        }
+        await apiClient.post(API_ROUTES.marketplace.providerDocumentUploadConfirm(signed.mediaId));
+        return {mediaId: signed.mediaId};
+    },
+    getDocumentDownloadUrl: (id: number) =>
+        apiClient.get<{mediaId: number; url: string}>(API_ROUTES.marketplace.providerDocumentDownloadUrl(id)),
 
     // 2. Dịch vụ của tôi (/api/v1/marketplace/provider/listings & /from-template)
     listServiceTemplates: () =>

@@ -127,6 +127,14 @@ export function useProviderStudioMutations() {
                 mobileMarketplaceApi.addDocument(payload),
             onSettled: refresh,
         }),
+        uploadDocumentAsset: useMutation({
+            mutationFn: (asset: {
+                uri: string;
+                fileName: string;
+                mimeType: string;
+                fileSize: number;
+            }) => mobileMarketplaceApi.uploadDocumentAsset(asset),
+        }),
         deleteDocument: useMutation({
             mutationFn: (id: number) => mobileMarketplaceApi.deleteDocument(id),
             onSettled: refresh,

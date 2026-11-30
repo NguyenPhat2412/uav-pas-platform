@@ -655,7 +655,10 @@ public final class ApiRoutes {
         public static final String ME = "/me";
         public static final String SUBMIT_VERIFICATION = "/submit-verification";
         public static final String DOCUMENTS = "/documents";
+        public static final String DOCUMENT_UPLOAD_URL = "/documents/upload-url";
+        public static final String DOCUMENT_UPLOAD_CONFIRM = "/documents/upload-confirm/{mediaId}";
         public static final String DOCUMENT_BY_ID = "/documents/{id}";
+        public static final String DOCUMENT_DOWNLOAD_URL = "/documents/{id}/download-url";
         public static final String LISTINGS = "/listings";
         public static final String LISTINGS_FROM_TEMPLATE = "/listings/from-template";
         public static final String LISTING_BY_ID = "/listings/{id}";

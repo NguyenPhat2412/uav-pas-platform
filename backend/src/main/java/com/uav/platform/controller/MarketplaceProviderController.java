@@ -3,6 +3,7 @@ package com.uav.platform.controller;
 import com.uav.platform.config.ApiRoutes;
 import com.uav.platform.dto.request.CreateListingFromTemplateRequest;
 import com.uav.platform.dto.request.MarketplaceListingUpsertRequest;
+import com.uav.platform.dto.request.MediaUploadRequest;
 import com.uav.platform.dto.request.MissionBidCreateRequest;
 import com.uav.platform.dto.request.PayoutCreateRequest;
 import com.uav.platform.dto.request.ProviderDocumentCreateRequest;
@@ -16,6 +17,7 @@ import com.uav.platform.dto.request.ProviderPilotUpsertRequest;
 import com.uav.platform.dto.request.ProviderUavCreateRequest;
 import com.uav.platform.dto.request.ProviderUavUpdateRequest;
 import com.uav.platform.dto.response.MarketplaceListingResponse;
+import com.uav.platform.dto.response.MediaAssetResponse;
 import com.uav.platform.dto.response.MissionBidResponse;
 import com.uav.platform.dto.response.MissionResponse;
 import com.uav.platform.dto.response.ProviderDocumentResponse;
@@ -26,8 +28,10 @@ import com.uav.platform.dto.response.ProviderPilotResponse;
 import com.uav.platform.dto.response.ProviderProfileResponse;
 import com.uav.platform.dto.response.ProviderUavResponse;
 import com.uav.platform.dto.response.ProviderWalletResponse;
+import com.uav.platform.dto.response.SignedMediaUrlResponse;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.service.ProviderDocumentMediaService;
 
 import jakarta.validation.Valid;
 
@@ -54,6 +58,7 @@ public class MarketplaceProviderController {
 
     private final MarketplaceProviderService providerService;
     private final MarketplaceProviderFleetService fleetService;
+    private final ProviderDocumentMediaService documentMediaService;
 
     @GetMapping(ApiRoutes.Marketplace.ME)
     public ResponseEntity<ProviderProfileResponse> getMyProfile(Authentication auth) {
@@ -89,6 +94,25 @@ public class MarketplaceProviderController {
     @GetMapping(ApiRoutes.Marketplace.DOCUMENTS)
     public ResponseEntity<List<ProviderDocumentResponse>> listDocuments(Authentication auth) {
         return ResponseEntity.ok(fleetService.listMyDocuments(auth.getName()));
+    }
+
+    @PostMapping(ApiRoutes.Marketplace.DOCUMENT_UPLOAD_URL)
+    public ResponseEntity<SignedMediaUrlResponse> requestDocumentUploadUrl(
+            @Valid @RequestBody MediaUploadRequest request, Authentication auth) {
+        return ResponseEntity.status(201)
+                .body(documentMediaService.requestUploadUrl(request, auth.getName()));
+    }
+
+    @PostMapping(ApiRoutes.Marketplace.DOCUMENT_UPLOAD_CONFIRM)
+    public ResponseEntity<MediaAssetResponse> confirmDocumentUpload(
+            @PathVariable Long mediaId, Authentication auth) {
+        return ResponseEntity.ok(documentMediaService.confirmUpload(mediaId, auth.getName()));
+    }
+
+    @GetMapping(ApiRoutes.Marketplace.DOCUMENT_DOWNLOAD_URL)
+    public ResponseEntity<SignedMediaUrlResponse> getDocumentDownloadUrl(
+            @PathVariable Long id, Authentication auth) {
+        return ResponseEntity.ok(documentMediaService.downloadUrl(id, auth.getName()));
     }
 
     @PostMapping(ApiRoutes.Marketplace.DOCUMENTS)

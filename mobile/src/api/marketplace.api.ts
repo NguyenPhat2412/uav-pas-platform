@@ -1,4 +1,4 @@
-import {apiClient, API_ROUTES} from '@/lib/api/client';
+import {apiClient, API_ROUTES, uploadToSignedUrl} from '@/lib/api/client';
 import {buildQueryString} from '@/shared/lib/format';
 import type {Mission} from '@/shared/types/mission.types';
 import type {
@@ -140,6 +140,26 @@ export const mobileMarketplaceApi = {
         apiClient.post<ProviderDocument>(API_ROUTES.marketplace.providerDocuments, payload),
     deleteDocument: (id: number) =>
         apiClient.delete<void>(API_ROUTES.marketplace.providerDocumentById(id)),
+    uploadDocumentAsset: async (asset: {
+        uri: string;
+        fileName: string;
+        mimeType: string;
+        fileSize: number;
+    }): Promise<{mediaId: number}> => {
+        const mime = asset.mimeType || 'image/jpeg';
+        const signed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerDocumentUploadUrl,
+            {
+                originalName: asset.fileName,
+                contentType: mime,
+                size: asset.fileSize,
+                type: mime === 'application/pdf' ? 'DOCUMENT' : 'IMAGE',
+            },
+        );
+        await uploadToSignedUrl(signed.url, asset.uri, mime);
+        await apiClient.post(API_ROUTES.marketplace.providerDocumentUploadConfirm(signed.mediaId));
+        return {mediaId: signed.mediaId};
+    },
 
     listMyListings: (signal?: AbortSignal) =>
         apiClient.get<MarketplaceListing[]>(API_ROUTES.marketplace.providerListings, {signal}),

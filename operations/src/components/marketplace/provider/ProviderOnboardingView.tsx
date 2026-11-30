@@ -127,6 +127,10 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             setErrorMsg(t('opsMarketplace.onboarding.actions.errorUrl'));
             return;
         }
+        if (!docForm.mediaAssetId && !trimmedUrl) {
+            setErrorMsg('Vui lòng tải ảnh/PDF hồ sơ lên kho lưu trữ hoặc nhập đường dẫn minh chứng https://...');
+            return;
+        }
         try {
             if (!profile) {
                 await upsertProfile.mutateAsync({
@@ -142,7 +146,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                 documentNumber: docForm.documentNumber?.trim() || undefined,
                 fileUrl: trimmedUrl,
             });
-            setDocForm({documentType: 'PILOT_CERTIFICATE', title: '', documentNumber: '', fileUrl: ''});
+            setDocForm({documentType: 'PILOT_CERTIFICATE', title: '', documentNumber: '', fileUrl: '', mediaAssetId: undefined});
         } catch (err) {
             setErrorMsg(extractActionableError(err, t('opsMarketplace.onboarding.documents.saveFirstHint')));
         }

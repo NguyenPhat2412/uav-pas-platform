@@ -66,12 +66,14 @@ import com.uav.platform.mapper.MissionMapper;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MarketplaceEscrowService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.service.MediaService;
 import com.uav.platform.service.MissionAccessService;
 import com.uav.platform.service.MissionResourceService;
 import com.uav.platform.service.SystemConfigService;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -98,6 +100,9 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     private final IProviderWalletDao wallets;
     private final IProviderPayoutDao payouts;
     private final IWalletTransactionDao ledger;
+
+    @Autowired(required = false)
+    private MediaService mediaService;
     private final IMissionBidDao bids;
     private final IServiceOfferingDao serviceOfferings;
     private final IMediaAssetDao mediaAssets;
@@ -289,6 +294,12 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
                                 "MEDIA_ACCESS_DENIED")
                         .at("mediaAssetId");
             }
+            if (!media.isConfirmed()) {
+                throw SystemException.conflict(
+                                "Tệp tài liệu chưa hoàn tất xác nhận tải lên. Vui lòng thử lại.",
+                                "MEDIA_NOT_CONFIRMED")
+                        .at("mediaAssetId");
+            }
             doc.setMediaAsset(media);
         }
         if (cleanUrl == null && doc.getMediaAsset() == null) {
@@ -317,7 +328,15 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             throw SystemException.conflict(
                     "Không thể xóa giấy tờ đã được phê duyệt.", "DOCUMENT_LOCKED");
         }
+        Long mediaId = doc.getMediaAsset() != null ? doc.getMediaAsset().getId() : null;
         documents.delete(doc);
+        if (mediaId != null && mediaService != null) {
+            try {
+                mediaService.delete(mediaId, username);
+            } catch (RuntimeException ignored) {
+                // Document row is removed; orphan media cleanup job handles any transient storage errors.
+            }
+        }
     }
 
     @Override

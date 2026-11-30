@@ -1,18 +1,17 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Building2, FileCheck2, Plus, Save, Send, Trash2, UserRound} from 'lucide-react-native';
+import {Building2, Save, Send, UserRound} from 'lucide-react-native';
 import {
-    AppText,
     Badge,
     Button,
     Card,
-    EmptyState,
     LoadingState,
     Screen,
     SectionTitle,
     TextField,
 } from '@/components/ui';
-import {GlassSelectCards, GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
+import {GlassSelectCards, type GlassOption} from '@/components/ui/GlassSelect';
+import {ProviderKycDocumentsCard} from '@/components/marketplace/provider/ProviderKycDocumentsCard';
 import {
     useMyProviderProfile,
     useProviderStudioMutations,
@@ -21,13 +20,12 @@ import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
-    DOCUMENT_TYPE_OPTIONS,
     extractActionableError,
     initialOnboardingForm,
     verificationStatusLabel,
 } from '@/shared/forms/marketplace-forms';
 import type {
-    ProviderDocumentType,
+    ProviderDocumentInput,
     ProviderOnboardingInput,
     ProviderType,
 } from '@/shared/types/marketplace.types';
@@ -42,10 +40,6 @@ export function ProviderOnboardingScreen() {
     const profile = profileQuery.data;
 
     const [overrides, setOverrides] = useState<Partial<ProviderOnboardingInput>>({});
-    const [docType, setDocType] = useState<ProviderDocumentType>('PILOT_CERTIFICATE');
-    const [docTitle, setDocTitle] = useState('');
-    const [docNumber, setDocNumber] = useState('');
-    const [docUrl, setDocUrl] = useState('');
 
     if (profileQuery.isPending) {
         return (
@@ -80,12 +74,6 @@ export function ProviderOnboardingScreen() {
         },
     ];
 
-    const docTypeOptions: GlassOption<ProviderDocumentType>[] = DOCUMENT_TYPE_OPTIONS.map(opt => ({
-        value: opt.value,
-        label: opt.label,
-        icon: FileCheck2,
-    }));
-
     const submitProfile = (submitForReview: boolean) => {
         if (!form.displayName.trim()) {
             toast.show(t('mobile.provider.displayNameRequired'), 'error');
@@ -115,37 +103,18 @@ export function ProviderOnboardingScreen() {
         );
     };
 
-    const handleAddDoc = () => {
-        if (!docTitle.trim()) {
-            toast.show(t('mobile.provider.docTitleRequired'), 'error');
-            return;
-        }
-        const trimmedUrl = docUrl.trim();
-        if (trimmedUrl && !/^https:\/\//i.test(trimmedUrl)) {
-            toast.show(t('mobile.provider.httpsUrlRequired'), 'error');
-            return;
-        }
-        mutations.addDocument.mutate(
-            {
-                documentType: docType,
-                title: docTitle.trim(),
-                documentNumber: docNumber.trim() || undefined,
-                fileUrl: trimmedUrl || undefined,
+    const handleAddDoc = (input: ProviderDocumentInput, onDone: () => void) => {
+        mutations.addDocument.mutate(input, {
+            onSuccess: () => {
+                onDone();
+                toast.show(t('mobile.provider.docAddedToast'), 'success');
             },
-            {
-                onSuccess: () => {
-                    setDocTitle('');
-                    setDocNumber('');
-                    setDocUrl('');
-                    toast.show(t('mobile.provider.docAddedToast'), 'success');
-                },
-                onError: err =>
-                    toast.show(
-                        extractActionableError(err, t('mobile.provider.saveError')),
-                        'error',
-                    ),
-            },
-        );
+            onError: err =>
+                toast.show(
+                    extractActionableError(err, t('mobile.provider.saveError')),
+                    'error',
+                ),
+        });
     };
 
     return (
@@ -263,64 +232,13 @@ export function ProviderOnboardingScreen() {
                 </View>
             </Card>
 
-            <Card>
-                <SectionTitle title={t('mobile.provider.docsSectionTitle')}/>
-                <GlassSelectField<ProviderDocumentType>
-                    label={t('mobile.provider.docTypeLabel')} required
-                    sheetTitle={t('mobile.provider.docTypeLabel')}
-                    value={docType}
-                    options={docTypeOptions}
-                    onChange={setDocType}
-                />
-                <TextField
-                    label={t('mobile.provider.docTitleLabel')} required
-                    value={docTitle}
-                    onChangeText={setDocTitle}
-                />
-                <TextField
-                    label={t('mobile.provider.docNumberLabel')} optional
-                    value={docNumber}
-                    onChangeText={setDocNumber}
-                />
-                <TextField
-                    label={t('mobile.provider.docUrlLabel')} optional
-                    placeholder="https://..."
-                    autoCapitalize="none"
-                    value={docUrl}
-                    onChangeText={setDocUrl}
-                />
-                <Button
-                    size="sm"
-                    icon={Plus}
-                    loading={mutations.addDocument.isPending}
-                    label={t('mobile.provider.addDocBtn')}
-                    onPress={handleAddDoc}
-                />
-
-                {!profile?.documents?.length ? (
-                    <EmptyState icon={FileCheck2} message={t('mobile.provider.noDocsYet')}/>
-                ) : (
-                    profile.documents.map(doc => (
-                        <View key={doc.id} style={styles.docItem}>
-                            <View style={styles.flex}>
-                                <AppText variant="small" style={styles.bold}>
-                                    {doc.title}
-                                </AppText>
-                                <AppText variant="caption">
-                                    {doc.documentType} · {doc.status}
-                                </AppText>
-                            </View>
-                            <Button
-                                size="sm"
-                                tone="ghost"
-                                icon={Trash2}
-                                label={t('mobile.provider.deleteDocBtn')}
-                                onPress={() => mutations.deleteDocument.mutate(doc.id)}
-                            />
-                        </View>
-                    ))
-                )}
-            </Card>
+            <ProviderKycDocumentsCard
+                documents={profile?.documents ?? []}
+                isAdding={mutations.addDocument.isPending}
+                onUploadAsset={asset => mutations.uploadDocumentAsset.mutateAsync(asset)}
+                onAddDocument={handleAddDoc}
+                onDeleteDocument={docId => mutations.deleteDocument.mutate(docId)}
+            />
         </Screen>
     );
 }
@@ -329,13 +247,4 @@ const styles = StyleSheet.create({
     row: {flexDirection: 'row', gap: spacing.sm},
     flex: {flex: 1},
     actions: {gap: spacing.xs},
-    bold: {fontWeight: '700', color: colors.text},
-    docItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-        paddingVertical: spacing.xs,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: colors.border,
-    },
 });

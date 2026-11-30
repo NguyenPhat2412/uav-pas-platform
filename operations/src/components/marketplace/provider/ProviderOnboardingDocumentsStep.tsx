@@ -1,6 +1,8 @@
 'use client';
 
-import {ExternalLink, FileCheck2, FileText, Plus, Trash2} from 'lucide-react';
+import {useRef, useState} from 'react';
+import {ExternalLink, FileCheck2, FileText, Image as ImageIcon, Loader2, Paperclip, Plus, Trash2, Upload, X} from 'lucide-react';
+import {marketplaceApi} from '@/api/marketplace.api';
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderDocumentChecklist} from '@/components/marketplace/provider/ProviderVerificationStepper';
 import {DOCUMENT_TYPE_CODES} from '@/forms/marketplace-forms';
@@ -41,6 +43,53 @@ export function ProviderOnboardingDocumentsStep({
     onNext,
 }: ProviderOnboardingDocumentsStepProps) {
     const {t} = useI18n();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [uploadingFile, setUploadingFile] = useState(false);
+    const [uploadErr, setUploadErr] = useState('');
+    const [uploadedFile, setUploadedFile] = useState<{
+        mediaId: number;
+        name: string;
+        previewUrl?: string;
+    } | null>(null);
+
+    const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+        if (!allowed.includes(file.type) || file.size > 25_000_000) {
+            setUploadErr('Chỉ hỗ trợ ảnh JPG/PNG/WebP hoặc PDF tối đa 25 MB.');
+            return;
+        }
+        setUploadErr('');
+        setUploadingFile(true);
+        try {
+            const {mediaId} = await marketplaceApi.uploadDocumentFile(file);
+            const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
+            setUploadedFile({mediaId, name: file.name, previewUrl});
+            onDocFormChange(s => ({
+                ...s,
+                title: s.title.trim() ? s.title : file.name.replace(/\.[^.]+$/, ''),
+                mediaAssetId: mediaId,
+            }));
+        } catch (err) {
+            setUploadErr(err instanceof Error ? err.message : 'Tải tệp hồ sơ thất bại.');
+        } finally {
+            setUploadingFile(false);
+        }
+    };
+
+    const clearUploadedFile = () => {
+        if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
+        setUploadedFile(null);
+        onDocFormChange(s => ({...s, mediaAssetId: undefined}));
+    };
+
+    const handleFormSubmit = (e: React.FormEvent) => {
+        onAddDocument(e);
+        if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
+        setUploadedFile(null);
+    };
 
     return (
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -63,74 +112,137 @@ export function ProviderOnboardingDocumentsStep({
             />
 
             <form
-                onSubmit={onAddDocument}
-                className="grid grid-cols-1 items-end gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-4"
+                onSubmit={handleFormSubmit}
+                className="space-y-3 rounded-xl bg-slate-50 p-4"
             >
-                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                    <span>
-                        {t('opsMarketplace.onboarding.documents.type')}
-                        <RequiredMark/>
-                    </span>
-                    <select
-                        className={INPUT_CLASS}
-                        value={docForm.documentType}
-                        onChange={e =>
-                            onDocFormChange(s => ({
-                                ...s,
-                                documentType: e.target.value as ProviderDocumentType,
-                            }))
-                        }
-                    >
-                        {DOCUMENT_TYPE_CODES.map(code => (
-                            <option key={code} value={code}>
-                                {t(`opsMarketplace.onboarding.documents.types.${code}`)}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                        <span>
+                            {t('opsMarketplace.onboarding.documents.type')}
+                            <RequiredMark/>
+                        </span>
+                        <select
+                            className={INPUT_CLASS}
+                            value={docForm.documentType}
+                            onChange={e =>
+                                onDocFormChange(s => ({
+                                    ...s,
+                                    documentType: e.target.value as ProviderDocumentType,
+                                }))
+                            }
+                        >
+                            {DOCUMENT_TYPE_CODES.map(code => (
+                                <option key={code} value={code}>
+                                    {t(`opsMarketplace.onboarding.documents.types.${code}`)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
 
-                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                    <span>
-                        {t('opsMarketplace.onboarding.documents.docTitle')}
-                        <RequiredMark/>
-                    </span>
+                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                        <span>
+                            {t('opsMarketplace.onboarding.documents.docTitle')}
+                            <RequiredMark/>
+                        </span>
+                        <input
+                            required
+                            className={INPUT_CLASS}
+                            value={docForm.title}
+                            onChange={e => onDocFormChange(s => ({...s, title: e.target.value}))}
+                            placeholder={t('opsMarketplace.onboarding.documents.docTitlePlaceholder')}
+                        />
+                    </label>
+
+                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                        <span>
+                            {t('opsMarketplace.onboarding.documents.docNumber')}
+                            <OptionalMark/>
+                        </span>
+                        <input
+                            className={INPUT_CLASS}
+                            value={docForm.documentNumber ?? ''}
+                            onChange={e => onDocFormChange(s => ({...s, documentNumber: e.target.value}))}
+                        />
+                    </label>
+
+                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                        <span>
+                            {t('opsMarketplace.onboarding.documents.fileUrl')}
+                            <OptionalMark/>
+                        </span>
+                        <input
+                            type="url"
+                            className={INPUT_CLASS}
+                            value={docForm.fileUrl ?? ''}
+                            onChange={e => onDocFormChange(s => ({...s, fileUrl: e.target.value}))}
+                            placeholder="https://..."
+                        />
+                    </label>
+                </div>
+
+                {uploadErr && (
+                    <p className="m-0 text-xs font-medium text-danger" role="alert">{uploadErr}</p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-slate-300 bg-white px-3.5 py-2.5">
                     <input
-                        required
-                        className={INPUT_CLASS}
-                        value={docForm.title}
-                        onChange={e => onDocFormChange(s => ({...s, title: e.target.value}))}
-                        placeholder={t('opsMarketplace.onboarding.documents.docTitlePlaceholder')}
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        onChange={e => void handleFileSelect(e)}
+                        className="hidden"
                     />
-                </label>
-
-                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                    <span>
-                        {t('opsMarketplace.onboarding.documents.docNumber')}
-                        <OptionalMark/>
-                    </span>
-                    <input
-                        className={INPUT_CLASS}
-                        value={docForm.documentNumber ?? ''}
-                        onChange={e => onDocFormChange(s => ({...s, documentNumber: e.target.value}))}
-                    />
-                </label>
-
-                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                    <span>
-                        {t('opsMarketplace.onboarding.documents.fileUrl')}
-                        <OptionalMark/>
-                    </span>
-                    <input
-                        type="url"
-                        className={INPUT_CLASS}
-                        value={docForm.fileUrl ?? ''}
-                        onChange={e => onDocFormChange(s => ({...s, fileUrl: e.target.value}))}
-                        placeholder="https://..."
-                    />
-                </label>
-
-                <div className="flex justify-end sm:col-span-2 lg:col-span-4">
-                    <Button type="submit" variant="secondary" disabled={isSaving}>
+                    {uploadedFile ? (
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            {uploadedFile.previewUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                    src={uploadedFile.previewUrl}
+                                    alt={uploadedFile.name}
+                                    className="h-10 w-10 shrink-0 rounded-control border border-slate-200 object-cover"
+                                />
+                            ) : (
+                                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
+                                    <Paperclip size={16} aria-hidden="true"/>
+                                </span>
+                            )}
+                            <div className="min-w-0 text-xs">
+                                <strong className="block truncate text-slate-900">{uploadedFile.name}</strong>
+                                <span className="text-[11px] text-slate-500">
+                                    R2 / MinIO · #{uploadedFile.mediaId}
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={clearUploadedFile}
+                                aria-label={t('common.close')}
+                                className="rounded-control p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                                <X size={14} aria-hidden="true"/>
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                                type="button"
+                                disabled={uploadingFile}
+                                onClick={() => fileInputRef.current?.click()}
+                                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-800 transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+                            >
+                                {uploadingFile ? (
+                                    <Loader2 size={14} className="animate-spin" aria-hidden="true"/>
+                                ) : (
+                                    <Upload size={14} aria-hidden="true"/>
+                                )}
+                                {uploadingFile ? 'Đang tải lên...' : 'Tải ảnh / PDF hồ sơ'}
+                            </button>
+                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                                <ImageIcon size={12} aria-hidden="true"/>
+                                JPG, PNG, WebP, PDF (tối đa 25 MB)
+                            </span>
+                        </div>
+                    )}
+                    <Button type="submit" variant="secondary" disabled={isSaving || uploadingFile}>
                         <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
                         {t('opsMarketplace.onboarding.documents.add')}
                     </Button>
@@ -144,7 +256,9 @@ export function ProviderOnboardingDocumentsStep({
             ) : (
                 <ul className="m-0 list-none divide-y divide-slate-100 p-0">
                     {profile.documents.map(doc => {
-                        const safeHref = doc.fileUrl && /^https?:\/\//i.test(doc.fileUrl) ? doc.fileUrl : null;
+                        const resolvedHref = doc.downloadUrl || doc.fileUrl;
+                        const safeHref = resolvedHref && /^https?:\/\//i.test(resolvedHref) ? resolvedHref : null;
+                        const isImageThumb = Boolean(safeHref && /\.(?:png|jpe?g|webp)(?:\?.*)?$/i.test(safeHref));
                         const isApproved = doc.status === 'APPROVED';
                         const statusTone =
                             doc.status === 'APPROVED'
@@ -155,7 +269,18 @@ export function ProviderOnboardingDocumentsStep({
                         return (
                             <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
                                 <div className="flex min-w-0 items-center gap-2.5">
-                                    <FileText size={18} className="shrink-0 text-primary" aria-hidden="true"/>
+                                    {isImageThumb && safeHref ? (
+                                        <a href={safeHref} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={safeHref}
+                                                alt={doc.title}
+                                                className="h-11 w-11 rounded-control border border-slate-200 object-cover"
+                                            />
+                                        </a>
+                                    ) : (
+                                        <FileText size={18} className="shrink-0 text-primary" aria-hidden="true"/>
+                                    )}
                                     <div className="min-w-0">
                                         {safeHref ? (
                                             <a

@@ -35,6 +35,7 @@ export interface ProviderDocument {
     documentNumber?: string | null;
     fileUrl?: string | null;
     mediaAssetId?: number | null;
+    downloadUrl?: string | null;
     status: ProviderDocumentStatus;
     reviewerNote?: string | null;
     createdAt?: string;
