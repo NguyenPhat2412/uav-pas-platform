@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
         minWidth: 18,
         height: 18,
         borderRadius: 9,
-        paddingHorizontal: 4,
+        paddingHorizontal: spacing.xs,
         backgroundColor: colors.white,
         alignItems: 'center',
         justifyContent: 'center',
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     signInPill: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
+        gap: spacing.xs,
         paddingHorizontal: 10,
         height: 34,
         borderRadius: 17,
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     },
     searchPlaceholder: {flex: 1, color: colors.muted, fontSize: 13},
     searchCta: {
-        paddingHorizontal: 12,
+        paddingHorizontal: spacing.md,
         paddingVertical: 7,
         borderRadius: 18,
         backgroundColor: colors.primary,

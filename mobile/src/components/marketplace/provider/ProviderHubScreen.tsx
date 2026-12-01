@@ -296,8 +296,8 @@ const styles = StyleSheet.create({
     },
     warningText: {color: colors.warning, fontWeight: '600'},
     kpiRow: {flexDirection: 'row', gap: spacing.sm},
-    kpiCard: {flex: 1, gap: 4},
-    kpiValRow: {flexDirection: 'row', alignItems: 'baseline', gap: 4},
+    kpiCard: {flex: 1, gap: spacing.xs},
+    kpiValRow: {flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs},
     price: {color: colors.primary, fontWeight: '700'},
     navRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     iconWrap: {
@@ -308,5 +308,5 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    flex: {flex: 1, gap: 2},
+    flex: {flex: 1, gap: spacing.xxs},
 });

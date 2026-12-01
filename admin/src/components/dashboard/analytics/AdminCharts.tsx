@@ -239,9 +239,9 @@ export function Heatmap({
 }) {
     const peak = Math.max(1, ...grid.flat());
     return (
-        <div className="flex flex-col gap-[3px] overflow-x-auto" role="img" aria-label={ariaLabel}>
+        <div className="flex flex-col gap-1 overflow-x-auto" role="img" aria-label={ariaLabel}>
             <div
-                className="grid min-w-[440px] grid-cols-[32px_repeat(24,minmax(14px,1fr))] items-center gap-[3px]"
+                className="grid min-w-[440px] grid-cols-[32px_repeat(24,minmax(14px,1fr))] items-center gap-1"
                 aria-hidden="true"
             >
                 <span />
@@ -254,7 +254,7 @@ export function Heatmap({
             {grid.map((row, r) => (
                 <div
                     key={rowLabels[r]}
-                    className="grid min-w-[440px] grid-cols-[32px_repeat(24,minmax(14px,1fr))] items-center gap-[3px]"
+                    className="grid min-w-[440px] grid-cols-[32px_repeat(24,minmax(14px,1fr))] items-center gap-1"
                 >
                     <small className="text-[10.5px] text-primary/60">{rowLabels[r]}</small>
                     {row.map((value, h) => (

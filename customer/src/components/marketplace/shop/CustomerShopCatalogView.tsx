@@ -83,7 +83,7 @@ export function CustomerShopCatalogView() {
     ];
 
     return (
-        <div className="flex flex-1 flex-col gap-4 bg-background p-3.5 sm:p-5">
+        <div className="flex flex-1 flex-col gap-4">
             {/* Search & Province Filter Bar */}
             <div className="grid grid-cols-1 gap-2.5 rounded-panel border border-slate-200 bg-card p-3 sm:grid-cols-12">
                 <label className="relative sm:col-span-6">

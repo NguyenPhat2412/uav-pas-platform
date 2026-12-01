@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     inner: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     thumb: {width: 56, height: 56, borderRadius: radius.control, backgroundColor: colors.slateLight},
     title: {color: colors.text, fontWeight: '700'},
-    stepsLine: {color: colors.slateDark, marginTop: 2, fontWeight: '500'},
+    stepsLine: {color: colors.slateDark, marginTop: spacing.xxs, fontWeight: '500'},
     flex: {flex: 1},
     pressed: {opacity: 0.78},
 });

@@ -286,7 +286,7 @@ export function SarCockpitScreen() {
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    mapLink: {flexDirection: 'row', alignItems: 'center', gap: 4},
+    mapLink: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     linkText: {color: colors.primary, fontWeight: '600'},
     mapFrame: {height: 240, borderRadius: radius.control, overflow: 'hidden'},
     actions: {flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', marginTop: spacing.xs},

@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.slateLight,
         borderRadius: radius.control,
         padding: spacing.sm,
-        gap: 2,
+        gap: spacing.xxs,
     },
     smartBox: {
         gap: spacing.xs,

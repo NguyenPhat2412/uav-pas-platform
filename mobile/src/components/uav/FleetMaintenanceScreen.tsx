@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
         borderRadius: radius.control,
         paddingVertical: spacing.sm,
         paddingHorizontal: spacing.md,
-        gap: 2,
+        gap: spacing.xxs,
     },
     summaryValue: {color: colors.primary},
 });

@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
         padding: spacing.sm,
         borderRadius: radius.control,
         backgroundColor: colors.slateLight,
-        gap: 2,
+        gap: spacing.xxs,
     },
     chartBox: {
         borderRadius: radius.control,
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
         borderColor: colors.border,
         backgroundColor: colors.slateLight,
         padding: spacing.xs,
-        gap: 4,
+        gap: spacing.xs,
     },
     legendRow: {
         flexDirection: 'row',
@@ -267,6 +267,6 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
+        gap: spacing.xs,
     },
 });

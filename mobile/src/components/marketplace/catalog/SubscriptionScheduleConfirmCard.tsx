@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 4,
+        gap: spacing.xs,
         paddingHorizontal: spacing.xs,
     },
     stepPillActive: {backgroundColor: colors.primary, borderColor: colors.primary},

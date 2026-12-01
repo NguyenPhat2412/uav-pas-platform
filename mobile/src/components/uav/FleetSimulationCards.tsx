@@ -178,7 +178,7 @@ export function SimulationRunLogCard({
 const styles = StyleSheet.create({
     flex: {flex: 1},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
-    titleStack: {flex: 1, gap: 2},
+    titleStack: {flex: 1, gap: spacing.xxs},
     code: {fontWeight: '700', letterSpacing: 0.5},
     pills: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     telemetryStrip: {

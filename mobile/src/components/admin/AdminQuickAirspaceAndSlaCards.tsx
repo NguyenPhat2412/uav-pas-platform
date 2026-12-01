@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
         borderColor: colors.border,
         backgroundColor: colors.slateLight,
         padding: spacing.sm,
-        gap: 2,
+        gap: spacing.xxs,
     },
     riskRow: {
         gap: spacing.xs,

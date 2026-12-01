@@ -348,5 +348,5 @@ const styles = StyleSheet.create({
     map: {height: 152, borderRadius: radius.control, overflow: 'hidden', marginTop: spacing.xs},
     file: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm},
     event: {flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.xs},
-    dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 6},
+    dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: spacing.xs6},
 });

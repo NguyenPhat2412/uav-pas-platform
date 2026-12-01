@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
         padding: spacing.sm,
         borderRadius: radius.control,
         backgroundColor: colors.slateLight,
-        gap: 2,
+        gap: spacing.xxs,
     },
     pinsSection: {
         gap: spacing.xs,

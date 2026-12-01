@@ -196,6 +196,6 @@ const styles = StyleSheet.create({
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     warningText: {color: colors.danger, fontWeight: '600'},
     hudGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md},
-    hudItem: {minWidth: '45%', gap: 2},
+    hudItem: {minWidth: '45%', gap: spacing.xxs},
     weatherBlock: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap'},
 });

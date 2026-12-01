@@ -202,7 +202,7 @@ function StackedColumns({monthly, codes, color, label}: {
                 </div>}
             </div>
         </div>
-        <div className={cn('mt-2 flex pl-[52px]', many ? 'gap-1' : 'gap-2 sm:gap-4')} aria-hidden="true">
+        <div className={cn('mt-2 flex pl-13', many ? 'gap-1' : 'gap-2 sm:gap-4')} aria-hidden="true">
             {columns.map((column, i) => <span key={column.month}
                                               className={cn('min-w-0 flex-1 text-center text-[10.5px] tabular-nums', many ? 'whitespace-nowrap' : 'truncate',
                                                   hover === i ? 'font-semibold text-slate-900' : 'text-slate-500',

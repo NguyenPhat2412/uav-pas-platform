@@ -90,7 +90,7 @@ export function AdminAnalyticsMapSection({
 
     return (
         <Card id="admin-mission-map" className="col-span-full min-w-0 rounded-none border-0 bg-white">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-rose-200 bg-uav-red-light/60 px-[18px] py-3.5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-rose-200 bg-uav-red-light/60 px-4 py-3.5">
                 <div className="flex flex-wrap items-center gap-2.5">
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-control bg-primary text-white">
                         <MapPin size={15} aria-hidden="true" />
@@ -118,7 +118,7 @@ export function AdminAnalyticsMapSection({
                 </Link>
             </CardHeader>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-white px-[18px] py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-white px-4 py-2.5">
                 <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc điểm nhiệm vụ trên bản đồ">
                     <Button
                         type="button"

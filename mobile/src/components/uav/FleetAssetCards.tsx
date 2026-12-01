@@ -280,7 +280,7 @@ export function RepairOrderCard({
 const styles = StyleSheet.create({
     flex: {flex: 1},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
-    titleStack: {flex: 1, gap: 2},
+    titleStack: {flex: 1, gap: spacing.xxs},
     code: {fontWeight: '700', letterSpacing: 0.5},
     pills: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     telemetryStrip: {
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primaryLight,
     },
     mapLink: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    metaGrid: {gap: 2},
+    metaGrid: {gap: spacing.xxs},
     inlineForm: {
         gap: spacing.sm,
         paddingTop: spacing.sm,

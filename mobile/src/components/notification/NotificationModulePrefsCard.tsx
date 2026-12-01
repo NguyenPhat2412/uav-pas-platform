@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     },
     headerCopy: {
         flex: 1,
-        gap: 2,
+        gap: spacing.xxs,
     },
     headerTitle: {
         fontWeight: '700',
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     },
     moduleInfo: {
         flex: 1,
-        gap: 2,
+        gap: spacing.xxs,
     },
     badgeRow: {
         flexDirection: 'row',

@@ -95,9 +95,9 @@ export function UserActivitySection({user}: { user: User }) {
 
     return (
         <Card className="border-border">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-border px-[18px] py-3.5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-border px-4 py-3.5">
                 <CardTitle className="text-[15px] font-bold tracking-tight text-foreground">{t('admin.users.activity.title')}</CardTitle>
-                <div className="inline-flex rounded-panel border border-border bg-card p-[3px]" role="group" aria-label={t('admin.users.activity.title')}>
+                <div className="inline-flex rounded-panel border border-border bg-card p-1" role="group" aria-label={t('admin.users.activity.title')}>
                     {(['account', 'actor'] as const).map(m => (
                         <Button
                             key={m}
@@ -122,7 +122,7 @@ export function UserActivitySection({user}: { user: User }) {
             <QueryState query={query}>
                 {query.data?.content.length ? (
                     <>
-                        <ul className="m-0 list-none px-[18px] pb-2 pt-1">
+                        <ul className="m-0 list-none px-4 pb-2 pt-1">
                             {query.data.content.map(log => (
                                 <li key={log.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-2.5 text-[13px] last:border-b-0 sm:grid-cols-[130px_auto_minmax(0,1fr)_minmax(0,1.4fr)]">
                                     <time dateTime={log.createdAt} className="text-xs text-muted">{formatDate(log.createdAt)}</time>

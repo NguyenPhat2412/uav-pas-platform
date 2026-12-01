@@ -44,7 +44,7 @@ export function AdminAnalyticsBreakdowns({
         <>
             {missionsVisible && (
                 <Card className="min-w-0 rounded-none border-0 bg-white">
-                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                         <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                             {t('admin.analytics.statusTitle')}
                         </CardTitle>
@@ -60,7 +60,7 @@ export function AdminAnalyticsBreakdowns({
 
             {missionsVisible && (
                 <Card className="min-w-0 rounded-none border-0 bg-white">
-                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                         <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                             {t('admin.analytics.stationTitle')}
                         </CardTitle>
@@ -83,7 +83,7 @@ export function AdminAnalyticsBreakdowns({
 
             {fleetTotal > 0 && (
                 <Card className="min-w-0 rounded-none border-0 bg-white">
-                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                         <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                             {t('admin.analytics.fleetTitle')}
                         </CardTitle>
@@ -91,11 +91,11 @@ export function AdminAnalyticsBreakdowns({
                             {t('admin.analytics.fleetTotal', {count: fleetTotal})}
                         </Badge>
                     </CardHeader>
-                    <CardContent className="px-[18px] pt-2.5 pb-4">
+                    <CardContent className="px-4 pt-2.5 pb-4">
                         <ul className="m-0 flex list-none flex-col gap-3 p-0">
                             {Object.entries(data.fleet).map(([state, count]) => (
                                 <li key={state}>
-                                    <div className="mb-[5px] flex justify-between gap-2 text-[13px]">
+                                    <div className="mb-1.5 flex justify-between gap-2 text-[13px]">
                                         <span className="truncate text-primary/80">{displayLabel(state)}</span>
                                         <strong className="tabular-nums text-primary">
                                             {count}/{fleetTotal}
@@ -119,7 +119,7 @@ export function AdminAnalyticsBreakdowns({
 
             {billingVisible && (
                 <Card id="admin-revenue-quota" className="min-w-0 rounded-none border-0 bg-white">
-                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                         <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                             {t('admin.analytics.revenueTitle')}
                         </CardTitle>
@@ -149,7 +149,7 @@ export function AdminAnalyticsBreakdowns({
 
             {billingVisible && (
                 <Card className="min-w-0 rounded-none border-0 bg-white">
-                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                         <div className="flex items-center gap-2">
                             <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                                 {t('admin.analytics.quotaTitle')}
@@ -164,14 +164,14 @@ export function AdminAnalyticsBreakdowns({
                             {t('admin.analytics.manage')}
                         </Link>
                     </CardHeader>
-                    <CardContent className="px-[18px] pt-2.5 pb-4">
+                    <CardContent className="px-4 pt-2.5 pb-4">
                         {data.quotaWarnings.length ? (
                             <ul className="m-0 flex list-none flex-col gap-3 p-0">
                                 {data.quotaWarnings.map(q => {
                                     const ratio = Math.min(1, q.used / q.limit);
                                     return (
                                         <li key={q.username}>
-                                            <div className="mb-[5px] flex justify-between gap-2 text-[13px]">
+                                            <div className="mb-1.5 flex justify-between gap-2 text-[13px]">
                                                 <span className="truncate font-medium text-primary">{q.username}</span>
                                                 <strong className="tabular-nums text-primary">
                                                     {t('admin.analytics.quotaUsage', {used: q.used, limit: q.limit})}
@@ -199,7 +199,7 @@ export function AdminAnalyticsBreakdowns({
 
             {webhooksVisible && (
                 <Card className="min-w-0 rounded-none border-0 bg-white">
-                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                    <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                         <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                             {t('admin.analytics.webhookTitle')}
                         </CardTitle>
@@ -207,14 +207,14 @@ export function AdminAnalyticsBreakdowns({
                             {t('admin.analytics.manage')}
                         </Link>
                     </CardHeader>
-                    <CardContent className="px-[18px] pt-2.5 pb-4">
+                    <CardContent className="px-4 pt-2.5 pb-4">
                         {data.webhooks.length ? (
                             <ul className="m-0 flex list-none flex-col gap-3 p-0">
                                 {data.webhooks.map(w => {
                                     const total = w.success + w.failed;
                                     return (
                                         <li key={w.name}>
-                                            <div className="mb-[5px] flex justify-between gap-2 text-[13px]">
+                                            <div className="mb-1.5 flex justify-between gap-2 text-[13px]">
                                                 <span className="truncate text-primary/80">{w.name}</span>
                                                 <strong className="tabular-nums text-primary">
                                                     {t('admin.analytics.webhookRate', {

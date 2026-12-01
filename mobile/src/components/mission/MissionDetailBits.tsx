@@ -85,7 +85,7 @@ export function MissionAirspaceCard({result}: { result?: AirspaceCheckResult | n
 
 const styles = StyleSheet.create({
     steps: {flexDirection: 'row', gap: spacing.xs, marginVertical: spacing.xs},
-    step: {flex: 1, gap: 4, minWidth: 0},
+    step: {flex: 1, gap: spacing.xs, minWidth: 0},
     stepBar: {height: 4, borderRadius: 2, backgroundColor: colors.border},
     stepBarDone: {backgroundColor: colors.primary},
     stepDone: {color: colors.text, fontWeight: '600'},

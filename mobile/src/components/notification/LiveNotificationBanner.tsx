@@ -247,14 +247,14 @@ const styles = StyleSheet.create({
         backgroundColor: colors.canvas,
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: 2,
+        marginTop: spacing.xxs,
     },
     iconCritical: {
         backgroundColor: colors.dangerLight,
     },
     body: {
         flex: 1,
-        gap: 2,
+        gap: spacing.xxs,
     },
     metaRow: {
         flexDirection: 'row',
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     openAction: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 2,
+        gap: spacing.xxs,
     },
     openText: {
         fontWeight: '700',

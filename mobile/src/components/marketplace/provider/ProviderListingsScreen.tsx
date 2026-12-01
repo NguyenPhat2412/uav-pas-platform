@@ -345,10 +345,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    itemTitle: {fontSize: 15, lineHeight: 20, marginTop: 4},
+    itemTitle: {fontSize: 15, lineHeight: 20, marginTop: spacing.xs},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
     badgeRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
-    price: {color: colors.primary, fontWeight: '800', marginTop: 2},
+    price: {color: colors.primary, fontWeight: '800', marginTop: spacing.xxs},
     danger: {color: colors.danger, fontWeight: '600'},
 });

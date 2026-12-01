@@ -55,7 +55,7 @@ export function SupportFaqCard() {
 const styles = StyleSheet.create({
     card: {gap: spacing.xs},
     headRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    item: {paddingVertical: 6, gap: 6},
+    item: {paddingVertical: spacing.xs6, gap: spacing.xs6},
     divider: {borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border},
     trigger: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
     question: {flex: 1, color: colors.text, fontWeight: '600'},

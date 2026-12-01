@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.border,
     },
-    summaryItem: {gap: 2},
+    summaryItem: {gap: spacing.xxs},
     summaryValue: {fontWeight: '600'},
     metaNote: {
         flexDirection: 'row',

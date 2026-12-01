@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.slateLight,
         borderRadius: radius.control,
         padding: spacing.sm,
-        gap: 2,
+        gap: spacing.xxs,
     },
     aiSummary: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xs},
     detectionCard: {

@@ -100,7 +100,7 @@ export function ServiceCategoryShowcase() {
 const styles = StyleSheet.create({
     card: {paddingVertical: spacing.md, paddingHorizontal: spacing.xs},
     grid: {flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md},
-    cell: {width: '33.33%', alignItems: 'center', gap: 6, paddingHorizontal: 4},
+    cell: {width: '33.33%', alignItems: 'center', gap: spacing.xs6, paddingHorizontal: spacing.xs},
     iconTile: {
         width: 48,
         height: 48,

@@ -146,8 +146,8 @@ const styles = StyleSheet.create({
     pressed: {opacity: 0.75},
     icon: {width: 36, height: 36, borderRadius: radius.control, backgroundColor: colors.slateLight, alignItems: 'center', justifyContent: 'center'},
     iconAlert: {backgroundColor: colors.dangerLight},
-    body: {flex: 1, gap: 2},
+    body: {flex: 1, gap: spacing.xxs},
     title: {fontSize: 15},
-    end: {alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4},
+    end: {alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.xs},
     dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary},
 });

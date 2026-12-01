@@ -253,6 +253,6 @@ export function ProviderPilotsScreen() {
 
 const styles = StyleSheet.create({
     rowBetween: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
-    metaRow: {flexDirection: 'row', alignItems: 'center', gap: 6},
+    metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     flex: {flex: 1},
 });

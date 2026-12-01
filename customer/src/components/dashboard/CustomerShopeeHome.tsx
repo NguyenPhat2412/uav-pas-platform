@@ -90,7 +90,7 @@ function CustomerShopeeHomeBody() {
     };
 
     return (
-        <div className="flex flex-1 flex-col gap-4 bg-background p-3.5 sm:p-5">
+        <div className="flex flex-1 flex-col gap-4">
             {/* Signature Shopee Crimson Brand Search Header */}
             <form
                 onSubmit={handleSearch}

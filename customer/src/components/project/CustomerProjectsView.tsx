@@ -71,7 +71,7 @@ function CustomerProjectsView() {
     };
 
     return (
-        <div className="flex flex-1 flex-col gap-4 bg-background p-3.5 sm:p-5">
+        <div className="flex flex-1 flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-card p-4">
                 <div className="min-w-0 space-y-0.5">
                     <h1 className="m-0 truncate text-xl font-bold text-slate-900">{t('marketplaceShop.projectsTitle')}</h1>

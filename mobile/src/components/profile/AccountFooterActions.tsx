@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     pill: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 6,
+        gap: spacing.xs6,
         paddingHorizontal: spacing.md,
         paddingVertical: 7,
         borderRadius: 999,

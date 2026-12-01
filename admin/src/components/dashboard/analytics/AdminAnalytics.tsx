@@ -186,7 +186,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
 
                 {missionsVisible && (
                     <Card id="admin-daily-trend" className="col-span-full min-w-0 rounded-none border-0 bg-white">
-                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                             <div className="flex flex-wrap items-center gap-3">
                                 <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                                     {t('admin.analytics.dailyTitle')}

@@ -94,7 +94,8 @@ export const backgroundArt = {
 
 export const radius = {control: 8, card: 12, sheet: 16} as const;
 
-export const spacing = {xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32} as const;
+/** 1:1 parity with Web rem scale (1rem = 16pt): xxs=0.125rem .. xxl=2rem. */
+export const spacing = {xxs: 2, xs: 4, xs6: 6, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32} as const;
 
 export const font = {
     caption: 12,

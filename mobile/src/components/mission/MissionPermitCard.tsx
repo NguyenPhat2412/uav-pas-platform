@@ -319,7 +319,7 @@ export function MissionPermitCard({
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    details: {gap: 6},
+    details: {gap: spacing.xs6},
     strong: {fontWeight: '600', color: colors.text},
     form: {gap: spacing.sm, marginTop: spacing.xs},
     dateRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm},

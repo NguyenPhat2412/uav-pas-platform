@@ -55,7 +55,7 @@ export function UserFormDrawer({onClose, onCreated}: UserFormDrawerProps) {
             <form
                 ref={dialogRef}
                 noValidate
-                className="flex max-h-[calc(100dvh-32px)] w-[min(640px,100%)] flex-col gap-3.5 overflow-y-auto rounded-overlay bg-card px-[22px] py-5 shadow-2xl"
+                className="flex max-h-[calc(100dvh-32px)] w-[min(640px,100%)] flex-col gap-3.5 overflow-y-auto rounded-overlay bg-card px-5 py-5 shadow-2xl"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="create-user-title"

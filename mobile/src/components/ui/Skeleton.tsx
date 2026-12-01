@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     card: {backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.md, gap: spacing.sm},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     avatar: {width: 40, height: 40, borderRadius: 20},
-    lines: {flex: 1, gap: 6},
+    lines: {flex: 1, gap: spacing.xs6},
     title: {width: '60%', height: 14},
     subtitle: {width: '40%', height: 12},
     body: {width: '90%', height: 12},

@@ -169,7 +169,7 @@ export function Delta({
     const diff = current - previous;
     if (Math.abs(diff) < 1e-9) {
         return (
-            <small className="inline-flex items-center gap-[3px] text-xs font-normal text-primary/60">
+            <small className="inline-flex items-center gap-1 text-xs font-normal text-primary/60">
                 <Minus size={13} aria-hidden="true" />
                 {label}
             </small>
@@ -194,7 +194,7 @@ export function Delta({
         );
     }
     return (
-        <small className="inline-flex items-center gap-[3px] text-xs font-semibold text-primary">
+        <small className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
             <Icon size={13} aria-hidden="true" />
             {pct} <span className="font-normal text-primary/70">{label}</span>
         </small>

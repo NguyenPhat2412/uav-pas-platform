@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
         alignItems: 'center', justifyContent: 'center',
     },
     iconBoxPrimary: {backgroundColor: colors.primaryLight},
-    channelInfo: {flex: 1, gap: 2},
+    channelInfo: {flex: 1, gap: spacing.xxs},
     channelValue: {fontWeight: '600', color: colors.text},
     actionPill: {
         flexDirection: 'row', alignItems: 'center', gap: spacing.xs,

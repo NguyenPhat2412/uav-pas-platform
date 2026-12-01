@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
         borderColor: colors.border,
         backgroundColor: colors.slateLight,
         alignItems: 'center',
-        gap: 2,
+        gap: spacing.xxs,
     },
     kpiLabel: {textAlign: 'center'},
     kpiCellAlert: {backgroundColor: colors.dangerLight, borderColor: colors.danger},

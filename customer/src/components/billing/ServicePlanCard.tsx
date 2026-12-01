@@ -80,7 +80,7 @@ export function ServicePlanCards({plans, currentPlanCode, onSelect, pendingCode}
                                     / {displayLabel(plan.billingCycle)} · {t('marketplaceShop.illustrative')}
                                 </span>
                             </div>
-                            <dl className="mt-auto mb-0 grid gap-3.5 border-t border-border pt-[18px]">
+                            <dl className="mt-auto mb-0 grid gap-3.5 border-t border-border pt-4">
                                 <div className="flex items-center justify-between gap-3 text-[13px]">
                                     <dt className="flex items-center gap-2 text-slate-600">
                                         <Clock3 size={16} aria-hidden="true" className="shrink-0 text-primary"/>

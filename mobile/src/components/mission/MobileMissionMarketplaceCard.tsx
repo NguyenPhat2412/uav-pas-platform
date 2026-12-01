@@ -295,11 +295,11 @@ const styles = StyleSheet.create({
     },
     glassFallback: {backgroundColor: colors.glassSurfaceSelected},
     stepper: {flexDirection: 'row', gap: spacing.xs},
-    stepItem: {flex: 1, gap: 4, minWidth: 0},
+    stepItem: {flex: 1, gap: spacing.xs, minWidth: 0},
     stepBar: {height: 4, borderRadius: 2, backgroundColor: colors.border},
     stepBarActive: {backgroundColor: colors.primary},
     stepActiveText: {color: colors.text, fontWeight: '700'},
-    metaRow: {flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap'},
+    metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, flexWrap: 'wrap'},
     bold: {fontWeight: '700', color: colors.text},
     price: {color: colors.primary, fontWeight: '700'},
     amountBox: {

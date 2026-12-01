@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 6,
+        gap: spacing.xs6,
         paddingHorizontal: spacing.xs,
         borderRadius: radius.control,
         backgroundColor: colors.surface,

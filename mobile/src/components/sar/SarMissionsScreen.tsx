@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     badges: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap'},
     code: {fontWeight: '700', letterSpacing: 0.5},
     titleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    metaRow: {flexDirection: 'row', alignItems: 'center', gap: 6},
-    pillsRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap', marginTop: 2},
+    metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
+    pillsRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap', marginTop: spacing.xxs},
     flex: {flex: 1},
 });

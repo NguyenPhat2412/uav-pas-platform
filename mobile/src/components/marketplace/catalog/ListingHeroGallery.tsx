@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
         right: spacing.md,
         bottom: 24,
         paddingHorizontal: 10,
-        paddingVertical: 4,
+        paddingVertical: spacing.xs,
         borderRadius: 12,
         backgroundColor: colors.overlayPill,
     },

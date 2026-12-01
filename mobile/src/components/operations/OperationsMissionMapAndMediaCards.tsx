@@ -269,12 +269,12 @@ export function OperationsMissionMediaAndTimelineCards({
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    mapLink: {flexDirection: 'row', alignItems: 'center', gap: 4},
+    mapLink: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     linkText: {color: colors.primary, fontWeight: '600'},
     mapFrame: {height: 176, borderRadius: radius.control, overflow: 'hidden'},
     actions: {flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap'},
     uploadBlock: {gap: spacing.sm},
     fileRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm},
     eventRow: {flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.xs},
-    dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 6},
+    dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: spacing.xs6},
 });

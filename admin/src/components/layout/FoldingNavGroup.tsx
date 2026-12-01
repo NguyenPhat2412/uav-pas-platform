@@ -73,7 +73,7 @@ export function FoldingNavGroup({id, label, icon: Icon, expanded, active, onTogg
         <div id={id} inert={!expanded}
              className={cn('grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none', expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
             {/* overflow-hidden lets the list fold to zero height. */}
-            <ul className="m-0 ml-[17px] min-h-0 list-none space-y-0.5 overflow-hidden border-l border-slate-200 py-0.5 pl-2">{children}</ul>
+            <ul className="m-0 ml-4 min-h-0 list-none space-y-0.5 overflow-hidden border-l border-slate-200 py-0.5 pl-2">{children}</ul>
         </div>
     </div>;
 }

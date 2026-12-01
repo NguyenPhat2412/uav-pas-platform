@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.slateLight,
         borderWidth: 1,
         borderColor: colors.border,
-        gap: 4,
+        gap: spacing.xs,
     },
     profileCard: {
         padding: spacing.sm,

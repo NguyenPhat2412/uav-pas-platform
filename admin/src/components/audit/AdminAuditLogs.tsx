@@ -56,7 +56,7 @@ export function AuditLogs() {
 
     return <div className="space-y-5">
         {can('DASHBOARD_VIEW') && analytics.data && <section className="min-w-0 rounded-panel border border-border bg-card">
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-[18px] py-3.5"><h2 className="text-[15px] font-bold tracking-tight text-foreground">{t('admin.audit.heatmapTitle')}</h2>
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-3.5"><h2 className="text-[15px] font-bold tracking-tight text-foreground">{t('admin.audit.heatmapTitle')}</h2>
                 <span className="text-xs text-slate-500">{t('admin.audit.heatmapRange')}</span></header>
             <div className="p-6">
                 <Heatmap grid={analytics.data.auditHeatmap} rowLabels={weekdays} ariaLabel={t('admin.audit.heatmapAria')}

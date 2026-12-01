@@ -208,7 +208,7 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
 function Panel({title, aside, wide, children}: {title: string; aside?: React.ReactNode; wide?: boolean; children: React.ReactNode}) {
     return (
         <Card className={`min-w-0 rounded-none border-0 bg-white${wide ? ' col-span-full' : ''}`}>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-rose-200 px-4 py-3.5">
                 <CardTitle className="text-[15px] font-bold tracking-tight text-primary">{title}</CardTitle>
                 {aside}
             </CardHeader>

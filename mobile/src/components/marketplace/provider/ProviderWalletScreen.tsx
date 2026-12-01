@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.surface,
         borderRadius: radius.control,
         padding: spacing.sm,
-        gap: 2,
+        gap: spacing.xxs,
         borderWidth: 1,
         borderColor: colors.border,
     },
