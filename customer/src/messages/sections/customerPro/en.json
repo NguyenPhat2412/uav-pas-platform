@@ -114,6 +114,10 @@
     "sideOverlap": "Side overlap",
     "sensors": "Sensors needed",
     "sensor": {
+      "RGB": {
+        "name": "RGB camera",
+        "detail": "High-resolution optical imagery and site monitoring"
+      },
       "RGB_4K": {
         "name": "4K RGB camera",
         "detail": "Photos, 3D models, site monitoring"

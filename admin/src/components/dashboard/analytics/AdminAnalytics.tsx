@@ -151,7 +151,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
         {
             key: 'revenue',
             value: `${money.format(data.current.revenue)} đ`,
-            delta: <Delta current={data.current.revenue} previous={data.previous.revenue} label={vs} />,
+            delta: <Delta current={data.current.revenue} previous={data.previous.revenue} formatDiff={v => `${money.format(v)} đ`} label={vs} />,
             show: billingVisible,
         },
         {

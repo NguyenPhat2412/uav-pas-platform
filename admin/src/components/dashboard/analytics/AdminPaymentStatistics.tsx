@@ -54,7 +54,7 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
     const {period, previous, outstanding, review} = data;
 
     const kpis = [
-        {key: 'collected', value: vnd(period.collected), delta: <Delta current={period.collected} previous={previous.collected} label={vs} />},
+        {key: 'collected', value: vnd(period.collected), delta: <Delta current={period.collected} previous={previous.collected} formatDiff={vnd} label={vs} />},
         {key: 'issued', value: vnd(period.issued), sub: t(`${P}.invoices`, {count: period.issuedCount})},
         {
             key: 'collectionRate',

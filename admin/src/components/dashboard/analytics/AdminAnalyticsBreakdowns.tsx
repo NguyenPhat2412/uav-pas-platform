@@ -71,7 +71,10 @@ export function AdminAnalyticsBreakdowns({
                     <CardContent className="p-6">
                         {data.flightHoursByStation.length ? (
                             <BarList
-                                items={data.flightHoursByStation.map(s => ({label: s.name, value: s.value}))}
+                                items={data.flightHoursByStation.map(s => ({
+                                    label: s.name && s.name.trim() && s.name.trim() !== '—' ? s.name : 'Chưa gán trạm',
+                                    value: s.value,
+                                }))}
                                 format={v => t('admin.analytics.hours', {value: v})}
                             />
                         ) : (
