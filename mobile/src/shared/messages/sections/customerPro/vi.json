@@ -114,6 +114,10 @@
     "sideOverlap": "Chồng ảnh ngang",
     "sensors": "Cảm biến cần dùng",
     "sensor": {
+      "RGB": {
+        "name": "Camera RGB",
+        "detail": "Ảnh quang học độ phân giải cao, giám sát hiện trường"
+      },
       "RGB_4K": {
         "name": "Camera RGB 4K",
         "detail": "Ảnh, mô hình 3D, giám sát công trình"
