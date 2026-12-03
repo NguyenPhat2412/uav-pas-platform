@@ -1,6 +1,5 @@
 package com.uav.platform.service.impl;
 
-import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IEquipmentDao;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMarketplaceListingDao;
@@ -38,26 +37,12 @@ import com.uav.platform.dto.response.ProviderWalletResponse;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Equipment;
 import com.uav.platform.entity.MarketplaceListing;
-import com.uav.platform.entity.MediaAsset;
 import com.uav.platform.entity.Mission;
-import com.uav.platform.entity.MissionBid;
-import com.uav.platform.entity.MissionEvent;
-import com.uav.platform.entity.ProviderDocument;
-import com.uav.platform.entity.ProviderPayout;
 import com.uav.platform.entity.ProviderProfile;
-import com.uav.platform.entity.ProviderWallet;
 import com.uav.platform.entity.ServiceOffering;
 import com.uav.platform.entity.Uav;
-import com.uav.platform.entity.WalletTransaction;
-import com.uav.platform.enums.AuditAction;
 import com.uav.platform.enums.EquipmentStatus;
-import com.uav.platform.enums.InvoiceStatus;
 import com.uav.platform.enums.ListingModerationStatus;
-import com.uav.platform.enums.MissionBidStatus;
-import com.uav.platform.enums.MissionEventType;
-import com.uav.platform.enums.MissionStatus;
-import com.uav.platform.enums.ProviderDocumentStatus;
-import com.uav.platform.enums.ProviderOrderStatus;
 import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
@@ -78,20 +63,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class MarketplaceProviderServiceImpl implements MarketplaceProviderService {
-
-    private static final Set<MissionStatus> OPEN_RFQ_STATUSES =
-            Set.of(MissionStatus.DRAFT, MissionStatus.PENDING_CONFIRMATION);
 
     private final IUserDao users;
     private final IProviderProfileDao providers;
@@ -172,173 +151,70 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
         }
     }
 
+    private ProviderOnboardingAndWalletOperations onboardingAndWalletWorkflow() {
+        return new ProviderOnboardingAndWalletOperations(
+                providers,
+                documents,
+                wallets,
+                payouts,
+                ledger,
+                mediaService,
+                mediaAssets,
+                escrowService,
+                systemConfig,
+                audit,
+                mapper);
+    }
+
+    private ProviderOrderAndBiddingOperations orderAndBiddingWorkflow() {
+        return new ProviderOrderAndBiddingOperations(
+                providers,
+                bids,
+                uavs,
+                missions,
+                missionEvents,
+                invoices,
+                missionAccess,
+                resources,
+                escrowService,
+                systemConfig,
+                mapper,
+                missionMapper,
+                pilots,
+                simulationService,
+                realtime);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<ProviderProfileResponse> findMyProfile(String username) {
-        return providers
-                .findByUserUsername(username)
-                .map(
-                        profile ->
-                                mapper.toProfileResponse(
-                                        profile,
-                                        documents.findByProviderIdOrderByCreatedAtDesc(
-                                                profile.getId())));
+        return onboardingAndWalletWorkflow().findMyProfile(username);
     }
 
     @Override
     public ProviderProfileResponse upsertMyProfile(
             ProviderOnboardingRequest request, String username) {
-        AppUser user = requireUser(username);
-        ProviderProfile profile =
-                providers
-                        .findByUserId(user.getId())
-                        .orElseGet(
-                                () -> {
-                                    ProviderProfile created = new ProviderProfile();
-                                    created.setUser(user);
-                                    created.setSlug(
-                                            MarketplaceSlugOperations.uniqueSlug(
-                                                    request.displayName(),
-                                                    "provider",
-                                                    providers::existsBySlug));
-                                    return created;
-                                });
-        if (profile.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {
-            throw SystemException.forbidden(
-                    "Tài khoản đối tác đang bị tạm đình chỉ, vui lòng liên hệ quản trị viên.",
-                    "PROVIDER_SUSPENDED");
-        }
-        int defaultRadius =
-                SystemConfigurationOperations.intOrDefault(
-                        systemConfig, "marketplace.default_service_radius_km", 100);
-        MarketplaceProviderOperations.applyProfileFields(profile, request, defaultRadius);
-
-        ProviderProfile saved = providers.save(profile);
-        if (wallets.findByProviderId(saved.getId()).isEmpty()) {
-            ProviderWallet wallet = new ProviderWallet();
-            wallet.setProvider(saved);
-            wallets.save(wallet);
-        }
-        audit.record(
-                user.getId(),
-                username,
-                AuditAction.UPDATE,
-                "PROVIDER_PROFILE",
-                saved.getId().toString(),
-                saved.getSlug());
-        return mapper.toProfileResponse(
-                saved, documents.findByProviderIdOrderByCreatedAtDesc(saved.getId()));
+        return onboardingAndWalletWorkflow()
+                .upsertMyProfile(request, requireUser(username), username);
     }
 
     @Override
     public ProviderProfileResponse submitForVerification(String username) {
-        ProviderProfile provider = requireOwnedProfile(username);
-        if (provider.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {
-            throw SystemException.forbidden(
-                    "Tài khoản đối tác đang bị tạm đình chỉ, vui lòng liên hệ quản trị viên.",
-                    "PROVIDER_SUSPENDED");
-        }
-        if (provider.getVerificationStatus() == ProviderVerificationStatus.VERIFIED) {
-            throw SystemException.conflict(
-                    "Hồ sơ đối tác đã được xác minh (VERIFIED).", "PROVIDER_ALREADY_VERIFIED");
-        }
-        List<ProviderDocument> docs =
-                documents.findByProviderIdOrderByCreatedAtDesc(provider.getId());
-        List<String> missing =
-                MarketplaceProviderOperations.missingRequiredDocuments(provider, docs);
-        if (!missing.isEmpty()) {
-            throw SystemException.badRequest(
-                            "Thiếu hồ sơ pháp lý bắt buộc trước khi gửi thẩm định: "
-                                    + String.join(", ", missing),
-                            "REQUIRED_DOCUMENTS_MISSING")
-                    .at("documents");
-        }
-        provider.setVerificationStatus(ProviderVerificationStatus.PENDING_REVIEW);
-        ProviderProfile saved = providers.save(provider);
-        audit.record(
-                saved.getUser() != null ? saved.getUser().getId() : null,
-                username,
-                AuditAction.UPDATE,
-                "PROVIDER_PROFILE",
-                saved.getId().toString(),
-                "SUBMIT_VERIFICATION");
-        return mapper.toProfileResponse(saved, docs);
+        return onboardingAndWalletWorkflow()
+                .submitForVerification(requireOwnedProfile(username), username);
     }
 
     @Override
     public ProviderDocumentResponse addDocument(
             ProviderDocumentCreateRequest request, String username) {
-        ProviderProfile provider = requireOwnedProfile(username);
-        if (provider.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {
-            throw SystemException.forbidden(
-                    "Tài khoản đối tác đang bị tạm đình chỉ, không thể cập nhật hồ sơ.",
-                    "PROVIDER_SUSPENDED");
-        }
-        String cleanUrl = validateOptionalHttpUrl(request.fileUrl(), "fileUrl");
-        ProviderDocument doc = new ProviderDocument();
-        doc.setProvider(provider);
-        doc.setDocumentType(request.documentType());
-        doc.setTitle(request.title().trim());
-        doc.setDocumentNumber(trimOrNull(request.documentNumber()));
-        doc.setFileUrl(cleanUrl);
-        if (request.mediaAssetId() != null) {
-            MediaAsset media =
-                    mediaAssets
-                            .findById(request.mediaAssetId())
-                            .orElseThrow(
-                                    () ->
-                                            SystemException.notFound("MEDIA_NOT_FOUND")
-                                                    .at("mediaAssetId"));
-            if (media.isDeleted() || !Objects.equals(media.getUploadedBy(), username)) {
-                throw SystemException.forbidden(
-                                "Không có quyền đính kèm tệp tài liệu của người dùng khác.",
-                                "MEDIA_ACCESS_DENIED")
-                        .at("mediaAssetId");
-            }
-            if (!media.isConfirmed()) {
-                throw SystemException.conflict(
-                                "Tệp tài liệu chưa hoàn tất xác nhận tải lên. Vui lòng thử lại.",
-                                "MEDIA_NOT_CONFIRMED")
-                        .at("mediaAssetId");
-            }
-            doc.setMediaAsset(media);
-        }
-        if (cleanUrl == null && doc.getMediaAsset() == null) {
-            throw SystemException.badRequest(
-                            "Vui lòng nhập đường dẫn hồ sơ (https://...) hoặc đính kèm tệp tài liệu.",
-                            "DOCUMENT_SOURCE_REQUIRED")
-                    .at("fileUrl");
-        }
-        doc.setStatus(ProviderDocumentStatus.PENDING);
-        return mapper.toDocumentResponse(documents.save(doc));
+        return onboardingAndWalletWorkflow()
+                .addDocument(requireOwnedProfile(username), request, username);
     }
 
     @Override
     public void deleteDocument(Long documentId, String username) {
-        ProviderProfile provider = requireOwnedProfile(username);
-        if (provider.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {
-            throw SystemException.forbidden(
-                    "Tài khoản đối tác đang bị tạm đình chỉ, không thể xóa hồ sơ.",
-                    "PROVIDER_SUSPENDED");
-        }
-        ProviderDocument doc =
-                documents
-                        .findByIdAndProviderId(documentId, provider.getId())
-                        .orElseThrow(() -> SystemException.notFound("DOCUMENT_NOT_FOUND"));
-        if (doc.getStatus() == ProviderDocumentStatus.APPROVED) {
-            throw SystemException.conflict(
-                    "Không thể xóa giấy tờ đã được phê duyệt.", "DOCUMENT_LOCKED");
-        }
-        Long mediaId = doc.getMediaAsset() != null ? doc.getMediaAsset().getId() : null;
-        documents.delete(doc);
-        if (mediaId != null && mediaService != null) {
-            try {
-                mediaService.delete(mediaId, username);
-            } catch (RuntimeException ignored) {
-                // Document row is removed; orphan media cleanup job handles any transient storage
-                // errors.
-            }
-        }
+        onboardingAndWalletWorkflow()
+                .deleteDocument(requireOwnedProfile(username), documentId, username);
     }
 
     @Override
@@ -479,167 +355,18 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             Long missionId, ProviderOrderActionRequest request, String username) {
         ProviderProfile provider = requireOwnedVerifiedProfile(username);
         Mission mission = requireFleetOrderForUpdate(missionId, provider, username, true);
-        MarketplaceProviderOperations.validateRespondRequest(mission, request);
-
-        MissionStatus previous = mission.getStatus();
-        mission.setProviderResponseNote(request.effectiveNote());
-        mission.setProviderRespondedAt(LocalDateTime.now());
-
-        if (request.accept()) {
-            if (request.uavId() != null) {
-                Uav uav = resources.lockUav(request.uavId());
-                MarketplaceProviderOperations.validateProviderUav(uav, provider);
-                resources.requireUavFreeFor(uav, mission);
-                mission.setUav(uav);
-            }
-            if (mission.getOperator() == null) {
-                AppUser ownerOperator = resources.lockOperator(provider.getUser().getId());
-                resources.requireOperatorFreeFor(ownerOperator, mission);
-                mission.setOperator(ownerOperator);
-            }
-            mission.setOperatorAccepted(true);
-            mission.setProviderResponseStatus(ProviderOrderStatus.ACCEPTED);
-            mission.setStatus(
-                    mission.getUav() != null ? MissionStatus.READY : MissionStatus.CONFIRMED);
-            Mission saved = missions.save(mission);
-            escrowService.issueOrSyncEscrowInvoiceForMission(saved.getId());
-            missionEvents.save(
-                    new MissionEvent(
-                            saved,
-                            MissionEventType.OPERATOR_ACCEPTED,
-                            provider.getUser(),
-                            previous,
-                            saved.getStatus(),
-                            "Đội bay đã xác nhận tiếp nhận đơn",
-                            mission.getProviderResponseNote()));
-            notifyUser(
-                    saved.getCustomer(),
-                    "Đơn " + saved.getCode() + " đã được xác nhận lịch bay",
-                    "Đội bay đối tác đã xác nhận tiếp nhận đơn dịch vụ của bạn.",
-                    com.uav.platform.enums.NotificationType.MISSION_STATUS_CHANGED,
-                    "MISSION",
-                    saved.getId());
-            publishOrderUpdated(saved, OrderStatusGroups.SCHEDULED);
-            return missionMapper.toResponse(saved);
-        } else {
-            // CONTRACT §1: Fleet declines -> return order to PENDING_DISPATCH queue for platform
-            // re-dispatch.
-            MarketplaceProviderOperations.resetDeclinedOrder(mission);
-            Mission saved = missions.save(mission);
-            missionEvents.save(
-                    new MissionEvent(
-                            saved,
-                            MissionEventType.REJECTED,
-                            provider.getUser(),
-                            previous,
-                            MissionStatus.PENDING_CONFIRMATION,
-                            "Đội bay từ chối nhận đơn — chuyển lại hàng đợi điều phối nền tảng",
-                            mission.getProviderResponseNote()));
-            if (realtime != null) {
-                realtime.publishOrderUpdated(
-                        saved.getId(),
-                        saved.getStatus().name(),
-                        OrderStatusGroups.PENDING,
-                        saved.getCustomer() != null ? saved.getCustomer().getId() : null,
-                        provider.getUser() != null ? provider.getUser().getId() : null,
-                        null);
-            }
-            return missionMapper.toResponse(saved);
-        }
+        return orderAndBiddingWorkflow()
+                .respondToOrder(
+                        provider, mission, request, this::notifyUser, this::publishOrderUpdated);
     }
 
     @Override
     public MissionResponse startOrder(Long missionId, String username) {
         ProviderProfile provider = requireVerifiedProfile(username);
         Mission mission = requireFleetOrderForUpdate(missionId, provider, username, false);
-        if (mission.getStatus() != MissionStatus.CONFIRMED
-                && mission.getStatus() != MissionStatus.RESOURCE_RESERVED
-                && mission.getStatus() != MissionStatus.READY) {
-            throw SystemException.conflict(
-                    "Đơn hàng phải được Xác nhận trước khi bắt đầu thực hiện.",
-                    "ORDER_NOT_CONFIRM_READY");
-        }
-        if (SystemConfigurationOperations.boolOrDefault(
-                        systemConfig, "marketplace.require_escrow_before_start", false)
-                && mission.getQuotedSubtotalVnd() != null
-                && mission.getQuotedSubtotalVnd().signum() > 0
-                && !invoices.existsByMissionIdAndStatusIn(
-                        mission.getId(), List.of(InvoiceStatus.PAID))) {
-            throw SystemException.conflict(
-                    "Khách hàng cần hoàn tất nạp tiền tạm giữ (Escrow) trước khi đối tác bắt đầu thực hiện đơn hàng.",
-                    "ESCROW_FUNDING_REQUIRED");
-        }
-        Uav uav;
-        if (mission.getUav() == null) {
-            List<Uav> candidates =
-                    uavs.findByProviderIdOrderByIdDesc(provider.getId()).stream()
-                            .filter(u -> u.getStatus() == UavStatus.AVAILABLE)
-                            .sorted(java.util.Comparator.comparing(Uav::getId))
-                            .toList();
-            Uav chosen = null;
-            for (Uav candidate : candidates) {
-                Uav locked = resources.lockUav(candidate.getId());
-                if (locked.getStatus() == UavStatus.AVAILABLE
-                        && resources.isUavFreeFor(locked, mission)
-                        && !missions.existsByUavIdAndIdNotAndStatus(
-                                locked.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
-                    chosen = locked;
-                    break;
-                }
-            }
-            if (chosen == null) {
-                throw SystemException.conflict(
-                        "Không còn thiết bị bay trống trong khung giờ này.", "NO_UAV_AVAILABLE");
-            }
-            uav = chosen;
-            mission.setUav(uav);
-        } else {
-            uav = resources.lockUav(mission.getUav().getId());
-            if (missions.existsByUavIdAndIdNotAndStatus(
-                    uav.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
-                throw SystemException.conflict(
-                        "Thiết bị bay hiện đang thực hiện một chuyến bay khác.", "UAV_IN_USE");
-            }
-        }
-        uav.setStatus(UavStatus.IN_USE);
-        uavs.save(uav);
-        mission.setUav(uav);
-        if (pilots != null && mission.getOperator() != null) {
-            for (var p : pilots.findByPilotUserIdAndDeletedFalse(mission.getOperator().getId())) {
-                p.setPilotStatus(com.uav.platform.enums.ProviderPilotStatus.IN_FLIGHT);
-                pilots.save(p);
-            }
-        }
-        MissionStatus previous = mission.getStatus();
-        mission.setStatus(MissionStatus.IN_PROGRESS);
-        Mission saved = missions.save(mission);
-
-        if (simulationService != null) {
-            try {
-                simulationService.rehearseMission(saved.getId(), 3.2, 115.0, 2.5, username);
-            } catch (RuntimeException ignored) {
-                // Simulation session is best-effort when no fleet UAV exists in focused tests.
-            }
-        }
-
-        missionEvents.save(
-                new MissionEvent(
-                        saved,
-                        MissionEventType.STATUS_CHANGED,
-                        provider.getUser(),
-                        previous,
-                        MissionStatus.IN_PROGRESS,
-                        "Đội bay bắt đầu triển khai chuyến bay (mô phỏng)",
-                        null));
-        notifyUser(
-                saved.getCustomer(),
-                "Đơn " + saved.getCode() + " đang bay",
-                "Chuyến bay của đơn hàng đã khởi hành — bạn có thể theo dõi trực tiếp trên bản đồ.",
-                com.uav.platform.enums.NotificationType.MISSION_STATUS_CHANGED,
-                "MISSION",
-                saved.getId());
-        publishOrderUpdated(saved, OrderStatusGroups.IN_FLIGHT);
-        return missionMapper.toResponse(saved);
+        return orderAndBiddingWorkflow()
+                .startOrder(
+                        provider, mission, username, this::notifyUser, this::publishOrderUpdated);
     }
 
     @Override
@@ -647,244 +374,60 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             Long missionId, ProviderOrderCompleteRequest request, String username) {
         ProviderProfile provider = requireVerifiedProfile(username);
         Mission mission = requireFleetOrderForUpdate(missionId, provider, username, false);
-        MarketplaceProviderOperations.validateCompleteOrder(mission, request);
-        if (mission.getUav() != null) {
-            Uav uav = mission.getUav();
-            if (simulationService != null) {
-                try {
-                    simulationService.stop(uav.getId(), username);
-                } catch (RuntimeException ignored) {
-                    // Ignore if simulation already finished.
-                }
-            }
-            if (uav.getStatus() == UavStatus.IN_USE) {
-                uav.setStatus(UavStatus.AVAILABLE);
-                uavs.save(uav);
-            }
-        }
-        if (pilots != null && mission.getOperator() != null) {
-            for (var p : pilots.findByPilotUserIdAndDeletedFalse(mission.getOperator().getId())) {
-                p.setPilotStatus(com.uav.platform.enums.ProviderPilotStatus.AVAILABLE);
-                pilots.save(p);
-            }
-        }
-        MissionStatus previous = mission.getStatus();
-        mission.setStatus(MissionStatus.COMPLETED);
-        mission.setCompletedAt(LocalDateTime.now());
-        mission.setCompletionNote(request.completionNote().trim());
-        mission.setEquipmentCondition(trimOrNull(request.equipmentCondition()));
-        Mission saved = missions.save(mission);
-
-        provider.setCompletedMissionsCount(provider.getCompletedMissionsCount() + 1);
-        providers.save(provider);
-        escrowService.issueOrSyncEscrowInvoiceForMission(saved.getId());
-
-        missionEvents.save(
-                new MissionEvent(
-                        saved,
-                        MissionEventType.COMPLETED,
-                        provider.getUser(),
-                        previous,
-                        MissionStatus.COMPLETED,
-                        "Đội bay hoàn tất và bàn giao kết quả",
-                        saved.getCompletionNote()));
-        notifyUser(
-                saved.getCustomer(),
-                "Đã bàn giao kết quả " + saved.getCode(),
-                "Đơn hàng đã hoàn tất bàn giao. Vui lòng kiểm tra dữ liệu và đánh giá dịch vụ.",
-                com.uav.platform.enums.NotificationType.MISSION_STATUS_CHANGED,
-                "MISSION",
-                saved.getId());
-        publishOrderUpdated(saved, OrderStatusGroups.TO_REVIEW);
-        return missionMapper.toResponse(saved);
+        return orderAndBiddingWorkflow()
+                .completeOrder(
+                        provider,
+                        mission,
+                        request,
+                        username,
+                        this::notifyUser,
+                        this::publishOrderUpdated);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MissionResponse> listOpenRfqs(String username) {
-        AppUser actor = requireUser(username);
-        if (!SystemConfigurationOperations.boolOrDefault(
-                systemConfig, "marketplace.rfq_enabled", false)) {
-            return List.of();
-        }
-        return missions.findOpenRfqMissions(OPEN_RFQ_STATUSES).stream()
-                .filter(
-                        m ->
-                                m.getCustomer() == null
-                                        || !Objects.equals(m.getCustomer().getId(), actor.getId()))
-                .map(missionMapper::toResponse)
-                .toList();
+        return orderAndBiddingWorkflow().listOpenRfqs(requireUser(username));
     }
 
     @Override
     public MissionBidResponse submitRfqBid(
             Long missionId, MissionBidCreateRequest request, String username) {
-        if (!SystemConfigurationOperations.boolOrDefault(
-                systemConfig, "marketplace.rfq_enabled", false)) {
-            throw SystemException.conflict(
-                    "Tính năng đấu thầu báo giá mở (RFQ) hiện đang tạm đóng theo cấu hình hệ thống.",
-                    "RFQ_DISABLED");
-        }
-        ProviderProfile provider = requireVerifiedProfile(username);
-        Mission mission =
-                missions.findByIdForUpdate(missionId)
-                        .orElseThrow(() -> SystemException.notFound("MISSION_NOT_FOUND"));
-        MarketplaceProviderOperations.validateOpenRfqForBid(mission, provider, OPEN_RFQ_STATUSES);
-        MissionBid bid =
-                bids.findByMissionIdAndProviderId(missionId, provider.getId())
-                        .orElseGet(
-                                () -> {
-                                    MissionBid created = new MissionBid();
-                                    created.setMission(mission);
-                                    created.setProvider(provider);
-                                    return created;
-                                });
-        MarketplaceProviderOperations.applyBidFields(bid, request);
-        MissionBid savedBid = bids.save(bid);
-        notifyUser(
-                mission.getCustomer(),
-                "Báo giá mới cho " + mission.getCode(),
-                provider.getDisplayName() + " vừa gửi báo giá cạnh tranh.",
-                com.uav.platform.enums.NotificationType.MISSION_STATUS_CHANGED,
-                "MISSION",
-                mission.getId());
-        return mapper.toBidResponse(savedBid);
+        return orderAndBiddingWorkflow()
+                .submitRfqBid(
+                        requireVerifiedProfile(username), missionId, request, this::notifyUser);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MissionBidResponse> listMyBids(String username) {
-        ProviderProfile provider = providers.findByUserUsername(username).orElse(null);
-        if (provider == null) return List.of();
-        return bids.findByProviderIdOrderByCreatedAtDesc(provider.getId()).stream()
-                .map(mapper::toBidResponse)
-                .toList();
+        return orderAndBiddingWorkflow().listMyBids(username);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MissionBidResponse> listBidsForMission(
             Long missionId, Authentication authentication) {
-        Mission mission = missionAccess.accessible(missionId, authentication);
-        return bids.findByMissionIdOrderByProposedPriceVndAscCreatedAtAsc(mission.getId()).stream()
-                .map(mapper::toBidResponse)
-                .toList();
+        return orderAndBiddingWorkflow().listBidsForMission(missionId, authentication);
     }
 
     @Override
     public MissionResponse acceptMissionBid(
             Long missionId, Long bidId, Authentication authentication) {
-        Mission mission = missionAccess.accessibleForUpdate(missionId, authentication);
-        String actorUsername = authentication == null ? null : authentication.getName();
-        MarketplaceProviderOperations.validateRfqOpenForAcceptance(
-                mission,
-                actorUsername,
-                missionAccess.hasAuthority(authentication, "USER_MANAGE"),
-                OPEN_RFQ_STATUSES);
-        MissionBid winning =
-                bids.findById(bidId)
-                        .filter(b -> Objects.equals(b.getMission().getId(), missionId))
-                        .orElseThrow(() -> SystemException.notFound("BID_NOT_FOUND"));
-        MarketplaceProviderOperations.validateWinningBid(winning);
-
-        LocalDateTime now = LocalDateTime.now();
-        for (MissionBid candidate :
-                bids.findByMissionIdOrderByProposedPriceVndAscCreatedAtAsc(missionId)) {
-            if (Objects.equals(candidate.getId(), winning.getId())) {
-                candidate.setStatus(MissionBidStatus.ACCEPTED);
-                candidate.setRespondedAt(now);
-            } else if (candidate.getStatus() == MissionBidStatus.PENDING) {
-                candidate.setStatus(MissionBidStatus.REJECTED);
-                candidate.setRespondedAt(now);
-            }
-            bids.save(candidate);
-        }
-
-        MissionStatus previous = mission.getStatus();
-        ProviderProfile provider = winning.getProvider();
-        MarketplaceProviderOperations.applyAcceptedBid(mission, winning, now);
-        Mission saved = missions.save(mission);
-
-        escrowService.issueOrSyncEscrowInvoiceForMission(saved.getId());
-        missionEvents.save(
-                new MissionEvent(
-                        saved,
-                        MissionEventType.OPERATOR_ACCEPTED,
-                        mission.getCustomer(),
-                        previous,
-                        MissionStatus.CONFIRMED,
-                        "Khách hàng chốt báo giá của đối tác " + provider.getDisplayName(),
-                        null));
-        notifyUser(
-                provider.getUser(),
-                "Trúng thầu " + saved.getCode(),
-                "Khách hàng đã chọn báo giá của bạn cho nhiệm vụ " + saved.getTitle() + ".",
-                com.uav.platform.enums.NotificationType.MISSION_ASSIGNED,
-                "MISSION",
-                saved.getId());
-        return missionMapper.toResponse(saved);
+        return orderAndBiddingWorkflow()
+                .acceptMissionBid(missionId, bidId, authentication, this::notifyUser);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ProviderWalletResponse getMyWallet(String username) {
-        ProviderProfile provider = requireMyProfile(username);
-        ProviderWallet wallet =
-                wallets.findByProviderId(provider.getId())
-                        .orElseGet(
-                                () -> {
-                                    ProviderWallet empty = new ProviderWallet();
-                                    empty.setProvider(provider);
-                                    return empty;
-                                });
-        List<WalletTransaction> txs =
-                wallet.getId() == null
-                        ? List.of()
-                        : ledger.findTop50ByWalletIdOrderByCreatedAtDescIdDesc(wallet.getId());
-        var myPayouts =
-                payouts.findByProviderIdOrderByCreatedAtDesc(provider.getId()).stream()
-                        .map(mapper::toPayoutResponse)
-                        .toList();
-        return MarketplaceProviderOperations.buildWalletResponse(
-                provider,
-                wallet,
-                escrowService.effectivePlatformFeeRate(provider.getId()),
-                txs.stream().map(mapper::toWalletTransactionResponse).toList(),
-                myPayouts);
+        return onboardingAndWalletWorkflow().getMyWallet(requireMyProfile(username));
     }
 
     @Override
     public ProviderPayoutResponse requestPayout(PayoutCreateRequest request, String username) {
-        ProviderProfile provider = requireVerifiedProfile(username);
-        MarketplaceProviderOperations.requireBankInfo(provider);
-        if (wallets.findByProviderId(provider.getId()).isEmpty()) {
-            ProviderWallet created = new ProviderWallet();
-            created.setProvider(provider);
-            wallets.saveAndFlush(created);
-        }
-        ProviderWallet wallet = wallets.findByProviderIdForUpdate(provider.getId()).orElseThrow();
-        BigDecimal minPayout =
-                BigDecimal.valueOf(
-                        SystemConfigurationOperations.longOrDefault(
-                                systemConfig, "marketplace.min_payout_vnd", 100_000L));
-        BigDecimal maxPayout =
-                BigDecimal.valueOf(
-                        SystemConfigurationOperations.longOrDefault(
-                                systemConfig, "marketplace.max_payout_vnd", 500_000_000L));
-        BigDecimal amount =
-                MarketplaceProviderOperations.validatePayoutAmount(
-                        wallet, request, minPayout, maxPayout);
-
-        wallet.setAvailableBalanceVnd(wallet.getAvailableBalanceVnd().subtract(amount));
-        wallet.setPendingPayoutVnd(wallet.getPendingPayoutVnd().add(amount));
-        wallets.save(wallet);
-
-        ProviderPayout saved =
-                payouts.save(
-                        MarketplaceProviderOperations.buildPayout(
-                                provider, amount, request.providerNote()));
-        ledger.save(MarketplaceProviderOperations.buildPayoutLedgerTx(wallet, saved, amount));
-        return mapper.toPayoutResponse(saved);
+        return onboardingAndWalletWorkflow()
+                .requestPayout(requireVerifiedProfile(username), request);
     }
 
     private void applyListingFields(
@@ -1001,10 +544,6 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     private AppUser requireUser(String username) {
         return users.findByUsername(username)
                 .orElseThrow(() -> SystemException.unauthorized("USER_NOT_FOUND"));
-    }
-
-    private static String validateOptionalHttpUrl(String raw, String field) {
-        return MarketplaceProviderOperations.validateOptionalHttpUrl(raw, field);
     }
 
     private static String trimOrNull(String value) {

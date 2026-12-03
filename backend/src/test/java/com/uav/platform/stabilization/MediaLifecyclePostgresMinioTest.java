@@ -268,7 +268,8 @@ class MediaLifecyclePostgresMinioTest {
         assertFalse(cleanup.process(a.getId()));
         assertTrue(storage.objectExists(a.getObjectKey()));
         reset(storage);
-        // Storage success followed by process crash before DB commit: retrying absent object is
+        // Storage success followed by process crash before DB commit: retrying absent
+        // object is
         // safe.
         storage.deleteObject(a.getObjectKey());
         db.update(
@@ -316,7 +317,8 @@ class MediaLifecyclePostgresMinioTest {
         expire(a);
         assertTrue(cleanup.process(a.getId()));
         assertFalse(storage.objectExists(a.getObjectKey()));
-        // Model a PUT admitted before expiry but completed after deletion. Timestamp changes avoid
+        // Model a PUT admitted before expiry but completed after deletion. Timestamp
+        // changes avoid
         // a 24h wall-clock wait.
         assertEquals(
                 200,

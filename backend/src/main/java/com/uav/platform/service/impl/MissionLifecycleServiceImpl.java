@@ -787,29 +787,15 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                     "MISSION_START_TOO_EARLY");
     }
 
+    private MissionPermitAndAcceptanceOperations permitAndAcceptanceWorkflow() {
+        return new MissionPermitAndAcceptanceOperations(missions, audit, access, missionEvents);
+    }
+
     @Override
     public MissionResponse acceptOperator(
             Long id, MissionAcceptanceRequest request, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        access.requireAssignedOperator(mission, authentication);
-        MissionLifecycleOperations.validateOperatorAcceptance(mission, request);
-        MissionOperations.acceptOperator(mission);
-        missionEvents.record(
-                mission,
-                MissionEventType.OPERATOR_ACCEPTED,
-                authentication,
-                mission.getStatus(),
-                mission.getStatus(),
-                "Operator accepted assignment");
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "OPERATOR_ACCEPTED");
-        missions.flush();
-        return toViewerSafeResponse(mission, authentication);
+        return permitAndAcceptanceWorkflow()
+                .acceptOperator(id, request, authentication, this::toViewerSafeResponse);
     }
 
     @Override
@@ -831,93 +817,27 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     @Override
     public MissionResponse reportOperatorConflict(
             Long id, String note, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        access.requireAssignedOperator(mission, authentication);
-        if (note == null || note.isBlank() || note.length() > 500)
-            throw new IllegalArgumentException(
-                    "Ghi chú vướng mắc phải có nội dung và không vượt quá 500 ký tự.");
-        MissionStatus old = mission.getStatus();
-        MissionOperations.reportOperatorConflict(mission, note.trim());
-        missionEvents.record(
-                mission,
-                MissionEventType.OPERATOR_CONFLICT,
-                authentication,
-                old,
-                mission.getStatus(),
-                note.trim());
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "OPERATOR_CONFLICT");
-        return toViewerSafeResponse(mission, authentication);
+        return permitAndAcceptanceWorkflow()
+                .reportOperatorConflict(id, note, authentication, this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse upsertPermit(
             Long id, MissionPermitUpsertRequest request, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        access.requirePermitEditor(mission, authentication);
-        if (request.permitMediaId() != null) {
-            MissionLifecycleOperations.validateAndLinkPermitMedia(
-                    mission,
-                    request.permitMediaId(),
-                    authentication,
-                    access,
-                    mediaAssets == null ? null : mediaAssets.getIfAvailable());
-        }
-        MissionPermitOperations.applyUpsert(mission, request);
-        missionEvents.record(
-                mission,
-                MissionEventType.PERMIT_SUBMITTED,
-                authentication,
-                mission.getStatus(),
-                mission.getStatus(),
-                "Flight permit submitted: " + mission.getPermitNumber());
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.UPDATE,
-                "MISSION",
-                id.toString(),
-                "PERMIT_SUBMITTED:" + mission.getPermitNumber());
-        return toViewerSafeResponse(mission, authentication);
+        return permitAndAcceptanceWorkflow()
+                .upsertPermit(id, request, authentication, mediaAssets, this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse verifyPermit(
             Long id, MissionPermitVerifyRequest request, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        access.requirePermitVerifier(authentication);
-        MissionPermitOperations.applyVerification(mission, request, authentication.getName());
-        boolean approved = mission.getPermitStatus() == FlightPermitStatus.VERIFIED;
-        MissionEventType eventType =
-                approved ? MissionEventType.PERMIT_VERIFIED : MissionEventType.PERMIT_REJECTED;
-        String detail =
-                MissionLifecycleOperations.formatPermitVerificationDetail(mission, approved);
-        missionEvents.record(
-                mission,
-                eventType,
-                authentication,
-                mission.getStatus(),
-                mission.getStatus(),
-                detail);
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                mission.getPermitStatus() + ":" + mission.getPermitNumber());
-        fallbackNotifyCustomer(
-                mission,
-                authentication,
-                approved ? "Giấy phép bay đã được phê duyệt" : "Giấy phép bay bị từ chối",
-                detail,
-                "PERMIT");
-        return toViewerSafeResponse(mission, authentication);
+        return permitAndAcceptanceWorkflow()
+                .verifyPermit(
+                        id,
+                        request,
+                        authentication,
+                        this::fallbackNotifyCustomer,
+                        this::toViewerSafeResponse);
     }
 
     private AirspaceCheckResponse checkAirspace(AirspaceCheckRequest checkRequest) {

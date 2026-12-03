@@ -17,7 +17,7 @@ public class WeatherCipherOperations {
     private final AesGcmCipher cipher;
 
     public WeatherCipherOperations(
-            @Value("${app.weather.encryption-secret:${app.jwt.secret}}") String secret) {
+            @Value("${app.weather.encryption-secret:${app.crypto.aes-secret}}") String secret) {
         if (secret == null || secret.isBlank())
             throw new IllegalStateException("WEATHER_ENCRYPTION_SECRET_MISSING");
         this.cipher = new AesGcmCipher(Hashing.sha256(secret));

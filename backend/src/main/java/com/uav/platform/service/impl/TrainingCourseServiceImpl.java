@@ -438,8 +438,11 @@ public class TrainingCourseServiceImpl implements TrainingCourseService {
         if (headOnly) {
             try {
                 objectStream.close();
-            } catch (Exception ignored) {
-                // ignore
+            } catch (Exception ex) {
+                log.debug(
+                        "Failed to close HEAD training asset {} stream: {}",
+                        assetId,
+                        ex.getMessage());
             }
             return new ResponseEntity<>(out -> {}, headers, status);
         }
@@ -471,8 +474,11 @@ public class TrainingCourseServiceImpl implements TrainingCourseService {
         if (StringUtils.hasText(raw)) {
             try {
                 return MediaType.parseMediaType(raw);
-            } catch (Exception ignored) {
-                // falls through
+            } catch (Exception ex) {
+                log.debug(
+                        "Invalid training media type '{}', defaulting to octet-stream: {}",
+                        raw,
+                        ex.getMessage());
             }
         }
         return MediaType.APPLICATION_OCTET_STREAM;

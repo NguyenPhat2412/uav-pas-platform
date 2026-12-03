@@ -531,124 +531,28 @@ public class BillingServiceImpl implements BillingService {
         return paymentResult(invoice, transactionCode);
     }
 
+    private SepayWebhookOperations sepayWorkflow() {
+        return new SepayWebhookOperations(
+                invoiceRepository, paymentRepository, permissions, billingMapper);
+    }
+
     @Override
     public SepayWebhookResponse processSepayWebhook(
             SepayWebhookRequest request, String authorizationHeader, String webhookSecretHeader) {
-        if (!providerEnabled || ipnSecret.length() < 32) {
-            throw SystemException.serviceUnavailable(
-                    "Payment gateway is not configured", "PAYMENT_UNAVAILABLE");
-        }
-        if (!SepayReconciliationOperations.isValidWebhookSecret(
-                this.ipnSecret, authorizationHeader, webhookSecretHeader)) {
-            throw SystemException.unauthorized(
-                    "Invalid or missing webhook API key", "WEBHOOK_SECRET_INVALID");
-        }
-        if (request == null) {
-            throw SystemException.badRequest("SePay webhook payload is required");
-        }
-        if (request.transferType() == null
-                || !"in".equalsIgnoreCase(request.transferType().trim())) {
-            return new SepayWebhookResponse(
-                    true, "IGNORED_OUTGOING", "Outgoing transfer ignored", null, null);
-        }
-
-        PaymentAccountSettings accountSettings =
-                paymentSettingsService != null ? paymentSettingsService.current() : null;
-        if (!SepayReconciliationOperations.matchesReceivingAccount(accountSettings, request)) {
-            return new SepayWebhookResponse(
-                    true,
-                    "IGNORED_ACCOUNT",
-                    "Account number does not match configured receiving account",
-                    null,
-                    null);
-        }
-
-        String transactionCode = SepayReconciliationOperations.deriveTransactionCode(request);
-
-        if (billingJdbc != null) {
-            billingJdbc.queryForObject(
-                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        }
-
-        var existing = paymentRepository.findByTransactionCode(transactionCode).orElse(null);
-        if (existing != null) {
-            String existingInvoiceCode =
-                    existing.getInvoice() != null ? existing.getInvoice().getCode() : null;
-            return new SepayWebhookResponse(
-                    true,
-                    "DUPLICATE_IGNORED",
-                    "Transaction already processed",
-                    existingInvoiceCode,
-                    transactionCode);
-        }
-
-        Invoice invoice =
-                SepayReconciliationOperations.resolveInvoice(request, invoiceRepository)
-                        .orElse(null);
-        if (invoice == null) {
-            return new SepayWebhookResponse(
-                    true,
-                    "UNMATCHED_MEMO",
-                    "No matching invoice code found in transfer content",
-                    null,
-                    transactionCode);
-        }
-
-        String rawSummary = SepayReconciliationOperations.summarizePayload(request);
-        BigDecimal paidAmount =
-                request.transferAmount() != null ? request.transferAmount() : BigDecimal.ZERO;
-
-        if (invoice.getStatus() != InvoiceStatus.PENDING) {
-            recordRejectedTransfer(
-                    invoice,
-                    transactionCode,
-                    paidAmount,
-                    "VIETQR_SEPAY_AUTO",
-                    request.accountNumber(),
-                    rawSummary,
-                    "UNMATCHED");
-            return new SepayWebhookResponse(
-                    true,
-                    "INVOICE_NOT_PENDING",
-                    "Invoice is not pending payment; recorded as unmatched transfer",
-                    invoice.getCode(),
-                    transactionCode);
-        }
-
-        BigDecimal requiredAmount =
-                wholeDong(invoice.getAmount() != null ? invoice.getAmount() : BigDecimal.ZERO);
-        if (request.transferAmount() == null
-                || paidAmount.signum() <= 0
-                || paidAmount.compareTo(requiredAmount) != 0) {
-            recordRejectedTransfer(
-                    invoice,
-                    transactionCode,
-                    paidAmount,
-                    "VIETQR_SEPAY_AUTO",
-                    request.accountNumber(),
-                    rawSummary,
-                    "MISMATCH");
-            return new SepayWebhookResponse(
-                    true,
-                    "AMOUNT_MISMATCH",
-                    "Transfer amount does not match invoice; recorded for admin review",
-                    invoice.getCode(),
-                    transactionCode);
-        }
-
-        completePayment(
-                invoice,
-                transactionCode,
-                wholeDong(paidAmount),
-                "VIETQR_SEPAY_AUTO",
-                request.accountNumber(),
-                rawSummary);
-        return new SepayWebhookResponse(
-                true,
-                "PAID",
-                "Đã đối soát tự động giao dịch chuyển khoản ngân hàng.",
-                invoice.getCode(),
-                transactionCode);
+        return sepayWorkflow()
+                .processSepayWebhook(
+                        request,
+                        authorizationHeader,
+                        webhookSecretHeader,
+                        providerEnabled,
+                        ipnSecret,
+                        () ->
+                                paymentSettingsService != null
+                                        ? paymentSettingsService.current()
+                                        : null,
+                        billingJdbc,
+                        transactionManager,
+                        this::completePayment);
     }
 
     /** Invoice amounts are whole Vietnamese đồng; fractions are rounded half-up once, at creation. */
@@ -662,57 +566,16 @@ public class BillingServiceImpl implements BillingService {
      * separate transaction, so admins see it under Billing > Transactions after the IPN is refused.
      */
     private void recordRejectedPayment(Invoice invoice, PaymentIpnRequest request, String status) {
-        recordRejectedTransfer(
-                invoice,
-                request.transactionCode(),
-                request.amount() != null ? request.amount() : BigDecimal.ZERO,
-                "VIETQR_NAPAS_247",
-                null,
-                request.toString(),
-                status);
-    }
-
-    private void recordRejectedTransfer(
-            Invoice invoice,
-            String transactionCode,
-            BigDecimal amount,
-            String gateway,
-            String bankAccountNumber,
-            String rawCallback,
-            String status) {
-        Runnable write =
-                () -> {
-                    if (paymentRepository.findByTransactionCode(transactionCode).isPresent())
-                        return;
-                    paymentRepository.save(
-                            BillingPaymentOperations.buildTransaction(
-                                    invoice,
-                                    transactionCode,
-                                    amount,
-                                    gateway,
-                                    bankAccountNumber,
-                                    status,
-                                    rawCallback,
-                                    null));
-                };
-        try {
-            if (transactionManager == null) {
-                write.run();
-                return;
-            }
-            var tx =
-                    new org.springframework.transaction.support.TransactionTemplate(
-                            transactionManager);
-            tx.setPropagationBehavior(
-                    org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-            tx.executeWithoutResult(ignored -> write.run());
-        } catch (RuntimeException ex) {
-            // Evidence is best effort; the IPN is still refused with its own error below.
-            log.warn(
-                    "Could not record rejected payment: invoiceId={}, status={}",
-                    invoice.getId(),
-                    status);
-        }
+        sepayWorkflow()
+                .recordRejectedTransfer(
+                        transactionManager,
+                        invoice,
+                        request.transactionCode(),
+                        request.amount() != null ? request.amount() : BigDecimal.ZERO,
+                        "VIETQR_NAPAS_247",
+                        null,
+                        request.toString(),
+                        status);
     }
 
     /** Shared by the provider IPN and admin confirmation so both settle an invoice identically. */
@@ -812,31 +675,14 @@ public class BillingServiceImpl implements BillingService {
     @Override
     @Transactional
     public InvoiceResponse confirmBankTransfer(Long id, String bankReference, Authentication auth) {
-        AppUser actor = getCurrentUser(auth);
-        if (!permissions.has(auth, "USER_MANAGE")) {
-            throw SystemException.forbidden("Permission denied", "PERMISSION_DENIED");
-        }
-        billingJdbc.queryForObject(
-                "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        Invoice invoice =
-                invoiceRepository
-                        .findById(id)
-                        .orElseThrow(() -> SystemException.notFound("Invoice not found"));
-        if (invoice.getStatus() != InvoiceStatus.PENDING) {
-            throw SystemException.conflict("Invoice is not pending payment");
-        }
-        String reference = bankReference.trim();
-        if (paymentRepository.findByTransactionCode(reference).isPresent()) {
-            throw SystemException.conflict(
-                    "Payment transaction code already used with different payload");
-        }
-        completePayment(
-                invoice,
-                reference,
-                invoice.getAmount(),
-                "BANK_TRANSFER_MANUAL",
-                "confirmedBy=" + actor.getUsername());
-        return billingMapper.toInvoiceResponse(invoice);
+        return sepayWorkflow()
+                .confirmBankTransfer(
+                        id,
+                        bankReference,
+                        auth,
+                        getCurrentUser(auth),
+                        billingJdbc,
+                        this::completePayment);
     }
 
     @Override
