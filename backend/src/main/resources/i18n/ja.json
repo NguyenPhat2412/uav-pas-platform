@@ -4844,6 +4844,10 @@
     "sideOverlap": "左右オーバーラップ",
     "sensors": "必要なセンサー",
     "sensor": {
+      "RGB": {
+        "name": "RGB カメラ",
+        "detail": "高解像度光学撮影・現場監視"
+      },
       "RGB_4K": {
         "name": "4K RGB カメラ",
         "detail": "写真・3D モデル・現場監視"

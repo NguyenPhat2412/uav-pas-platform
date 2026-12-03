@@ -5,9 +5,9 @@ import static com.uav.platform.common.constant.SecurityConstants.AUTHORIZATION_H
 import static com.uav.platform.common.constant.SecurityConstants.BEARER_PREFIX;
 
 import com.uav.platform.common.dto.response.MessageResponse;
-import com.uav.platform.dto.request.auth.session.LogoutRequest;
-import com.uav.platform.dto.request.auth.session.RefreshTokenRequest;
-import com.uav.platform.dto.response.auth.session.AuthResponse;
+import com.uav.platform.dto.request.LogoutRequest;
+import com.uav.platform.dto.request.RefreshTokenRequest;
+import com.uav.platform.dto.response.AuthResponse;
 import com.uav.platform.error.SystemException;
 
 import jakarta.servlet.http.Cookie;
@@ -19,7 +19,10 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.net.URI;
 import java.time.Duration;
 
 @Component
@@ -42,9 +45,36 @@ public class AuthCookieHelper {
         this.domain = domain;
     }
 
+    private String portalSuffix(HttpServletRequest request) {
+        if (domain != null && !domain.isBlank()) return "";
+        HttpServletRequest req = request != null ? request : currentRequest();
+        if (req == null) return "";
+        String origin = req.getHeader(HttpHeaders.ORIGIN);
+        if (origin == null || origin.isBlank()) origin = req.getHeader(HttpHeaders.REFERER);
+        if (origin == null || origin.isBlank()) return "";
+        try {
+            URI uri = URI.create(origin.trim());
+            String host = uri.getHost();
+            if (!"localhost".equalsIgnoreCase(host) && !"127.0.0.1".equals(host)) return "";
+            return switch (uri.getPort()) {
+                case 3100 -> "_customer";
+                case 3200 -> "_operations";
+                case 3300 -> "_admin";
+                default -> "";
+            };
+        } catch (IllegalArgumentException ignored) {
+            return "";
+        }
+    }
+
+    private static HttpServletRequest currentRequest() {
+        var attrs = RequestContextHolder.getRequestAttributes();
+        return attrs instanceof ServletRequestAttributes sra ? sra.getRequest() : null;
+    }
+
     public ResponseCookie createAccessTokenCookie(String token, long maxAgeSeconds) {
         ResponseCookie.ResponseCookieBuilder builder =
-                ResponseCookie.from(ACCESS_TOKEN_COOKIE, token)
+                ResponseCookie.from(ACCESS_TOKEN_COOKIE + portalSuffix(null), token)
                         .httpOnly(true)
                         .secure(secure)
                         .sameSite(sameSite)
@@ -59,7 +89,7 @@ public class AuthCookieHelper {
 
     public ResponseCookie createRefreshTokenCookie(String refreshToken, long maxAgeSeconds) {
         ResponseCookie.ResponseCookieBuilder builder =
-                ResponseCookie.from(REFRESH_TOKEN_COOKIE, refreshToken)
+                ResponseCookie.from(REFRESH_TOKEN_COOKIE + portalSuffix(null), refreshToken)
                         .httpOnly(true)
                         .secure(secure)
                         .sameSite(sameSite)
@@ -74,7 +104,7 @@ public class AuthCookieHelper {
 
     public ResponseCookie clearAccessTokenCookie() {
         ResponseCookie.ResponseCookieBuilder builder =
-                ResponseCookie.from(ACCESS_TOKEN_COOKIE, "")
+                ResponseCookie.from(ACCESS_TOKEN_COOKIE + portalSuffix(null), "")
                         .httpOnly(true)
                         .secure(secure)
                         .sameSite(sameSite)
@@ -89,7 +119,7 @@ public class AuthCookieHelper {
 
     public ResponseCookie clearRefreshTokenCookie() {
         ResponseCookie.ResponseCookieBuilder builder =
-                ResponseCookie.from(REFRESH_TOKEN_COOKIE, "")
+                ResponseCookie.from(REFRESH_TOKEN_COOKIE + portalSuffix(null), "")
                         .httpOnly(true)
                         .secure(secure)
                         .sameSite(sameSite)
@@ -104,7 +134,7 @@ public class AuthCookieHelper {
 
     public ResponseCookie createSessionPresenceCookie(long maxAgeSeconds) {
         ResponseCookie.ResponseCookieBuilder builder =
-                ResponseCookie.from(SESSION_PRESENCE_COOKIE, "1")
+                ResponseCookie.from(SESSION_PRESENCE_COOKIE + portalSuffix(null), "1")
                         .httpOnly(false)
                         .secure(secure)
                         .sameSite(sameSite)
@@ -119,7 +149,7 @@ public class AuthCookieHelper {
 
     public ResponseCookie clearSessionPresenceCookie() {
         ResponseCookie.ResponseCookieBuilder builder =
-                ResponseCookie.from(SESSION_PRESENCE_COOKIE, "")
+                ResponseCookie.from(SESSION_PRESENCE_COOKIE + portalSuffix(null), "")
                         .httpOnly(false)
                         .secure(secure)
                         .sameSite(sameSite)
@@ -136,8 +166,9 @@ public class AuthCookieHelper {
         if (request == null || request.getCookies() == null) {
             return null;
         }
+        String target = ACCESS_TOKEN_COOKIE + portalSuffix(request);
         for (Cookie cookie : request.getCookies()) {
-            if (ACCESS_TOKEN_COOKIE.equals(cookie.getName())) {
+            if (target.equals(cookie.getName())) {
                 return cookie.getValue();
             }
         }
@@ -148,8 +179,9 @@ public class AuthCookieHelper {
         if (request == null || request.getCookies() == null) {
             return null;
         }
+        String target = REFRESH_TOKEN_COOKIE + portalSuffix(request);
         for (Cookie cookie : request.getCookies()) {
-            if (REFRESH_TOKEN_COOKIE.equals(cookie.getName())) {
+            if (target.equals(cookie.getName())) {
                 return cookie.getValue();
             }
         }
