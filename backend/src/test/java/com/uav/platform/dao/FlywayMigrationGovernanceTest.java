@@ -16,17 +16,18 @@ import java.util.regex.Pattern;
 
 /**
  * Guards Flyway migration hygiene: unique sequential versions and zero demo/seed/scrub migrations
- * added from V73 onward (demo data belongs exclusively in profile-scoped seed initializers).
+ * added from V74 onward (V73 neutralizes legacy V59/V63/V64 demo accounts; demo data belongs
+ * exclusively in db/seed for local/staging profiles).
  */
 class FlywayMigrationGovernanceTest {
 
     private static final Pattern VERSIONED_FILE = Pattern.compile("^V(\\d+)__([a-z0-9_]+)\\.sql$");
-    private static final int DEMO_FREE_CUTOFF_VERSION = 73;
+    private static final int DEMO_FREE_CUTOFF_VERSION = 74;
     private static final List<String> FORBIDDEN_DEMO_TOKENS =
-            List.of("demo", "seed_demo", "scrub", "fake_data", "sample_data");
+            List.of("demo", "seed", "scrub", "fake_data", "sample_data");
 
     @Test
-    void migrationsHaveUniqueVersionsAndNoNewDemoSeedFilesFromV73Onward() throws IOException {
+    void migrationsHaveUniqueVersionsAndNoNewDemoSeedFilesFromV74Onward() throws IOException {
         Path migrationDir = Path.of("src/main/resources/db/migration");
         assertTrue(Files.isDirectory(migrationDir), "Expected Flyway migration directory");
 
