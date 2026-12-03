@@ -47,7 +47,7 @@ import java.util.Map;
  *       cover, lesson video/document, slide or resource points at it; PENDING until the upload is confirmed.
  *   <li>media_assets (not deleted): mission media (linked to a mission or attached through mission_media),
  *       station/UAV/equipment files, avatars (users.avatar_url carries ?v={mediaId}) and unlinked uploads. A row
- *       used as an AI/KV260 task input (ai_tasks.media_id) is IN_USE too.
+ *       used as an AI task input (ai_tasks.media_id) is IN_USE too.
  * </ul>
  *
  * Assistant chat attachments live inline in the database (assistant_attachments.data), not in object storage,

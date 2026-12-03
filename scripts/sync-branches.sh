@@ -49,7 +49,7 @@ branch_paths() {
             printf '%s\n' ".gitignore" "customer"
             ;;
         operations)
-            printf '%s\n' ".gitignore" "operations" "edge/kv260"
+            printf '%s\n' ".gitignore" "operations"
             ;;
         admin)
             printf '%s\n' ".gitignore" "admin"
@@ -64,7 +64,7 @@ branch_paths() {
         testcase)
             printf '%s\n' ".gitignore" "api-contract" \
                 "backend/src/test" "customer/tests" "operations/tests" \
-                "admin/tests" "mobile/tests" "edge/kv260/tests" "docs/reports"
+                "admin/tests" "mobile/tests" "docs/reports"
             ;;
         *)
             echo "Nhánh không xác định: $1" >&2
@@ -126,12 +126,11 @@ EOF
             ;;
         operations)
             cat <<'EOF'
-# Nhánh `operations`: Cổng Vận Hành, Trạm Mặt Đất & KV260 Edge AI (`:3200`)
+# Nhánh `operations`: Cổng Vận Hành & Trạm Mặt Đất (`:3200`)
 
-Nhánh này **chỉ chứa ứng dụng Web `operations/` và tác tử biên `edge/kv260/`** (được tách cô lập từ `main`):
+Nhánh này **chỉ chứa ứng dụng Web `operations/`** (được tách cô lập từ `main`):
 
 - `operations/` — Cổng Vận hành (`http://localhost:3200`): gợi ý điều phối thông minh, phiếu kiểm tra an toàn trước bay, trung tâm mô phỏng bay số (`/operations/simulation`), buồng lái SAR AI (`/operations/sar-cockpit`), bảo trì đội bay và biên tập học liệu đào tạo.
-- `edge/kv260/` — Tác tử thu thập telemetry & nhận diện mục tiêu biên trên phần cứng AMD Xilinx Kria KV260.
 
 ## Chạy và kiểm thử độc lập
 
@@ -201,7 +200,7 @@ Nhánh này **chỉ chứa các bộ kiểm thử tự động, kịch bản Pos
 
 - `api-contract/` — Bộ kiểm thử tự động Postman CLI (`postman_collection.json`) và đặc tả `openapi.json`.
 - `backend/src/test/` — Bộ kiểm thử đơn vị và tích hợp bảo mật/cơ sở dữ liệu của Backend.
-- `customer/tests/`, `operations/tests/`, `admin/tests/`, `mobile/tests/`, `edge/kv260/tests/` — Bộ kiểm thử kiến trúc, hợp đồng giao diện và luồng nghiệp vụ phía Client & Edge.
+- `customer/tests/`, `operations/tests/`, `admin/tests/`, `mobile/tests/` — Bộ kiểm thử kiến trúc, hợp đồng giao diện và luồng nghiệp vụ phía Client.
 - `docs/reports/` — Hồ sơ kết quả kiểm thử và báo cáo nghiệm thu qua các mốc phát triển.
 EOF
             ;;

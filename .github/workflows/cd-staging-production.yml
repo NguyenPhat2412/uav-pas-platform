@@ -24,8 +24,8 @@ permissions:
   packages: write
 
 jobs:
-  verify-clients-and-edge:
-    name: Release Gate — Web, Mobile & KV260 Edge
+  verify-clients:
+    name: Release Gate — Web & Mobile
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -40,10 +40,6 @@ jobs:
             operations/package-lock.json
             admin/package-lock.json
             mobile/package-lock.json
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
 
       - name: Verify Web Portals (customer, operations, admin) Contracts, Types & Lint
         run: |
@@ -61,12 +57,6 @@ jobs:
           npm run lint
           npm run typecheck
           npm test
-
-      - name: Verify Edge KV260 Runtime & Spool Suite
-        working-directory: edge/kv260
-        run: |
-          python3 -m compileall -q agent tests
-          python3 -m unittest discover -s tests -v
 
   verify-backend:
     name: Release Gate — Spring Boot Backend
@@ -92,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs:
-      - verify-clients-and-edge
+      - verify-clients
       - verify-backend
     outputs:
       image_owner: ${{ steps.meta.outputs.image_owner }}

@@ -262,7 +262,7 @@ public final class ApiRoutes {
     }
 
     /**
-     * Nhóm route Tìm kiếm Cứu nạn (SAR) & AI Biên KV260
+     * Nhóm route Tìm kiếm Cứu nạn (SAR) & AI (edge device hoặc cloud inference worker)
      */
     public static final class Sar {
         private Sar() {}

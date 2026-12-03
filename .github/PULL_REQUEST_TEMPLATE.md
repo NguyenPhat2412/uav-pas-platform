@@ -6,7 +6,6 @@
 - [ ] `admin/` (Cổng Quản trị hệ thống `:3300`)
 - [ ] `mobile/` (Ứng dụng di động React Native Expo SDK 54)
 - [ ] `backend/` (Spring Boot 4.1 API & Flyway Migration)
-- [ ] `edge/kv260/` (KV260 Edge Gateway)
 
 ### Danh sách kiểm tra bắt buộc
 - [ ] Đã chạy `npm run architecture:check && npm run typecheck && npm run lint && npm test` trên các cổng bị ảnh hưởng (`customer`, `operations`, `admin`, `mobile`).

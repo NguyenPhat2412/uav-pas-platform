@@ -199,7 +199,7 @@ public class AiServiceImpl implements AiService {
                         request.processingNode(),
                         request.confidenceThreshold());
 
-        // Inference runs on the KV260 edge board or the cloud worker; it reports back via
+        // Inference runs on an edge device or cloud inference worker; it reports back via
         // submitResults.
         AiTask savedTask = aiTaskRepository.save(task);
         return sarMapper.toAiTaskResponse(savedTask);

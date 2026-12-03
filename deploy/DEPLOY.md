@@ -368,7 +368,7 @@ Trang **Hạ tầng → Sao lưu** đọc `LAST_SUCCESS` và danh sách `*.sql.g
 
 Kho mã nguồn đã tích hợp sẵn 2 workflow triển khai tự động dùng **GitHub Container Registry (GHCR)** để VPS không tốn RAM biên dịch Maven/Next.js:
 
-- `.github/workflows/cd-staging-production.yml`: Tự động kiểm thử (`frontend`, `mobile`, `edge/kv260`, `backend`) → đóng gói image `ghcr.io/<owner>/uav-pas-backend:sha-<commit>` → tự động triển khai & kiểm tra sức khỏe lên **Staging** (`uav-pas-staging`) → dừng chờ người quản trị bấm **Approve** → sao lưu PostgreSQL tự động và nâng cấp **Production** (`uav-pas`). Nếu cổng `/actuator/health` hoặc web không phản hồi, `scripts/remote-deploy.sh` tự động quay lui về bản `.last-good-release`.
+- `.github/workflows/cd-staging-production.yml`: Tự động kiểm thử (`frontend`, `mobile`, `backend`) → đóng gói image `ghcr.io/<owner>/uav-pas-backend:sha-<commit>` → tự động triển khai & kiểm tra sức khỏe lên **Staging** (`uav-pas-staging`) → dừng chờ người quản trị bấm **Approve** → sao lưu PostgreSQL tự động và nâng cấp **Production** (`uav-pas`). Nếu cổng `/actuator/health` hoặc web không phản hồi, `scripts/remote-deploy.sh` tự động quay lui về bản `.last-good-release`.
 - `.github/workflows/rollback.yml`: Khôi phục khẩn cấp 1 cú nhấp chuột trên tab **Actions → Rollback Release** về `previous` (bản chạy tốt liền trước) hoặc bất kỳ mã commit 8 ký tự nào trên GHCR mà không đụng chạm dữ liệu database.
 
 ### 11.1. Chuẩn bị thư mục Staging trên VPS (làm một lần)

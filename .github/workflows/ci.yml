@@ -1,4 +1,4 @@
-name: Full-Stack CI (Frontend, Mobile, Edge KV260 & Backend)
+name: Full-Stack CI (Frontend, Mobile & Backend)
 
 on:
   pull_request:
@@ -64,23 +64,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-
-  edge-kv260-foundation:
-    name: Edge KV260 Gateway (Vitis AI DPU & MAVLink Spool Tests)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: edge/kv260
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Bytecode & Syntax Check
-        run: python3 -m compileall -q agent tests
-      - name: Run KV260 Unit & Offline Spool Integration Suite
-        run: python3 -m unittest discover -s tests -v
 
   backend-ci:
     name: Spring Boot Backend & Security Hardening Tests

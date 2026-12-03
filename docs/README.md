@@ -8,7 +8,6 @@ uav-pas-platform/
 │   └── infra/ci/   # stack kiểm thử: compose.test.yml (CI, test Postgres/MinIO), compose.e2e.yml (run.py)
 ├── frontend/       # Next.js: src/{api,hooks,components,types,utils,forms}/<tính năng>, src/app (route)
 ├── mobile/         # Expo iPhone app cho khách hàng; src/shared/ sinh từ frontend, không sửa tay
-├── edge/kv260/     # model AI chạy trên board KV260 (không lưu .xmodel trong git)
 ├── api-contract/   # openapi.json, Postman collection và script sinh collection
 ├── deploy/         # docker-compose.prod.yml, nginx, hướng dẫn DEPLOY.md
 ├── docs/           # tài liệu (bên dưới)
