@@ -243,4 +243,36 @@ class AesUserAndDocumentEncryptionTest {
             assertArrayEquals(plainDoc, decryptedStream.body().readAllBytes());
         }
     }
+
+    @Test
+    void aesCryptoConfigRejectsMissingShortOrJwtIdenticalSecretAndSupportsLegacyRotation()
+            throws Exception {
+        String jwtSecret = "jwt-signing-secret-must-stay-isolated-32-bytes";
+        String legacyAes = "legacy-aes-secret-used-before-key-rotation-32b";
+        String rotatedAes = "rotated-primary-aes-secret-32-bytes-distinct!!";
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> new com.uav.platform.config.AesCryptoConfig("", "", jwtSecret));
+        assertThrows(
+                IllegalStateException.class,
+                () -> new com.uav.platform.config.AesCryptoConfig("too-short", "", jwtSecret));
+        assertThrows(
+                IllegalStateException.class,
+                () -> new com.uav.platform.config.AesCryptoConfig(jwtSecret, "", jwtSecret));
+
+        // Encrypt with legacy key, then rotate to new primary key with legacy fallback
+        AesCryptoRegistry.configure(legacyAes);
+        AesStringAttributeConverter converter = new AesStringAttributeConverter();
+        String legacyCipher = converter.convertToDatabaseColumn("SENSITIVE-KYC-999");
+        assertTrue(AesGcmCipher.isEncryptedText(legacyCipher));
+
+        new com.uav.platform.config.AesCryptoConfig(rotatedAes, legacyAes, jwtSecret);
+        assertEquals("SENSITIVE-KYC-999", converter.convertToEntityAttribute(legacyCipher));
+        String rotatedCipher = converter.convertToDatabaseColumn("SENSITIVE-KYC-999");
+        assertEquals("SENSITIVE-KYC-999", converter.convertToEntityAttribute(rotatedCipher));
+
+        // Restore test context key
+        AesCryptoRegistry.configure("test-only-aes-secret-distinct-32-bytes-minimum");
+    }
 }
