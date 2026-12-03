@@ -88,6 +88,17 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify Flyway Migration Ordering & Governance
+        env:
+          MIGRATION_BASE_REF: origin/${{ github.base_ref || 'main' }}
+        run: |
+          node --test scripts/tests/check-migrations.test.mjs
+          node scripts/check-migrations.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
