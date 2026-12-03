@@ -1,4 +1,4 @@
-import {apiClient, API_ROUTES} from '@/lib/api';
+import {apiClient, API_ROUTES, uploadPresignedBinary} from '@/lib/api';
 import type {Mission} from '@/types/mission.types';
 import type {
     MarketplaceListing,
@@ -78,14 +78,7 @@ export const marketplaceApi = {
                 type: mime === 'application/pdf' ? 'DOCUMENT' : 'IMAGE',
             },
         );
-        const putRes = await fetch(signed.url, {
-            method: 'PUT',
-            headers: {'If-None-Match': '*', 'Content-Type': mime},
-            body: file,
-        });
-        if (!putRes.ok) {
-            throw new Error(`Tải tệp lên kho lưu trữ thất bại (HTTP ${putRes.status}).`);
-        }
+        await uploadPresignedBinary(signed.url, file, mime);
         await apiClient.post(API_ROUTES.marketplace.providerDocumentUploadConfirm(signed.mediaId));
         return {mediaId: signed.mediaId};
     },
