@@ -35,14 +35,19 @@ public class TrainingMediaUrls {
     private final String signingSecret;
 
     public TrainingMediaUrls(ObjectStorageService storage) {
-        this(storage, null);
+        this.storage = storage;
+        this.signingSecret = null;
     }
 
     @Autowired
     public TrainingMediaUrls(
-            ObjectStorageService storage, @Value("${app.jwt.secret:}") String signingSecret) {
+            ObjectStorageService storage,
+            @Value("${app.storage.signing-secret}") String signingSecret) {
+        if (!StringUtils.hasText(signingSecret)) {
+            throw new IllegalStateException("APP_STORAGE_SIGNING_SECRET must be configured");
+        }
         this.storage = storage;
-        this.signingSecret = signingSecret;
+        this.signingSecret = signingSecret.trim();
     }
 
     public String signedGet(TrainingAsset asset) {

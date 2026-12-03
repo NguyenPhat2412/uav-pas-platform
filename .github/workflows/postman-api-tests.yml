@@ -50,6 +50,7 @@ jobs:
           SPRING_DATASOURCE_PASSWORD: change-me-local
           APP_JWT_SECRET: uav-pas-platform-jwt-secret-key-32-chars-long-minimum-local-dev
           APP_CRYPTO_AES_SECRET: uav-pas-platform-aes-secret-key-32-chars-long-distinct-ci-only
+          APP_STORAGE_SIGNING_SECRET: uav-pas-platform-storage-signing-key-32-chars-minimum-ci-only
           APP_STORAGE_PROVIDER: test
           APP_AUTH_RATE_LIMIT_ENABLED: "false"
         run: |

@@ -122,7 +122,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
             @Autowired(required = false) ObjectProvider<AuthOtpService> authOtpProvider,
             @Autowired(required = false) ObjectProvider<AuthRateLimitService> rateLimitProvider,
             @Autowired(required = false) AuditLogService auditLogService,
-            @Value("${app.jwt.secret}") String jwtSecret,
+            @Value("${app.crypto.aes-secret}") String aesSecret,
             @Value("${app.mail.enabled:false}") boolean envMailEnabled,
             @Value("${spring.mail.host:localhost}") String envSmtpHost,
             @Value("${spring.mail.port:1025}") Integer envSmtpPort,
@@ -138,7 +138,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
             @Value("${app.auth.rate-limit.otp-per-account:3}") int envOtpPerAccount,
             @Value("${app.auth.rate-limit.otp-per-ip:8}") int envOtpPerIp,
             @Value("${app.auth.rate-limit.max-emails-per-minute:15}") int envMaxEmailsPerMinute) {
-        if (!StringUtils.hasText(jwtSecret)) {
+        if (!StringUtils.hasText(aesSecret)) {
             throw new IllegalStateException("Secret key material is required");
         }
         this.repository = repository;
@@ -149,7 +149,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
         this.authOtpProvider = authOtpProvider;
         this.rateLimitProvider = rateLimitProvider;
         this.auditLogService = auditLogService;
-        this.cipher = new AesGcmCipher(Hashing.sha256("uav-pas/mail-otp/" + jwtSecret));
+        this.cipher = new AesGcmCipher(Hashing.sha256("uav-pas/mail-otp/" + aesSecret));
         this.envMailEnabled = envMailEnabled;
         this.envSmtpHost = trimToNull(envSmtpHost);
         this.envSmtpPort = envSmtpPort;

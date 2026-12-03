@@ -381,3 +381,19 @@ Trên trang GitHub của repository, mở **Settings → Environments** và tạ
      - `NEXT_PUBLIC_APP_URL`: `https://uav.all1.vn`
      - `NEXT_PUBLIC_API_URL`: `https://api.uav.all1.vn`
      - `DEPLOY_PATH`: `/opt/uav-pas/deploy`
+
+
+---
+
+## 12. Nâng cấp secret (tách khỏi `APP_JWT_SECRET`)
+
+Hệ thống tách riêng khóa mã hóa dữ liệu lưu trữ (`APP_CRYPTO_AES_SECRET`) và khóa ký URL tạm thời (`APP_STORAGE_SIGNING_SECRET`) khỏi khóa ký JWT (`APP_JWT_SECRET`). Backend sẽ **không khởi động** nếu thiếu một trong hai biến này.
+
+Trước khi kéo bản phát hành mới trên Staging/Production, bổ sung 2 biến vào `.env.production` (hoặc `.env.staging`):
+
+1. **`APP_CRYPTO_AES_SECRET` (giữ giải mã được dữ liệu cũ):**
+   - Lần nâng cấp đầu tiên, đặt **bằng đúng giá trị `APP_JWT_SECRET` hiện tại** đang dùng trên môi trường đó để toàn bộ dữ liệu PII/KYC, mật khẩu SMTP, khóa Google Drive, API key AI và thời tiết đã mã hóa trong DB vẫn giải mã được bình thường.
+   - Sau khi bản mới chạy ổn định, có thể xoay vòng `APP_JWT_SECRET` sang khóa mới độc lập mà không ảnh hưởng dữ liệu trong DB.
+2. **`APP_STORAGE_SIGNING_SECRET` (khóa ký URL ~15 phút):**
+   - Sinh mới ngẫu nhiên ít nhất 32 ký tự: `openssl rand -hex 32`. Không cần trùng giá trị cũ vì URL đã ký tự hết hạn trong vài phút.
+3. Khởi động lại stack (`docker compose --env-file .env.production -f docker-compose.prod.yml up -d`) và kiểm tra trạng thái các secret tại **Quản trị → Bảo mật**.

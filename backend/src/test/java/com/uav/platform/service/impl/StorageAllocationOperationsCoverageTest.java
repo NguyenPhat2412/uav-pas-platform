@@ -74,7 +74,7 @@ class StorageAllocationOperationsCoverageTest {
     @Test
     void settingsReadersFallbackOnInvalidOrRuntimeErrors() {
         StorageAllocationOperations defaults =
-                new StorageAllocationOperations(driveNodes, settings, "  ", "");
+                new StorageAllocationOperations(driveNodes, settings, "test-secret", "");
         assertEquals("http://localhost:8080", defaults.baseUriBuilder().toUriString());
 
         stubSetting(StorageAllocationOperations.KEY_PRIMARY_BACKEND, "INVALID");

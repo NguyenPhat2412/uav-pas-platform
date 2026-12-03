@@ -71,6 +71,13 @@ public class SecurityConfigStatusServiceImpl implements SecurityConfigStatusServ
             List.of(
                     new SecretSpec("app.jwt.secret", "APP_JWT_SECRET", 32, "jwt"),
                     new SecretSpec(
+                            "app.crypto.aes-secret", "APP_CRYPTO_AES_SECRET", 32, "cryptoAes"),
+                    new SecretSpec(
+                            "app.storage.signing-secret",
+                            "APP_STORAGE_SIGNING_SECRET",
+                            32,
+                            "storageSigning"),
+                    new SecretSpec(
                             "app.billing.ipn-secret", "APP_BILLING_IPN_SECRET", 32, "billingIpn"),
                     new SecretSpec("app.ai-router.secret", "APP_AI_ROUTER_SECRET", 32, "aiRouter"),
                     new SecretSpec(
@@ -192,7 +199,11 @@ public class SecurityConfigStatusServiceImpl implements SecurityConfigStatusServ
 
     private boolean isRequired(String property) {
         return switch (property) {
-            case "app.jwt.secret", "spring.datasource.password" -> true;
+            case "app.jwt.secret",
+                            "app.crypto.aes-secret",
+                            "app.storage.signing-secret",
+                            "spring.datasource.password" ->
+                    true;
             case "app.billing.ipn-secret" -> bool("app.billing.provider-enabled", false);
             case "app.storage.access-key", "app.storage.secret-key" ->
                     !"test".equalsIgnoreCase(text("app.storage.provider", "minio"));
