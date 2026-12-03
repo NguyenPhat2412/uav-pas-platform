@@ -14,9 +14,7 @@ import com.uav.platform.dto.response.AirspaceCheckResponse;
 import com.uav.platform.entity.*;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.*;
-import com.uav.platform.enums.AuditAction;
 import com.uav.platform.enums.NotificationType;
-import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MissionMapper;
 import com.uav.platform.service.AirspaceService;
@@ -178,601 +176,160 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     @org.springframework.beans.factory.annotation.Value("${app.mission.start-lead-minutes:120}")
     private long startLeadMinutes = 120;
 
+    private MissionDraftAndSubmissionOperations draftAndSubmissionWorkflow() {
+        return new MissionDraftAndSubmissionOperations(
+                missions,
+                services,
+                audit,
+                events,
+                quotaService,
+                access,
+                missionEvents,
+                resources,
+                billing,
+                missionMapper,
+                notifications,
+                marketplaceListings,
+                marketplaceEscrow,
+                systemConfig,
+                realtime);
+    }
+
+    private MissionExecutionLifecycleOperations executionLifecycleWorkflow() {
+        return new MissionExecutionLifecycleOperations(
+                audit,
+                missionMedia,
+                access,
+                missionEvents,
+                resources,
+                billing,
+                weather,
+                preflightLogs,
+                marketplaceEscrow,
+                preflightSignoffRequired);
+    }
+
+    private MissionPermitAndAcceptanceOperations permitAndAcceptanceWorkflow() {
+        return new MissionPermitAndAcceptanceOperations(missions, audit, access, missionEvents);
+    }
+
     @Override
     public MissionResponse create(MissionCreateRequest request, String actorUsername) {
-        AppUser customer = access.user(actorUsername);
-        MissionInputOperations.checkSchedule(request.startTime(), request.expectedEndTime());
-        boolean marketplaceOrRfq =
-                request.listingId() != null || Boolean.TRUE.equals(request.openRfq());
-        if (!marketplaceOrRfq) {
-            checkQuota(customer, request.startTime(), request.expectedEndTime(), null);
-        }
-        Mission mission =
-                MissionOperations.draft(
-                        customer,
-                        request.missionType(),
-                        request.title(),
-                        request.description(),
-                        request.requestedDate(),
-                        request.startTime(),
-                        request.expectedEndTime(),
-                        request.locationName(),
-                        request.latitude(),
-                        request.longitude(),
-                        request.priority(),
-                        request.notes());
-        mission.setCode(nextCode(request.requestedDate().getYear()));
-        applyFlightPlan(mission, request.flightPlan());
-        AirspaceCheckResponse airspaceCheck =
-                checkAirspace(
-                        MissionPermitOperations.toCheckRequest(
-                                request.flightPlan(),
-                                mission.getLatitude(),
-                                mission.getLongitude(),
-                                mission.getStartTime(),
-                                mission.getExpectedEndTime()));
-        boolean needsPermit =
-                (airspaceCheck != null && airspaceCheck.requiresPermit())
-                        || (request.flightPlan() != null && request.flightPlan().permitSupport());
-        MissionPermitOperations.updatePermitRequirement(mission, needsPermit, false);
-        if (request.serviceId() != null) mission.setService(activeService(request.serviceId()));
-        applyMarketplaceBooking(mission, request, customer);
-        Mission saved = missions.save(mission);
-        events.save(
-                new MissionEvent(
-                        saved,
-                        MissionEventType.CREATED,
-                        customer,
-                        null,
-                        MissionStatus.DRAFT,
-                        "Mission created",
-                        null));
-        audit.record(
-                customer.getId(),
-                actorUsername,
-                AuditAction.CREATE,
-                "MISSION",
-                saved.getId().toString(),
-                saved.getCode());
-        return missionMapper.toResponse(saved);
+        return draftAndSubmissionWorkflow()
+                .create(request, actorUsername, this::nextCode, this::checkAirspace);
     }
 
     @Override
     @Transactional(readOnly = true)
     public void validate(MissionCreateRequest request) {
-        // Same checks as create, without saving: lets the form review step rely on the server
-        // alone.
-        MissionInputOperations.checkSchedule(request.startTime(), request.expectedEndTime());
-        if (request.flightPlan() != null) FlightPlanOperations.resolve(request.flightPlan());
-        checkAirspace(
-                MissionPermitOperations.toCheckRequest(
-                        request.flightPlan(),
-                        request.latitude(),
-                        request.longitude(),
-                        request.startTime(),
-                        request.expectedEndTime()));
-        if (request.serviceId() != null) activeService(request.serviceId());
-    }
-
-    private ServiceOffering activeService(Long serviceId) {
-        ServiceOffering service =
-                services.findById(serviceId)
-                        .orElseThrow(
-                                () ->
-                                        SystemException.notFound("UAV service not found")
-                                                .at("serviceId"));
-        if (!service.isActive())
-            throw SystemException.conflict("UAV service is inactive").at("serviceId");
-        return service;
-    }
-
-    private void applyMarketplaceBooking(
-            Mission mission, MissionCreateRequest request, AppUser customer) {
-        if (request.listingId() != null) {
-            if (marketplaceListings == null) return;
-            var listing =
-                    marketplaceListings
-                            .findWithDetailsById(request.listingId())
-                            .orElseThrow(
-                                    () ->
-                                            SystemException.notFound(
-                                                            "Không tìm thấy dịch vụ trên sàn.",
-                                                            "LISTING_NOT_FOUND")
-                                                    .at("listingId"));
-            MissionLifecycleOperations.applyListingBooking(mission, listing, request, customer);
-            marketplaceListings.save(listing);
-        } else if (Boolean.TRUE.equals(request.openRfq())) {
-            if (!com.uav.platform.service.impl.SystemConfigurationOperations.boolOrDefault(
-                    systemConfig, "marketplace.rfq_enabled", false)) {
-                throw SystemException.conflict(
-                        "Tính năng đấu thầu báo giá mở (RFQ) hiện đang tạm đóng theo cấu hình hệ thống.",
-                        "RFQ_DISABLED");
-            }
-            mission.setProviderResponseStatus(com.uav.platform.enums.ProviderOrderStatus.OPEN_RFQ);
-        }
+        draftAndSubmissionWorkflow().validate(request, this::checkAirspace);
     }
 
     @Override
     public MissionResponse updateDraft(
             Long id, MissionUpdateRequest request, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        if (request.expectedVersion() == null || request.expectedVersion() < 0) {
-            throw SystemException.badRequest("MISSION_DRAFT_VERSION_REQUIRED");
-        }
-        if (mission.getVersion() != request.expectedVersion()) {
-            throw SystemException.conflict("MISSION_DRAFT_STALE");
-        }
-        MissionInputOperations.checkSchedule(request.startTime(), request.expectedEndTime());
-        if (mission.getStatus() == MissionStatus.DRAFT)
-            checkQuota(
-                    mission.getCustomer(),
-                    request.startTime(),
-                    request.expectedEndTime(),
-                    mission.getId());
-        MissionOperations.updateDraft(
-                mission,
-                request.title(),
-                request.description(),
-                request.requestedDate(),
-                request.startTime(),
-                request.expectedEndTime(),
-                request.locationName(),
-                request.latitude(),
-                request.longitude(),
-                request.priority(),
-                request.notes());
-        if (request.flightPlan() != null) {
-            applyFlightPlan(mission, request.flightPlan());
-            AirspaceCheckResponse check =
-                    checkAirspace(
-                            MissionPermitOperations.toCheckRequest(
-                                    request.flightPlan(),
-                                    mission.getLatitude(),
-                                    mission.getLongitude(),
-                                    mission.getStartTime(),
-                                    mission.getExpectedEndTime()));
-            boolean needsPermit =
-                    (check != null && check.requiresPermit())
-                            || request.flightPlan().permitSupport();
-            MissionPermitOperations.invalidateOnDraftEdit(mission, needsPermit);
-        } else {
-            FlightPlanResponse storedPlan = FlightPlanOperations.read(mission.getFlightPlan());
-            AirspaceCheckResponse check =
-                    checkAirspace(
-                            MissionPermitOperations.toCheckRequest(
-                                    storedPlan,
-                                    mission.getLatitude(),
-                                    mission.getLongitude(),
-                                    mission.getStartTime(),
-                                    mission.getExpectedEndTime()));
-            boolean needsPermit =
-                    (check != null && check.requiresPermit())
-                            || (storedPlan != null && storedPlan.permitSupport());
-            MissionPermitOperations.invalidateOnDraftEdit(mission, needsPermit);
-        }
-        events.save(
-                new MissionEvent(
-                        mission,
-                        MissionEventType.UPDATED,
-                        access.user(authentication.getName()),
-                        MissionStatus.DRAFT,
-                        MissionStatus.DRAFT,
-                        "Mission updated",
-                        null));
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.UPDATE,
-                "MISSION",
-                id.toString(),
-                mission.getCode());
-        // Return the version persisted by this edit, not the pre-flush JPA version.
-        missions.flush();
-        return toViewerSafeResponse(mission, authentication);
+        return draftAndSubmissionWorkflow()
+                .updateDraft(
+                        id,
+                        request,
+                        authentication,
+                        this::checkAirspace,
+                        this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse submit(Long id, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        MissionStatus old = mission.getStatus();
-        if (old == MissionStatus.DRAFT) {
-            // The schedule may have aged or other missions may have used the quota since the draft.
-            MissionInputOperations.checkSchedule(
-                    mission.getStartTime(), mission.getExpectedEndTime());
-            boolean marketplaceOrRfq =
-                    mission.getListing() != null
-                            || mission.getProvider() != null
-                            || mission.getProviderResponseStatus()
-                                    == com.uav.platform.enums.ProviderOrderStatus.OPEN_RFQ;
-            if (!marketplaceOrRfq) {
-                checkQuota(
-                        mission.getCustomer(),
-                        mission.getStartTime(),
-                        mission.getExpectedEndTime(),
-                        mission.getId());
-            }
-        }
-        FlightPlanResponse storedPlan = FlightPlanOperations.read(mission.getFlightPlan());
-        AirspaceCheckResponse airspaceCheck =
-                checkAirspace(
-                        MissionPermitOperations.toCheckRequest(
-                                storedPlan,
-                                mission.getLatitude(),
-                                mission.getLongitude(),
-                                mission.getStartTime(),
-                                mission.getExpectedEndTime()));
-        boolean needsPermit =
-                (airspaceCheck != null && airspaceCheck.requiresPermit())
-                        || (storedPlan != null && storedPlan.permitSupport());
-        MissionPermitOperations.updatePermitRequirement(mission, needsPermit, false);
-        MissionOperations.transitionTo(mission, MissionStatus.PENDING_CONFIRMATION);
-        if (marketplaceEscrow != null
-                && mission.getQuotedSubtotalVnd() != null
-                && mission.getQuotedSubtotalVnd().signum() > 0) {
-            marketplaceEscrow.issueOrSyncEscrowInvoiceForMission(mission.getId());
-        }
-        missionEvents.record(
-                mission,
-                MissionEventType.SUBMITTED,
-                authentication,
-                old,
-                mission.getStatus(),
-                "Mission submitted");
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "PENDING_CONFIRMATION");
-        notifyProviderIfPresent(
-                mission,
-                com.uav.platform.enums.NotificationType.MISSION_ASSIGNED,
-                "Đơn đặt mới " + missionLabel(mission),
-                "Khách hàng vừa gửi yêu cầu dịch vụ " + mission.getTitle() + ".");
-        return toViewerSafeResponse(mission, authentication);
-    }
-
-    private void notifyProviderIfPresent(
-            Mission mission,
-            com.uav.platform.enums.NotificationType type,
-            String title,
-            String content) {
-        if (mission == null
-                || mission.getProvider() == null
-                || mission.getProvider().getUser() == null
-                || notifications == null) return;
-        NotificationService svc = notifications.getIfAvailable();
-        if (svc == null) return;
-        try {
-            svc.sendNotification(
-                    new CreateNotificationRequest(
-                            mission.getProvider().getUser().getId(),
-                            title,
-                            content,
-                            type,
-                            "MISSION",
-                            mission.getId()));
-        } catch (RuntimeException ignored) {
-            // Never fail mission transaction due to notification transport.
-        }
-    }
-
-    /**
-     * Planned hours of every open mission of the customer, plus hours already used, must fit the
-     * quota. QuotaService locks the customer's quota (user row) so parallel bookings serialize.
-     */
-    private void checkQuota(
-            AppUser customer,
-            java.time.LocalDateTime start,
-            java.time.LocalDateTime end,
-            Long excludeMissionId) {
-        if (quotaService == null || customer == null || customer.getId() == null) return;
-        quotaService.checkCanSchedule(
-                customer.getId(), billing.calculateDurationHours(start, end), excludeMissionId);
+        return draftAndSubmissionWorkflow()
+                .submit(id, authentication, this::checkAirspace, this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse cancel(Long id, String reason, Authentication authentication) {
-        String note = MissionLifecycleOperations.validateCancelReason(reason);
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        if (marketplaceEscrow != null && marketplaceEscrow.hasReleasedEscrow(mission.getId())) {
-            throw SystemException.conflict(
-                    "Nhiệm vụ đã được nghiệm thu và giải ngân tạm giữ (Escrow), không thể hủy.",
-                    "ESCROW_ALREADY_RELEASED");
-        }
-        MissionStatus old = mission.getStatus();
-        resources.releaseResources(mission, authentication.getName());
-        MissionOperations.transitionTo(mission, MissionStatus.CANCELLED);
-        String cancelReason = "nhiệm vụ " + mission.getCode() + " đã hủy";
-        cancelOpenInvoices(mission, cancelReason);
-        if (marketplaceEscrow != null) {
-            marketplaceEscrow.onMissionCancelledOrFailed(mission.getId(), cancelReason);
-        }
-        missionEvents.record(
-                mission,
-                MissionEventType.CANCELLED,
-                authentication,
-                old,
-                mission.getStatus(),
-                note == null ? "Mission cancelled" : note);
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "CANCELLED");
-        notifyProviderIfPresent(
-                mission,
-                com.uav.platform.enums.NotificationType.MISSION_STATUS_CHANGED,
-                "Đơn " + missionLabel(mission) + " đã hủy",
-                note == null ? "Khách hàng đã hủy nhiệm vụ." : note);
-        if (realtime != null) {
-            realtime.publishOrderUpdated(
-                    mission.getId(),
-                    mission.getStatus().name(),
-                    com.uav.platform.common.util.OrderStatusGroups.CANCELLED,
-                    mission.getCustomer() != null ? mission.getCustomer().getId() : null,
-                    mission.getProvider() != null && mission.getProvider().getUser() != null
-                            ? mission.getProvider().getUser().getId()
-                            : null,
-                    mission.getOperator() != null ? mission.getOperator().getId() : null);
-        }
-        return toViewerSafeResponse(mission, authentication);
+        return draftAndSubmissionWorkflow()
+                .cancel(
+                        id,
+                        reason,
+                        authentication,
+                        this::cancelOpenInvoices,
+                        this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse confirm(Long id, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        MissionStatus old = mission.getStatus();
-        MissionOperations.transitionTo(mission, MissionStatus.CONFIRMED);
-        missionEvents.record(
-                mission,
-                MissionEventType.STATUS_CHANGED,
-                authentication,
-                old,
-                mission.getStatus(),
-                "Mission confirmed");
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "CONFIRMED");
-        fallbackNotifyCustomer(
-                mission,
-                authentication,
-                "Mission " + missionLabel(mission),
-                "Mission confirmed",
-                "MISSION");
-        return toViewerSafeResponse(mission, authentication);
+        return executionLifecycleWorkflow()
+                .confirm(
+                        id,
+                        authentication,
+                        this::fallbackNotifyCustomer,
+                        this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse reject(Long id, String reason, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        if (reason != null && reason.length() > 500)
-            throw new IllegalArgumentException("Lý do từ chối không được vượt quá 500 ký tự.");
-        MissionStatus old = mission.getStatus();
-        MissionOperations.transitionTo(mission, MissionStatus.REJECTED);
-        String rejectReason = "nhiệm vụ " + mission.getCode() + " bị từ chối";
-        cancelOpenInvoices(mission, rejectReason);
-        if (marketplaceEscrow != null) {
-            marketplaceEscrow.onMissionCancelledOrFailed(mission.getId(), rejectReason);
-        }
-        resources.releaseResources(mission, authentication.getName());
-        missionEvents.record(
-                mission,
-                MissionEventType.REJECTED,
-                authentication,
-                old,
-                mission.getStatus(),
-                reason);
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "REJECTED:" + reason);
-        fallbackNotifyCustomer(
-                mission,
-                authentication,
-                "Mission " + missionLabel(mission),
-                reason == null || reason.isBlank() ? "Mission rejected" : reason,
-                "MISSION");
-        return toViewerSafeResponse(mission, authentication);
+        return executionLifecycleWorkflow()
+                .reject(
+                        id,
+                        reason,
+                        authentication,
+                        this::cancelOpenInvoices,
+                        this::fallbackNotifyCustomer,
+                        this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse ready(Long id, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        if (mission.getStatus() != MissionStatus.RESOURCE_RESERVED)
-            throw new IllegalStateException("MISSION_INVALID_STATUS");
-        resources.validatePreflightResources(mission);
-        requireAcceptance(mission);
-        MissionStatus old = mission.getStatus();
-        MissionOperations.transitionTo(mission, MissionStatus.READY);
-        missionEvents.record(
-                mission,
-                MissionEventType.STATUS_CHANGED,
-                authentication,
-                old,
-                mission.getStatus(),
-                "Mission ready");
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "READY");
-        return toViewerSafeResponse(mission, authentication);
+        return executionLifecycleWorkflow()
+                .ready(id, authentication, this::requireAcceptance, this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse start(Long id, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        access.requireAssignedOperator(mission, authentication);
-        if (mission.getStatus() != MissionStatus.READY)
-            throw new IllegalStateException("MISSION_INVALID_STATUS");
-        java.time.LocalDateTime now = java.time.LocalDateTime.now();
-        requireStartWindow(mission, now);
-        resources.validatePreflightResources(mission);
-        requireAcceptance(mission);
-        requirePreflightClearance(mission);
-        FlightPlanResponse storedPlan = FlightPlanOperations.read(mission.getFlightPlan());
-        AirspaceCheckResponse airspaceCheck =
-                checkAirspace(
-                        MissionLifecycleOperations.buildStartAirspaceCheck(
-                                mission, storedPlan, now));
-        boolean airspaceRequiresPermit =
-                (airspaceCheck != null && airspaceCheck.requiresPermit())
-                        || (storedPlan != null && storedPlan.permitSupport());
-        MissionPermitOperations.enforcePreflightPermit(mission, airspaceRequiresPermit, now);
-        String weatherNote = preflightWeather(mission);
-        MissionStatus old = mission.getStatus();
-        MissionOperations.transitionTo(mission, MissionStatus.IN_PROGRESS);
-        resources.changeUavStatus(
-                mission.getUav(), UavStatus.IN_USE, "Mission started", authentication.getName());
-        String startDetail =
-                weatherNote == null ? "Mission started" : "Mission started · " + weatherNote;
-        missionEvents.record(
-                mission,
-                MissionEventType.STATUS_CHANGED,
-                authentication,
-                old,
-                mission.getStatus(),
-                startDetail);
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "IN_PROGRESS");
-        fallbackNotifyCustomer(
-                mission,
-                authentication,
-                "Mission " + missionLabel(mission),
-                startDetail,
-                "MISSION");
-        return toViewerSafeResponse(mission, authentication);
+        return executionLifecycleWorkflow()
+                .start(
+                        id,
+                        authentication,
+                        this::requireStartWindow,
+                        this::requireAcceptance,
+                        this::checkAirspace,
+                        this::fallbackNotifyCustomer,
+                        this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse complete(
             Long id, MissionCompletionRequest request, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        access.requireAssignedOperator(mission, authentication);
-        if (mission.getStatus() != MissionStatus.IN_PROGRESS)
-            throw new IllegalStateException("MISSION_INVALID_STATUS");
-        MissionLifecycleOperations.validateCompletionRequest(request);
-        if (MissionLifecycleOperations.requiresHandoverResult(mission.getMissionType())
-                && (missionMedia == null
-                        || !missionMedia
-                                .existsByMissionIdAndMediaRoleInAndMediaConfirmedTrueAndMediaDeletedFalse(
-                                        id,
-                                        java.util.List.of(MediaRole.OUTPUT, MediaRole.DOCUMENT)))) {
-            throw SystemException.conflict("MISSION_HANDOVER_RESULT_REQUIRED");
-        }
-        MissionStatus old = mission.getStatus();
-        resources.releaseResources(mission, authentication.getName());
-        MissionOperations.complete(
-                mission, request.completionNote().trim(), request.equipmentCondition().trim());
-        billing.recordCompletion(mission);
-        missionEvents.record(
-                mission,
-                MissionEventType.COMPLETED,
-                authentication,
-                old,
-                mission.getStatus(),
-                request.completionNote().trim());
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "COMPLETED");
-        fallbackNotifyCustomer(
-                mission,
-                authentication,
-                "Mission " + missionLabel(mission),
-                request.completionNote().trim(),
-                "MISSION");
-        return toViewerSafeResponse(mission, authentication);
+        return executionLifecycleWorkflow()
+                .complete(
+                        id,
+                        request,
+                        authentication,
+                        this::fallbackNotifyCustomer,
+                        this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse fail(
             Long id, MissionFailureRequest request, Authentication authentication) {
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        access.requireAssignedOperator(mission, authentication);
-        MissionStatus old = mission.getStatus();
-        resources.releaseResources(mission, authentication.getName());
-        MissionOperations.fail(mission, request.failureReason(), request.notes());
-        String failReason = "nhiệm vụ " + mission.getCode() + " thất bại";
-        cancelOpenInvoices(mission, failReason);
-        if (marketplaceEscrow != null) {
-            marketplaceEscrow.onMissionCancelledOrFailed(mission.getId(), failReason);
-        }
-        missionEvents.record(
-                mission,
-                MissionEventType.FAILED,
-                authentication,
-                old,
-                mission.getStatus(),
-                request.failureReason());
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "FAILED");
-        fallbackNotifyCustomer(
-                mission,
-                authentication,
-                "Mission " + missionLabel(mission),
-                request.failureReason(),
-                "MISSION");
-        return toViewerSafeResponse(mission, authentication);
+        return executionLifecycleWorkflow()
+                .fail(
+                        id,
+                        request,
+                        authentication,
+                        this::cancelOpenInvoices,
+                        this::fallbackNotifyCustomer,
+                        this::toViewerSafeResponse);
     }
 
     @Override
     public MissionResponse forceFail(
             Long id, MissionForceFailRequest request, Authentication authentication) {
-        String reason = MissionLifecycleOperations.validateForceFailRequest(request);
-        Mission mission = access.accessibleForUpdate(id, authentication);
-        MissionStatus old = mission.getStatus();
-        MissionLifecycleOperations.requireForceFailAllowedStatus(old);
-        resources.releaseResources(mission, authentication.getName());
-        MissionOperations.fail(mission, reason, request.notes());
-        String forceFailReason = "nhiệm vụ " + mission.getCode() + " buộc kết thúc";
-        cancelOpenInvoices(mission, forceFailReason);
-        if (marketplaceEscrow != null) {
-            marketplaceEscrow.onMissionCancelledOrFailed(mission.getId(), forceFailReason);
-        }
-        String note = "[Buộc kết thúc] " + reason;
-        missionEvents.record(
-                mission,
-                MissionEventType.FAILED,
-                authentication,
-                old,
-                mission.getStatus(),
-                note.length() > 500 ? note.substring(0, 500) : note);
-        String operator = mission.getOperator() == null ? "-" : mission.getOperator().getUsername();
-        audit.record(
-                null,
-                authentication.getName(),
-                AuditAction.STATUS_CHANGE,
-                "MISSION",
-                id.toString(),
-                "FORCE_FAILED from " + old + " (operator " + operator + "): " + reason);
-        return toViewerSafeResponse(mission, authentication);
+        return executionLifecycleWorkflow()
+                .forceFail(
+                        id,
+                        request,
+                        authentication,
+                        this::cancelOpenInvoices,
+                        this::toViewerSafeResponse);
     }
 
     /** The operator may start from startLeadMinutes before the scheduled start onwards. */
@@ -787,10 +344,6 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                     "MISSION_START_TOO_EARLY");
     }
 
-    private MissionPermitAndAcceptanceOperations permitAndAcceptanceWorkflow() {
-        return new MissionPermitAndAcceptanceOperations(missions, audit, access, missionEvents);
-    }
-
     @Override
     public MissionResponse acceptOperator(
             Long id, MissionAcceptanceRequest request, Authentication authentication) {
@@ -802,16 +355,6 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     public void requireAcceptance(Mission mission) {
         if (!mission.isOperatorAccepted())
             throw SystemException.conflict("MISSION_ACCEPTANCE_REQUIRED");
-    }
-
-    private void requirePreflightClearance(Mission mission) {
-        IMissionPreflightLogDao repo =
-                preflightLogs == null ? null : preflightLogs.getIfAvailable();
-        java.util.Optional<MissionPreflightLog> existing =
-                (repo == null || mission.getId() == null)
-                        ? null
-                        : repo.findByMissionId(mission.getId());
-        MissionLifecycleOperations.verifyPreflightClearance(existing, preflightSignoffRequired);
     }
 
     @Override
@@ -880,24 +423,9 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
         }
     }
 
-    private static String missionLabel(Mission mission) {
-        return MissionLifecycleOperations.missionLabel(mission);
-    }
-
     @Override
     public String nextCode(int year) {
-        return String.format(java.util.Locale.ROOT, "MSN-%d-%06d", year, missions.nextCodeValue());
-    }
-
-    /** Stores the validated plan and moves the mission's map point to the centre of its flight area. */
-    private static void applyFlightPlan(
-            Mission mission, com.uav.platform.dto.request.FlightPlanRequest plan) {
-        MissionLifecycleOperations.applyFlightPlan(mission, plan);
-    }
-
-    private String preflightWeather(Mission mission) {
-        return MissionLifecycleOperations.assessPreflightWeather(
-                mission, weather == null ? null : weather.getIfAvailable());
+        return draftAndSubmissionWorkflow().nextCode(year);
     }
 
     private MissionResponse toViewerSafeResponse(Mission mission, Authentication authentication) {
