@@ -24,7 +24,7 @@ import {AdminAnalyticsBreakdowns} from '@/components/dashboard/analytics/AdminAn
 import {AdminPaymentStatistics} from '@/components/dashboard/analytics/AdminPaymentStatistics';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import {useAdminAnalytics} from '@/hooks/dashboard/useAdminDashboard';
+import {useAdminAnalytics} from '@/hooks/useAdminDashboard';
 import type {AdminAnalytics as Analytics} from '@/types/admin';
 
 const ranges = [7, 30, 90] as const;
@@ -151,7 +151,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
         {
             key: 'revenue',
             value: `${money.format(data.current.revenue)} đ`,
-            delta: <Delta current={data.current.revenue} previous={data.previous.revenue} label={vs} />,
+            delta: <Delta current={data.current.revenue} previous={data.previous.revenue} formatDiff={v => `${money.format(v)} đ`} label={vs} />,
             show: billingVisible,
         },
         {
@@ -186,7 +186,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
 
                 {missionsVisible && (
                     <Card id="admin-daily-trend" className="col-span-full min-w-0 rounded-none border-0 bg-white">
-                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
                             <div className="flex flex-wrap items-center gap-3">
                                 <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
                                     {t('admin.analytics.dailyTitle')}

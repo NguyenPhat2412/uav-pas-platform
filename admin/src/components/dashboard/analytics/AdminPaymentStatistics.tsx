@@ -5,10 +5,10 @@ import {AlertTriangle, ArrowRight, Wallet} from 'lucide-react';
 import {Badge, Card, CardContent, CardHeader, CardTitle, KpiCard} from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {BarList, ColumnChart, Delta, Legend, SegmentBar, seriesColors} from '@/components/dashboard/analytics/AdminCharts';
-import {useAdminPaymentStatistics} from '@/hooks/dashboard/useAdminDashboard';
+import {useAdminPaymentStatistics} from '@/hooks/useAdminDashboard';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import type {PaymentStatistics, PaymentStatsSlice} from '@/types/billing/billing-admin.types';
+import type {PaymentStatistics, PaymentStatsSlice} from '@/types/billing-admin.types';
 
 const P = 'adminCommerce.payments';
 const statusColors: Record<string, string> = {
@@ -54,7 +54,7 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
     const {period, previous, outstanding, review} = data;
 
     const kpis = [
-        {key: 'collected', value: vnd(period.collected), delta: <Delta current={period.collected} previous={previous.collected} label={vs} />},
+        {key: 'collected', value: vnd(period.collected), delta: <Delta current={period.collected} previous={previous.collected} formatDiff={vnd} label={vs} />},
         {key: 'issued', value: vnd(period.issued), sub: t(`${P}.invoices`, {count: period.issuedCount})},
         {
             key: 'collectionRate',
@@ -208,7 +208,7 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
 function Panel({title, aside, wide, children}: {title: string; aside?: React.ReactNode; wide?: boolean; children: React.ReactNode}) {
     return (
         <Card className={`min-w-0 rounded-none border-0 bg-white${wide ? ' col-span-full' : ''}`}>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-rose-200 px-[18px] py-3.5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-rose-200 px-4 py-3.5">
                 <CardTitle className="text-[15px] font-bold tracking-tight text-primary">{title}</CardTitle>
                 {aside}
             </CardHeader>

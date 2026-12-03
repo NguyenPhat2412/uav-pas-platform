@@ -18,14 +18,14 @@ import {
     useDownloadAdminInvoiceReceipt,
     usePaymentGatewayConfig,
     useSendAdminInvoiceEmail,
-} from '@/hooks/billing/useBillingAdmin';
+} from '@/hooks/useBillingAdmin';
 import {formatShortDate} from '@/lib/format';
 import {planName} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import type {Invoice} from '@/types';
-import type {InvoiceFilterKey, InvoiceFilters} from '@/types/billing/billing.types';
+import type {InvoiceFilterKey, InvoiceFilters} from '@/types/billing.types';
 
 const filters: InvoiceFilterKey[] = ['ALL', 'PENDING', 'OVERDUE', 'PAID', 'FAILED', 'CANCELLED'];
 
@@ -136,28 +136,28 @@ export function AdminInvoicesPanel() {
                     <QueryState query={query}>{query.data && <>
                         {query.data.content.length ? (
                             <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.invoices.table')}>
-                                <table className="w-full min-w-[880px] border-collapse text-left text-[13px]">
-                                    <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
+                                <table className="w-full table-fixed border-collapse text-left text-[13px]">
+                                    <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
                                     <tr>
-                                        <th className="px-4 py-3">{t('admin.invoices.col.code')}</th>
-                                        <th className="px-4 py-3">{t('admin.invoices.col.customer')}</th>
-                                        <th className="px-4 py-3">{t('admin.invoices.col.item')}</th>
-                                        <th className="px-4 py-3 text-right">{t('admin.invoices.col.amount')} <IllustrativeTag/></th>
-                                        <th className="px-4 py-3">{t('admin.invoices.col.status')}</th>
-                                        <th className="px-4 py-3">{t('admin.invoices.col.due')}</th>
-                                        <th className="px-4 py-3">{t('admin.invoices.col.paid')}</th>
-                                        <th className="sticky right-0 bg-slate-50 px-4 py-3 text-right">{t('admin.invoices.col.actions')}</th>
+                                        <th className="w-[172px] px-3 py-2.5">{t('admin.invoices.col.code')} / {t('admin.invoices.col.customer')}</th>
+                                        <th className="px-3 py-2.5">{t('admin.invoices.col.item')}</th>
+                                        <th className="w-[116px] px-3 py-2.5 text-right">{t('admin.invoices.col.amount')}</th>
+                                        <th className="w-[132px] px-3 py-2.5">{t('admin.invoices.col.status')}</th>
+                                        <th className="w-[92px] px-3 py-2.5">Hạn / Thu</th>
+                                        <th className="w-[180px] px-3 py-2.5 text-right">{t('admin.invoices.col.actions')}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     {query.data.content.map(inv => (
                                         <tr key={inv.id} className="group border-t border-slate-100 align-top hover:bg-slate-50/70">
-                                            <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
-                                                {inv.code}
-                                                {inv.notes && <span className="mt-0.5 block font-sans text-[11.5px] font-normal text-slate-500">{inv.notes}</span>}
-                                            </td>
-                                            <td className="px-4 py-3 text-slate-800">
-                                                @{inv.username}
+                                            <td className="px-3 py-2.5">
+                                                <span className="block truncate font-mono text-xs font-semibold text-slate-900">{inv.code}</span>
+                                                <span className="mt-0.5 block truncate text-xs text-slate-600">@{inv.username}</span>
+                                                {inv.notes && (
+                                                    <span className="mt-0.5 block truncate font-sans text-[11px] font-normal text-slate-400" title={inv.notes}>
+                                                        {inv.notes}
+                                                    </span>
+                                                )}
                                                 {inv.lastEmailedTo && (
                                                     <span
                                                         className="mt-0.5 flex items-center gap-1 text-[11px] font-normal text-slate-500"
@@ -168,27 +168,36 @@ export function AdminInvoicesPanel() {
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-slate-600">{inv.missionTitle || (inv.planName ? planName(inv.planName) : '—')}</td>
-                                            <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-900">{formatCurrency(inv.amount)}</td>
-                                            <td className="px-4 py-3">
-                                                <StatusBadge
-                                                    status={inv.status === 'PAID' ? 'COMPLETED' : inv.status}
-                                                    label={t(`admin.invoices.status.${inv.status}`)}
-                                                    className={inv.status === 'PAID' ? 'border-slate-900 bg-slate-900 text-white [&>span]:bg-white' : undefined}
-                                                />
-                                                {isOverdue(inv) && (
-                                                    <Badge variant="error" size="sm" icon={<AlertTriangle size={12} aria-hidden="true"/>} className="ml-1.5">
-                                                        {t('admin.invoices.overdue')}
-                                                    </Badge>
-                                                )}
+                                            <td className="px-3 py-2.5 text-slate-600">
+                                                <span className="line-clamp-2">{inv.missionTitle || (inv.planName ? planName(inv.planName) : '—')}</span>
                                             </td>
-                                            <td className={cn('whitespace-nowrap px-4 py-3', isOverdue(inv) ? 'font-semibold text-red-700' : 'text-slate-500')}>{date(inv.dueDate)}</td>
-                                            <td className="whitespace-nowrap px-4 py-3 text-slate-500">{date(inv.paidAt)}</td>
-                                            <td className="sticky right-0 bg-white px-4 py-3 text-right group-hover:bg-slate-50">
-                                                <div className="inline-flex items-center justify-end gap-1.5">
+                                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                                                <span>{formatCurrency(inv.amount)}</span>
+                                                <span className="mt-0.5 block"><IllustrativeTag/></span>
+                                            </td>
+                                            <td className="px-3 py-2.5">
+                                                <div className="flex flex-wrap items-center gap-1">
+                                                    <StatusBadge
+                                                        status={inv.status === 'PAID' ? 'COMPLETED' : inv.status}
+                                                        label={t(`admin.invoices.status.${inv.status}`)}
+                                                        className={inv.status === 'PAID' ? 'border-slate-900 bg-slate-900 text-white [&>span]:bg-white' : undefined}
+                                                    />
+                                                    {isOverdue(inv) && (
+                                                        <Badge variant="error" size="sm" icon={<AlertTriangle size={12} aria-hidden="true"/>}>
+                                                            {t('admin.invoices.overdue')}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="whitespace-nowrap px-3 py-2.5 text-xs tabular-nums">
+                                                <span className={cn('block', isOverdue(inv) ? 'font-semibold text-red-700' : 'text-slate-700')}>{date(inv.dueDate)}</span>
+                                                {inv.paidAt && <span className="mt-0.5 block text-[11px] text-slate-500">{date(inv.paidAt)}</span>}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-right">
+                                                <div className="flex flex-wrap items-center justify-end gap-1">
                                                     {inv.status === 'PENDING' && (
                                                         <Button type="button" variant="primary" size="sm"
-                                                                onClick={() => setConfirmingInvoice(inv)} className="h-7 whitespace-nowrap px-2.5 text-xs">
+                                                                onClick={() => setConfirmingInvoice(inv)} className="h-7 whitespace-nowrap px-2 text-xs">
                                                             {t('admin.invoices.confirm')}
                                                         </Button>
                                                     )}
@@ -201,10 +210,8 @@ export function AdminInvoicesPanel() {
                                                         onClick={() => sendInvoiceEmail.mutate(inv.id)}
                                                         aria-label={t('admin.invoices.sendEmailAria', {code: inv.code})}
                                                         title={t('admin.invoices.sendEmailAria', {code: inv.code})}
-                                                        className="h-7 whitespace-nowrap px-2 text-xs"
-                                                    >
-                                                        {t('admin.invoices.sendEmail')}
-                                                    </Button>
+                                                        className="h-7 w-7 shrink-0 justify-center px-0 text-xs"
+                                                    />
                                                     <Button
                                                         type="button"
                                                         variant="outline"
@@ -216,7 +223,7 @@ export function AdminInvoicesPanel() {
                                                         title={t('admin.invoices.downloadPdfAria', {code: inv.code})}
                                                         className="h-7 whitespace-nowrap px-2 text-xs"
                                                     >
-                                                        {t('admin.invoices.downloadPdf')}
+                                                        PDF
                                                     </Button>
                                                 </div>
                                             </td>

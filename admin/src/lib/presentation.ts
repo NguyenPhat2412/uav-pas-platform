@@ -58,6 +58,7 @@ const labelTranslations: Record<'en' | 'ja', Record<string, string>> = {
         FLIGHT_SERVICE: 'Flight service', WET_LEASE: 'Wet lease', DRY_LEASE: 'Equipment lease',
         PER_HOUR: 'Per hour', PER_HECTARE: 'Per hectare', PER_DAY: 'Per day', PER_PACKAGE: 'Per package',
         ARCHIVED: 'Archived', ENDED: 'Ended', ONE_TIME: 'One-time', WEEKLY: 'Weekly',
+        MARKETPLACE: 'Marketplace', PAYOUT: 'Settlement & Payouts', SUPPORT: 'Support',
     },
     ja: {
         DRAFT: '下書き', PENDING_CONFIRMATION: '確認待ち', CONFIRMED: '確認済み', RESOURCE_RESERVED: 'リソース手配済み',
@@ -99,6 +100,7 @@ const labelTranslations: Record<'en' | 'ja', Record<string, string>> = {
         FLIGHT_SERVICE: '飛行サービス', WET_LEASE: '操縦士付き', DRY_LEASE: '機体レンタル',
         PER_HOUR: '時間単位', PER_HECTARE: 'ha単位', PER_DAY: '日単位', PER_PACKAGE: 'パッケージ',
         ARCHIVED: 'アーカイブ済み', ENDED: '終了', ONE_TIME: '単発', WEEKLY: '毎週',
+        MARKETPLACE: 'マーケットプレイス', PAYOUT: '精算・出金', SUPPORT: 'サポート',
     },
 };
 
@@ -252,6 +254,9 @@ const labels: Record<string, string> = {
     ENDED: 'Đã kết thúc',
     ONE_TIME: 'Một lần',
     WEEKLY: 'Hàng tuần',
+    MARKETPLACE: 'Sàn dịch vụ UAV',
+    PAYOUT: 'Đối soát & Giải ngân',
+    SUPPORT: 'Hỗ trợ khách hàng',
 };
 
 export function displayLabel(value?: string | null): string {
@@ -517,7 +522,9 @@ export function permissionLabel(code: string, description?: string): string {
         MEDIA_VIEW: 'Xem tệp',
         MEDIA_UPLOAD: 'Tải tệp lên',
         MEDIA_DOWNLOAD: 'Tải tệp xuống',
-        MEDIA_DELETE: 'Xóa tệp'
+        MEDIA_DELETE: 'Xóa tệp',
+        MARKETPLACE_MODERATE: 'Kiểm duyệt sàn & đối tác UAV',
+        PAYOUT_MANAGE: 'Quản lý đối soát & giải ngân đối tác'
     };
     if (activeLocale !== 'vi') return permissionTranslations[activeLocale][code] ?? description ?? code;
     return labels[code] ?? description ?? code;
@@ -544,7 +551,8 @@ const permissionTranslations: Record<'en' | 'ja', Record<string, string>> = {
         INVENTORY_VIEW: 'View inventory', INVENTORY_ITEM_CREATE: 'Create equipment', INVENTORY_ITEM_UPDATE: 'Edit equipment',
         INVENTORY_STOCK_IN: 'Stock in', INVENTORY_STOCK_OUT: 'Stock out', INVENTORY_RESERVE: 'Reserve equipment',
         INVENTORY_RELEASE: 'Release equipment', INVENTORY_TRANSFER: 'Transfer equipment', INVENTORY_HISTORY_VIEW: 'View stock history',
-        MEDIA_VIEW: 'View files', MEDIA_UPLOAD: 'Upload files', MEDIA_DOWNLOAD: 'Download files', MEDIA_DELETE: 'Delete files'
+        MEDIA_VIEW: 'View files', MEDIA_UPLOAD: 'Upload files', MEDIA_DOWNLOAD: 'Download files', MEDIA_DELETE: 'Delete files',
+        MARKETPLACE_MODERATE: 'Moderate marketplace & UAV partners', PAYOUT_MANAGE: 'Manage partner settlements & payouts'
     },
     ja: {
         MISSION_STATUS_UPDATE: 'ミッション状態の更新', MISSION_MEDIA_VIEW: 'ミッションファイルの閲覧',
@@ -564,7 +572,8 @@ const permissionTranslations: Record<'en' | 'ja', Record<string, string>> = {
         UAV_MAINTENANCE_UPDATE: '整備の更新', INVENTORY_VIEW: '機材在庫の閲覧', INVENTORY_ITEM_CREATE: '機材の作成', INVENTORY_ITEM_UPDATE: '機材の編集',
         INVENTORY_STOCK_IN: '入庫', INVENTORY_STOCK_OUT: '出庫', INVENTORY_RESERVE: '機材の確保', INVENTORY_RELEASE: '確保の解除',
         INVENTORY_TRANSFER: 'ステーション間の移動', INVENTORY_HISTORY_VIEW: '在庫履歴の閲覧', MEDIA_VIEW: 'ファイルの閲覧',
-        MEDIA_UPLOAD: 'ファイルのアップロード', MEDIA_DOWNLOAD: 'ファイルのダウンロード', MEDIA_DELETE: 'ファイルの削除'
+        MEDIA_UPLOAD: 'ファイルのアップロード', MEDIA_DOWNLOAD: 'ファイルのダウンロード', MEDIA_DELETE: 'ファイルの削除',
+        MARKETPLACE_MODERATE: 'マーケットプレイス・パートナー審査', PAYOUT_MANAGE: 'パートナー精算・出金管理'
     },
 };
 

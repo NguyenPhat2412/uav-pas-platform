@@ -161,25 +161,33 @@ export function OfflineConnectionOverlay() {
     const [lang, setLang] = useState<SupportedLang>('vi');
 
     useEffect(() => {
-        setLang(readLang());
+        let active = true;
         const syncNetwork = () => {
-            const offline = !window.navigator.onLine;
-            setBrowserOffline(offline);
-            if (!offline) {
-                void probeApiHealth();
-            }
+            const navigatorOffline = !window.navigator.onLine;
+            void probeApiHealth().then((state) => {
+                if (!active) return;
+                setLang(readLang());
+                setTransportState(state);
+                setBrowserOffline(navigatorOffline && state !== 'online');
+                if (state === 'online') setDismissed(false);
+            });
         };
         const onTransport = (event: Event) => {
+            setLang(readLang());
             const detail = (event as CustomEvent<{ state?: TransportState }>).detail;
             if (!detail?.state) return;
             setTransportState(detail.state);
-            if (detail.state === 'online') setDismissed(false);
+            if (detail.state === 'online') {
+                setBrowserOffline(false);
+                setDismissed(false);
+            }
         };
-        setBrowserOffline(!window.navigator.onLine);
+        if (!window.navigator.onLine) syncNetwork();
         window.addEventListener('offline', syncNetwork);
         window.addEventListener('online', syncNetwork);
         window.addEventListener(TRANSPORT_EVENT, onTransport);
         return () => {
+            active = false;
             window.removeEventListener('offline', syncNetwork);
             window.removeEventListener('online', syncNetwork);
             window.removeEventListener(TRANSPORT_EVENT, onTransport);
@@ -189,15 +197,12 @@ export function OfflineConnectionOverlay() {
     const handleRetry = useCallback(async () => {
         setChecking(true);
         setLang(readLang());
-        const online = window.navigator.onLine;
-        setBrowserOffline(!online);
-        if (online) {
-            const state = await probeApiHealth();
-            setTransportState(state);
-            if (state === 'online') {
-                setDismissed(false);
-                window.dispatchEvent(new Event('online'));
-            }
+        const state = await probeApiHealth();
+        setTransportState(state);
+        setBrowserOffline(!window.navigator.onLine && state !== 'online');
+        if (state === 'online') {
+            setDismissed(false);
+            window.dispatchEvent(new Event('online'));
         }
         setChecking(false);
     }, []);
@@ -221,7 +226,7 @@ export function OfflineConnectionOverlay() {
             <button
                 type="button"
                 onClick={() => setDismissed(false)}
-                className="fixed top-3 left-1/2 z-[120] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-primary shadow-sm transition hover:bg-red-100">
+                className="fixed bottom-4 left-1/2 z-[120] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-primary shadow-sm transition hover:bg-red-100">
                 <ModeIcon size={14} aria-hidden="true"/>
                 <span>{modeCopy.pill}</span>
             </button>

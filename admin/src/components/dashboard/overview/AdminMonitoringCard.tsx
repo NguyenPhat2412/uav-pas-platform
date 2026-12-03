@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import {useSystemHealth} from '@/hooks/settings/useSettings';
-import {useFleetTelemetry} from '@/hooks/uav/useTelemetry';
-import {useSarMissions} from '@/hooks/sar/useSar';
-import type {HealthStatus} from '@/types/settings/system-health.types';
-import type {FleetSummary, MonitoringTone} from '@/types/dashboard/dashboard.types';
+import {useSystemHealth} from '@/hooks/useSettings';
+import {useFleetTelemetry} from '@/hooks/useTelemetry';
+import {useSarMissions} from '@/hooks/useSar';
+import type {HealthStatus} from '@/types/system-health.types';
+import type {FleetSummary, MonitoringTone} from '@/types/dashboard.types';
 import {cn} from '@/lib/utils';
 
 export type {FleetSummary};
@@ -71,14 +71,14 @@ export function AdminMonitoringCard({fleet, summaryLoaded}: { fleet: FleetSummar
     });
 
     return <section className="min-w-0 rounded-panel border border-rose-200 bg-white">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 bg-uav-red-light/50 px-[18px] py-3.5">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 bg-uav-red-light/50 px-4 py-3.5">
             <h2 className="text-[15px] font-bold tracking-tight text-primary">{t('admin.dashboard.status.title')}</h2>
             {canHealth && health.data && <span className={cn('inline-flex items-center gap-1.5 rounded-badge px-2 py-0.5 text-xs font-bold',
                 health.data.status === 'UP' ? 'bg-white text-primary border border-rose-200' : 'bg-primary text-white')}>
                 <span className={cn('h-2 w-2 rounded-full', health.data.status === 'UP' ? 'bg-primary' : 'bg-white')} aria-hidden="true"/>
                 {t(`admin.health.status.${health.data.status}`)}</span>}
         </header>
-        <ul className="m-0 list-none px-[18px] pb-3.5 pt-1.5">
+        <ul className="m-0 list-none px-4 pb-3.5 pt-1.5">
             {rows.map(row => {
                 const body = <>
                     <span className={cn('h-2 w-2 shrink-0 rounded-full', dot[row.tone])} aria-hidden="true"/>
@@ -91,7 +91,7 @@ export function AdminMonitoringCard({fleet, summaryLoaded}: { fleet: FleetSummar
                 </li>;
             })}
         </ul>
-        {can('USER_PERMISSION_MANAGE') && <div className="flex flex-wrap gap-2 px-[18px] pb-[18px]">
+        {can('USER_PERMISSION_MANAGE') && <div className="flex flex-wrap gap-2 px-4 pb-4">
             <Link href="/admin/system-health" className="inline-flex min-h-[40px] items-center rounded-control bg-primary px-4 text-[13px] font-bold text-white transition hover:opacity-90">
                 {t('admin.dashboard.status.openHealth')}</Link>
             <Link href="/admin/webhooks" className="inline-flex min-h-[40px] items-center rounded-control border border-rose-200 bg-white px-4 text-[13px] font-bold text-primary transition hover:bg-uav-red-light">

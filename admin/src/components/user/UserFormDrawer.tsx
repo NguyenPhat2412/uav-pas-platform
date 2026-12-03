@@ -3,14 +3,14 @@
 import {useRef, useState, type FormEvent} from 'react';
 import {X} from 'lucide-react';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
-import {useAdminMutations} from '@/hooks/user/useAdminUsers';
+import {useAdminMutations} from '@/hooks/useAdminUsers';
 import {
     adminUserFieldErrors,
     canSubmitAdminCreateUser,
     emptyAdminCreateUserDraft,
     toAdminCreateUserPayload,
     type AdminCreateUserDraft,
-} from '@/forms/user/user-form';
+} from '@/forms/user-form';
 import {roles} from '@/types/admin';
 import {displayLabel} from '@/lib/presentation';
 import {ErrorNotice} from '@/components/data/WorkspaceState';
@@ -55,7 +55,7 @@ export function UserFormDrawer({onClose, onCreated}: UserFormDrawerProps) {
             <form
                 ref={dialogRef}
                 noValidate
-                className="flex max-h-[calc(100dvh-32px)] w-[min(640px,100%)] flex-col gap-3.5 overflow-y-auto rounded-overlay bg-card px-[22px] py-5 shadow-2xl"
+                className="flex max-h-[calc(100dvh-32px)] w-[min(640px,100%)] flex-col gap-3.5 overflow-y-auto rounded-overlay bg-card px-5 py-5 shadow-2xl"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="create-user-title"

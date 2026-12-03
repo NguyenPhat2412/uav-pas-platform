@@ -5,8 +5,8 @@ import Link from 'next/link';
 import {useState, type FormEvent} from 'react';
 import {Lock} from 'lucide-react';
 import {displayLabel, formatDate} from '@/lib/presentation';
-import {useAdminMutations, useAdminUser, useAdminUserCounts, useAdminUsers} from '@/hooks/user/useAdminUsers';
-import {canSubmitAdminPasswordReset, toAdminPasswordResetPayload} from '@/forms/user/user-form';
+import {useAdminMutations, useAdminUser, useAdminUserCounts, useAdminUsers} from '@/hooks/useAdminUsers';
+import {canSubmitAdminPasswordReset, toAdminPasswordResetPayload} from '@/forms/user-form';
 import {type User, type UserRole, type UserStatus} from '@/types/admin';
 import {useAuth} from '@/providers/AuthContext';
 import {confirmDialog} from '@/providers/ConfirmContext';
@@ -132,16 +132,16 @@ export function Users({onSelect}: { onSelect?: (user: User) => void }) {
                 <QueryState query={query}>
                     {query.data?.content.length ? (
                         <div className="max-h-[640px] overflow-auto" tabIndex={0} aria-label={t('admin.users.table')}>
-                            <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
+                            <table className="w-full border-separate border-spacing-0 text-sm">
                                 <thead>
                                 <tr>
                                     {manage && (
-                                        <th className="sticky top-0 z-10 w-10 border-b border-border bg-slate-50 px-4 py-3 text-center">
+                                        <th className="sticky top-0 z-10 w-8 border-b border-border bg-slate-50 px-2 py-3 text-center">
                                             <input type="checkbox" checked={allSelected} aria-label={t('admin.users.bulk.selectPage')} onChange={() => setSelected(allSelected ? new Set() : new Set(pageIds))}/>
                                         </th>
                                     )}
                                     {['user', 'email', 'role', 'status', 'created', 'actions'].map(col => (
-                                        <th key={col} className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th key={col} className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-2.5 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">
                                             {t(`admin.users.col.${col}`)}
                                         </th>
                                     ))}
@@ -151,31 +151,31 @@ export function Users({onSelect}: { onSelect?: (user: User) => void }) {
                                 {query.data.content.map(u => (
                                     <tr key={u.id} className={cn('transition-colors hover:bg-background', selected.has(u.id) && 'bg-red-50/50')}>
                                         {manage && (
-                                            <td className="w-10 px-4 py-3.5 text-center align-middle">
+                                            <td className="w-8 px-2 py-2.5 text-center align-middle">
                                                 {u.id !== me?.id && <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggle(u.id)} aria-label={t('admin.users.bulk.selectRow', {name: u.username})}/>}
                                             </td>
                                         )}
-                                        <td data-label={t('admin.users.col.user')} className="px-4 py-3.5 align-middle text-foreground">
-                                            <div className="flex items-center gap-2.5">
-                                                <UserAvatar user={u}/>
+                                        <td data-label={t('admin.users.col.user')} className="max-w-[185px] px-2.5 py-2.5 align-middle text-foreground">
+                                            <div className="flex items-center gap-2">
+                                                <UserAvatar user={u} size={30}/>
                                                 <div className="flex min-w-0 flex-col">
-                                                    <strong className="font-semibold text-foreground">{u.fullName || u.username}</strong>
-                                                    <span className="mt-0.5 block text-xs text-muted">@{u.username}</span>
+                                                    <strong className="truncate font-semibold text-foreground">{u.fullName || u.username}</strong>
+                                                    <span className="mt-0.5 block truncate text-xs text-muted">@{u.username}</span>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td data-label={t('admin.users.col.email')} className="px-4 py-3.5 align-middle text-foreground">{u.email}</td>
-                                        <td data-label={t('admin.users.col.role')} className="px-4 py-3.5 align-middle text-foreground">
+                                        <td data-label={t('admin.users.col.email')} className="max-w-[155px] truncate px-2.5 py-2.5 align-middle text-xs text-foreground" title={u.email}>{u.email}</td>
+                                        <td data-label={t('admin.users.col.role')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-foreground">
                                             <Badge variant={roleBadgeVariants[u.role] ?? 'default'}>{displayLabel(u.role)}</Badge>
                                         </td>
-                                        <td data-label={t('admin.users.col.status')} className="px-4 py-3.5 align-middle text-foreground">
-                                            <div className="flex flex-wrap gap-1.5">
+                                        <td data-label={t('admin.users.col.status')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-foreground">
+                                            <div className="flex flex-wrap gap-1">
                                                 {!u.locked && <StatusBadge status={u.status}/>}
                                                 {u.locked && <Badge variant="error" icon={<Lock size={11} aria-hidden="true"/>}>{t('admin.users.lockedBadge')}</Badge>}
                                             </div>
                                         </td>
-                                        <td data-label={t('admin.users.col.created')} className="px-4 py-3.5 align-middle text-foreground">{formatDate(u.createdAt)}</td>
-                                        <td data-label={t('admin.users.col.actions')} className="px-4 py-3.5 align-middle text-foreground">
+                                        <td data-label={t('admin.users.col.created')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-xs text-foreground tabular-nums">{formatDate(u.createdAt)}</td>
+                                        <td data-label={t('admin.users.col.actions')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-foreground">
                                             {onSelect
                                                 ? <Button size="sm" variant="outline" onClick={() => onSelect(u)}>{t('admin.users.select')}</Button>
                                                 : <Link className="text-xs font-semibold text-primary hover:underline" href={`/admin/users/${toUserSlug(u)}`}>{t('admin.users.details')}</Link>}

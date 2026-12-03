@@ -5,9 +5,9 @@ import Link from 'next/link';
 import {useAuth} from '@/providers/AuthContext';
 import {Alert, Button} from "@/components/ui";
 import {QueryState} from "@/components/data/WorkspaceState";
-import {useAdminReferenceData} from '@/hooks/user/useAdminUsers';
-import {usePermissionChanges, useUserPermissionOverrides} from '@/hooks/access/useAccess';
-import {type Override, permissionState} from "@/utils/access/permission-model";
+import {useAdminReferenceData} from '@/hooks/useAdminUsers';
+import {usePermissionChanges, useUserPermissionOverrides} from '@/hooks/useAccess';
+import {type Override, permissionState} from "@/utils/permission-model";
 import type {Permission, RoleTemplate, User} from "@/types/admin";
 import {Users} from "@/components/user/Users";
 import {confirmDialog} from '@/providers/ConfirmContext';
@@ -114,7 +114,7 @@ function Matrix({permissions, template, target, values}: {
         {modules.map(module => {
             const rows = permissions.filter(p => p.code.startsWith(module + '_') && (p.code + ' ' + permissionLabel(p.code, p.description)).toLowerCase().includes(filter.toLowerCase()));
             return rows.length > 0 && <section key={module} className="min-w-0 overflow-hidden rounded-panel border border-border bg-card"><h3
-                className="flex min-h-[52px] items-center justify-between border-b border-border px-[18px] py-3.5 text-[15px] font-semibold text-foreground">{displayLabel(module)}</h3>
+                className="flex min-h-[52px] items-center justify-between border-b border-border px-4 py-3.5 text-[15px] font-semibold text-foreground">{displayLabel(module)}</h3>
                 <div className="max-h-[640px] overflow-auto" tabIndex={0} aria-label={t('admin.access.moduleTable', {module})}>
                     <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
                         <thead>

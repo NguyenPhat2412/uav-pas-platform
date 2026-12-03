@@ -2,7 +2,7 @@
 
 import {Minus, TrendingDown, TrendingUp} from 'lucide-react';
 import {Badge, Card} from '@/components/ui';
-import type {ChartSeries as Series, TrendViewMode} from '@/types/dashboard/dashboard.types';
+import type {ChartSeries as Series, TrendViewMode} from '@/types/dashboard.types';
 import {cn} from '@/lib/utils';
 
 export type {Series, TrendViewMode};
@@ -158,43 +158,48 @@ export function Delta({
     previous,
     higherIsBetter = true,
     suffix = '',
+    formatDiff,
     label,
 }: {
     current: number;
     previous: number;
     higherIsBetter?: boolean;
     suffix?: string;
+    formatDiff?: (value: number) => string;
     label: string;
 }) {
     const diff = current - previous;
     if (Math.abs(diff) < 1e-9) {
         return (
-            <small className="inline-flex items-center gap-[3px] text-xs font-normal text-primary/60">
+            <small className="inline-flex items-center gap-1 text-xs font-normal text-primary/60">
                 <Minus size={13} aria-hidden="true" />
                 {label}
             </small>
         );
     }
     const good = diff > 0 === higherIsBetter;
+    const absDiff = Math.abs(diff);
     const pct = previous
-        ? `${Math.round((Math.abs(diff) / Math.abs(previous)) * 100)}%`
-        : `${Math.round(Math.abs(diff) * 10) / 10}${suffix}`;
+        ? `${Math.round((absDiff / Math.abs(previous)) * 100)}%`
+        : formatDiff
+            ? formatDiff(absDiff)
+            : `${Math.round(absDiff * 10) / 10}${suffix}`;
     const Icon = diff > 0 ? TrendingUp : TrendingDown;
     if (!good) {
         return (
             <Badge
                 variant="primary"
                 size="sm"
+                icon={<Icon size={12} aria-hidden="true" />}
                 className="w-fit bg-primary text-white normal-case tracking-normal"
             >
-                <Icon size={12} aria-hidden="true" />
-                <span>{pct}</span>
+                {pct}{' '}
                 <span className="font-normal text-white/85">{label}</span>
             </Badge>
         );
     }
     return (
-        <small className="inline-flex items-center gap-[3px] text-xs font-semibold text-primary">
+        <small className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
             <Icon size={13} aria-hidden="true" />
             {pct} <span className="font-normal text-primary/70">{label}</span>
         </small>
