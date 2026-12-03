@@ -6,29 +6,29 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.uav.platform.entity.marketplace.MarketplaceListing;
-import com.uav.platform.entity.marketplace.ProviderPilot;
-import com.uav.platform.entity.marketplace.ProviderProfile;
-import com.uav.platform.entity.project.Project;
-import com.uav.platform.entity.uav.Uav;
-import com.uav.platform.entity.user.AppUser;
-import com.uav.platform.enums.marketplace.ListingModerationStatus;
-import com.uav.platform.enums.marketplace.ListingType;
-import com.uav.platform.enums.marketplace.PricingModel;
-import com.uav.platform.enums.marketplace.ProviderPilotStatus;
-import com.uav.platform.enums.marketplace.ProviderType;
-import com.uav.platform.enums.marketplace.ProviderVerificationStatus;
-import com.uav.platform.enums.mission.MissionType;
-import com.uav.platform.enums.project.ProjectStatus;
-import com.uav.platform.enums.uav.UavStatus;
-import com.uav.platform.enums.user.UserRole;
-import com.uav.platform.enums.user.UserStatus;
-import com.uav.platform.repository.marketplace.MarketplaceListingRepository;
-import com.uav.platform.repository.marketplace.ProviderPilotRepository;
-import com.uav.platform.repository.marketplace.ProviderProfileRepository;
-import com.uav.platform.repository.project.ProjectRepository;
-import com.uav.platform.repository.uav.UavRepository;
-import com.uav.platform.repository.user.UserRepository;
+import com.uav.platform.dao.IMarketplaceListingDao;
+import com.uav.platform.dao.IProjectDao;
+import com.uav.platform.dao.IProviderPilotDao;
+import com.uav.platform.dao.IProviderProfileDao;
+import com.uav.platform.dao.IUavDao;
+import com.uav.platform.dao.IUserDao;
+import com.uav.platform.entity.AppUser;
+import com.uav.platform.entity.MarketplaceListing;
+import com.uav.platform.entity.Project;
+import com.uav.platform.entity.ProviderPilot;
+import com.uav.platform.entity.ProviderProfile;
+import com.uav.platform.entity.Uav;
+import com.uav.platform.enums.ListingModerationStatus;
+import com.uav.platform.enums.ListingType;
+import com.uav.platform.enums.MissionType;
+import com.uav.platform.enums.PricingModel;
+import com.uav.platform.enums.ProjectStatus;
+import com.uav.platform.enums.ProviderPilotStatus;
+import com.uav.platform.enums.ProviderType;
+import com.uav.platform.enums.ProviderVerificationStatus;
+import com.uav.platform.enums.UavStatus;
+import com.uav.platform.enums.UserRole;
+import com.uav.platform.enums.UserStatus;
 
 import jakarta.persistence.EntityManager;
 
@@ -78,12 +78,12 @@ class V67CleanDemoDataMigrationTest {
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private EntityManager entityManager;
-    @Autowired private UserRepository users;
-    @Autowired private ProviderProfileRepository providers;
-    @Autowired private ProviderPilotRepository pilots;
-    @Autowired private UavRepository uavs;
-    @Autowired private ProjectRepository projects;
-    @Autowired private MarketplaceListingRepository listings;
+    @Autowired private IUserDao users;
+    @Autowired private IProviderProfileDao providers;
+    @Autowired private IProviderPilotDao pilots;
+    @Autowired private IUavDao uavs;
+    @Autowired private IProjectDao projects;
+    @Autowired private IMarketplaceListingDao listings;
 
     @Test
     void v67CleansAllNameSuffixVariantsAssignsUniqueCleanCoversDisablesRfqAndIsIdempotent()

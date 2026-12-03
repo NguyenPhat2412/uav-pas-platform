@@ -1,49 +1,37 @@
 package com.uav.platform.support;
 
-import com.uav.platform.dto.request.mission.catalog.*;
-import com.uav.platform.dto.request.mission.dispatch.*;
-import com.uav.platform.dto.request.mission.flightplan.*;
-import com.uav.platform.dto.request.mission.lifecycle.*;
-import com.uav.platform.dto.response.mission.catalog.*;
-import com.uav.platform.dto.response.mission.dispatch.*;
-import com.uav.platform.dto.response.mission.flightplan.*;
-import com.uav.platform.dto.response.mission.lifecycle.*;
-import com.uav.platform.entity.mission.*;
-import com.uav.platform.enums.mission.*;
-import com.uav.platform.repository.inventory.EquipmentRepository;
-import com.uav.platform.repository.media.MediaAssetRepository;
-import com.uav.platform.repository.mission.MissionEquipmentReservationRepository;
-import com.uav.platform.repository.mission.MissionEventRepository;
-import com.uav.platform.repository.mission.MissionMediaRepository;
-import com.uav.platform.repository.mission.MissionRepository;
-import com.uav.platform.repository.mission.ServiceOfferingRepository;
-import com.uav.platform.repository.station.StationRepository;
-import com.uav.platform.repository.uav.UavRepository;
-import com.uav.platform.repository.user.UserRepository;
-import com.uav.platform.service.audit.AuditLogService;
-import com.uav.platform.service.impl.mission.catalog.*;
-import com.uav.platform.service.impl.mission.dispatch.*;
-import com.uav.platform.service.impl.mission.flightplan.*;
-import com.uav.platform.service.impl.mission.lifecycle.*;
-import com.uav.platform.service.inventory.InventoryService;
-import com.uav.platform.service.mission.catalog.*;
-import com.uav.platform.service.mission.dispatch.*;
-import com.uav.platform.service.mission.flightplan.*;
-import com.uav.platform.service.mission.lifecycle.*;
-import com.uav.platform.service.notification.inbox.NotificationService;
-import com.uav.platform.service.permission.PermissionService;
+import com.uav.platform.dao.IEquipmentDao;
+import com.uav.platform.dao.IMediaAssetDao;
+import com.uav.platform.dao.IMissionDao;
+import com.uav.platform.dao.IMissionEquipmentReservationDao;
+import com.uav.platform.dao.IMissionEventDao;
+import com.uav.platform.dao.IMissionMediaDao;
+import com.uav.platform.dao.IServiceOfferingDao;
+import com.uav.platform.dao.IStationDao;
+import com.uav.platform.dao.IUavDao;
+import com.uav.platform.dao.IUserDao;
+import com.uav.platform.dto.request.*;
+import com.uav.platform.dto.response.*;
+import com.uav.platform.entity.*;
+import com.uav.platform.enums.*;
+import com.uav.platform.service.*;
+import com.uav.platform.service.AuditLogService;
+import com.uav.platform.service.InventoryService;
+import com.uav.platform.service.NotificationService;
+import com.uav.platform.service.PermissionService;
+import com.uav.platform.service.impl.*;
 
 /** Keeps unit-test fixture wiring outside the production service constructors. */
 public final class MissionServiceFixture {
     private MissionServiceFixture() {}
 
     public static MissionServiceImpl create(
-            MissionRepository missions,
-            ServiceOfferingRepository services,
-            UserRepository users,
+            IMissionDao missions,
+            IServiceOfferingDao services,
+            IUserDao users,
             PermissionService permissions,
             AuditLogService audit,
-            MissionEventRepository events) {
+            IMissionEventDao events) {
         return create(
                 missions,
                 services,
@@ -63,17 +51,17 @@ public final class MissionServiceFixture {
     }
 
     public static MissionServiceImpl create(
-            MissionRepository missions,
-            ServiceOfferingRepository services,
-            UserRepository users,
+            IMissionDao missions,
+            IServiceOfferingDao services,
+            IUserDao users,
             PermissionService permissions,
             AuditLogService audit,
-            MissionEventRepository events,
-            StationRepository stations,
-            UavRepository uavs,
-            EquipmentRepository equipment,
+            IMissionEventDao events,
+            IStationDao stations,
+            IUavDao uavs,
+            IEquipmentDao equipment,
             InventoryService inventory,
-            MissionEquipmentReservationRepository reservations) {
+            IMissionEquipmentReservationDao reservations) {
         return create(
                 missions,
                 services,
@@ -93,20 +81,20 @@ public final class MissionServiceFixture {
     }
 
     public static MissionServiceImpl create(
-            MissionRepository missions,
-            ServiceOfferingRepository services,
-            UserRepository users,
+            IMissionDao missions,
+            IServiceOfferingDao services,
+            IUserDao users,
             PermissionService permissions,
             AuditLogService audit,
-            MissionEventRepository events,
-            StationRepository stations,
-            UavRepository uavs,
-            EquipmentRepository equipment,
+            IMissionEventDao events,
+            IStationDao stations,
+            IUavDao uavs,
+            IEquipmentDao equipment,
             InventoryService inventory,
-            MissionEquipmentReservationRepository reservations,
-            MediaAssetRepository mediaAssets,
-            MissionMediaRepository missionMedia,
-            com.uav.platform.service.uav.UavService uavService) {
+            IMissionEquipmentReservationDao reservations,
+            IMediaAssetDao mediaAssets,
+            IMissionMediaDao missionMedia,
+            com.uav.platform.service.UavService uavService) {
         return create(
                 missions,
                 services,
@@ -126,34 +114,34 @@ public final class MissionServiceFixture {
     }
 
     public static MissionServiceImpl create(
-            MissionRepository missions,
-            ServiceOfferingRepository services,
-            UserRepository users,
+            IMissionDao missions,
+            IServiceOfferingDao services,
+            IUserDao users,
             PermissionService permissions,
             AuditLogService audit,
-            MissionEventRepository events,
-            StationRepository stations,
-            UavRepository uavs,
-            EquipmentRepository equipment,
+            IMissionEventDao events,
+            IStationDao stations,
+            IUavDao uavs,
+            IEquipmentDao equipment,
             InventoryService inventory,
-            MissionEquipmentReservationRepository reservations,
-            MediaAssetRepository mediaAssets,
-            MissionMediaRepository missionMedia,
-            com.uav.platform.service.uav.UavService uavService,
+            IMissionEquipmentReservationDao reservations,
+            IMediaAssetDao mediaAssets,
+            IMissionMediaDao missionMedia,
+            com.uav.platform.service.UavService uavService,
             NotificationService notifications) {
         jakarta.persistence.EntityManager entityManager = null;
-        com.uav.platform.service.media.MediaAccessService mediaAccess = null;
-        com.uav.platform.service.billing.quota.QuotaService quotaService = null;
-        com.uav.platform.service.billing.invoice.MissionInvoiceService missionInvoiceService = null;
+        com.uav.platform.service.MediaAccessService mediaAccess = null;
+        com.uav.platform.service.QuotaService quotaService = null;
+        com.uav.platform.service.MissionInvoiceService missionInvoiceService = null;
         var missionMapper =
                 org.mapstruct.factory.Mappers.getMapper(
-                        com.uav.platform.mapper.mission.lifecycle.MissionMapper.class);
+                        com.uav.platform.mapper.MissionMapper.class);
         var missionEventMapper =
                 org.mapstruct.factory.Mappers.getMapper(
-                        com.uav.platform.mapper.mission.lifecycle.MissionEventMapper.class);
+                        com.uav.platform.mapper.MissionEventMapper.class);
         var missionMediaMapper =
                 org.mapstruct.factory.Mappers.getMapper(
-                        com.uav.platform.mapper.mission.flightplan.MissionMediaMapper.class);
+                        com.uav.platform.mapper.MissionMediaMapper.class);
         var access = new MissionAccessServiceImpl(entityManager, missions, users, permissions);
         var missionEvents = new MissionEventServiceImpl(events, notifications, access);
         var resources =
