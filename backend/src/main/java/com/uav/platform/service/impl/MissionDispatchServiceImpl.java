@@ -47,7 +47,6 @@ import java.util.List;
 @Transactional
 @RequiredArgsConstructor
 public class MissionDispatchServiceImpl implements MissionDispatchService {
-    private final jakarta.persistence.EntityManager entityManager;
     private final IMissionDao missions;
     private final PermissionService permissions;
     private final AuditLogService audit;
@@ -807,9 +806,7 @@ public class MissionDispatchServiceImpl implements MissionDispatchService {
     public void bumpDispatchVersion(Mission mission) {
         // Reservations are separate entities: even a quantity-only change must invalidate open
         // dispatch forms.
-        if (entityManager != null)
-            entityManager.lock(
-                    mission, jakarta.persistence.LockModeType.PESSIMISTIC_FORCE_INCREMENT);
+        missions.forceIncrementLock(mission);
     }
 
     @Override

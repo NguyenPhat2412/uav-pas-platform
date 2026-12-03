@@ -29,6 +29,8 @@ import com.uav.platform.service.MissionResourceService;
 import com.uav.platform.service.NotificationService;
 import com.uav.platform.service.WeatherService;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -36,6 +38,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Mission creation, editing, acceptance and terminal state transitions. */
+@Slf4j
 @Service
 @Transactional
 public class MissionLifecycleServiceImpl implements MissionLifecycleService {
@@ -949,7 +952,11 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                             NotificationType.MISSION_STATUS_CHANGED,
                             referenceType,
                             mission.getId()));
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException ex) {
+            log.warn(
+                    "Skipped optional notification dispatch for missionId={}: {}",
+                    mission.getId(),
+                    ex.getMessage());
         }
     }
 

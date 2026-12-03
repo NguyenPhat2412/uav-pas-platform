@@ -92,7 +92,7 @@ test('P0-2 & P1: review count reconciliation, staff auth gate, logo alt, ESLint 
             path.join(repoRoot, portal, 'src/components/shared/OfflineConnectionOverlay.tsx'),
             'utf8',
         );
-        assert.match(overlay, /useState<SupportedLang>\(\(\) => readLang\(\)\)/, `${portal}: lazy init lang`);
+        assert.match(overlay, /useState<SupportedLang>\('vi'\)/, `${portal}: hydration-safe initial lang`);
     }
 
     for (const app of ['customer', 'operations', 'admin', 'mobile']) {

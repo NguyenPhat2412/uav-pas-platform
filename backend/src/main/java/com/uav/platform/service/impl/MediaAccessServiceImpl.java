@@ -91,13 +91,18 @@ public class MediaAccessServiceImpl implements MediaAccessService {
             }
             case "PROVIDER_DOCUMENT" -> {
                 if (providerProfiles == null) throw denied();
-                var provider = providerProfiles.findById(resourceId).orElseThrow(MediaAccessServiceImpl::denied);
+                var provider =
+                        providerProfiles
+                                .findById(resourceId)
+                                .orElseThrow(MediaAccessServiceImpl::denied);
                 boolean isOwner =
                         provider.getUser() != null
-                                && java.util.Objects.equals(provider.getUser().getUsername(), actor);
+                                && java.util.Objects.equals(
+                                        provider.getUser().getUsername(), actor);
                 if (write) {
                     if (!isOwner
-                            || provider.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {
+                            || provider.getVerificationStatus()
+                                    == ProviderVerificationStatus.SUSPENDED) {
                         throw denied();
                     }
                 } else {
@@ -123,7 +128,8 @@ public class MediaAccessServiceImpl implements MediaAccessService {
         requireLink(asset.getLinkedEntityType(), asset.getLinkedEntityId(), actor, write);
         if (!java.util.Objects.equals(asset.getUploadedBy(), actor)
                 && !permissions.has(auth, "MEDIA_DELETE")) {
-            // Mission participants and KYC moderators may view confirmed linked files but cannot overwrite them.
+            // Mission participants and KYC moderators may view confirmed linked files but cannot
+            // overwrite them.
             boolean delegatedRead =
                     !write
                             && ("MISSION".equals(asset.getLinkedEntityType())

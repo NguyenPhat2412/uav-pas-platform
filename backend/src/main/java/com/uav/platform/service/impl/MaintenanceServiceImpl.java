@@ -27,8 +27,6 @@ import com.uav.platform.mapper.MaintenanceMapper;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MaintenanceService;
 
-import jakarta.persistence.EntityManager;
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +59,6 @@ public class MaintenanceServiceImpl implements MaintenanceService {
     private final IMissionDao missions;
     private final IUavStatusHistoryDao history;
     private final AuditLogService audit;
-    private final EntityManager em;
     private final MaintenanceMapper maintenanceMapper;
 
     @Autowired(required = false)
@@ -103,7 +100,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
                         MaintenanceScheduleOperations.create(
                                 uav, r.title().trim(), r.intervalDays(), r.nextDueDate()));
         audit("MAINTENANCE_SCHEDULE", s.getId(), "CREATED", actor);
-        em.flush();
+        schedules.flush();
         return scheduleResponse(s);
     }
 
@@ -122,7 +119,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
         MaintenanceScheduleOperations.update(
                 s, r.title().trim(), r.intervalDays(), r.nextDueDate(), r.active());
         audit("MAINTENANCE_SCHEDULE", id, r.active() ? "UPDATED" : "PAUSED", actor);
-        em.flush();
+        schedules.flush();
         return scheduleResponse(s);
     }
 
@@ -173,7 +170,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
                                 r.plannedDate(),
                                 r.technicianName().trim()));
         audit("REPAIR_ORDER", o.getId(), "CREATED", actor);
-        em.flush();
+        orders.flush();
         if (notificationBroadcast != null) {
             notificationBroadcast.notifyActor(
                     actor,
@@ -290,7 +287,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
         Uav uav =
                 uavs.findByIdForUpdate(id)
                         .orElseThrow(() -> SystemException.notFound("UAV_NOT_FOUND"));
-        em.refresh(uav);
+        uavs.refresh(uav);
         return uav;
     }
 
@@ -300,7 +297,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
                         .findForUpdate(id)
                         .orElseThrow(
                                 () -> SystemException.notFound("MAINTENANCE_SCHEDULE_NOT_FOUND"));
-        em.refresh(s);
+        schedules.refresh(s);
         return s;
     }
 
@@ -312,7 +309,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
         var o =
                 orders.findForUpdate(id)
                         .orElseThrow(() -> SystemException.notFound("MAINTENANCE_ORDER_NOT_FOUND"));
-        em.refresh(o);
+        orders.refresh(o);
         return o;
     }
 
@@ -352,7 +349,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
 
     private RepairOrderResponse finish(RepairOrder o, String action, String actor) {
         audit("REPAIR_ORDER", o.getId(), action, actor);
-        em.flush();
+        orders.flush();
         return maintenanceMapper.toOrderResponse(o);
     }
 }

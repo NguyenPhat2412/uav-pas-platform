@@ -54,13 +54,17 @@ public class ProviderDocumentMediaServiceImpl implements ProviderDocumentMediaSe
     @Override
     public SignedMediaUrlResponse requestUploadUrl(MediaUploadRequest request, String username) {
         ProviderProfile provider = requireEditableProvider(username);
-        String mime = request.contentType() == null ? "" : request.contentType().trim().toLowerCase();
-        if (!ALLOWED_KYC_MIME.contains(mime) || request.size() < 1 || request.size() > MAX_KYC_FILE_BYTES) {
+        String mime =
+                request.contentType() == null ? "" : request.contentType().trim().toLowerCase();
+        if (!ALLOWED_KYC_MIME.contains(mime)
+                || request.size() < 1
+                || request.size() > MAX_KYC_FILE_BYTES) {
             throw SystemException.badRequest(
                     "Hồ sơ pháp lý chỉ chấp nhận ảnh JPG/PNG/WebP hoặc PDF tối đa 25 MB.",
                     "KYC_DOCUMENT_INVALID_FILE");
         }
-        MediaType resolvedType = APPLICATION_PDF.equals(mime) ? MediaType.DOCUMENT : MediaType.IMAGE;
+        MediaType resolvedType =
+                APPLICATION_PDF.equals(mime) ? MediaType.DOCUMENT : MediaType.IMAGE;
         MediaAssetResponse registered =
                 mediaService.register(
                         new MediaUploadRequest(

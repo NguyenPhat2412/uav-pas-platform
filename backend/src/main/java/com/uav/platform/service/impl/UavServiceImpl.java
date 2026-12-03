@@ -22,8 +22,6 @@ import com.uav.platform.mapper.UavMapper;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.UavService;
 
-import jakarta.persistence.EntityManager;
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Pageable;
@@ -41,7 +39,6 @@ public class UavServiceImpl implements UavService {
     private final IUavStatusHistoryDao history;
     private final AuditLogService audit;
     private final IMissionDao missions;
-    private final EntityManager entityManager;
     private final com.uav.platform.dao.IRepairOrderDao repairOrders;
     private final UavMapper uavMapper;
     private static final EnumSet<MissionStatus> TERMINAL_MISSIONS =
@@ -275,7 +272,7 @@ public class UavServiceImpl implements UavService {
                         .findByIdForUpdate(id)
                         .orElseThrow(() -> SystemException.notFound("UAV not found"));
         // A mission may have loaded this association before waiting for the lock.
-        entityManager.refresh(uav);
+        repository.refresh(uav);
         return uav;
     }
 }

@@ -28,6 +28,8 @@ import com.uav.platform.service.SarService;
 import com.uav.platform.service.WebhookService;
 import com.uav.platform.specification.SarSpecifications;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
@@ -40,6 +42,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @Transactional
 public class SarServiceImpl implements SarService {
@@ -546,7 +549,11 @@ public class SarServiceImpl implements SarService {
                                                         NotificationType.SAR_TARGET_FOUND,
                                                         "MISSION",
                                                         mission.getId()));
-                                    } catch (RuntimeException ignored) {
+                                    } catch (RuntimeException ex) {
+                                        log.warn(
+                                                "Skipped optional notification dispatch for missionId={}: {}",
+                                                mission.getId(),
+                                                ex.getMessage());
                                     }
                                 }
                             });

@@ -96,4 +96,8 @@ public interface IGenericDao<PK, T> {
     void flush();
 
     void refresh(T entity);
+
+    void refreshForUpdate(T entity);
+
+    void forceIncrementLock(T entity);
 }

@@ -144,7 +144,7 @@ export function AdminInvoicesPanel() {
                                         <th className="w-[116px] px-3 py-2.5 text-right">{t('admin.invoices.col.amount')}</th>
                                         <th className="w-[132px] px-3 py-2.5">{t('admin.invoices.col.status')}</th>
                                         <th className="w-[92px] px-3 py-2.5">Hạn / Thu</th>
-                                        <th className="w-[180px] px-3 py-2.5 text-right">{t('admin.invoices.col.actions')}</th>
+                                        <th className="sticky right-0 w-[180px] bg-slate-50 px-3 py-2.5 text-right">{t('admin.invoices.col.actions')}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -193,7 +193,7 @@ export function AdminInvoicesPanel() {
                                                 <span className={cn('block', isOverdue(inv) ? 'font-semibold text-red-700' : 'text-slate-700')}>{date(inv.dueDate)}</span>
                                                 {inv.paidAt && <span className="mt-0.5 block text-[11px] text-slate-500">{date(inv.paidAt)}</span>}
                                             </td>
-                                            <td className="px-3 py-2.5 text-right">
+                                            <td className="sticky right-0 bg-white px-3 py-2.5 text-right group-hover:bg-slate-50">
                                                 <div className="flex flex-wrap items-center justify-end gap-1">
                                                     {inv.status === 'PENDING' && (
                                                         <Button type="button" variant="primary" size="sm"

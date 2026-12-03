@@ -357,7 +357,6 @@ class PushAndEmailNotificationTest {
 
         MissionDispatchServiceImpl dispatch =
                 new MissionDispatchServiceImpl(
-                        null,
                         mock(IMissionDao.class),
                         mock(PermissionService.class),
                         mock(AuditLogService.class),

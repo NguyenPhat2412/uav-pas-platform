@@ -202,27 +202,10 @@ function CustomerProjectsView() {
                                         )}
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            leftIcon={<Pencil size={13}/>}
-                                            onClick={() => {
-                                                setEditingProject(activeProject);
-                                                setDialogOpen(true);
-                                            }}
-                                            className="whitespace-nowrap"
-                                        >
+                                        <Button type="button" variant="outline" size="sm" leftIcon={<Pencil size={13}/>} className="whitespace-nowrap" onClick={() => { setEditingProject(activeProject); setDialogOpen(true); }}>
                                             {t('marketplaceShop.editProjectBtn')}
                                         </Button>
-                                        <Button
-                                            type="button"
-                                            variant="danger"
-                                            size="sm"
-                                            leftIcon={<Trash2 size={13}/>}
-                                            onClick={() => setConfirmDeleteId(activeProject.id)}
-                                            className="whitespace-nowrap"
-                                        >
+                                        <Button type="button" variant="danger" size="sm" leftIcon={<Trash2 size={13}/>} className="whitespace-nowrap" onClick={() => setConfirmDeleteId(activeProject.id)}>
                                             {t('marketplaceShop.deleteProjectBtn')}
                                         </Button>
                                     </div>
@@ -234,21 +217,8 @@ function CustomerProjectsView() {
                                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-control border border-rose-200 bg-rose-50 p-3 text-xs text-danger">
                                         <span>{t('marketplaceShop.confirmDeleteProject')}</span>
                                         <div className="flex items-center gap-2">
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => setConfirmDeleteId(null)}
-                                            >
-                                                {t('common.cancel')}
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                variant="danger"
-                                                size="sm"
-                                                isLoading={actions.deleteProject.isPending}
-                                                onClick={() => void handleDelete(activeProject.id)}
-                                            >
+                                            <Button type="button" variant="outline" size="sm" onClick={() => setConfirmDeleteId(null)}>{t('common.cancel')}</Button>
+                                            <Button type="button" variant="danger" size="sm" isLoading={actions.deleteProject.isPending} onClick={() => void handleDelete(activeProject.id)}>
                                                 {t('marketplaceShop.deleteProjectBtn')}
                                             </Button>
                                         </div>
@@ -266,29 +236,17 @@ function CustomerProjectsView() {
                                 {projectOrdersQuery.isLoading ? (
                                     <div className="h-16 animate-pulse rounded-control bg-slate-100"/>
                                 ) : projectOrders.length === 0 ? (
-                                    <p className="m-0 py-3 text-center text-xs text-slate-500">
-                                        {t('marketplaceShop.emptyProjectOrders')}
-                                    </p>
+                                    <p className="m-0 py-3 text-center text-xs text-slate-500">{t('marketplaceShop.emptyProjectOrders')}</p>
                                 ) : (
                                     <div className="divide-y divide-slate-100">
                                         {projectOrders.map(mission => (
-                                            <Link
-                                                key={mission.id}
-                                                href={`/customer/missions/${toMissionSlug(mission)}`}
-                                                className="flex items-center justify-between gap-3 py-2.5 transition-colors hover:bg-slate-50"
-                                            >
+                                            <Link key={mission.id} href={`/customer/missions/${toMissionSlug(mission)}`} className="flex items-center justify-between gap-3 py-2.5 transition-colors hover:bg-slate-50">
                                                 <div className="min-w-0">
-                                                    <strong className="block truncate text-xs font-bold text-primary tabular-nums">
-                                                        {mission.code}
-                                                    </strong>
-                                                    <span className="block truncate text-sm font-medium text-slate-900">
-                                                        {mission.title}
-                                                    </span>
+                                                    <strong className="block truncate text-xs font-bold text-primary tabular-nums">{mission.code}</strong>
+                                                    <span className="block truncate text-sm font-medium text-slate-900">{mission.title}</span>
                                                 </div>
                                                 <div className="flex shrink-0 items-center gap-2">
-                                                    <span className="hidden whitespace-nowrap text-xs text-slate-500 tabular-nums sm:inline">
-                                                        {formatShortDate(mission.startTime, formatDate)}
-                                                    </span>
+                                                    <span className="hidden whitespace-nowrap text-xs text-slate-500 tabular-nums sm:inline">{formatShortDate(mission.startTime, formatDate)}</span>
                                                     <Status value={mission.status}/>
                                                 </div>
                                             </Link>

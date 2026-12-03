@@ -7,9 +7,6 @@ import com.uav.platform.service.MediaCleanupService;
 import com.uav.platform.service.MediaUploadPolicy;
 import com.uav.platform.service.ObjectStorageService;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
-
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -29,7 +26,6 @@ public class MediaCleanupServiceImpl implements MediaCleanupService {
     private final IMissionDao missions;
     private final IMissionMediaDao links;
     private final ObjectStorageService storage;
-    private final EntityManager entityManager;
     private final TransactionTemplate transactions;
     private final boolean enabled;
 
@@ -38,14 +34,12 @@ public class MediaCleanupServiceImpl implements MediaCleanupService {
             IMissionDao missions,
             IMissionMediaDao links,
             ObjectStorageService storage,
-            EntityManager entityManager,
             PlatformTransactionManager manager,
             @Value("${app.media.cleanup-enabled:true}") boolean enabled) {
         this.assets = assets;
         this.missions = missions;
         this.links = links;
         this.storage = storage;
-        this.entityManager = entityManager;
         this.enabled = enabled;
         transactions = new TransactionTemplate(manager);
         transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -92,7 +86,7 @@ public class MediaCleanupServiceImpl implements MediaCleanupService {
                             }
                             var asset = assets.findByIdForUpdate(id).orElse(null);
                             if (asset == null) return false;
-                            entityManager.refresh(asset, LockModeType.PESSIMISTIC_WRITE);
+                            assets.refreshForUpdate(asset);
                             LocalDateTime now = LocalDateTime.now();
                             if (links.existsByMediaId(id)) return false;
                             if (!asset.isDeleted()) {

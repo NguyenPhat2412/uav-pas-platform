@@ -87,7 +87,9 @@ export function useDevSimulatorQa(): void {
                 try {
                     await authRef.current.completeAuth(cmd.auth);
                     await authRef.current.switchPortal('customer');
-                } catch {}
+                } catch (err) {
+                    if (__DEV__) console.warn('[dev-qa] completeAuth failed', err);
+                }
             } else if (cmd.user && cmd.pass) {
                 try {
                     if (authRef.current.status === 'signed-in' && authRef.current.user?.username !== cmd.user) {
@@ -97,7 +99,9 @@ export function useDevSimulatorQa(): void {
                         await authRef.current.login(cmd.user, cmd.pass);
                     }
                     await authRef.current.switchPortal('customer');
-                } catch {}
+                } catch (err) {
+                    if (__DEV__) console.warn('[dev-qa] login failed', err);
+                }
             }
             if ('scrollToEnd' in cmd) {
                 const g = globalThis as {

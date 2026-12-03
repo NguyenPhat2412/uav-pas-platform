@@ -11,11 +11,13 @@ import com.uav.platform.service.MissionEventService;
 import com.uav.platform.service.NotificationService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 /** Records timeline events and sends the existing best-effort party notifications. */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MissionEventServiceImpl implements MissionEventService {
@@ -91,7 +93,11 @@ public class MissionEventServiceImpl implements MissionEventService {
                             notificationType,
                             "MISSION",
                             mission.getId()));
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException ex) {
+            log.warn(
+                    "Skipped optional notification dispatch for missionId={}: {}",
+                    mission.getId(),
+                    ex.getMessage());
         }
     }
 

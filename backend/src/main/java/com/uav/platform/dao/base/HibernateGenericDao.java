@@ -421,6 +421,26 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
         currentSession().refresh(entity);
     }
 
+    @Override
+    @Transactional
+    public void refreshForUpdate(T entity) {
+        Assert.notNull(entity, "Entity must not be null");
+        Session session = currentSession();
+        if (session.contains(entity)) {
+            session.refresh(entity, LockModeType.PESSIMISTIC_WRITE);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void forceIncrementLock(T entity) {
+        Assert.notNull(entity, "Entity must not be null");
+        Session session = currentSession();
+        if (session.contains(entity)) {
+            session.lock(entity, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
+        }
+    }
+
     // ---- Protected Hibernate helpers for concrete *DaoImpl subclasses ----
 
     protected Page<T> findAllWithGraph(
