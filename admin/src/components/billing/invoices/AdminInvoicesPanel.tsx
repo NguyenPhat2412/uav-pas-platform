@@ -136,14 +136,14 @@ export function AdminInvoicesPanel() {
                     <QueryState query={query}>{query.data && <>
                         {query.data.content.length ? (
                             <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.invoices.table')}>
-                                <table className="w-full table-fixed border-collapse text-left text-[13px]">
+                                <table className="w-full min-w-[760px] table-fixed border-collapse text-left text-[13px]">
                                     <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
                                     <tr>
                                         <th className="w-[172px] px-3 py-2.5">{t('admin.invoices.col.code')} / {t('admin.invoices.col.customer')}</th>
                                         <th className="px-3 py-2.5">{t('admin.invoices.col.item')}</th>
                                         <th className="w-[116px] px-3 py-2.5 text-right">{t('admin.invoices.col.amount')}</th>
                                         <th className="w-[132px] px-3 py-2.5">{t('admin.invoices.col.status')}</th>
-                                        <th className="w-[92px] px-3 py-2.5">Hạn / Thu</th>
+                                        <th className="w-[92px] px-3 py-2.5">{t('admin.invoices.col.dueAndPaid')}</th>
                                         <th className="sticky right-0 w-[180px] bg-slate-50 px-3 py-2.5 text-right">{t('admin.invoices.col.actions')}</th>
                                     </tr>
                                     </thead>

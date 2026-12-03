@@ -16,7 +16,8 @@
     "test:contracts": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e/mission.mjs",
     "architecture:check": "node scripts/check-architecture.mjs",
-    "test:ui": "node tests/e2e/unified.mjs"
+    "test:ui": "node tests/e2e/unified.mjs",
+    "test:ui-ux": "node tests/e2e/ui-ux-suite.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.1",

@@ -801,6 +801,7 @@
         "amount": "Số tiền",
         "status": "Trạng thái",
         "due": "Hạn thanh toán",
+        "dueAndPaid": "Hạn / Thu",
         "paid": "Ngày thanh toán",
         "actions": "Thao tác"
       },

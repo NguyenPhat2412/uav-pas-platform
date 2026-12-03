@@ -249,7 +249,7 @@
 :root[data-portal] :is(#workspace, #content) {
     background: #fff;
     padding: 1.5rem;
-    /* Room under the last row so it can scroll clear of the stacked support + assistant buttons (bottom right). */
+    /* Room under the last row so it can scroll clear of the floating unified launcher (sm:bottom-5 + h-12 = 4.25rem). */
     padding-bottom: 5.5rem;
     gap: 1rem;
 }
@@ -373,7 +373,8 @@
 
 @media (max-width: 40rem) {
     :root[data-portal] :is(#workspace, #content) {
-        padding: 1rem 1rem 5.5rem;
+        /* Mobile launcher sits at bottom-20 (5rem) + h-12 (3rem) = 8rem; reserve 9.5rem so bottom actions stay reachable. */
+        padding: 1rem 1rem 9.5rem;
     }
 }
 

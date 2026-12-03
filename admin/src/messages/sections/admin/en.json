@@ -801,6 +801,7 @@
         "amount": "Amount",
         "status": "Status",
         "due": "Due date",
+        "dueAndPaid": "Due / Paid",
         "paid": "Paid on",
         "actions": "Actions"
       },

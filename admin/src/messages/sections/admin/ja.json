@@ -801,6 +801,7 @@
         "amount": "金額",
         "status": "状態",
         "due": "支払期限",
+        "dueAndPaid": "期限 / 支払日",
         "paid": "支払日",
         "actions": "操作"
       },
