@@ -1,18 +1,18 @@
 import React, {ReactNode, useState} from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
 import {AlertTriangle, Ban, ChevronLeft, ChevronRight, Eye, HelpCircle, PlaneTakeoff, Umbrella, Wind, type LucideIcon} from 'lucide-react-native';
-import {useForecastTimeline} from '@/hooks/weather/useWeather';
+import {useForecastTimeline} from '@/hooks/useWeather';
 import {useI18n} from '@/providers/I18nContext';
-import {conditionOf, isDaytime, rainLevel, visibilityLevel, windLevel, type Level} from '@/shared/utils/weather/conditions';
+import {conditionOf, isDaytime, rainLevel, visibilityLevel, windLevel, type Level} from '@/shared/utils/conditions';
 import {
     WEATHER_MAX_DAY_OFFSET,
     WEATHER_MIN_DAY_OFFSET,
     clampDayOffset,
     dateAtDayOffset,
     weatherTimelineForDay,
-} from '@/shared/utils/weather/flight-window';
-import {skyTheme} from '@/shared/utils/weather/sky-theme';
-import type {FlightClearanceLevel, WeatherAssessment} from '@/shared/types/weather/weather.types';
+} from '@/shared/utils/flight-window';
+import {skyTheme} from '@/shared/utils/sky-theme';
+import type {FlightClearanceLevel, WeatherAssessment} from '@/shared/types/weather.types';
 import {SkyGradient, WeatherBackdrop, WeatherIcon} from '@/components/weather/WeatherVisuals';
 import {ScaledText} from '@/components/ui';
 import {clearanceTone, colors, font, radius, spacing} from '@/styles/tokens';
@@ -252,29 +252,29 @@ const styles = StyleSheet.create({
     flex: {flex: 1},
     temperatureCompact: {fontSize: 28, fontWeight: '400'},
     header: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
-    titleTap: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4},
+    titleTap: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     title: {fontSize: font.small, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, flexShrink: 1},
-    dayStepper: {flexDirection: 'row', alignItems: 'center', gap: 6},
+    dayStepper: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     stepBtn: {width: 28, height: 28, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center'},
     stepDisabled: {opacity: 0.35},
-    todayBtn: {height: 28, paddingHorizontal: 8, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center'},
+    todayBtn: {height: 28, paddingHorizontal: spacing.sm, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center'},
     todayBtnText: {fontSize: font.caption, fontWeight: '700'},
     loading: {marginVertical: spacing.xl},
     error: {fontSize: font.small, marginVertical: spacing.lg},
     conditions: {gap: spacing.md},
     hero: {flexDirection: 'row', alignItems: 'center', gap: spacing.lg},
-    heroText: {gap: 2},
+    heroText: {gap: spacing.xxs},
     temperature: {fontSize: 40, fontWeight: '300'},
     conditionWord: {fontSize: font.title, fontWeight: '600'},
-    verdict: {flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderRadius: radius.control, paddingHorizontal: 10, paddingVertical: 5},
+    verdict: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, alignSelf: 'flex-start', borderRadius: radius.control, paddingHorizontal: 10, paddingVertical: 5},
     verdictText: {fontSize: font.small, fontWeight: '700'},
     facts: {flexDirection: 'row', gap: spacing.sm},
-    fact: {flex: 1, alignItems: 'center', gap: 6, borderRadius: radius.card, paddingVertical: spacing.md, paddingHorizontal: spacing.xs},
+    fact: {flex: 1, alignItems: 'center', gap: spacing.xs6, borderRadius: radius.card, paddingVertical: spacing.md, paddingHorizontal: spacing.xs},
     factText: {fontSize: font.caption, fontWeight: '600', textAlign: 'center'},
     stripWrap: {gap: spacing.xs},
     stripTitle: {fontSize: font.caption, fontWeight: '600'},
     strip: {flexDirection: 'row', gap: spacing.sm},
-    hour: {flex: 1, alignItems: 'center', gap: 4, borderRadius: radius.card, paddingVertical: spacing.sm},
+    hour: {flex: 1, alignItems: 'center', gap: spacing.xs, borderRadius: radius.card, paddingVertical: spacing.sm},
     hourActive: {borderWidth: 1.5, borderColor: colors.primary},
     hourLabel: {fontSize: font.caption},
     hourTemp: {fontSize: font.small, fontWeight: '600'},

@@ -34,14 +34,14 @@ import {
     useMyProviderProfile,
     useMyProviderWallet,
     useProviderOrders,
-} from '@/hooks/marketplace/useProviderStudio';
-import {useSiteInfo} from '@/hooks/settings/useSiteInfo';
+} from '@/hooks/useProviderStudio';
+import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {useI18n} from '@/providers/I18nContext';
 import {
     formatVndCompact,
     verificationStatusLabel,
-} from '@/shared/forms/marketplace/marketplace-forms';
-import {cleanEntityName} from '@/utils/marketplace/clean-text';
+} from '@/shared/forms/marketplace-forms';
+import {cleanEntityName} from '@/utils/clean-text';
 import {colors, radius, spacing} from '@/styles/tokens';
 
 function StudioNavRow({
@@ -296,8 +296,8 @@ const styles = StyleSheet.create({
     },
     warningText: {color: colors.warning, fontWeight: '600'},
     kpiRow: {flexDirection: 'row', gap: spacing.sm},
-    kpiCard: {flex: 1, gap: 4},
-    kpiValRow: {flexDirection: 'row', alignItems: 'baseline', gap: 4},
+    kpiCard: {flex: 1, gap: spacing.xs},
+    kpiValRow: {flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs},
     price: {color: colors.primary, fontWeight: '700'},
     navRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     iconWrap: {
@@ -308,5 +308,5 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    flex: {flex: 1, gap: 2},
+    flex: {flex: 1, gap: spacing.xxs},
 });

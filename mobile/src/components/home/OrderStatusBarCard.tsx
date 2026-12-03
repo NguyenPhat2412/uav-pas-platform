@@ -11,9 +11,9 @@ import {
     type LucideIcon,
 } from 'lucide-react-native';
 import {AppText, Card, ErrorState, ScaledText, SectionTitle, Skeleton} from '@/components/ui';
-import {useCustomerOrderSummary} from '@/hooks/order/useOrders';
+import {useCustomerOrderSummary} from '@/hooks/useOrders';
 import {useI18n} from '@/providers/I18nContext';
-import type {OrderStatusGroup} from '@/shared/types/project/project.types';
+import type {OrderStatusGroup} from '@/shared/types/project.types';
 import {colors, spacing} from '@/styles/tokens';
 
 interface StatusItem {
@@ -133,11 +133,11 @@ export function OrderStatusBarCard() {
 
 const styles = StyleSheet.create({
     card: {padding: spacing.md, gap: spacing.md},
-    allBtn: {flexDirection: 'row', alignItems: 'center', gap: 2},
+    allBtn: {flexDirection: 'row', alignItems: 'center', gap: spacing.xxs},
     allText: {color: colors.primary, fontWeight: '700'},
     row: {flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between'},
-    skeletonCol: {flex: 1, alignItems: 'center', gap: 6},
-    cell: {flex: 1, minWidth: 0, alignItems: 'center', gap: 6, paddingHorizontal: 2},
+    skeletonCol: {flex: 1, alignItems: 'center', gap: spacing.xs6},
+    cell: {flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.xs6, paddingHorizontal: spacing.xxs},
     iconWrap: {
         width: 42,
         height: 42,
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
         minWidth: 18,
         height: 18,
         borderRadius: 9,
-        paddingHorizontal: 4,
+        paddingHorizontal: spacing.xs,
         backgroundColor: colors.primary,
         borderWidth: 1.5,
         borderColor: colors.surface,

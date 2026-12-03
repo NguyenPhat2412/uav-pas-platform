@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {AlertCircle, Check, CheckCheck, Clock} from 'lucide-react-native';
 import {ScaledText} from '@/components/ui';
-import type {ResolvedMessageReceipt} from '@/shared/utils/support/message-status';
+import type {ResolvedMessageReceipt} from '@/shared/utils/message-status';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 export function SupportMessageStatusRow({
@@ -84,8 +84,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-end',
-        gap: 4,
-        paddingHorizontal: 2,
+        gap: spacing.xs,
+        paddingHorizontal: spacing.xxs,
     },
     mutedLabel: {
         fontSize: font.caption - 1,
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-end',
-        gap: 4,
+        gap: spacing.xs,
         paddingHorizontal: spacing.sm,
         paddingVertical: 3,
         borderRadius: radius.control,

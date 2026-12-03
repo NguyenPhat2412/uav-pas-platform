@@ -22,8 +22,8 @@ import {
     LoadingState,
     SectionTitle,
 } from '@/components/ui';
-import {useBilling, useBillingActions} from '@/hooks/billing/useCustomerBilling';
-import {useAcceptMissionBid, useMissionBids} from '@/hooks/marketplace/useMarketplaceCatalog';
+import {useBilling, useBillingActions} from '@/hooks/useCustomerBilling';
+import {useAcceptMissionBid, useMissionBids} from '@/hooks/useMarketplaceCatalog';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
@@ -31,9 +31,9 @@ import {
     extractActionableError,
     formatVndCompact,
     providerOrderStatusLabel,
-} from '@/shared/forms/marketplace/marketplace-forms';
-import type {MissionBid} from '@/shared/types/marketplace/marketplace.types';
-import type {Mission} from '@/shared/types/mission/mission.types';
+} from '@/shared/forms/marketplace-forms';
+import type {MissionBid} from '@/shared/types/marketplace.types';
+import type {Mission} from '@/shared/types/mission.types';
 import {colors, radius, spacing} from '@/styles/tokens';
 
 export function MobileMissionMarketplaceCard({
@@ -295,11 +295,11 @@ const styles = StyleSheet.create({
     },
     glassFallback: {backgroundColor: colors.glassSurfaceSelected},
     stepper: {flexDirection: 'row', gap: spacing.xs},
-    stepItem: {flex: 1, gap: 4, minWidth: 0},
+    stepItem: {flex: 1, gap: spacing.xs, minWidth: 0},
     stepBar: {height: 4, borderRadius: 2, backgroundColor: colors.border},
     stepBarActive: {backgroundColor: colors.primary},
     stepActiveText: {color: colors.text, fontWeight: '700'},
-    metaRow: {flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap'},
+    metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, flexWrap: 'wrap'},
     bold: {fontWeight: '700', color: colors.text},
     price: {color: colors.primary, fontWeight: '700'},
     amountBox: {

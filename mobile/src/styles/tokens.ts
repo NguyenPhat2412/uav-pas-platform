@@ -34,6 +34,48 @@ export const colors = {
     glassBorderSelected: 'rgba(171, 37, 35, 0.45)',
     glassSheetSurface: 'rgba(248, 250, 252, 0.98)',
     sheetBackdrop: 'rgba(15, 23, 42, 0.42)',
+    brandDeep: '#8c1715',
+    brandBright: '#cf352e',
+    brandSoftBg: '#fff5f5',
+    amberText: '#c2410c',
+    amberLight: '#fff7ed',
+    amberBorder: '#fed7aa',
+    emerald: '#047857',
+    emeraldLight: '#ecfdf5',
+    emeraldBorder: '#a7f3d0',
+    blue: '#1d4ed8',
+    blueLight: '#eff6ff',
+    violet: '#6d28d9',
+    violetLight: '#f5f3ff',
+    teal: '#0f766e',
+    tealLight: '#f0fdfa',
+    overlayDark: 'rgba(15, 23, 42, 0.56)',
+    overlayPill: 'rgba(15, 23, 42, 0.68)',
+    overlayLight: 'rgba(255, 255, 255, 0.22)',
+    headerBorderWhite: 'rgba(255, 255, 255, 0.30)',
+    headerSubWhite: 'rgba(255, 255, 255, 0.88)',
+} as const;
+
+/** Shopee-inspired crimson commerce gradient for Customer Home & Me headers. */
+export const brandGradient = ['#8c1715', '#ab2523', '#cf352e'] as const;
+
+/** Soft iOS elevation shadow shared by cards so surfaces pop cleanly over #f8fafc. */
+export const cardShadow = {
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: {width: 0, height: 3},
+    elevation: 2,
+} as const;
+
+/** Strict 3-color 60-30-10 category accents (brand crimson tint & structural slate). */
+export const categoryPalette = {
+    AREA_INSPECTION: {bg: '#fdf2f2', fg: '#ab2523'},
+    DATA_COLLECTION: {bg: '#f1f5f9', fg: '#334155'},
+    AERIAL_RECORDING: {bg: '#fdf2f2', fg: '#ab2523'},
+    UAV_RENTAL: {bg: '#f1f5f9', fg: '#334155'},
+    WET_LEASE: {bg: '#fdf2f2', fg: '#ab2523'},
+    DRY_LEASE: {bg: '#f1f5f9', fg: '#334155'},
 } as const;
 
 /** App background, top to bottom: a clear brand red tint under the header, warm ivory, then cool slate by the tab bar. */
@@ -52,7 +94,8 @@ export const backgroundArt = {
 
 export const radius = {control: 8, card: 12, sheet: 16} as const;
 
-export const spacing = {xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32} as const;
+/** 1:1 parity with Web rem scale (1rem = 16pt): xxs=0.125rem .. xxl=2rem. */
+export const spacing = {xxs: 2, xs: 4, xs6: 6, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32} as const;
 
 export const font = {
     caption: 12,

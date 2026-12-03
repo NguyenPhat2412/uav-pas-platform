@@ -1,15 +1,15 @@
-import React from 'react';
-import {StyleSheet, View} from 'react-native';
-import {CheckCircle2, Star} from 'lucide-react-native';
+import React, {useState} from 'react';
+import {Pressable, StyleSheet, View} from 'react-native';
+import {CheckCircle2, ChevronDown, ChevronUp, Star} from 'lucide-react-native';
 import {AppText, Badge, Card, EmptyState, SectionTitle} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
-import type {MarketplaceListing, MarketplaceReview} from '@/shared/types/marketplace/marketplace.types';
-import {cleanDescriptionText, cleanEntityName} from '@/utils/marketplace/clean-text';
+import type {MarketplaceListing, MarketplaceReview} from '@/shared/types/marketplace.types';
+import {cleanDescriptionText, cleanEntityName} from '@/utils/clean-text';
 import {colors, spacing} from '@/styles/tokens';
 
 /**
- * Deliverables checklist ("Bạn nhận được"), equipment specs, and customer review list
- * for a Flight Service listing (UI-GUIDE §3.3 & S1-mobile.md #4).
+ * Concise deliverables checklist + collapsible technical specs + customer reviews
+ * so the PDP stays light and scannable without dense text walls.
  */
 export function ListingSpecsAndReviews({
     listing,
@@ -19,11 +19,13 @@ export function ListingSpecsAndReviews({
     reviews: MarketplaceReview[];
 }) {
     const {t, formatDate} = useI18n();
+    const [specsOpen, setSpecsOpen] = useState(false);
     const checklistItems = [
         cleanDescriptionText(listing.deliverablesSummary) || t('mobile.overnight.deliverableItem1'),
         t('mobile.overnight.deliverableItem2'),
         t('mobile.overnight.deliverableItem3'),
     ];
+    const SpecsIcon = specsOpen ? ChevronUp : ChevronDown;
 
     return (
         <>
@@ -31,8 +33,8 @@ export function ListingSpecsAndReviews({
                 <SectionTitle title={t('mobile.overnight.whatYouGetTitle')}/>
                 {checklistItems.map((item, idx) => (
                     <View key={idx} style={styles.checkRow}>
-                        <CheckCircle2 size={16} color={colors.primary}/>
-                        <AppText variant="small" style={styles.flex}>
+                        <CheckCircle2 size={15} color={colors.primary}/>
+                        <AppText variant="caption" style={styles.checkText} numberOfLines={2}>
                             {item}
                         </AppText>
                     </View>
@@ -40,21 +42,35 @@ export function ListingSpecsAndReviews({
             </Card>
 
             <Card>
-                <SectionTitle title={t('mobile.marketplace.specsAndDeliverables')}/>
-                {listing.description ? (
-                    <View style={styles.sectionBlock}>
-                        <AppText variant="small" style={styles.bold}>
-                            {t('mobile.marketplace.scopeTitle')}
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('mobile.marketplace.specsAndDeliverables')}
+                    accessibilityState={{expanded: specsOpen}}
+                    onPress={() => setSpecsOpen(prev => !prev)}
+                    style={({pressed}) => [styles.accordionHead, pressed && styles.pressed]}>
+                    <AppText variant="title" style={styles.flex}>
+                        {t('mobile.marketplace.specsAndDeliverables')}
+                    </AppText>
+                    <SpecsIcon size={18} color={colors.muted}/>
+                </Pressable>
+                {specsOpen ? (
+                    <View style={styles.specsBody}>
+                        {listing.description ? (
+                            <View style={styles.sectionBlock}>
+                                <AppText variant="caption" style={styles.bold}>
+                                    {t('mobile.marketplace.scopeTitle')}
+                                </AppText>
+                                <AppText variant="small">{cleanDescriptionText(listing.description)}</AppText>
+                            </View>
+                        ) : null}
+                        <AppText variant="caption" style={styles.bold}>
+                            {t('mobile.marketplace.equipmentLabel')}
                         </AppText>
-                        <AppText variant="small">{cleanDescriptionText(listing.description)}</AppText>
+                        <AppText variant="small">
+                            {cleanDescriptionText(listing.equipmentSpecs) || t('mobile.marketplace.defaultEquipment')}
+                        </AppText>
                     </View>
                 ) : null}
-                <AppText variant="small" style={styles.bold}>
-                    {t('mobile.marketplace.equipmentLabel')}
-                </AppText>
-                <AppText variant="small">
-                    {cleanDescriptionText(listing.equipmentSpecs) || t('mobile.marketplace.defaultEquipment')}
-                </AppText>
             </Card>
 
             <SectionTitle title={t('mobile.marketplace.reviewsTitle', {count: reviews.length})}/>
@@ -89,18 +105,12 @@ export function ListingSpecsAndReviews({
 
 const styles = StyleSheet.create({
     checkRow: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs},
-    badgeRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: spacing.xs,
-    },
-    sectionBlock: {
-        gap: spacing.xs,
-        paddingBottom: spacing.xs,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: colors.border,
-    },
+    checkText: {flex: 1, color: colors.slateDark, lineHeight: 17},
+    accordionHead: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
+    specsBody: {gap: spacing.xs, paddingTop: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border},
+    badgeRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
+    sectionBlock: {gap: spacing.xs, paddingBottom: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border},
     bold: {fontWeight: '700', color: colors.text},
     flex: {flex: 1},
+    pressed: {opacity: 0.72},
 });

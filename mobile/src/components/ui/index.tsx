@@ -9,7 +9,7 @@ import {SafeAreaView, useSafeAreaInsets, type Edge} from 'react-native-safe-area
 import {usePathname} from 'expo-router';
 import {AlertTriangle, Eye, EyeOff, Inbox, type LucideIcon} from 'lucide-react-native';
 import {GlassSurface, liquidGlass} from './Glass';
-import {colors, font, radius, spacing} from '@/styles/tokens';
+import {cardShadow, colors, font, radius, spacing} from '@/styles/tokens';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {OfflineBanner} from '@/components/shared/OfflineBanner';
 import {useI18n} from '@/providers/I18nContext';
@@ -80,7 +80,7 @@ export function Screen({children, onRefresh, refreshing = false, scroll = true, 
     const scrolled = useRef(0);
     const insets = useSafeAreaInsets();
     const pathname = usePathname();
-    const isTabRoot = /^\/(customer|operations)\/(?:\(tabs\)\/)?(home|missions|services|support|account|sar|fleet|weather)\/?$/.test(pathname);
+    const isTabRoot = /^\/(customer|operations)\/(?:\(tabs\)\/)?(home|missions|services|notifications|account|sar|fleet|weather)\/?$/.test(pathname);
     const top = edges.includes('top') ? insets.top : 0;
     const reveal = useCallback(() => {
         requestAnimationFrame(() => {
@@ -313,7 +313,7 @@ export const styles = StyleSheet.create({
     column: {width: '100%', alignSelf: 'center', gap: spacing.lg},
     card: {
         backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.lg, borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.border, gap: spacing.sm, overflow: 'hidden',
+        borderColor: colors.border, gap: spacing.sm, overflow: 'hidden', ...cardShadow,
     },
     pressed: {opacity: 0.75},
     disabled: {opacity: 0.5},
@@ -321,10 +321,10 @@ export const styles = StyleSheet.create({
         minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: spacing.lg,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     },
-    buttonSm: {minHeight: 36, paddingHorizontal: spacing.md, paddingVertical: 6, gap: 6},
+    buttonSm: {minHeight: 36, paddingHorizontal: spacing.md, paddingVertical: spacing.xs6, gap: spacing.xs6},
     buttonText: {fontSize: font.body, fontWeight: '600', flexShrink: 1},
     buttonTextSm: {fontSize: font.small},
-    field: {gap: 6},
+    field: {gap: spacing.xs6},
     label: {fontSize: font.small, fontWeight: '600', color: colors.text},
     input: {
         minHeight: 48, borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
@@ -337,19 +337,19 @@ export const styles = StyleSheet.create({
     inputError: {borderColor: colors.danger},
     error: {fontSize: font.caption, color: colors.danger},
     hint: {fontSize: font.caption, color: colors.muted},
-    badge: {flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', borderRadius: radius.control, paddingHorizontal: 10, paddingVertical: 4, maxWidth: '100%'},
+    badge: {flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', borderRadius: radius.control, paddingHorizontal: 10, paddingVertical: spacing.xs, maxWidth: '100%'},
     badgeText: {fontSize: font.caption, fontWeight: '600'},
     sectionTitle: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm},
     sectionTitleText: {flexShrink: 1},
     state: {alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.xl, backgroundColor: colors.glassSurface, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
     center: {textAlign: 'center'},
-    chips: {gap: spacing.sm, paddingVertical: 2},
+    chips: {gap: spacing.sm, paddingVertical: spacing.xxs},
     chipsWrap: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     chip: {
         borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
         paddingHorizontal: spacing.md, paddingVertical: spacing.sm, maxWidth: '100%',
     },
-    chipWrapItem: {paddingHorizontal: spacing.md, paddingVertical: 6},
+    chipWrapItem: {paddingHorizontal: spacing.md, paddingVertical: spacing.xs6},
     chipActive: {backgroundColor: colors.slateDark, borderColor: colors.slateDark},
     // Glass draws its own edge and fill; the solid chip border would sit on top of it.
     chipGlass: {borderWidth: 0, backgroundColor: 'transparent', borderRadius: 999},

@@ -1,6 +1,9 @@
 {
   "name": "uav-pas-mobile",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "main": "expo-router/entry",
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -55,6 +58,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts tests",
     "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node --experimental-test-coverage --test tests/*.test.mjs",
     "architecture:check": "node scripts/check-architecture.mjs",
     "doctor": "npx expo-doctor"
   },

@@ -2,7 +2,7 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {Award, CheckCircle2, Layers, MapPin, Star, Store} from 'lucide-react-native';
-import {MarketplaceListingCard} from '@/components/marketplace/catalog/MarketplaceListingCard';
+import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
 import {
     AppText,
     Badge,
@@ -13,9 +13,10 @@ import {
     Screen,
     SectionTitle,
 } from '@/components/ui';
-import {usePublicProvider} from '@/hooks/marketplace/useMarketplaceCatalog';
+import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
+import {usePublicProvider} from '@/hooks/useMarketplaceCatalog';
 import {useI18n} from '@/providers/I18nContext';
-import {colors, radius, spacing} from '@/styles/tokens';
+import {cardShadow, colors, radius, spacing} from '@/styles/tokens';
 
 export function ProviderStorefrontScreen() {
     const {t, formatNumber} = useI18n();
@@ -49,10 +50,10 @@ export function ProviderStorefrontScreen() {
         <Screen
             onRefresh={() => void query.refetch()}
             refreshing={query.isRefetching}>
-            <Card style={styles.shopBanner}>
+            <BrandGradientBox variant="brand" style={styles.shopBanner}>
                 <View style={styles.topRow}>
                     <View style={styles.iconCircle}>
-                        <Store size={24} color={colors.white}/>
+                        <Store size={24} color={colors.primary}/>
                     </View>
                     <View style={styles.flex}>
                         <AppText variant="heading" style={styles.shopTitle}>
@@ -62,11 +63,11 @@ export function ProviderStorefrontScreen() {
                             <Badge
                                 icon={CheckCircle2}
                                 label={t('mobile.marketplace.verifiedPartnerBadge')}
-                                background={colors.primaryLight}
-                                color={colors.primary}
+                                background={colors.overlayLight}
+                                color={colors.white}
                             />
                             <View style={styles.metaChip}>
-                                <MapPin size={13} color={colors.border}/>
+                                <MapPin size={13} color={colors.headerSubWhite}/>
                                 <AppText variant="caption" style={styles.shopSub}>
                                     {provider.province} · {provider.serviceRadiusKm} km
                                 </AppText>
@@ -83,16 +84,12 @@ export function ProviderStorefrontScreen() {
 
                 <View style={styles.statsRow}>
                     <View style={styles.statBox}>
-                        <Star size={15} color={colors.warning}/>
+                        <Star size={15} color={colors.warning} fill={colors.warning}/>
                         <AppText variant="title">
-                            {provider.reviewCount > 0
-                                ? Number(provider.ratingAvg).toFixed(1)
-                                : '—'}
+                            {provider.reviewCount > 0 ? Number(provider.ratingAvg).toFixed(1) : '—'}
                         </AppText>
                         <AppText variant="caption">
-                            {t('mobile.marketplace.reviewsShort', {
-                                count: formatNumber(provider.reviewCount),
-                            })}
+                            {t('mobile.marketplace.reviewsShort', {count: formatNumber(provider.reviewCount)})}
                         </AppText>
                     </View>
                     <View style={styles.statBox}>
@@ -105,22 +102,18 @@ export function ProviderStorefrontScreen() {
                         </AppText>
                     </View>
                 </View>
-            </Card>
+            </BrandGradientBox>
 
-            <SectionTitle
-                title={t('mobile.marketplace.storefrontListings', {count: listings.length})}
-            />
+            <SectionTitle title={t('mobile.marketplace.storefrontListings', {count: listings.length})}/>
             {listings.length === 0 ? (
                 <EmptyState icon={Layers} message={t('mobile.marketplace.emptyListings')}/>
             ) : (
-                listings.map(item => <MarketplaceListingCard key={item.id} item={item}/>)
+                <MarketplaceListingGrid items={listings}/>
             )}
 
             {reviews.length > 0 ? (
                 <>
-                    <SectionTitle
-                        title={t('mobile.marketplace.reviewsTitle', {count: reviews.length})}
-                    />
+                    <SectionTitle title={t('mobile.marketplace.reviewsTitle', {count: reviews.length})}/>
                     {reviews.slice(0, 8).map(rev => (
                         <Card key={rev.id}>
                             <View style={styles.topRow}>
@@ -144,11 +137,7 @@ export function ProviderStorefrontScreen() {
 }
 
 const styles = StyleSheet.create({
-    shopBanner: {
-        backgroundColor: colors.slate900,
-        borderColor: colors.slateDark,
-        gap: spacing.md,
-    },
+    shopBanner: {borderRadius: radius.sheet, padding: spacing.lg, gap: spacing.md, ...cardShadow},
     topRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
     iconCircle: {
         width: 52,
@@ -156,13 +145,13 @@ const styles = StyleSheet.create({
         borderRadius: radius.card,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: colors.primary,
+        backgroundColor: colors.white,
     },
     shopTitle: {color: colors.white},
-    shopSub: {color: colors.border},
-    shopBio: {color: colors.border},
-    metaRow: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs, marginTop: 4},
-    metaChip: {flexDirection: 'row', alignItems: 'center', gap: 4},
+    shopSub: {color: colors.headerSubWhite},
+    shopBio: {color: colors.headerSubWhite},
+    metaRow: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs},
+    metaChip: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     statsRow: {flexDirection: 'row', gap: spacing.sm},
     statBox: {
         flex: 1,
@@ -170,7 +159,7 @@ const styles = StyleSheet.create({
         borderRadius: radius.control,
         padding: spacing.sm,
         alignItems: 'center',
-        gap: 2,
+        gap: spacing.xxs,
     },
     bold: {fontWeight: '700', color: colors.text},
     flex: {flex: 1},

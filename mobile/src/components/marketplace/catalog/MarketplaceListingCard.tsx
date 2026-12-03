@@ -5,6 +5,7 @@ import {
     CheckCircle2,
     Clock3,
     MapPin,
+    ShieldCheck,
     Star,
 } from 'lucide-react-native';
 import {
@@ -12,23 +13,21 @@ import {
     resolveListingCategoryIconName,
     resolveListingCoverSource,
 } from '@/components/marketplace/catalog/listing-cover';
-import {IllustrativeBadge} from '@/components/shared/IllustrativeDisclaimer';
 import {AppText, Card, ScaledText} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {
     formatVndCompact,
     pricingUnitLabel,
-} from '@/shared/forms/marketplace/marketplace-forms';
-import type {MarketplaceListing} from '@/shared/types/marketplace/marketplace.types';
-import {cleanEntityName} from '@/utils/marketplace/clean-text';
-import {colors, font, spacing} from '@/styles/tokens';
+} from '@/shared/forms/marketplace-forms';
+import type {MarketplaceListing} from '@/shared/types/marketplace.types';
+import {cleanEntityName} from '@/utils/clean-text';
+import {colors, font, radius, spacing} from '@/styles/tokens';
 
 /**
- * Shopee-style Flight Service Card (UI-GUIDE §3.2):
- * - 4:3 cover image (`coverImageUrl` / bundled WebP / `primaryLight` + Lucide icon)
- * - Max 2-line title (`numberOfLines={2}`)
- * - 1-line icon meta row, red price + "minh hoạ" caption, verified badge + rating
- * - Zero fleet/provider name exposed
+ * Shopee-style Flight Service Card:
+ * - Full-width 4:3 cover photo with Mall/KYC top-left overlay & SLA pill bottom-right
+ * - Clean 2-line title, crisp crimson price (no inline grey disclaimer clutter),
+ *   location row, and rating + booking count social proof.
  */
 export function MarketplaceListingCard({
     item,
@@ -44,8 +43,10 @@ export function MarketplaceListingCard({
     const coverSource = resolveListingCoverSource(item);
     const ratingAvg = Number(item.providerBadge?.ratingAvg ?? item.ratingAvg ?? 0);
     const reviewCount = Number(item.providerBadge?.reviewCount ?? item.reviewCount ?? 0);
+    const bookingCount = Number(item.bookingCount ?? 0);
     const deliveryHours = item.deliverySlaHours ?? 48;
     const cleanTitle = cleanEntityName(item.title);
+    const isMall = Boolean(item.officialPlatformListing);
 
     return (
         <Card
@@ -70,52 +71,66 @@ export function MarketplaceListingCard({
                         <CategoryIcon size={compact ? 28 : 34} color={colors.primary} strokeWidth={1.8}/>
                     </View>
                 )}
+
+                <View style={[styles.topTag, isMall ? styles.mallTag : styles.kycTag]}>
+                    {isMall ? (
+                        <ShieldCheck size={10} color={colors.white}/>
+                    ) : (
+                        <CheckCircle2 size={10} color={colors.white}/>
+                    )}
+                    <ScaledText style={styles.topTagText} numberOfLines={1}>
+                        {isMall ? t('mobile.shop.mallTag') : t('mobile.shop.verifiedTag')}
+                    </ScaledText>
+                </View>
+
+                <View style={styles.slaPill}>
+                    <Clock3 size={10} color={colors.white}/>
+                    <ScaledText style={styles.slaText} numberOfLines={1}>
+                        {deliveryHours}h
+                    </ScaledText>
+                </View>
             </View>
 
             <View style={[styles.body, compact && styles.bodyCompact]}>
-                <AppText variant="title" style={compact ? styles.titleCompact : undefined} numberOfLines={2}>
+                <AppText
+                    variant="title"
+                    style={compact ? styles.titleCompact : styles.titleFull}
+                    numberOfLines={2}>
                     {cleanTitle}
                 </AppText>
 
-                <View style={styles.metaRow}>
-                    <View style={styles.metaItem}>
-                        <MapPin size={13} color={colors.slate}/>
-                        <AppText variant="caption" numberOfLines={1} style={styles.shrink}>
-                            {item.province}
-                        </AppText>
-                    </View>
-                    <View style={styles.metaItem}>
-                        <Clock3 size={13} color={colors.slate}/>
-                        <AppText variant="caption" numberOfLines={1}>
-                            {deliveryHours}h
-                        </AppText>
-                    </View>
-                </View>
-
-                <View style={styles.priceBlock}>
+                <View style={styles.priceRow}>
                     <ScaledText
                         style={styles.priceText}
                         numberOfLines={1}
                         adjustsFontSizeToFit
-                        minimumFontScale={0.82}>
-                        {formatVndCompact(item.basePriceVnd)}/{unit}
+                        minimumFontScale={0.78}>
+                        {formatVndCompact(item.basePriceVnd)}
                     </ScaledText>
-                    <IllustrativeBadge/>
+                    <ScaledText style={styles.unitText} numberOfLines={1}>
+                        /{unit}
+                    </ScaledText>
                 </View>
 
-                <View style={styles.verifiedRow}>
-                    <CheckCircle2 size={12} color={colors.primary}/>
-                    <AppText variant="caption" style={styles.verifiedLabel} numberOfLines={1}>
-                        {t('mobile.marketplace.verifiedPartnerBadge')}
-                    </AppText>
-                    {reviewCount > 0 ? (
-                        <View style={styles.ratingInline}>
-                            <Star size={11} color={colors.warning}/>
-                            <AppText variant="caption" style={styles.ratingText} numberOfLines={1}>
-                                {ratingAvg.toFixed(1)}
-                            </AppText>
-                        </View>
+                <View style={styles.footerRow}>
+                    <View style={styles.ratingInline}>
+                        <Star size={11} color={colors.warning} fill={colors.warning}/>
+                        <ScaledText style={styles.ratingText} numberOfLines={1}>
+                            {reviewCount > 0 ? ratingAvg.toFixed(1) : '5.0'}
+                        </ScaledText>
+                    </View>
+                    {bookingCount > 0 ? (
+                        <ScaledText style={styles.bookedText} numberOfLines={1}>
+                            {t('mobile.shop.bookedCount', {count: bookingCount})}
+                        </ScaledText>
                     ) : null}
+                </View>
+
+                <View style={styles.locRow}>
+                    <MapPin size={11} color={colors.muted}/>
+                    <AppText variant="caption" style={styles.locText} numberOfLines={1}>
+                        {item.province}
+                    </AppText>
                 </View>
             </View>
         </Card>
@@ -128,7 +143,7 @@ const styles = StyleSheet.create({
     coverWrap: {
         width: '100%',
         aspectRatio: 4 / 3,
-        backgroundColor: colors.primaryLight,
+        backgroundColor: colors.slateLight,
         overflow: 'hidden',
     },
     coverImg: {width: '100%', height: '100%'},
@@ -138,23 +153,57 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    body: {padding: spacing.md, gap: 6},
-    bodyCompact: {padding: spacing.sm, gap: 5},
-    titleCompact: {fontSize: font.body, lineHeight: 20},
-    metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    metaItem: {flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1},
-    shrink: {flexShrink: 1},
-    priceBlock: {flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 2},
-    priceText: {fontSize: font.body, color: colors.primary, fontWeight: '700', flexShrink: 1},
-    verifiedRow: {
+    topTag: {
+        position: 'absolute',
+        top: 6,
+        left: 6,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
-        paddingTop: 6,
+        gap: 3,
+        paddingHorizontal: spacing.xs6,
+        paddingVertical: spacing.xxs,
+        borderRadius: 5,
+    },
+    mallTag: {backgroundColor: colors.primary},
+    kycTag: {backgroundColor: colors.overlayPill},
+    topTagText: {color: colors.white, fontSize: 10, fontWeight: '700'},
+    slaPill: {
+        position: 'absolute',
+        right: 6,
+        bottom: 6,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: spacing.xs6,
+        paddingVertical: spacing.xxs,
+        borderRadius: radius.control,
+        backgroundColor: colors.overlayPill,
+    },
+    slaText: {color: colors.white, fontSize: 10, fontWeight: '700'},
+    body: {padding: spacing.md, gap: 5},
+    bodyCompact: {paddingHorizontal: 9, paddingVertical: 9, gap: spacing.xs},
+    titleFull: {fontSize: font.body, lineHeight: 20, fontWeight: '600'},
+    titleCompact: {fontSize: 13.5, lineHeight: 18, fontWeight: '600', minHeight: 36},
+    priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 1, marginTop: 1},
+    priceText: {fontSize: 15, color: colors.primary, fontWeight: '800', flexShrink: 1},
+    unitText: {fontSize: 11, color: colors.primary, fontWeight: '600'},
+    footerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: spacing.xs,
+        marginTop: 1,
+    },
+    ratingInline: {flexDirection: 'row', alignItems: 'center', gap: spacing.xxs},
+    ratingText: {fontSize: 11, color: colors.text, fontWeight: '700'},
+    bookedText: {fontSize: 11, color: colors.textSecondary, fontWeight: '500'},
+    locRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingTop: spacing.xs,
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: colors.border,
     },
-    verifiedLabel: {color: colors.slateDark, fontWeight: '600', flexShrink: 1},
-    ratingInline: {flexDirection: 'row', alignItems: 'center', gap: 2, marginLeft: 'auto'},
-    ratingText: {color: colors.text, fontWeight: '600'},
+    locText: {flex: 1, fontSize: 11, color: colors.muted},
 });

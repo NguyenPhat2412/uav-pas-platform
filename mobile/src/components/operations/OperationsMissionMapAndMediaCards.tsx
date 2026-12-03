@@ -6,10 +6,10 @@ import {AppText, Button, Card, ChipGroup, EmptyState, LoadingState, SectionTitle
 import {useI18n} from '@/providers/I18nContext';
 import {formatFileSize} from '@/shared/lib/format';
 import {eventNote, eventTitle} from '@/shared/lib/presentation';
-import type {AirspaceZone} from '@/shared/types/airspace/airspace.types';
-import type {Mission, MissionEvent, MissionMedia} from '@/shared/types/mission/mission.types';
-import type {UavTelemetry} from '@/shared/types/uav/telemetry.types';
-import {isFinitePoint, verticesToMapCoordinates} from '@/utils/operations/map-shapes';
+import type {AirspaceZone} from '@/shared/types/airspace.types';
+import type {Mission, MissionEvent, MissionMedia} from '@/shared/types/mission.types';
+import type {UavTelemetry} from '@/shared/types/telemetry.types';
+import {isFinitePoint, verticesToMapCoordinates} from '@/utils/map-shapes';
 import {airspaceMapTone, colors, radius, sarMapTone, spacing} from '@/styles/tokens';
 
 export {
@@ -269,12 +269,12 @@ export function OperationsMissionMediaAndTimelineCards({
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    mapLink: {flexDirection: 'row', alignItems: 'center', gap: 4},
+    mapLink: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     linkText: {color: colors.primary, fontWeight: '600'},
     mapFrame: {height: 176, borderRadius: radius.control, overflow: 'hidden'},
     actions: {flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap'},
     uploadBlock: {gap: spacing.sm},
     fileRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm},
     eventRow: {flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.xs},
-    dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 6},
+    dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: spacing.xs6},
 });

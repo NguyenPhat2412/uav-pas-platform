@@ -1,37 +1,77 @@
-import React, {useState} from 'react';
-import {StyleSheet, View} from 'react-native';
-import {Stack, useRouter} from 'expo-router';
-import {ChevronRight, FolderKanban, Layers, MapPin, PackageCheck, Plus} from 'lucide-react-native';
+import React, {useCallback, useMemo, useState} from 'react';
+import {Image, Pressable, StyleSheet, View} from 'react-native';
+import {Stack, useFocusEffect, useRouter} from 'expo-router';
+import {
+    ChevronRight,
+    Compass,
+    FolderKanban,
+    MapPin,
+    Plus,
+    Radar,
+} from 'lucide-react-native';
 import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
 import {HeaderIconButton} from '@/components/layout/AppHeader';
+import {resolveProjectCoverSource} from '@/components/marketplace/catalog/listing-cover';
+import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
 import {
     AppText,
-    Badge,
     Button,
     Card,
+    ChipGroup,
     EmptyState,
     ErrorState,
     LoadingState,
+    ScaledText,
     Screen,
+    SectionTitle,
     TextField,
 } from '@/components/ui';
-import {useProjectList} from '@/hooks/project/useProjects';
+import {usePublicListings} from '@/hooks/useMarketplaceCatalog';
+import {useProjectList} from '@/hooks/useProjects';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import {cleanEntityName} from '@/utils/marketplace/clean-text';
+import {cleanEntityName} from '@/utils/clean-text';
 import {colors, radius, spacing} from '@/styles/tokens';
 
+type ProjectFilter = 'ALL' | 'WITH_PLAN' | 'NEW';
+
 /**
- * Customer Projects Tab Screen (`GET /api/v1/projects`, S1-mobile.md #3):
- * lists projects with subscription & order badges, search, pull-to-refresh,
- * `LoadingState` skeleton, `ErrorState` on 404/error with retry, and empty state CTA.
+ * Compact Visual Customer Projects Hub (`GET /api/v1/projects`) in strict 60-30-10 palette:
+ * 3 KPI counters -> Search & Filter -> Scannable Photo Project Cards -> Suggested Packages.
  */
 export function ProjectListScreen() {
     const {t} = useI18n();
     const {status} = useAuth();
     const router = useRouter();
     const [search, setSearch] = useState('');
+    const [filter, setFilter] = useState<ProjectFilter>('ALL');
     const query = useProjectList(search);
+    const {refetch: refetchProjects} = query;
+    const listingsQuery = usePublicListings({sortBy: 'featured', size: 4});
+
+    useFocusEffect(
+        useCallback(() => {
+            if (status === 'signed-in') void refetchProjects();
+        }, [status, refetchProjects]),
+    );
+
+    const projects = useMemo(() => query.data?.content ?? [], [query.data?.content]);
+
+    const totals = useMemo(() => {
+        let subs = 0;
+        let orders = 0;
+        for (const p of projects) {
+            subs += p.activeSubscriptionCount ?? 0;
+            orders += p.missionCount ?? 0;
+        }
+        return {count: projects.length, subs, orders};
+    }, [projects]);
+
+    const visibleProjects = useMemo(() => {
+        if (filter === 'WITH_PLAN') return projects.filter(p => (p.activeSubscriptionCount ?? 0) > 0);
+        if (filter === 'NEW') return projects.filter(p => (p.activeSubscriptionCount ?? 0) === 0);
+        return projects;
+    }, [filter, projects]);
 
     if (status !== 'signed-in') {
         return (
@@ -45,11 +85,14 @@ export function ProjectListScreen() {
         );
     }
 
-    const projects = query.data?.content ?? [];
+    const recommended = listingsQuery.data?.content ?? [];
 
     return (
         <Screen
-            onRefresh={() => void query.refetch()}
+            onRefresh={() => {
+                void query.refetch();
+                void listingsQuery.refetch();
+            }}
             refreshing={query.isRefetching}>
             <Stack.Screen
                 options={{
@@ -63,12 +106,38 @@ export function ProjectListScreen() {
                 }}
             />
 
-            <TextField
-                placeholder={t('mobile.overnight.projectNamePlaceholder')}
-                value={search}
-                onChangeText={setSearch}
-                clearButtonMode="while-editing"
-            />
+            <View style={styles.statsRow}>
+                <Card style={styles.statTile}>
+                    <ScaledText style={styles.statVal}>{totals.count}</ScaledText>
+                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsTotal')}</AppText>
+                </Card>
+                <Card style={styles.statTile}>
+                    <ScaledText style={[styles.statVal, styles.statPrimary]}>{totals.subs}</ScaledText>
+                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsActive')}</AppText>
+                </Card>
+                <Card style={styles.statTile}>
+                    <ScaledText style={styles.statVal}>{totals.orders}</ScaledText>
+                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsOrders')}</AppText>
+                </Card>
+            </View>
+
+            <View style={styles.controls}>
+                <TextField
+                    placeholder={t('mobile.overnight.projectNamePlaceholder')}
+                    value={search}
+                    onChangeText={setSearch}
+                    clearButtonMode="while-editing"
+                />
+                <ChipGroup<ProjectFilter>
+                    value={filter}
+                    onChange={setFilter}
+                    options={[
+                        {value: 'ALL', label: t('mobile.shop.projectFilterAll')},
+                        {value: 'WITH_PLAN', label: t('mobile.shop.projectFilterWithPlan')},
+                        {value: 'NEW', label: t('mobile.shop.projectFilterDraft')},
+                    ]}
+                />
+            </View>
 
             {query.isPending && !query.data ? (
                 <LoadingState label={t('mobile.overnight.projectsLoading')}/>
@@ -78,7 +147,7 @@ export function ProjectListScreen() {
                     retryLabel={t('common.retry')}
                     onRetry={() => void query.refetch()}
                 />
-            ) : projects.length === 0 ? (
+            ) : visibleProjects.length === 0 ? (
                 <EmptyState
                     icon={FolderKanban}
                     message={t('mobile.overnight.projectsEmpty')}
@@ -91,70 +160,116 @@ export function ProjectListScreen() {
                     }
                 />
             ) : (
-                projects.map(project => (
-                    <Card
-                        key={project.id}
-                        onPress={() =>
-                            router.push({
-                                pathname: '/customer/projects/[id]',
-                                params: {id: String(project.id)},
-                            })
-                        }
-                        accessibilityLabel={cleanEntityName(project.name)}>
-                        <View style={styles.row}>
-                            <View style={styles.iconBox}>
-                                <FolderKanban size={20} color={colors.primary}/>
-                            </View>
-                            <View style={styles.flex}>
-                                <AppText variant="title" numberOfLines={2}>
-                                    {cleanEntityName(project.name)}
-                                </AppText>
-                                <View style={styles.metaRow}>
-                                    <MapPin size={13} color={colors.slate}/>
-                                    <AppText variant="caption" numberOfLines={1} style={styles.flex}>
-                                        {project.province}
-                                    </AppText>
+                visibleProjects.map(project => {
+                    const cleanName = cleanEntityName(project.name);
+                    const cover = resolveProjectCoverSource(cleanName, project.province);
+                    const subsText = t('mobile.overnight.projectSubsCount', {count: project.activeSubscriptionCount ?? 0});
+                    const ordersText = t('mobile.overnight.projectOrdersCount', {count: project.missionCount ?? 0});
+                    return (
+                        <Card
+                            key={project.id}
+                            style={styles.projectCard}
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/customer/projects/[id]',
+                                    params: {id: String(project.id)},
+                                })
+                            }
+                            accessibilityLabel={cleanName}>
+                            <View style={styles.cardMain}>
+                                <View style={styles.thumbWrap}>
+                                    <Image source={cover} style={styles.thumb} resizeMode="cover" accessibilityLabel={cleanName}/>
+                                    {project.areaGeoJson ? (
+                                        <View style={styles.zoneDot}>
+                                            <Radar size={10} color={colors.white}/>
+                                        </View>
+                                    ) : null}
+                                </View>
+                                <View style={styles.flex}>
+                                    <View style={styles.titleRow}>
+                                        <AppText variant="title" numberOfLines={2} style={styles.title}>
+                                            {cleanName}
+                                        </AppText>
+                                        <ChevronRight size={17} color={colors.muted}/>
+                                    </View>
+                                    <View style={styles.metaRow}>
+                                        <MapPin size={12} color={colors.muted}/>
+                                        <AppText variant="caption" numberOfLines={1} style={styles.flex}>
+                                            {project.province}
+                                        </AppText>
+                                    </View>
+                                    <View style={styles.bottomRow}>
+                                        <ScaledText style={styles.countsText} numberOfLines={1}>
+                                            {subsText} · {ordersText}
+                                        </ScaledText>
+                                        <Pressable
+                                            accessibilityRole="button"
+                                            accessibilityLabel={`${t('mobile.shop.projectAddServiceCta')} ${cleanName}`}
+                                            onPress={() => router.navigate('/customer/services')}
+                                            style={({pressed}) => [styles.addPill, pressed && styles.pressed]}>
+                                            <Plus size={12} color={colors.primary}/>
+                                            <ScaledText style={styles.addPillText} numberOfLines={1}>
+                                                {t('mobile.shop.projectAddServiceCta')}
+                                            </ScaledText>
+                                        </Pressable>
+                                    </View>
                                 </View>
                             </View>
-                            <ChevronRight size={18} color={colors.muted}/>
-                        </View>
-
-                        <View style={styles.badgeRow}>
-                            <Badge
-                                icon={Layers}
-                                label={t('mobile.overnight.projectSubsCount', {
-                                    count: project.activeSubscriptionCount ?? 0,
-                                })}
-                                background={colors.primaryLight}
-                                color={colors.primary}
-                            />
-                            <Badge
-                                icon={PackageCheck}
-                                label={t('mobile.overnight.projectOrdersCount', {
-                                    count: project.missionCount ?? 0,
-                                })}
-                                background={colors.slateLight}
-                                color={colors.slateDark}
-                            />
-                        </View>
-                    </Card>
-                ))
+                        </Card>
+                    );
+                })
             )}
+
+            {recommended.length > 0 ? (
+                <View style={styles.recSection}>
+                    <SectionTitle
+                        title={t('mobile.shop.projectRecommendTitle')}
+                        action={
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={t('mobile.shop.viewAllBtn')}
+                                onPress={() => router.navigate('/customer/services')}
+                                style={({pressed}) => [pressed && styles.pressed]}>
+                                <AppText variant="caption" style={styles.viewAll} numberOfLines={1}>
+                                    {t('mobile.shop.viewAllBtn')}
+                                </AppText>
+                            </Pressable>
+                        }
+                    />
+                    <MarketplaceListingGrid items={recommended}/>
+                    <Button
+                        size="sm"
+                        tone="secondary"
+                        icon={Compass}
+                        label={t('mobile.shop.exploreMoreBtn')}
+                        onPress={() => router.navigate('/customer/services')}
+                    />
+                </View>
+            ) : null}
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    iconBox: {
-        width: 42,
-        height: 42,
-        borderRadius: radius.card,
-        backgroundColor: colors.primaryLight,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    metaRow: {flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2},
-    badgeRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingTop: 2},
+    statsRow: {flexDirection: 'row', gap: spacing.sm},
+    statTile: {flex: 1, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center', gap: spacing.xxs},
+    statVal: {fontSize: 20, fontWeight: '800', color: colors.text},
+    statPrimary: {color: colors.primary},
+    controls: {gap: spacing.sm},
+    projectCard: {padding: spacing.sm + 2, gap: 0},
+    cardMain: {flexDirection: 'row', gap: spacing.md, alignItems: 'center'},
+    thumbWrap: {width: 74, height: 74, borderRadius: radius.control, overflow: 'hidden', backgroundColor: colors.slateLight},
+    thumb: {width: '100%', height: '100%'},
+    zoneDot: {position: 'absolute', bottom: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center'},
+    titleRow: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs},
+    title: {flex: 1, fontSize: 15, lineHeight: 20},
+    metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xxs},
+    bottomRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, marginTop: spacing.xs6},
+    countsText: {fontSize: 12, fontWeight: '700', color: colors.slateDark},
+    addPill: {flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.control, backgroundColor: colors.primaryLight},
+    addPillText: {fontSize: 11.5, fontWeight: '700', color: colors.primary},
+    recSection: {gap: spacing.sm, marginTop: spacing.xs},
+    viewAll: {color: colors.primary, fontWeight: '700'},
     flex: {flex: 1},
+    pressed: {opacity: 0.72},
 });

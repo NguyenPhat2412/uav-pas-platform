@@ -3,20 +3,20 @@ import {Linking, Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {ArrowLeft, Mail, Phone, Radio, Send, Zap} from 'lucide-react-native';
 import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatusRow';
 import {AppText, Badge, Button, Card, ChipGroup, ErrorState, LoadingState, ScaledText, SectionTitle, TextField} from '@/components/ui';
-import {signInErrorText} from '@/forms/auth/sign-in-flow';
+import {signInErrorText} from '@/forms/sign-in-flow';
 import {
     useAdminQuickReplies,
     useAdminSupportMutations,
     useAdminSupportRealtime,
     useAdminSupportThreadDetail,
-} from '@/hooks/support/useAdminSupportMobile';
-import {useSupportOutboxMobile} from '@/hooks/support/useSupportOutboxMobile';
+} from '@/hooks/useAdminSupportMobile';
+import {useSupportOutboxMobile} from '@/hooks/useSupportOutboxMobile';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
-import type {SupportQuickReply, SupportThreadStatus} from '@/shared/types/support/support.types';
-import {mergeMessagesWithOutbox, resolveSupportMessageReceipt} from '@/shared/utils/support/message-status';
-import {formatSupportSource, formatSupportTime, formatSupportTopic, personalizeQuickReply, prioritizeQuickReplies, resolveContactHref} from '@/shared/utils/support/support-format';
+import type {SupportQuickReply, SupportThreadStatus} from '@/shared/types/support.types';
+import {mergeMessagesWithOutbox, resolveSupportMessageReceipt} from '@/shared/utils/message-status';
+import {formatSupportSource, formatSupportTime, formatSupportTopic, personalizeQuickReply, prioritizeQuickReplies, resolveContactHref} from '@/shared/utils/support-format';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 export function AdminSupportThreadCard({threadId, onBack}: { threadId: number; onBack: () => void }) {
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     stack: {gap: spacing.lg},
     headerRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     transcriptCard: {gap: spacing.md},
-    msgGroup: {maxWidth: '86%', gap: 4},
+    msgGroup: {maxWidth: '86%', gap: spacing.xs},
     msgGroupVisitor: {alignSelf: 'flex-start', alignItems: 'flex-start'},
     msgGroupAdmin: {alignSelf: 'flex-end', alignItems: 'flex-end'},
     bubble: {borderRadius: radius.card, padding: spacing.md, gap: spacing.xs},
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     },
     typingDot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.warning},
     typingText: {fontSize: font.caption, fontWeight: '600', color: colors.warning},
-    quickStrip: {gap: spacing.sm, paddingVertical: 2},
+    quickStrip: {gap: spacing.sm, paddingVertical: spacing.xxs},
     quickItem: {
         width: 268,
         padding: spacing.md,
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 4,
+        gap: spacing.xs,
         paddingVertical: spacing.sm,
         paddingHorizontal: spacing.sm,
         borderRadius: radius.control,

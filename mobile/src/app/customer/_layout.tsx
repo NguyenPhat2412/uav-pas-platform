@@ -1,14 +1,15 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Redirect, Stack, usePathname} from 'expo-router';
-import {useOrderRealtimeSync} from '@/hooks/order/useOrders';
+import {StatusBar} from 'expo-status-bar';
+import {useOrderRealtimeSync} from '@/hooks/useOrders';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {AssistantProvider} from '@/providers/AssistantContext';
 import {detailHeader} from '@/components/layout/TabStack';
 import {AppSplash} from '@/components/shared/AppStatusViews';
 
-const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|notifications|assistant|provider(\/|$))/;
+const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|provider(\/|$))/;
 
 /**
  * Customer Marketplace & Booking stack: supports Guest browsing across discovery tabs, listing pages, and partner
@@ -24,9 +25,15 @@ export default function CustomerLayout() {
     if (status !== 'signed-in' && PRIVATE_CUSTOMER_ROUTE.test(pathname)) {
         return <Redirect href="/login"/>;
     }
+    const isLightStatus =
+        pathname.endsWith('/home') ||
+        pathname === '/customer' ||
+        (status === 'signed-in' && pathname.endsWith('/account')) ||
+        (pathname.startsWith('/customer/marketplace/') && !pathname.endsWith('/subscribe'));
     return (
         <AssistantProvider>
             <View style={styles.fill}>
+                <StatusBar style={isLightStatus ? 'light' : 'dark'}/>
                 <Stack screenOptions={detailHeader}>
                     <Stack.Screen name="(tabs)" options={{headerShown: false}}/>
                     <Stack.Screen name="orders/index" options={{title: t('mobile.overnight.navOrders')}}/>
@@ -38,7 +45,7 @@ export default function CustomerLayout() {
                     <Stack.Screen name="mission/[id]/index" options={{title: t('mobile.nav.missionDetail')}}/>
                     <Stack.Screen name="mission/[id]/edit" options={{title: t('missionDetail.editDraft')}}/>
                     <Stack.Screen name="weather" options={{title: t('mobile.nav.weather')}}/>
-                    <Stack.Screen name="notifications" options={{title: t('nav.notifications')}}/>
+                    <Stack.Screen name="support" options={{title: t('mobile.support.publicTitle')}}/>
                     <Stack.Screen name="billing" options={{title: t('nav.billing')}}/>
                     <Stack.Screen name="invoices/[id]" options={{title: t('mobile.billing.payTitle')}}/>
                     <Stack.Screen name="profile" options={{title: t('mobile.account.profile')}}/>

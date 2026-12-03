@@ -6,11 +6,11 @@ import {AlertCircle, ArrowUp, Check, CheckCheck, Clock, Trash2} from 'lucide-rea
 import {AppText, ChipGroup, LoadingState, ScaledText} from '@/components/ui';
 import {AssistantMascot} from '@/components/assistant/AssistantMascot';
 import {AppBackground} from '@/components/layout/AppBackground';
-import {useAssistantChat, useAssistantInfo} from '@/hooks/assistant/useAssistant';
+import {useAssistantChat, useAssistantInfo} from '@/hooks/useAssistant';
 import {useAssistantThread} from '@/providers/AssistantContext';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import type {ChatMessage} from '@/shared/types/assistant/assistant.types';
+import type {ChatMessage} from '@/shared/types/assistant.types';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 /** Starter questions of the customer portal, the same list as the web widget (admin.assistant.faqCustomer.*). */
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     },
     faqText: {color: colors.text},
     pressed: {opacity: 0.7},
-    turnWrap: {gap: 4, maxWidth: '100%'},
+    turnWrap: {gap: spacing.xs, maxWidth: '100%'},
     turnWrapMine: {alignItems: 'flex-end'},
     bubbleRow: {flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, maxWidth: '100%'},
     bubbleRowMine: {justifyContent: 'flex-end'},
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     mineText: {color: colors.white},
     theirs: {backgroundColor: colors.surface, borderBottomLeftRadius: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
     thinking: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    statusRow: {flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 2},
+    statusRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.xxs},
     statusMuted: {fontSize: font.caption - 1, color: colors.muted, fontWeight: '500'},
     statusSeen: {fontSize: font.caption - 1, color: colors.slateDark, fontWeight: '600'},
     aiBadge: {
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     },
     aiBadgeText: {fontSize: 7, fontWeight: '800', color: colors.white},
     failedBtn: {
-        flexDirection: 'row', alignItems: 'center', gap: 4,
+        flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
         paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.control, backgroundColor: colors.dangerLight,
     },
     failedText: {fontSize: font.caption - 1, fontWeight: '700', color: colors.danger},

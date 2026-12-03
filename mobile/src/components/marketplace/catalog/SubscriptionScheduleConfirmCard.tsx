@@ -12,10 +12,10 @@ import {
     estimateBookingSubtotal,
     formatVndCompact,
     pricingUnitLabel,
-} from '@/shared/forms/marketplace/marketplace-forms';
-import type {MarketplaceListing} from '@/shared/types/marketplace/marketplace.types';
-import type {ProjectScheduleType} from '@/shared/types/project/project.types';
-import {cleanEntityName} from '@/utils/marketplace/clean-text';
+} from '@/shared/forms/marketplace-forms';
+import type {MarketplaceListing} from '@/shared/types/marketplace.types';
+import type {ProjectScheduleType} from '@/shared/types/project.types';
+import {cleanEntityName} from '@/utils/clean-text';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 export type WizardStep = 1 | 2 | 3;
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 4,
+        gap: spacing.xs,
         paddingHorizontal: spacing.xs,
     },
     stepPillActive: {backgroundColor: colors.primary, borderColor: colors.primary},

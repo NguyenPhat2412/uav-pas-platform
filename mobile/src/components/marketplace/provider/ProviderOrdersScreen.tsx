@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {
@@ -11,15 +11,13 @@ import {
 } from 'lucide-react-native';
 import {ProviderOrderAssignBox} from '@/components/marketplace/provider/ProviderOrderAssignBox';
 import {MissionStatusBadge} from '@/components/mission/MissionBits';
-import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/shared/IllustrativeDisclaimer';
+import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
     AppText,
     Badge,
     Button,
     Card,
+    ChipGroup,
     EmptyState,
     ErrorState,
     LoadingState,
@@ -32,27 +30,26 @@ import {
     useMyProviderPilots,
     useProviderOrders,
     useProviderStudioMutations,
-} from '@/hooks/marketplace/useProviderStudio';
-import {useSiteInfo} from '@/hooks/settings/useSiteInfo';
+} from '@/hooks/useProviderStudio';
+import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
     formatVndCompact,
     providerOrderStatusLabel,
-} from '@/shared/forms/marketplace/marketplace-forms';
+} from '@/shared/forms/marketplace-forms';
 import {
     cleanEntityName,
     formatProviderConflictError,
     isHttpConflict,
-} from '@/utils/marketplace/clean-text';
+} from '@/utils/clean-text';
 import {colors, radius, spacing} from '@/styles/tokens';
 
+type SellerOrderFilter = 'ALL' | 'PENDING' | 'ACTIVE' | 'DONE';
+
 /**
- * Partner Studio Assigned Orders Screen (`GET /api/v1/marketplace/provider/orders`):
- * - Hides RFQ tab per UI-REVIEW-9-FIXES #5 while preserving underlying API modules
- * - Strips legacy "— minh hoạ" from titles/models (UI-REVIEW-9-FIXES #1)
- * - Surfaces S0's HTTP 409 conflict codes (`UAV_TIME_CONFLICT`, `OPERATOR_TIME_CONFLICT`,
- *   `UAV_IN_USE`, `NO_UAV_AVAILABLE`) cleanly and self-heals via refetch
+ * Partner Studio Assigned Orders Screen (`GET /api/v1/marketplace/provider/orders`)
+ * with Shopee Seller status filter tabs and 409 conflict self-healing.
  */
 export function ProviderOrdersScreen() {
     const {t, formatDate} = useI18n();
@@ -64,12 +61,32 @@ export function ProviderOrdersScreen() {
     const pilotsQuery = useMyProviderPilots();
     const mutations = useProviderStudioMutations();
 
+    const [filter, setFilter] = useState<SellerOrderFilter>('ALL');
     const [uavChoice, setUavChoice] = useState<Record<number, string>>({});
     const [notes, setNotes] = useState<Record<number, string>>({});
 
-    const orders = ordersQuery.data ?? [];
+    const orders = useMemo(() => ordersQuery.data ?? [], [ordersQuery.data]);
     const uavs = fleetQuery.data?.uavs ?? [];
     const pilots = pilotsQuery.data ?? [];
+
+    const visibleOrders = useMemo(() => {
+        if (filter === 'PENDING') {
+            return orders.filter(o => o.providerResponseStatus === 'PENDING_PROVIDER');
+        }
+        if (filter === 'ACTIVE') {
+            return orders.filter(
+                o =>
+                    o.providerResponseStatus === 'ACCEPTED' &&
+                    !['COMPLETED', 'DELIVERED', 'REVIEWED', 'CANCELLED', 'FAILED'].includes(o.status),
+            );
+        }
+        if (filter === 'DONE') {
+            return orders.filter(o =>
+                ['COMPLETED', 'DELIVERED', 'REVIEWED', 'CANCELLED', 'FAILED'].includes(o.status),
+            );
+        }
+        return orders;
+    }, [filter, orders]);
 
     const uavOptions: GlassOption<string>[] = [
         {value: '', label: t('mobile.provider.autoUavOption'), icon: Plane},
@@ -95,13 +112,22 @@ export function ProviderOrdersScreen() {
     };
 
     return (
-        <Screen
-            onRefresh={handleRefresh}
-            refreshing={ordersQuery.isRefetching}>
+        <Screen onRefresh={handleRefresh} refreshing={ordersQuery.isRefetching}>
+            <ChipGroup<SellerOrderFilter>
+                value={filter}
+                onChange={setFilter}
+                options={[
+                    {value: 'ALL', label: t('mobile.shop.providerOrderFilterAll')},
+                    {value: 'PENDING', label: t('mobile.shop.providerOrderFilterPending')},
+                    {value: 'ACTIVE', label: t('mobile.shop.providerOrderFilterActive')},
+                    {value: 'DONE', label: t('mobile.shop.providerOrderFilterDone')},
+                ]}
+            />
+
             {requireEscrowBeforeStart ? (
                 <View style={styles.escrowHint}>
                     <ShieldCheck size={15} color={colors.primary}/>
-                    <AppText variant="caption" style={styles.flex}>
+                    <AppText variant="caption" style={styles.escrowText}>
                         {t('mobile.provider.escrowBeforeStartNotice')}
                     </AppText>
                 </View>
@@ -115,7 +141,7 @@ export function ProviderOrdersScreen() {
                     retryLabel={t('common.retry')}
                     onRetry={() => void ordersQuery.refetch()}
                 />
-            ) : orders.length === 0 ? (
+            ) : visibleOrders.length === 0 ? (
                 <EmptyState
                     icon={ClipboardList}
                     message={t('mobile.provider.noOrders')}
@@ -129,19 +155,14 @@ export function ProviderOrdersScreen() {
                     }
                 />
             ) : (
-                orders.map(order => {
+                visibleOrders.map(order => {
                     const chosenUav = uavChoice[order.id] ?? '';
                     const note = notes[order.id] ?? '';
                     const pending = order.providerResponseStatus === 'PENDING_PROVIDER';
                     const canStart =
                         order.providerResponseStatus === 'ACCEPTED' &&
-                        (order.status === 'ACCEPTED' ||
-                            order.status === 'SCHEDULED' ||
-                            order.status === 'CONFIRMED' ||
-                            order.status === 'RESOURCE_RESERVED' ||
-                            order.status === 'READY');
-                    const inProgress =
-                        order.status === 'IN_PROGRESS' || order.status === 'IN_FLIGHT';
+                        ['ACCEPTED', 'SCHEDULED', 'CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(order.status);
+                    const inProgress = order.status === 'IN_PROGRESS' || order.status === 'IN_FLIGHT';
 
                     return (
                         <Card key={order.id}>
@@ -165,12 +186,9 @@ export function ProviderOrdersScreen() {
                                     color={colors.primary}
                                 />
                                 {order.quotedSubtotalVnd != null ? (
-                                    <View style={styles.priceInline}>
-                                        <AppText variant="title" style={styles.price} numberOfLines={1}>
-                                            {formatVndCompact(order.quotedSubtotalVnd)}
-                                        </AppText>
-                                        <IllustrativeBadge/>
-                                    </View>
+                                    <AppText variant="title" style={styles.price} numberOfLines={1}>
+                                        {formatVndCompact(order.quotedSubtotalVnd)}
+                                    </AppText>
                                 ) : null}
                             </View>
 
@@ -208,8 +226,7 @@ export function ProviderOrdersScreen() {
                                                         },
                                                     },
                                                     {
-                                                        onSuccess: () =>
-                                                            toast.show(t('mobile.provider.orderAcceptedToast'), 'success'),
+                                                        onSuccess: () => toast.show(t('mobile.provider.orderAcceptedToast'), 'success'),
                                                         onError: showErr,
                                                     },
                                                 )
@@ -223,10 +240,7 @@ export function ProviderOrdersScreen() {
                                             label={t('mobile.provider.declineOrderBtn')}
                                             onPress={() =>
                                                 mutations.respondToOrder.mutate(
-                                                    {
-                                                        missionId: order.id,
-                                                        payload: {accept: false, responseNote: note.trim() || undefined},
-                                                    },
+                                                    {missionId: order.id, payload: {accept: false, responseNote: note.trim() || undefined}},
                                                     {onError: showErr},
                                                 )
                                             }
@@ -245,8 +259,7 @@ export function ProviderOrdersScreen() {
                                         mutations.assignOrder.mutate(
                                             {missionId: order.id, payload: {pilotId, uavId}},
                                             {
-                                                onSuccess: () =>
-                                                    toast.show(t('mobile.overnight.orderAssignedToast'), 'success'),
+                                                onSuccess: () => toast.show(t('mobile.overnight.orderAssignedToast'), 'success'),
                                                 onError: showErr,
                                             },
                                         )
@@ -274,14 +287,10 @@ export function ProviderOrdersScreen() {
                                             mutations.completeOrder.mutate(
                                                 {
                                                     missionId: order.id,
-                                                    payload: {
-                                                        completionNote:
-                                                            note.trim() || t('mobile.provider.defaultCompletionNote'),
-                                                    },
+                                                    payload: {completionNote: note.trim() || t('mobile.provider.defaultCompletionNote')},
                                                 },
                                                 {
-                                                    onSuccess: () =>
-                                                        toast.show(t('mobile.provider.orderCompletedToast'), 'success'),
+                                                    onSuccess: () => toast.show(t('mobile.provider.orderCompletedToast'), 'success'),
                                                     onError: showErr,
                                                 },
                                             )
@@ -304,14 +313,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: spacing.xs,
         backgroundColor: colors.primaryLight,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.primarySoftBorder,
         borderRadius: radius.control,
         padding: spacing.sm,
     },
+    escrowText: {flex: 1, color: colors.slateDark, fontWeight: '600'},
     row: {flexDirection: 'row', gap: spacing.xs},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
-    priceInline: {flexDirection: 'row', alignItems: 'center', gap: 6},
     actionStack: {gap: spacing.xs, paddingTop: spacing.xs},
     bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '700'},
+    price: {color: colors.primary, fontWeight: '800'},
     flex: {flex: 1},
 });

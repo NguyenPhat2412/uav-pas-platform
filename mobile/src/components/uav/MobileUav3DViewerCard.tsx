@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     },
     spotChip: {
         maxWidth: '100%',
-        paddingVertical: 4,
+        paddingVertical: spacing.xs,
         paddingHorizontal: spacing.sm,
         borderRadius: radius.control,
         borderWidth: 1,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primaryLight,
         borderWidth: 1,
         borderColor: colors.border,
-        gap: 4,
+        gap: spacing.xs,
     },
     specHeader: {
         flexDirection: 'row',

@@ -20,8 +20,8 @@ import {HeaderIconButton} from '@/components/layout/AppHeader';
 import {AccountFooterActions} from '@/components/profile/AccountFooterActions';
 import {AccountRow, AvatarButton} from '@/components/profile/AccountScreen';
 import {PushDeviceCard} from '@/components/profile/PushDeviceCard';
-import {useNotifications} from '@/hooks/notification/useNotifications';
-import {useAdminSupportSummary, useCanManageSupport} from '@/hooks/support/useAdminSupportMobile';
+import {useNotifications} from '@/hooks/useNotifications';
+import {useAdminSupportSummary, useCanManageSupport} from '@/hooks/useAdminSupportMobile';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {TEXT_SIZES, useTextSize, type TextSize} from '@/providers/TextSizeContext';
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
         minWidth: 18,
         height: 18,
         borderRadius: 9,
-        paddingHorizontal: 4,
+        paddingHorizontal: spacing.xs,
         backgroundColor: colors.danger,
         alignItems: 'center',
         justifyContent: 'center',
@@ -251,14 +251,14 @@ const styles = StyleSheet.create({
     tileBadgeText: {color: colors.white, fontSize: 10, fontWeight: '700'},
     tileLabel: {textAlign: 'center', color: colors.text, fontWeight: '600'},
     pressed: {opacity: 0.7},
-    moreCard: {paddingVertical: spacing.sm, gap: 4},
+    moreCard: {paddingVertical: spacing.sm, gap: spacing.xs},
     prefsPanel: {
         gap: spacing.sm,
         paddingTop: spacing.xs,
         paddingBottom: spacing.xs,
     },
     prefGroup: {gap: spacing.xs},
-    prefHeader: {flexDirection: 'row', alignItems: 'center', gap: 6},
+    prefHeader: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     prefLabel: {color: colors.slateDark, fontWeight: '600', flex: 1},
     version: {textAlign: 'center'},
 });

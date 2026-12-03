@@ -9,14 +9,14 @@ import {
 import {
     AppText, Badge, Card, ErrorState, LoadingState, ScaledText, Screen, SectionTitle,
 } from '@/components/ui';
-import {useMissionDetail} from '@/hooks/mission/useCustomerMissions';
-import {useOrderTracking} from '@/hooks/order/useOrders';
+import {useMissionDetail} from '@/hooks/useCustomerMissions';
+import {useOrderTracking} from '@/hooks/useOrders';
 import {useI18n} from '@/providers/I18nContext';
-import type {OrderStatusGroup} from '@/shared/types/project/project.types';
-import {cleanEntityName} from '@/utils/marketplace/clean-text';
-import {formatTrackingLink, ORDER_STATUS_GROUPS, resolveOrderStatusGroup} from '@/utils/mission/order-groups';
-import {isFinitePoint} from '@/utils/operations/map-shapes';
-import {computeFitRegion, toLatLngList, type LatLng} from '@/utils/order/tracking-geometry';
+import type {OrderStatusGroup} from '@/shared/types/project.types';
+import {cleanEntityName} from '@/utils/clean-text';
+import {formatTrackingLink, ORDER_STATUS_GROUPS, resolveOrderStatusGroup} from '@/utils/order-groups';
+import {isFinitePoint} from '@/utils/map-shapes';
+import {computeFitRegion, toLatLngList, type LatLng} from '@/utils/tracking-geometry';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 const MILESTONE_ICONS: Record<OrderStatusGroup, LucideIcon> = {
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
         borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center',
     },
     kpiGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
-    kpiTile: {flex: 1, minWidth: '30%', alignItems: 'center', gap: 4, paddingVertical: spacing.sm},
+    kpiTile: {flex: 1, minWidth: '30%', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm},
     kpiVal: {fontSize: font.title, fontWeight: '700', color: colors.text},
     stepRow: {flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm},
     railCol: {alignItems: 'center', width: 28},
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     },
     dotCurrent: {backgroundColor: colors.primary, borderColor: colors.primary},
     dotDone: {backgroundColor: colors.slateLight, borderColor: colors.slate},
-    railLine: {width: 2, flex: 1, minHeight: 16, backgroundColor: colors.border, marginVertical: 2},
+    railLine: {width: 2, flex: 1, minHeight: 16, backgroundColor: colors.border, marginVertical: spacing.xxs},
     railLineDone: {backgroundColor: colors.slate},
     stepTextCol: {flex: 1, paddingBottom: spacing.sm, justifyContent: 'center'},
     stepTitle: {fontSize: font.body, color: colors.textSecondary},

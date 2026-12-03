@@ -1,82 +1,64 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
-import {Bell, CloudSun, Compass, Layers, LogIn} from 'lucide-react-native';
+import {Compass, Layers} from 'lucide-react-native';
+import {FeaturedServicesStrip} from '@/components/home/FeaturedServicesStrip';
 import {MarketplaceSearchHero} from '@/components/home/MarketplaceSearchHero';
 import {OrderStatusBarCard} from '@/components/home/OrderStatusBarCard';
 import {ProjectPackagePromoCard} from '@/components/home/ProjectPackagePromoCard';
 import {ServiceCategoryShowcase} from '@/components/home/ServiceCategoryShowcase';
-import {HeaderIconButton} from '@/components/layout/AppHeader';
 import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
-import {UserAvatar} from '@/components/profile/UserAvatar';
-import {AppLogo} from '@/components/shared/BrandMark';
 import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
-import {cleanEntityName} from '@/utils/marketplace/clean-text';
 import {
     AppText,
     Button,
+    ChipGroup,
     EmptyState,
     ErrorState,
     LoadingState,
     Screen,
     SectionTitle,
 } from '@/components/ui';
-import {usePublicListings} from '@/hooks/marketplace/useMarketplaceCatalog';
-import {useNotifications} from '@/hooks/notification/useNotifications';
-import {useCustomerOrderSummary} from '@/hooks/order/useOrders';
+import {usePublicListings} from '@/hooks/useMarketplaceCatalog';
+import {useCustomerOrderSummary} from '@/hooks/useOrders';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import {colors, radius, spacing} from '@/styles/tokens';
-
-function MarketplaceHomeHeader() {
-    const {t, formatDate} = useI18n();
-    const {status, user} = useAuth();
-    if (status !== 'signed-in') {
-        return (
-            <View style={styles.greeting} accessibilityRole="header">
-                <AppLogo size={34}/>
-                <View style={styles.flex}>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {t('mobile.shop.guestHeaderSub')}
-                    </AppText>
-                    <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
-                        {t('mobile.shop.guestHeaderTitle')}
-                    </AppText>
-                </View>
-            </View>
-        );
-    }
-    return (
-        <View style={styles.greeting} accessibilityRole="header">
-            <UserAvatar size={36}/>
-            <View style={styles.flex}>
-                <AppText variant="caption" numberOfLines={1}>
-                    {t('mobile.home.greeting').replace(/,$/, '')} ·{' '}
-                    {formatDate(new Date(), {weekday: 'short', day: 'numeric', month: 'numeric'})}
-                </AppText>
-                <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
-                    {cleanEntityName(user?.fullName || user?.username || '')}
-                </AppText>
-            </View>
-        </View>
-    );
-}
+import {WEB_SERVICE_CATEGORIES} from '@/shared/lib/marketplace/service-categories';
+import {colors, spacing} from '@/styles/tokens';
 
 /**
- * Shopee-style UAV PAS Marketplace Home (S1-mobile.md #2 & UI-GUIDE §3.1):
- * Search + 3-slide banner -> 4x2 circular category icons -> 5-group Order Status Bar
- * -> "Gói theo dự án" card -> 2-column recommended flight service grid.
+ * Shopee-style UAV PAS Marketplace Home:
+ * Crimson header + Search + 3-slide banner -> Colorful Category Grid ->
+ * Featured Horizontal Carousel -> Compact Order Bar + Project Promo ->
+ * Quick-filter tabs + 2-column recommended flight service feed.
  */
 export function HomeScreen() {
     const {t} = useI18n();
     const {status} = useAuth();
     const router = useRouter();
     const orderSummary = useCustomerOrderSummary();
-    const listingsQuery = usePublicListings({sortBy: 'featured', size: 12});
-    const {unreadCount} = useNotifications();
+    const listingsQuery = usePublicListings({sortBy: 'featured', size: 16});
     const [refreshing, setRefreshing] = useState(false);
+    const [feedCat, setFeedCat] = useState('all');
 
-    const listings = listingsQuery.data?.content ?? [];
+    const listings = useMemo(() => listingsQuery.data?.content ?? [], [listingsQuery.data?.content]);
+
+    const filteredListings = useMemo(() => {
+        if (feedCat === 'all') return listings;
+        if (feedCat === 'WET_LEASE' || feedCat === 'DRY_LEASE') {
+            return listings.filter(item => item.listingType === feedCat);
+        }
+        return listings.filter(item => item.missionType === feedCat);
+    }, [feedCat, listings]);
+
+    const chipOptions = useMemo(
+        () =>
+            WEB_SERVICE_CATEGORIES.map(cat => ({
+                value: cat.key,
+                label: t(cat.labelKey),
+            })),
+        [t],
+    );
 
     const handleRefresh = () => {
         setRefreshing(true);
@@ -87,62 +69,35 @@ export function HomeScreen() {
 
     return (
         <Screen onRefresh={handleRefresh} refreshing={refreshing}>
-            <Stack.Screen
-                options={{
-                    headerTitle: () => <MarketplaceHomeHeader/>,
-                    headerRight: () => (
-                        <View style={styles.headerActions}>
-                            <HeaderIconButton
-                                icon={CloudSun}
-                                label={t('mobile.nav.weather')}
-                                onPress={() => router.push('/customer/weather')}
-                            />
-                            {status === 'signed-in' ? (
-                                <HeaderIconButton
-                                    icon={Bell}
-                                    label={t('nav.notifications')}
-                                    count={unreadCount}
-                                    onPress={() => router.push('/customer/notifications')}
-                                />
-                            ) : (
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityLabel={t('mobile.shop.signInShort')}
-                                    onPress={() => router.push('/login')}
-                                    style={({pressed}) => [styles.signInPill, pressed && styles.pressed]}>
-                                    <LogIn size={14} color={colors.white}/>
-                                    <AppText variant="caption" style={styles.signInText} numberOfLines={1}>
-                                        {t('mobile.shop.signInShort')}
-                                    </AppText>
-                                </Pressable>
-                            )}
-                        </View>
-                    ),
-                }}
-            />
+            <Stack.Screen options={{headerShown: false}}/>
 
             <MarketplaceSearchHero/>
 
             <ServiceCategoryShowcase/>
 
-            {status === 'signed-in' ? <OrderStatusBarCard/> : null}
+            {listings.length > 0 ? <FeaturedServicesStrip items={listings}/> : null}
 
             <ProjectPackagePromoCard/>
 
-            <SectionTitle
-                title={t('mobile.shop.feedTitle')}
-                action={
-                    <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t('mobile.shop.viewAllBtn')}
-                        onPress={() => router.navigate('/customer/services')}
-                        style={({pressed}) => [pressed && styles.pressed]}>
-                        <AppText variant="caption" style={styles.viewAllLink} numberOfLines={1}>
-                            {t('mobile.shop.viewAllBtn')}
-                        </AppText>
-                    </Pressable>
-                }
-            />
+            {status === 'signed-in' ? <OrderStatusBarCard/> : null}
+
+            <View style={styles.feedHead}>
+                <SectionTitle
+                    title={t('mobile.shop.feedTitle')}
+                    action={
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={t('mobile.shop.viewAllBtn')}
+                            onPress={() => router.navigate('/customer/services')}
+                            style={({pressed}) => [pressed && styles.pressed]}>
+                            <AppText variant="caption" style={styles.viewAllLink} numberOfLines={1}>
+                                {t('mobile.shop.viewAllBtn')}
+                            </AppText>
+                        </Pressable>
+                    }
+                />
+                <ChipGroup options={chipOptions} value={feedCat} onChange={setFeedCat}/>
+            </View>
 
             {listingsQuery.isPending && !listings.length ? (
                 <LoadingState label={t('services.loading')}/>
@@ -152,7 +107,7 @@ export function HomeScreen() {
                     retryLabel={t('common.retry')}
                     onRetry={() => void listingsQuery.refetch()}
                 />
-            ) : listings.length === 0 ? (
+            ) : filteredListings.length === 0 ? (
                 <EmptyState
                     icon={Layers}
                     message={t('mobile.marketplace.emptyListings')}
@@ -161,14 +116,14 @@ export function HomeScreen() {
                             size="sm"
                             tone="secondary"
                             icon={Compass}
-                            label={t('mobile.overnight.orderExploreCta')}
-                            onPress={() => router.navigate('/customer/services')}
+                            label={t('mobile.marketplace.filterAll')}
+                            onPress={() => setFeedCat('all')}
                         />
                     }
                 />
             ) : (
                 <>
-                    <MarketplaceListingGrid items={listings}/>
+                    <MarketplaceListingGrid items={filteredListings}/>
                     <Button
                         tone="secondary"
                         icon={Compass}
@@ -183,19 +138,7 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-    flex: {flex: 1},
-    greeting: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    headerActions: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    signInPill: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: spacing.sm,
-        height: 36,
-        borderRadius: radius.card,
-        backgroundColor: colors.primary,
-    },
-    signInText: {color: colors.white, fontWeight: '700'},
+    feedHead: {gap: spacing.xs},
     viewAllLink: {color: colors.primary, fontWeight: '700'},
     pressed: {opacity: 0.72},
 });

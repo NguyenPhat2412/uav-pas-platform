@@ -2,13 +2,14 @@ import React, {useState} from 'react';
 import {FlatList, Pressable, RefreshControl, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
 import {AlertTriangle, Bell, CheckCheck, ChevronRight, Info} from 'lucide-react-native';
-import {AppText, Button, ChipGroup, CONTENT_WIDTH, EmptyState, ErrorState, LoadingState, styles as ui} from '@/components/ui';
-import {useNotifications} from '@/hooks/notification/useNotifications';
+import {AppText, Button, ChipGroup, CONTENT_WIDTH, EmptyState, ErrorState, LoadingState, Screen, styles as ui} from '@/components/ui';
+import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
+import {useNotifications} from '@/hooks/useNotifications';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import {canUsePortal} from '@/shared/utils/auth/portal';
-import type {NotificationRecord} from '@/shared/types/notification/notification.types';
-import {resolveNotificationTarget, type MobilePortal} from '@/utils/operations/portal-routing';
+import {canUsePortal} from '@/shared/utils/portal';
+import type {NotificationRecord} from '@/shared/types/notification.types';
+import {resolveNotificationTarget, type MobilePortal} from '@/utils/portal-routing';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {NotificationModulePrefsCard} from '@/components/notification/NotificationModulePrefsCard';
 import {colors, radius, spacing} from '@/styles/tokens';
@@ -21,13 +22,24 @@ function isAlert(item: NotificationRecord) {
 
 export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePortal }) {
     const {t, formatDate} = useI18n();
-    const {user, switchPortal} = useAuth();
+    const {status, user, switchPortal} = useAuth();
     const router = useRouter();
     const {list, unreadCount, markOne, markAll} = useNotifications();
     const [filter, setFilter] = useState<Filter>('all');
-    // Only a pull shows the spinner: the list also polls in the background, and tying the spinner to every refetch
-    // pushed the whole list down by a spinner's height every few seconds.
     const [pulling, setPulling] = useState(false);
+
+    if (portal === 'customer' && status !== 'signed-in') {
+        return (
+            <Screen>
+                <GuestPromptCard
+                    icon={Bell}
+                    title={t('nav.notifications')}
+                    description={t('mobile.shop.guestOrdersDesc')}
+                />
+            </Screen>
+        );
+    }
+
     const pull = () => {
         setPulling(true);
         void list.refetch().finally(() => setPulling(false));
@@ -78,7 +90,8 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
                         <FlatList
                             data={items}
                             keyExtractor={item => String(item.id)}
-                            contentInsetAdjustmentBehavior="never"
+                            contentInsetAdjustmentBehavior={portal === 'customer' ? 'automatic' : 'never'}
+                            automaticallyAdjustsScrollIndicatorInsets={portal === 'customer'}
                             directionalLockEnabled
                             alwaysBounceHorizontal={false}
                             showsHorizontalScrollIndicator={false}
@@ -133,8 +146,8 @@ const styles = StyleSheet.create({
     pressed: {opacity: 0.75},
     icon: {width: 36, height: 36, borderRadius: radius.control, backgroundColor: colors.slateLight, alignItems: 'center', justifyContent: 'center'},
     iconAlert: {backgroundColor: colors.dangerLight},
-    body: {flex: 1, gap: 2},
+    body: {flex: 1, gap: spacing.xxs},
     title: {fontSize: 15},
-    end: {alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4},
+    end: {alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.xs},
     dot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary},
 });
