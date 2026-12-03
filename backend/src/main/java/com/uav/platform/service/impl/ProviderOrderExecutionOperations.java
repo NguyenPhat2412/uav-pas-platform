@@ -2,25 +2,20 @@ package com.uav.platform.service.impl;
 
 import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IInvoiceDao;
-import com.uav.platform.dao.IMissionBidDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEventDao;
 import com.uav.platform.dao.IProviderPilotDao;
 import com.uav.platform.dao.IProviderProfileDao;
 import com.uav.platform.dao.IUavDao;
-import com.uav.platform.dto.request.MissionBidCreateRequest;
 import com.uav.platform.dto.request.ProviderOrderActionRequest;
 import com.uav.platform.dto.request.ProviderOrderCompleteRequest;
-import com.uav.platform.dto.response.MissionBidResponse;
 import com.uav.platform.dto.response.MissionResponse;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Mission;
-import com.uav.platform.entity.MissionBid;
 import com.uav.platform.entity.MissionEvent;
 import com.uav.platform.entity.ProviderProfile;
 import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.InvoiceStatus;
-import com.uav.platform.enums.MissionBidStatus;
 import com.uav.platform.enums.MissionEventType;
 import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.NotificationType;
@@ -28,10 +23,8 @@ import com.uav.platform.enums.ProviderOrderStatus;
 import com.uav.platform.enums.ProviderPilotStatus;
 import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
-import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.mapper.MissionMapper;
 import com.uav.platform.service.MarketplaceEscrowService;
-import com.uav.platform.service.MissionAccessService;
 import com.uav.platform.service.MissionResourceService;
 import com.uav.platform.service.SimulationService;
 import com.uav.platform.service.SystemConfigService;
@@ -39,21 +32,17 @@ import com.uav.platform.transport.RealtimeEventBroadcaster;
 
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.security.core.Authentication;
-
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 import java.util.function.BiConsumer;
 
 /**
- * Isolated provider order execution (accept/decline/start/complete) and RFQ bidding workflow
- * extracted from {@link MarketplaceProviderServiceImpl}.
+ * Provider order execution (list, accept/decline, start, complete) use-cases extracted from {@link
+ * MarketplaceProviderServiceImpl}.
  */
 @Slf4j
-final class ProviderOrderAndBiddingOperations {
+final class ProviderOrderExecutionOperations {
 
     @FunctionalInterface
     interface UserNotifier {
@@ -66,56 +55,58 @@ final class ProviderOrderAndBiddingOperations {
                 Long referenceId);
     }
 
-    private static final Set<MissionStatus> OPEN_RFQ_STATUSES =
-            Set.of(MissionStatus.DRAFT, MissionStatus.PENDING_CONFIRMATION);
-
     private final IProviderProfileDao providers;
-    private final IMissionBidDao bids;
     private final IUavDao uavs;
     private final IMissionDao missions;
     private final IMissionEventDao missionEvents;
     private final IInvoiceDao invoices;
-    private final MissionAccessService missionAccess;
     private final MissionResourceService resources;
     private final MarketplaceEscrowService escrowService;
     private final SystemConfigService systemConfig;
-    private final MarketplaceMapper mapper;
     private final MissionMapper missionMapper;
     private final IProviderPilotDao pilots;
     private final SimulationService simulationService;
     private final RealtimeEventBroadcaster realtime;
 
-    ProviderOrderAndBiddingOperations(
+    ProviderOrderExecutionOperations(
             IProviderProfileDao providers,
-            IMissionBidDao bids,
             IUavDao uavs,
             IMissionDao missions,
             IMissionEventDao missionEvents,
             IInvoiceDao invoices,
-            MissionAccessService missionAccess,
             MissionResourceService resources,
             MarketplaceEscrowService escrowService,
             SystemConfigService systemConfig,
-            MarketplaceMapper mapper,
             MissionMapper missionMapper,
             IProviderPilotDao pilots,
             SimulationService simulationService,
             RealtimeEventBroadcaster realtime) {
         this.providers = providers;
-        this.bids = bids;
         this.uavs = uavs;
         this.missions = missions;
         this.missionEvents = missionEvents;
         this.invoices = invoices;
-        this.missionAccess = missionAccess;
         this.resources = resources;
         this.escrowService = escrowService;
         this.systemConfig = systemConfig;
-        this.mapper = mapper;
         this.missionMapper = missionMapper;
         this.pilots = pilots;
         this.simulationService = simulationService;
         this.realtime = realtime;
+    }
+
+    List<MissionResponse> listMyOrders(ProviderProfile provider, String username) {
+        if (provider == null) return List.of();
+        boolean isOwner = MarketplaceProviderOperations.isFleetOwner(provider, username);
+        return missions.findByProviderIdOrderByCreatedAtDesc(provider.getId()).stream()
+                .filter(
+                        m ->
+                                isOwner
+                                        || (m.getOperator() != null
+                                                && username.equalsIgnoreCase(
+                                                        m.getOperator().getUsername())))
+                .map(missionMapper::toResponse)
+                .toList();
     }
 
     MissionResponse respondToOrder(
@@ -214,47 +205,12 @@ final class ProviderOrderAndBiddingOperations {
                     "Khách hàng cần hoàn tất nạp tiền tạm giữ (Escrow) trước khi đối tác bắt đầu thực hiện đơn hàng.",
                     "ESCROW_FUNDING_REQUIRED");
         }
-        Uav uav;
-        if (mission.getUav() == null) {
-            List<Uav> candidates =
-                    uavs.findByProviderIdOrderByIdDesc(provider.getId()).stream()
-                            .filter(u -> u.getStatus() == UavStatus.AVAILABLE)
-                            .sorted(Comparator.comparing(Uav::getId))
-                            .toList();
-            Uav chosen = null;
-            for (Uav candidate : candidates) {
-                Uav locked = resources.lockUav(candidate.getId());
-                if (locked.getStatus() == UavStatus.AVAILABLE
-                        && resources.isUavFreeFor(locked, mission)
-                        && !missions.existsByUavIdAndIdNotAndStatus(
-                                locked.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
-                    chosen = locked;
-                    break;
-                }
-            }
-            if (chosen == null) {
-                throw SystemException.conflict(
-                        "Không còn thiết bị bay trống trong khung giờ này.", "NO_UAV_AVAILABLE");
-            }
-            uav = chosen;
-            mission.setUav(uav);
-        } else {
-            uav = resources.lockUav(mission.getUav().getId());
-            if (missions.existsByUavIdAndIdNotAndStatus(
-                    uav.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
-                throw SystemException.conflict(
-                        "Thiết bị bay hiện đang thực hiện một chuyến bay khác.", "UAV_IN_USE");
-            }
-        }
+        Uav uav = lockUavForStart(provider, mission);
         uav.setStatus(UavStatus.IN_USE);
         uavs.save(uav);
         mission.setUav(uav);
-        if (pilots != null && mission.getOperator() != null) {
-            for (var p : pilots.findByPilotUserIdAndDeletedFalse(mission.getOperator().getId())) {
-                p.setPilotStatus(ProviderPilotStatus.IN_FLIGHT);
-                pilots.save(p);
-            }
-        }
+        updatePilotStatus(mission, ProviderPilotStatus.IN_FLIGHT);
+
         MissionStatus previous = mission.getStatus();
         mission.setStatus(MissionStatus.IN_PROGRESS);
         Mission saved = missions.save(mission);
@@ -315,12 +271,7 @@ final class ProviderOrderAndBiddingOperations {
                 uavs.save(uav);
             }
         }
-        if (pilots != null && mission.getOperator() != null) {
-            for (var p : pilots.findByPilotUserIdAndDeletedFalse(mission.getOperator().getId())) {
-                p.setPilotStatus(ProviderPilotStatus.AVAILABLE);
-                pilots.save(p);
-            }
-        }
+        updatePilotStatus(mission, ProviderPilotStatus.AVAILABLE);
         MissionStatus previous = mission.getStatus();
         mission.setStatus(MissionStatus.COMPLETED);
         mission.setCompletedAt(LocalDateTime.now());
@@ -353,121 +304,39 @@ final class ProviderOrderAndBiddingOperations {
         return missionMapper.toResponse(saved);
     }
 
-    List<MissionResponse> listOpenRfqs(AppUser actor) {
-        if (!SystemConfigurationOperations.boolOrDefault(
-                systemConfig, "marketplace.rfq_enabled", false)) {
-            return List.of();
-        }
-        return missions.findOpenRfqMissions(OPEN_RFQ_STATUSES).stream()
-                .filter(
-                        m ->
-                                m.getCustomer() == null
-                                        || !Objects.equals(m.getCustomer().getId(), actor.getId()))
-                .map(missionMapper::toResponse)
-                .toList();
-    }
-
-    MissionBidResponse submitRfqBid(
-            ProviderProfile provider,
-            Long missionId,
-            MissionBidCreateRequest request,
-            UserNotifier notifier) {
-        if (!SystemConfigurationOperations.boolOrDefault(
-                systemConfig, "marketplace.rfq_enabled", false)) {
-            throw SystemException.conflict(
-                    "Tính năng đấu thầu báo giá mở (RFQ) hiện đang tạm đóng theo cấu hình hệ thống.",
-                    "RFQ_DISABLED");
-        }
-        Mission mission =
-                missions.findByIdForUpdate(missionId)
-                        .orElseThrow(() -> SystemException.notFound("MISSION_NOT_FOUND"));
-        MarketplaceProviderOperations.validateOpenRfqForBid(mission, provider, OPEN_RFQ_STATUSES);
-        MissionBid bid =
-                bids.findByMissionIdAndProviderId(missionId, provider.getId())
-                        .orElseGet(
-                                () -> {
-                                    MissionBid created = new MissionBid();
-                                    created.setMission(mission);
-                                    created.setProvider(provider);
-                                    return created;
-                                });
-        MarketplaceProviderOperations.applyBidFields(bid, request);
-        MissionBid savedBid = bids.save(bid);
-        notifier.notify(
-                mission.getCustomer(),
-                "Báo giá mới cho " + mission.getCode(),
-                provider.getDisplayName() + " vừa gửi báo giá cạnh tranh.",
-                NotificationType.MISSION_STATUS_CHANGED,
-                "MISSION",
-                mission.getId());
-        return mapper.toBidResponse(savedBid);
-    }
-
-    List<MissionBidResponse> listMyBids(String username) {
-        ProviderProfile provider = providers.findByUserUsername(username).orElse(null);
-        if (provider == null) return List.of();
-        return bids.findByProviderIdOrderByCreatedAtDesc(provider.getId()).stream()
-                .map(mapper::toBidResponse)
-                .toList();
-    }
-
-    List<MissionBidResponse> listBidsForMission(Long missionId, Authentication authentication) {
-        Mission mission = missionAccess.accessible(missionId, authentication);
-        return bids.findByMissionIdOrderByProposedPriceVndAscCreatedAtAsc(mission.getId()).stream()
-                .map(mapper::toBidResponse)
-                .toList();
-    }
-
-    MissionResponse acceptMissionBid(
-            Long missionId, Long bidId, Authentication authentication, UserNotifier notifier) {
-        Mission mission = missionAccess.accessibleForUpdate(missionId, authentication);
-        String actorUsername = authentication == null ? null : authentication.getName();
-        MarketplaceProviderOperations.validateRfqOpenForAcceptance(
-                mission,
-                actorUsername,
-                missionAccess.hasAuthority(authentication, "USER_MANAGE"),
-                OPEN_RFQ_STATUSES);
-        MissionBid winning =
-                bids.findById(bidId)
-                        .filter(b -> Objects.equals(b.getMission().getId(), missionId))
-                        .orElseThrow(() -> SystemException.notFound("BID_NOT_FOUND"));
-        MarketplaceProviderOperations.validateWinningBid(winning);
-
-        LocalDateTime now = LocalDateTime.now();
-        for (MissionBid candidate :
-                bids.findByMissionIdOrderByProposedPriceVndAscCreatedAtAsc(missionId)) {
-            if (Objects.equals(candidate.getId(), winning.getId())) {
-                candidate.setStatus(MissionBidStatus.ACCEPTED);
-                candidate.setRespondedAt(now);
-            } else if (candidate.getStatus() == MissionBidStatus.PENDING) {
-                candidate.setStatus(MissionBidStatus.REJECTED);
-                candidate.setRespondedAt(now);
+    private Uav lockUavForStart(ProviderProfile provider, Mission mission) {
+        if (mission.getUav() != null) {
+            Uav uav = resources.lockUav(mission.getUav().getId());
+            if (missions.existsByUavIdAndIdNotAndStatus(
+                    uav.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
+                throw SystemException.conflict(
+                        "Thiết bị bay hiện đang thực hiện một chuyến bay khác.", "UAV_IN_USE");
             }
-            bids.save(candidate);
+            return uav;
         }
+        List<Uav> candidates =
+                uavs.findByProviderIdOrderByIdDesc(provider.getId()).stream()
+                        .filter(u -> u.getStatus() == UavStatus.AVAILABLE)
+                        .sorted(Comparator.comparing(Uav::getId))
+                        .toList();
+        for (Uav candidate : candidates) {
+            Uav locked = resources.lockUav(candidate.getId());
+            if (locked.getStatus() == UavStatus.AVAILABLE
+                    && resources.isUavFreeFor(locked, mission)
+                    && !missions.existsByUavIdAndIdNotAndStatus(
+                            locked.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
+                return locked;
+            }
+        }
+        throw SystemException.conflict(
+                "Không còn thiết bị bay trống trong khung giờ này.", "NO_UAV_AVAILABLE");
+    }
 
-        MissionStatus previous = mission.getStatus();
-        ProviderProfile provider = winning.getProvider();
-        MarketplaceProviderOperations.applyAcceptedBid(mission, winning, now);
-        Mission saved = missions.save(mission);
-
-        escrowService.issueOrSyncEscrowInvoiceForMission(saved.getId());
-        missionEvents.save(
-                new MissionEvent(
-                        saved,
-                        MissionEventType.OPERATOR_ACCEPTED,
-                        mission.getCustomer(),
-                        previous,
-                        MissionStatus.CONFIRMED,
-                        "Khách hàng chốt báo giá của đối tác " + provider.getDisplayName(),
-                        null));
-        notifier.notify(
-                provider.getUser(),
-                "Trúng thầu " + saved.getCode(),
-                "Khách hàng đã chọn báo giá của bạn cho nhiệm vụ " + saved.getTitle() + ".",
-                NotificationType.MISSION_ASSIGNED,
-                "MISSION",
-                saved.getId());
-        return missionMapper.toResponse(saved);
+    private void updatePilotStatus(Mission mission, ProviderPilotStatus targetStatus) {
+        if (pilots == null || mission.getOperator() == null) return;
+        for (var pilot : pilots.findByPilotUserIdAndDeletedFalse(mission.getOperator().getId())) {
+            pilot.setPilotStatus(targetStatus);
+            pilots.save(pilot);
+        }
     }
 }
