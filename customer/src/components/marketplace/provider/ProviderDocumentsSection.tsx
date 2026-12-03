@@ -17,7 +17,6 @@ import {
     Upload,
     X,
 } from 'lucide-react';
-import {marketplaceApi} from '@/api/marketplace.api';
 import {Button} from '@/components/customer/CustomerUi';
 import {OptionalMark, RequiredMark} from '@/components/ui';
 import {
@@ -43,6 +42,7 @@ export function ProviderDocumentsSection({
     profile,
     providerType,
     isAdding,
+    onUploadFile,
     onAddDocument,
     onDeleteDocument,
     onError,
@@ -50,6 +50,7 @@ export function ProviderDocumentsSection({
     profile: ProviderProfile | null;
     providerType: ProviderType;
     isAdding: boolean;
+    onUploadFile: (file: File) => Promise<{mediaId: number}>;
     onAddDocument: (input: ProviderDocumentInput) => Promise<unknown>;
     onDeleteDocument: (id: number) => void;
     onError: (msg: string) => void;
@@ -84,7 +85,7 @@ export function ProviderDocumentsSection({
         onError('');
         setUploadingFile(true);
         try {
-            const {mediaId} = await marketplaceApi.uploadDocumentFile(file);
+            const {mediaId} = await onUploadFile(file);
             const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
             setUploadedFile({mediaId, name: file.name, previewUrl});
             setDocForm(s => ({

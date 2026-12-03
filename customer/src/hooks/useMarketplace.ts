@@ -66,7 +66,10 @@ export function useProviderOnboardingActions() {
         mutationFn: (id: number) => marketplaceApi.deleteDocument(id),
         onSettled: invalidate,
     });
-    return {upsertProfile, addDocument, deleteDocument};
+    const uploadDocumentFile = useMutation({
+        mutationFn: (file: File) => marketplaceApi.uploadDocumentFile(file),
+    });
+    return {upsertProfile, addDocument, deleteDocument, uploadDocumentFile};
 }
 
 export function useMyProviderListings(enabled = true) {
