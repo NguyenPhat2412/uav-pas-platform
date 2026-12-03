@@ -104,5 +104,42 @@ class SeedDemoAccountsNeutralizedMigrationTest {
                         "SELECT email, password_hash FROM users WHERE username = 'real_operator'");
         assertEquals("real.operator@company.vn", realRow.get("email"));
         assertEquals(realHash, realRow.get("password_hash"));
+
+        Integer legacyHashRemaining =
+                jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM users WHERE password_hash = ?",
+                        Integer.class,
+                        SHARED_LEGACY_HASH);
+        assertEquals(0, legacyHashRemaining, "No user may retain the shared legacy demo hash");
+    }
+
+    @Test
+    void v73DoesNotModifyRealUserSharingSeedUsernameWithDifferentEmail() throws IOException {
+        String realHash = "$2a$10$realUserSameUsernameKeepUntouched000000000000000000000";
+        AppUser sameUsernameRealUser =
+                new AppUser(
+                        "demo_fleet",
+                        "real.fleet@company.vn",
+                        realHash,
+                        "0900000888",
+                        "Real Fleet Owner",
+                        null,
+                        UserRole.ROLE_PILOT,
+                        UserStatus.ACTIVE);
+        sameUsernameRealUser.setEmailVerified(true);
+        userDao.saveAndFlush(sameUsernameRealUser);
+        entityManager.clear();
+
+        String v73Sql =
+                Files.readString(
+                        Path.of(
+                                "src/main/resources/db/migration/V73__neutralize_seed_demo_accounts.sql"));
+        jdbcTemplate.execute(v73Sql);
+
+        Map<String, Object> row =
+                jdbcTemplate.queryForMap(
+                        "SELECT email, password_hash FROM users WHERE username = 'demo_fleet'");
+        assertEquals("real.fleet@company.vn", row.get("email"));
+        assertEquals(realHash, row.get("password_hash"));
     }
 }
