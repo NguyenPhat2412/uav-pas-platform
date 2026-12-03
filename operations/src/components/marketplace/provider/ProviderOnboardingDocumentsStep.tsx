@@ -2,7 +2,6 @@
 
 import {useRef, useState} from 'react';
 import {ExternalLink, FileCheck2, FileText, Image as ImageIcon, Loader2, Paperclip, Plus, Trash2, Upload, X} from 'lucide-react';
-import {marketplaceApi} from '@/api/marketplace.api';
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderDocumentChecklist} from '@/components/marketplace/provider/ProviderVerificationStepper';
 import {DOCUMENT_TYPE_CODES} from '@/forms/marketplace-forms';
@@ -24,6 +23,7 @@ interface ProviderOnboardingDocumentsStepProps {
     isSaving: boolean;
     isDeleting: boolean;
     onDocFormChange: (updater: (prev: ProviderDocumentInput) => ProviderDocumentInput) => void;
+    onUploadFile: (file: File) => Promise<{mediaId: number}>;
     onAddDocument: (e: React.FormEvent) => void;
     onDeleteDocument: (docId: number) => void;
     onBack: () => void;
@@ -37,6 +37,7 @@ export function ProviderOnboardingDocumentsStep({
     isSaving,
     isDeleting,
     onDocFormChange,
+    onUploadFile,
     onAddDocument,
     onDeleteDocument,
     onBack,
@@ -64,7 +65,7 @@ export function ProviderOnboardingDocumentsStep({
         setUploadErr('');
         setUploadingFile(true);
         try {
-            const {mediaId} = await marketplaceApi.uploadDocumentFile(file);
+            const {mediaId} = await onUploadFile(file);
             const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
             setUploadedFile({mediaId, name: file.name, previewUrl});
             onDocFormChange(s => ({
