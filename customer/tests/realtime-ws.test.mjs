@@ -173,5 +173,5 @@ test('support and billing components keep <= 300 lines, zero emerald classes, an
     assert.match(invoicesCard, /min-h-8/, 'Invoice action buttons use min-h-8');
 
     const globalsCss = read('src/styles/globals.css');
-    assert.match(globalsCss, /padding-bottom:\s*10\.5rem/, 'Portal workspace reserves bottom scroll clearance for stacked launchers');
+    assert.match(globalsCss, /padding-bottom:\s*5\.5rem/, 'Portal workspace reserves bottom scroll clearance for unified launcher');
 });

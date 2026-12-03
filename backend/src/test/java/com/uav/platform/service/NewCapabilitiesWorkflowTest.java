@@ -886,7 +886,6 @@ class NewCapabilitiesWorkflowTest {
 
         MissionDispatchServiceImpl dispatchService =
                 new MissionDispatchServiceImpl(
-                        null,
                         missions,
                         permissions,
                         audit,

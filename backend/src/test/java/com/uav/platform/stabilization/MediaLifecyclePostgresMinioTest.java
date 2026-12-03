@@ -570,7 +570,7 @@ class MediaLifecyclePostgresMinioTest {
         reset(storage);
         var restarted =
                 new MediaCleanupServiceImpl(
-                        assets, missions, links, storage, entityManager, transactionManager, false);
+                        assets, missions, links, storage, transactionManager, false);
         assertTrue(restarted.process(a.getId()));
         assertNotNull(assets.findById(a.getId()).orElseThrow().getObjectDeletedAt());
     }
