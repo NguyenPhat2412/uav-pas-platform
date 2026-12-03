@@ -166,7 +166,7 @@ export function TrendChart({
     }
 
     const colGapClass =
-        count <= 10 ? 'gap-2.5 sm:gap-4' : count <= 35 ? 'gap-1 sm:gap-1.5' : 'gap-[2px]';
+        count <= 10 ? 'gap-2.5 sm:gap-4' : count <= 35 ? 'gap-1 sm:gap-1.5' : 'gap-0.5';
 
     return (
         <TrendAxisFrame
@@ -196,7 +196,7 @@ export function TrendChart({
                                 hover === i ? 'bg-rose-100/70' : 'hover:bg-rose-50/70',
                             )}
                         >
-                            <div className="flex h-full w-full max-w-[28px] flex-col items-center justify-end rounded-t-[4px] bg-rose-50/50 px-[1px]">
+                            <div className="flex h-full w-full max-w-[28px] flex-col items-center justify-end rounded-t-[4px] bg-rose-50/50 px-0.5">
                                 {total > 0 ? (
                                     <div className="flex h-full w-full flex-col-reverse items-stretch justify-start overflow-hidden rounded-t-[3px]">
                                         {activeSegments.map((seg, segIdx) => (

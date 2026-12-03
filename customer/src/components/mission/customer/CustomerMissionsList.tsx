@@ -9,16 +9,17 @@ import {Button, Status} from '@/components/customer/CustomerUi';
 import {LoadingRows} from '@/components/data/WorkspaceState';
 import {OrderStatusBar} from '@/components/mission/customer/OrderStatusBar';
 import {IllustratedEmptyState} from '@/components/shared/IllustratedEmptyState';
-import {formatVndCompact} from '@/forms/marketplace/marketplace-forms';
-import {missionListFilters, missionPageRange} from '@/forms/mission/mission-form';
-import {mapMissionToOrderStatusGroup, ORDER_STATUS_GROUPS} from '@/forms/project/project-form';
-import {useMissionActions, useMissions} from '@/hooks/mission/useCustomerMissions';
-import {useCustomerProjects, useOrderRealtimeSync} from '@/hooks/project/useCustomerProjects';
+import {formatVndCompact} from '@/forms/marketplace-forms';
+import {resolveEntityCoverImage} from '@/lib/marketplace/cover-resolver';
+import {missionListFilters, missionPageRange} from '@/forms/mission-form';
+import {mapMissionToOrderStatusGroup, ORDER_STATUS_GROUPS} from '@/forms/project-form';
+import {useMissionActions, useMissions} from '@/hooks/useCustomerMissions';
+import {useCustomerProjects, useOrderRealtimeSync} from '@/hooks/useCustomerProjects';
 import {formatDate} from '@/lib/presentation';
 import {toMissionSlug} from '@/lib/url-slugs';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
-import type {OrderStatusGroup} from '@/types/project/project.types';
+import type {OrderStatusGroup} from '@/types/project.types';
 
 export default function MissionsPage() {
     return (
@@ -73,7 +74,7 @@ function Missions() {
     };
 
     return (
-        <div className="flex flex-1 flex-col gap-4 bg-background p-3.5 sm:p-5">
+        <div className="flex flex-1 flex-col gap-4">
             {/* Shopee-style 5 Status Icon Strip */}
             <OrderStatusBar
                 showAllTab
@@ -107,7 +108,7 @@ function Missions() {
                             setProjectId(e.target.value ? Number(e.target.value) : '');
                             setFilters(v => ({...v, page: 0}));
                         }}
-                        className="h-10 rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
+                        className="h-10 appearance-none rounded-control border border-slate-200 bg-white pl-3 pr-8 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
                     >
                         <option value="">{t('marketplaceShop.allProjects')}</option>
                         {projects.map(p => (
@@ -184,31 +185,43 @@ function Missions() {
                         >
                             {items.map(mission => {
                                 const slugHref = `/customer/missions/${toMissionSlug(mission)}`;
+                                const thumbSrc = resolveEntityCoverImage(mission.title, mission.missionType);
                                 return (
-                                    <article key={mission.id} className="flex flex-col gap-2.5 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between">
-                                        <div className="min-w-0 space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <Link href={slugHref} className="text-xs font-bold whitespace-nowrap text-primary tabular-nums hover:underline">
-                                                    {mission.code}
-                                                </Link>
-                                                <Status value={mission.status}/>
-                                                {mission.projectName && (
-                                                    <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-slate-700">
-                                                        <FolderOpen size={11} aria-hidden="true"/>
-                                                        <span className="max-w-[160px] truncate">{mission.projectName}</span>
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <Link href={slugHref} className="block line-clamp-2 text-sm font-semibold text-slate-900 hover:text-primary">
-                                                {mission.title}
+                                    <article key={mission.id} className="flex flex-col gap-3 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between">
+                                        <div className="flex min-w-0 items-start gap-3">
+                                            <Link href={slugHref} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100 sm:h-18 sm:w-18">
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={thumbSrc}
+                                                    alt={mission.title}
+                                                    loading="lazy"
+                                                    className="h-full w-full object-cover"
+                                                />
                                             </Link>
-                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 tabular-nums">
-                                                <span className="whitespace-nowrap">{formatDate(mission.startTime)}</span>
-                                                {mission.quotedSubtotalVnd != null && (
-                                                    <span className="font-bold whitespace-nowrap text-primary">
-                                                        {formatVndCompact(mission.quotedSubtotalVnd)} · {t('marketplaceShop.illustrative')}
-                                                    </span>
-                                                )}
+                                            <div className="min-w-0 space-y-1">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <Link href={slugHref} className="text-xs font-bold whitespace-nowrap text-primary tabular-nums hover:underline">
+                                                        {mission.code}
+                                                    </Link>
+                                                    <Status value={mission.status}/>
+                                                    {mission.projectName && (
+                                                        <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-slate-700">
+                                                            <FolderOpen size={11} aria-hidden="true"/>
+                                                            <span className="max-w-[160px] truncate">{mission.projectName}</span>
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <Link href={slugHref} className="block line-clamp-2 text-sm font-semibold text-slate-900 hover:text-primary">
+                                                    {mission.title}
+                                                </Link>
+                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 tabular-nums">
+                                                    <span className="whitespace-nowrap">{formatDate(mission.startTime)}</span>
+                                                    {mission.quotedSubtotalVnd != null && (
+                                                        <span className="font-bold whitespace-nowrap text-primary">
+                                                            {formatVndCompact(mission.quotedSubtotalVnd)}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
 

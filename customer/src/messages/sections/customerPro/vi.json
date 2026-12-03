@@ -114,6 +114,10 @@
     "sideOverlap": "Chồng ảnh ngang",
     "sensors": "Cảm biến cần dùng",
     "sensor": {
+      "RGB": {
+        "name": "Camera RGB",
+        "detail": "Ảnh quang học độ phân giải cao, giám sát hiện trường"
+      },
       "RGB_4K": {
         "name": "Camera RGB 4K",
         "detail": "Ảnh, mô hình 3D, giám sát công trình"
@@ -244,8 +248,9 @@
   "marketplaceShop": {
     "illustrative": "minh hoạ",
     "illustrativePriceNote": "Đơn giá minh hoạ",
-    "subscribeForProject": "Đăng ký cho dự án",
+    "subscribeForProject": "Đặt dịch vụ cho dự án",
     "exploreCatalog": "Khám phá dịch vụ",
+    "sellerStudioTitle": "Kênh đối tác cung cấp",
     "platformManagedTitle": "Dịch vụ điều phối bởi UAV PAS",
     "platformManagedDesc": "Nền tảng UAV PAS thẩm định năng lực và tự động ghép đội bay phù hợp gần khu vực dự án của bạn.",
     "searchPlaceholder": "Tìm dịch vụ khảo sát, quay chụp, thuê UAV…",
@@ -411,6 +416,15 @@
     "pubOnSiteHours": "Thời gian triển khai dự kiến {hours} giờ · minh hoạ",
     "pubDeliveryHours": "Bàn giao dữ liệu dự kiến {hours} giờ · minh hoạ",
     "pubOpenRfqLink": "Cần tư vấn khu vực bay rộng? Liên hệ điều phối UAV PAS →",
-    "pubEscrowNote": "Khoản ký quỹ minh hoạ (hạn {days} ngày) được giữ an toàn và chỉ đối soát sau khi bạn nghiệm thu dữ liệu bàn giao."
+    "pubEscrowNote": "Khoản ký quỹ minh hoạ (hạn {days} ngày) được giữ an toàn và chỉ đối soát sau khi bạn nghiệm thu dữ liệu bàn giao.",
+    "providerRatingBadge": "{rating} ({count} lượt đánh giá đội bay)",
+    "reviewsEmptyWithProviderRating": "Chưa có nhận xét riêng cho gói dịch vụ này · Đội bay đạt {rating}/5 từ {count} chuyến bay đã xác thực.",
+    "mobileFilterToggle": "Bộ lọc",
+    "mobileFilterApply": "Xem {count} dịch vụ",
+    "bookingAuthHeading": "Tiếp tục đặt dịch vụ đã chọn",
+    "bookingAuthEscrow": "Ký quỹ {total} · Bảo vệ nghiệm thu {days} ngày",
+    "heroTrustEscrow": "Bảo vệ ký quỹ 7 ngày",
+    "heroTrustKyc": "100% đội bay thẩm định hồ sơ",
+    "heroTrustWorkflow": "Theo dõi bay & nghiệm thu số"
   }
 }

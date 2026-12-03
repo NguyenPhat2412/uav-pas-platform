@@ -12,7 +12,7 @@ import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {openAuthModal} from '@/components/auth/modal/AuthModalPopup';
-import {canUsePortal, portalForRole, portalHome} from '@/utils/auth/portal';
+import {canUsePortal, portalForRole, portalHome} from '@/utils/portal';
 
 const primaryNavLinks = [
     ['/services', 'publicHeader.services'],
@@ -213,7 +213,7 @@ export function PublicHeader() {
                 <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="UAV PAS">
                     <Image
                         src="/uav-pas-logo.svg"
-                        alt=""
+                        alt="UAV PAS"
                         width={42}
                         height={42}
                         priority

@@ -3,21 +3,23 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {FolderKanban, MapPin, Pencil, Plus, Search, Trash2} from 'lucide-react';
+import {FolderKanban, MapPin, Pencil, Plus, Radar, Search, Trash2} from 'lucide-react';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {Status} from '@/components/customer/CustomerUi';
 import {ProjectSubscriptionsSection} from '@/components/project/ProjectSubscriptionsSection';
 import {ProjectUpsertDialog} from '@/components/project/ProjectUpsertDialog';
+import {ProjectZoneMapPreview} from '@/components/project/ProjectZoneMapPreview';
 import {IllustratedEmptyState} from '@/components/shared/IllustratedEmptyState';
 import {Alert, Button} from '@/components/ui';
-import {extractActionableError} from '@/forms/marketplace/marketplace-forms';
-import {useMissions} from '@/hooks/mission/useCustomerMissions';
-import {useCustomerProjects, useProjectActions} from '@/hooks/project/useCustomerProjects';
+import {extractActionableError} from '@/forms/marketplace-forms';
+import {useMissions} from '@/hooks/useCustomerMissions';
+import {useCustomerProjects, useProjectActions} from '@/hooks/useCustomerProjects';
 import {ApiError} from '@/lib/api';
 import {formatShortDate} from '@/lib/format';
+import {resolveEntityCoverImage} from '@/lib/marketplace/cover-resolver';
 import {toMissionSlug} from '@/lib/url-slugs';
 import {useI18n} from '@/providers/I18nContext';
-import type {CustomerProject} from '@/types/project/project.types';
+import type {CustomerProject} from '@/types/project.types';
 
 export default function CustomerProjectsPage() {
     return (
@@ -69,7 +71,7 @@ function CustomerProjectsView() {
     };
 
     return (
-        <div className="flex flex-1 flex-col gap-4 bg-background p-3.5 sm:p-5">
+        <div className="flex flex-1 flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-card p-4">
                 <div className="min-w-0 space-y-0.5">
                     <h1 className="m-0 truncate text-xl font-bold text-slate-900">{t('marketplaceShop.projectsTitle')}</h1>
@@ -136,23 +138,43 @@ function CustomerProjectsView() {
                         <div className="grid gap-2">
                             {projects.map(proj => {
                                 const selected = activeProject?.id === proj.id;
+                                const thumbSrc = resolveEntityCoverImage(proj.name, proj.province);
                                 return (
                                     <button
                                         key={proj.id}
                                         type="button"
                                         onClick={() => setSelectedId(proj.id)}
-                                        className={`flex w-full cursor-pointer flex-col gap-1 rounded-panel border p-3.5 text-left transition-colors ${
+                                        className={`flex w-full cursor-pointer items-center gap-3 rounded-panel border p-3 text-left transition-colors ${
                                             selected
                                                 ? 'border-primary bg-uav-red-light/50'
                                                 : 'border-slate-200 bg-card hover:bg-slate-50'
                                         }`}
                                     >
-                                        <strong className="line-clamp-2 text-sm font-semibold text-slate-900">
-                                            {proj.name}
-                                        </strong>
-                                        <span className="inline-flex items-center gap-1 truncate whitespace-nowrap text-xs text-slate-500">
-                                            <MapPin size={12} aria-hidden="true"/>
-                                            {proj.province}
+                                        <span className="relative h-13 w-13 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={thumbSrc}
+                                                alt={proj.name}
+                                                loading="lazy"
+                                                className="h-full w-full object-cover"
+                                            />
+                                            {proj.areaGeoJson && (
+                                                <span
+                                                    title={t('missionMonitor.planTitle')}
+                                                    className="absolute right-1 bottom-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white shadow-xs"
+                                                >
+                                                    <Radar size={9} aria-hidden="true"/>
+                                                </span>
+                                            )}
+                                        </span>
+                                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                                            <strong className="line-clamp-2 text-sm font-semibold text-slate-900">
+                                                {proj.name}
+                                            </strong>
+                                            <span className="inline-flex items-center gap-1 truncate whitespace-nowrap text-xs text-slate-500">
+                                                <MapPin size={12} aria-hidden="true"/>
+                                                {proj.province}
+                                            </span>
                                         </span>
                                     </button>
                                 );
@@ -205,6 +227,8 @@ function CustomerProjectsView() {
                                         </Button>
                                     </div>
                                 </div>
+
+                                <ProjectZoneMapPreview key={activeProject.id} areaGeoJson={activeProject.areaGeoJson}/>
 
                                 {confirmDeleteId === activeProject.id && (
                                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-control border border-rose-200 bg-rose-50 p-3 text-xs text-danger">

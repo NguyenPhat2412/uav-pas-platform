@@ -21,9 +21,12 @@ function currentLocale(): PresentationLocale {
     return 'vi';
 }
 
+let nextErrorToastSeq = 0;
+
 function dispatchErrorToast(message: string, title: string) {
     if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
-        const id = 'toast_' + Math.random().toString(36).substring(2, 9);
+        nextErrorToastSeq += 1;
+        const id = `toast_${Date.now()}_${nextErrorToastSeq}`;
         window.dispatchEvent(new CustomEvent('uav:toast', { detail: { id, type: 'error', message, title } }));
     }
 }
@@ -81,6 +84,20 @@ export function sessionOwnerOf(value: string | null | undefined): string | null 
 const SIGNED_OUT_KEY = 'uav_signed_out';
 const SESSION_PRESENCE_COOKIE = 'uav_session_present';
 
+/**
+ * Matches AuthCookieHelper's localhost multi-portal cookie suffix so Customer (:3100),
+ * Operations (:3200), and Admin (:3300) keep isolated sessions on the same browser.
+ */
+function sessionPresenceCookieName(): string {
+    if (typeof window === 'undefined') return SESSION_PRESENCE_COOKIE;
+    const {hostname, port} = window.location;
+    if (hostname !== 'localhost' && hostname !== '127.0.0.1') return SESSION_PRESENCE_COOKIE;
+    if (port === '3100') return `${SESSION_PRESENCE_COOKIE}_customer`;
+    if (port === '3200') return `${SESSION_PRESENCE_COOKIE}_operations`;
+    if (port === '3300') return `${SESSION_PRESENCE_COOKIE}_admin`;
+    return SESSION_PRESENCE_COOKIE;
+}
+
 function writeSessionMarker(userId: number | null, force: boolean) {
     if (typeof window === 'undefined' || !window.localStorage) return;
     try {
@@ -106,13 +123,13 @@ function readStorage(key: string): string | null {
 
 /** True when this browser last knew it had no session and no tab or sibling portal has signed in since. */
 export function knownSignedOut(): boolean {
-    if (readCookie(SESSION_PRESENCE_COOKIE) === '1') return false;
+    if (readCookie(sessionPresenceCookieName()) === '1') return false;
     return readStorage(SIGNED_OUT_KEY) === '1' && readStorage(SESSION_STORAGE_KEY) === null;
 }
 
 /** True when some tab or sibling portal of this browser holds a session. */
 function sessionMarkerPresent(): boolean {
-    return readStorage(SESSION_STORAGE_KEY) !== null || readCookie(SESSION_PRESENCE_COOKIE) === '1';
+    return readStorage(SESSION_STORAGE_KEY) !== null || readCookie(sessionPresenceCookieName()) === '1';
 }
 
 /** Records the account restored from cookies on page load, telling other tabs only when it differs from theirs. */

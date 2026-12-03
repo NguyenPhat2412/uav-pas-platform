@@ -338,7 +338,12 @@ export const API_ROUTES = {
         publicProviderBySlug: (slug: string) => `/api/v1/public/marketplace/providers/${encodeURIComponent(slug)}`,
         providerMe: '/api/v1/marketplace/provider/me',
         providerDocuments: '/api/v1/marketplace/provider/documents',
+        providerDocumentUploadUrl: '/api/v1/marketplace/provider/documents/upload-url',
+        providerDocumentUploadConfirm: (mediaId: string | number) =>
+            `/api/v1/marketplace/provider/documents/upload-confirm/${mediaId}`,
         providerDocumentById: (id: string | number) => `/api/v1/marketplace/provider/documents/${id}`,
+        providerDocumentDownloadUrl: (id: string | number) =>
+            `/api/v1/marketplace/provider/documents/${id}/download-url`,
         providerListings: '/api/v1/marketplace/provider/listings',
         providerListingById: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}`,
         providerListingPause: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}/pause`,

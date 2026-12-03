@@ -7,11 +7,11 @@ import {MarketplaceListingCard} from '@/components/marketplace/catalog/Marketpla
 import {CustomerShopCategoryStrip} from '@/components/marketplace/shop/CustomerShopCategoryStrip';
 import {CustomerShopHeroBanner} from '@/components/marketplace/shop/CustomerShopHeroBanner';
 import {Alert, Button} from '@/components/ui';
-import {usePublicListings} from '@/hooks/marketplace/useMarketplace';
+import {usePublicListings} from '@/hooks/useMarketplace';
 import {WEB_SERVICE_CATEGORIES, type ServiceCategoryDef} from '@/lib/marketplace/service-categories';
 import {useI18n} from '@/providers/I18nContext';
-import type {ListingSortOption, ListingType} from '@/types/marketplace/marketplace.types';
-import type {MissionType} from '@/types/mission/mission.types';
+import type {ListingSortOption, ListingType} from '@/types/marketplace.types';
+import type {MissionType} from '@/types/mission.types';
 
 export function CustomerShopCatalogView() {
     const {t} = useI18n();
@@ -83,7 +83,7 @@ export function CustomerShopCatalogView() {
     ];
 
     return (
-        <div className="flex flex-1 flex-col gap-4 bg-background p-3.5 sm:p-5">
+        <div className="flex flex-1 flex-col gap-4">
             {/* Search & Province Filter Bar */}
             <div className="grid grid-cols-1 gap-2.5 rounded-panel border border-slate-200 bg-card p-3 sm:grid-cols-12">
                 <label className="relative sm:col-span-6">

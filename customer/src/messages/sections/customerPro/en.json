@@ -114,6 +114,10 @@
     "sideOverlap": "Side overlap",
     "sensors": "Sensors needed",
     "sensor": {
+      "RGB": {
+        "name": "RGB camera",
+        "detail": "High-resolution optical imagery and site monitoring"
+      },
       "RGB_4K": {
         "name": "4K RGB camera",
         "detail": "Photos, 3D models, site monitoring"
@@ -244,8 +248,9 @@
   "marketplaceShop": {
     "illustrative": "illustrative",
     "illustrativePriceNote": "Illustrative rate",
-    "subscribeForProject": "Subscribe for project",
+    "subscribeForProject": "Book for project",
     "exploreCatalog": "Explore services",
+    "sellerStudioTitle": "Provider Studio",
     "platformManagedTitle": "Managed by UAV PAS",
     "platformManagedDesc": "UAV PAS verifies partner capabilities and automatically dispatches a suitable crew near your project.",
     "searchPlaceholder": "Search inspection, aerial video, UAV rental…",
@@ -411,6 +416,15 @@
     "pubOnSiteHours": "Estimated deployment within {hours}h · illustrative",
     "pubDeliveryHours": "Estimated data handover within {hours}h · illustrative",
     "pubOpenRfqLink": "Large flight area or custom scope? Contact UAV PAS coordination →",
-    "pubEscrowNote": "Illustrative escrow (due in {days} days) is held safely and settled only after you accept deliverables."
+    "pubEscrowNote": "Illustrative escrow (due in {days} days) is held safely and settled only after you accept deliverables.",
+    "providerRatingBadge": "{rating} ({count} verified fleet ratings)",
+    "reviewsEmptyWithProviderRating": "No direct reviews for this package yet · Verified team holds {rating}/5 across {count} completed flights.",
+    "mobileFilterToggle": "Filters",
+    "mobileFilterApply": "Show {count} services",
+    "bookingAuthHeading": "Continue with your selected service",
+    "bookingAuthEscrow": "Escrow {total} · {days}-day handover protection",
+    "heroTrustEscrow": "7-day escrow protection",
+    "heroTrustKyc": "100% KYC-verified flight teams",
+    "heroTrustWorkflow": "Live flight tracking & digital handover"
   }
 }
