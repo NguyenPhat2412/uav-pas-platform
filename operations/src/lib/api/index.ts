@@ -89,7 +89,7 @@ const SESSION_PRESENCE_COOKIE = 'uav_session_present';
  * Operations (:3200), and Admin (:3300) keep isolated sessions on the same browser.
  */
 function sessionPresenceCookieName(): string {
-    if (typeof window === 'undefined') return SESSION_PRESENCE_COOKIE;
+    if (typeof window === 'undefined' || !window.location) return SESSION_PRESENCE_COOKIE;
     const {hostname, port} = window.location;
     if (hostname !== 'localhost' && hostname !== '127.0.0.1') return SESSION_PRESENCE_COOKIE;
     if (port === '3100') return `${SESSION_PRESENCE_COOKIE}_customer`;
@@ -151,6 +151,7 @@ function storeSession(session: { accessToken?: string; refreshToken?: string } |
             window.localStorage.removeItem('token');
             window.localStorage.removeItem('refreshToken');
         } catch {
+            // Browser storage may be unavailable in restricted/private contexts.
         }
     } else {
         const values: Record<string, string | undefined> = {
@@ -397,5 +398,18 @@ export async function probeApiHealth(): Promise<TransportState> {
     } catch {
         emitTransportStatus('server_unreachable', 0);
         return 'server_unreachable';
+    }
+}
+
+/** Uploads a binary file directly to a presigned R2/MinIO URL without sending API cookies or CSRF headers. */
+export async function uploadPresignedBinary(url: string, file: Blob, contentType: string): Promise<void> {
+    const response = await fetch(url, {
+        method: 'PUT',
+        credentials: 'omit',
+        headers: {'If-None-Match': '*', 'Content-Type': contentType},
+        body: file,
+    });
+    if (!response.ok) {
+        throw new Error(`Tải tệp lên kho lưu trữ thất bại (HTTP ${response.status}).`);
     }
 }
