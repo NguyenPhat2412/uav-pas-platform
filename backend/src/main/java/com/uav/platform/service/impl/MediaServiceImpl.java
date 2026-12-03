@@ -26,7 +26,6 @@ import java.util.UUID;
 @Service
 @Transactional
 public class MediaServiceImpl implements MediaService {
-    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
     private final IMediaAssetDao repository;
     private final ObjectStorageService storage;
     private final AuditLogService audit;
@@ -248,8 +247,7 @@ public class MediaServiceImpl implements MediaService {
         if (access != null) access.requireFile(asset, actor, write);
         // Mission writes serialize on the mission row. Refresh an asset loaded before that lock,
         // otherwise a waiting confirm/delete could act on stale confirmed/deleted flags.
-        if (write && entityManager != null && entityManager.contains(asset))
-            entityManager.refresh(asset, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        if (write) repository.refreshForUpdate(asset);
     }
 
     private MediaAsset find(Long id) {

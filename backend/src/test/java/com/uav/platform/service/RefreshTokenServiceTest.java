@@ -37,7 +37,6 @@ class RefreshTokenServiceTest {
     @Mock private JwtTokenProvider jwtTokenProvider;
 
     @Mock private AuthSessionLock sessionLock;
-    @Mock private jakarta.persistence.EntityManager entityManager;
 
     private RefreshTokenService refreshTokenService;
 
@@ -45,8 +44,7 @@ class RefreshTokenServiceTest {
     void setUp() {
         lenient().when(sessionLock.lock(any(AppUser.class))).thenAnswer(i -> i.getArgument(0));
         refreshTokenService =
-                new RefreshTokenServiceImpl(
-                        refreshTokenRepository, jwtTokenProvider, sessionLock, entityManager);
+                new RefreshTokenServiceImpl(refreshTokenRepository, jwtTokenProvider, sessionLock);
     }
 
     @Test

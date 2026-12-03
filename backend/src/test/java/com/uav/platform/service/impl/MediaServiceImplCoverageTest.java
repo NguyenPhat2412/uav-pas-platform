@@ -22,9 +22,6 @@ import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MediaAccessService;
 import com.uav.platform.service.ObjectStorageService;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +34,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.lang.reflect.Field;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -192,21 +188,16 @@ class MediaServiceImplCoverageTest {
         // EntityManager refresh flips asset to deleted -> triggers post-lock deleted check
         MediaAsset stale = asset(5L, false, false);
         when(repository.findById(5L)).thenReturn(Optional.of(stale));
-        EntityManager em = mock(EntityManager.class);
-        when(em.contains(stale)).thenReturn(true);
         doAnswer(
                         inv -> {
                             stale.setDeleted(true);
                             return null;
                         })
-                .when(em)
-                .refresh(stale, LockModeType.PESSIMISTIC_WRITE);
-        Field emField = MediaServiceImpl.class.getDeclaredField("entityManager");
-        emField.setAccessible(true);
-        emField.set(service, em);
+                .when(repository)
+                .refreshForUpdate(stale);
 
         assertThrows(SystemException.class, () -> service.uploadUrl(5L));
-        verify(em).refresh(stale, LockModeType.PESSIMISTIC_WRITE);
+        verify(repository).refreshForUpdate(stale);
     }
 
     @Test
@@ -280,18 +271,13 @@ class MediaServiceImplCoverageTest {
         // Post-lock deleted check in confirm
         MediaAsset stale = asset(3L, false, false);
         when(repository.findById(3L)).thenReturn(Optional.of(stale));
-        EntityManager em = mock(EntityManager.class);
-        when(em.contains(stale)).thenReturn(true);
         doAnswer(
                         inv -> {
                             stale.setDeleted(true);
                             return null;
                         })
-                .when(em)
-                .refresh(stale, LockModeType.PESSIMISTIC_WRITE);
-        Field emField = MediaServiceImpl.class.getDeclaredField("entityManager");
-        emField.setAccessible(true);
-        emField.set(service, em);
+                .when(repository)
+                .refreshForUpdate(stale);
         assertThrows(SystemException.class, () -> service.confirm(3L, "pilot"));
     }
 

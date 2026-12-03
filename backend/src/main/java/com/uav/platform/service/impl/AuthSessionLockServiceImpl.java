@@ -5,8 +5,6 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.service.AuthSessionLock;
 
-import jakarta.persistence.EntityManager;
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
@@ -21,7 +19,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AuthSessionLockServiceImpl implements AuthSessionLock {
     private final IUserDao users;
-    private final EntityManager entityManager;
 
     @Override
     public AppUser lock(AppUser user) {
@@ -34,7 +31,7 @@ public class AuthSessionLockServiceImpl implements AuthSessionLock {
         if (id == null) return Optional.empty();
         var user = users.findByIdForUpdate(id);
         // A login may have resolved the account before waiting for another login.
-        user.ifPresent(entityManager::refresh);
+        user.ifPresent(users::refresh);
         return user;
     }
 }

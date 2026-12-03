@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class MissionAccessServiceImpl implements MissionAccessService {
-    private final jakarta.persistence.EntityManager entityManager;
     private final IMissionDao missions;
     private final IUserDao users;
     private final PermissionService permissions;
@@ -49,7 +48,7 @@ public class MissionAccessServiceImpl implements MissionAccessService {
         Mission mission =
                 missions.findByIdForUpdate(id)
                         .orElseThrow(() -> SystemException.notFound("MISSION_NOT_FOUND"));
-        if (entityManager != null) entityManager.refresh(mission);
+        missions.refresh(mission);
         enforceVisibility(mission, authentication);
         return mission;
     }

@@ -137,8 +137,7 @@ class ProviderDocumentMediaServiceTest {
         when(mediaAssets.findById(77L)).thenReturn(Optional.of(foreign));
 
         SystemException ex =
-                assertThrows(
-                        SystemException.class, () -> service.confirmUpload(77L, "demo_fleet"));
+                assertThrows(SystemException.class, () -> service.confirmUpload(77L, "demo_fleet"));
         assertEquals("MEDIA_ACCESS_DENIED", ex.getCode());
     }
 }

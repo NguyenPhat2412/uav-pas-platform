@@ -142,21 +142,13 @@ public final class MissionServiceFixture {
         var missionMediaMapper =
                 org.mapstruct.factory.Mappers.getMapper(
                         com.uav.platform.mapper.MissionMediaMapper.class);
-        var access = new MissionAccessServiceImpl(entityManager, missions, users, permissions);
+        var access = new MissionAccessServiceImpl(missions, users, permissions);
         var missionEvents = new MissionEventServiceImpl(events, notifications, access);
         var resources =
                 new MissionResourceServiceImpl(
-                        entityManager,
-                        missions,
-                        users,
-                        uavs,
-                        equipment,
-                        inventory,
-                        reservations,
-                        uavService);
+                        missions, users, uavs, equipment, inventory, reservations, uavService);
         var dispatch =
                 new MissionDispatchServiceImpl(
-                        entityManager,
                         missions,
                         permissions,
                         audit,

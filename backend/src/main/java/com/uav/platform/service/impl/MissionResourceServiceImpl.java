@@ -31,7 +31,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class MissionResourceServiceImpl implements MissionResourceService {
-    private final jakarta.persistence.EntityManager entityManager;
     private final IMissionDao missions;
     private final IUserDao users;
     private final IUavDao uavs;
@@ -45,7 +44,7 @@ public class MissionResourceServiceImpl implements MissionResourceService {
         AppUser operator =
                 users.findByIdForUpdate(id)
                         .orElseThrow(() -> SystemException.notFound("Operator not found"));
-        if (entityManager != null) entityManager.refresh(operator);
+        users.refresh(operator);
         return operator;
     }
 
@@ -103,7 +102,7 @@ public class MissionResourceServiceImpl implements MissionResourceService {
                 equipment
                         .findByIdForUpdate(id)
                         .orElseThrow(() -> SystemException.notFound("Equipment not found"));
-        if (entityManager != null) entityManager.refresh(item);
+        equipment.refresh(item);
         return item;
     }
 
@@ -161,7 +160,7 @@ public class MissionResourceServiceImpl implements MissionResourceService {
         Uav uav =
                 uavs.findByIdForUpdate(id)
                         .orElseThrow(() -> SystemException.notFound("UAV not found"));
-        if (entityManager != null) entityManager.refresh(uav);
+        uavs.refresh(uav);
         return uav;
     }
 

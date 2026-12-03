@@ -103,6 +103,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
 
     @Autowired(required = false)
     private MediaService mediaService;
+
     private final IMissionBidDao bids;
     private final IServiceOfferingDao serviceOfferings;
     private final IMediaAssetDao mediaAssets;
@@ -334,7 +335,8 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             try {
                 mediaService.delete(mediaId, username);
             } catch (RuntimeException ignored) {
-                // Document row is removed; orphan media cleanup job handles any transient storage errors.
+                // Document row is removed; orphan media cleanup job handles any transient storage
+                // errors.
             }
         }
     }

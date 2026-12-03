@@ -24,6 +24,8 @@ import com.uav.platform.service.AiService;
 import com.uav.platform.service.NotificationService;
 import com.uav.platform.service.WebhookService;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @Transactional
 public class AiServiceImpl implements AiService {
@@ -298,7 +301,11 @@ public class AiServiceImpl implements AiService {
                                 NotificationType.SAR_TARGET_FOUND,
                                 "MISSION",
                                 mission.getId()));
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException ex) {
+                log.warn(
+                        "Skipped optional notification dispatch for missionId={}: {}",
+                        mission.getId(),
+                        ex.getMessage());
             }
         }
         return sarMapper.toAiTaskResponse(saved);
@@ -350,7 +357,11 @@ public class AiServiceImpl implements AiService {
                                     NotificationType.SAR_TARGET_FOUND,
                                     "MISSION",
                                     mission.getId()));
-                } catch (RuntimeException ignored) {
+                } catch (RuntimeException ex) {
+                    log.warn(
+                            "Skipped optional notification dispatch for missionId={}: {}",
+                            mission.getId(),
+                            ex.getMessage());
                 }
             }
             if (webhookService != null) {

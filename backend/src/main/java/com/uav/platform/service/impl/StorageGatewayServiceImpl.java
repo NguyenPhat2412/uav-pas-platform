@@ -164,7 +164,8 @@ public class StorageGatewayServiceImpl implements StorageGatewayService {
         if (headOnly) {
             try {
                 stream.close();
-            } catch (IOException ignored) {
+            } catch (IOException ex) {
+                log.debug("Failed to close storage stream cleanly: {}", ex.getMessage());
             }
             return new ResponseEntity<>(out -> {}, headers, status);
         }

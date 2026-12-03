@@ -56,6 +56,8 @@ import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.QuotaService;
 import com.uav.platform.specification.MissionSpecifications;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
@@ -78,6 +80,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+@Slf4j
 @Service
 @Transactional
 public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkflowService {
@@ -927,7 +930,11 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                             NotificationType.MISSION_STATUS_CHANGED,
                             "MISSION",
                             mission.getId()));
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException ex) {
+            log.warn(
+                    "Skipped optional notification dispatch for missionId={}: {}",
+                    mission.getId(),
+                    ex.getMessage());
         }
     }
 

@@ -9,8 +9,6 @@ import com.uav.platform.security.JwtTokenProvider;
 import com.uav.platform.service.AuthSessionLock;
 import com.uav.platform.service.RefreshTokenService;
 
-import jakarta.persistence.EntityManager;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,7 +31,6 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     private final IRefreshTokenDao refreshTokenRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthSessionLock sessionLock;
-    private final EntityManager entityManager;
 
     @Override
     public RefreshToken createRefreshToken(AppUser user) {
@@ -80,7 +77,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         // Login/rotation may have replaced the token while we waited. Never reuse
         // the old entity snapshot or revoke the user's newer token by user ID.
         var current = refreshTokenRepository.findByTokenForUpdate(token);
-        current.ifPresent(entityManager::refresh);
+        current.ifPresent(refreshTokenRepository::refresh);
         return current;
     }
 
