@@ -16,7 +16,12 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=build /workspace/target/*.jar app.jar
+RUN groupadd --system app \
+    && useradd --system --gid app --home-dir /app --shell /sbin/nologin app \
+    && mkdir -p /app/logs \
+    && chown -R app:app /app
+
+COPY --from=build --chown=app:app /workspace/target/*.jar app.jar
 
 # Build facts shown at Admin > Infrastructure > Deployment. Declared after the jar copy so changing them
 # only rebuilds this cheap layer. deploy/docker-compose.prod.yml passes them; "unknown" when built without.
@@ -30,6 +35,9 @@ ENV APP_VERSION=${APP_VERSION} \
 # One business time zone for every LocalDateTime the backend reads or stores (see UavPlatformApplication).
 ENV TZ=Asia/Ho_Chi_Minh
 
+USER app
+
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-Duser.timezone=Asia/Ho_Chi_Minh", "-jar", "app.jar"]
+# Cap JVM heap at 75% of container mem_limit and exit cleanly on OOM so Docker restarts instead of hanging.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-Duser.timezone=Asia/Ho_Chi_Minh", "-jar", "app.jar"]

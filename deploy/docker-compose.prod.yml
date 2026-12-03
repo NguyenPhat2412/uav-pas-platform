@@ -24,9 +24,22 @@ x-portal-build-args: &portal-build-args
   NEXT_PUBLIC_APPLE_REDIRECT_URI: ${NEXT_PUBLIC_APPLE_REDIRECT_URI:-}
   NEXT_PUBLIC_ZALO_PHONE: ${NEXT_PUBLIC_ZALO_PHONE:-}
 
+# Memory budget for a 4 GB VPS (DEPLOY.md section 1):
+#   postgres (512m) + backend (1536m) + customer (512m) + operations (384m) + admin (384m)
+#   = 3328m (81.25% of 4 GB), keeping ~768m headroom for Linux kernel, nginx, certbot & Docker daemon.
+
+x-web-healthcheck: &web-healthcheck
+  test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  interval: 15s
+  timeout: 5s
+  retries: 5
+  start_period: 30s
+
 services:
   postgres:
     image: postgres:16-alpine
+    # 512m: sufficient for PostgreSQL 16 shared_buffers + connection pool on a single 4 GB VPS.
+    mem_limit: 512m
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
@@ -50,6 +63,8 @@ services:
         APP_VERSION: ${APP_VERSION:-unknown}
         APP_GIT_COMMIT: ${APP_GIT_COMMIT:-unknown}
         APP_BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    # 1536m: JVM runs with -XX:MaxRAMPercentage=75 (~1152m max heap + ~384m metaspace/native).
+    mem_limit: 1536m
     env_file:
       - ./.env.production
     environment:
@@ -67,6 +82,12 @@ services:
       - ${BACKUP_HOST_DIR:-/opt/uav-pas/backups}:/backups:ro
     ports:
       - "127.0.0.1:${BACKEND_PORT:-18080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/liveness"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
     depends_on:
       postgres:
         condition: service_healthy
@@ -81,10 +102,14 @@ services:
       dockerfile: Dockerfile
       # NEXT_PUBLIC_* values are compiled into the bundle, so changing them needs a rebuild.
       args: *portal-build-args
+    # 512m: public-facing SSR + marketplace portal gets the largest Next.js budget.
+    mem_limit: 512m
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-13100}:3100"
+    healthcheck: *web-healthcheck
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
     logging: *default-logging
 
@@ -94,10 +119,14 @@ services:
       dockerfile: Dockerfile
       # NEXT_PUBLIC_* values are compiled into the bundle, so changing them needs a rebuild.
       args: *portal-build-args
+    # 384m: internal operations/dispatch portal has lower concurrent SSR load than customer.
+    mem_limit: 384m
     ports:
       - "127.0.0.1:${OPERATIONS_PORT:-13200}:3100"
+    healthcheck: *web-healthcheck
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
     logging: *default-logging
 
@@ -107,10 +136,14 @@ services:
       dockerfile: Dockerfile
       # NEXT_PUBLIC_* values are compiled into the bundle, so changing them needs a rebuild.
       args: *portal-build-args
+    # 384m: low-concurrency admin portal; keeps total stack <= 85% of 4 GB VPS RAM.
+    mem_limit: 384m
     ports:
       - "127.0.0.1:${ADMIN_PORT:-13300}:3100"
+    healthcheck: *web-healthcheck
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
     logging: *default-logging
 

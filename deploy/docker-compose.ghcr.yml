@@ -9,9 +9,15 @@ x-logging: &default-logging
     max-size: "20m"
     max-file: "5"
 
+# Memory budget for a 4 GB VPS (DEPLOY.md section 1):
+#   postgres (512m) + backend (1536m) + frontend (512m) = 2560m (62.5% of 4 GB),
+#   leaving headroom for OS, nginx, Docker daemon and optional co-located staging.
+
 services:
   postgres:
     image: postgres:16-alpine
+    # 512m: PostgreSQL 16 shared_buffers + connections for single-VPS workload.
+    mem_limit: 512m
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
@@ -28,6 +34,8 @@ services:
 
   backend:
     image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
+    # 1536m: JVM runs with -XX:MaxRAMPercentage=75 (~1152m max heap + ~384m metaspace/native).
+    mem_limit: 1536m
     env_file:
       - ${ENV_FILE:-./.env.production}
     environment:
@@ -46,6 +54,12 @@ services:
       - ${BACKUP_HOST_DIR:-/opt/uav-pas/backups}:/backups:ro
     ports:
       - "127.0.0.1:${BACKEND_PORT:-18080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/liveness"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
     depends_on:
       postgres:
         condition: service_healthy
@@ -54,10 +68,19 @@ services:
 
   frontend:
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
+    # 512m: Next.js standalone SSR portal.
+    mem_limit: 512m
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-13100}:3100"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
     logging: *default-logging
 
