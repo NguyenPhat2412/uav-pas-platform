@@ -72,7 +72,8 @@ export function ProviderOnboardingView() {
 function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
     const {t} = useI18n();
     const {defaultServiceRadiusKm} = useSiteInfo();
-    const {upsertProfile, addDocument, deleteDocument, uploadDocumentFile} = useProviderOnboardingActions();
+    const {upsertProfile, addDocument, deleteDocument, uploadDocumentFile, getDocumentDownloadUrl} =
+        useProviderOnboardingActions();
 
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [form, setForm] = useState<ProviderOnboardingInput>(() =>
@@ -117,19 +118,19 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
         }
     };
 
-    const handleAddDocument = async (e: React.FormEvent) => {
+    const handleAddDocument = async (e: React.FormEvent): Promise<boolean> => {
         e.preventDefault();
         setErrorMsg('');
         setSavedBanner('');
-        if (!docForm.title.trim()) return;
+        if (!docForm.title.trim()) return false;
         const trimmedUrl = docForm.fileUrl?.trim() || undefined;
         if (trimmedUrl && !/^https?:\/\//i.test(trimmedUrl)) {
             setErrorMsg(t('opsMarketplace.onboarding.actions.errorUrl'));
-            return;
+            return false;
         }
         if (!docForm.mediaAssetId && !trimmedUrl) {
             setErrorMsg('Vui lòng tải ảnh/PDF hồ sơ lên kho lưu trữ hoặc nhập đường dẫn minh chứng https://...');
-            return;
+            return false;
         }
         try {
             if (!profile) {
@@ -147,8 +148,10 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                 fileUrl: trimmedUrl,
             });
             setDocForm({documentType: 'PILOT_CERTIFICATE', title: '', documentNumber: '', fileUrl: '', mediaAssetId: undefined});
+            return true;
         } catch (err) {
             setErrorMsg(extractActionableError(err, t('opsMarketplace.onboarding.documents.saveFirstHint')));
+            return false;
         }
     };
 
@@ -389,7 +392,8 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                     isDeleting={deleteDocument.isPending}
                     onDocFormChange={setDocForm}
                     onUploadFile={file => uploadDocumentFile.mutateAsync(file)}
-                    onAddDocument={e => void handleAddDocument(e)}
+                    onGetDocumentDownloadUrl={id => getDocumentDownloadUrl.mutateAsync(id)}
+                    onAddDocument={handleAddDocument}
                     onDeleteDocument={docId => deleteDocument.mutate(docId)}
                     onBack={() => setStep(1)}
                     onNext={() => setStep(3)}

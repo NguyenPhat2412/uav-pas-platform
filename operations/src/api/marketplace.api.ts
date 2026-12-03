@@ -1,4 +1,8 @@
-import {apiClient, API_ROUTES, uploadPresignedBinary} from '@/lib/api';
+import {apiClient, API_ROUTES} from '@/lib/api';
+import {
+    getProviderDocumentDownloadUrl,
+    uploadProviderDocumentFile,
+} from '@/api/provider-documents.api';
 import type {Mission, PageResponse, UavService} from '@/types/mission.types';
 import type {
     MarketplaceListing,
@@ -42,23 +46,8 @@ export const marketplaceApi = {
         apiClient.post<ProviderDocument>(API_ROUTES.marketplace.providerDocuments, payload),
     deleteDocument: (id: number) =>
         apiClient.delete<void>(API_ROUTES.marketplace.providerDocumentById(id)),
-    uploadDocumentFile: async (file: File): Promise<{mediaId: number}> => {
-        const mime = file.type || 'application/octet-stream';
-        const signed = await apiClient.post<{mediaId: number; url: string}>(
-            API_ROUTES.marketplace.providerDocumentUploadUrl,
-            {
-                originalName: file.name,
-                contentType: mime,
-                size: file.size,
-                type: mime === 'application/pdf' ? 'DOCUMENT' : 'IMAGE',
-            },
-        );
-        await uploadPresignedBinary(signed.url, file, mime);
-        await apiClient.post(API_ROUTES.marketplace.providerDocumentUploadConfirm(signed.mediaId));
-        return {mediaId: signed.mediaId};
-    },
-    getDocumentDownloadUrl: (id: number) =>
-        apiClient.get<{mediaId: number; url: string}>(API_ROUTES.marketplace.providerDocumentDownloadUrl(id)),
+    uploadDocumentFile: (file: File) => uploadProviderDocumentFile(file),
+    getDocumentDownloadUrl: (id: number) => getProviderDocumentDownloadUrl(id),
 
     // 2. Dịch vụ của tôi (/api/v1/marketplace/provider/listings & /from-template)
     listServiceTemplates: () =>

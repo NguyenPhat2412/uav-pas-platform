@@ -47,7 +47,10 @@ export function useProviderOnboardingActions() {
     const uploadDocumentFile = useMutation({
         mutationFn: (file: File) => marketplaceApi.uploadDocumentFile(file),
     });
-    return {upsertProfile, addDocument, deleteDocument, uploadDocumentFile};
+    const getDocumentDownloadUrl = useMutation({
+        mutationFn: (id: number) => marketplaceApi.getDocumentDownloadUrl(id),
+    });
+    return {upsertProfile, addDocument, deleteDocument, uploadDocumentFile, getDocumentDownloadUrl};
 }
 
 export function useServiceTemplates(enabled = true) {

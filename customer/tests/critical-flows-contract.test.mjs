@@ -10,10 +10,15 @@ test('critical flows: private KYC document upload uses presigned binary helper w
     assert.match(apiClient, /export async function uploadPresignedBinary\(/);
     assert.match(apiClient, /'If-None-Match': '\*'/);
 
+    const providerDocsApi = read('src/api/provider-documents.api.ts');
+    assert.match(providerDocsApi, /API_ROUTES\.marketplace\.providerDocumentUploadUrl/);
+    assert.match(providerDocsApi, /uploadPresignedBinary\(signed\.url,\s*file,\s*mime\)/);
+    assert.match(providerDocsApi, /API_ROUTES\.marketplace\.providerDocumentUploadConfirm\(signed\.mediaId\)/);
+    assert.match(providerDocsApi, /API_ROUTES\.marketplace\.providerDocumentDownloadUrl\(id\)/);
+
     const marketplaceApi = read('src/api/marketplace.api.ts');
-    assert.match(marketplaceApi, /API_ROUTES\.marketplace\.providerDocumentUploadUrl/);
-    assert.match(marketplaceApi, /uploadPresignedBinary\(signed\.url,\s*file,\s*mime\)/);
-    assert.match(marketplaceApi, /API_ROUTES\.marketplace\.providerDocumentUploadConfirm\(signed\.mediaId\)/);
+    assert.match(marketplaceApi, /uploadProviderDocumentFile/);
+    assert.match(marketplaceApi, /getProviderDocumentDownloadUrl/);
     assert.doesNotMatch(marketplaceApi, /\bfetch\(/, 'KYC presigned upload must stay in lib/api helper');
 });
 

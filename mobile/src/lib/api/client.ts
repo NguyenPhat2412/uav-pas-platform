@@ -61,15 +61,26 @@ export const apiClient = createApiClient({
     codeOf: message => (message ? apiMessageCodes[message] : undefined),
 });
 
-/** PUTs a local file (camera or photo library URI) to a signed storage URL, as the web does with a File. */
-export async function uploadToSignedUrl(signedUrl: string, fileUri: string, contentType: string): Promise<void> {
-    const file = await (await fetch(fileUri)).blob();
+/** Reads a local camera/photo library URI into a Blob so callers know its exact byte size before upload. */
+export async function readLocalBlob(fileUri: string): Promise<Blob> {
+    return (await fetch(fileUri)).blob();
+}
+
+/** PUTs a local file (camera/photo URI or pre-fetched Blob) to a signed storage URL, as the web does with a File. */
+export async function uploadToSignedUrl(
+    signedUrl: string,
+    fileOrUri: string | Blob,
+    contentType: string,
+): Promise<void> {
+    const file = typeof fileOrUri === 'string' ? await readLocalBlob(fileOrUri) : fileOrUri;
     await apiClient.request<void>(signedUrl, {
         method: 'PUT',
         headers: {'If-None-Match': '*', 'Content-Type': contentType},
         body: file,
     });
 }
+
+export {uploadProviderDocumentAsset, type ProviderDocumentUploadAsset} from './core';
 
 /**
  * An <Image> source for an API image such as the avatar (stored as /api/v1/users/{id}/avatar?v=…): the API origin is

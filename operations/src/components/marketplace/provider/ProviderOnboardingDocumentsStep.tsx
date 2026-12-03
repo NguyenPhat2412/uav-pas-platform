@@ -1,12 +1,13 @@
 'use client';
 
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {ExternalLink, FileCheck2, FileText, Image as ImageIcon, Loader2, Paperclip, Plus, Trash2, Upload, X} from 'lucide-react';
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderDocumentChecklist} from '@/components/marketplace/provider/ProviderVerificationStepper';
 import {DOCUMENT_TYPE_CODES} from '@/forms/marketplace-forms';
 import {useI18n} from '@/providers/I18nContext';
 import type {
+    ProviderDocument,
     ProviderDocumentInput,
     ProviderDocumentType,
     ProviderProfile,
@@ -24,7 +25,8 @@ interface ProviderOnboardingDocumentsStepProps {
     isDeleting: boolean;
     onDocFormChange: (updater: (prev: ProviderDocumentInput) => ProviderDocumentInput) => void;
     onUploadFile: (file: File) => Promise<{mediaId: number}>;
-    onAddDocument: (e: React.FormEvent) => void;
+    onGetDocumentDownloadUrl: (id: number) => Promise<{mediaId: number; url: string}>;
+    onAddDocument: (e: React.FormEvent) => Promise<boolean>;
     onDeleteDocument: (docId: number) => void;
     onBack: () => void;
     onNext: () => void;
@@ -38,6 +40,7 @@ export function ProviderOnboardingDocumentsStep({
     isDeleting,
     onDocFormChange,
     onUploadFile,
+    onGetDocumentDownloadUrl,
     onAddDocument,
     onDeleteDocument,
     onBack,
@@ -45,18 +48,31 @@ export function ProviderOnboardingDocumentsStep({
 }: ProviderOnboardingDocumentsStepProps) {
     const {t} = useI18n();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const previewUrlRef = useRef<string | undefined>(undefined);
+    const retriedThumbsRef = useRef<Set<number>>(new Set());
     const [uploadingFile, setUploadingFile] = useState(false);
     const [uploadErr, setUploadErr] = useState('');
+    const [freshUrls, setFreshUrls] = useState<Record<number, string>>({});
     const [uploadedFile, setUploadedFile] = useState<{
         mediaId: number;
         name: string;
         previewUrl?: string;
     } | null>(null);
 
+    useEffect(() => {
+        previewUrlRef.current = uploadedFile?.previewUrl;
+    }, [uploadedFile?.previewUrl]);
+
+    useEffect(() => {
+        return () => {
+            if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+        };
+    }, []);
+
     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         e.target.value = '';
-        if (!file) return;
+        if (!file || !profile) return;
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
         if (!allowed.includes(file.type) || file.size > 25_000_000) {
             setUploadErr('Chỉ hỗ trợ ảnh JPG/PNG/WebP hoặc PDF tối đa 25 MB.');
@@ -66,6 +82,7 @@ export function ProviderOnboardingDocumentsStep({
         setUploadingFile(true);
         try {
             const {mediaId} = await onUploadFile(file);
+            if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
             const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
             setUploadedFile({mediaId, name: file.name, previewUrl});
             onDocFormChange(s => ({
@@ -86,10 +103,44 @@ export function ProviderOnboardingDocumentsStep({
         onDocFormChange(s => ({...s, mediaAssetId: undefined}));
     };
 
-    const handleFormSubmit = (e: React.FormEvent) => {
-        onAddDocument(e);
-        if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
-        setUploadedFile(null);
+    const handleFormSubmit = async (e: React.FormEvent) => {
+        const saved = await onAddDocument(e);
+        if (saved) {
+            if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
+            setUploadedFile(null);
+        }
+    };
+
+    const openDocument = async (doc: ProviderDocument, fallbackHref: string | null) => {
+        if (!doc.mediaAssetId) {
+            if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        try {
+            const res = await onGetDocumentDownloadUrl(doc.id);
+            if (res?.url && /^https?:\/\//i.test(res.url)) {
+                setFreshUrls(prev => ({...prev, [doc.id]: res.url}));
+                window.open(res.url, '_blank', 'noopener,noreferrer');
+                return;
+            }
+        } catch (err) {
+            setUploadErr(err instanceof Error ? err.message : 'Không thể mở giấy tờ.');
+            return;
+        }
+        if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
+    };
+
+    const retryThumbOnce = async (doc: ProviderDocument) => {
+        if (!doc.mediaAssetId || retriedThumbsRef.current.has(doc.id)) return;
+        retriedThumbsRef.current.add(doc.id);
+        try {
+            const res = await onGetDocumentDownloadUrl(doc.id);
+            if (res?.url && /^https?:\/\//i.test(res.url)) {
+                setFreshUrls(prev => ({...prev, [doc.id]: res.url}));
+            }
+        } catch {
+            // Retry at most once per thumbnail.
+        }
     };
 
     return (
@@ -226,9 +277,9 @@ export function ProviderOnboardingDocumentsStep({
                         <div className="flex flex-wrap items-center gap-2.5">
                             <button
                                 type="button"
-                                disabled={uploadingFile}
+                                disabled={uploadingFile || !profile}
                                 onClick={() => fileInputRef.current?.click()}
-                                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-800 transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+                                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-800 transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {uploadingFile ? (
                                     <Loader2 size={14} className="animate-spin" aria-hidden="true"/>
@@ -237,10 +288,16 @@ export function ProviderOnboardingDocumentsStep({
                                 )}
                                 {uploadingFile ? 'Đang tải lên...' : 'Tải ảnh / PDF hồ sơ'}
                             </button>
-                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                                <ImageIcon size={12} aria-hidden="true"/>
-                                JPG, PNG, WebP, PDF (tối đa 25 MB)
-                            </span>
+                            {!profile ? (
+                                <span className="text-[11px] font-medium text-amber-700">
+                                    {t('opsMarketplace.onboarding.documents.uploadNeedsProfileHint')}
+                                </span>
+                            ) : (
+                                <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                                    <ImageIcon size={12} aria-hidden="true"/>
+                                    JPG, PNG, WebP, PDF (tối đa 25 MB)
+                                </span>
+                            )}
                         </div>
                     )}
                     <Button type="submit" variant="secondary" disabled={isSaving || uploadingFile}>
@@ -257,8 +314,9 @@ export function ProviderOnboardingDocumentsStep({
             ) : (
                 <ul className="m-0 list-none divide-y divide-slate-100 p-0">
                     {profile.documents.map(doc => {
-                        const resolvedHref = doc.downloadUrl || doc.fileUrl;
+                        const resolvedHref = freshUrls[doc.id] || doc.downloadUrl || doc.fileUrl;
                         const safeHref = resolvedHref && /^https?:\/\//i.test(resolvedHref) ? resolvedHref : null;
+                        const canOpen = Boolean(doc.mediaAssetId || safeHref);
                         const isImageThumb = Boolean(safeHref && /\.(?:png|jpe?g|webp)(?:\?.*)?$/i.test(safeHref));
                         const isApproved = doc.status === 'APPROVED';
                         const statusTone =
@@ -271,28 +329,33 @@ export function ProviderOnboardingDocumentsStep({
                             <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
                                 <div className="flex min-w-0 items-center gap-2.5">
                                     {isImageThumb && safeHref ? (
-                                        <a href={safeHref} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => void openDocument(doc, safeHref)}
+                                            aria-label={doc.title}
+                                            className="shrink-0 cursor-pointer border-0 bg-transparent p-0"
+                                        >
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
                                                 src={safeHref}
                                                 alt={doc.title}
+                                                onError={() => void retryThumbOnce(doc)}
                                                 className="h-11 w-11 rounded-control border border-slate-200 object-cover"
                                             />
-                                        </a>
+                                        </button>
                                     ) : (
                                         <FileText size={18} className="shrink-0 text-primary" aria-hidden="true"/>
                                     )}
                                     <div className="min-w-0">
-                                        {safeHref ? (
-                                            <a
-                                                href={safeHref}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1 font-semibold text-slate-900 hover:text-primary"
+                                        {canOpen ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => void openDocument(doc, safeHref)}
+                                                className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-semibold text-slate-900 hover:text-primary"
                                             >
                                                 <span className="truncate">{doc.title}</span>
                                                 <ExternalLink size={12} aria-hidden="true"/>
-                                            </a>
+                                            </button>
                                         ) : (
                                             <strong className="font-semibold text-slate-900">{doc.title}</strong>
                                         )}

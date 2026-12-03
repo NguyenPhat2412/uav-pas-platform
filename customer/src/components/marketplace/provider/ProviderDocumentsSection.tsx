@@ -1,6 +1,6 @@
 'use client';
 
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {
     AlertCircle,
     CheckCircle2,
@@ -43,6 +43,7 @@ export function ProviderDocumentsSection({
     providerType,
     isAdding,
     onUploadFile,
+    onGetDocumentDownloadUrl,
     onAddDocument,
     onDeleteDocument,
     onError,
@@ -51,6 +52,7 @@ export function ProviderDocumentsSection({
     providerType: ProviderType;
     isAdding: boolean;
     onUploadFile: (file: File) => Promise<{mediaId: number}>;
+    onGetDocumentDownloadUrl: (id: number) => Promise<{mediaId: number; url: string}>;
     onAddDocument: (input: ProviderDocumentInput) => Promise<unknown>;
     onDeleteDocument: (id: number) => void;
     onError: (msg: string) => void;
@@ -67,7 +69,52 @@ export function ProviderDocumentsSection({
         name: string;
         previewUrl?: string;
     } | null>(null);
+    const [freshUrls, setFreshUrls] = useState<Record<number, string>>({});
+    const retriedThumbsRef = useRef<Set<number>>(new Set());
+    const previewUrlRef = useRef<string | undefined>(undefined);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        previewUrlRef.current = uploadedFile?.previewUrl;
+    }, [uploadedFile?.previewUrl]);
+
+    useEffect(() => {
+        return () => {
+            if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+        };
+    }, []);
+
+    const openDocument = async (doc: ProviderDocument, fallbackHref: string | null) => {
+        if (!doc.mediaAssetId) {
+            if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        try {
+            const res = await onGetDocumentDownloadUrl(doc.id);
+            if (res?.url && /^https?:\/\//i.test(res.url)) {
+                setFreshUrls(prev => ({...prev, [doc.id]: res.url}));
+                window.open(res.url, '_blank', 'noopener,noreferrer');
+                return;
+            }
+        } catch (err) {
+            onError(extractActionableError(err, 'Không thể tải liên kết giấy tờ mới.'));
+            return;
+        }
+        if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
+    };
+
+    const retryThumbOnce = async (doc: ProviderDocument) => {
+        if (!doc.mediaAssetId || retriedThumbsRef.current.has(doc.id)) return;
+        retriedThumbsRef.current.add(doc.id);
+        try {
+            const res = await onGetDocumentDownloadUrl(doc.id);
+            if (res?.url && /^https?:\/\//i.test(res.url)) {
+                setFreshUrls(prev => ({...prev, [doc.id]: res.url}));
+            }
+        } catch {
+            // Retry at most once; leave fallback thumbnail untouched if refresh fails.
+        }
+    };
 
     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -392,8 +439,9 @@ export function ProviderDocumentsSection({
             ) : (
                 <ul className="m-0 list-none divide-y divide-slate-100 p-0">
                     {profile.documents.map(doc => {
-                        const resolvedHref = doc.downloadUrl || doc.fileUrl;
+                        const resolvedHref = freshUrls[doc.id] || doc.downloadUrl || doc.fileUrl;
                         const safeHref = resolvedHref && /^https?:\/\//i.test(resolvedHref) ? resolvedHref : null;
+                        const canOpen = Boolean(doc.mediaAssetId || safeHref);
                         const isImageThumb = Boolean(safeHref && /\.(?:png|jpe?g|webp)(?:\?.*)?$/i.test(safeHref));
                         const isApproved = doc.status === 'APPROVED';
                         const statusLabel =
@@ -412,29 +460,34 @@ export function ProviderDocumentsSection({
                             <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
                                 <div className="flex items-center gap-2.5">
                                     {isImageThumb && safeHref ? (
-                                        <a href={safeHref} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => void openDocument(doc, safeHref)}
+                                            aria-label={doc.title}
+                                            className="shrink-0 cursor-pointer border-0 bg-transparent p-0"
+                                        >
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
                                                 src={safeHref}
                                                 alt={doc.title}
+                                                onError={() => void retryThumbOnce(doc)}
                                                 className="h-11 w-11 rounded-control border border-slate-200 object-cover"
                                             />
-                                        </a>
+                                        </button>
                                     ) : (
                                         <FileText size={16} className="shrink-0 text-primary" aria-hidden="true"/>
                                     )}
                                     <div>
                                         <div>
-                                            {safeHref ? (
-                                                <a
-                                                    href={safeHref}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 font-bold text-slate-900 hover:text-primary"
+                                            {canOpen ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void openDocument(doc, safeHref)}
+                                                    className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-bold text-slate-900 hover:text-primary"
                                                 >
                                                     {doc.title}
                                                     <ExternalLink size={11} aria-hidden="true"/>
-                                                </a>
+                                                </button>
                                             ) : (
                                                 <strong className="font-bold text-slate-900">{doc.title}</strong>
                                             )}

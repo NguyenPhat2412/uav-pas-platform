@@ -1,7 +1,7 @@
-import React, {useState} from 'react';
-import {Image, StyleSheet, View} from 'react-native';
+import React, {useRef, useState} from 'react';
+import {Image, Linking, Pressable, StyleSheet, View} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import {FileCheck2, ImagePlus, Plus, Trash2, X} from 'lucide-react-native';
+import {ExternalLink, FileCheck2, ImagePlus, Plus, Trash2, X} from 'lucide-react-native';
 import {AppText, Button, Card, EmptyState, SectionTitle, TextField} from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {useI18n} from '@/providers/I18nContext';
@@ -20,6 +20,7 @@ export function ProviderKycDocumentsCard({
     documents,
     isAdding,
     onUploadAsset,
+    onGetDocumentDownloadUrl,
     onAddDocument,
     onDeleteDocument,
 }: {
@@ -28,9 +29,10 @@ export function ProviderKycDocumentsCard({
     onUploadAsset: (asset: {
         uri: string;
         fileName: string;
-        mimeType: string;
-        fileSize: number;
+        mimeType?: string | null;
+        fileSize?: number | null;
     }) => Promise<{mediaId: number}>;
+    onGetDocumentDownloadUrl: (docId: number) => Promise<{mediaId: number; url: string}>;
     onAddDocument: (input: ProviderDocumentInput, onDone: () => void) => void;
     onDeleteDocument: (docId: number) => void;
 }) {
@@ -41,6 +43,8 @@ export function ProviderKycDocumentsCard({
     const [docNumber, setDocNumber] = useState('');
     const [docUrl, setDocUrl] = useState('');
     const [uploading, setUploading] = useState(false);
+    const [freshUrls, setFreshUrls] = useState<Record<number, string>>({});
+    const retriedThumbsRef = useRef<Set<number>>(new Set());
     const [uploadedAsset, setUploadedAsset] = useState<{
         mediaId: number;
         previewUri: string;
@@ -68,14 +72,13 @@ export function ProviderKycDocumentsCard({
         const asset = result.assets[0];
         const fileName = asset.fileName || `kyc-${Date.now()}.jpg`;
         const mimeType = asset.mimeType || 'image/jpeg';
-        const fileSize = asset.fileSize && asset.fileSize > 0 ? asset.fileSize : 1;
         setUploading(true);
         try {
             const uploaded = await onUploadAsset({
                 uri: asset.uri,
                 fileName,
                 mimeType,
-                fileSize,
+                fileSize: asset.fileSize,
             });
             setUploadedAsset({mediaId: uploaded.mediaId, previewUri: asset.uri, fileName});
             if (!docTitle.trim()) {
@@ -193,22 +196,65 @@ export function ProviderKycDocumentsCard({
                 <EmptyState icon={FileCheck2} message={t('mobile.provider.noDocsYet')}/>
             ) : (
                 documents.map(doc => {
-                    const previewUrl = doc.downloadUrl || doc.fileUrl;
+                    const previewUrl = freshUrls[doc.id] || doc.downloadUrl || doc.fileUrl;
+                    const canOpen = Boolean(doc.mediaAssetId || previewUrl);
                     const showThumb = Boolean(previewUrl && IMAGE_EXT_RE.test(previewUrl));
+                    const openDocument = async () => {
+                        try {
+                            const targetUrl = doc.mediaAssetId
+                                ? (await onGetDocumentDownloadUrl(doc.id)).url
+                                : previewUrl;
+                            if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
+                                if (doc.mediaAssetId) {
+                                    setFreshUrls(prev => ({...prev, [doc.id]: targetUrl}));
+                                }
+                                await Linking.openURL(targetUrl);
+                            }
+                        } catch (err) {
+                            toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error');
+                        }
+                    };
+                    const retryThumbOnce = async () => {
+                        if (!doc.mediaAssetId || retriedThumbsRef.current.has(doc.id)) return;
+                        retriedThumbsRef.current.add(doc.id);
+                        try {
+                            const res = await onGetDocumentDownloadUrl(doc.id);
+                            if (res?.url && /^https?:\/\//i.test(res.url)) {
+                                setFreshUrls(prev => ({...prev, [doc.id]: res.url}));
+                            }
+                        } catch {
+                            // Retry at most once when cached signed thumbnail expires.
+                        }
+                    };
                     return (
                         <View key={doc.id} style={styles.docItem}>
-                            {showThumb && previewUrl ? (
-                                <Image source={{uri: previewUrl}} style={styles.thumb} resizeMode="cover"/>
-                            ) : null}
-                            <View style={styles.flex}>
-                                <AppText variant="small" style={styles.bold} numberOfLines={1}>
-                                    {doc.title}
-                                </AppText>
-                                <AppText variant="caption">
-                                    {doc.documentType} · {doc.status}
-                                    {doc.mediaAssetId ? ' · R2/MinIO' : ''}
-                                </AppText>
-                            </View>
+                            <Pressable
+                                disabled={!canOpen}
+                                onPress={() => void openDocument()}
+                                accessibilityRole="button"
+                                accessibilityLabel={doc.title}
+                                style={styles.docMain}>
+                                {showThumb && previewUrl ? (
+                                    <Image
+                                        source={{uri: previewUrl}}
+                                        style={styles.thumb}
+                                        resizeMode="cover"
+                                        onError={() => void retryThumbOnce()}
+                                    />
+                                ) : null}
+                                <View style={styles.flex}>
+                                    <View style={styles.titleRow}>
+                                        <AppText variant="small" style={styles.bold} numberOfLines={1}>
+                                            {doc.title}
+                                        </AppText>
+                                        {canOpen ? <ExternalLink size={12} color={colors.muted}/> : null}
+                                    </View>
+                                    <AppText variant="caption">
+                                        {doc.documentType} · {doc.status}
+                                        {doc.mediaAssetId ? ' · R2/MinIO' : ''}
+                                    </AppText>
+                                </View>
+                            </Pressable>
                             <Button
                                 size="sm"
                                 tone="ghost"
@@ -226,6 +272,8 @@ export function ProviderKycDocumentsCard({
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
+    docMain: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    titleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     bold: {fontWeight: '700', color: colors.text},
     uploadedPreview: {
         flexDirection: 'row',

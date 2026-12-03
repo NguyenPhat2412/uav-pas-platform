@@ -120,6 +120,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "api/provider-documents.api.ts",
+    "source": "customer",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "api/sar.api.ts",
     "source": "operations",
     "targets": [

@@ -111,6 +111,7 @@
         "add": "Add Document",
         "empty": "No documents attached yet. Save step 1 first, then add documents here.",
         "saveFirstHint": "Click Next on Step 1 to initialize your profile before attaching documents.",
+        "uploadNeedsProfileHint": "Save your profile in step 1 first",
         "types": {
           "BUSINESS_LICENSE": "Business Registration",
           "IDENTITY_CARD": "Representative ID Card",
