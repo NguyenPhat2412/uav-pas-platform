@@ -277,6 +277,27 @@ trên chính nó cũng chết theo và không báo được.
 - Thêm một monitor cho `https://uav.all1.vn/` (trang web, mong đợi 200).
 - Bật cảnh báo qua email/Telegram, và cảnh báo hết hạn SSL nếu dịch vụ có (thường báo trước 14 ngày).
 
+Bổ sung song song với giám sát ngoài VPS, cài script nội bộ `deploy/scripts/healthcheck-cron.sh` chạy mỗi phút để kiểm tra `/actuator/health`, trang gốc 3 cổng web (`customer`, `operations`, `admin`) và dung lượng ổ đĩa VPS (cảnh báo khi vượt `85%`, vì PostgreSQL và thư mục backup cùng nằm trên ổ đĩa này). Script lưu trạng thái tại `/var/tmp/uav-pas-healthcheck` để mỗi sự cố chỉ báo 1 lần và tự báo lại khi hệ thống phục hồi:
+
+```bash
+chmod 700 /opt/uav-pas/deploy/scripts/healthcheck-cron.sh
+# Tạo file chứa webhook (Slack / Discord / Telegram gateway tương thích JSON {"text": ...}), chỉ root đọc được:
+cat > /opt/uav-pas/deploy/.env.alerts <<'EOF'
+ALERT_WEBHOOK_URL=https://hooks.slack.com/services/REPLACE/ME/HERE
+EOF
+chmod 600 /opt/uav-pas/deploy/.env.alerts
+
+# Cài cron chạy mỗi phút (không truyền URL webhook trực tiếp trên dòng lệnh crontab):
+cat > /etc/cron.d/uav-pas-healthcheck <<'CRON'
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+* * * * * root set -a; source /opt/uav-pas/deploy/.env.alerts; set +a; /opt/uav-pas/deploy/scripts/healthcheck-cron.sh >> /var/log/uav-pas-healthcheck.log 2>&1 || true
+CRON
+chmod 644 /etc/cron.d/uav-pas-healthcheck
+```
+
+> Luôn giữ dịch vụ uptime **bên ngoài VPS** (UptimeRobot / Better Stack) song song với cron trên — nếu cả VPS mất điện hoặc rớt mạng, cron cục bộ sẽ không gửi được cảnh báo.
+
 Nếu muốn tự host, chạy **Uptime Kuma** trên VPS, chỉ mở trên 127.0.0.1 và truy cập qua SSH tunnel:
 
 ```bash
