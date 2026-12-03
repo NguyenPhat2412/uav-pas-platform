@@ -24,7 +24,7 @@ export const Badge: React.FC<BadgeProps> = ({
     const variants = {
         default: 'bg-surface-container text-on-surface-variant',
         primary: 'bg-primary/10 text-primary border border-primary/20',
-        secondary: 'bg-secondary-container text-on-secondary-container',
+        secondary: 'bg-slate-100 text-slate-700 border border-slate-200',
         success: 'bg-success/10 text-success border border-success/20',
         warning: 'bg-warning/10 text-warning border border-warning/20',
         error: 'bg-danger/10 text-danger border border-danger/20',

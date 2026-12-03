@@ -13,7 +13,7 @@ import {
     resolveAirframeClass,
     type UavAirframeClass,
     type UavAttitudeState,
-} from '@/utils/uav/uav-3d-model';
+} from '@/utils/uav-3d-model';
 
 type CameraPreset = 'iso' | 'top' | 'front' | 'side';
 type ViewerTab = '3d' | 'blueprint' | 'turnaround';
@@ -261,12 +261,12 @@ function ThreeUavCanvas({
                     className="object-contain p-4"
                 />
             )}
-            <div className="pointer-events-none absolute left-3 top-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-400 backdrop-blur-xs">
+            <div className="pointer-events-none absolute left-3 top-2.5 flex flex-col items-start gap-1">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-400 backdrop-blur-xs">
                     <span className={`h-1.5 w-1.5 rounded-full ${spinning ? 'bg-sky-400 animate-ping' : 'bg-slate-400'}`}/>
                     3D WEBGL · {serial}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-slate-900/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-100 backdrop-blur-xs">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-white/20 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-100 backdrop-blur-xs">
                     {AIRFRAME_LABELS[airframeClass]}
                 </span>
             </div>
