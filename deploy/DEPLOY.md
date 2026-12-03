@@ -247,6 +247,20 @@ $C psql -U uav_pas -d uav_pas_restore_test -c "SELECT count(*) FROM users;"
 $C dropdb -U uav_pas uav_pas_restore_test
 ```
 
+**9.5. Kiểm tra khôi phục tự động hằng tuần (`deploy/scripts/verify-backup.sh`)**
+
+Để không bao giờ chạm vào container PostgreSQL production, chạy script độc lập `deploy/scripts/verify-backup.sh` (tự tạo container `postgres:16-alpine` tạm, bung bản backup mới nhất, đếm số bản ghi `users`, `missions`, `flyway_schema_history`, rồi tự xóa container tạm):
+
+```bash
+BACKUP_DIR=/opt/uav-pas/backups /opt/uav-pas/deploy/scripts/verify-backup.sh
+```
+
+Lịch đề xuất: chạy **hằng tuần** (ví dụ 04:30 sáng Chủ nhật) qua cron:
+
+```cron
+30 4 * * 0 BACKUP_DIR=/opt/uav-pas/backups /opt/uav-pas/deploy/scripts/verify-backup.sh >> /var/log/uav-pas-verify-backup.log 2>&1
+```
+
 ## 10. Giám sát
 
 Ứng dụng không được phép điều khiển Docker hay chạy lệnh trên VPS. Trang **Quản trị → Hạ tầng** chỉ *đọc*:
