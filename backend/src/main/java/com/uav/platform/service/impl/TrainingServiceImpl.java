@@ -625,11 +625,11 @@ public class TrainingServiceImpl implements TrainingService {
         }
     }
 
-    private String writeJson(Object value) {
+    String writeJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (Exception ex) {
-            return "[]";
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalStateException("Failed to serialize training JSON payload", ex);
         }
     }
 

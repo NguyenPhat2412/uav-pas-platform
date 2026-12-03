@@ -19,6 +19,7 @@ import com.uav.platform.service.SystemHealthService;
 import com.uav.platform.service.TlsCertificateService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Service;
 
@@ -30,6 +31,7 @@ import java.util.*;
 
 import javax.sql.DataSource;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SystemHealthServiceImpl implements SystemHealthService {
@@ -273,6 +275,7 @@ public class SystemHealthServiceImpl implements SystemHealthService {
                     (System.nanoTime() - start) / 1_000_000,
                     result.details());
         } catch (Exception failure) {
+            log.warn("Health check '{}' failed: {}", key, failure.getClass().getSimpleName());
             return new Component(
                     key,
                     "DOWN",

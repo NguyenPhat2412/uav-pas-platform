@@ -117,7 +117,10 @@ public class TlsCertificateServiceImpl implements TlsCertificateService {
                 }
             }
         } catch (Exception unreachable) {
-            log.debug("TLS probe failed: {}", unreachable.getClass().getSimpleName());
+            log.warn(
+                    "TLS probe failed for host={}: {}",
+                    uri.getHost(),
+                    unreachable.getClass().getSimpleName());
             return unknown("UNREACHABLE", now, unreachable.getClass().getSimpleName());
         }
     }
