@@ -97,6 +97,8 @@ public interface IGenericDao<PK, T> {
 
     void refresh(T entity);
 
+    boolean isManaged(T entity);
+
     void refreshForUpdate(T entity);
 
     void forceIncrementLock(T entity);

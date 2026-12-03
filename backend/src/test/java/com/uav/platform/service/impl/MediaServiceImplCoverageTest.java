@@ -188,6 +188,7 @@ class MediaServiceImplCoverageTest {
         // EntityManager refresh flips asset to deleted -> triggers post-lock deleted check
         MediaAsset stale = asset(5L, false, false);
         when(repository.findById(5L)).thenReturn(Optional.of(stale));
+        when(repository.isManaged(stale)).thenReturn(true);
         doAnswer(
                         inv -> {
                             stale.setDeleted(true);
@@ -271,6 +272,7 @@ class MediaServiceImplCoverageTest {
         // Post-lock deleted check in confirm
         MediaAsset stale = asset(3L, false, false);
         when(repository.findById(3L)).thenReturn(Optional.of(stale));
+        when(repository.isManaged(stale)).thenReturn(true);
         doAnswer(
                         inv -> {
                             stale.setDeleted(true);

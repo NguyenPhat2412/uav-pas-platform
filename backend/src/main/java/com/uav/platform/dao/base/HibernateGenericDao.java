@@ -422,13 +422,18 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean isManaged(T entity) {
+        return entity != null && currentSession().contains(entity);
+    }
+
+    @Override
     @Transactional
     public void refreshForUpdate(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();
-        if (session.contains(entity)) {
-            session.refresh(entity, LockModeType.PESSIMISTIC_WRITE);
-        }
+        Assert.state(session.contains(entity), "Entity must be managed to lock it");
+        session.refresh(entity, LockModeType.PESSIMISTIC_WRITE);
     }
 
     @Override
@@ -436,9 +441,8 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     public void forceIncrementLock(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();
-        if (session.contains(entity)) {
-            session.lock(entity, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
-        }
+        Assert.state(session.contains(entity), "Entity must be managed to lock it");
+        session.lock(entity, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
     }
 
     // ---- Protected Hibernate helpers for concrete *DaoImpl subclasses ----

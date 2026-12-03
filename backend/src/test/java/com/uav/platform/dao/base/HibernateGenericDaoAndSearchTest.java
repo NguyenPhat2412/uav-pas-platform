@@ -270,4 +270,29 @@ class HibernateGenericDaoAndSearchTest {
         assertNotNull(
                 missionDao.search("customer.username==nobody", 0, 5, "customer.username", "ASC"));
     }
+
+    @Test
+    void forceIncrementLockAndRefreshForUpdateThrowForDetachedEntity() {
+        AppUser saved =
+                userDao.saveAndFlush(
+                        newUser("detach_lock", UserRole.ROLE_PILOT, UserStatus.ACTIVE));
+        assertTrue(userDao.isManaged(saved));
+
+        entityManager.detach(saved);
+        assertFalse(userDao.isManaged(saved));
+
+        org.springframework.dao.InvalidDataAccessApiUsageException lockError =
+                assertThrows(
+                        org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                        () -> userDao.forceIncrementLock(saved));
+        assertInstanceOf(IllegalStateException.class, lockError.getCause());
+        assertTrue(lockError.getCause().getMessage().contains("managed"));
+
+        org.springframework.dao.InvalidDataAccessApiUsageException refreshError =
+                assertThrows(
+                        org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                        () -> userDao.refreshForUpdate(saved));
+        assertInstanceOf(IllegalStateException.class, refreshError.getCause());
+        assertTrue(refreshError.getCause().getMessage().contains("managed"));
+    }
 }
