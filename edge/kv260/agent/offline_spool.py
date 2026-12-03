@@ -4,11 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import logging
 from pathlib import Path
 import sqlite3
 import threading
 import time
 from typing import Any, Callable, Iterable, Optional
+
+logger = logging.getLogger(__name__)
 
 
 SPOOL_KIND_TELEMETRY = "TELEMETRY"
@@ -74,13 +77,40 @@ class OfflineSpool:
         self._lock = threading.RLock()
         self._evicted_total = 0
 
-        self._conn = sqlite3.connect(
+        self._conn = self._open_connection()
+        try:
+            self._init_schema()
+        except sqlite3.DatabaseError as exc:
+            if self._db_str == ":memory:":
+                raise
+            self._recover_corrupt_db(exc)
+
+    def _open_connection(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(
             self._db_str,
             timeout=10.0,
             isolation_level=None,
             check_same_thread=False,
         )
-        self._conn.row_factory = sqlite3.Row
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _recover_corrupt_db(self, exc: Exception) -> None:
+        logger.warning("Corrupted offline spool DB at %s (%s); quarantining and recreating", self._db_str, exc)
+        try:
+            self._conn.close()
+        except Exception:
+            pass
+        db_path = Path(self._db_str)
+        stamp = int(time.time() * 1000)
+        quarantine = db_path.with_name(f"{db_path.name}.corrupt.{stamp}")
+        if db_path.exists():
+            db_path.replace(quarantine)
+        for suffix in ("-wal", "-shm"):
+            sidecar = Path(f"{self._db_str}{suffix}")
+            if sidecar.exists():
+                sidecar.unlink()
+        self._conn = self._open_connection()
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -241,22 +271,31 @@ class OfflineSpool:
             ).fetchall()
 
         entries: list[SpoolEntry] = []
+        corrupt_ids: list[int] = []
         for r in rows:
             next_retry = float(r["next_retry_at"])
             if not force_ready and next_retry > float(ts):
                 break
+            try:
+                payload = json.loads(r["payload_json"])
+            except (json.JSONDecodeError, TypeError) as exc:
+                logger.warning("Dropping corrupted spool row id=%s (%s)", r["id"], exc)
+                corrupt_ids.append(int(r["id"]))
+                continue
             entries.append(
                 SpoolEntry(
                     id=int(r["id"]),
                     kind=str(r["kind"]),
                     target_id=int(r["target_id"]),
-                    payload=json.loads(r["payload_json"]),
+                    payload=payload,
                     attempts=int(r["attempts"]),
                     next_retry_at=next_retry,
                     last_error=r["last_error"],
                     created_at=float(r["created_at"]),
                 )
             )
+        if corrupt_ids:
+            self.ack_many(corrupt_ids)
         return entries
 
     def ack(self, row_id: int) -> bool:

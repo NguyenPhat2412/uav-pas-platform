@@ -24,7 +24,7 @@ from .offline_spool import (
 
 logger = logging.getLogger(__name__)
 
-RETRYABLE_HTTP_STATUSES = frozenset({408, 425, 429, 500, 502, 503, 504})
+RETRYABLE_HTTP_STATUSES = frozenset({401, 408, 425, 429, 500, 502, 503, 504})
 
 
 class CloudApiError(RuntimeError):
