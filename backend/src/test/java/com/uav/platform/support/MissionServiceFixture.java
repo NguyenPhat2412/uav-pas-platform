@@ -21,7 +21,9 @@ import com.uav.platform.service.NotificationService;
 import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.impl.*;
 
-/** Keeps unit-test fixture wiring outside the production service constructors. */
+/**
+ * Keeps unit-test fixture wiring outside the production service constructors.
+ */
 public final class MissionServiceFixture {
     private MissionServiceFixture() {}
 

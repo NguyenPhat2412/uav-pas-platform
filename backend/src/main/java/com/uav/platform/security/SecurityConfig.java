@@ -145,6 +145,8 @@ public class SecurityConfig {
                                                 ApiRoutes.Health.ENDPOINT,
                                                 ApiRoutes.Health.LIVENESS)
                                         .permitAll()
+                                        .requestMatchers("/actuator/prometheus")
+                                        .hasRole("ADMIN")
                                         .requestMatchers(ApiRoutes.SWAGGER_WHITELIST)
                                         .permitAll()
                                         .requestMatchers(ApiRoutes.PUBLIC_AUTH_WHITELIST)

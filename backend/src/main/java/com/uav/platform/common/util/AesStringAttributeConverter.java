@@ -31,7 +31,7 @@ public class AesStringAttributeConverter implements AttributeConverter<String, S
             return dbData;
         }
         try {
-            return AesCryptoRegistry.currentCipher().decryptTagged(dbData);
+            return AesCryptoRegistry.decryptTagged(dbData);
         } catch (GeneralSecurityException ex) {
             throw new IllegalStateException("Failed to AES-decrypt entity attribute", ex);
         }
