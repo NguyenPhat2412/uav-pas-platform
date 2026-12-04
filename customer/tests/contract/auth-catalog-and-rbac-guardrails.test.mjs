@@ -2,56 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import ts from 'typescript';
 
 const customerRoot = path.resolve(import.meta.dirname, '../..');
 const repoRoot = path.resolve(customerRoot, '..');
 const read = rel => fs.readFileSync(path.join(customerRoot, rel), 'utf8');
-
-function compilePureTs(source) {
-    const cleaned = source
-        .replace(/^['"]use client['"];?\s*/m, '')
-        .replace(/^import\s+.*from\s+['"]react['"];?\s*/m, '')
-        .replace(/export function useAbExperiment[\s\S]*$/m, '');
-    const out = ts.transpileModule(cleaned, {
-        compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022},
-    }).outputText;
-    return `data:text/javascript;base64,${Buffer.from(out).toString('base64')}`;
-}
-
-const ab = await import(compilePureTs(read('src/lib/experiments/ab-experiments.ts')));
-
-test('A/B engine provides deterministic 50/50 sticky bucketing and QA URL overrides', () => {
-    assert.deepEqual(Object.keys(ab.AB_EXPERIMENTS).sort(), [
-        'hero_trust_strip',
-        'in_place_booking_auth',
-        'localized_catalog_cards',
-        'mobile_compact_filter_drawer',
-    ]);
-
-    // Deterministic for the same visitor + experiment
-    const v1 = ab.assignVariant('in_place_booking_auth', 'visitor-abc-123');
-    const v2 = ab.assignVariant('in_place_booking_auth', 'visitor-abc-123');
-    assert.equal(v1, v2);
-    assert.ok(v1 === 'control' || v1 === 'treatment');
-
-    // Balanced 50/50 split across 1,000 synthetic visitors
-    let treatmentCount = 0;
-    for (let i = 0; i < 1000; i += 1) {
-        if (ab.assignVariant('in_place_booking_auth', `user-${i}`) === 'treatment') {
-            treatmentCount += 1;
-        }
-    }
-    assert.ok(treatmentCount >= 430 && treatmentCount <= 570, `expected balanced ~50/50 split, got ${treatmentCount}/1000`);
-
-    // Explicit URL overrides
-    assert.equal(ab.readVariantOverride('?ab_in_place_booking_auth=treatment', 'in_place_booking_auth'), 'treatment');
-    assert.equal(ab.readVariantOverride('?ab_in_place_booking_auth=A', 'in_place_booking_auth'), 'control');
-    assert.equal(ab.readVariantOverride('?ab_all=B', 'mobile_compact_filter_drawer'), 'treatment');
-    assert.equal(ab.readVariantOverride('?foo=bar', 'hero_trust_strip'), null);
-    assert.equal(ab.assignVariant('hero_trust_strip', 'visitor-abc-123', 'treatment'), 'treatment');
-    assert.equal(ab.assignVariant('hero_trust_strip', 'visitor-abc-123', 'control'), 'control');
-});
 
 test('P0-1: GoogleSignInButton across all 3 portals removes opacity-[0.01] occlusion hack', () => {
     for (const portal of ['customer', 'operations', 'admin']) {

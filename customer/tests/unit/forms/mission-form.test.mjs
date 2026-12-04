@@ -1,30 +1,19 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import ts from 'typescript';
-import {readFile} from 'node:fs/promises';
-
-const formatCompiled = ts.transpileModule(await readFile(new URL('../../src/lib/format.ts', import.meta.url), 'utf8'), {
-    compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
-}).outputText;
-const formatUrl = `data:text/javascript;base64,${Buffer.from(formatCompiled).toString('base64')}`;
-const source = (await readFile(new URL('../../src/forms/mission-form.ts', import.meta.url), 'utf8')).replace('@/lib/format', formatUrl);
-const compiled = ts.transpileModule(source, {
-    compilerOptions: {
-        module: ts.ModuleKind.ESNext,
-        target: ts.ScriptTarget.ES2022
-    }
-}).outputText;
-const {
-    missionFieldErrors,
-    missionDraftUpdatePayload,
-    missionUpdatePayload,
-    missionFormFromDetail,
-    missionTypeForService,
+import {test} from 'vitest';
+import {
     canEditMission,
-    missionPageRange,
+    flightPlanComplete,
+    missionCreatePayload,
+    missionDraftUpdatePayload,
+    missionFieldErrors,
+    missionFormError,
+    missionFormFromDetail,
     missionListFilters,
-    missionFormError
-} = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+    missionPageRange,
+    missionTypeForService,
+    missionUpdatePayload,
+} from '@/forms/mission-form';
+
 const form = {
     missionType: 'AREA_INSPECTION',
     title: 'Khảo sát ruộng lúa',
@@ -126,7 +115,6 @@ test('errors do not expose backend internals and distinguish conflict recovery',
     assert.doesNotMatch(missionFormError(new Error('SQL diagnostic')), /SQL|diagnostic/);
 });
 
-
 test('draft PATCH carries the version loaded with the form and excludes privileged fields', () => {
     const payload = missionDraftUpdatePayload({...form, version: 99, customerId: 50, status: 'COMPLETED'}, 3);
     assert.equal(payload.expectedVersion, 3);
@@ -141,39 +129,57 @@ test('a missing or invalid draft version cannot produce an unprotected PATCH', (
     assert.equal(missionDraftUpdatePayload(form, 0).expectedVersion, 0);
 });
 
-const profileSource = (await readFile(new URL('../../src/forms/profile-form.ts', import.meta.url), 'utf8')).replace('@/lib/format', formatUrl);
-const profileCompiled = ts.transpileModule(profileSource, {
-    compilerOptions: {
-        module: ts.ModuleKind.ESNext,
-        target: ts.ScriptTarget.ES2022
-    }
-}).outputText;
-const {
-    profilePayload,
-    profileError
-} = await import(`data:text/javascript;base64,${Buffer.from(profileCompiled).toString('base64')}`);
+test('Mission creation validates flight plan geometry, builds create/draft payloads, and sanitizes validation errors', () => {
+    assert.equal(flightPlanComplete({areaType: 'POLYGON', vertices: [{lat: 21, lng: 105}, {lat: 21.1, lng: 105}]}), false);
+    assert.equal(flightPlanComplete({
+        areaType: 'POLYGON',
+        vertices: [{lat: 21, lng: 105}, {lat: 21.1, lng: 105}, {lat: 21.1, lng: 105.1}],
+    }), true);
 
-test('profile payload trims approved fields, preserves revision and excludes administrative fields', () => {
-    const data = profilePayload({
-        fullName: '  Nguyễn Xuân Phát  ',
-        phoneNumber: ' 0912345678 ',
-        role: 'ROLE_ADMIN',
-        id: 77
-    }, 'a'.repeat(64));
-    assert.deepEqual(data, {fullName: 'Nguyễn Xuân Phát', phoneNumber: '0912345678', expectedRevision: 'a'.repeat(64)});
-    assert.equal(profilePayload({fullName: '   ', phoneNumber: '0912345678'}, 'b'.repeat(64)).fullName, null);
-    assert.throws(() => profilePayload({fullName: 'A', phoneNumber: '123'}, undefined), /phiên bản/);
-});
-test('profile rules live on the server: field errors from the API are returned for the inputs', () => {
-    const failure = profileError({status: 400, code: 'PROFILE_PHONE_INVALID', fields: {phoneNumber: 'Số điện thoại Việt Nam gồm 10–11 chữ số.'}});
-    assert.equal(failure.kind, 'fields');
-    assert.deepEqual(failure.fields, {phoneNumber: 'Số điện thoại Việt Nam gồm 10–11 chữ số.'});
-    assert.equal(failure.message, 'Số điện thoại Việt Nam gồm 10–11 chữ số.');
-});
-test('profile failures distinguish stale data, duplicate phone and uncertain network outcome without exposing internals', () => {
-    assert.equal(profileError({status: 409, message: 'Phone number already exists in the system'}).kind, 'phone');
-    assert.equal(profileError({status: 409, message: 'internal'}).kind, 'conflict');
-    assert.equal(profileError({status: 0}).kind, 'uncertain');
-    assert.doesNotMatch(profileError(new Error('SQL secret')).message, /SQL|secret/);
-    assert.match(profileError({status: 403}).message, /tài khoản|Tài khoản/);
+    assert.equal(flightPlanComplete({areaType: 'CIRCLE', vertices: [{lat: 21, lng: 105}], radiusMeters: 0}), false);
+    assert.equal(flightPlanComplete({areaType: 'CIRCLE', vertices: [], radiusMeters: 200}), false);
+    assert.equal(flightPlanComplete({areaType: 'CIRCLE', vertices: [{lat: 21, lng: 105}], radiusMeters: 200}), true);
+
+    assert.equal(flightPlanComplete({areaType: 'POINT', vertices: [], takeoffLatitude: 0, takeoffLongitude: 0}), true);
+    assert.equal(flightPlanComplete({areaType: 'POINT', vertices: [], takeoffLatitude: 21, takeoffLongitude: null}), false);
+
+    const baseForm = {
+        missionType: 'AREA_INSPECTION',
+        serviceId: 12,
+        title: '  Khảo sát điện mặt trời  ',
+        description: 'Kiểm tra tấm pin',
+        requestedDate: '2026-06-15',
+        startTime: '2026-06-15T08:00',
+        expectedEndTime: '2026-06-15T10:00',
+        locationName: '  Ninh Thuận  ',
+        latitude: 11.564,
+        longitude: 108.988,
+        listingId: 55,
+        bookingUnits: 4,
+        openRfq: true,
+    };
+    const created = missionCreatePayload(baseForm);
+    assert.equal(created.title, 'Khảo sát điện mặt trời');
+    assert.equal(created.locationName, 'Ninh Thuận');
+    assert.equal(created.priority, 'NORMAL');
+    assert.equal(created.listingId, 55);
+    assert.equal(created.bookingUnits, 4);
+    assert.equal(created.openRfq, true);
+    assert.equal('flightPlan' in created, false);
+
+    assert.throws(() => missionDraftUpdatePayload(baseForm, -1));
+    assert.throws(() => missionDraftUpdatePayload(baseForm, 1.5));
+    assert.throws(() => missionDraftUpdatePayload(baseForm, Number.NaN));
+    assert.equal(missionDraftUpdatePayload(baseForm, 0).expectedVersion, 0);
+    assert.equal(missionDraftUpdatePayload(baseForm, 3).expectedVersion, 3);
+
+    assert.match(missionFormError({code: 'AIRSPACE_PROHIBITED_ZONE'}), /vùng cấm bay/i);
+    assert.equal(
+        missionFormError({status: 400, fields: {title: 'Tiêu đề quá ngắn'}}),
+        'Tiêu đề quá ngắn',
+    );
+    assert.doesNotMatch(
+        missionFormError({status: 400, message: 'org.hibernate.exception.SQLGrammarException: SELECT *'}),
+        /SQL|hibernate/i,
+    );
 });

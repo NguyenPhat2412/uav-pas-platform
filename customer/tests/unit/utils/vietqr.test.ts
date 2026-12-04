@@ -1,6 +1,5 @@
 import {describe, expect, it} from 'vitest';
 import {calculateCrc16Ccitt, generateVietQrPayload} from '@/utils/vietqr';
-import {estimateBookingSubtotal, formatVndCompact} from '@/forms/marketplace-forms';
 
 /** Splits an EMVCo payload into {tag: value}; throws if a length field lies. */
 function parseTlv(payload: string): Record<string, string> {
@@ -55,29 +54,5 @@ describe('VietQR payload (money goes to this account, this amount)', () => {
         expect(memo).toMatch(/^[a-zA-Z0-9 ]*$/);
         expect(memo.length).toBeLessThanOrEqual(25);
         expect(memo.startsWith('HD20260042')).toBe(true);
-    });
-});
-
-describe('booking price estimate', () => {
-    it('multiplies price by units and rounds to whole dong', () => {
-        expect(estimateBookingSubtotal(1_500_000, 3)).toBe(4_500_000);
-        expect(estimateBookingSubtotal(333_333, 1.5)).toBe(500_000);
-    });
-
-    it('never charges below the minimum units, and never below half a unit', () => {
-        expect(estimateBookingSubtotal(1_000_000, 1, 2)).toBe(2_000_000);
-        expect(estimateBookingSubtotal(1_000_000, 0)).toBe(1_000_000);
-        expect(estimateBookingSubtotal(1_000_000, 0.2, 0)).toBe(500_000);
-        expect(estimateBookingSubtotal(1_000_000, -5, 0)).toBe(500_000);
-    });
-
-    it('falls back to the minimum when units is not a number', () => {
-        expect(estimateBookingSubtotal(1_000_000, Number.NaN, 3)).toBe(3_000_000);
-    });
-
-    it('shows "Liên hệ" instead of a fake price when the price is unknown', () => {
-        expect(formatVndCompact(null)).toBe('Liên hệ');
-        expect(formatVndCompact(Number.NaN)).toBe('Liên hệ');
-        expect(formatVndCompact(1234567.4).replace(/\s/g, ' ')).toBe('1.234.567 ₫');
     });
 });

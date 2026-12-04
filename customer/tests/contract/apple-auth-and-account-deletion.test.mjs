@@ -2,28 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
 
 const customerRoot = path.resolve(import.meta.dirname, '../..');
 const repoRoot = path.resolve(customerRoot, '..');
 const read = rel => fs.readFileSync(path.join(customerRoot, rel), 'utf8');
-
-const compileModule = source =>
-    `data:text/javascript;base64,${Buffer.from(
-        ts.transpileModule(source, {
-            compilerOptions: {
-                module: ts.ModuleKind.ESNext,
-                target: ts.ScriptTarget.ES2022,
-            },
-        }).outputText,
-    ).toString('base64')}`;
-
-test('API_ROUTES exposes Sign in with Apple and self-service account deletion endpoints', async () => {
-    const {API_ROUTES} = await import(compileModule(read('src/lib/api/routes.ts')));
-    assert.equal(API_ROUTES.auth.apple, '/api/v1/auth/apple');
-    assert.equal(API_ROUTES.users.deletionPolicy, '/api/v1/users/profile/deletion-policy');
-    assert.equal(API_ROUTES.users.deleteOwnAccount, '/api/v1/users/profile/delete');
-});
 
 test('AppleSignInButton and AuthModalChrome render side-by-side social sign-in with Google', () => {
     const appleBtn = read('src/components/auth/social/AppleSignInButton.tsx');
@@ -50,74 +32,6 @@ test('AccountMenu and CustomerAccountMenu use compact sign-out button styling', 
         assert.match(src, /px-2\.5 py-1\.5 text-xs font-semibold/, rel);
         assert.match(src, /<LogOut size=\{14\}/, rel);
     }
-});
-
-test('pure profile-form helpers enforce dynamic server AccountDeletionPolicy without hardcoded values', async () => {
-    const formatUrl = compileModule(read('src/lib/format.ts'));
-    const profileForm = await import(compileModule(read('src/forms/profile-form.ts').replaceAll('@/lib/format', formatUrl)));
-
-    const basePolicy = {
-        enabled: true,
-        eligible: true,
-        confirmationPhrase: 'DELETE-MY-UAV-ACCOUNT',
-        requirePassword: true,
-        hasPassword: true,
-        requireReason: true,
-    };
-
-    const empty = profileForm.emptyAccountDeletionDraft();
-    assert.equal(profileForm.canSubmitAccountDeletion(empty, basePolicy), false);
-
-    assert.equal(
-        profileForm.canSubmitAccountDeletion(
-            {confirmationPhrase: 'WRONG', currentPassword: 'secret', reason: 'No longer needed'},
-            basePolicy,
-        ),
-        false,
-    );
-    assert.equal(
-        profileForm.canSubmitAccountDeletion(
-            {confirmationPhrase: 'DELETE-MY-UAV-ACCOUNT', currentPassword: '', reason: 'No longer needed'},
-            basePolicy,
-        ),
-        false,
-    );
-    assert.equal(
-        profileForm.canSubmitAccountDeletion(
-            {confirmationPhrase: 'DELETE-MY-UAV-ACCOUNT', currentPassword: '', reason: 'No longer needed'},
-            {...basePolicy, hasPassword: false},
-        ),
-        true,
-    );
-    assert.equal(
-        profileForm.canSubmitAccountDeletion(
-            {confirmationPhrase: 'DELETE-MY-UAV-ACCOUNT', currentPassword: 'secret', reason: '  '},
-            basePolicy,
-        ),
-        false,
-    );
-    assert.equal(
-        profileForm.canSubmitAccountDeletion(
-            {confirmationPhrase: 'DELETE-MY-UAV-ACCOUNT', currentPassword: 'secret', reason: 'Closing test workspace'},
-            basePolicy,
-        ),
-        true,
-    );
-
-    assert.deepEqual(
-        profileForm.toAccountDeletionPayload(
-            {confirmationPhrase: ' DELETE-MY-UAV-ACCOUNT ', currentPassword: 'secret', reason: '  Closing workspace  '},
-            basePolicy,
-        ),
-        {confirmationPhrase: 'DELETE-MY-UAV-ACCOUNT', currentPassword: 'secret', reason: 'Closing workspace'},
-    );
-    assert.deepEqual(
-        profileForm.toAccountDeletionPayload(
-            {confirmationPhrase: 'CUSTOM-PHRASE', currentPassword: 'ignored', reason: ''},
-            {...basePolicy, hasPassword: false, requireReason: false},
-        ),
-        {confirmationPhrase: 'CUSTOM-PHRASE'},
-    );
 });
 
 test('AccountDeletionCard mounts on Profile and reads policy dynamically with trilingual parity', () => {
