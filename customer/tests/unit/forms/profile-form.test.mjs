@@ -111,4 +111,19 @@ test('pure profile-form helpers enforce dynamic server AccountDeletionPolicy wit
         ),
         {confirmationPhrase: 'CUSTOM-PHRASE'},
     );
+
+    assert.equal(profileForm.canSubmitAccountDeletion({confirmationPhrase: 'DELETE-MY-UAV-ACCOUNT', currentPassword: 's', reason: 'r'}, {...basePolicy, enabled: false}), false);
+    assert.deepEqual(profileForm.accountDeletionFieldErrors({fields: {confirmationPhrase: 'Mismatch'}}), {confirmationPhrase: 'Mismatch'});
+    assert.equal(profileForm.accountDeletionFieldErrors(null), null);
+    assert.deepEqual(profileForm.billingProfileFieldErrors({fields: {taxCode: 'Invalid'}}), {taxCode: 'Invalid'});
+    assert.equal(profileForm.billingProfileFieldErrors({}), null);
+
+    const pwdDraft = profileForm.emptyPasswordChangeDraft();
+    assert.equal(profileForm.canSubmitPasswordChange(pwdDraft), false);
+    assert.equal(profileForm.canSubmitPasswordChange({currentPassword: 'a', newPassword: 'b', confirmPassword: 'b'}), true);
+    assert.deepEqual(profileForm.toPasswordChangePayload({currentPassword: 'a', newPassword: 'b', confirmPassword: 'c'}), {current: 'a', next: 'b', confirm: 'c'});
+    assert.deepEqual(profileForm.passwordChangeFieldErrors({fields: {newPassword: 'Weak'}}), {newPassword: 'Weak'});
+    assert.equal(profileForm.passwordChangeFieldErrors(null), null);
+    assert.equal(profileForm.profileError({status: 401}).kind, 'other');
+    assert.equal(profileForm.profileError({status: 422}).kind, 'other');
 });
