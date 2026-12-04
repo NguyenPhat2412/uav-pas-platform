@@ -142,7 +142,7 @@ export function ProjectStepPanel({
 const QUICK_REGION_PRESETS = [
     {label: 'TP. Hồ Chí Minh', lat: 10.7769, lng: 106.7009}, {label: 'Hà Nội', lat: 21.0285, lng: 105.8542},
     {label: 'Đà Nẵng', lat: 16.0544, lng: 108.2022}, {label: 'Cần Thơ', lat: 10.0452, lng: 105.7469},
-    {label: 'Bình Dương', lat: 10.9804, lng: 106.6519}, {label: 'Bắc Ninh', lat: 21.1861, lng: 106.0763},
+    {label: 'Hải Phòng', lat: 20.8449, lng: 106.6881}, {label: 'Bắc Ninh', lat: 21.1861, lng: 106.0763},
 ] as const;
 
 export function AreaStepPanel({areaGeoJson, flightPlan, onFlightPlanChange}: {

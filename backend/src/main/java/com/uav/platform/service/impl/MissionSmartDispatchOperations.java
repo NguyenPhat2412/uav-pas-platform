@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.GeoDistance;
 import com.uav.platform.dto.response.MissionDispatchCandidatesResponse;
 import com.uav.platform.dto.response.MissionDispatchCandidatesResponse.EquipmentCandidate;
 import com.uav.platform.dto.response.MissionDispatchCandidatesResponse.OperatorCandidate;
@@ -537,7 +538,7 @@ public final class MissionSmartDispatchOperations {
             return null;
         }
         double meters =
-                AirspaceGeometryOperations.haversineMeters(
+                GeoDistance.haversineMeters(
                         mission.getLatitude().doubleValue(),
                         mission.getLongitude().doubleValue(),
                         station.getLatitude(),

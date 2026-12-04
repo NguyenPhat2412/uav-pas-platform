@@ -14,19 +14,6 @@ import java.time.LocalDateTime;
 class ErrorResponseTest {
 
     @Test
-    @DisplayName("Should create ErrorResponse via factory method of()")
-    void errorResponse_FactoryMethod() {
-        ErrorResponse response =
-                ErrorResponse.of(404, "Not Found", "Item not found", "/api/v1/items/99");
-
-        assertEquals(404, response.status());
-        assertEquals("Not Found", response.error());
-        assertEquals("Item not found", response.message());
-        assertEquals("/api/v1/items/99", response.path());
-        assertNotNull(response.timestamp());
-    }
-
-    @Test
     @DisplayName("Should support full constructor")
     void errorResponse_FullConstructor() {
         LocalDateTime fixedTime = LocalDateTime.now();

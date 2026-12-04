@@ -32,6 +32,10 @@ public class AesStringAttributeConverter implements AttributeConverter<String, S
         }
         try {
             return AesCryptoRegistry.decryptTagged(dbData);
+        } catch (IllegalArgumentException notOurCiphertext) {
+            // Prefix but not base64 / too short: a legacy plaintext row saved before every write
+            // was sealed. A real ciphertext under the wrong key still fails below.
+            return dbData;
         } catch (GeneralSecurityException ex) {
             throw new IllegalStateException("Failed to AES-decrypt entity attribute", ex);
         }

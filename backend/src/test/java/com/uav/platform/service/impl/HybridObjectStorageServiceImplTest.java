@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+import com.uav.platform.common.util.AesCryptoRegistry;
 import com.uav.platform.dao.IStorageDriveNodeDao;
 import com.uav.platform.dao.IStorageDriveObjectDao;
 import com.uav.platform.dto.record.DriveUploadedFile;
@@ -41,6 +42,7 @@ class HybridObjectStorageServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        AesCryptoRegistry.configure("unit-test-aes-secret-at-least-32-characters");
         r2Delegate = mock(S3CompatibleStorageService.class);
         driveNodes = mock(IStorageDriveNodeDao.class);
         driveObjects = mock(IStorageDriveObjectDao.class);

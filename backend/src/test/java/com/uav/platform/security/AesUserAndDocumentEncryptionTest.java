@@ -154,8 +154,11 @@ class AesUserAndDocumentEncryptionTest {
         assertTrue(documentEncryptionService.isEncrypted(encrypted));
         assertFalse(new String(encrypted, StandardCharsets.UTF_8).contains("confidential"));
 
-        // Re-encrypting already encrypted bytes is idempotent
-        assertArrayEquals(encrypted, documentEncryptionService.encryptDocument(encrypted));
+        // A file whose bytes already start with the magic header is still sealed, and comes back
+        // byte for byte (it used to be stored as plaintext and then fail to download).
+        byte[] lookalike = documentEncryptionService.encryptDocument(encrypted);
+        assertFalse(java.util.Arrays.equals(encrypted, lookalike));
+        assertArrayEquals(encrypted, documentEncryptionService.decryptDocument(lookalike));
 
         byte[] decrypted = documentEncryptionService.decryptDocument(encrypted);
         assertArrayEquals(pdfBytes, decrypted);

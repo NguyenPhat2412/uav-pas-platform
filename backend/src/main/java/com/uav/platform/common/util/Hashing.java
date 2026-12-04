@@ -42,11 +42,4 @@ public final class Hashing {
             throw new IllegalStateException("HMAC-SHA256 unavailable", e);
         }
     }
-
-    /** Constant-time comparison of two strings' UTF-8 bytes; false when either is null. */
-    public static boolean constantTimeEquals(String a, String b) {
-        if (a == null || b == null) return false;
-        return MessageDigest.isEqual(
-                a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
-    }
 }

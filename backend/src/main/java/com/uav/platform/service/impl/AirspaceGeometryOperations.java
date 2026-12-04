@@ -3,6 +3,7 @@ package com.uav.platform.service.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.uav.platform.common.util.GeoDistance;
 import com.uav.platform.dto.record.SpatialIntersection;
 import com.uav.platform.dto.request.AirspaceCheckRequest;
 import com.uav.platform.dto.request.AirspaceZoneUpsertRequest;
@@ -198,7 +199,7 @@ public final class AirspaceGeometryOperations {
         double zLat = zone.getCenterLat().doubleValue();
         double zLng = zone.getCenterLng().doubleValue();
         double zRadius = zone.getRadiusMeters() == null ? 0.0 : zone.getRadiusMeters();
-        double dist = haversineMeters(lat, lng, zLat, zLng);
+        double dist = GeoDistance.haversineMeters(lat, lng, zLat, zLng);
         double clearanceDist = Math.max(0.0, dist - zRadius);
         return new SpatialIntersection(dist <= zRadius + EPSILON, clearanceDist);
     }
@@ -214,7 +215,7 @@ public final class AirspaceGeometryOperations {
         double zLat = zone.getCenterLat().doubleValue();
         double zLng = zone.getCenterLng().doubleValue();
         double zRadius = zone.getRadiusMeters() == null ? 0.0 : zone.getRadiusMeters();
-        double dist = haversineMeters(cLat, cLng, zLat, zLng);
+        double dist = GeoDistance.haversineMeters(cLat, cLng, zLat, zLng);
         double combined = radiusMeters + zRadius;
         return new SpatialIntersection(dist <= combined + EPSILON, Math.max(0.0, dist - combined));
     }
@@ -254,7 +255,8 @@ public final class AirspaceGeometryOperations {
         }
         double minDist = Double.POSITIVE_INFINITY;
         for (List<Double> vertex : polygon) {
-            double vertexDist = haversineMeters(centerLat, centerLng, vertex.get(0), vertex.get(1));
+            double vertexDist =
+                    GeoDistance.haversineMeters(centerLat, centerLng, vertex.get(0), vertex.get(1));
             if (vertexDist <= radiusMeters + EPSILON) {
                 return new SpatialIntersection(true, 0.0);
             }
@@ -302,20 +304,6 @@ public final class AirspaceGeometryOperations {
             minDist = Math.min(minDist, minDistanceToRingEdges(q, aXy));
         }
         return new SpatialIntersection(minDist <= EPSILON, Math.max(0.0, minDist));
-    }
-
-    public static double haversineMeters(double lat1, double lng1, double lat2, double lng2) {
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLng = Math.toRadians(lng2 - lng1);
-        double sinLat = Math.sin(dLat / 2.0);
-        double sinLng = Math.sin(dLng / 2.0);
-        double a =
-                sinLat * sinLat
-                        + Math.cos(Math.toRadians(lat1))
-                                * Math.cos(Math.toRadians(lat2))
-                                * sinLng
-                                * sinLng;
-        return 2.0 * EARTH_RADIUS_M * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0.0, 1.0 - a)));
     }
 
     public static boolean isEffectiveDuringWindow(

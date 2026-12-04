@@ -55,8 +55,12 @@ public final class AesGcmCipher {
                 StandardCharsets.UTF_8);
     }
 
+    /**
+     * Always seals non-empty input, even text that already starts with {@link #TEXT_PREFIX}: callers
+     * hand in plaintext, and skipping a user-typed prefix stored it unencrypted and broke the read.
+     */
     public String encryptTagged(String plain) throws GeneralSecurityException {
-        if (plain == null || plain.isEmpty() || isEncryptedText(plain)) {
+        if (plain == null || plain.isEmpty()) {
             return plain;
         }
         return TEXT_PREFIX + encrypt(plain);
@@ -73,8 +77,9 @@ public final class AesGcmCipher {
         return value != null && value.startsWith(TEXT_PREFIX);
     }
 
+    /** Always seals, even a file whose first bytes happen to be {@link #BINARY_MAGIC}. */
     public byte[] encryptBytes(byte[] plain) throws GeneralSecurityException {
-        if (plain == null || isEncryptedBytes(plain)) {
+        if (plain == null) {
             return plain;
         }
         byte[] iv = SecureTokens.randomBytes(AES_GCM_IV_BYTES);

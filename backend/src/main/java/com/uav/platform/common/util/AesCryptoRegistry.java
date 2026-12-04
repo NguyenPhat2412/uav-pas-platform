@@ -8,15 +8,13 @@ import java.security.NoSuchAlgorithmException;
 /**
  * Holds the process-wide AES-256-GCM cipher configured from Spring properties so Hibernate
  * {@code @Converter} instances and document storage components share one consistent encryption key,
- * with optional read-only legacy key fallback for zero-downtime key rotation.
+ * with optional read-only legacy key fallback for zero-downtime key rotation. There is no built-in
+ * key: using the registry before {@code AesCryptoConfig} runs fails instead of encrypting with a
+ * key anyone can read in the source.
  */
 public final class AesCryptoRegistry {
 
-    private static final String DEFAULT_DEV_FALLBACK_KEY =
-            "uav-pas-default-aes-256-gcm-key-configure-in-production";
-
-    private static volatile AesGcmCipher current =
-            new AesGcmCipher(deriveKey256(DEFAULT_DEV_FALLBACK_KEY));
+    private static volatile AesGcmCipher current;
     private static volatile AesGcmCipher legacy;
 
     private AesCryptoRegistry() {}
@@ -26,22 +24,28 @@ public final class AesCryptoRegistry {
     }
 
     public static void configure(String rawSecret, String legacySecret) {
-        String effective =
-                (rawSecret == null || rawSecret.isBlank()) ? DEFAULT_DEV_FALLBACK_KEY : rawSecret;
-        current = new AesGcmCipher(deriveKey256(effective));
+        if (rawSecret == null || rawSecret.isBlank()) {
+            throw new IllegalArgumentException("AES secret must not be blank");
+        }
+        current = new AesGcmCipher(deriveKey256(rawSecret));
         legacy =
-                (legacySecret != null && !legacySecret.isBlank() && !legacySecret.equals(effective))
+                (legacySecret != null && !legacySecret.isBlank() && !legacySecret.equals(rawSecret))
                         ? new AesGcmCipher(deriveKey256(legacySecret))
                         : null;
     }
 
     public static AesGcmCipher currentCipher() {
-        return current;
+        AesGcmCipher cipher = current;
+        if (cipher == null) {
+            throw new IllegalStateException(
+                    "AES key not configured yet: AesCryptoConfig must run before any encryption");
+        }
+        return cipher;
     }
 
     public static String decryptTagged(String dbData) throws GeneralSecurityException {
         try {
-            return current.decryptTagged(dbData);
+            return currentCipher().decryptTagged(dbData);
         } catch (GeneralSecurityException primaryEx) {
             AesGcmCipher fallback = legacy;
             if (fallback != null) {

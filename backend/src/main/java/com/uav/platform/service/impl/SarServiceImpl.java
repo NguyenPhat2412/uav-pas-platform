@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.GeoDistance;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.ISarMissionDao;
 import com.uav.platform.dao.base.HibernateSpecification;
@@ -631,16 +632,7 @@ public class SarServiceImpl implements SarService {
     }
 
     public static double haversineDistance(double lat1, double lng1, double lat2, double lng2) {
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLng = Math.toRadians(lng2 - lng1);
-        double a =
-                Math.sin(dLat / 2.0) * Math.sin(dLat / 2.0)
-                        + Math.cos(Math.toRadians(lat1))
-                                * Math.cos(Math.toRadians(lat2))
-                                * Math.sin(dLng / 2.0)
-                                * Math.sin(dLng / 2.0);
-        double c = 2.0 * Math.atan2(Math.sqrt(a), Math.sqrt(1.0 - a));
-        return EARTH_RADIUS_METERS * c;
+        return GeoDistance.haversineMeters(lat1, lng1, lat2, lng2);
     }
 
     public static double[] offsetCoordinate(
