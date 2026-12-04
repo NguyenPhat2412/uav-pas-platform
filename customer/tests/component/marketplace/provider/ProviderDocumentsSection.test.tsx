@@ -6,12 +6,17 @@ import type {ProviderDocument, ProviderProfile} from '@/types/marketplace.types'
 
 const photo = () => new File([new Uint8Array(1024)], 'bang-lai.jpg', {type: 'image/jpeg'});
 
-function setup({documents = [] as ProviderDocument[], addDocument = vi.fn().mockResolvedValue({})} = {}) {
+function setup({
+    documents = [] as ProviderDocument[],
+    addDocument = vi.fn().mockResolvedValue({}),
+    discardUpload = vi.fn().mockResolvedValue(undefined),
+} = {}) {
     const props = {
         profile: {id: 1, documents} as unknown as ProviderProfile,
         providerType: 'INDIVIDUAL' as const,
         isAdding: false,
         onUploadFile: vi.fn().mockResolvedValue({mediaId: 42}),
+        onDiscardUpload: discardUpload,
         onGetDocumentDownloadUrl: vi.fn().mockResolvedValue({mediaId: 42, url: 'https://r2.example.com/fresh'}),
         onAddDocument: addDocument,
         onDeleteDocument: vi.fn(),
@@ -19,7 +24,7 @@ function setup({documents = [] as ProviderDocument[], addDocument = vi.fn().mock
     };
     const view = render(<ProviderDocumentsSection {...props}/>);
     const fileInput = view.container.querySelector('input[type="file"]') as HTMLInputElement;
-    return {props, fileInput};
+    return {props, fileInput, unmount: view.unmount};
 }
 
 async function uploadPhoto(fileInput: HTMLInputElement) {
@@ -80,5 +85,29 @@ describe('ProviderDocumentsSection (KYC documents)', () => {
 
         await waitFor(() => expect(open).toHaveBeenCalledWith('https://r2.example.com/fresh', '_blank', 'noopener,noreferrer'));
         expect(props.onGetDocumentDownloadUrl).toHaveBeenCalledWith(7);
+    });
+
+    it('discards unattached uploaded media and revokes blob URL when cleared or unmounted, but not after save', async () => {
+        const {props, fileInput, unmount} = setup();
+        await uploadPhoto(fileInput);
+
+        fireEvent.click(screen.getByRole('button', {name: /Gỡ tệp đã chọn/}));
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+        expect(props.onDiscardUpload).toHaveBeenCalledWith(42);
+
+        await uploadPhoto(fileInput);
+        unmount();
+        expect(props.onDiscardUpload).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not discard media after the document has been saved successfully', async () => {
+        const {props, fileInput, unmount} = setup();
+        await uploadPhoto(fileInput);
+
+        fireEvent.click(screen.getByRole('button', {name: /Thêm hồ sơ/}));
+        await waitFor(() => expect(props.onAddDocument).toHaveBeenCalledTimes(1));
+
+        unmount();
+        expect(props.onDiscardUpload).not.toHaveBeenCalled();
     });
 });
