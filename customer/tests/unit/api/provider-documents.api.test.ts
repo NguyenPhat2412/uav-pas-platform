@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import assert from 'node:assert/strict';
 import {beforeEach, describe, expect, it, test, vi} from 'vitest';
-import {getProviderDocumentDownloadUrl, uploadProviderDocumentFile} from '@/api/provider-documents.api';
+import {
+    discardProviderDocumentUpload,
+    getProviderDocumentDownloadUrl,
+    uploadProviderDocumentFile,
+} from '@/api/provider-documents.api';
 
 const API = 'http://localhost:8080';
 const SIGNED_PUT = 'https://r2.example.com/kyc/abc.jpg?X-Amz-Signature=xyz';
@@ -166,4 +170,18 @@ test('KYC download URL fetches fresh signed link for document id', async () => {
     const res = await getProviderDocumentDownloadUrl(42);
     assert.match(requestedUrl, /\/api\/v1\/marketplace\/provider\/documents\/42\/download-url$/);
     assert.deepEqual(res, {mediaId: 42, url: 'https://storage.example.test/download/42?sig=xyz'});
+});
+
+test('KYC discard upload calls DELETE /documents/uploads/{mediaId} to prevent orphan files in storage', async () => {
+    let requestedUrl = '';
+    let requestedMethod = '';
+    vi.stubGlobal('fetch', async (url: RequestInfo | URL, init: RequestInit = {}) => {
+        requestedUrl = String(url);
+        requestedMethod = init.method || 'GET';
+        return new Response(null, {status: 204});
+    });
+
+    await discardProviderDocumentUpload(88);
+    assert.equal(requestedMethod, 'DELETE');
+    assert.match(requestedUrl, /\/api\/v1\/marketplace\/provider\/documents\/uploads\/88$/);
 });
