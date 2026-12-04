@@ -51,3 +51,28 @@ test('query cache: saved per user, restored on launch, removed on sign-out', asy
     await cache.clearQueryCache(7);
     assert.equal(globalThis.__asyncMem.has('uav-pas:query-cache:7'), false);
 });
+
+test('query cache: persists public marketplace listings, discards stale or corrupted snapshots, and ignores null userId', async () => {
+    assert.equal(
+        cache.shouldPersistQuery({queryKey: ['marketplace', 'public-listings', {page: 0}], state: {status: 'success'}}, 7),
+        true,
+    );
+    assert.equal(
+        cache.shouldPersistQuery({queryKey: ['marketplace', 'public-listing', 'slug-a'], state: {status: 'success'}}, 7),
+        true,
+    );
+
+    // Snapshot older than 24h must be evicted and not hydrated
+    const staleAt = Date.now() - 25 * 60 * 60 * 1000;
+    globalThis.__asyncMem.set('uav-pas:query-cache:99', JSON.stringify({savedAt: staleAt, state: {queries: [], mutations: []}}));
+    const client = new QueryClient();
+    await cache.restoreQueryCache(client, 99);
+    assert.equal(globalThis.__asyncMem.has('uav-pas:query-cache:99'), false);
+
+    // Corrupted JSON does not throw
+    globalThis.__asyncMem.set('uav-pas:query-cache:100', '{invalid json');
+    await cache.restoreQueryCache(client, 100);
+
+    // clearQueryCache(null) is a safe no-op
+    await cache.clearQueryCache(null);
+});

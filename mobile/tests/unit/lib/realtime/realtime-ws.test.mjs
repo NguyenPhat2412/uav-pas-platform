@@ -222,3 +222,54 @@ test('realtime-ws: guards unauthenticated empty sockets and connects immediately
 
     unsub();
 });
+
+test('realtime-ws: handles subscribeVisitor, malformed frames, throwing constructor reconnect, and disconnect()', async () => {
+    MockSocket.instances = [];
+    let throwFirst = true;
+    class FlakySocket extends MockSocket {
+        constructor(url) {
+            if (throwFirst) {
+                throwFirst = false;
+                throw new Error('socket init failed');
+            }
+            super(url);
+        }
+    }
+
+    const client = createRealtimeWsClient({
+        getBaseUrl: () => 'https://api.example.test',
+        getAccessTokenAsync: async () => 'async-jwt',
+        getWebSocket: () => FlakySocket,
+        backoffBaseMs: 15,
+        backoffMaxMs: 50,
+    });
+
+    const frames = [];
+    const unsub = client.subscribe(f => frames.push(f));
+    await new Promise(resolve => setTimeout(resolve, 45));
+    assert.equal(MockSocket.instances.length, 1);
+
+    const ws = MockSocket.instances[0];
+    ws.open();
+    // Invalid / non-JSON / non-string payloads are safely ignored
+    ws.onmessage?.({data: 123});
+    ws.onmessage?.({data: '{bad-json'});
+    ws.onmessage?.({data: JSON.stringify({noType: true})});
+    assert.equal(frames.length, 0);
+
+    // subscribeVisitor validates non-empty tokens and sends frame over open socket
+    assert.equal(client.subscribeVisitor('   '), false);
+    assert.equal(client.subscribeVisitor('vis-sub-1'), true);
+    assert.ok(ws.sent.some(f => f.type === 'SUBSCRIBE_VISITOR' && f.visitorToken === 'vis-sub-1'));
+    ws.serverSend({type: 'SUBSCRIBED_VISITOR', visitorToken: 'vis-sub-1', timestamp: '2026-11-12T17:05:00Z'});
+    assert.equal(frames.length, 1);
+
+    // Invalid typing arguments are rejected
+    assert.equal(client.sendVisitorTyping('   ', true), false);
+    assert.equal(client.sendAdminTyping(0, true), false);
+    assert.equal(client.sendAdminTyping(-5, true), false);
+
+    client.disconnect();
+    assert.equal(client.isConnected(), false);
+    unsub();
+});

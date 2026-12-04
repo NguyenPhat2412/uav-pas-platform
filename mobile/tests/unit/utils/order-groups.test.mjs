@@ -41,3 +41,14 @@ test('S1 formatTrackingLink: safely formats S0 OrderTrackingResponse.Link record
     assert.equal(formatTrackingLink(null), '—');
     assert.equal(formatTrackingLink(undefined), '—');
 });
+
+test('order-groups: ALL group, explicit statusGroup override, unknown status, and empty/object link fallbacks', () => {
+    assert.equal(resolveOrderStatusGroup({status: 'DRAFT', statusGroup: 'PENDING'}), 'PENDING');
+    assert.equal(resolveOrderStatusGroup({status: 'DRAFT'}), null);
+    assert.equal(matchesOrderStatusGroup({status: 'DRAFT'}, 'ALL'), true);
+    assert.equal(matchesOrderStatusGroup({status: 'IN_PROGRESS'}, 'IN_FLIGHT'), true);
+    assert.equal(matchesOrderStatusGroup({status: 'IN_PROGRESS'}, 'PENDING'), false);
+    assert.equal(formatTrackingLink('   '), '—');
+    assert.equal(formatTrackingLink({lossPct: 120}), '0%');
+    assert.equal(formatTrackingLink({other: 1}), '—');
+});

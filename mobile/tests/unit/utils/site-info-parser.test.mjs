@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'vitest';
-import {parseSiteInfo} from '@/utils/site-info-parser';
+import {parseBoolSetting, parseNumberSetting, parseSiteInfo} from '@/utils/site-info-parser';
 
 test('mobile marketplace: dynamic site-info parser resolves defaults and numeric/boolean overrides', () => {
     const defaults = parseSiteInfo(null);
@@ -27,4 +27,13 @@ test('mobile marketplace: dynamic site-info parser resolves defaults and numeric
     assert.equal(parsed.rfqEnabled, false);
     assert.equal(parsed.requireEscrowBeforeStart, true);
     assert.equal(parsed.invoiceDueDays, 5);
+});
+
+test('site-info-parser: rejects NaN, out-of-range numbers, and unknown boolean literals', () => {
+    assert.equal(parseNumberSetting('abc', 10, 0, 100), 10);
+    assert.equal(parseNumberSetting('-5', 10, 0, 100), 10);
+    assert.equal(parseNumberSetting('500', 10, 0, 100), 10);
+    assert.equal(parseNumberSetting('0', 10, 0, 100), 0);
+    assert.equal(parseBoolSetting('maybe', true), true);
+    assert.equal(parseBoolSetting('  ', false), false);
 });
