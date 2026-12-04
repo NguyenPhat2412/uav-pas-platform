@@ -42,10 +42,13 @@ test('DESIGN.md documents 3-layer Primitive -> Semantic -> Component tokens and 
 });
 
 test('all web portals enforce monochrome-plus-brand palette, explicit GPU transitions, and focus traps on aria-modal dialogs', async () => {
+    assert.ok(PORTALS.length > 0, 'Expected at least one web portal workspace');
     for (const portal of PORTALS) {
         const srcDir = path.join(REPO_ROOT, portal, 'src');
         const tsFiles = await walkFiles(srcDir, ['.ts', '.tsx']);
         const cssFiles = await walkFiles(srcDir, ['.css']);
+        assert.ok(tsFiles.length > 0, `Expected ${portal}/src to contain TypeScript files`);
+        assert.ok(cssFiles.length > 0, `Expected ${portal}/src to contain CSS stylesheets`);
 
         for (const file of tsFiles) {
             const rel = path.relative(REPO_ROOT, file);
@@ -90,11 +93,14 @@ test('decomposed storage, shell, weather, marketplace, and mission components st
         'customer/src/components/mission/customer/MissionReviewSummaryList.tsx',
     ];
 
+    let checked = 0;
     for (const rel of guarded) {
         const full = path.join(REPO_ROOT, rel);
         if (!existsSync(full)) continue;
+        checked += 1;
         const lines = (await readFile(full, 'utf8')).split('\n').length;
         // Trailing newline adds 1 empty element in split('\n'), allow <= 301 split length (300 lines)
         assert.equal(lines <= 301, true, `${rel} exceeded 300 lines (${lines - 1} lines)`);
     }
+    assert.ok(checked > 0, 'Expected at least one guarded component file to exist');
 });

@@ -541,3 +541,22 @@
 .animate-uav-scroll-chevron-delay {
     animation: uavScrollChevron 1.5s ease-in-out 0.22s infinite;
 }
+
+@keyframes uavRealtimeFlash {
+    0% {
+        background-color: rgba(196, 58, 74, 0.16);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.uav-realtime-flash {
+    animation: uavRealtimeFlash 650ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .uav-realtime-flash {
+        animation: none;
+    }
+}

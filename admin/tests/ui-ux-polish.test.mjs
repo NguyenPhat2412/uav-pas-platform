@@ -44,6 +44,7 @@ const readSource = relPath => readFile(resolvePortalFile(relPath), 'utf8');
 test('zero native blocking browser dialogs (window.confirm, window.prompt, window.alert) remain in src/', async () => {
     const allFiles = (await Promise.all(PORTAL_ROOTS.map(r => walkFiles(path.join(r, 'src'))))).flat();
     const codeFiles = allFiles.filter(file => /\.(ts|tsx)$/.test(file));
+    assert.ok(codeFiles.length > 0, 'Expected web portal src/ directories to contain TypeScript files');
     const offenders = [];
 
     for (const file of codeFiles) {

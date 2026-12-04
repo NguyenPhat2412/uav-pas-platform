@@ -29,6 +29,8 @@ test('operations portal enforces monochrome-plus-brand palette, explicit GPU tra
     const srcDir = path.join(PORTAL_ROOT, 'src');
     const tsFiles = await walkFiles(srcDir, ['.ts', '.tsx']);
     const cssFiles = await walkFiles(srcDir, ['.css']);
+    assert.ok(tsFiles.length > 0, 'Expected operations src/ to contain TypeScript files');
+    assert.ok(cssFiles.length > 0, 'Expected operations src/ to contain CSS stylesheets');
 
     for (const file of tsFiles) {
         const rel = path.relative(PORTAL_ROOT, file);

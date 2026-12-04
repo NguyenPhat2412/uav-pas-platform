@@ -25,6 +25,7 @@ async function walkFiles(dir, extensions) {
 
 test('UI/UX: zero native blocking browser dialogs (alert/confirm/prompt) in customer src/', async () => {
     const files = await walkFiles(SRC_DIR, ['.ts', '.tsx']);
+    assert.ok(files.length > 0, 'Expected customer src/ to contain TypeScript files');
     const offenders = [];
 
     for (const file of files) {
@@ -39,6 +40,7 @@ test('UI/UX: zero native blocking browser dialogs (alert/confirm/prompt) in cust
 
 test('Accessibility: all <img> tags declare an alt attribute', async () => {
     const files = await walkFiles(SRC_DIR, ['.tsx']);
+    assert.ok(files.length > 0, 'Expected customer src/ to contain TSX components');
     const offenders = [];
 
     for (const file of files) {
@@ -56,6 +58,7 @@ test('Accessibility: all <img> tags declare an alt attribute', async () => {
 
 test('UX & Security: external target="_blank" links include rel="noopener"', async () => {
     const files = await walkFiles(SRC_DIR, ['.tsx']);
+    assert.ok(files.length > 0, 'Expected customer src/ to contain TSX components');
     const offenders = [];
 
     for (const file of files) {
@@ -73,6 +76,7 @@ test('UX & Security: external target="_blank" links include rel="noopener"', asy
 
 test('Accessibility: no positive tabIndex values that disrupt natural keyboard focus order', async () => {
     const files = await walkFiles(SRC_DIR, ['.tsx']);
+    assert.ok(files.length > 0, 'Expected customer src/ to contain TSX components');
     const offenders = [];
 
     for (const file of files) {
@@ -92,6 +96,7 @@ test('Accessibility: root layout declares html lang attribute and global stylesh
     assert.match(layout, /<html\b[^>]*\blang=/, 'Root layout must declare lang attribute on <html>');
 
     const cssFiles = await walkFiles(SRC_DIR, ['.css']);
+    assert.ok(cssFiles.length > 0, 'Expected customer src/ to contain CSS stylesheets');
     const hasReducedMotion = (
         await Promise.all(cssFiles.map(file => readFile(file, 'utf8')))
     ).some(css => /prefers-reduced-motion:\s*reduce/.test(css));
