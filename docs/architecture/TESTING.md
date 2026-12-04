@@ -13,17 +13,24 @@
 ## 2. Cấu trúc thư mục
 
 ### Web (customer / operations / admin)
+**Thư mục test phản chiếu đúng `src/`**: mở thư mục là biết file nào đã có test.
 ```
 <app>/tests/
-  unit/<feature>/        Chạy hàm thật trong src/ (api, hooks, utils, forms). Vitest.
-  component/<feature>/   Render component bằng @testing-library/react. Vitest + jsdom.
-  contract/              Hàng rào kiến trúc: đọc mã nguồn, so regex. node --test.
-  e2e/                   Playwright với server thật.
+  unit/
+    api/       <tên>.api.test.ts      ← src/api/<tên>.api.ts
+    forms/     <tên>.test.ts          ← src/forms/<tên>.ts
+    hooks/     <tên>.test.ts(x)       ← src/hooks/<tên>.ts
+    lib/       <đường dẫn>.test.ts    ← src/lib/<đường dẫn>.ts   (vd lib/api/index.test.ts)
+    utils/     <tên>.test.ts          ← src/utils/<tên>.ts
+  component/
+    <feature>/<Component>.test.tsx    ← src/components/<feature>/<Component>.tsx
+  contract/    <chủ-đề>.test.mjs      Hàng rào kiến trúc: đọc mã nguồn, so regex. node --test.
+  e2e/                                Playwright với server thật.
 ```
-`<feature>` dùng đúng tên thư mục feature trong `src/` (marketplace, billing, auth, mission…).
+Quy tắc: **một file nguồn ↔ một file test cùng tên, cùng đường dẫn tương đối**. Test của luồng đi qua nhiều file thì đặt theo file "điểm vào" của luồng.
 
 ### Mobile
-Giống web, nhưng chưa có `component/` (logic thuần chạy bằng vitest hoặc `node --test`; luồng giao diện test bằng Maestro trong `tests/e2e/maestro/`).
+Giống web: `tests/unit/` phản chiếu `src/api`, `src/forms`, `src/hooks`, `src/lib`, `src/utils`, `src/shared` (chỉ phần không import `react-native`), chạy bằng vitest. Màn hình và component React Native test theo luồng bằng Maestro (`tests/e2e/maestro/`).
 
 ### Backend
 Java khác web: **test nằm cùng package với class được test** (code chính có khoảng 334 hàm package-private mà test cần gọi). Loại test phân biệt bằng **hậu tố tên và annotation**, không phải bằng thư mục.
