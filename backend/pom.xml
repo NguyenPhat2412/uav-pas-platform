@@ -278,6 +278,16 @@
                 </executions>
             </plugin>
 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Production sets the JVM zone in UavPlatformApplication.main, which tests never
+                         run. Without this, CI (UTC) and a Vietnam laptop disagree on "today" between
+                         00:00 and 07:00 and date-based tests fail only at those hours. -->
+                    <argLine>@{argLine} -Duser.timezone=Asia/Ho_Chi_Minh</argLine>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 

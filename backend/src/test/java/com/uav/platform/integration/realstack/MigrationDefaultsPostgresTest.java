@@ -69,5 +69,13 @@ class MigrationDefaultsPostgresTest {
                         Long.class);
         assertEquals(
                 highest + 1, db.queryForObject("SELECT nextval('mission_code_seq')", Long.class));
+        // The app names marketplace invoices INV-MKT-<mission id>; a migrated invoice under any
+        // other number is a code the next real mission will collide with (V72 did this).
+        assertEquals(
+                0,
+                db.queryForObject(
+                        "SELECT count(*) FROM invoices WHERE code ~ '^INV-MKT-[0-9]+$'"
+                                + " AND code <> 'INV-MKT-' || mission_id",
+                        Integer.class));
     }
 }

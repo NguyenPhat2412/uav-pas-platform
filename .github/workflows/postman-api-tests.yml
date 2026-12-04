@@ -64,19 +64,26 @@ jobs:
             sleep 2
           done
 
-      - name: Initialize Admin Test Account
+      - name: Initialize test accounts
+        # V73 gives the demo accounts unusable passwords and "admin" is a reserved username, so
+        # this disposable database gets its own per-run password for the three accounts the
+        # collection signs in as. Nothing here touches staging or production.
         run: |
-          curl -s -f -X POST http://localhost:8080/api/v1/auth/register \
+          ci_password="$(openssl rand -hex 16)Aa1@"
+          echo "::add-mask::$ci_password"
+          echo "CI_TEST_PASSWORD=$ci_password" >> "$GITHUB_ENV"
+          curl -s -f -o /dev/null -X POST http://localhost:8080/api/v1/auth/register \
             -H "Content-Type: application/json" \
-            -d '{"username":"admin","email":"admin.ci@gmail.com","password":"Password123@","phoneNumber":"0987654321"}' || true
-          PGPASSWORD=change-me-local psql -h localhost -p 5500 -U postgres -d uav_pas_dev -v ON_ERROR_STOP=1 -c "
-            UPDATE users SET role = 'ROLE_ADMIN', email_verified = true, status = 'ACTIVE' WHERE username = 'admin';
-            INSERT INTO user_permissions(user_id, permission_id, granted, created_at, updated_at)
-            SELECT u.id, p.id, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-            FROM users u CROSS JOIN permissions p
-            WHERE u.username = 'admin'
-            ON CONFLICT DO NOTHING;
-          "
+            -d "{\"username\":\"demo_admin\",\"email\":\"demo.admin.ci@gmail.com\",\"password\":\"$ci_password\",\"phoneNumber\":\"0987654321\"}"
+          PGPASSWORD=change-me-local psql -h localhost -p 5500 -U postgres -d uav_pas_dev -v ON_ERROR_STOP=1 -v pw="$ci_password" <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS pgcrypto;
+          UPDATE users SET role = 'ROLE_ADMIN' WHERE username = 'demo_admin';
+          UPDATE users SET password_hash = crypt(:'pw', gen_salt('bf', 10)), email_verified = true, status = 'ACTIVE'
+           WHERE username IN ('demo_admin', 'demo_customer', 'demo_fleet');
+          INSERT INTO user_permissions(user_id, permission_id, granted, created_at, updated_at)
+          SELECT u.id, p.id, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM users u CROSS JOIN permissions p
+           WHERE u.username = 'demo_admin' ON CONFLICT DO NOTHING;
+          SQL
 
       - name: Install Postman CLI
         run: curl -o- "https://dl-cli.pstmn.io/install/linux64.sh" | sh
@@ -94,4 +101,4 @@ jobs:
 
       - name: Run 130 Postman API Tests
         run: |
-          postman collection run api-contract/postman_collection.json
+          postman collection run api-contract/postman_collection.json --env-var "password=$CI_TEST_PASSWORD"
