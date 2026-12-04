@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import {Buffer} from 'node:buffer';
-import test from 'node:test';
-import {readFileSync} from 'node:fs';
-import {ApiError, bytesToBase64, createApiClient} from '../../src/lib/api/core.ts';
-import {API_ROUTES} from '../../src/shared/lib/api/routes.ts';
+import {test} from 'vitest';
+import {ApiError, bytesToBase64, createApiClient, uploadProviderDocumentAsset} from '@/lib/api/core';
+import {API_ROUTES} from '@/shared/lib/api/routes';
 
 const BASE = 'https://api.example.test';
 
@@ -155,21 +154,47 @@ test('api client: getBytes refreshes on 401 and bytesToBase64 encodes binary PDF
     assert.equal(refreshes, 1);
     assert.deepEqual(state.tokens, {accessToken: 'a2', refreshToken: 'r2'});
     assert.equal(`data:application/pdf;base64,${bytesToBase64(downloaded)}`, `data:application/pdf;base64,${Buffer.from(pdfBytes).toString('base64')}`);
+});
 
-    const customerApiSource = readFileSync(new URL('../../src/api/customer-billing.api.ts', import.meta.url), 'utf8');
-    assert.match(customerApiSource, /receiptDataUri:/);
-    assert.match(customerApiSource, /sendInvoiceEmail:/);
-    assert.doesNotMatch(customerApiSource, /confirmPayment/, 'customer mobile app must never call admin-only confirmPayment');
+test('mobile KYC flow: missing fileSize resolves real blob.size before upload-url and uploads that same Blob once', async () => {
+    const payload = new Uint8Array(4321);
+    const fakeBlob = new Blob([payload], {type: 'image/jpeg'});
+    const calls = [];
+    let readCount = 0;
+    let uploadedBlob = null;
 
-    const hookSource = readFileSync(new URL('../../src/hooks/useCustomerBilling.ts', import.meta.url), 'utf8');
-    assert.match(hookSource, /refetchInterval:.*status === 'PENDING' \? 5000 : false/);
-    assert.match(hookSource, /downloadReceipt:/);
-    assert.match(hookSource, /sendEmail:/);
+    const result = await uploadProviderDocumentAsset(
+        {uri: 'file:///tmp/kyc-license.jpg', fileName: 'kyc-license.jpg', mimeType: 'image/jpeg'},
+        {
+            uploadUrlPath: API_ROUTES.marketplace.providerDocumentUploadUrl,
+            confirmUrlPath: API_ROUTES.marketplace.providerDocumentUploadConfirm,
+            readBlob: async uri => {
+                readCount += 1;
+                calls.push({step: 'readBlob', uri});
+                return fakeBlob;
+            },
+            post: async (path, body) => {
+                calls.push({step: 'post', path, body});
+                if (path === API_ROUTES.marketplace.providerDocumentUploadUrl) {
+                    return {mediaId: 77, url: 'https://storage.test/signed-put'};
+                }
+                return undefined;
+            },
+            uploadBlob: async (signedUrl, blob, contentType) => {
+                uploadedBlob = blob;
+                calls.push({step: 'uploadBlob', signedUrl, size: blob.size, contentType});
+            },
+        },
+    );
 
-    const screenSource = readFileSync(new URL('../../src/components/billing/InvoicePaymentScreen.tsx', import.meta.url), 'utf8');
-    assert.match(screenSource, /Share\.share\(/);
-    assert.match(screenSource, /mobile\.billing\.checkStatus/);
-    assert.match(screenSource, /mobile\.billing\.shareReceiptPdf/);
-    assert.match(screenSource, /mobile\.billing\.sendInvoiceEmail/);
-    assert.match(screenSource, /mobile\.billing\.lastEmailedTo/);
+    assert.deepEqual(result, {mediaId: 77});
+    assert.equal(readCount, 1, 'local asset URI should only be fetched once');
+    assert.strictEqual(uploadedBlob, fakeBlob, 'exact Blob read for sizing must be uploaded');
+    assert.deepEqual(
+        calls.map(c => c.step),
+        ['readBlob', 'post', 'uploadBlob', 'post'],
+    );
+    assert.equal(calls[1].body.size, fakeBlob.size);
+    assert.equal(calls[1].body.size, 4321);
+    assert.equal(calls[3].path, API_ROUTES.marketplace.providerDocumentUploadConfirm(77));
 });

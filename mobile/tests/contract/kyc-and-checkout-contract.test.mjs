@@ -1,54 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {uploadProviderDocumentAsset} from '../../src/lib/api/core.ts';
-import {API_ROUTES} from '../../src/shared/lib/api/routes.ts';
 
 const src = new URL('../../src/', import.meta.url).pathname;
 const read = rel => readFileSync(`${src}${rel}`, 'utf8');
-
-test('mobile KYC flow: missing fileSize resolves real blob.size before upload-url and uploads that same Blob once', async () => {
-    const payload = new Uint8Array(4321);
-    const fakeBlob = new Blob([payload], {type: 'image/jpeg'});
-    const calls = [];
-    let readCount = 0;
-    let uploadedBlob = null;
-
-    const result = await uploadProviderDocumentAsset(
-        {uri: 'file:///tmp/kyc-license.jpg', fileName: 'kyc-license.jpg', mimeType: 'image/jpeg'},
-        {
-            uploadUrlPath: API_ROUTES.marketplace.providerDocumentUploadUrl,
-            confirmUrlPath: API_ROUTES.marketplace.providerDocumentUploadConfirm,
-            readBlob: async uri => {
-                readCount += 1;
-                calls.push({step: 'readBlob', uri});
-                return fakeBlob;
-            },
-            post: async (path, body) => {
-                calls.push({step: 'post', path, body});
-                if (path === API_ROUTES.marketplace.providerDocumentUploadUrl) {
-                    return {mediaId: 77, url: 'https://storage.test/signed-put'};
-                }
-                return undefined;
-            },
-            uploadBlob: async (signedUrl, blob, contentType) => {
-                uploadedBlob = blob;
-                calls.push({step: 'uploadBlob', signedUrl, size: blob.size, contentType});
-            },
-        },
-    );
-
-    assert.deepEqual(result, {mediaId: 77});
-    assert.equal(readCount, 1, 'local asset URI should only be fetched once');
-    assert.strictEqual(uploadedBlob, fakeBlob, 'exact Blob read for sizing must be uploaded');
-    assert.deepEqual(
-        calls.map(c => c.step),
-        ['readBlob', 'post', 'uploadBlob', 'post'],
-    );
-    assert.equal(calls[1].body.size, fakeBlob.size);
-    assert.equal(calls[1].body.size, 4321);
-    assert.equal(calls[3].path, API_ROUTES.marketplace.providerDocumentUploadConfirm(77));
-});
 
 test('mobile KYC flow: 3-step presigned upload enforces upload-url -> PUT If-None-Match:* -> upload-confirm and refreshes expiring links', () => {
     const client = read('lib/api/client.ts');
@@ -63,9 +18,12 @@ test('mobile KYC flow: 3-step presigned upload enforces upload-url -> PUT If-Non
     assert.match(marketplaceApi, /providerDocumentUploadConfirm/);
     assert.match(marketplaceApi, /getDocumentDownloadUrl:/);
     assert.match(marketplaceApi, /providerDocumentDownloadUrl\(id\)/);
+    assert.match(marketplaceApi, /discardDocumentUpload:/);
+    assert.match(marketplaceApi, /providerDocumentUploadByMediaId\(mediaId\)/);
 
     const kycCard = read('components/marketplace/provider/ProviderKycDocumentsCard.tsx');
     assert.match(kycCard, /onUploadAsset\(\{/);
+    assert.match(kycCard, /onDiscardUpload/);
     assert.match(kycCard, /onGetDocumentDownloadUrl\(doc\.id\)/);
     assert.doesNotMatch(kycCard, /fileSize\s*>\s*0\s*\?\s*asset\.fileSize\s*:\s*1/);
     assert.match(kycCard, /mediaId:\s*uploaded\.mediaId/);
@@ -84,6 +42,23 @@ test('mobile checkout & VietQR flow: subscribe, bank transfer instructions, WS r
     assert.match(paymentScreen, /previousStatus\.current === 'PENDING' && data\?\.status === 'PAID'/);
     assert.match(paymentScreen, /Share\.share\(/);
     assert.match(paymentScreen, /Clipboard\.setStringAsync\(/);
+
+    const customerApiSource = readFileSync(new URL('../../src/api/customer-billing.api.ts', import.meta.url), 'utf8');
+    assert.match(customerApiSource, /receiptDataUri:/);
+    assert.match(customerApiSource, /sendInvoiceEmail:/);
+    assert.doesNotMatch(customerApiSource, /confirmPayment/, 'customer mobile app must never call admin-only confirmPayment');
+
+    const hookSource = readFileSync(new URL('../../src/hooks/useCustomerBilling.ts', import.meta.url), 'utf8');
+    assert.match(hookSource, /refetchInterval:.*status === 'PENDING' \? 5000 : false/);
+    assert.match(hookSource, /downloadReceipt:/);
+    assert.match(hookSource, /sendEmail:/);
+
+    const screenSource = readFileSync(new URL('../../src/components/billing/InvoicePaymentScreen.tsx', import.meta.url), 'utf8');
+    assert.match(screenSource, /Share\.share\(/);
+    assert.match(screenSource, /mobile\.billing\.checkStatus/);
+    assert.match(screenSource, /mobile\.billing\.shareReceiptPdf/);
+    assert.match(screenSource, /mobile\.billing\.sendInvoiceEmail/);
+    assert.match(screenSource, /mobile\.billing\.lastEmailedTo/);
 });
 
 test('mobile project & subscription checkout flow: CRUD + subscription lifecycle routes are cleanly separated in api layer', () => {

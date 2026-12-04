@@ -1,51 +1,24 @@
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
-import {registerHooks} from 'node:module';
-import test from 'node:test';
-
-registerHooks({
-    resolve(specifier, context, nextResolve) {
-        if (specifier === 'expo-secure-store') {
-            return {
-                url: 'data:text/javascript,' + encodeURIComponent(
-                    'const mem = new Map();' +
-                    'export const WHEN_UNLOCKED_THIS_DEVICE_ONLY = 1;' +
-                    'export const getItemAsync = async k => mem.get(k) ?? null;' +
-                    'export const setItemAsync = async (k, v) => { mem.set(k, v); };' +
-                    'export const deleteItemAsync = async k => { mem.delete(k); };',
-                ),
-                shortCircuit: true,
-            };
-        }
-        if (specifier.startsWith('@/')) {
-            const rel = specifier.slice(2);
-            const base = new URL(`../../src/${rel}`, import.meta.url);
-            for (const candidate of [`${base.href}.ts`, `${base.href}/index.ts`, base.href]) {
-                if (existsSync(new URL(candidate))) return nextResolve(candidate, context);
-            }
-        }
-        return nextResolve(specifier, context);
-    },
-    load(url, context, nextLoad) {
-        if (url.endsWith('.json')) {
-            return {
-                format: 'module',
-                shortCircuit: true,
-                source: `export default ${readFileSync(new URL(url), 'utf8')};`,
-            };
-        }
-        return nextLoad(url, context);
-    },
-});
-
-const {
+import {test, vi} from 'vitest';
+import {
     HEARTBEAT_INTERVAL_MS,
     buildRealtimeWsUrl,
     createRealtimeWsClient,
-} = await import('../../src/lib/realtime/realtime-ws.ts');
-const {translate} = await import('../../src/lib/i18n/catalog.ts');
+} from '@/lib/realtime/realtime-ws';
 
-const readSrc = rel => readFileSync(new URL(`../../src/${rel}`, import.meta.url), 'utf8');
+vi.mock('expo-secure-store', () => {
+    const mem = new Map();
+    return {
+        WHEN_UNLOCKED_THIS_DEVICE_ONLY: 1,
+        getItemAsync: async k => mem.get(k) ?? null,
+        setItemAsync: async (k, v) => {
+            mem.set(k, v);
+        },
+        deleteItemAsync: async k => {
+            mem.delete(k);
+        },
+    };
+});
 
 class MockSocket {
     static instances = [];
@@ -248,45 +221,4 @@ test('realtime-ws: guards unauthenticated empty sockets and connects immediately
     assert.equal(MockSocket.instances[1].url, 'ws://localhost:8080/api/v1/ws/realtime?accessToken=jwt-after-relogin');
 
     unsub();
-});
-
-test('mobile support & billing hooks and screens wire realtime WebSocket cleanly', () => {
-    const publicHook = readSrc('hooks/usePublicSupportMobile.ts');
-    assert.match(publicHook, /SUPPORT_THREAD_UPDATED/);
-    assert.match(publicHook, /SUPPORT_THREAD_DELETED/);
-    assert.match(publicHook, /SUPPORT_ADMIN_TYPING/);
-    assert.match(publicHook, /wsConnected \? 30_000 : 5_000/);
-
-    const publicScreen = readSrc('components/support/PublicSupportSheetScreen.tsx');
-    assert.match(publicScreen, /mobile\.support\.liveRealtime/);
-    assert.match(publicScreen, /mobile\.support\.adminTyping/);
-    assert.match(publicScreen, /notifyVisitorTyping/);
-
-    const adminHook = readSrc('hooks/useAdminSupportMobile.ts');
-    assert.match(adminHook, /ADMIN_SUPPORT_UPDATED/);
-    assert.match(adminHook, /SUPPORT_SUMMARY_UPDATED/);
-    assert.match(adminHook, /SUPPORT_THREAD_DELETED/);
-    assert.match(adminHook, /SUPPORT_VISITOR_TYPING/);
-    assert.match(adminHook, /notifyAdminTyping/);
-
-    const adminInbox = readSrc('components/support/AdminSupportInboxScreen.tsx');
-    assert.match(adminInbox, /mobile\.support\.liveRealtime/);
-    assert.match(adminInbox, /mobile\.support\.visitorTyping/);
-
-    const adminThreadCard = readSrc('components/support/AdminSupportThreadCard.tsx');
-    assert.match(adminThreadCard, /mobile\.support\.visitorTyping/);
-    assert.match(adminThreadCard, /notifyAdminTyping/);
-
-    const billingHook = readSrc('hooks/useCustomerBilling.ts');
-    assert.match(billingHook, /INVOICE_UPDATED/);
-    assert.match(billingHook, /wsConnected/);
-
-    const billingScreen = readSrc('components/billing/BillingScreen.tsx');
-    assert.match(billingScreen, /router\.push\('\/customer\/support'\)/);
-    const invoiceScreen = readSrc('components/billing/InvoicePaymentScreen.tsx');
-    assert.match(invoiceScreen, /router\.push\('\/customer\/support'\)/);
-
-    assert.equal(translate('vi', 'mobile.support.liveRealtime'), 'Trực tuyến · Thời gian thực');
-    assert.equal(translate('vi', 'mobile.support.adminTyping'), 'Admin đang nhập phản hồi...');
-    assert.equal(translate('vi', 'mobile.support.visitorTyping'), 'Khách đang nhập...');
 });

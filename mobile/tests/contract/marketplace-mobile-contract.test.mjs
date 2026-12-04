@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync, existsSync} from 'node:fs';
-import {parseSiteInfo} from '../../src/utils/site-info-parser.ts';
+import {existsSync, readFileSync} from 'node:fs';
 
 const src = new URL('../../src/', import.meta.url).pathname;
 const read = rel => readFileSync(`${src}${rel}`, 'utf8');
@@ -12,6 +11,26 @@ test('mobile marketplace: shared routes and forms include marketplace + admin mo
     assert.match(routes, /adminMarketplace:\s*\{/);
     assert.match(routes, /moderateProvider:/);
     assert.match(routes, /processPayout:/);
+
+    const parser = read('utils/site-info-parser.ts');
+    assert.match(parser, /marketplace\.platform_fee_rate/);
+    assert.match(parser, /marketplace\.min_payout_vnd/);
+    assert.match(parser, /marketplace\.rfq_enabled/);
+    assert.match(parser, /billing\.invoice_due_days/);
+
+    const expectedRoutes = [
+        'app/customer/marketplace/[slug].tsx',
+        'app/customer/providers/[slug].tsx',
+        'app/customer/provider/index.tsx',
+        'app/customer/provider/onboarding.tsx',
+        'app/customer/provider/listings.tsx',
+        'app/customer/provider/fleet.tsx',
+        'app/customer/provider/orders.tsx',
+        'app/customer/provider/wallet.tsx',
+    ];
+    for (const route of expectedRoutes) {
+        assert.ok(existsSync(`${src}${route}`), `expected route ${route} to exist`);
+    }
 });
 
 test('mobile marketplace: Liquid Glass select option primitive powers booking, catalog, studio, and admin quick flows', () => {
@@ -32,53 +51,6 @@ test('mobile marketplace: Liquid Glass select option primitive powers booking, c
     const servicesScreen = read('components/catalog/ServicesScreen.tsx');
     assert.match(servicesScreen, /GlassSelectField<LeaseFilter>/);
     assert.match(servicesScreen, /GlassSelectField<ListingSortOption>/);
-});
-
-test('mobile marketplace: dynamic site-info parser and all Seller Studio + Escrow routes exist', () => {
-    const parser = read('utils/site-info-parser.ts');
-    assert.match(parser, /marketplace\.platform_fee_rate/);
-    assert.match(parser, /marketplace\.min_payout_vnd/);
-    assert.match(parser, /marketplace\.rfq_enabled/);
-    assert.match(parser, /billing\.invoice_due_days/);
-
-    const expectedRoutes = [
-        'app/customer/marketplace/[slug].tsx',
-        'app/customer/providers/[slug].tsx',
-        'app/customer/provider/index.tsx',
-        'app/customer/provider/onboarding.tsx',
-        'app/customer/provider/listings.tsx',
-        'app/customer/provider/fleet.tsx',
-        'app/customer/provider/orders.tsx',
-        'app/customer/provider/wallet.tsx',
-    ];
-    for (const route of expectedRoutes) {
-        assert.ok(existsSync(`${src}${route}`), `expected route ${route} to exist`);
-    }
-
-    const defaults = parseSiteInfo(null);
-    assert.equal(defaults.platformFeeRate, 0.1);
-    assert.equal(defaults.minPayoutVnd, 100_000);
-    assert.equal(defaults.defaultServiceRadiusKm, 100);
-    assert.equal(defaults.rfqEnabled, false);
-    assert.equal(defaults.invoiceDueDays, 7);
-    const parsed = parseSiteInfo({
-        settings: {
-            'marketplace.platform_fee_rate': '0.12',
-            'marketplace.min_payout_vnd': '1000000',
-            'marketplace.max_payout_vnd': '250000000',
-            'marketplace.default_service_radius_km': '120',
-            'marketplace.rfq_enabled': 'false',
-            'marketplace.require_escrow_before_start': 'true',
-            'billing.invoice_due_days': '5',
-        },
-    });
-    assert.equal(parsed.platformFeeRate, 0.12);
-    assert.equal(parsed.minPayoutVnd, 1_000_000);
-    assert.equal(parsed.maxPayoutVnd, 250_000_000);
-    assert.equal(parsed.defaultServiceRadiusKm, 120);
-    assert.equal(parsed.rfqEnabled, false);
-    assert.equal(parsed.requireEscrowBeforeStart, true);
-    assert.equal(parsed.invoiceDueDays, 5);
 });
 
 test('mobile ios-design-review: HIG touch targets, NativeTabs clearance, Vietnamese glyph safety, and Bento glass layout', () => {

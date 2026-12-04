@@ -1,25 +1,23 @@
 import assert from 'node:assert/strict';
-import {registerHooks} from 'node:module';
-import test from 'node:test';
+import {test, vi} from 'vitest';
+import {QueryClient} from '@tanstack/react-query';
+import * as cache from '@/lib/storage/query-cache';
 
-registerHooks({
-    resolve(specifier, context, nextResolve) {
-        if (specifier === '@react-native-async-storage/async-storage') {
-            return {
-                url: 'data:text/javascript,' + encodeURIComponent(
-                    'export const mem = globalThis.__asyncMem = new Map();' +
-                    'export default { getItem: async k => mem.get(k) ?? null, setItem: async (k, v) => { mem.set(k, v); }, removeItem: async k => { mem.delete(k); } };',
-                ),
-                shortCircuit: true,
-            };
-        }
-        if (specifier.startsWith('@/')) return nextResolve(new URL(`../../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
-        return nextResolve(specifier, context);
-    },
+vi.mock('@react-native-async-storage/async-storage', () => {
+    const mem = globalThis.__asyncMem = new Map();
+    return {
+        default: {
+            getItem: async k => mem.get(k) ?? null,
+            setItem: async (k, v) => {
+                mem.set(k, v);
+            },
+            removeItem: async k => {
+                mem.delete(k);
+            },
+        },
+    };
 });
 
-const {QueryClient} = await import('@tanstack/react-query');
-const cache = await import('../../src/lib/storage/query-cache.ts');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 test('query cache: only this user\'s non-sensitive session queries are persisted', () => {
