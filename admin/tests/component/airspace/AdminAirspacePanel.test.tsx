@@ -99,14 +99,14 @@ describe('AdminAirspacePanel & AirspaceZoneFormCard', () => {
         const submitBtn = within(dlg).getByRole('button', {name: 'airspace.admin.create'}) as HTMLButtonElement;
         expect(submitBtn.disabled).toBe(true);
 
-        fireEvent.change(within(dlg).getByPlaceholderText('VN-HN-NFZ-01'), {target: {value: 'VN-HN-WARN-02'}});
-        fireEvent.change(within(dlg).getByPlaceholderText('airspace.admin.form.namePlaceholder'), {target: {value: 'Hanoi Ring'}});
-        fireEvent.change(within(dlg).getByPlaceholderText('airspace.admin.form.authorityPlaceholder'), {target: {value: 'MOD'}});
+        fireEvent.change(within(dlg).getByLabelText(/airspace\.admin\.form\.code/), {target: {value: 'VN-HN-WARN-02'}});
+        fireEvent.change(within(dlg).getByLabelText(/airspace\.admin\.form\.name/), {target: {value: 'Hanoi Ring'}});
+        fireEvent.change(within(dlg).getByLabelText(/airspace\.admin\.form\.authority/), {target: {value: 'MOD'}});
 
-        // Switch geometry to POLYGON -> requires >= 3 vertices
-        const comboboxes = within(dlg).getAllByRole('combobox');
-        fireEvent.change(comboboxes[1]!, {target: {value: 'POLYGON'}});
-        const verticesBox = within(dlg).getByPlaceholderText(/21\.0325/);
+        // Switch geometry to POLYGON via accessible label -> requires >= 3 vertices
+        fireEvent.change(within(dlg).getByLabelText(/airspace\.admin\.form\.geometryType/), {target: {value: 'POLYGON'}});
+        const verticesBox = within(dlg).getByLabelText(/airspace\.admin\.form\.vertices/);
+        expect(verticesBox.id).toBeTruthy();
         fireEvent.change(verticesBox, {target: {value: '21.03, 105.83\n21.04, 105.84'}});
         expect(submitBtn.disabled).toBe(true);
 
