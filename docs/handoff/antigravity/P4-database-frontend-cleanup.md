@@ -1,4 +1,4 @@
-# P4: Hoàn tất database, dọn frontend, test edge
+# P4: Gỡ edge KV260, hoàn tất database, dọn frontend
 
 Repo `uav-pas-platform`. Prompt này hoàn tất phần còn dở của đợt sửa trước.
 **Không** đụng code Java trong `backend/src/main/java`, trừ khi một mục dưới đây yêu cầu rõ.
@@ -10,6 +10,23 @@ Mỗi phần một commit.
 - Backend: `cd backend && ./mvnw spotless:apply && ./mvnw -B -Duav.build.directory=/tmp/uav-verify verify` phải pass.
 - Web/mobile: trong thư mục bị đụng tới, `npm run lint && npm run typecheck && npm run architecture:check && npm test` phải pass.
 - Text hiển thị cho người dùng phải dùng i18n, có đủ vi/en/ja.
+
+## Phần 0: Gỡ tác tử edge KV260 (làm trước)
+Nền tảng là **sàn trung gian** cho thuê dịch vụ UAV. Phần mềm chạy trên phần cứng gắn máy bay (`edge/kv260/`, Python) không thuộc phạm vi sản phẩm nữa.
+1. Trước khi xóa, gắn tag để lấy lại được: `git tag archive/edge-kv260`. **Không push tag.** Người dùng sẽ tự push.
+2. **Xóa:**
+   - toàn bộ thư mục `edge/`;
+   - job `edge-kv260-foundation` trong `.github/workflows/ci.yml`; sửa tên workflow ở dòng 1, bỏ chữ "Edge KV260";
+   - bước "Verify Edge KV260 Runtime & Spool Suite" trong `.github/workflows/cd-staging-production.yml`; sửa tên job release gate (dòng 28); bỏ `edge-kv260-foundation` khỏi mọi `needs:` có nhắc tới nó;
+   - dòng `edge/kv260/` trong `.github/PULL_REQUEST_TEMPLATE.md`;
+   - mọi chỗ nhắc `edge/kv260` trong `scripts/sync-branches.sh` (khoảng dòng 52, 67, 131–134, 204). Nhánh `operations` từ nay chỉ chứa `operations/`; sửa luôn mô tả README sinh ra cho nhánh đó;
+   - phần nhắc tới edge trong `README.md` gốc và `.gitignore`.
+3. **Giữ nguyên, không xóa:**
+   - API backend `/api/v1/uavs/{id}/telemetry`, `/api/v1/ai/...`, `/api/v1/admin/device-keys` và `DeviceKeyAuthenticationFilter`. Simulator và cổng operations đang dùng các API này.
+   - Enum `EquipmentType.KV260`, `ProcessingNode.KV260_EDGE` và giá trị mặc định trong `AiTask`. **Đã có dữ liệu trong DB**, xóa thì Hibernate lỗi khi đọc dòng cũ.
+   - Text i18n, ảnh, `docs/reports/`, các migration có chữ KV260.
+   - Comment trong Java có nhắc KV260 (ví dụ `AiController`, `AiTaskResultRequest`): sửa thành "edge device hoặc cloud inference worker", không đổi code.
+4. Kiểm tra: `git grep -n "edge/kv260"` chỉ còn kết quả trong `docs/reports/` (lịch sử). File YAML của CI/CD phải hợp lệ (chạy `actionlint` nếu có, không thì `python3 -c "import yaml,sys;[yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/*.yml`).
 
 ## Phần 1: Hoàn tất V73 (đang làm dở, chưa commit)
 Các file: `V73__neutralize_seed_demo_accounts.sql`, `SeedDemoAccountsNeutralizedMigrationTest.java`, `FlywayMigrationGovernanceTest.java` (đã sửa).
@@ -41,22 +58,8 @@ Các file: `V73__neutralize_seed_demo_accounts.sql`, `SeedDemoAccountsNeutralize
    - Thêm `next-env.d.ts` vào `.gitignore` của từng cổng nếu tài liệu Next 16 khuyên làm vậy. Nếu không thì giữ file nhưng ở bản chuẩn.
 4. `customer/tests/e2e/ui-ux-suite.mjs` chưa được script nào gọi. Thêm `"test:ui-ux": "node tests/e2e/ui-ux-suite.mjs"` vào `customer/package.json`. Không đưa vào CI ở prompt này.
 
-## Phần 4: Edge KV260 (`edge/kv260/`)
-Đã có 14 test trong `tests/test_agent.py`.
-1. Đo coverage:
-   ```bash
-   python3 -m pip install coverage   # chỉ để đo, không thêm vào requirements.txt
-   cd edge/kv260 && coverage run -m unittest discover -s tests && coverage report -m
-   ```
-2. Thêm test cho các trường hợp dưới đây, **chỉ những trường hợp chưa có**:
-   - `offline_spool.py`: file spool hỏng hoặc ghi dở khi khởi động lại; đĩa đầy; gửi lại sau khi có mạng mà không trùng, không mất bản ghi.
-   - `mavlink_bridge.py`: mất kết nối rồi kết nối lại; gói tin sai định dạng không làm crash vòng lặp.
-   - `cloud_client.py`: server trả 401, 5xx hoặc timeout thì dữ liệu đi vào spool, không bị mất.
-3. Có thể tách test mới thành các file theo module (`tests/test_offline_spool.py`…), nhưng không di chuyển test cũ.
-4. **Không đổi logic điều khiển phần cứng** (MAVLink, DPU). Nếu tìm thấy bug ở đó thì ghi vào báo cáo, không tự sửa.
-
 ## Báo cáo khi xong
 - Danh sách commit.
 - Kết quả backend `verify` (số test, coverage), test từng cổng web, test mobile.
-- Coverage edge trước và sau.
+- Kết quả `git grep -n "edge/kv260"` sau Phần 0, và tên tag đã tạo.
 - Bug tìm thấy nhưng không sửa.
