@@ -24,7 +24,6 @@ import com.uav.platform.dto.response.MissionPreflightResponse;
 import com.uav.platform.dto.response.MissionResponse;
 import com.uav.platform.dto.response.MissionReviewResponse;
 import com.uav.platform.dto.response.OperatorLogbookResponse;
-import com.uav.platform.dto.response.OperatorLogbookResponse.LoggedFlightEntry;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Equipment;
 import com.uav.platform.entity.Mission;
@@ -68,12 +67,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import tools.jackson.databind.json.JsonMapper;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -96,8 +91,6 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
 
     private static final Set<RepairStatus> ACTIVE_REPAIR_STATUSES =
             Set.of(RepairStatus.OPEN, RepairStatus.IN_PROGRESS);
-
-    private static final String CLONE_SUFFIX = " (Bản sao)";
 
     private final IMissionDao missions;
     private final IMissionEventDao events;
@@ -233,23 +226,10 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                         ? source.getCustomer()
                         : actor;
 
-        long rawMinutes =
-                source.getStartTime() != null && source.getExpectedEndTime() != null
-                        ? Duration.between(source.getStartTime(), source.getExpectedEndTime())
-                                .toMinutes()
-                        : 60L;
-        long durationMinutes = Math.max(30L, Math.min(1440L, rawMinutes));
-
         LocalDateTime now = LocalDateTime.now().withSecond(0).withNano(0);
-        LocalTime preferredStart =
-                source.getStartTime() != null
-                        ? source.getStartTime().toLocalTime().withSecond(0).withNano(0)
-                        : LocalTime.of(9, 0);
-        LocalDateTime nextStart = LocalDate.now().plusDays(1).atTime(preferredStart);
-        if (nextStart.isBefore(now.plusHours(2))) {
-            nextStart = now.plusHours(2);
-        }
-        LocalDateTime nextEnd = nextStart.plusMinutes(durationMinutes);
+        LocalDateTime nextStart = MissionCloneOperations.nextStart(source, now, LocalDate.now());
+        LocalDateTime nextEnd =
+                nextStart.plusMinutes(MissionCloneOperations.durationMinutes(source));
         MissionInputOperations.checkSchedule(nextStart, nextEnd, now);
 
         if (quotaService != null && targetCustomer.getId() != null) {
@@ -259,42 +239,8 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                     null);
         }
 
-        String baseTitle =
-                source.getTitle() == null ? "Nhiệm vụ khảo sát" : source.getTitle().trim();
-        if (baseTitle.endsWith(CLONE_SUFFIX)) {
-            baseTitle = baseTitle.substring(0, baseTitle.length() - CLONE_SUFFIX.length()).trim();
-        }
-        int maxBaseLen = 180 - CLONE_SUFFIX.length();
-        String clonedTitle =
-                (baseTitle.length() > maxBaseLen ? baseTitle.substring(0, maxBaseLen) : baseTitle)
-                        + CLONE_SUFFIX;
-
-        String clonedLocation =
-                source.getLocationName() == null || source.getLocationName().isBlank()
-                        ? "Chưa xác định địa điểm"
-                        : source.getLocationName().trim();
-
-        Mission draft =
-                MissionOperations.draft(
-                        targetCustomer,
-                        source.getMissionType() == null
-                                ? com.uav.platform.enums.MissionType.AREA_INSPECTION
-                                : source.getMissionType(),
-                        clonedTitle,
-                        source.getDescription(),
-                        nextStart.toLocalDate(),
-                        nextStart,
-                        nextEnd,
-                        clonedLocation,
-                        source.getLatitude(),
-                        source.getLongitude(),
-                        source.getPriority(),
-                        source.getNotes());
+        Mission draft = MissionCloneOperations.draft(source, targetCustomer, nextStart, nextEnd);
         draft.setCode(lifecycle.nextCode(nextStart.getYear()));
-        draft.setFlightPlan(source.getFlightPlan());
-        if (source.getService() != null && source.getService().isActive()) {
-            draft.setService(source.getService());
-        }
 
         FlightPlanResponse storedPlan = FlightPlanOperations.read(draft.getFlightPlan());
         AirspaceService airspaceService = airspace == null ? null : airspace.getIfAvailable();
@@ -348,7 +294,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
     public MissionReviewResponse getReview(Long id, Authentication authentication) {
         Mission mission = access.accessible(id, authentication);
         return reviews.findByMissionId(id)
-                .map(review -> toReviewResponse(review, mission))
+                .map(review -> MissionWorkflowResponseOperations.toReviewResponse(review, mission))
                 .orElseGet(
                         () ->
                                 new MissionReviewResponse(
@@ -458,7 +404,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                     mission.getCode() + ":" + saved.getOverallRating() + "stars");
         }
         notifyOperatorOfReview(mission, saved);
-        return toReviewResponse(saved, mission);
+        return MissionWorkflowResponseOperations.toReviewResponse(saved, mission);
     }
 
     @Override
@@ -467,7 +413,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         Mission mission = access.accessible(id, authentication);
         return preflightLogs
                 .findByMissionId(id)
-                .map(MissionExtendedWorkflowServiceImpl::toPreflightResponse)
+                .map(MissionWorkflowResponseOperations::toPreflightResponse)
                 .orElseGet(
                         () ->
                                 new MissionPreflightResponse(
@@ -567,7 +513,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                     mission.getId().toString(),
                     mission.getCode() + ":cleared=" + cleared);
         }
-        return toPreflightResponse(saved);
+        return MissionWorkflowResponseOperations.toPreflightResponse(saved);
     }
 
     @Override
@@ -598,103 +544,11 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
 
         List<Long> missionIds =
                 operatorMissions.stream().map(Mission::getId).filter(Objects::nonNull).toList();
-        Map<Long, Boolean> preflightClearedByMission = new HashMap<>();
-        if (!missionIds.isEmpty()) {
-            List<MissionPreflightLog> logs = preflightLogs.findByMissionIdIn(missionIds);
-            if (logs != null) {
-                for (MissionPreflightLog p : logs) {
-                    if (p != null && p.getMission() != null && p.getMission().getId() != null) {
-                        preflightClearedByMission.put(
-                                p.getMission().getId(), p.isClearedForTakeoff());
-                    }
-                }
-            }
-        }
-        Map<Long, Integer> ratingByMission = new HashMap<>();
-        if (!missionIds.isEmpty()) {
-            List<MissionReview> missionReviews = reviews.findByMissionIdIn(missionIds);
-            if (missionReviews != null) {
-                for (MissionReview r : missionReviews) {
-                    if (r != null
-                            && r.getMission() != null
-                            && r.getMission().getId() != null
-                            && r.getOverallRating() != null) {
-                        ratingByMission.put(r.getMission().getId(), r.getOverallRating());
-                    }
-                }
-            }
-        }
-
-        long totalAssigned = operatorMissions.size();
-        long completedCount = 0;
-        double totalHours = 0.0;
-        long preflightSigned = 0;
-        long flownOrActiveCount = 0;
-        long ratingSum = 0;
-        long reviewCount = 0;
-
-        List<LoggedFlightEntry> recentEntries = new ArrayList<>();
-        for (Mission m : operatorMissions) {
-            double hours = durationHours(m);
-            boolean isCompleted = m.getStatus() == MissionStatus.COMPLETED;
-            boolean isFlownOrActive = isCompleted || m.getStatus() == MissionStatus.IN_PROGRESS;
-            if (isCompleted) {
-                completedCount++;
-                totalHours += hours;
-            }
-            if (isFlownOrActive) {
-                flownOrActiveCount++;
-            }
-
-            boolean preflightOk = preflightClearedByMission.getOrDefault(m.getId(), false);
-            if (isFlownOrActive && preflightOk) {
-                preflightSigned++;
-            }
-
-            Integer rating = ratingByMission.get(m.getId());
-            if (rating != null) {
-                ratingSum += rating;
-                reviewCount++;
-            }
-
-            if (recentEntries.size() < 15) {
-                recentEntries.add(
-                        new LoggedFlightEntry(
-                                m.getId(),
-                                m.getCode(),
-                                m.getTitle(),
-                                m.getMissionType(),
-                                m.getStatus(),
-                                m.getLocationName(),
-                                m.getUav() == null ? null : m.getUav().getSerialNumber(),
-                                m.getStartTime(),
-                                m.getCompletedAt(),
-                                round1(hours),
-                                preflightOk,
-                                rating));
-            }
-        }
-
-        double complianceRate =
-                flownOrActiveCount > 0
-                        ? round1((preflightSigned * 100.0) / flownOrActiveCount)
-                        : 100.0;
-        Double avgRating =
-                reviewCount > 0 ? round1((double) ratingSum / (double) reviewCount) : null;
-
-        return new OperatorLogbookResponse(
-                target.getUsername(),
-                target.getFullName() == null || target.getFullName().isBlank()
-                        ? target.getUsername()
-                        : target.getFullName(),
-                totalAssigned,
-                completedCount,
-                round1(totalHours),
-                preflightSigned,
-                complianceRate,
-                avgRating,
-                reviewCount,
-                List.copyOf(recentEntries));
+        List<MissionPreflightLog> logs =
+                missionIds.isEmpty() ? List.of() : preflightLogs.findByMissionIdIn(missionIds);
+        List<MissionReview> missionReviews =
+                missionIds.isEmpty() ? List.of() : reviews.findByMissionIdIn(missionIds);
+        return MissionLogbookOperations.build(target, operatorMissions, logs, missionReviews);
     }
 
     @Override
@@ -851,65 +705,6 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                 && !hasPermission(authentication, "MISSION_RESERVE_EQUIPMENT")) {
             throw new AccessDeniedException("Dispatch candidates require dispatcher permissions");
         }
-    }
-
-    private static double durationHours(Mission m) {
-        if (m.getStartTime() == null) return 0.5;
-        long plannedMinutes =
-                m.getExpectedEndTime() != null && m.getExpectedEndTime().isAfter(m.getStartTime())
-                        ? Duration.between(m.getStartTime(), m.getExpectedEndTime()).toMinutes()
-                        : 60L;
-        long effectiveMinutes = plannedMinutes;
-        if (m.getCompletedAt() != null && m.getCompletedAt().isAfter(m.getStartTime())) {
-            long actualMinutes = Duration.between(m.getStartTime(), m.getCompletedAt()).toMinutes();
-            if (actualMinutes <= Math.max(plannedMinutes * 2L, 240L)) {
-                effectiveMinutes = actualMinutes;
-            }
-        }
-        return Math.max(0.5, effectiveMinutes / 60.0);
-    }
-
-    private static double round1(double val) {
-        return Math.round(val * 10.0) / 10.0;
-    }
-
-    private static MissionReviewResponse toReviewResponse(MissionReview review, Mission mission) {
-        AppUser c = review.getCustomer();
-        return new MissionReviewResponse(
-                true,
-                review.getId(),
-                mission.getId(),
-                mission.getCode(),
-                c == null ? null : c.getId(),
-                c == null ? null : c.getUsername(),
-                c == null ? null : c.getFullName(),
-                review.getOverallRating(),
-                review.getDataQualityRating(),
-                review.getTimelinessRating(),
-                review.isDeliverablesAccepted(),
-                review.getComment(),
-                review.getCreatedAt(),
-                review.getUpdatedAt());
-    }
-
-    private static MissionPreflightResponse toPreflightResponse(MissionPreflightLog log) {
-        return new MissionPreflightResponse(
-                true,
-                log.getId(),
-                log.getMission() == null ? null : log.getMission().getId(),
-                log.getSignedByUsername(),
-                log.getSignedAt(),
-                log.isAirframeAndPropellersSafe(),
-                log.isBatteryHealthy(),
-                log.isGnssRtkLocked(),
-                log.isWeatherWithinLimits(),
-                log.isAirspaceAndPermitCleared(),
-                log.getMeasuredBatteryPct(),
-                log.getSatelliteCount(),
-                log.getMeasuredWindMs(),
-                log.isClearedForTakeoff(),
-                log.getNotes(),
-                log.getUpdatedAt());
     }
 
     private void notifyOperatorOfReview(Mission mission, MissionReview review) {
