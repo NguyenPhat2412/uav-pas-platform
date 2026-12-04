@@ -81,8 +81,10 @@ test('S3 opsMarketplace catalogs and provider components obey content-guard rule
         'src/components/marketplace/provider/ProviderOnboardingView.tsx',
         'src/components/marketplace/provider/ProviderFleetView.tsx',
         'src/components/marketplace/provider/ProviderPilotsView.tsx',
+        'src/components/marketplace/provider/ProviderPilotCard.tsx',
         'src/components/marketplace/provider/ProviderListingsView.tsx',
         'src/components/marketplace/provider/ProviderOrdersView.tsx',
+        'src/components/marketplace/provider/ProviderOrderCard.tsx',
         'src/components/marketplace/provider/ProviderWalletView.tsx',
         'src/components/dashboard/OperationsOverviewPanel.tsx',
     ]) {
@@ -119,8 +121,10 @@ test('S3 every static opsMarketplace.* translation key used in components exists
         'src/components/marketplace/provider/ProviderOnboardingView.tsx',
         'src/components/marketplace/provider/ProviderFleetView.tsx',
         'src/components/marketplace/provider/ProviderPilotsView.tsx',
+        'src/components/marketplace/provider/ProviderPilotCard.tsx',
         'src/components/marketplace/provider/ProviderListingsView.tsx',
         'src/components/marketplace/provider/ProviderOrdersView.tsx',
+        'src/components/marketplace/provider/ProviderOrderCard.tsx',
         'src/components/marketplace/provider/ProviderWalletView.tsx',
         'src/components/mission/operations/PilotTodayWorkspace.tsx',
         'src/components/dashboard/OperationsOverviewPanel.tsx',
@@ -164,7 +168,9 @@ test('S3 unified floating launcher, 2-line UAV combobox, outline disabled-when-u
     assert.match(shellSrc, /AssistantWidget\s+portal="OPERATIONS"\s+hideLauncher/);
     assert.match(shellSrc, /pb-20/);
 
-    const ordersSrc = read('src/components/marketplace/provider/ProviderOrdersView.tsx');
+    // The order card markup lives in ProviderOrderCard; the view owns state and handlers.
+    const ordersSrc = read('src/components/marketplace/provider/ProviderOrdersView.tsx') +
+        read('src/components/marketplace/provider/ProviderOrderCard.tsx');
     assert.match(ordersSrc, /ProviderUavSelectField/);
     assert.match(ordersSrc, /variant="outline"/);
     assert.match(ordersSrc, /disabled=\{!hasAssignmentChanged\s*\|\|\s*!selectedUavId/);

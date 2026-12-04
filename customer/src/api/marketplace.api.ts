@@ -1,5 +1,6 @@
 import {apiClient, API_ROUTES} from '@/lib/api';
 import {
+    discardProviderDocumentUpload,
     getProviderDocumentDownloadUrl,
     uploadProviderDocumentFile,
 } from '@/api/provider-documents.api';
@@ -72,6 +73,7 @@ export const marketplaceApi = {
     deleteDocument: (id: number) =>
         apiClient.delete<void>(API_ROUTES.marketplace.providerDocumentById(id)),
     uploadDocumentFile: (file: File) => uploadProviderDocumentFile(file),
+    discardDocumentUpload: (mediaId: number) => discardProviderDocumentUpload(mediaId),
     getDocumentDownloadUrl: (id: number) => getProviderDocumentDownloadUrl(id),
 
     listMyListings: () =>

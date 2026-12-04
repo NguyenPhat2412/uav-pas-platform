@@ -71,6 +71,7 @@ export function OrderTrackingScreen() {
 
     useEffect(() => {
         fitFlightBounds();
+        // Refit only when points are added, not on every new array identity from polling.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [waypoints.length, track.length]);
 

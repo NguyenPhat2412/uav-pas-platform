@@ -13,4 +13,6 @@ public interface IProviderDocumentDao extends IGenericDao<Long, ProviderDocument
     List<ProviderDocument> findByProviderIdInOrderByCreatedAtDesc(Collection<Long> providerIds);
 
     Optional<ProviderDocument> findByIdAndProviderId(Long id, Long providerId);
+
+    boolean existsByMediaAssetId(Long mediaAssetId);
 }

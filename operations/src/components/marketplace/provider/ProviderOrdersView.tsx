@@ -3,28 +3,12 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {
-    Calendar,
-    CheckCircle2,
-    ExternalLink,
-    Gamepad2,
-    MapPin,
-    PackageCheck,
-    PlaneTakeoff,
-    RefreshCw,
-    ShieldAlert,
-    UserCheck,
-    XCircle,
-} from 'lucide-react';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
-import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/marketplace/provider/IllustrativeDisclaimer';
-import {ProviderOrderInFlightSection} from '@/components/marketplace/provider/ProviderOrderInFlightSection';
+import {PackageCheck, RefreshCw, ShieldAlert} from 'lucide-react';
+import {Button} from '@/components/ui';
+import {IllustrativeFooterNote} from '@/components/marketplace/provider/IllustrativeDisclaimer';
+import {matchPilot, ProviderOrderCard} from '@/components/marketplace/provider/ProviderOrderCard';
 import {ProviderOrderTabsBar} from '@/components/marketplace/provider/ProviderOrderTabsBar';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
-import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
 import {
     useMyProviderFleet,
     useMyProviderProfile,
@@ -37,16 +21,10 @@ import {
     classifySellerOrderTab,
     extractActionableError,
     formatProviderConflictError,
-    formatVndCompact,
-    sanitizeEntityName,
-    sanitizeMarketplaceText,
     type SellerOrderTab,
 } from '@/forms/marketplace-forms';
 import {useI18n} from '@/providers/I18nContext';
 import type {Mission} from '@/types/mission.types';
-
-const INPUT_CLASS =
-    'h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary';
 
 export function ProviderOrdersView() {
     const {t} = useI18n();
@@ -100,20 +78,13 @@ export function ProviderOrdersView() {
                 ? selectedUavByMission[mission.id]
                 : (mission.uavId ?? uavs[0]?.id ?? '');
         const chosenUavId = typeof rawChosenUav === 'number' ? rawChosenUav : undefined;
-        const matchedAssignedPilot = pilots.find(
-            p =>
-                p.id === mission.operatorId ||
-                p.userId === mission.operatorId ||
-                p.pilotUserId === mission.operatorId,
-        );
+        const matchedAssignedPilot = matchPilot(pilots, mission.operatorId);
         const rawChosenPilot =
             mission.id in selectedPilotByMission
                 ? selectedPilotByMission[mission.id]
                 : (matchedAssignedPilot?.id ?? pilots[0]?.id ?? '');
         const chosenPilotId = typeof rawChosenPilot === 'number' ? rawChosenPilot : undefined;
-        const matchedPilot = pilots.find(
-            p => p.id === chosenPilotId || p.userId === chosenPilotId || p.pilotUserId === chosenPilotId,
-        );
+        const matchedPilot = matchPilot(pilots, chosenPilotId);
         const reasonText = (rejectReasonByMission[mission.id] ?? '').trim();
         try {
             await respondToOrder.mutateAsync({
@@ -159,20 +130,13 @@ export function ProviderOrdersView() {
                 ? selectedUavByMission[mission.id]
                 : (mission.uavId ?? '');
         if (typeof rawUavId !== 'number') return;
-        const matchedAssignedPilot = pilots.find(
-            p =>
-                p.id === mission.operatorId ||
-                p.userId === mission.operatorId ||
-                p.pilotUserId === mission.operatorId,
-        );
+        const matchedAssignedPilot = matchPilot(pilots, mission.operatorId);
         const rawPilotId =
             mission.id in selectedPilotByMission
                 ? selectedPilotByMission[mission.id]
                 : (matchedAssignedPilot?.id ?? '');
         const pilotId = typeof rawPilotId === 'number' ? rawPilotId : undefined;
-        const matchedPilot = pilots.find(
-            p => p.id === pilotId || p.userId === pilotId || p.pilotUserId === pilotId,
-        );
+        const matchedPilot = matchPilot(pilots, pilotId);
         try {
             await assignOrder.mutateAsync({
                 missionId: mission.id,
@@ -319,12 +283,7 @@ export function ProviderOrdersView() {
                         <div className="space-y-4">
                             {filteredOrders.map(mission => {
                                 const tab = classifySellerOrderTab(mission);
-                                const matchedAssignedPilot = pilots.find(
-                                    p =>
-                                        p.id === mission.operatorId ||
-                                        p.userId === mission.operatorId ||
-                                        p.pilotUserId === mission.operatorId,
-                                );
+                                const matchedAssignedPilot = matchPilot(pilots, mission.operatorId);
                                 const initialUavId: number | '' = mission.uavId ?? '';
                                 const initialPilotId: number | '' = matchedAssignedPilot?.id ?? '';
                                 const selectedUavId: number | '' =
@@ -343,223 +302,52 @@ export function ProviderOrdersView() {
                                     selectedUavId !== initialUavId || selectedPilotId !== initialPilotId;
 
                                 return (
-                                    <article
+                                    <ProviderOrderCard
                                         key={mission.id}
-                                        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
-                                    >
-                                        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
-                                            <div className="min-w-0">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold whitespace-nowrap text-slate-800">
-                                                        {t('opsMarketplace.orders.card.code', {
-                                                            code: mission.code || mission.id,
-                                                        })}
-                                                    </span>
-                                                    <span className="rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-primary">
-                                                        {t(`opsMarketplace.orders.tabs.${tab}`)}
-                                                    </span>
-                                                </div>
-                                                <h3 className="m-0 mt-1.5 line-clamp-2 text-base font-semibold text-slate-900">
-                                                    {sanitizeMarketplaceText(mission.title)}
-                                                </h3>
-                                                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                                    <span className="inline-flex items-center gap-1 break-words">
-                                                        <MapPin size={13} className="shrink-0 text-primary" aria-hidden="true"/>
-                                                        <span>{sanitizeMarketplaceText(mission.locationName)}</span>
-                                                    </span>
-                                                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                                                        <Calendar size={13} className="shrink-0" aria-hidden="true"/>
-                                                        {mission.requestedDate}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="text-right">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    <strong className="text-base font-bold text-primary tabular-nums">
-                                                        {formatVndCompact(mission.quotedSubtotalVnd)}
-                                                    </strong>
-                                                    <IllustrativeBadge/>
-                                                </div>
-                                                <Link
-                                                    href={`/operations/missions/${mission.id}`}
-                                                    className="mt-1 inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-slate-600 hover:text-primary"
-                                                >
-                                                    <span>{t('opsMarketplace.orders.card.openDetail')}</span>
-                                                    <ExternalLink size={12} aria-hidden="true"/>
-                                                </Link>
-                                            </div>
-                                        </div>
-
-                                        {/* Khu vực Chọn UAV 2 dòng + Kỹ sư (cho tab Chờ nhận & Chờ bay) */}
-                                        {(tab === 'PENDING_ACCEPT' || tab === 'WAITING_FLIGHT') && (
-                                            <div className="mt-4 grid grid-cols-1 items-start gap-3 rounded-xl bg-slate-50 p-3.5 sm:grid-cols-2">
-                                                <div className="grid gap-1 text-xs font-semibold text-slate-700">
-                                                    <span>
-                                                        {t('opsMarketplace.orders.card.selectUav')}
-                                                        <RequiredMark/>
-                                                    </span>
-                                                    <ProviderUavSelectField
-                                                        uavs={uavs}
-                                                        value={selectedUavId}
-                                                        onChange={nextUavId =>
-                                                            setSelectedUavByMission(s => ({
-                                                                ...s,
-                                                                [mission.id]: nextUavId,
-                                                            }))
-                                                        }
-                                                        unassignedLabel={t('opsMarketplace.orders.card.unassigned')}
-                                                        ariaLabel={t('opsMarketplace.orders.card.selectUav')}
-                                                    />
-                                                </div>
-
-                                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                                    <span>
-                                                        {t('opsMarketplace.orders.card.selectPilot')}
-                                                        <OptionalMark/>
-                                                    </span>
-                                                    <select
-                                                        className={INPUT_CLASS}
-                                                        value={selectedPilotId}
-                                                        onChange={e =>
-                                                            setSelectedPilotByMission(s => ({
-                                                                ...s,
-                                                                [mission.id]: e.target.value ? Number(e.target.value) : '',
-                                                            }))
-                                                        }
-                                                    >
-                                                        <option value="">
-                                                            {t('opsMarketplace.orders.card.unassigned')}
-                                                        </option>
-                                                        {pilots.map(p => (
-                                                            <option key={p.id} value={p.id}>
-                                                                {sanitizeEntityName(p.fullName)}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </label>
-                                            </div>
-                                        )}
-
-                                        {/* Hành động ở tab Chờ nhận */}
-                                        {tab === 'PENDING_ACCEPT' && (
-                                            <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5">
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    disabled={respondToOrder.isPending}
-                                                    onClick={() =>
-                                                        setRejectingMissionId(
-                                                            rejectingMissionId === mission.id ? null : mission.id,
-                                                        )
-                                                    }
-                                                    className="min-h-10 border-slate-300 bg-white text-xs whitespace-nowrap text-slate-800 hover:border-primary hover:text-primary"
-                                                >
-                                                    <XCircle size={14} className="mr-1 inline" aria-hidden="true"/>
-                                                    {t('opsMarketplace.orders.card.reject')}
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    disabled={respondToOrder.isPending}
-                                                    onClick={() => void handleRespond(mission, true)}
-                                                    className="min-h-10 text-xs whitespace-nowrap"
-                                                >
-                                                    <CheckCircle2 size={14} className="mr-1 inline" aria-hidden="true"/>
-                                                    {t('opsMarketplace.orders.card.accept')}
-                                                </Button>
-                                            </div>
-                                        )}
-
-                                        {/* Ô nhập lý do từ chối */}
-                                        {tab === 'PENDING_ACCEPT' && rejectingMissionId === mission.id && (
-                                            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/60 p-3">
-                                                <input
-                                                    className="h-10 flex-1 rounded-control border border-rose-200 bg-white px-3 text-xs text-slate-900"
-                                                    value={rejectReasonByMission[mission.id] ?? ''}
-                                                    onChange={e =>
-                                                        setRejectReasonByMission(s => ({
-                                                            ...s,
-                                                            [mission.id]: e.target.value,
-                                                        }))
-                                                    }
-                                                    placeholder={t('opsMarketplace.orders.card.rejectReasonPlaceholder')}
-                                                />
-                                                <Button
-                                                    type="button"
-                                                    variant="danger"
-                                                    disabled={respondToOrder.isPending}
-                                                    onClick={() => void handleRespond(mission, false)}
-                                                >
-                                                    {t('opsMarketplace.orders.card.confirmReject')}
-                                                </Button>
-                                            </div>
-                                        )}
-
-                                        {/* Hành động Lưu phân công (outline, disabled khi chưa đổi) + Bắt đầu bay mô phỏng (1 nút chính duy nhất) */}
-                                        {tab === 'WAITING_FLIGHT' && (
-                                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
-                                                <Link
-                                                    href={`/operations/simulation?missionId=${mission.id}${selectedUavId ? `&uavId=${selectedUavId}` : ''}`}
-                                                    className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-slate-600 hover:text-primary"
-                                                >
-                                                    <Gamepad2 size={15} aria-hidden="true"/>
-                                                    {t('opsMarketplace.orders.card.openSimulation')}
-                                                </Link>
-                                                <div className="flex flex-wrap items-center justify-end gap-2.5">
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        disabled={!hasAssignmentChanged || !selectedUavId || assignOrder.isPending}
-                                                        onClick={() => void handleAssign(mission)}
-                                                        className="min-h-11 border-slate-300 bg-white text-xs whitespace-nowrap text-slate-800 hover:border-primary hover:text-primary"
-                                                    >
-                                                        <UserCheck size={14} className="mr-1.5 inline" aria-hidden="true"/>
-                                                        {t('opsMarketplace.orders.card.assign')}
-                                                    </Button>
-                                                    <Button
-                                                        type="button"
-                                                        disabled={startOrder.isPending}
-                                                        onClick={() => void handleStartSimulation(mission)}
-                                                        className="min-h-11 text-xs whitespace-nowrap"
-                                                    >
-                                                        <PlaneTakeoff size={15} className="mr-1.5 inline" aria-hidden="true"/>
-                                                        {t('opsMarketplace.orders.card.startSimulation')}
-                                                    </Button>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Tab Đang bay: Màn bay mô phỏng + Hoàn thành kèm tài liệu bàn giao */}
-                                        {tab === 'IN_FLIGHT' && (
-                                            <ProviderOrderInFlightSection
-                                                mission={mission}
-                                                uploading={uploadingMissionId === mission.id}
-                                                completing={completeOrder.isPending}
-                                                uploadedNames={uploadedNamesByMission[mission.id] ?? []}
-                                                handoverNote={handoverNoteByMission[mission.id] ?? ''}
-                                                equipmentCondition={
-                                                    conditionByMission[mission.id] ??
-                                                    t('opsMarketplace.orders.card.equipmentConditionDefault')
-                                                }
-                                                onHandoverNoteChange={val =>
-                                                    setHandoverNoteByMission(s => ({...s, [mission.id]: val}))
-                                                }
-                                                onEquipmentConditionChange={val =>
-                                                    setConditionByMission(s => ({...s, [mission.id]: val}))
-                                                }
-                                                onUploadDeliverable={file => void handleUploadDeliverable(mission.id, file)}
-                                                onComplete={() => void handleComplete(mission)}
-                                            />
-                                        )}
-
-                                        {/* Tab Đã bàn giao */}
-                                        {tab === 'DELIVERED' && mission.completionNote && (
-                                            <div className="mt-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
-                                                <strong>{t('opsMarketplace.orders.card.handoverNote')}:</strong>{' '}
-                                                {mission.completionNote}
-                                            </div>
-                                        )}
-                                    </article>
+                                        mission={mission}
+                                        tab={tab}
+                                        uavs={uavs}
+                                        pilots={pilots}
+                                        selectedUavId={selectedUavId}
+                                        selectedPilotId={selectedPilotId}
+                                        hasAssignmentChanged={hasAssignmentChanged}
+                                        rejecting={rejectingMissionId === mission.id}
+                                        rejectReason={rejectReasonByMission[mission.id] ?? ''}
+                                        handoverNote={handoverNoteByMission[mission.id] ?? ''}
+                                        equipmentCondition={
+                                            conditionByMission[mission.id] ??
+                                            t('opsMarketplace.orders.card.equipmentConditionDefault')
+                                        }
+                                        uploading={uploadingMissionId === mission.id}
+                                        uploadedNames={uploadedNamesByMission[mission.id] ?? []}
+                                        responding={respondToOrder.isPending}
+                                        assigning={assignOrder.isPending}
+                                        starting={startOrder.isPending}
+                                        completing={completeOrder.isPending}
+                                        onSelectUav={nextUavId =>
+                                            setSelectedUavByMission(s => ({...s, [mission.id]: nextUavId}))
+                                        }
+                                        onSelectPilot={nextPilotId =>
+                                            setSelectedPilotByMission(s => ({...s, [mission.id]: nextPilotId}))
+                                        }
+                                        onToggleReject={() =>
+                                            setRejectingMissionId(rejectingMissionId === mission.id ? null : mission.id)
+                                        }
+                                        onRejectReasonChange={val =>
+                                            setRejectReasonByMission(s => ({...s, [mission.id]: val}))
+                                        }
+                                        onRespond={accept => void handleRespond(mission, accept)}
+                                        onAssign={() => void handleAssign(mission)}
+                                        onStartSimulation={() => void handleStartSimulation(mission)}
+                                        onHandoverNoteChange={val =>
+                                            setHandoverNoteByMission(s => ({...s, [mission.id]: val}))
+                                        }
+                                        onEquipmentConditionChange={val =>
+                                            setConditionByMission(s => ({...s, [mission.id]: val}))
+                                        }
+                                        onUploadDeliverable={file => void handleUploadDeliverable(mission.id, file)}
+                                        onComplete={() => void handleComplete(mission)}
+                                    />
                                 );
                             })}
                         </div>

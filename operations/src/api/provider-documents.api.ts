@@ -25,3 +25,9 @@ export function getProviderDocumentDownloadUrl(id: number): Promise<{mediaId: nu
         API_ROUTES.marketplace.providerDocumentDownloadUrl(id),
     );
 }
+
+export function discardProviderDocumentUpload(mediaId: number): Promise<void> {
+    return apiClient.delete<void>(
+        API_ROUTES.marketplace.providerDocumentUploadByMediaId(mediaId),
+    );
+}

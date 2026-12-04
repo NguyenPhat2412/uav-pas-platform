@@ -160,6 +160,8 @@ export const mobileMarketplaceApi = {
         apiClient.get<{mediaId: number; url: string}>(
             API_ROUTES.marketplace.providerDocumentDownloadUrl(id),
         ),
+    discardDocumentUpload: (mediaId: number) =>
+        apiClient.delete<void>(API_ROUTES.marketplace.providerDocumentUploadByMediaId(mediaId)),
 
     listMyListings: (signal?: AbortSignal) =>
         apiClient.get<MarketplaceListing[]>(API_ROUTES.marketplace.providerListings, {signal}),

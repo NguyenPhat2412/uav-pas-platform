@@ -25,6 +25,7 @@ interface ProviderOnboardingDocumentsStepProps {
     isDeleting: boolean;
     onDocFormChange: (updater: (prev: ProviderDocumentInput) => ProviderDocumentInput) => void;
     onUploadFile: (file: File) => Promise<{mediaId: number}>;
+    onDiscardUpload?: (mediaId: number) => Promise<void> | void;
     onGetDocumentDownloadUrl: (id: number) => Promise<{mediaId: number; url: string}>;
     onAddDocument: (e: React.FormEvent) => Promise<boolean>;
     onDeleteDocument: (docId: number) => void;
@@ -40,6 +41,7 @@ export function ProviderOnboardingDocumentsStep({
     isDeleting,
     onDocFormChange,
     onUploadFile,
+    onDiscardUpload,
     onGetDocumentDownloadUrl,
     onAddDocument,
     onDeleteDocument,
@@ -49,6 +51,8 @@ export function ProviderOnboardingDocumentsStep({
     const {t} = useI18n();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const previewUrlRef = useRef<string | undefined>(undefined);
+    const pendingMediaIdRef = useRef<number | null>(null);
+    const onDiscardUploadRef = useRef(onDiscardUpload);
     const retriedThumbsRef = useRef<Set<number>>(new Set());
     const [uploadingFile, setUploadingFile] = useState(false);
     const [uploadErr, setUploadErr] = useState('');
@@ -60,12 +64,21 @@ export function ProviderOnboardingDocumentsStep({
     } | null>(null);
 
     useEffect(() => {
+        onDiscardUploadRef.current = onDiscardUpload;
+    }, [onDiscardUpload]);
+
+    useEffect(() => {
         previewUrlRef.current = uploadedFile?.previewUrl;
     }, [uploadedFile?.previewUrl]);
 
     useEffect(() => {
         return () => {
             if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+            if (pendingMediaIdRef.current != null) {
+                const orphanId = pendingMediaIdRef.current;
+                pendingMediaIdRef.current = null;
+                void Promise.resolve(onDiscardUploadRef.current?.(orphanId)).catch(() => undefined);
+            }
         };
     }, []);
 
@@ -83,7 +96,11 @@ export function ProviderOnboardingDocumentsStep({
         try {
             const {mediaId} = await onUploadFile(file);
             if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
+            if (pendingMediaIdRef.current != null && pendingMediaIdRef.current !== mediaId) {
+                void Promise.resolve(onDiscardUpload?.(pendingMediaIdRef.current)).catch(() => undefined);
+            }
             const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
+            pendingMediaIdRef.current = mediaId;
             setUploadedFile({mediaId, name: file.name, previewUrl});
             onDocFormChange(s => ({
                 ...s,
@@ -99,6 +116,11 @@ export function ProviderOnboardingDocumentsStep({
 
     const clearUploadedFile = () => {
         if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
+        const orphanId = pendingMediaIdRef.current;
+        pendingMediaIdRef.current = null;
+        if (orphanId != null) {
+            void Promise.resolve(onDiscardUpload?.(orphanId)).catch(() => undefined);
+        }
         setUploadedFile(null);
         onDocFormChange(s => ({...s, mediaAssetId: undefined}));
     };
@@ -106,6 +128,7 @@ export function ProviderOnboardingDocumentsStep({
     const handleFormSubmit = async (e: React.FormEvent) => {
         const saved = await onAddDocument(e);
         if (saved) {
+            pendingMediaIdRef.current = null;
             if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
             setUploadedFile(null);
         }

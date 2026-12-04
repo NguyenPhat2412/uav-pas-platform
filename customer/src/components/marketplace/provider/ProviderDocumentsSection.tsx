@@ -43,6 +43,7 @@ export function ProviderDocumentsSection({
     providerType,
     isAdding,
     onUploadFile,
+    onDiscardUpload,
     onGetDocumentDownloadUrl,
     onAddDocument,
     onDeleteDocument,
@@ -52,6 +53,7 @@ export function ProviderDocumentsSection({
     providerType: ProviderType;
     isAdding: boolean;
     onUploadFile: (file: File) => Promise<{mediaId: number}>;
+    onDiscardUpload?: (mediaId: number) => Promise<void> | void;
     onGetDocumentDownloadUrl: (id: number) => Promise<{mediaId: number; url: string}>;
     onAddDocument: (input: ProviderDocumentInput) => Promise<unknown>;
     onDeleteDocument: (id: number) => void;
@@ -72,7 +74,13 @@ export function ProviderDocumentsSection({
     const [freshUrls, setFreshUrls] = useState<Record<number, string>>({});
     const retriedThumbsRef = useRef<Set<number>>(new Set());
     const previewUrlRef = useRef<string | undefined>(undefined);
+    const pendingMediaIdRef = useRef<number | null>(null);
+    const onDiscardUploadRef = useRef(onDiscardUpload);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        onDiscardUploadRef.current = onDiscardUpload;
+    }, [onDiscardUpload]);
 
     useEffect(() => {
         previewUrlRef.current = uploadedFile?.previewUrl;
@@ -81,6 +89,11 @@ export function ProviderDocumentsSection({
     useEffect(() => {
         return () => {
             if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+            if (pendingMediaIdRef.current != null) {
+                const orphanId = pendingMediaIdRef.current;
+                pendingMediaIdRef.current = null;
+                void Promise.resolve(onDiscardUploadRef.current?.(orphanId)).catch(() => undefined);
+            }
         };
     }, []);
 
@@ -133,7 +146,12 @@ export function ProviderDocumentsSection({
         setUploadingFile(true);
         try {
             const {mediaId} = await onUploadFile(file);
+            if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
+            if (pendingMediaIdRef.current != null && pendingMediaIdRef.current !== mediaId) {
+                void Promise.resolve(onDiscardUpload?.(pendingMediaIdRef.current)).catch(() => undefined);
+            }
             const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
+            pendingMediaIdRef.current = mediaId;
             setUploadedFile({mediaId, name: file.name, previewUrl});
             setDocForm(s => ({
                 ...s,
@@ -147,8 +165,13 @@ export function ProviderDocumentsSection({
         }
     };
 
-    const clearUploadedFile = () => {
+    const clearUploadedFile = (discardRemote = true) => {
         if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
+        const orphanId = pendingMediaIdRef.current;
+        pendingMediaIdRef.current = null;
+        if (discardRemote && orphanId != null) {
+            void Promise.resolve(onDiscardUpload?.(orphanId)).catch(() => undefined);
+        }
         setUploadedFile(null);
         setDocForm(s => ({...s, mediaAssetId: undefined}));
     };
@@ -191,7 +214,7 @@ export function ProviderDocumentsSection({
                 fileUrl: trimmedUrl,
                 mediaAssetId: uploadedFile?.mediaId,
             });
-            clearUploadedFile();
+            clearUploadedFile(false);
             setDocForm({documentType: 'PILOT_CERTIFICATE', title: '', documentNumber: '', fileUrl: ''});
         } catch (err) {
             onError(extractActionableError(err, 'Không thể đính kèm hồ sơ. Hãy lưu thông tin đối tác trước.'));
@@ -397,7 +420,7 @@ export function ProviderDocumentsSection({
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={clearUploadedFile}
+                                    onClick={() => clearUploadedFile(true)}
                                     aria-label="Gỡ tệp đã chọn"
                                     className="rounded-control p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                                 >

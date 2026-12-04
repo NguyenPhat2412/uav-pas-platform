@@ -109,6 +109,13 @@ public class MarketplaceProviderController {
         return ResponseEntity.ok(documentMediaService.confirmUpload(mediaId, auth.getName()));
     }
 
+    @DeleteMapping(ApiRoutes.Marketplace.DOCUMENT_UPLOAD_BY_MEDIA_ID)
+    public ResponseEntity<Void> discardDocumentUpload(
+            @PathVariable Long mediaId, Authentication auth) {
+        documentMediaService.discardUpload(mediaId, auth.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping(ApiRoutes.Marketplace.DOCUMENT_DOWNLOAD_URL)
     public ResponseEntity<SignedMediaUrlResponse> getDocumentDownloadUrl(
             @PathVariable Long id, Authentication auth) {

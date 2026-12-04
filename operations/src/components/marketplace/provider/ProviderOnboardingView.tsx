@@ -72,8 +72,14 @@ export function ProviderOnboardingView() {
 function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
     const {t} = useI18n();
     const {defaultServiceRadiusKm} = useSiteInfo();
-    const {upsertProfile, addDocument, deleteDocument, uploadDocumentFile, getDocumentDownloadUrl} =
-        useProviderOnboardingActions();
+    const {
+        upsertProfile,
+        addDocument,
+        deleteDocument,
+        uploadDocumentFile,
+        discardDocumentUpload,
+        getDocumentDownloadUrl,
+    } = useProviderOnboardingActions();
 
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [form, setForm] = useState<ProviderOnboardingInput>(() =>
@@ -392,6 +398,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                     isDeleting={deleteDocument.isPending}
                     onDocFormChange={setDocForm}
                     onUploadFile={file => uploadDocumentFile.mutateAsync(file)}
+                    onDiscardUpload={mediaId => void discardDocumentUpload.mutateAsync(mediaId).catch(() => undefined)}
                     onGetDocumentDownloadUrl={id => getDocumentDownloadUrl.mutateAsync(id)}
                     onAddDocument={handleAddDocument}
                     onDeleteDocument={docId => deleteDocument.mutate(docId)}

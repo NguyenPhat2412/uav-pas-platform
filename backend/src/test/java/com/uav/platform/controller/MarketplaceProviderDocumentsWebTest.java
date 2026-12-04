@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -124,5 +125,13 @@ class MarketplaceProviderDocumentsWebTest {
                 .andExpect(jsonPath("$.fields.title").value("Nhập tên tài liệu."));
 
         verifyNoInteractions(providerService);
+    }
+
+    @Test
+    void discardDocumentUploadReturnsNoContentForSignedInOwnerWithCsrf() throws Exception {
+        mvc.perform(delete(BASE + "/documents/uploads/88").with(user("alice")).with(csrf()))
+                .andExpect(status().isNoContent());
+
+        verify(documentMediaService).discardUpload(88L, "alice");
     }
 }
