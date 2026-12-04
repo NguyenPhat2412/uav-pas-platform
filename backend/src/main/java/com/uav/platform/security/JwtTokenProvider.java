@@ -115,7 +115,8 @@ public class JwtTokenProvider {
             if (id != null && !id.isBlank()) {
                 return id;
             }
-        } catch (Exception ignored) {
+        } catch (JwtException | IllegalArgumentException unreadable) {
+            // Not a token we can parse: fall back to hashing it so it can still be blacklisted.
         }
 
         // Fallback: SHA-256 hash of token string

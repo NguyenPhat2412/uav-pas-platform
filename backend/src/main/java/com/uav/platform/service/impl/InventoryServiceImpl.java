@@ -176,7 +176,7 @@ public class InventoryServiceImpl implements InventoryService {
             case STOCK_OUT -> EquipmentOperations.stockOut(item, r.quantity());
             case RESERVE -> EquipmentOperations.reserve(item, r.quantity());
             case RELEASE -> EquipmentOperations.release(item, r.quantity());
-            default -> throw new IllegalArgumentException("Unsupported movement");
+            default -> throw SystemException.badRequest("Unsupported movement", "INVALID_ARGUMENT");
         }
         movements.save(
                 new InventoryMovement(

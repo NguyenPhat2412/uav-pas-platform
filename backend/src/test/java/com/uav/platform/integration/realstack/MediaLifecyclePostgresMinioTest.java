@@ -62,7 +62,6 @@ class MediaLifecyclePostgresMinioTest {
         p.add("spring.datasource.hikari.connection-init-sql", () -> "SET search_path TO " + SCHEMA);
         p.add("spring.datasource.hikari.maximum-pool-size", () -> 8);
         p.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
-        p.add("app.phase1.compatibility-schema.enabled", () -> false);
         p.add("app.media.cleanup-enabled", () -> false);
         p.add("app.billing.invoice-worker-enabled", () -> false);
         p.add("app.storage.provider", () -> "minio");

@@ -50,6 +50,7 @@ public final class EquipmentOperations {
     }
 
     private static void requirePositive(int amount) {
-        if (amount <= 0) throw new IllegalArgumentException("Quantity must be positive");
+        if (amount <= 0)
+            throw SystemException.badRequest("Quantity must be positive", "INVALID_ARGUMENT");
     }
 }

@@ -3,7 +3,6 @@ package com.uav.platform.config;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.*;
 
 import com.uav.platform.dao.IUiTranslationDao;
@@ -13,14 +12,8 @@ import com.uav.platform.service.UiTranslationService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.DefaultApplicationArguments;
-import org.springframework.jdbc.core.JdbcTemplate;
 
-import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.SQLException;
 import java.util.List;
-
-import javax.sql.DataSource;
 
 class ConfigInitializersUnitTest {
 
@@ -62,38 +55,5 @@ class ConfigInitializersUnitTest {
                 .thenThrow(new IllegalStateException("db unavailable"));
         assertDoesNotThrow(() -> initializer.run(new DefaultApplicationArguments()));
         verify(service, never()).invalidateCache();
-    }
-
-    @Test
-    void phase1SchemaInitializerUpdatesConstraintOnPostgresAndSkipsOnH2() throws Exception {
-        JdbcTemplate jdbc = mock(JdbcTemplate.class);
-        DataSource dataSource = mock(DataSource.class);
-        Connection connection = mock(Connection.class);
-        DatabaseMetaData metadata = mock(DatabaseMetaData.class);
-        when(jdbc.getDataSource()).thenReturn(dataSource);
-        when(dataSource.getConnection()).thenReturn(connection);
-        when(connection.getMetaData()).thenReturn(metadata);
-
-        Phase1SchemaInitializer initializer = new Phase1SchemaInitializer(jdbc);
-
-        // PostgreSQL path: drops and recreates permissions_code_check constraint
-        when(metadata.getDatabaseProductName()).thenReturn("PostgreSQL");
-        initializer.run(new DefaultApplicationArguments());
-        verify(jdbc).execute(contains("manual_locked"));
-        verify(jdbc).execute(contains("drop constraint if exists permissions_code_check"));
-        verify(jdbc).execute(contains("add constraint permissions_code_check"));
-
-        // Non-PostgreSQL (H2) path: only adds column, skips constraint rewrite
-        reset(jdbc);
-        when(jdbc.getDataSource()).thenReturn(dataSource);
-        when(metadata.getDatabaseProductName()).thenReturn("H2");
-        initializer.run(new DefaultApplicationArguments());
-        verify(jdbc, times(1)).execute(anyString());
-
-        // SQLException from metadata inspection is wrapped and swallowed cleanly
-        reset(jdbc);
-        when(jdbc.getDataSource()).thenReturn(dataSource);
-        when(dataSource.getConnection()).thenThrow(new SQLException("boom"));
-        assertDoesNotThrow(() -> initializer.run(new DefaultApplicationArguments()));
     }
 }

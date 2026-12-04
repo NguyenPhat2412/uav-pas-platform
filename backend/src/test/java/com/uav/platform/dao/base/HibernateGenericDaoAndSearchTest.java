@@ -159,13 +159,13 @@ class HibernateGenericDaoAndSearchTest {
         assertTrue(userDao.getCount("   ") >= 3);
         assertFalse(userDao.search("", null, null, null, null).isEmpty());
 
-        // Invalid syntax throws InvalidDataAccessApiUsageException (wrapping
-        // IllegalArgumentException)
+        // Invalid syntax is a 400 for the caller (it used to surface as a 500 after Spring wrapped
+        // the parser's IllegalArgumentException in InvalidDataAccessApiUsageException)
         assertThrows(
-                org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> userDao.search("invalid_no_operator", 0, 10, null, null));
         assertThrows(
-                org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> userDao.search("username>null", 0, 10, null, null));
     }
 

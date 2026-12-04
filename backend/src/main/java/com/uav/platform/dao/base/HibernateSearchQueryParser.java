@@ -1,5 +1,7 @@
 package com.uav.platform.dao.base;
 
+import com.uav.platform.error.SystemException;
+
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.From;
@@ -52,7 +54,8 @@ public final class HibernateSearchQueryParser {
                 if (term.isBlank()) continue;
                 Matcher m = CRITERION_PATTERN.matcher(term);
                 if (!m.matches()) {
-                    throw new IllegalArgumentException("Invalid search expression: " + term.trim());
+                    throw SystemException.badRequest(
+                            "Invalid search expression: " + term.trim(), "INVALID_ARGUMENT");
                 }
                 String field = m.group(1);
                 String op = m.group(2);
@@ -90,8 +93,9 @@ public final class HibernateSearchQueryParser {
                     case "==" -> cb.isNull(path);
                     case "!=" -> cb.isNotNull(path);
                     default ->
-                            throw new IllegalArgumentException(
-                                    "Null comparison only supports == or != on field " + fieldPath);
+                            throw SystemException.badRequest(
+                                    "Null comparison only supports == or != on field " + fieldPath,
+                                    "INVALID_ARGUMENT");
                 };
             }
             Class<?> targetType = path.getJavaType();
@@ -117,7 +121,9 @@ public final class HibernateSearchQueryParser {
                     yield cb.like(cb.lower(text), pattern.toLowerCase(Locale.ROOT));
                 }
                 case ">", ">=", "<", "<=" -> buildComparison(cb, path, op, rawValue, targetType);
-                default -> throw new IllegalArgumentException("Unsupported operator: " + op);
+                default ->
+                        throw SystemException.badRequest(
+                                "Unsupported operator: " + op, "INVALID_ARGUMENT");
             };
         };
     }
@@ -127,8 +133,9 @@ public final class HibernateSearchQueryParser {
             CriteriaBuilder cb, Path<?> path, String op, String rawValue, Class<?> targetType) {
         Object converted = convert(rawValue, targetType);
         if (!(converted instanceof Comparable comparable)) {
-            throw new IllegalArgumentException(
-                    "Operator " + op + " requires a comparable field type, got " + targetType);
+            throw SystemException.badRequest(
+                    "Operator " + op + " requires a comparable field type, got " + targetType,
+                    "INVALID_ARGUMENT");
         }
         Expression<Comparable> expr = (Expression<Comparable>) path;
         return switch (op) {
@@ -136,7 +143,9 @@ public final class HibernateSearchQueryParser {
             case ">=" -> cb.greaterThanOrEqualTo(expr, comparable);
             case "<" -> cb.lessThan(expr, comparable);
             case "<=" -> cb.lessThanOrEqualTo(expr, comparable);
-            default -> throw new IllegalArgumentException("Unsupported comparison operator: " + op);
+            default ->
+                    throw SystemException.badRequest(
+                            "Unsupported comparison operator: " + op, "INVALID_ARGUMENT");
         };
     }
 

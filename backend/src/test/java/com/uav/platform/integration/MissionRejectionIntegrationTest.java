@@ -233,7 +233,7 @@ class MissionRejectionIntegrationTest {
         var before = snapshot(missionId);
 
         assertThrows(
-                IllegalArgumentException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> missions.reject(missionId, "x".repeat(501), auth(admin)));
 
         assertEquals(before, snapshot(missionId));
@@ -250,7 +250,7 @@ class MissionRejectionIntegrationTest {
         var before = snapshot(missionId);
 
         assertThrows(
-                IllegalArgumentException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> missions.reportOperatorConflict(missionId, "x".repeat(501), auth(operator)));
 
         assertEquals(before, snapshot(missionId));

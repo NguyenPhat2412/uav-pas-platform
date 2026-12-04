@@ -88,7 +88,6 @@ class MarketplaceConcurrencyPostgresTest {
         p.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
         p.add("spring.datasource.hikari.connection-init-sql", () -> "SET search_path TO " + SCHEMA);
         p.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
-        p.add("app.phase1.compatibility-schema.enabled", () -> false);
         p.add("app.billing.invoice-worker-enabled", () -> false);
     }
 

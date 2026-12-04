@@ -150,7 +150,7 @@ class MediaPaginationIntegrationTest {
         var nonblank = asset("\u0085", null, owner.getUsername());
         asset(null, "\u0085", owner.getUsername());
         assertThrows(
-                IllegalArgumentException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> access.requireFile(nonblank, owner.getUsername(), false));
         assertDoesNotThrow(() -> access.requireFile(linked, owner.getUsername(), false));
         assertDoesNotThrow(() -> access.requireFile(standalone, owner.getUsername(), false));
@@ -224,7 +224,7 @@ class MediaPaginationIntegrationTest {
                                         access.requireFile(a, owner.getUsername(), false);
                                         return true;
                                     } catch (AccessDeniedException
-                                            | IllegalArgumentException denied) {
+                                            | com.uav.platform.error.SystemException denied) {
                                         return false;
                                     }
                                 })

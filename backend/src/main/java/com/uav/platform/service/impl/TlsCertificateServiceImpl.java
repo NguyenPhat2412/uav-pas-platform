@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import javax.naming.InvalidNameException;
 import javax.naming.ldap.LdapName;
 import javax.naming.ldap.Rdn;
 import javax.net.ssl.SSLContext;
@@ -149,7 +150,7 @@ public class TlsCertificateServiceImpl implements TlsCertificateService {
                     organization = String.valueOf(rdn.getValue());
             }
             return organization;
-        } catch (Exception invalid) {
+        } catch (InvalidNameException invalid) {
             return null;
         }
     }

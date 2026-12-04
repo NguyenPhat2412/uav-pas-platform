@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    static final String INVALID_REQUEST = "Invalid request";
 
     @ExceptionHandler(SystemException.class)
     public ResponseEntity<ErrorResponse> handleSystemException(
@@ -191,14 +192,20 @@ public class GlobalExceptionHandler {
                 request);
     }
 
+    /**
+     * Messages meant for users go through {@link SystemException#badRequest}. What still arrives here
+     * comes from libraries (e.g. {@code Enum.valueOf} on bad input, "No enum constant com.uav...") so
+     * only an error-code message is echoed; anything else gets a neutral text.
+     */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleBadArgument(
             IllegalArgumentException ex, HttpServletRequest request) {
         log.warn("Bad argument on {}: {}", request.getRequestURI(), ex.getMessage());
+        boolean code = isErrorCode(ex.getMessage());
         return respond(
                 HttpStatus.BAD_REQUEST,
-                resolveCode(ex.getMessage(), "INVALID_ARGUMENT"),
-                ex.getMessage(),
+                code ? ex.getMessage() : "INVALID_ARGUMENT",
+                code ? ex.getMessage() : INVALID_REQUEST,
                 request);
     }
 

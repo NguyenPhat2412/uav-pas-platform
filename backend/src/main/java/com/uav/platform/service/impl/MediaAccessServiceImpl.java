@@ -8,6 +8,7 @@ import com.uav.platform.dao.IUavDao;
 import com.uav.platform.entity.MediaAsset;
 import com.uav.platform.enums.*;
 import com.uav.platform.enums.MediaVisibility;
+import com.uav.platform.error.SystemException;
 import com.uav.platform.service.MediaAccessService;
 import com.uav.platform.service.PermissionService;
 
@@ -52,12 +53,13 @@ public class MediaAccessServiceImpl implements MediaAccessService {
     public void requireLink(String type, String id, String actor, boolean write) {
         if ((type == null || type.isBlank()) && (id == null || id.isBlank())) return;
         if (type == null || id == null)
-            throw new IllegalArgumentException("Linked type and ID must both be supplied");
+            throw SystemException.badRequest(
+                    "Linked type and ID must both be supplied", "INVALID_ARGUMENT");
         long resourceId;
         try {
             resourceId = Long.parseLong(id);
         } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException("Linked ID must be numeric");
+            throw SystemException.badRequest("Linked ID must be numeric", "INVALID_ARGUMENT");
         }
         var auth = UsernamePasswordAuthenticationToken.authenticated(actor, null, List.of());
         switch (type) {
@@ -113,7 +115,9 @@ public class MediaAccessServiceImpl implements MediaAccessService {
                     if (!isOwner && !canModerate) throw denied();
                 }
             }
-            default -> throw new IllegalArgumentException("Unsupported linked resource type");
+            default ->
+                    throw SystemException.badRequest(
+                            "Unsupported linked resource type", "INVALID_ARGUMENT");
         }
     }
 

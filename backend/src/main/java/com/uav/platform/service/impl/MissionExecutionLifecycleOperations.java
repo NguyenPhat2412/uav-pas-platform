@@ -116,7 +116,8 @@ final class MissionExecutionLifecycleOperations {
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         Mission mission = access.accessibleForUpdate(id, authentication);
         if (reason != null && reason.length() > 500)
-            throw new IllegalArgumentException("Lý do từ chối không được vượt quá 500 ký tự.");
+            throw SystemException.badRequest(
+                    "Lý do từ chối không được vượt quá 500 ký tự.", "INVALID_ARGUMENT");
         MissionStatus old = mission.getStatus();
         MissionOperations.transitionTo(mission, MissionStatus.REJECTED);
         String rejectReason = "nhiệm vụ " + mission.getCode() + " bị từ chối";
