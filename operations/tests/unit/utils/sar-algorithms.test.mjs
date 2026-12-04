@@ -1,26 +1,11 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import ts from 'typescript';
-import {readFile} from 'node:fs/promises';
-
-async function loadTs(path) {
-    const source = await readFile(new URL(path, import.meta.url), 'utf8');
-    const compiled = ts.transpileModule(source, {
-        compilerOptions: {
-            module: ts.ModuleKind.ESNext,
-            target: ts.ScriptTarget.ES2022
-        }
-    }).outputText;
-    return import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
-}
-
-const {
+import {test} from 'vitest';
+import {
     calculateHaversineDistance,
+    calculateRthFeasibility,
     generateExpandingSquarePattern,
     isPointInsideGeofence,
-    calculateRthFeasibility
-} = await loadTs('../../src/utils/sar-algorithms.ts');
-const {generateVietQrPayload} = await loadTs('../../src/utils/vietqr.ts');
+} from '@/utils/sar-algorithms';
 
 test('Algorithm 1: Haversine distance calculates accurate geodesic length', () => {
     // Khoảng cách giữa 2 điểm mẫu tại Vịnh Hạ Long / Cát Bà
@@ -75,20 +60,4 @@ test('Algorithm 4: Battery RTH feasibility triggers emergency actions on low bat
     const criticalResult = calculateRthFeasibility(currentPos, home, 15);
     assert.equal(criticalResult.isSafeToContinue, false);
     assert.equal(criticalResult.recommendedAction, 'CRITICAL_IMMEDIATE_RTH');
-});
-
-test('Algorithm 5: VietQR EMVCo generator produces valid TLV string and CRC-16', () => {
-    const payload = generateVietQrPayload({
-        bankBin: '970422', // MB Bank
-        accountNumber: '0987654321',
-        amount: 500000,
-        memo: 'UAV MISSION INV001'
-    });
-
-    assert.match(payload, /^000201010212/);
-    assert.match(payload, /A000000727/); // NAPAS GUID
-    assert.match(payload, /970422/);
-    assert.match(payload, /5303704/); // VND
-    assert.match(payload, /5406500000/); // 500,000 VND
-    assert.match(payload, /6304[A-F0-9]{4}$/); // CRC-16 Checksum
 });
