@@ -1,21 +1,14 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import ts from 'typescript';
+import {test} from 'vitest';
+import {
+    ADMIN_SIDEBAR_GROUPS,
+    ADMIN_SIDEBAR_ROUTES,
+    ADMIN_SIDEBAR_SUBGROUPS,
+    CUSTOMER_SIDEBAR_ROUTES,
+    OPERATIONS_SIDEBAR_ROUTES,
+} from '@/config/sidebar-routes';
 
-async function loadSidebarRoutes() {
-    const raw = await readFile(new URL('../../src/config/sidebar-routes.ts', import.meta.url), 'utf8');
-    const cleaned = raw
-        .replace(/import\s*\{[^}]*\}\s*from\s*['"]lucide-react['"];?/g, 'const LucideMock = () => null;')
-        .replace(/icon:\s*([A-Za-z0-9_]+)/g, 'icon: LucideMock')
-        .replace(/import\s*\{[^}]*\}\s*from\s*['"][^'"]+['"];?/g, 'const activeDestination = () => ({});');
-    const js = ts.transpileModule(cleaned, {compilerOptions: {module: ts.ModuleKind.ESNext}}).outputText;
-    return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
-}
-
-test('unified navigation: each portal sidebar lists only its own pages', async () => {
-    const {ADMIN_SIDEBAR_ROUTES, ADMIN_SIDEBAR_GROUPS, OPERATIONS_SIDEBAR_ROUTES, CUSTOMER_SIDEBAR_ROUTES} = await loadSidebarRoutes();
-
+test('unified navigation: each portal sidebar lists only its own pages', () => {
     // Admins reach customer and operations pages through the portal switcher, not the admin sidebar.
     assert.ok(!ADMIN_SIDEBAR_GROUPS.includes('customer'), 'no customer group in admin sidebar');
     assert.ok(!ADMIN_SIDEBAR_GROUPS.includes('operations'), 'no operations group in admin sidebar');
@@ -33,9 +26,7 @@ test('unified navigation: each portal sidebar lists only its own pages', async (
         assert.ok(customerHrefs.includes(href), `customer sidebar keeps ${href}`);
 });
 
-test('unified navigation: all routes have permission guards or default fallbacks', async () => {
-    const {ADMIN_SIDEBAR_ROUTES} = await loadSidebarRoutes();
-
+test('unified navigation: all routes have permission guards or default fallbacks', () => {
     for (const item of ADMIN_SIDEBAR_ROUTES) {
         assert.ok(item.href.startsWith('/'), `route must be absolute: ${item.href}`);
         assert.ok(item.key, `item must have key: ${item.href}`);
@@ -43,8 +34,7 @@ test('unified navigation: all routes have permission guards or default fallbacks
     }
 });
 
-test('unified navigation: hybrid 3-level admin sidebar organizes dense groups into sub-groups while keeping compact groups 2-level', async () => {
-    const {ADMIN_SIDEBAR_ROUTES, ADMIN_SIDEBAR_SUBGROUPS} = await loadSidebarRoutes();
+test('unified navigation: hybrid 3-level admin sidebar organizes dense groups into sub-groups while keeping compact groups 2-level', () => {
     assert.ok(Array.isArray(ADMIN_SIDEBAR_SUBGROUPS) && ADMIN_SIDEBAR_SUBGROUPS.length >= 7);
 
     const subGroupMap = new Map(ADMIN_SIDEBAR_SUBGROUPS.map(sg => [sg.key, sg]));

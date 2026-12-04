@@ -1,37 +1,30 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
-import test from 'node:test';
+import {test, vi} from 'vitest';
+import {API_ROUTES} from '@/lib/api/routes';
 
-let ts;
-try {
-    ts = createRequire(import.meta.url)('typescript');
-} catch {
-    ts = createRequire(new URL('../../package.json', import.meta.url))('typescript');
-}
-const resolvePortalUrl = p => {
-    for (const prefix of ['../../', '../../../customer/', '../../../operations/']) {
-        const u = new URL(`${prefix}${p}`, import.meta.url);
-        if (existsSync(u)) return u;
-    }
-    return new URL(`../../${p}`, import.meta.url);
-};
-const read = path => readFileSync(resolvePortalUrl(path), 'utf8');
-const compile = source => ts.transpileModule(source, {
-    compilerOptions: {
-        module: ts.ModuleKind.ESNext,
-        target: ts.ScriptTarget.ES2022
-    }
-}).outputText;
-const load = source => import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
-const {API_ROUTES} = await load(compile(read('src/lib/api/routes.ts')));
+const {calls} = vi.hoisted(() => ({calls: []}));
+vi.mock('@/lib/api', async () => {
+    const {API_ROUTES: routes} = await import('@/lib/api/routes');
+    return {
+        API_ROUTES: routes,
+        apiClient: {
+            get: async (endpoint, options) => {
+                calls.push({endpoint, options});
+                return {};
+            },
+        },
+    };
+});
 
-// Compare actual consumer requests to controller mappings, so changing a wrong shared literal
-// and its static assertion together cannot conceal a nonexistent business endpoint.
-// Controllers map their base path through the backend's central ApiRoutes constants.
+import {reportsService} from '@/api/reports.api';
+import {customerBillingService} from '../../../../customer/src/api/customer-billing.api';
+
+const read = path => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
+
 const hasFullMonorepo =
-    existsSync(new URL('../../../backend/src/main/java/com/uav/platform/config/ApiRoutes.java', import.meta.url)) &&
-    existsSync(new URL('../../../customer/package.json', import.meta.url));
+    existsSync(new URL('../../../../backend/src/main/java/com/uav/platform/config/ApiRoutes.java', import.meta.url)) &&
+    existsSync(new URL('../../../../customer/package.json', import.meta.url));
 
 const javaRoutes = (() => {
     if (!hasFullMonorepo) return new Map();
@@ -61,38 +54,23 @@ function controllerGet(controller, method) {
     const declaration = source.indexOf(` ${method}(`);
     assert.ok(declaration >= 0, `${method} controller method must exist`);
     const annotation = source.slice(source.lastIndexOf('@GetMapping(', declaration), declaration);
-    // Method paths come from ApiRoutes constants too (a literal is still understood for older code).
     const raw = annotation.match(/@GetMapping\((?:value\s*=\s*)?(ApiRoutes\.[\w.]+|"[^"]+")/)?.[1];
     const path = raw?.startsWith('"') ? JSON.parse(raw) : raw && javaRoutes(raw);
     assert.ok(base && path, `${method} must have a concrete GET mapping`);
     return base + path;
 }
 
-async function service(path, exportedName) {
-    const calls = [];
-    globalThis.__businessRouteContract = {
-        API_ROUTES, apiClient: {
-            get: async (endpoint, options) => {
-                calls.push({endpoint, options});
-                return {};
-            }
-        }
-    };
-    const compiled = compile(read(path)).replace(/^import .*?;\n/gm, '');
-    const loaded = await load('const {API_ROUTES,apiClient}=globalThis.__businessRouteContract;\n' + compiled);
-    return {instance: loaded[exportedName], calls};
-}
-
 test('customer quota consumer calls the controller quota route and forwards cancellation', {skip: !hasFullMonorepo}, async () => {
-    const {instance, calls} = await service('src/api/customer-billing.api.ts', 'customerBillingService');
+    calls.length = 0;
     const signal = new AbortController().signal;
-    await instance.quota(signal);
+    await customerBillingService.quota(signal);
     assert.equal(calls[0].endpoint, controllerGet('BillingController.java', 'getQuota'));
     assert.equal(calls[0].options.signal, signal);
 });
 
 test('admin summary and CSV consumers call their actual role-protected report endpoints', {skip: !hasFullMonorepo}, async () => {
-    const {instance, calls} = await service('src/api/reports.api.ts', 'reportsService');
+    calls.length = 0;
+    const instance = reportsService;
     await instance.operationsReport();
     assert.equal(calls[0].endpoint, controllerGet('ReportController.java', 'getOperationsSummary'));
     assert.equal(API_ROUTES.reports.exportOperationsCsv, controllerGet('ReportController.java', 'exportCsv'));
