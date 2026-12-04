@@ -57,8 +57,8 @@
     "sync:shared": "node scripts/sync-shared.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts tests",
-    "test": "node --test tests/*.test.mjs",
-    "test:coverage": "node --experimental-test-coverage --test tests/*.test.mjs",
+    "test": "node --test tests/contract/*.test.mjs tests/unit/*.test.mjs",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include='src/**' --test tests/contract/*.test.mjs tests/unit/*.test.mjs",
     "architecture:check": "node scripts/check-architecture.mjs",
     "doctor": "npx expo-doctor"
   },
