@@ -23,7 +23,10 @@ describe('utils/conditions', () => {
         expect(isDaytime('2026-12-05T17:59')).toBe(true);
         expect(isDaytime('2026-12-05T18:00')).toBe(false);
         expect(isDaytime('2026-12-05T05:59')).toBe(false);
+        expect(isDaytime('2026-12-05T00:00')).toBe(false);
         expect(isDaytime(null)).toBe(true);
+        expect(isDaytime('')).toBe(true);
+        expect(isDaytime('2026-12-05')).toBe(true);
 
         expect(windLevel(null, 10)).toBeNull();
         expect(windLevel(5, 0)).toBeNull();

@@ -74,7 +74,7 @@ Mẹo viết test gọi API ở web: stub `fetch` toàn cục bằng `vi.stubGlo
 | App | Thư mục mới | Coverage trên toàn `src/` | Ngưỡng CI (`vitest.config.ts`) | Test (contract + unit/component) | Ghi chú |
 |---|---|---|---|---|---|
 | customer | ✅ `contract/`, `unit/`, `component/` phản chiếu `src/` | ✅ vitest: **41,09% dòng** (`api 99,5%`, `forms 98,7%`, `utils 89,8%`, `lib 83,2%`, `hooks 70,0%`, `components 16,5%`) | 39% tổng (`api 97`, `forms 96`, `utils 87`, `lib 81`) | 41 + 215 (90 file Vitest) | Đã tách toàn bộ file trộn, đổi tên file đặt theo đợt |
-| operations | ✅ `contract/`, `unit/`, `component/` phản chiếu `src/` | ✅ vitest: **46,25% dòng** (`api 99,2%`, `forms 98,9%`, `utils 85,6%`, `lib 91,9%`, `hooks 89,1%`, `components 24,0%`) | 44% tổng (`api 97`, `forms 96`, `utils 83`, `lib 89`) | 26 + 340 (124 file Vitest; gồm 1 `it.fails` ghi nhận bug `isDaytime`) | Đã tách file trộn, phủ đầy đủ luồng dispatch/SAR/simulation/provider/maintenance |
+| operations | ✅ `contract/`, `unit/`, `component/` phản chiếu `src/` | ✅ vitest: **46,25% dòng** (`api 99,2%`, `forms 98,9%`, `utils 85,6%`, `lib 91,9%`, `hooks 89,1%`, `components 24,0%`) | 44% tổng (`api 97`, `forms 96`, `utils 83`, `lib 89`) | 26 + 340 (124 file Vitest) | Đã tách file trộn, phủ đầy đủ luồng dispatch/SAR/simulation/provider/maintenance |
 | admin | ✅ `contract/`, `unit/`, `component/` phản chiếu `src/` | ✅ vitest: **42,65% dòng** (`api 99,5%`, `forms 99,4%`, `utils 99,0%`, `lib 93,8%`, `hooks 97,0%`, `components 15,6%`) | 40% tổng (`api 97`, `forms 97`, `utils 97`, `lib 91`) | 49 + 413 (145 file Vitest) | Đã tách 15 file trộn, phủ RBAC/KYC/billing/airspace/webhooks/device-key/users/mail-OTP |
 | mobile | ✅ `contract/`, `unit/` phản chiếu `src/` (Vitest) | ✅ vitest (logic `src/{api,forms,hooks,lib,utils,shared}`): **95,94% dòng** (`api 100%`, `forms 100%`, `utils 98,9%`, `lib 97,4%`, `shared 98,9%`, `hooks 91,0%`) | 93% tổng (`api 98`, `forms 98`, `utils 96`, `lib 95`, `shared 96`, `hooks 89`) | 23 + 261 (105 file Vitest) | Đã chuyển hoàn toàn unit test sang Vitest; màn hình React Native kiểm thử bằng Maestro |
 | backend | ✅ cùng package + hậu tố; `architecture/`, `integration/realstack/` | JaCoCo: 91,6% dòng / 70,2% nhánh | JaCoCo 80% dòng / 65% nhánh | 1.527 | Đã đổi tên 23 `*CoverageTest`. 3 `*WebTest`: storage gateway, KYC provider, billing (xác nhận thanh toán/hoàn tiền) |
@@ -85,5 +85,4 @@ Số liệu cập nhật sau hoàn tất P7 (05/12/2026). CI (`.github/workflows
 - `node --experimental-test-coverage` (lệnh `test:coverage` cũ của web & mobile) chỉ đo các file đã được nạp và từng báo ảo ~97–99%. Hiện cả 4 app đều đo bằng Vitest (`@vitest/coverage-v8`) trên toàn bộ mã nguồn đích (`src/**` cho web, `src/{api,forms,hooks,lib,utils,shared}/**` cho mobile).
 
 **Việc còn lại:**
-- Backend: thêm `*WebTest` cho auth, admin access (phân quyền/role); chia `integration/` (37 file phẳng) theo luồng.
-- Sửa bug `isDaytime` trong `operations/src/utils/conditions.ts:24` (đang được khoá bằng `it.fails` trong `operations/tests/unit/utils/conditions.test.ts`).
+- Backend: tách 37 file `integration/` phẳng theo luồng.

@@ -16,7 +16,10 @@ test('weather conditions: day runs from 06:00 to 17:59 local time', () => {
     assert.equal(isDaytime('2026-11-01T17:59'), true);
     assert.equal(isDaytime('2026-11-01T18:00'), false);
     assert.equal(isDaytime('2026-11-01T05:30'), false);
+    assert.equal(isDaytime('2026-11-01T00:00'), false);
     assert.equal(isDaytime(undefined), true, 'unknown time shows the day icon');
+    assert.equal(isDaytime(''), true, 'empty time shows the day icon');
+    assert.equal(isDaytime('2026-11-01'), true, 'date-only string shows the day icon');
 });
 
 test('weather conditions: wind, rain and visibility read as levels', () => {

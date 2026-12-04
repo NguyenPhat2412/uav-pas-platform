@@ -34,11 +34,10 @@ describe('utils/conditions', () => {
         expect(isDaytime('2026-06-01Txx:00')).toBe(true);
     });
 
-    // BUG: src/utils/conditions.ts:24 — Number("".slice(11, 13)) evaluates to 0 instead of NaN,
-    // causing empty/date-only strings (e.g. "" or "2026-06-01") to be treated as midnight (false) instead of daytime fallback (true).
-    it.fails('defaults empty or date-only strings without time component to daytime', () => {
+    it('defaults empty or date-only strings without time component to daytime', () => {
         expect(isDaytime('')).toBe(true);
         expect(isDaytime('2026-06-01')).toBe(true);
+        expect(isDaytime('2026-06-01T00:00')).toBe(false);
     });
 
     it('scores wind, rain, and visibility levels at exact threshold boundaries', () => {

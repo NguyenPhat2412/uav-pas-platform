@@ -21,7 +21,9 @@ export function conditionOf(code: number | null | undefined): WeatherCondition {
 
 /** Daylight by the local hour of a yyyy-MM-ddTHH:mm time (06:00 to 17:59). */
 export function isDaytime(localTime: string | null | undefined): boolean {
-    const hour = Number(localTime?.slice(11, 13));
+    const raw = localTime?.slice(11, 13).trim();
+    if (!raw) return true;
+    const hour = Number(raw);
     return Number.isNaN(hour) || (hour >= 6 && hour < 18);
 }
 
