@@ -61,6 +61,13 @@ class MigrationDefaultsPostgresTest {
                 db.queryForObject(
                         "SELECT max(version::int) FROM flyway_schema_history WHERE success",
                         Integer.class));
-        assertEquals(1L, db.queryForObject("SELECT nextval('mission_code_seq')", Long.class));
+        // The first new mission code sits right above the codes migrations inserted (V72).
+        Long highest =
+                db.queryForObject(
+                        "SELECT COALESCE(MAX(substring(code FROM '^MSN-[0-9]{4}-([0-9]+)$')::bigint), 0)"
+                                + " FROM missions WHERE code ~ '^MSN-[0-9]{4}-[0-9]+$'",
+                        Long.class);
+        assertEquals(
+                highest + 1, db.queryForObject("SELECT nextval('mission_code_seq')", Long.class));
     }
 }

@@ -167,6 +167,8 @@ class V67CleanDemoDataPostgresTest {
                     .locations("classpath:db/migration")
                     .schemas(schema)
                     .defaultSchema(schema)
+                    // Stop at V67: V71 later replaces these covers on purpose.
+                    .target(MigrationVersion.fromVersion("67"))
                     .load()
                     .migrate();
 

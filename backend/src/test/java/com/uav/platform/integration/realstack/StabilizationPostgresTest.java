@@ -572,7 +572,7 @@ class StabilizationPostgresTest {
                                                         1, "reserve", UUID.randomUUID().toString()),
                                                 "sample");
                                         return true;
-                                    } catch (IllegalStateException ex) {
+                                    } catch (com.uav.platform.error.SystemException ex) {
                                         return false;
                                     }
                                 }));
@@ -642,13 +642,13 @@ class StabilizationPostgresTest {
     void invalidQuantitiesRollbackMovementAndAudit() {
         var item = batch(3);
         assertThrows(
-                IllegalArgumentException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> inventory.reserve(item.id(), new QuantityRequest(-1, "bad"), "sample"));
         assertThrows(
-                IllegalStateException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> inventory.reserve(item.id(), new QuantityRequest(4, "bad"), "sample"));
         assertThrows(
-                IllegalStateException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> inventory.release(item.id(), new QuantityRequest(1, "bad"), "sample"));
         assertEquals(3, inventory.get(item.id()).availableQuantity());
         assertEquals(

@@ -29,21 +29,27 @@ class MigrationUpgradePostgresTest {
     private static final String MIGRATIONS = "classpath:db/migration";
 
     @Test
-    void missionSequenceStartsAtOneAndDoesNotReuseRolledBackNumbers() throws Exception {
+    void missionSequenceStartsAboveExistingCodesAndDoesNotReuseRolledBackNumbers()
+            throws Exception {
         String schema = schema("mission_sequence_fresh");
         try (Connection c = connection();
                 Statement s = c.createStatement()) {
             migrate(schema, null);
             s.execute("SET search_path TO " + schema);
-            assertEquals(1, nextMissionNumber(c));
+            // Starts right above every code already present (V72 adds MSN-2026-000002/3), so the
+            // first new mission can never collide with an existing one.
+            long first = highestMissionNumber(c) + 1;
+            assertEquals(first, nextMissionNumber(c));
             c.setAutoCommit(false);
-            assertEquals(2, nextMissionNumber(c));
+            assertEquals(first + 1, nextMissionNumber(c));
             c.rollback();
             c.setAutoCommit(true);
-            assertEquals(3, nextMissionNumber(c));
+            assertEquals(first + 2, nextMissionNumber(c));
             migrate(schema, null);
             assertEquals(
-                    4, nextMissionNumber(c), "Restarting migration must not rewind the sequence");
+                    first + 3,
+                    nextMissionNumber(c),
+                    "Restarting migration must not rewind the sequence");
         } finally {
             dropSchema(schema);
         }
@@ -62,7 +68,12 @@ class MigrationUpgradePostgresTest {
             insertLegacyMission(c, "IMPORTED-1234567");
             migrate(schema, null);
             assertEquals(900002, nextMissionNumber(c));
-            try (ResultSet r = s.executeQuery("SELECT code FROM missions ORDER BY code")) {
+            // Later migrations add their own missions (V72); only the legacy rows must be
+            // untouched.
+            try (ResultSet r =
+                    s.executeQuery(
+                            "SELECT code FROM missions WHERE code IN ('IMPORTED-1234567',"
+                                    + " 'MSN-2025-900001', 'MSN-2026-000007') ORDER BY code")) {
                 assertTrue(r.next());
                 assertEquals("IMPORTED-1234567", r.getString(1));
                 assertTrue(r.next());
@@ -206,6 +217,17 @@ class MigrationUpgradePostgresTest {
             assertEquals(1, countSyntheticUser(c, schema));
         } finally {
             dropSchema(schema);
+        }
+    }
+
+    private static long highestMissionNumber(Connection c) throws SQLException {
+        try (Statement s = c.createStatement();
+                ResultSet r =
+                        s.executeQuery(
+                                "SELECT COALESCE(MAX(substring(code FROM '^MSN-[0-9]{4}-([0-9]+)$')::bigint), 0)"
+                                        + " FROM missions WHERE code ~ '^MSN-[0-9]{4}-[0-9]+$'")) {
+            r.next();
+            return r.getLong(1);
         }
     }
 
