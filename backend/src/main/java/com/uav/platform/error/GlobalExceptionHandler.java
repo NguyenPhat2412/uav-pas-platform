@@ -35,7 +35,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SystemException.class)
     public ResponseEntity<ErrorResponse> handleSystemException(
             SystemException ex, HttpServletRequest request) {
-        log.warn("System exception occurred [{}]: {}", ex.getStatus(), ex.getMessage());
+        if (ex.getStatus().is5xxServerError()) {
+            log.error("System exception occurred [{}]: {}", ex.getStatus(), ex.getMessage(), ex);
+        } else {
+            log.warn("System exception occurred [{}]: {}", ex.getStatus(), ex.getMessage());
+        }
         return respond(
                 ex.getStatus(),
                 ex.getCode(),
@@ -190,6 +194,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleBadArgument(
             IllegalArgumentException ex, HttpServletRequest request) {
+        log.warn("Bad argument on {}: {}", request.getRequestURI(), ex.getMessage());
         return respond(
                 HttpStatus.BAD_REQUEST,
                 resolveCode(ex.getMessage(), "INVALID_ARGUMENT"),
@@ -197,19 +202,18 @@ public class GlobalExceptionHandler {
                 request);
     }
 
+    /**
+     * Domain rules throw {@code IllegalStateException("MISSION_INVALID_STATUS")}: an error code as the
+     * message means a deliberate 409. Any other message (a cipher, serializer or missing-config
+     * failure) is a server fault: 500 with the stack logged, and the internal text is not sent out.
+     */
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErrorResponse> handleConflictState(
             IllegalStateException ex, HttpServletRequest request) {
-        Map<String, String> fields =
-                "Service code already exists".equals(ex.getMessage())
-                        ? Map.of("code", ex.getMessage())
-                        : null;
-        return respond(
-                HttpStatus.CONFLICT,
-                resolveCode(ex.getMessage(), "INVALID_STATE"),
-                ex.getMessage(),
-                request,
-                fields);
+        if (isErrorCode(ex.getMessage())) {
+            return respond(HttpStatus.CONFLICT, ex.getMessage(), ex.getMessage(), request);
+        }
+        return handleGenericException(ex, request);
     }
 
     @ExceptionHandler(NoHandlerFoundException.class)
@@ -230,7 +234,11 @@ public class GlobalExceptionHandler {
     }
 
     private String resolveCode(String message, String defaultCode) {
-        return message != null && message.matches("[A-Z0-9_]+") ? message : defaultCode;
+        return isErrorCode(message) ? message : defaultCode;
+    }
+
+    private static boolean isErrorCode(String message) {
+        return message != null && message.matches("[A-Z0-9_]+");
     }
 
     private ResponseEntity<ErrorResponse> respond(

@@ -19,7 +19,7 @@ public class WeatherCipherOperations {
     public WeatherCipherOperations(
             @Value("${app.weather.encryption-secret:${app.crypto.aes-secret}}") String secret) {
         if (secret == null || secret.isBlank())
-            throw new IllegalStateException("WEATHER_ENCRYPTION_SECRET_MISSING");
+            throw new IllegalStateException("Weather encryption secret is missing");
         this.cipher = new AesGcmCipher(Hashing.sha256(secret));
     }
 
@@ -27,7 +27,7 @@ public class WeatherCipherOperations {
         try {
             return cipher.encrypt(plain);
         } catch (GeneralSecurityException ex) {
-            throw new IllegalStateException("WEATHER_KEY_ENCRYPTION_FAILED", ex);
+            throw new IllegalStateException("Weather API key encryption failed", ex);
         }
     }
 
@@ -36,7 +36,7 @@ public class WeatherCipherOperations {
         try {
             return cipher.decrypt(stored);
         } catch (GeneralSecurityException | IllegalArgumentException ex) {
-            throw new IllegalStateException("WEATHER_KEY_DECRYPTION_FAILED", ex);
+            throw new IllegalStateException("Weather API key decryption failed", ex);
         }
     }
 }

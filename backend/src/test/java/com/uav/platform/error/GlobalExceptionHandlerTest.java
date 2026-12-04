@@ -128,4 +128,18 @@ class GlobalExceptionHandlerTest {
         assertNotNull(response.getBody());
         assertEquals("MISSION_INVALID_STATUS", response.getBody().code());
     }
+
+    @Test
+    void internalStateFailureIs500AndDoesNotLeakItsMessage() {
+        // Used to come back as 409 "Failed to AES-decrypt entity attribute" with nothing logged.
+        ResponseEntity<ErrorResponse> response =
+                exceptionHandler.handleConflictState(
+                        new IllegalStateException("Failed to AES-decrypt entity attribute"),
+                        request);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("INTERNAL_SERVER_ERROR", response.getBody().code());
+        assertFalse(response.getBody().message().contains("AES"));
+    }
 }

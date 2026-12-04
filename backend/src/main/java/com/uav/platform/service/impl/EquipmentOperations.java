@@ -3,6 +3,7 @@ package com.uav.platform.service.impl;
 import com.uav.platform.entity.*;
 import com.uav.platform.entity.Station;
 import com.uav.platform.enums.*;
+import com.uav.platform.error.SystemException;
 
 /** Internal service implementation rules; persistence entities contain data only. */
 public final class EquipmentOperations {
@@ -23,7 +24,7 @@ public final class EquipmentOperations {
     public static void stockOut(Equipment value, int amount) {
         requirePositive(amount);
         if (value.getAvailableQuantity() < amount)
-            throw new IllegalStateException("Insufficient available equipment");
+            throw SystemException.conflict("Insufficient available equipment", "INVALID_STATE");
         value.setQuantity(value.getQuantity() - amount);
         value.setAvailableQuantity(value.getAvailableQuantity() - amount);
     }
@@ -31,7 +32,7 @@ public final class EquipmentOperations {
     public static void reserve(Equipment value, int amount) {
         requirePositive(amount);
         if (value.getAvailableQuantity() < amount)
-            throw new IllegalStateException("Insufficient available equipment");
+            throw SystemException.conflict("Insufficient available equipment", "INVALID_STATE");
         value.setAvailableQuantity(value.getAvailableQuantity() - amount);
         value.setReservedQuantity(value.getReservedQuantity() + amount);
     }
@@ -39,7 +40,7 @@ public final class EquipmentOperations {
     public static void release(Equipment value, int amount) {
         requirePositive(amount);
         if (value.getReservedQuantity() < amount)
-            throw new IllegalStateException("Insufficient reserved equipment");
+            throw SystemException.conflict("Insufficient reserved equipment", "INVALID_STATE");
         value.setReservedQuantity(value.getReservedQuantity() - amount);
         value.setAvailableQuantity(value.getAvailableQuantity() + amount);
     }

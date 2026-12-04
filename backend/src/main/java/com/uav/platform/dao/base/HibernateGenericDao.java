@@ -1,5 +1,7 @@
 package com.uav.platform.dao.base;
 
+import com.uav.platform.error.SystemException;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
@@ -35,6 +37,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Pure Hibernate {@link Session} Generic DAO ({@code HibernateGenericDao<PK, T>}) providing CRUD,
@@ -48,6 +51,8 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
 
+    private static final Pattern SORT_PROPERTY =
+            Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
     private static final String FETCH_GRAPH_HINT = "jakarta.persistence.fetchgraph";
     private static final Logger log = LoggerFactory.getLogger(HibernateGenericDao.class);
 
@@ -558,6 +563,10 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
             }
             first = false;
             String prop = order.getProperty();
+            // The property is spliced into HQL, so only a plain (dotted) field path may pass.
+            if (!SORT_PROPERTY.matcher(prop).matches()) {
+                throw SystemException.badRequest("INVALID_SORT_PROPERTY");
+            }
             if (!prop.contains(".")) {
                 sb.append("e.");
             }

@@ -233,7 +233,8 @@ class MissionDraftConcurrencyIntegrationTest {
                         eq("MISSION"),
                         eq(id.toString()),
                         anyString());
-        assertEquals(409, edit(customer, "Must roll back", version()));
+        // An audit write failing is a server fault: 500, not a 409 the client could act on.
+        assertEquals(500, edit(customer, "Must roll back", version()));
         assertEquals(before, snapshot());
     }
 
