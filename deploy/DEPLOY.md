@@ -181,84 +181,68 @@ ssh root@160.22.123.184 "cd /opt/uav-pas/deploy && $BUILD_ENV \
 Hậu tố `-dirty` nghĩa là bản build có thay đổi chưa commit. Biến shell được ưu tiên hơn `--env-file`, nên không cần
 (và không nên) ghi ba biến này vào `.env.production`.
 
-## 9. Sao lưu database
+## 9. Sao lưu database (Google Drive + giữ 3 bản mới nhất trên VPS)
 
-Bản sao lưu phải nằm ngoài VPS: nếu VPS hỏng thì bản nằm trên chính nó cũng mất theo.
-Cách dưới đây giữ 14 ngày trên VPS và đẩy thêm một bản lên bucket R2 riêng `uavpas-backups`.
+Bản sao lưu phải nằm ngoài VPS: nếu VPS hỏng ổ đĩa thì bản nằm trên chính nó cũng mất theo.
+Script `deploy/scripts/backup-db.sh` thực hiện đồng bộ:
+1. Dump PostgreSQL bằng `pg_dump --format=custom --compress=9 --no-owner` và kiểm tra đọc được bằng `pg_restore --list`.
+2. Đẩy bản dump lên **Google Drive** (`gdrivebackup:uav-pas-backups/db/daily/`, giữ 30 ngày; riêng Chủ nhật sao thêm sang `weekly/`, giữ 180 ngày) **trước khi** dọn bản cũ trên VPS.
+3. Chỉ giữ đúng **3 bản mới nhất** (`KEEP_LOCAL_COPIES=3`) tại `/opt/uav-pas/backups/db/daily/` để tiết kiệm đĩa VPS.
+4. Ghi mốc thời gian vào `/opt/uav-pas/backups/LAST_SUCCESS` để trang **Quản trị → Hạ tầng & Sức khoẻ hệ thống** hiển thị trạng thái `OK`.
 
-**9.1. Chuẩn bị trên Cloudflare (làm một lần)**
-
-- R2 → Create bucket `uavpas-backups` (không bật public access).
-- R2 → Manage API tokens → tạo token mới, quyền **Object Read & Write**, chỉ áp dụng cho bucket `uavpas-backups`.
-  Không dùng lại khoá của bucket `uavpas` (khoá đó nằm trong `.env.production`; nếu lộ, kẻ xấu có thể xoá cả ảnh lẫn bản sao lưu).
-- Bucket `uavpas-backups` → Settings → Object lifecycle rules → xoá object sau 60 ngày.
-
-**9.2. Cài rclone trên VPS (làm một lần)**
+**9.1. Cài `rclone` và kết nối Google Drive trên VPS (làm một lần)**
 
 ```bash
-apt-get install -y rclone
-rclone config    # n → tên: r2backup → kiểu: s3 → provider: Cloudflare → nhập Access Key ID / Secret Access Key của token vừa tạo
-                 # endpoint: https://<ACCOUNT_ID>.r2.cloudflarestorage.com → các câu còn lại để mặc định
+apt-get update && apt-get install -y rclone
+rclone config
+# Chọn: n (New remote)
+# name> gdrivebackup
+# Storage> drive   (Google Drive)
+# client_id / client_secret> để trống (Enter) hoặc dùng OAuth client riêng của bạn
+# scope> 1         (Full access, hoặc 3 nếu chỉ muốn truy cập thư mục do rclone tạo)
+# Use web browser to automatically authenticate?> n  (vì VPS không có trình duyệt)
+# -> Trên máy Mac đã cài rclone, chạy lệnh `rclone authorize "drive"` rồi dán token JSON về VPS
 chmod 600 /root/.config/rclone/rclone.conf
-rclone lsd r2backup:                             # phải thấy uavpas-backups
+rclone mkdir gdrivebackup:uav-pas-backups/db/daily
+rclone mkdir gdrivebackup:uav-pas-backups/db/weekly
+rclone lsd gdrivebackup:uav-pas-backups/db
 ```
 
-Khoá nhập vào `rclone config` chỉ nằm trong `/root/.config/rclone/rclone.conf` trên VPS; không ghi vào repo, không gửi qua chat.
+Token trong `/root/.config/rclone/rclone.conf` chỉ nằm trên VPS (`chmod 600`); không ghi vào repo, không gửi qua chat.
 
-**9.3. Script sao lưu hằng ngày**
+**9.2. Cài cron sao lưu hằng ngày (`deploy/scripts/backup-db.sh`)**
 
 ```bash
-mkdir -p /opt/uav-pas/backups && chmod 700 /opt/uav-pas/backups
-cat > /etc/cron.daily/uav-pas-backup <<'CRON'
-#!/bin/bash
-set -euo pipefail
-DIR=/opt/uav-pas/backups
-FILE="$DIR/uav_pas-$(date +%F).sql.gz"
-cd /opt/uav-pas/deploy
-# Ghi ra file tạm rồi mới đổi tên, để một lần pg_dump lỗi không để lại file hỏng trông như bản hợp lệ.
-docker compose --env-file .env.production -f docker-compose.prod.yml exec -T postgres \
-  pg_dump -U uav_pas uav_pas | gzip > "$FILE.tmp"
-gzip -t "$FILE.tmp"
-mv "$FILE.tmp" "$FILE"
-rclone copy "$FILE" r2backup:uavpas-backups/db/
-find "$DIR" -name '*.sql.gz' -mtime +14 -delete
-date -Is > "$DIR/LAST_SUCCESS"
+chmod 700 /opt/uav-pas/deploy/scripts/backup-db.sh
+cat > /etc/cron.d/uav-pas-backup <<'CRON'
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 3 * * * root COMPOSE_PROJECT=uav-pas KEEP_LOCAL_COPIES=3 OFFSITE_REMOTE=gdrivebackup:uav-pas-backups/db /opt/uav-pas/deploy/scripts/backup-db.sh >> /var/log/uav-pas-backup.log 2>&1
 CRON
-chmod 700 /etc/cron.daily/uav-pas-backup
-/etc/cron.daily/uav-pas-backup && ls -lh /opt/uav-pas/backups && rclone ls r2backup:uavpas-backups/db/
+chmod 644 /etc/cron.d/uav-pas-backup
+
+# Chạy thử ngay 1 lần và kiểm tra kết quả cả trên VPS lẫn Google Drive:
+/opt/uav-pas/deploy/scripts/backup-db.sh
+ls -lh /opt/uav-pas/backups/db/daily/
+cat /opt/uav-pas/backups/LAST_SUCCESS
+rclone ls gdrivebackup:uav-pas-backups/db/daily/
 ```
 
-Nếu script lỗi ở bất kỳ bước nào, `LAST_SUCCESS` không được cập nhật. Kiểm tra định kỳ:
+Nếu script lỗi ở bất kỳ bước nào (kể cả lỗi đẩy Google Drive), `LAST_SUCCESS` sẽ không được cập nhật và các bản local cũ **không bị xoá**.
+
+**9.3. Thử khôi phục (tự động hằng tuần bằng `deploy/scripts/verify-backup-restore.sh`)**
+
+Bản sao lưu chỉ có giá trị khi khôi phục được. Script `deploy/scripts/verify-backup-restore.sh` (và wrapper `verify-backup.sh`) tự tạo container `postgres:16-alpine` tạm, bung bản mới nhất trong `/opt/uav-pas/backups` (tự nhận cả `db/daily/*.dump` lẫn `*.sql.gz`), kiểm tra `flyway_schema_history` không có migration lỗi, đếm bản ghi `users`/`missions`/`invoices`, ghi `LAST_RESTORE_VERIFIED` rồi tự xoá container tạm mà không chạm vào DB production:
 
 ```bash
-cat /opt/uav-pas/backups/LAST_SUCCESS            # phải là hôm nay hoặc hôm qua
+chmod 700 /opt/uav-pas/deploy/scripts/verify-backup-restore.sh /opt/uav-pas/deploy/scripts/verify-backup.sh
+BACKUP_DIR=/opt/uav-pas/backups /opt/uav-pas/deploy/scripts/verify-backup-restore.sh
 ```
 
-**9.4. Thử khôi phục (nên làm mỗi tháng một lần)**
-
-Bản sao lưu chỉ có giá trị khi khôi phục được. Thử vào một database tạm, không đụng vào database đang chạy:
-
-```bash
-cd /opt/uav-pas/deploy
-C="docker compose --env-file .env.production -f docker-compose.prod.yml exec -T postgres"
-$C createdb -U uav_pas uav_pas_restore_test
-gunzip -c "$(ls -t /opt/uav-pas/backups/*.sql.gz | head -1)" | $C psql -q -U uav_pas -d uav_pas_restore_test
-$C psql -U uav_pas -d uav_pas_restore_test -c "SELECT count(*) FROM users;"
-$C dropdb -U uav_pas uav_pas_restore_test
-```
-
-**9.5. Kiểm tra khôi phục tự động hằng tuần (`deploy/scripts/verify-backup.sh`)**
-
-Để không bao giờ chạm vào container PostgreSQL production, chạy script độc lập `deploy/scripts/verify-backup.sh` (tự tạo container `postgres:16-alpine` tạm, bung bản backup mới nhất, đếm số bản ghi `users`, `missions`, `flyway_schema_history`, rồi tự xóa container tạm):
-
-```bash
-BACKUP_DIR=/opt/uav-pas/backups /opt/uav-pas/deploy/scripts/verify-backup.sh
-```
-
-Lịch đề xuất: chạy **hằng tuần** (ví dụ 04:30 sáng Chủ nhật) qua cron:
+Lịch đề xuất chạy **hằng tuần** (04:30 sáng Chủ nhật):
 
 ```cron
-30 4 * * 0 BACKUP_DIR=/opt/uav-pas/backups /opt/uav-pas/deploy/scripts/verify-backup.sh >> /var/log/uav-pas-verify-backup.log 2>&1
+30 4 * * 0 root BACKUP_DIR=/opt/uav-pas/backups /opt/uav-pas/deploy/scripts/verify-backup-restore.sh >> /var/log/uav-pas-verify-backup.log 2>&1
 ```
 
 ## 10. Giám sát

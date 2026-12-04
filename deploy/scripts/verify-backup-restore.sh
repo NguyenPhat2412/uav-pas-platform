@@ -26,7 +26,7 @@ if [[ ! -d "$BACKUP_DIR" ]]; then
     exit 1
 fi
 
-LATEST_BACKUP="$(find "$BACKUP_DIR" -maxdepth 1 -type f \( -name '*.sql.gz' -o -name '*.sql' -o -name '*.dump' \) -print0 | xargs -0 ls -1t 2>/dev/null | head -n 1 || true)"
+LATEST_BACKUP="$(find "$BACKUP_DIR" -maxdepth 3 -type f \( -name '*.dump' -o -name '*.sql.gz' -o -name '*.sql' \) -print0 | xargs -0 ls -1t 2>/dev/null | head -n 1 || true)"
 if [[ -z "$LATEST_BACKUP" ]]; then
     echo "[ERROR] No PostgreSQL backup file (*.sql.gz, *.sql, *.dump) found in $BACKUP_DIR" >&2
     exit 1
