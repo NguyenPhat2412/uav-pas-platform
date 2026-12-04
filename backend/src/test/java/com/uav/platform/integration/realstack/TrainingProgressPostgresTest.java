@@ -38,6 +38,8 @@ import java.util.concurrent.TimeUnit;
         properties = {
             "app.storage.provider=test",
             "app.jwt.secret=training-progress-test-secret-at-least-32-bytes",
+            "app.crypto.aes-secret=training-progress-aes-key-distinct-at-least-32-bytes",
+            "app.storage.signing-secret=training-progress-signing-key-at-least-32-bytes",
             "spring.sql.init.mode=never"
         })
 @TestPropertySource(locations = "file:src/main/resources/application.properties")

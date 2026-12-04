@@ -20,6 +20,8 @@ import java.util.UUID;
         properties = {
             "app.storage.provider=test",
             "app.jwt.secret=migration-defaults-test-secret-at-least-32-bytes",
+            "app.crypto.aes-secret=migration-defaults-aes-key-distinct-at-least-32-bytes",
+            "app.storage.signing-secret=migration-defaults-signing-key-at-least-32-bytes",
             "spring.sql.init.mode=never"
         })
 @TestPropertySource(locations = "file:src/main/resources/application.properties")
