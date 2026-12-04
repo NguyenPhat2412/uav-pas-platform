@@ -39,8 +39,8 @@ jobs:
         if: matrix.portal == 'admin'
         working-directory: .
         run: node scripts/sync-web-shared.mjs --check
-      - name: Run Architecture & API Contract Tests
-        run: npm test
+      - name: Run Contract Tests & Enforced Coverage Suite
+        run: npm run test:contract && npm run test:coverage
       - run: npm run build
 
   mobile-foundation:
@@ -63,7 +63,8 @@ jobs:
       - run: npm run architecture:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - name: Run Contract Tests & Enforced Coverage Suite
+        run: npm run test:contract && npm run test:coverage
 
   backend-ci:
     name: Spring Boot Backend & Security Hardening Tests

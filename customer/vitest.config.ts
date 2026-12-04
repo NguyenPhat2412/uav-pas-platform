@@ -15,6 +15,13 @@ export default defineConfig({
             include: ['src/**/*.{ts,tsx}'],
             exclude: ['src/**/*.d.ts', 'src/messages/**'],
             reporter: ['text-summary', 'json-summary'],
+            thresholds: {
+                lines: 39,
+                'src/api/**': {lines: 97},
+                'src/forms/**': {lines: 96},
+                'src/utils/**': {lines: 87},
+                'src/lib/**': {lines: 81},
+            },
         },
     },
 });

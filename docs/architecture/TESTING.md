@@ -60,33 +60,30 @@ Java khác web: **test nằm cùng package với class được test** (code ch�
 ## 4. Cách chạy
 | Lệnh | Việc |
 |---|---|
-| `npm test` (trong từng app web) | `test:contract` + `test:unit` |
+| `npm test` (trong từng app web & mobile) | `test:contract` + `test:unit` |
 | `npm run test:unit` | Vitest (unit + component) |
-| `npm run test:coverage` | Vitest + coverage trên toàn bộ `src/` |
+| `npm run test:coverage` | Vitest + coverage trên toàn bộ `src/` (CI chạy `test:contract && test:coverage` để cưỡng chế `coverage.thresholds`) |
 | `npm run test:contract` | Hàng rào kiến trúc (`node --test`) |
 | `cd backend && ./mvnw -B -Duav.build.directory=/tmp/uav-verify verify` | Toàn bộ backend + cổng JaCoCo (80% dòng / 65% nhánh) |
 
 Yêu cầu **Node ≥ 22** (giống CI). Node 20 không chạy được các test import thẳng file `.ts`.
 
-Mẹo viết test gọi API ở web: stub `fetch` toàn cục bằng `vi.stubGlobal('fetch', …)` và để `apiClient` thật chạy. Không mock `apiClient`, vì như vậy sẽ không kiểm tra được header, cookie, URL thật. Ví dụ: `customer/tests/unit/marketplace/provider-document-upload.test.ts`.
+Mẹo viết test gọi API ở web: stub `fetch` toàn cục bằng `vi.stubGlobal('fetch', …)` và để `apiClient` thật chạy. Không mock `apiClient`, vì như vậy sẽ không kiểm tra được header, cookie, URL thật. Ví dụ: `customer/tests/unit/api/provider-documents.api.test.ts`.
 
 ## 5. Trạng thái chuyển đổi
-| App | Thư mục mới | Coverage trên toàn `src/` | Test (contract + unit) | Ghi chú |
-|---|---|---|---|---|
-| customer | ✅ `contract/`, `unit/`, `component/` | ✅ vitest: **6,25% dòng** | 71 + 58 | 0,54% → 3,24% (chuyển test cũ) → 6,25% (test KYC, VietQR, giá) |
-| operations | ✅ `contract/`, `unit/`, `component/` | ✅ vitest: **2,38% dòng** | 37 + 35 | |
-| admin | ✅ `contract/`, `unit/` | ✅ vitest: **0,31% dòng** | 163 + 8 | |
-| mobile | ✅ `contract/`, `unit/` | ⚠️ ước tính **≈ 5,8% dòng** | 60 | Xem cảnh báo bên dưới |
-| backend | ✅ cùng package + hậu tố; `architecture/`, `integration/realstack/` | JaCoCo: 91,6% dòng / 70,2% nhánh | 1.527 | Đã đổi tên 23 `*CoverageTest`. 3 `*WebTest`: storage gateway, KYC provider, billing (xác nhận thanh toán/hoàn tiền) |
+| App | Thư mục mới | Coverage trên toàn `src/` | Ngưỡng CI (`vitest.config.ts`) | Test (contract + unit/component) | Ghi chú |
+|---|---|---|---|---|---|
+| customer | ✅ `contract/`, `unit/`, `component/` phản chiếu `src/` | ✅ vitest: **41,09% dòng** (`api 99,5%`, `forms 98,7%`, `utils 89,8%`, `lib 83,2%`, `hooks 70,0%`, `components 16,5%`) | 39% tổng (`api 97`, `forms 96`, `utils 87`, `lib 81`) | 41 + 215 (90 file Vitest) | Đã tách toàn bộ file trộn, đổi tên file đặt theo đợt |
+| operations | ✅ `contract/`, `unit/`, `component/` phản chiếu `src/` | ✅ vitest: **46,25% dòng** (`api 99,2%`, `forms 98,9%`, `utils 85,6%`, `lib 91,9%`, `hooks 89,1%`, `components 24,0%`) | 44% tổng (`api 97`, `forms 96`, `utils 83`, `lib 89`) | 26 + 340 (124 file Vitest; gồm 1 `it.fails` ghi nhận bug `isDaytime`) | Đã tách file trộn, phủ đầy đủ luồng dispatch/SAR/simulation/provider/maintenance |
+| admin | ✅ `contract/`, `unit/`, `component/` phản chiếu `src/` | ✅ vitest: **42,65% dòng** (`api 99,5%`, `forms 99,4%`, `utils 99,0%`, `lib 93,8%`, `hooks 97,0%`, `components 15,6%`) | 40% tổng (`api 97`, `forms 97`, `utils 97`, `lib 91`) | 49 + 413 (145 file Vitest) | Đã tách 15 file trộn, phủ RBAC/KYC/billing/airspace/webhooks/device-key/users/mail-OTP |
+| mobile | ✅ `contract/`, `unit/` phản chiếu `src/` (Vitest) | ✅ vitest (logic `src/{api,forms,hooks,lib,utils,shared}`): **95,94% dòng** (`api 100%`, `forms 100%`, `utils 98,9%`, `lib 97,4%`, `shared 98,9%`, `hooks 91,0%`) | 93% tổng (`api 98`, `forms 98`, `utils 96`, `lib 95`, `shared 96`, `hooks 89`) | 23 + 261 (105 file Vitest) | Đã chuyển hoàn toàn unit test sang Vitest; màn hình React Native kiểm thử bằng Maestro |
+| backend | ✅ cùng package + hậu tố; `architecture/`, `integration/realstack/` | JaCoCo: 91,6% dòng / 70,2% nhánh | JaCoCo 80% dòng / 65% nhánh | 1.527 | Đã đổi tên 23 `*CoverageTest`. 3 `*WebTest`: storage gateway, KYC provider, billing (xác nhận thanh toán/hoàn tiền) |
 
-Số liệu ngày 05/12/2026. Coverage web thấp vì đa số test cũ là contract (đọc văn bản), không chạy code.
+Số liệu cập nhật sau hoàn tất P7 (05/12/2026). CI (`.github/workflows/ci.yml`) chạy `npm run test:contract && npm run test:coverage` ở cả 3 cổng web và mobile để cưỡng chế ngưỡng `coverage.thresholds`.
 
-**Cảnh báo về coverage:**
-- `node --experimental-test-coverage` (lệnh `test:coverage` cũ của web) chỉ đo các file đã được nạp. Với test dạng đọc văn bản, nó đo chính file test và báo **99%**. Đã thay bằng vitest với `coverage.include: ['src/**']`.
-- Mobile vẫn dùng coverage của Node (`--test-coverage-include='src/**'`), nên con số nó báo (≈ 97%) **chỉ tính 26/340 file đã được nạp**. Con số đúng là khoảng 5,8%. Khi mobile chuyển logic thuần sang vitest thì con số này sẽ chính xác.
+**Ghi chú đo coverage:**
+- `node --experimental-test-coverage` (lệnh `test:coverage` cũ của web & mobile) chỉ đo các file đã được nạp và từng báo ảo ~97–99%. Hiện cả 4 app đều đo bằng Vitest (`@vitest/coverage-v8`) trên toàn bộ mã nguồn đích (`src/**` cho web, `src/{api,forms,hooks,lib,utils,shared}/**` cho mobile).
 
 **Việc còn lại:**
-- File trộn (vừa đọc văn bản vừa chạy code) cần tách: customer 10 file (`customer-workflows`, `core-flows-logic`…), operations 3, admin 15, mobile `unit/` có 4 file trộn (`kyc-and-checkout-flow`, `marketplace-mobile`, `operations-portal`, `overnight-s1-flows`).
-- Đổi tên các file đặt theo đợt (`overnight-*`, `new-capabilities`, `ab-experiments-and-qa-fixes`, `ui-ux-polish`).
 - Backend: thêm `*WebTest` cho auth, admin access (phân quyền/role); chia `integration/` (37 file phẳng) theo luồng.
-- Admin web: chưa có test component/unit mới (coverage 0,31%).
+- Sửa bug `isDaytime` trong `operations/src/utils/conditions.ts:24` (đang được khoá bằng `it.fails` trong `operations/tests/unit/utils/conditions.test.ts`).
