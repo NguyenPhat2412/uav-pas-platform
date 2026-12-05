@@ -165,6 +165,7 @@ SELECT m.uav_id, m.id, NOW() - INTERVAL '12 minutes', NOW() - INTERVAL '12 minut
        10.0342000, 105.7380000, 8.5, 5.2, 65.0, 86, 'FIXED', 18, 'demo_pilot'
 FROM missions m
 WHERE m.code = 'MSN-2026-000002'
+  AND m.uav_id IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM uav_telemetry t WHERE t.mission_id = m.id);
 
 INSERT INTO uav_telemetry (
@@ -175,6 +176,7 @@ SELECT m.uav_id, m.id, NOW() - INTERVAL '8 minutes', NOW() - INTERVAL '8 minutes
        10.0378000, 105.7418000, 9.8, 6.1, 72.0, 81, 'FIXED', 19, 'demo_pilot'
 FROM missions m
 WHERE m.code = 'MSN-2026-000002'
+  AND m.uav_id IS NOT NULL
   AND (SELECT COUNT(*) FROM uav_telemetry t WHERE t.mission_id = m.id) = 1;
 
 INSERT INTO uav_telemetry (
@@ -185,6 +187,7 @@ SELECT m.uav_id, m.id, NOW() - INTERVAL '4 minutes', NOW() - INTERVAL '4 minutes
        10.0412000, 105.7462000, 10.2, 6.4, 88.0, 76, 'FIXED', 19, 'demo_pilot'
 FROM missions m
 WHERE m.code = 'MSN-2026-000002'
+  AND m.uav_id IS NOT NULL
   AND (SELECT COUNT(*) FROM uav_telemetry t WHERE t.mission_id = m.id) = 2;
 
 INSERT INTO uav_telemetry (
@@ -195,6 +198,7 @@ SELECT m.uav_id, m.id, NOW() - INTERVAL '30 seconds', NOW() - INTERVAL '30 secon
        10.0431000, 105.7489000, 10.0, 5.9, 145.0, 72, 'FIXED', 20, 'demo_pilot'
 FROM missions m
 WHERE m.code = 'MSN-2026-000002'
+  AND m.uav_id IS NOT NULL
   AND (SELECT COUNT(*) FROM uav_telemetry t WHERE t.mission_id = m.id) = 3;
 
 -- 6. Telemetry replay points for COMPLETED mission MSN-2026-000003 (Mavic 3 Thermal)
@@ -206,6 +210,7 @@ SELECT m.uav_id, m.id, NOW() - INTERVAL '3 days', NOW() - INTERVAL '3 days',
        11.1275000, 106.6745000, 44.0, 7.2, 52.0, 91, 'FIXED', 17, 'demo_pilot'
 FROM missions m
 WHERE m.code = 'MSN-2026-000003'
+  AND m.uav_id IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM uav_telemetry t WHERE t.mission_id = m.id);
 
 INSERT INTO uav_telemetry (
@@ -216,6 +221,7 @@ SELECT m.uav_id, m.id, NOW() - INTERVAL '3 days' + INTERVAL '45 minutes', NOW() 
        11.1322000, 106.6815000, 45.5, 6.8, 128.0, 64, 'FIXED', 18, 'demo_pilot'
 FROM missions m
 WHERE m.code = 'MSN-2026-000003'
+  AND m.uav_id IS NOT NULL
   AND (SELECT COUNT(*) FROM uav_telemetry t WHERE t.mission_id = m.id) = 1;
 
 -- 7. Live standby fleet GPS telemetry pins (South & North hubs) so /admin/fleet-map shows active fleet telemetry
