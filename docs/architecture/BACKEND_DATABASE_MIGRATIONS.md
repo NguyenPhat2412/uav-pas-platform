@@ -188,3 +188,17 @@ write lock before delivery locks, in a consistent order. An in-flight HTTP attem
 may finish before deletion commits; once deletion has completed no new attempt can
 start for that destination. Creating a new subscription is a separate registration
 and does not automatically restore cancelled work.
+
+
+---
+
+## Migration Governance & Separating Demo Seeds (`db/seed/`)
+
+1. **Sequential ordering (`spring.flyway.out-of-order=false`):**
+   - `application.properties` keeps `spring.flyway.out-of-order=${SPRING_FLYWAY_OUT_OF_ORDER:false}` so missing or conflicting migration versions fail fast instead of silently drifting environments.
+   - `scripts/check-migrations.mjs` runs in CI and fails if two migrations share a version number or if a newly added migration has a version lower than the highest version on `origin/main`.
+2. **No new demo/seed data in `db/migration/`:**
+   - Historic migrations `V1`–`V72` are immutable (modifying or moving `V63`/`V66`/`V67`/`V70`–`V72` would break Flyway checksums on production).
+   - `V73__neutralize_seed_demo_accounts.sql` neutralized all 7 legacy seeded accounts (`@demo.invalid` + unrecoverable bcrypt hash) without removing marketplace reference rows.
+   - All future demo/seed data belongs exclusively under `backend/src/main/resources/db/seed/`, which is loaded only when `SPRING_PROFILES_ACTIVE` includes `dev` or `staging` (`application-dev.properties`, `application-staging.properties`). Production loads `classpath:db/migration` only.
+   - `scripts/check-migrations.mjs` and `FlywayMigrationGovernanceTest` reject any new file in `db/migration/` whose name contains `seed` or `demo`.
