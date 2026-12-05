@@ -254,6 +254,7 @@ export default function CustomerBillingPage() {
                 <CustomerBillingInvoicesCard
                     testId="my-invoices"
                     invoices={invoices}
+                    highlightedInvoiceId={billingRealtime.lastSettledInvoice?.invoiceId ?? null}
                     isLoading={isLoading}
                     hasError={Boolean(queryError)}
                     transferEnabled={Boolean(transfer.data?.enabled)}

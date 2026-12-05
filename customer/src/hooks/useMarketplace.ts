@@ -69,7 +69,20 @@ export function useProviderOnboardingActions() {
     const uploadDocumentFile = useMutation({
         mutationFn: (file: File) => marketplaceApi.uploadDocumentFile(file),
     });
-    return {upsertProfile, addDocument, deleteDocument, uploadDocumentFile};
+    const discardDocumentUpload = useMutation({
+        mutationFn: (mediaId: number) => marketplaceApi.discardDocumentUpload(mediaId),
+    });
+    const getDocumentDownloadUrl = useMutation({
+        mutationFn: (id: number) => marketplaceApi.getDocumentDownloadUrl(id),
+    });
+    return {
+        upsertProfile,
+        addDocument,
+        deleteDocument,
+        uploadDocumentFile,
+        discardDocumentUpload,
+        getDocumentDownloadUrl,
+    };
 }
 
 export function useMyProviderListings(enabled = true) {
