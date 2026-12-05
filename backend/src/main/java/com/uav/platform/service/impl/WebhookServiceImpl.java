@@ -16,6 +16,8 @@ import com.uav.platform.mapper.WebhookMapper;
 import com.uav.platform.service.WebhookEventQueue;
 import com.uav.platform.service.WebhookService;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +28,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @Transactional
 public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
@@ -313,6 +316,12 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
                                                 ? "REDIRECT_BLOCKED"
                                                 : "HTTP_REJECTED");
                     } catch (Exception ex) {
+                        log.warn(
+                                "Webhook delivery failed for eventId={}, subscriptionId={}, attempt={}: {}",
+                                entry.getEventId(),
+                                sub.getId(),
+                                entry.getRetryCount(),
+                                ex.getMessage());
                         entry.setResponseStatusCode(null);
                         entry.setIsSuccess(false);
                         entry.setResponseBody("DELIVERY_BLOCKED_OR_FAILED");

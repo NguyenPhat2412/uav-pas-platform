@@ -205,4 +205,24 @@ class TrainingServiceUnitTest {
         assertTrue(TrainingServiceImpl.portalsFor(commander).contains("OPERATIONS"));
         assertEquals("ADMIN", TrainingServiceImpl.defaultPortal(admin));
     }
+
+    @Test
+    void writeJsonThrowsInsteadOfSilentlyReturningEmptyArrayOnSerializationFailure() {
+        TrainingServiceImpl service =
+                new TrainingServiceImpl(
+                        mock(ITrainingDocumentDao.class),
+                        mock(IUserTrainingProgressDao.class),
+                        mock(IUserDao.class),
+                        mock(ITrainingLessonDao.class),
+                        mock(ITrainingLessonProgressDao.class),
+                        mock(PermissionService.class),
+                        mock(ITrainingAssetDao.class),
+                        mock(TrainingMediaUrls.class));
+
+        // Object with no serializable properties triggers Jackson JsonProcessingException.
+        Object unserializable = new Object();
+        IllegalStateException thrown =
+                assertThrows(IllegalStateException.class, () -> service.writeJson(unserializable));
+        assertTrue(thrown.getMessage().contains("serialize"));
+    }
 }

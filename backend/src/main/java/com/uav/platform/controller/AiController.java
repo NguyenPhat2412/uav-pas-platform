@@ -50,7 +50,7 @@ public class AiController {
         return ResponseEntity.ok(aiService.listTasks(missionId, auth));
     }
 
-    /** Called by the KV260 edge board / cloud inference worker (gateway service account). */
+    /** Called by an edge device or cloud inference worker (gateway service account). */
     @PostMapping(ApiRoutes.Ai.TASKS_RESULTS)
     @PreAuthorize("@permissionService.has(authentication, 'UAV_UPDATE')")
     public ResponseEntity<AiTaskResponse> submitResults(

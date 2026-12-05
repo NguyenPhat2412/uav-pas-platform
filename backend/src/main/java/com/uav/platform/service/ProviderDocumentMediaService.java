@@ -11,4 +11,6 @@ public interface ProviderDocumentMediaService {
     MediaAssetResponse confirmUpload(Long mediaId, String username);
 
     SignedMediaUrlResponse downloadUrl(Long documentId, String username);
+
+    void discardUpload(Long mediaId, String username);
 }

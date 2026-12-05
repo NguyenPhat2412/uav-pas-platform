@@ -35,16 +35,9 @@ import com.uav.platform.dto.response.ProviderProfileResponse;
 import com.uav.platform.dto.response.ProviderUavResponse;
 import com.uav.platform.dto.response.ProviderWalletResponse;
 import com.uav.platform.entity.AppUser;
-import com.uav.platform.entity.Equipment;
-import com.uav.platform.entity.MarketplaceListing;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.entity.ProviderProfile;
-import com.uav.platform.entity.ServiceOffering;
-import com.uav.platform.entity.Uav;
-import com.uav.platform.enums.EquipmentStatus;
-import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.ProviderVerificationStatus;
-import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.mapper.MissionMapper;
@@ -166,23 +159,38 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
                 mapper);
     }
 
-    private ProviderOrderAndBiddingOperations orderAndBiddingWorkflow() {
-        return new ProviderOrderAndBiddingOperations(
+    private ProviderCatalogAndFleetOperations catalogAndFleetWorkflow() {
+        return new ProviderCatalogAndFleetOperations(
+                listings, serviceOfferings, uavs, equipmentRepository, systemConfig, mapper);
+    }
+
+    private ProviderOrderExecutionOperations orderExecutionWorkflow() {
+        return new ProviderOrderExecutionOperations(
                 providers,
-                bids,
                 uavs,
                 missions,
                 missionEvents,
                 invoices,
-                missionAccess,
                 resources,
                 escrowService,
                 systemConfig,
-                mapper,
                 missionMapper,
                 pilots,
                 simulationService,
                 realtime);
+    }
+
+    private ProviderRfqBiddingOperations rfqBiddingWorkflow() {
+        return new ProviderRfqBiddingOperations(
+                providers,
+                bids,
+                missions,
+                missionEvents,
+                missionAccess,
+                escrowService,
+                systemConfig,
+                mapper,
+                missionMapper);
     }
 
     @Override
@@ -220,134 +228,51 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     @Transactional(readOnly = true)
     public List<MarketplaceListingResponse> listMyListings(String username) {
-        ProviderProfile provider = resolveProfile(username).orElse(null);
-        if (provider == null) return List.of();
-        return listings.findByProviderIdOrderByCreatedAtDesc(provider.getId()).stream()
-                .filter(l -> !l.isDeleted())
-                .map(mapper::toListingResponse)
-                .toList();
+        return catalogAndFleetWorkflow().listMyListings(resolveProfile(username).orElse(null));
     }
 
     @Override
     public MarketplaceListingResponse createListing(
             MarketplaceListingUpsertRequest request, String username) {
-        ProviderProfile provider = requireMyProfile(username);
-        if (provider.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {
-            throw SystemException.forbidden("Đối tác đang bị tạm đình chỉ.", "PROVIDER_SUSPENDED");
-        }
-        MarketplaceListing listing = new MarketplaceListing();
-        listing.setProvider(provider);
-        listing.setSlug(
-                MarketplaceSlugOperations.uniqueSlug(
-                        request.title(), "listing", listings::existsBySlug));
-        applyListingFields(listing, request);
-        listing.setModerationStatus(
-                Boolean.TRUE.equals(request.submitForReview())
-                        ? ListingModerationStatus.PENDING_REVIEW
-                        : ListingModerationStatus.DRAFT);
-        MarketplaceListing saved = listings.save(listing);
-        return mapper.toListingResponse(saved);
+        return catalogAndFleetWorkflow().createListing(requireMyProfile(username), request);
     }
 
     @Override
     public MarketplaceListingResponse updateListing(
             Long listingId, MarketplaceListingUpsertRequest request, String username) {
-        ProviderProfile provider = requireMyProfile(username);
-        MarketplaceListing listing = requireOwnedListing(listingId, provider);
-        applyListingFields(listing, request);
-        if (Boolean.TRUE.equals(request.submitForReview())
-                && listing.getModerationStatus() != ListingModerationStatus.PUBLISHED) {
-            listing.setModerationStatus(ListingModerationStatus.PENDING_REVIEW);
-        }
-        return mapper.toListingResponse(listings.save(listing));
+        return catalogAndFleetWorkflow()
+                .updateListing(requireMyProfile(username), listingId, request);
     }
 
     @Override
     public MarketplaceListingResponse toggleListingPause(Long listingId, String username) {
-        ProviderProfile provider = requireMyProfile(username);
-        MarketplaceListing listing = requireOwnedListing(listingId, provider);
-        if (listing.getModerationStatus() == ListingModerationStatus.PUBLISHED) {
-            listing.setModerationStatus(ListingModerationStatus.PAUSED);
-        } else if (listing.getModerationStatus() == ListingModerationStatus.PAUSED) {
-            if (provider.getVerificationStatus() != ProviderVerificationStatus.VERIFIED) {
-                throw SystemException.conflict(
-                        "Hồ sơ đối tác phải ở trạng thái Đã xác minh mới có thể mở lại tin đăng.",
-                        "PROVIDER_NOT_VERIFIED");
-            }
-            listing.setModerationStatus(ListingModerationStatus.PUBLISHED);
-        } else {
-            throw SystemException.conflict(
-                    "Chỉ tin đăng Đang hiển thị hoặc Tạm dừng mới đổi trạng thái được.",
-                    "INVALID_LISTING_STATE");
-        }
-        return mapper.toListingResponse(listings.save(listing));
+        return catalogAndFleetWorkflow().toggleListingPause(requireMyProfile(username), listingId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ProviderFleetSummaryResponse getMyFleet(String username) {
-        ProviderProfile provider = resolveProfile(username).orElse(null);
-        if (provider == null) return new ProviderFleetSummaryResponse(List.of(), List.of());
-        var myUavs =
-                uavs.findByProviderIdOrderByIdDesc(provider.getId()).stream()
-                        .filter(u -> u.getStatus() != UavStatus.INACTIVE)
-                        .map(mapper::toUavResponse)
-                        .toList();
-        var myEquipment =
-                equipmentRepository.findByProviderIdOrderByIdDesc(provider.getId()).stream()
-                        .filter(e -> e.getStatus() != EquipmentStatus.INACTIVE)
-                        .map(mapper::toEquipmentResponse)
-                        .toList();
-        return new ProviderFleetSummaryResponse(myUavs, myEquipment);
+        return catalogAndFleetWorkflow().getMyFleet(resolveProfile(username).orElse(null));
     }
 
     @Override
     public ProviderUavResponse registerProviderUav(
             ProviderUavCreateRequest request, String username) {
-        ProviderProfile provider = requireMyProfile(username);
-        String serial = request.serialNumber().trim();
-        if (uavs.existsBySerialNumber(serial)) {
-            throw SystemException.conflict("Số serial UAV đã tồn tại trên hệ thống.")
-                    .at("serialNumber");
-        }
-        Uav uav = new Uav(request.model().trim(), serial, request.manufacturer().trim());
-        uav.setProvider(provider);
-        uav.setStatus(UavStatus.AVAILABLE);
-        return mapper.toUavResponse(uavs.save(uav));
+        return catalogAndFleetWorkflow().registerProviderUav(requireMyProfile(username), request);
     }
 
     @Override
     public ProviderEquipmentResponse registerProviderEquipment(
             ProviderEquipmentCreateRequest request, String username) {
-        ProviderProfile provider = requireMyProfile(username);
-        String serial = trimOrNull(request.serialNumber());
-        if (serial != null && equipmentRepository.existsBySerialNumber(serial)) {
-            throw SystemException.conflict("Số serial thiết bị đã tồn tại.").at("serialNumber");
-        }
-        Equipment eq = new Equipment(request.name().trim(), request.type(), serial, null);
-        eq.setProvider(provider);
-        eq.setQuantity(request.quantity());
-        eq.setAvailableQuantity(request.quantity());
-        eq.setReservedQuantity(0);
-        eq.setStatus(EquipmentStatus.ACTIVE);
-        return mapper.toEquipmentResponse(equipmentRepository.save(eq));
+        return catalogAndFleetWorkflow()
+                .registerProviderEquipment(requireMyProfile(username), request);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MissionResponse> listMyOrders(String username) {
-        ProviderProfile provider = resolveProfile(username).orElse(null);
-        if (provider == null) return List.of();
-        boolean isOwner = isFleetOwner(provider, username);
-        return missions.findByProviderIdOrderByCreatedAtDesc(provider.getId()).stream()
-                .filter(
-                        m ->
-                                isOwner
-                                        || (m.getOperator() != null
-                                                && username.equalsIgnoreCase(
-                                                        m.getOperator().getUsername())))
-                .map(missionMapper::toResponse)
-                .toList();
+        return orderExecutionWorkflow()
+                .listMyOrders(resolveProfile(username).orElse(null), username);
     }
 
     @Override
@@ -355,7 +280,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             Long missionId, ProviderOrderActionRequest request, String username) {
         ProviderProfile provider = requireOwnedVerifiedProfile(username);
         Mission mission = requireFleetOrderForUpdate(missionId, provider, username, true);
-        return orderAndBiddingWorkflow()
+        return orderExecutionWorkflow()
                 .respondToOrder(
                         provider, mission, request, this::notifyUser, this::publishOrderUpdated);
     }
@@ -364,7 +289,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     public MissionResponse startOrder(Long missionId, String username) {
         ProviderProfile provider = requireVerifiedProfile(username);
         Mission mission = requireFleetOrderForUpdate(missionId, provider, username, false);
-        return orderAndBiddingWorkflow()
+        return orderExecutionWorkflow()
                 .startOrder(
                         provider, mission, username, this::notifyUser, this::publishOrderUpdated);
     }
@@ -374,7 +299,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             Long missionId, ProviderOrderCompleteRequest request, String username) {
         ProviderProfile provider = requireVerifiedProfile(username);
         Mission mission = requireFleetOrderForUpdate(missionId, provider, username, false);
-        return orderAndBiddingWorkflow()
+        return orderExecutionWorkflow()
                 .completeOrder(
                         provider,
                         mission,
@@ -387,13 +312,13 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     @Transactional(readOnly = true)
     public List<MissionResponse> listOpenRfqs(String username) {
-        return orderAndBiddingWorkflow().listOpenRfqs(requireUser(username));
+        return rfqBiddingWorkflow().listOpenRfqs(requireUser(username));
     }
 
     @Override
     public MissionBidResponse submitRfqBid(
             Long missionId, MissionBidCreateRequest request, String username) {
-        return orderAndBiddingWorkflow()
+        return rfqBiddingWorkflow()
                 .submitRfqBid(
                         requireVerifiedProfile(username), missionId, request, this::notifyUser);
     }
@@ -401,20 +326,20 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     @Transactional(readOnly = true)
     public List<MissionBidResponse> listMyBids(String username) {
-        return orderAndBiddingWorkflow().listMyBids(username);
+        return rfqBiddingWorkflow().listMyBids(username);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MissionBidResponse> listBidsForMission(
             Long missionId, Authentication authentication) {
-        return orderAndBiddingWorkflow().listBidsForMission(missionId, authentication);
+        return rfqBiddingWorkflow().listBidsForMission(missionId, authentication);
     }
 
     @Override
     public MissionResponse acceptMissionBid(
             Long missionId, Long bidId, Authentication authentication) {
-        return orderAndBiddingWorkflow()
+        return rfqBiddingWorkflow()
                 .acceptMissionBid(missionId, bidId, authentication, this::notifyUser);
     }
 
@@ -428,37 +353,6 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     public ProviderPayoutResponse requestPayout(PayoutCreateRequest request, String username) {
         return onboardingAndWalletWorkflow()
                 .requestPayout(requireVerifiedProfile(username), request);
-    }
-
-    private void applyListingFields(
-            MarketplaceListing listing, MarketplaceListingUpsertRequest request) {
-        if (request.categoryServiceId() != null) {
-            ServiceOffering cat =
-                    serviceOfferings
-                            .findById(request.categoryServiceId())
-                            .orElseThrow(
-                                    () ->
-                                            SystemException.notFound("SERVICE_NOT_FOUND")
-                                                    .at("categoryServiceId"));
-            listing.setCategoryService(cat);
-        } else {
-            listing.setCategoryService(null);
-        }
-        int defaultRadius =
-                SystemConfigurationOperations.intOrDefault(
-                        systemConfig, "marketplace.default_service_radius_km", 100);
-        MarketplaceProviderOperations.applyListingCoreFields(listing, request, defaultRadius);
-    }
-
-    private MarketplaceListing requireOwnedListing(Long listingId, ProviderProfile provider) {
-        return listings.findWithDetailsById(listingId)
-                .filter(l -> !l.isDeleted())
-                .filter(
-                        l ->
-                                l.getProvider() != null
-                                        && Objects.equals(
-                                                l.getProvider().getId(), provider.getId()))
-                .orElseThrow(() -> SystemException.notFound("LISTING_NOT_FOUND"));
     }
 
     private Optional<ProviderProfile> resolveProfile(String username) {
@@ -544,9 +438,5 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     private AppUser requireUser(String username) {
         return users.findByUsername(username)
                 .orElseThrow(() -> SystemException.unauthorized("USER_NOT_FOUND"));
-    }
-
-    private static String trimOrNull(String value) {
-        return MarketplaceProviderOperations.trimOrNull(value);
     }
 }

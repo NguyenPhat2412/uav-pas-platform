@@ -3,6 +3,7 @@ package com.uav.platform.service.impl;
 import com.uav.platform.entity.*;
 import com.uav.platform.entity.Equipment;
 import com.uav.platform.enums.*;
+import com.uav.platform.error.SystemException;
 
 import java.time.LocalDateTime;
 
@@ -14,7 +15,8 @@ public final class MissionEquipmentReservationOperations {
             Mission mission, Equipment equipment, int quantity, String reservedBy) {
         MissionEquipmentReservation value = new MissionEquipmentReservation();
 
-        if (quantity <= 0) throw new IllegalArgumentException("Quantity must be positive");
+        if (quantity <= 0)
+            throw SystemException.badRequest("Quantity must be positive", "INVALID_ARGUMENT");
         value.setMission(mission);
         value.setEquipment(equipment);
         value.setQuantity(quantity);

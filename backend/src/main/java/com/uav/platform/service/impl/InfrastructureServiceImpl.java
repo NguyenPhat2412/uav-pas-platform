@@ -276,6 +276,7 @@ public class InfrastructureServiceImpl implements InfrastructureService {
                     bean.getThreadsAwaitingConnection(),
                     hikari.getMaximumPoolSize());
         } catch (Exception unavailable) {
+            log.warn("Unable to read Hikari connection pool metrics: {}", unavailable.getMessage());
             return null;
         }
     }

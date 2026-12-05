@@ -24,7 +24,7 @@ import javax.crypto.SecretKey;
 @Component
 public class JwtTokenProvider {
 
-    private static final long DEFAULT_EXPIRATION_MS = 86400000L; // 24 hours
+    private static final long DEFAULT_EXPIRATION_MS = 3600000L; // 1 hour
     private static final long DEFAULT_REFRESH_EXPIRATION_MS = 604800000L; // 7 days
 
     private final SecretKey key;
@@ -115,7 +115,8 @@ public class JwtTokenProvider {
             if (id != null && !id.isBlank()) {
                 return id;
             }
-        } catch (Exception ignored) {
+        } catch (JwtException | IllegalArgumentException unreadable) {
+            // Not a token we can parse: fall back to hashing it so it can still be blacklisted.
         }
 
         // Fallback: SHA-256 hash of token string

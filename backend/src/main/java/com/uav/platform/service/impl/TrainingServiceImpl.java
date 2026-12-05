@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uav.platform.dao.ITrainingAssetDao;
@@ -27,6 +28,8 @@ import com.uav.platform.service.TrainingCourseRecords;
 import com.uav.platform.service.TrainingMediaUrls;
 import com.uav.platform.service.TrainingService;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -48,6 +51,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class TrainingServiceImpl implements TrainingService {
 
     private static final Set<String> VALID_PORTALS = Set.of("CUSTOMER", "OPERATIONS", "ADMIN");
@@ -609,7 +613,10 @@ public class TrainingServiceImpl implements TrainingService {
         }
         try {
             return objectMapper.readValue(json, new TypeReference<List<String>>() {});
-        } catch (Exception ex) {
+        } catch (JsonProcessingException ex) {
+            log.warn(
+                    "Unreadable training JSON column, treating as empty: {}",
+                    ex.getOriginalMessage());
             return Collections.emptyList();
         }
     }
@@ -620,16 +627,19 @@ public class TrainingServiceImpl implements TrainingService {
         }
         try {
             return objectMapper.readValue(json, new TypeReference<List<Integer>>() {});
-        } catch (Exception ex) {
+        } catch (JsonProcessingException ex) {
+            log.warn(
+                    "Unreadable training JSON column, treating as empty: {}",
+                    ex.getOriginalMessage());
             return Collections.emptyList();
         }
     }
 
-    private String writeJson(Object value) {
+    String writeJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (Exception ex) {
-            return "[]";
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalStateException("Failed to serialize training JSON payload", ex);
         }
     }
 

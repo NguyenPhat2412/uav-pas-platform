@@ -29,7 +29,7 @@ ENV=dict(os.environ)
 # Do not inherit a developer's credential, target, or auth configuration.
 for key in list(ENV):
     if key.startswith(('APP_','SPRING_','UAV_TEST_','UAV_STABILIZATION_')): ENV.pop(key)
-for key,value in {'UAV_TEST_DB_PASSWORD':secrets.token_hex(24),'UAV_TEST_STORAGE_PASSWORD':secrets.token_hex(24),'APP_JWT_SECRET':secrets.token_hex(64)}.items():
+for key,value in {'UAV_TEST_DB_PASSWORD':secrets.token_hex(24),'UAV_TEST_STORAGE_PASSWORD':secrets.token_hex(24),'APP_JWT_SECRET':secrets.token_hex(64),'APP_CRYPTO_AES_SECRET':secrets.token_hex(64),'APP_STORAGE_SIGNING_SECRET':secrets.token_hex(64)}.items():
     if os.getenv('GITHUB_ACTIONS')=='true': print('::add-mask::'+value,flush=True)
     ENV[key]=value
 ENV.update(COMPOSE_PROJECT_NAME=ARGS.project,UAV_VOLUME_GENERATION='source',UAV_TEST_STORAGE_USER='uav_e2e',

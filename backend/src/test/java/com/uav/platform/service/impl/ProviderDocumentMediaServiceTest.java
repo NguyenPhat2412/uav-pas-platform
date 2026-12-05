@@ -140,4 +140,68 @@ class ProviderDocumentMediaServiceTest {
                 assertThrows(SystemException.class, () -> service.confirmUpload(77L, "demo_fleet"));
         assertEquals("MEDIA_ACCESS_DENIED", ex.getCode());
     }
+
+    @Test
+    void discardUploadDeletesUnattachedOwnedMedia() {
+        MediaAsset owned =
+                new MediaAsset(
+                        "temp.jpg",
+                        "image/temp.jpg",
+                        "image/jpeg",
+                        2048L,
+                        MediaType.IMAGE,
+                        "PROVIDER_DOCUMENT",
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        when(mediaAssets.findById(88L)).thenReturn(Optional.of(owned));
+        when(documents.existsByMediaAssetId(88L)).thenReturn(false);
+
+        service.discardUpload(88L, "demo_fleet");
+
+        verify(mediaService).delete(88L, "demo_fleet");
+    }
+
+    @Test
+    void discardUploadRejectsMediaAlreadyAttachedToDocument() {
+        MediaAsset attached =
+                new MediaAsset(
+                        "attached.pdf",
+                        "document/attached.pdf",
+                        "application/pdf",
+                        2048L,
+                        MediaType.DOCUMENT,
+                        "PROVIDER_DOCUMENT",
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        when(mediaAssets.findById(89L)).thenReturn(Optional.of(attached));
+        when(documents.existsByMediaAssetId(89L)).thenReturn(true);
+
+        SystemException ex =
+                assertThrows(SystemException.class, () -> service.discardUpload(89L, "demo_fleet"));
+        assertEquals("DOCUMENT_MEDIA_IN_USE", ex.getCode());
+        verifyNoInteractions(mediaService);
+    }
+
+    @Test
+    void discardUploadBlocksForeignProviderMedia() {
+        MediaAsset foreign =
+                new MediaAsset(
+                        "foreign.jpg",
+                        "image/foreign.jpg",
+                        "image/jpeg",
+                        1024L,
+                        MediaType.IMAGE,
+                        "PROVIDER_DOCUMENT",
+                        "999",
+                        "other_user",
+                        "r2");
+        when(mediaAssets.findById(90L)).thenReturn(Optional.of(foreign));
+
+        SystemException ex =
+                assertThrows(SystemException.class, () -> service.discardUpload(90L, "demo_fleet"));
+        assertEquals("MEDIA_ACCESS_DENIED", ex.getCode());
+        verifyNoInteractions(mediaService);
+    }
 }

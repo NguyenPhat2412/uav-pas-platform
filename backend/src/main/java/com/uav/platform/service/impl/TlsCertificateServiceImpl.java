@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import javax.naming.InvalidNameException;
 import javax.naming.ldap.LdapName;
 import javax.naming.ldap.Rdn;
 import javax.net.ssl.SSLContext;
@@ -117,7 +118,10 @@ public class TlsCertificateServiceImpl implements TlsCertificateService {
                 }
             }
         } catch (Exception unreachable) {
-            log.debug("TLS probe failed: {}", unreachable.getClass().getSimpleName());
+            log.warn(
+                    "TLS probe failed for host={}: {}",
+                    uri.getHost(),
+                    unreachable.getClass().getSimpleName());
             return unknown("UNREACHABLE", now, unreachable.getClass().getSimpleName());
         }
     }
@@ -146,7 +150,7 @@ public class TlsCertificateServiceImpl implements TlsCertificateService {
                     organization = String.valueOf(rdn.getValue());
             }
             return organization;
-        } catch (Exception invalid) {
+        } catch (InvalidNameException invalid) {
             return null;
         }
     }

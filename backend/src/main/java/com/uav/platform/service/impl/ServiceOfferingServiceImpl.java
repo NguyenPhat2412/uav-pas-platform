@@ -43,7 +43,8 @@ public class ServiceOfferingServiceImpl implements ServiceOfferingService {
     @Transactional
     public ServiceOfferingResponse create(ServiceOfferingRequest request) {
         if (services.findByCode(request.code()).isPresent())
-            throw new IllegalStateException("Service code already exists");
+            throw SystemException.conflict("Service code already exists", "INVALID_STATE")
+                    .at("code");
         return serviceOfferingMapper.toResponse(
                 services.save(
                         ServiceOfferingOperations.create(

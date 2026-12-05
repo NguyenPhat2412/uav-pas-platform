@@ -11,6 +11,7 @@ import com.uav.platform.enums.AuditAction;
 import com.uav.platform.enums.FlightPermitStatus;
 import com.uav.platform.enums.MissionEventType;
 import com.uav.platform.enums.MissionStatus;
+import com.uav.platform.error.SystemException;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MissionAccessService;
 import com.uav.platform.service.MissionEventService;
@@ -87,8 +88,9 @@ final class MissionPermitAndAcceptanceOperations {
         Mission mission = access.accessibleForUpdate(id, authentication);
         access.requireAssignedOperator(mission, authentication);
         if (note == null || note.isBlank() || note.length() > 500) {
-            throw new IllegalArgumentException(
-                    "Ghi chú vướng mắc phải có nội dung và không vượt quá 500 ký tự.");
+            throw SystemException.badRequest(
+                    "Ghi chú vướng mắc phải có nội dung và không vượt quá 500 ký tự.",
+                    "INVALID_ARGUMENT");
         }
         MissionStatus old = mission.getStatus();
         MissionOperations.reportOperatorConflict(mission, note.trim());

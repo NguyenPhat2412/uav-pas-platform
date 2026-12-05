@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.GeoDistance;
 import com.uav.platform.dto.response.FlightPlanResponse;
 import com.uav.platform.dto.response.MissionTelemetryReplayResponse;
 import com.uav.platform.dto.response.MissionTelemetryReplayResponse.ReplaySample;
@@ -17,7 +18,6 @@ import java.util.List;
  */
 public final class TelemetryReplayOperations {
 
-    private static final double EARTH_RADIUS_M = 6_371_008.8;
     private static final double MIN_SAFE_CLEARANCE_M = 15.0;
 
     private TelemetryReplayOperations() {}
@@ -94,7 +94,7 @@ public final class TelemetryReplayOperations {
                 UavTelemetry prev = rows.get(i - 1);
                 double pLat = prev.getLatitude().doubleValue();
                 double pLng = prev.getLongitude().doubleValue();
-                cumulativeDist += haversineMeters(pLat, pLng, lat, lng);
+                cumulativeDist += GeoDistance.haversineMeters(pLat, pLng, lat, lng);
                 prevHeading =
                         prev.getHeadingDeg() != null
                                 ? prev.getHeadingDeg()
@@ -207,7 +207,7 @@ public final class TelemetryReplayOperations {
 
             if (i > 0) {
                 double[] prev = densePoints.get(i - 1);
-                cumulativeDist += haversineMeters(prev[0], prev[1], lat, lng);
+                cumulativeDist += GeoDistance.haversineMeters(prev[0], prev[1], lat, lng);
             }
 
             double heading =
@@ -288,18 +288,6 @@ public final class TelemetryReplayOperations {
                 Math.sin(lat * 850.0 + stepIndex * 0.45) * 4.5
                         + Math.cos(lng * 850.0 - stepIndex * 0.3) * 3.5;
         return round1(Math.max(2.0, 11.5 + wave));
-    }
-
-    public static double haversineMeters(double lat1, double lon1, double lat2, double lon2) {
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double a =
-                Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                        + Math.cos(Math.toRadians(lat1))
-                                * Math.cos(Math.toRadians(lat2))
-                                * Math.sin(dLon / 2)
-                                * Math.sin(dLon / 2);
-        return 2 * EARTH_RADIUS_M * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     private static double bearingDeg(double lat1, double lon1, double lat2, double lon2) {

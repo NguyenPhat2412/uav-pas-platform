@@ -88,12 +88,12 @@ public class AiRouterServiceImpl implements AiRouterService {
             IAiRouterSettingsDao repository,
             AuditLogService audit,
             @Value("${app.ai-router.secret:}") String secret,
-            @Value("${app.jwt.secret}") String jwtSecret) {
+            @Value("${app.crypto.aes-secret}") String aesSecret) {
         this(
                 repository,
                 audit,
                 new ObjectMapper(),
-                new SecretCipherOperations(secret == null || secret.isBlank() ? jwtSecret : secret),
+                new SecretCipherOperations(secret == null || secret.isBlank() ? aesSecret : secret),
                 HttpClient.newBuilder()
                         .connectTimeout(Duration.ofSeconds(5))
                         .followRedirects(HttpClient.Redirect.NEVER)

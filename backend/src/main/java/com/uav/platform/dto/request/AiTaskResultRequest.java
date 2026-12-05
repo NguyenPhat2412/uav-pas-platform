@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 
 import java.util.List;
 
-/** Result of one inference task, posted by the KV260 edge board or the cloud worker that ran it. */
+/** Result of one inference task, posted by an edge device or cloud inference worker. */
 public record AiTaskResultRequest(
         @NotNull @Pattern(regexp = "COMPLETED|FAILED") String status,
         @Min(0) @Max(600000) Integer inferenceTimeMs,

@@ -262,7 +262,7 @@ public final class ApiRoutes {
     }
 
     /**
-     * Nhóm route Tìm kiếm Cứu nạn (SAR) & AI Biên KV260
+     * Nhóm route Tìm kiếm Cứu nạn (SAR) & AI (edge device hoặc cloud inference worker)
      */
     public static final class Sar {
         private Sar() {}
@@ -657,6 +657,7 @@ public final class ApiRoutes {
         public static final String DOCUMENTS = "/documents";
         public static final String DOCUMENT_UPLOAD_URL = "/documents/upload-url";
         public static final String DOCUMENT_UPLOAD_CONFIRM = "/documents/upload-confirm/{mediaId}";
+        public static final String DOCUMENT_UPLOAD_BY_MEDIA_ID = "/documents/uploads/{mediaId}";
         public static final String DOCUMENT_BY_ID = "/documents/{id}";
         public static final String DOCUMENT_DOWNLOAD_URL = "/documents/{id}/download-url";
         public static final String LISTINGS = "/listings";

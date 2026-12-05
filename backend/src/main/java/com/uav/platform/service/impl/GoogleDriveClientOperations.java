@@ -68,9 +68,7 @@ public class GoogleDriveClientOperations {
     }
 
     @Autowired
-    public GoogleDriveClientOperations(
-            @Value("${app.jwt.secret:uav-pas-dev-storage-cipher-fallback-secret}")
-                    String secretMaterial) {
+    public GoogleDriveClientOperations(@Value("${app.crypto.aes-secret}") String secretMaterial) {
         this(
                 secretMaterial,
                 HttpClient.newBuilder()
@@ -80,14 +78,13 @@ public class GoogleDriveClientOperations {
     }
 
     private static byte[] deriveKey(String secretMaterial) {
+        if (!StringUtils.hasText(secretMaterial)) {
+            throw new IllegalStateException("APP_CRYPTO_AES_SECRET must be configured");
+        }
         try {
-            String effective =
-                    StringUtils.hasText(secretMaterial)
-                            ? secretMaterial.trim()
-                            : "uav-pas-dev-storage-cipher-fallback-secret";
             return MessageDigest.getInstance("SHA-256")
                     .digest(
-                            ("uav-pas-storage-drive-v1:" + effective)
+                            ("uav-pas-storage-drive-v1:" + secretMaterial.trim())
                                     .getBytes(StandardCharsets.UTF_8));
         } catch (GeneralSecurityException ex) {
             throw new IllegalStateException("SHA-256 unavailable", ex);

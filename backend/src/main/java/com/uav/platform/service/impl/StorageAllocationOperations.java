@@ -52,14 +52,14 @@ public class StorageAllocationOperations {
     public StorageAllocationOperations(
             IStorageDriveNodeDao driveNodes,
             ISystemConfigurationDao settings,
-            @Value("${app.jwt.secret:uav-pas-dev-storage-signing-secret}") String signingSecret,
+            @Value("${app.storage.signing-secret}") String signingSecret,
             @Value("${app.public-url:http://localhost:8080}") String fallbackPublicUrl) {
+        if (!StringUtils.hasText(signingSecret)) {
+            throw new IllegalStateException("APP_STORAGE_SIGNING_SECRET must be configured");
+        }
         this.driveNodes = driveNodes;
         this.settings = settings;
-        this.signingSecret =
-                StringUtils.hasText(signingSecret)
-                        ? signingSecret.trim()
-                        : "uav-pas-dev-storage-signing-secret";
+        this.signingSecret = signingSecret.trim();
         this.fallbackPublicUrl =
                 StringUtils.hasText(fallbackPublicUrl)
                         ? fallbackPublicUrl.trim()

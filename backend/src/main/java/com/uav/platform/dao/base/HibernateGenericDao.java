@@ -1,5 +1,7 @@
 package com.uav.platform.dao.base;
 
+import com.uav.platform.error.SystemException;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
@@ -35,6 +37,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Pure Hibernate {@link Session} Generic DAO ({@code HibernateGenericDao<PK, T>}) providing CRUD,
@@ -48,6 +51,8 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
 
+    private static final Pattern SORT_PROPERTY =
+            Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
     private static final String FETCH_GRAPH_HINT = "jakarta.persistence.fetchgraph";
     private static final Logger log = LoggerFactory.getLogger(HibernateGenericDao.class);
 
@@ -422,13 +427,18 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean isManaged(T entity) {
+        return entity != null && currentSession().contains(entity);
+    }
+
+    @Override
     @Transactional
     public void refreshForUpdate(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();
-        if (session.contains(entity)) {
-            session.refresh(entity, LockModeType.PESSIMISTIC_WRITE);
-        }
+        Assert.state(session.contains(entity), "Entity must be managed to lock it");
+        session.refresh(entity, LockModeType.PESSIMISTIC_WRITE);
     }
 
     @Override
@@ -436,9 +446,8 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     public void forceIncrementLock(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();
-        if (session.contains(entity)) {
-            session.lock(entity, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
-        }
+        Assert.state(session.contains(entity), "Entity must be managed to lock it");
+        session.lock(entity, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
     }
 
     // ---- Protected Hibernate helpers for concrete *DaoImpl subclasses ----
@@ -554,6 +563,10 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
             }
             first = false;
             String prop = order.getProperty();
+            // The property is spliced into HQL, so only a plain (dotted) field path may pass.
+            if (!SORT_PROPERTY.matcher(prop).matches()) {
+                throw SystemException.badRequest("INVALID_SORT_PROPERTY");
+            }
             if (!prop.contains(".")) {
                 sb.append("e.");
             }

@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.GeoDistance;
 import com.uav.platform.dto.response.FlightPlanResponse;
 import com.uav.platform.dto.response.MissionInspectionReportResponse;
 import com.uav.platform.dto.response.MissionInspectionReportResponse.DeliverableGeoPin;
@@ -56,7 +57,7 @@ public final class MissionInspectionOperations {
         double totalDistance = 0.0;
         for (int i = 1; i < waypoints.size(); i++) {
             totalDistance +=
-                    TelemetryReplayOperations.haversineMeters(
+                    GeoDistance.haversineMeters(
                             waypoints.get(i - 1)[0],
                             waypoints.get(i - 1)[1],
                             waypoints.get(i)[0],

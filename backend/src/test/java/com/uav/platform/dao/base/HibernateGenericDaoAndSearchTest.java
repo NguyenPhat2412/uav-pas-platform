@@ -159,13 +159,13 @@ class HibernateGenericDaoAndSearchTest {
         assertTrue(userDao.getCount("   ") >= 3);
         assertFalse(userDao.search("", null, null, null, null).isEmpty());
 
-        // Invalid syntax throws InvalidDataAccessApiUsageException (wrapping
-        // IllegalArgumentException)
+        // Invalid syntax is a 400 for the caller (it used to surface as a 500 after Spring wrapped
+        // the parser's IllegalArgumentException in InvalidDataAccessApiUsageException)
         assertThrows(
-                org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> userDao.search("invalid_no_operator", 0, 10, null, null));
         assertThrows(
-                org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                com.uav.platform.error.SystemException.class,
                 () -> userDao.search("username>null", 0, 10, null, null));
     }
 
@@ -269,5 +269,30 @@ class HibernateGenericDaoAndSearchTest {
         // Exercise nested relation sort & search on MissionDao
         assertNotNull(
                 missionDao.search("customer.username==nobody", 0, 5, "customer.username", "ASC"));
+    }
+
+    @Test
+    void forceIncrementLockAndRefreshForUpdateThrowForDetachedEntity() {
+        AppUser saved =
+                userDao.saveAndFlush(
+                        newUser("detach_lock", UserRole.ROLE_PILOT, UserStatus.ACTIVE));
+        assertTrue(userDao.isManaged(saved));
+
+        entityManager.detach(saved);
+        assertFalse(userDao.isManaged(saved));
+
+        org.springframework.dao.InvalidDataAccessApiUsageException lockError =
+                assertThrows(
+                        org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                        () -> userDao.forceIncrementLock(saved));
+        assertInstanceOf(IllegalStateException.class, lockError.getCause());
+        assertTrue(lockError.getCause().getMessage().contains("managed"));
+
+        org.springframework.dao.InvalidDataAccessApiUsageException refreshError =
+                assertThrows(
+                        org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                        () -> userDao.refreshForUpdate(saved));
+        assertInstanceOf(IllegalStateException.class, refreshError.getCause());
+        assertTrue(refreshError.getCause().getMessage().contains("managed"));
     }
 }

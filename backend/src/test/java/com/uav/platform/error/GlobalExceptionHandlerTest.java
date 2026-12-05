@@ -128,4 +128,41 @@ class GlobalExceptionHandlerTest {
         assertNotNull(response.getBody());
         assertEquals("MISSION_INVALID_STATUS", response.getBody().code());
     }
+
+    @Test
+    void internalStateFailureIs500AndDoesNotLeakItsMessage() {
+        // Used to come back as 409 "Failed to AES-decrypt entity attribute" with nothing logged.
+        ResponseEntity<ErrorResponse> response =
+                exceptionHandler.handleConflictState(
+                        new IllegalStateException("Failed to AES-decrypt entity attribute"),
+                        request);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("INTERNAL_SERVER_ERROR", response.getBody().code());
+        assertFalse(response.getBody().message().contains("AES"));
+    }
+
+    @Test
+    void libraryArgumentErrorIs400WithoutEchoingClassNames() {
+        ResponseEntity<ErrorResponse> response =
+                exceptionHandler.handleBadArgument(
+                        new IllegalArgumentException(
+                                "No enum constant com.uav.platform.enums.MissionStatus.FLYING"),
+                        request);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("INVALID_ARGUMENT", response.getBody().code());
+        assertEquals("Invalid request", response.getBody().message());
+    }
+
+    @Test
+    void argumentErrorCodeIsStillEchoed() {
+        ResponseEntity<ErrorResponse> response =
+                exceptionHandler.handleBadArgument(
+                        new IllegalArgumentException("WEBHOOK_PAYLOAD_INVALID"), request);
+
+        assertEquals("WEBHOOK_PAYLOAD_INVALID", response.getBody().code());
+        assertEquals("WEBHOOK_PAYLOAD_INVALID", response.getBody().message());
+    }
 }

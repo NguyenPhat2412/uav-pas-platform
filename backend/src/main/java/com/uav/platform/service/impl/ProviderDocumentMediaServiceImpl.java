@@ -113,6 +113,28 @@ public class ProviderDocumentMediaServiceImpl implements ProviderDocumentMediaSe
         throw SystemException.notFound("DOCUMENT_FILE_NOT_FOUND");
     }
 
+    @Override
+    public void discardUpload(Long mediaId, String username) {
+        ProviderProfile provider = requireEditableProvider(username);
+        MediaAsset asset =
+                mediaAssets.findById(mediaId).filter(item -> !item.isDeleted()).orElse(null);
+        if (asset == null) {
+            return;
+        }
+        if (!LINKED_ENTITY_TYPE.equals(asset.getLinkedEntityType())
+                || !provider.getId().toString().equals(asset.getLinkedEntityId())
+                || !Objects.equals(asset.getUploadedBy(), username)) {
+            throw SystemException.forbidden(
+                    "Không có quyền huỷ tệp hồ sơ của đối tác khác.", "MEDIA_ACCESS_DENIED");
+        }
+        if (documents.existsByMediaAssetId(mediaId)) {
+            throw SystemException.conflict(
+                    "Tệp đã được đính kèm vào hồ sơ đối tác, không thể huỷ trực tiếp.",
+                    "DOCUMENT_MEDIA_IN_USE");
+        }
+        mediaService.delete(mediaId, username);
+    }
+
     private ProviderProfile requireEditableProvider(String username) {
         ProviderProfile provider = requireOwnedProvider(username);
         if (provider.getVerificationStatus() == ProviderVerificationStatus.SUSPENDED) {

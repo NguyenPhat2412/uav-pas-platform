@@ -3,7 +3,8 @@ package com.uav.platform.common.constant;
 public final class CoreConstants {
     private CoreConstants() {}
 
-    // System & Validation Error Messages
+    // Error messages. Keep the exact English: every client's lib/api/messages.ts matches on this
+    // text to show it in the portal language, so rewording one silently shows raw English.
     public static final String EMAIL_ALREADY_EXISTS = "Email already exists in the system";
     public static final String USERNAME_ALREADY_EXISTS = "Username already exists in the system";
     public static final String PHONE_ALREADY_EXISTS = "Phone number already exists in the system";

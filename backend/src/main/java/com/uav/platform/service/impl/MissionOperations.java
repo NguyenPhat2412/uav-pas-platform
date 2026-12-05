@@ -5,6 +5,7 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Station;
 import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.*;
+import com.uav.platform.error.SystemException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,7 +38,7 @@ public final class MissionOperations {
                 || !expectedEndTime.isAfter(startTime)
                 || locationName == null
                 || locationName.isBlank()) {
-            throw new IllegalArgumentException("Mission input is invalid");
+            throw SystemException.badRequest("Mission input is invalid", "INVALID_ARGUMENT");
         }
         Mission mission = new Mission();
         mission.setCustomer(customer);
@@ -125,7 +126,7 @@ public final class MissionOperations {
                 || !expectedEndTime.isAfter(startTime)
                 || locationName == null
                 || locationName.isBlank()) {
-            throw new IllegalArgumentException("Mission input is invalid");
+            throw SystemException.badRequest("Mission input is invalid", "INVALID_ARGUMENT");
         }
         value.setTitle(title.trim());
         value.setDescription(description);

@@ -47,4 +47,17 @@ public class ProviderDocumentDaoImpl extends HibernateGenericDao<Long, ProviderD
                 .setParameter("providerId", providerId)
                 .uniqueResultOptional();
     }
+
+    @Override
+    public boolean existsByMediaAssetId(Long mediaAssetId) {
+        if (mediaAssetId == null) return false;
+        Long count =
+                currentSession()
+                        .createQuery(
+                                "select count(e.id) from ProviderDocument e where e.mediaAsset.id = :mediaAssetId",
+                                Long.class)
+                        .setParameter("mediaAssetId", mediaAssetId)
+                        .uniqueResult();
+        return count != null && count > 0;
+    }
 }

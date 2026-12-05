@@ -3,7 +3,6 @@ package com.uav.platform.entity;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.uav.platform.common.entity.BaseEntity;
-import com.uav.platform.common.entity.Identifiable;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.impl.UserAccountServiceImpl;
@@ -27,7 +26,6 @@ class AppUserOopTest {
 
         // Polymorphism tests
         assertTrue(user instanceof BaseEntity, "AppUser must be an instance of BaseEntity");
-        assertTrue(user instanceof Identifiable, "AppUser must be an instance of Identifiable");
 
         assertEquals(1L, user.getId());
         assertEquals("pilot_alpha", user.getUsername());

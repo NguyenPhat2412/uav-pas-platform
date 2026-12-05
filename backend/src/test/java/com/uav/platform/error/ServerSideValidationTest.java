@@ -233,9 +233,12 @@ class ServerSideValidationTest {
 
         var conflictResp =
                 new GlobalExceptionHandler()
-                        .handleConflictState(
-                                new IllegalStateException("Service code already exists"),
+                        .handleSystemException(
+                                SystemException.conflict(
+                                                "Service code already exists", "INVALID_STATE")
+                                        .at("code"),
                                 new MockHttpServletRequest());
+        assertEquals(409, conflictResp.getStatusCode().value());
         assertNotNull(conflictResp.getBody());
         assertEquals("Service code already exists", conflictResp.getBody().fields().get("code"));
     }

@@ -36,7 +36,7 @@ class ServiceOfferingControllerTest {
         var repository = mock(IServiceOfferingDao.class);
         var service = new com.uav.platform.service.impl.ServiceOfferingServiceImpl(repository);
         org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalArgumentException.class,
+                com.uav.platform.error.SystemException.class,
                 () ->
                         service.create(
                                 new com.uav.platform.dto.request.ServiceOfferingRequest(
@@ -53,7 +53,7 @@ class ServiceOfferingControllerTest {
                                 new ServiceOffering("EXISTING", "Existing", null, 30)));
         var service = new com.uav.platform.service.impl.ServiceOfferingServiceImpl(repository);
         org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalStateException.class,
+                com.uav.platform.error.SystemException.class,
                 () ->
                         service.create(
                                 new com.uav.platform.dto.request.ServiceOfferingRequest(

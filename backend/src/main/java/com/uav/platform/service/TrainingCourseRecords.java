@@ -1,5 +1,6 @@
 package com.uav.platform.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uav.platform.dao.ITrainingLessonDao;
@@ -12,6 +13,8 @@ import com.uav.platform.entity.UserTrainingProgress;
 
 import lombok.RequiredArgsConstructor;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -33,6 +36,7 @@ import java.util.Set;
 @Component
 @RequiredArgsConstructor
 public class TrainingCourseRecords {
+    private static final Logger LOG = LoggerFactory.getLogger(TrainingCourseRecords.class);
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -121,7 +125,11 @@ public class TrainingCourseRecords {
         try {
             List<T> list = JSON.readValue(json, type);
             return list == null ? List.of() : list;
-        } catch (Exception ex) {
+        } catch (JsonProcessingException ex) {
+            // A corrupt column should not break the course page, but it must be visible.
+            LOG.warn(
+                    "Unreadable training JSON column, treating as empty: {}",
+                    ex.getOriginalMessage());
             return List.of();
         }
     }

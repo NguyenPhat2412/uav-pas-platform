@@ -5,6 +5,8 @@ import com.uav.platform.entity.InvalidatedToken;
 import com.uav.platform.security.JwtTokenProvider;
 import com.uav.platform.service.InvalidatedTokenService;
 
+import io.jsonwebtoken.JwtException;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -29,18 +31,20 @@ public class InvalidatedTokenServiceImpl implements InvalidatedTokenService {
         if (token == null || token.isBlank()) {
             return;
         }
+        String tokenId = jwtTokenProvider.getTokenIdFromToken(token);
+        Date expiration;
         try {
-            String tokenId = jwtTokenProvider.getTokenIdFromToken(token);
-            Date expiration = jwtTokenProvider.getExpirationFromToken(token);
-            Instant expiryInstant =
-                    expiration != null ? expiration.toInstant() : Instant.now().plusSeconds(86400);
+            expiration = jwtTokenProvider.getExpirationFromToken(token);
+        } catch (JwtException | IllegalArgumentException e) {
+            log.warn("Skipping invalidation of unparseable JWT {}: {}", tokenId, e.getMessage());
+            return;
+        }
+        Instant expiryInstant =
+                expiration != null ? expiration.toInstant() : Instant.now().plusSeconds(86400);
 
-            if (!invalidatedTokenRepository.existsByTokenId(tokenId)) {
-                invalidatedTokenRepository.save(new InvalidatedToken(tokenId, expiryInstant));
-                log.info("Token successfully invalidated: {}", tokenId);
-            }
-        } catch (Exception e) {
-            log.warn("Failed to invalidate token: {}", e.getMessage());
+        if (!invalidatedTokenRepository.existsByTokenId(tokenId)) {
+            invalidatedTokenRepository.save(new InvalidatedToken(tokenId, expiryInstant));
+            log.info("Token successfully invalidated: {}", tokenId);
         }
     }
 
@@ -58,12 +62,8 @@ public class InvalidatedTokenServiceImpl implements InvalidatedTokenService {
         if (token == null || token.isBlank()) {
             return false;
         }
-        try {
-            String tokenId = jwtTokenProvider.getTokenIdFromToken(token);
-            return invalidatedTokenRepository.existsByTokenId(tokenId);
-        } catch (Exception e) {
-            return false;
-        }
+        String tokenId = jwtTokenProvider.getTokenIdFromToken(token);
+        return invalidatedTokenRepository.existsByTokenId(tokenId);
     }
 
     @Override

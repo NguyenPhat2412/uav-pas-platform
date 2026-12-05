@@ -247,7 +247,7 @@ public class MediaServiceImpl implements MediaService {
         if (access != null) access.requireFile(asset, actor, write);
         // Mission writes serialize on the mission row. Refresh an asset loaded before that lock,
         // otherwise a waiting confirm/delete could act on stale confirmed/deleted flags.
-        if (write) repository.refreshForUpdate(asset);
+        if (write && repository.isManaged(asset)) repository.refreshForUpdate(asset);
     }
 
     private MediaAsset find(Long id) {

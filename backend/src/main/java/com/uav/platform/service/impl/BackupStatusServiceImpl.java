@@ -28,30 +28,45 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Reads the daily pg_dump folder (deploy/DEPLOY.md section 9) through a read-only mount. Only regular files directly
- * inside app.backup.dir are considered; symlinks and anything resolving outside the folder are ignored.
+ * Reads the daily pg_dump folder (deploy/DEPLOY.md section 9) through a read-only mount. Regular
+ * dump files directly inside app.backup.dir (*.sql.gz, *.dump) and inside the allowlisted
+ * subdirectories db/daily and db/weekly are considered; symlinks and anything resolving outside the
+ * folder are ignored.
  */
 @Service
 public class BackupStatusServiceImpl implements BackupStatusService {
     static final String LAST_SUCCESS = "LAST_SUCCESS";
-    static final String OFFSITE_TARGET = "R2 bucket uavpas-backups/db/";
+    static final String OFFSITE_TARGET = "Google Drive (gdrivebackup:uav-pas-backups/db/)";
     static final int MAX_FILES = 60;
-    private static final Pattern BACKUP_NAME = Pattern.compile("[A-Za-z0-9._-]{1,120}\\.sql\\.gz");
+    private static final List<String> ALLOWED_SUBDIRS = List.of("", "db/daily", "db/weekly");
+    private static final Pattern BACKUP_NAME =
+            Pattern.compile("[A-Za-z0-9._-]{1,120}\\.(?:sql\\.gz|dump)");
 
     private final String directory;
     private final long staleAfterHours;
+    private final String offsiteTarget;
     private final Clock clock;
 
     @Autowired
     public BackupStatusServiceImpl(
             @Value("${app.backup.dir:}") String directory,
-            @Value("${app.backup.stale-after-hours:36}") long staleAfterHours) {
-        this(directory, staleAfterHours, Clock.systemUTC());
+            @Value("${app.backup.stale-after-hours:36}") long staleAfterHours,
+            @Value("${app.backup.offsite-target:" + OFFSITE_TARGET + "}") String offsiteTarget) {
+        this(directory, staleAfterHours, offsiteTarget, Clock.systemUTC());
     }
 
     BackupStatusServiceImpl(String directory, long staleAfterHours, Clock clock) {
+        this(directory, staleAfterHours, OFFSITE_TARGET, clock);
+    }
+
+    BackupStatusServiceImpl(
+            String directory, long staleAfterHours, String offsiteTarget, Clock clock) {
         this.directory = directory == null ? "" : directory.trim();
         this.staleAfterHours = staleAfterHours;
+        this.offsiteTarget =
+                offsiteTarget == null || offsiteTarget.isBlank()
+                        ? OFFSITE_TARGET
+                        : offsiteTarget.trim();
         this.clock = clock;
     }
 
@@ -67,7 +82,7 @@ public class BackupStatusServiceImpl implements BackupStatusService {
                     0,
                     0,
                     List.of(),
-                    OFFSITE_TARGET,
+                    offsiteTarget,
                     now);
         Path root;
         try {
@@ -98,7 +113,7 @@ public class BackupStatusServiceImpl implements BackupStatusService {
                 files.size(),
                 total,
                 files.stream().limit(MAX_FILES).toList(),
-                OFFSITE_TARGET,
+                offsiteTarget,
                 now);
     }
 
@@ -112,32 +127,52 @@ public class BackupStatusServiceImpl implements BackupStatusService {
 
     private BackupStatusResponse empty(String status, Instant now) {
         return new BackupStatusResponse(
-                status, null, null, staleAfterHours, 0, 0, List.of(), OFFSITE_TARGET, now);
+                status, null, null, staleAfterHours, 0, 0, List.of(), offsiteTarget, now);
     }
 
     static List<BackupFile> listBackups(Path root) {
         List<BackupFile> files = new ArrayList<>();
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(root, "*.sql.gz")) {
-            for (Path entry : stream) {
-                String name = entry.getFileName().toString();
-                if (!BACKUP_NAME.matcher(name).matches()) continue;
-                Optional<Path> inside = resolveInside(root, name);
-                if (inside.isEmpty()) continue;
-                BasicFileAttributes attributes =
-                        Files.readAttributes(
-                                inside.get(), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-                if (!attributes.isRegularFile()) continue;
-                files.add(
-                        new BackupFile(
-                                name,
-                                attributes.size(),
-                                attributes.lastModifiedTime().toInstant()));
+        for (String subdir : ALLOWED_SUBDIRS) {
+            Optional<Path> dir = resolveSubdir(root, subdir);
+            if (dir.isEmpty()) continue;
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir.get())) {
+                for (Path entry : stream) {
+                    String name = entry.getFileName().toString();
+                    if (!BACKUP_NAME.matcher(name).matches()) continue;
+                    Optional<Path> inside = resolveInside(dir.get(), name);
+                    if (inside.isEmpty()) continue;
+                    BasicFileAttributes attributes =
+                            Files.readAttributes(
+                                    inside.get(),
+                                    BasicFileAttributes.class,
+                                    LinkOption.NOFOLLOW_LINKS);
+                    if (!attributes.isRegularFile()) continue;
+                    String displayName = subdir.isEmpty() ? name : subdir + "/" + name;
+                    files.add(
+                            new BackupFile(
+                                    displayName,
+                                    attributes.size(),
+                                    attributes.lastModifiedTime().toInstant()));
+                }
+            } catch (IOException unreadable) {
+                // Skip unreadable subdir while still reporting readable ones.
             }
-        } catch (IOException unreadable) {
-            return List.of();
         }
         files.sort(Comparator.comparing(BackupFile::modifiedAt).reversed());
         return files;
+    }
+
+    private static Optional<Path> resolveSubdir(Path root, String relative) {
+        if (relative.isEmpty()) return Optional.of(root);
+        Path current = root;
+        for (String segment : relative.split("/")) {
+            Path next = current.resolve(segment).normalize();
+            if (!next.getParent().equals(current)) return Optional.empty();
+            if (Files.isSymbolicLink(next)) return Optional.empty();
+            if (!Files.isDirectory(next, LinkOption.NOFOLLOW_LINKS)) return Optional.empty();
+            current = next;
+        }
+        return Optional.of(current);
     }
 
     /**

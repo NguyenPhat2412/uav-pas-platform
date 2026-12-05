@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uav.platform.dao.ITrainingAssetDao;
@@ -754,7 +755,10 @@ public class TrainingCourseServiceImpl implements TrainingCourseService {
         try {
             List<T> list = objectMapper.readValue(json, type);
             return list == null ? List.of() : list;
-        } catch (Exception ex) {
+        } catch (JsonProcessingException ex) {
+            log.warn(
+                    "Unreadable training JSON column, treating as empty: {}",
+                    ex.getOriginalMessage());
             return List.of();
         }
     }

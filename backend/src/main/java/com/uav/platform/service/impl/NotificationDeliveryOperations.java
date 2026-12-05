@@ -325,6 +325,10 @@ public class NotificationDeliveryOperations {
                 deactivateToken(sentTokens.get(0));
             }
         } catch (Exception ex) {
+            log.warn(
+                    "Failed to parse Expo push error payload (tokens={}): {}",
+                    sentTokens.size(),
+                    ex.getMessage());
             if (sentTokens.size() == 1) {
                 deactivateToken(sentTokens.get(0));
             }
