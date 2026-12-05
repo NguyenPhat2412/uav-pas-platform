@@ -267,7 +267,9 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
     const token = isApiOrigin ? currentToken() : null;
     if (token && !headers.has('authorization')) headers.set('authorization', `Bearer ${token}`);
     const method = (options.method ?? 'GET').toUpperCase();
-    if (isApiOrigin && typeof document !== 'undefined' && !['GET', 'HEAD', 'OPTIONS'].includes(method) && !headers.has('x-xsrf-token')) {
+    const isMutating = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+    const callerProvidedCsrf = options.headers !== undefined && new Headers(options.headers).has('x-xsrf-token');
+    if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf) {
         const csrf = readCookie('XSRF-TOKEN');
         if (csrf) headers.set('x-xsrf-token', csrf);
     }
@@ -294,20 +296,40 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         requireCurrent(generation);
         const retryHeaders = new Headers(headers);
         if (accessToken) retryHeaders.set('authorization', `Bearer ${accessToken}`);
+        if (typeof document !== 'undefined' && isMutating && !callerProvidedCsrf) {
+            const freshCsrf = readCookie('XSRF-TOKEN');
+            if (freshCsrf) retryHeaders.set('x-xsrf-token', freshCsrf);
+        }
         response = await fetch(url, {credentials: 'include', ...options, headers: retryHeaders});
         requireCurrent(generation);
         if (response.status === 401) setAuthSession(null);
     }
     if (!response.ok) {
-        if (isApiOrigin && typeof window !== 'undefined' && response.status === 403 && endpoint !== '/api/v1/permissions/me') {
-            window.dispatchEvent(new Event(PERMISSIONS_EVENT));
-            const locale = currentLocale();
-            dispatchErrorToast(clientText[locale].forbidden, clientText[locale].forbiddenTitle);
-        }
         let detail: Partial<ApiErrorShape> = {};
         try {
             detail = await response.json();
         } catch { /* Preserve status for non-JSON errors. */
+        }
+        if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf && response.status === 403 && detail.code === 'CSRF_INVALID') {
+            const freshCsrf = readCookie('XSRF-TOKEN');
+            if (freshCsrf && freshCsrf !== headers.get('x-xsrf-token')) {
+                const csrfRetryHeaders = new Headers(headers);
+                csrfRetryHeaders.set('x-xsrf-token', freshCsrf);
+                response = await fetch(url, {...options, credentials: 'include', headers: csrfRetryHeaders});
+                requireCurrent(generation);
+                if (response.ok) return {response, generation};
+                detail = {};
+                try {
+                    detail = await response.json();
+                } catch { /* Preserve status for non-JSON errors. */
+                }
+            }
+        }
+        const csrfRejected = response.status === 403 && detail.code === 'CSRF_INVALID';
+        if (isApiOrigin && typeof window !== 'undefined' && response.status === 403 && !csrfRejected && endpoint !== '/api/v1/permissions/me') {
+            window.dispatchEvent(new Event(PERMISSIONS_EVENT));
+            const locale = currentLocale();
+            dispatchErrorToast(clientText[locale].forbidden, clientText[locale].forbiddenTitle);
         }
         // Rate limiting (auth endpoints): the backend's own wording is not localized, so always say it plainly.
         const limited = response.status === 429;

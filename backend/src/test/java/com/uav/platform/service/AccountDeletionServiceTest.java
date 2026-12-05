@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.uav.platform.config.ApiRoutes;
-import com.uav.platform.controller.UserProfileController;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IPushDeviceTokenDao;
@@ -29,6 +28,7 @@ import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.GlobalExceptionHandler;
 import com.uav.platform.error.SystemException;
+import com.uav.platform.rest.UserProfileController;
 import com.uav.platform.service.impl.UserProfileServiceImpl;
 
 import org.junit.jupiter.api.BeforeEach;

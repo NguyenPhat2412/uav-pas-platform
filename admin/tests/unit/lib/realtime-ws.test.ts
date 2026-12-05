@@ -138,4 +138,44 @@ describe('lib/realtime-ws', () => {
         expect(FakeWebSocket.instances[4].closed).toBe(true);
         expect(adminRealtimeClient.isConnected()).toBe(false);
     });
+
+    it('keeps active WebSocket open during same-user token refresh and only reconnects when user changes or signs out', () => {
+        const fakeWindow = Object.assign(new EventTarget(), {
+            localStorage: {getItem: (k: string) => (k === 'uav_session' ? '1:1700000000' : null)},
+        });
+        vi.stubGlobal('window', fakeWindow);
+        vi.stubGlobal('WebSocket', FakeWebSocket);
+
+        const unsub = adminRealtimeClient.subscribeFrames(() => {});
+        try {
+            expect(FakeWebSocket.instances).toHaveLength(1);
+            const ws1 = FakeWebSocket.instances[0];
+            ws1.triggerOpen();
+
+            // Routine token refresh for the same user (id=1) must NOT disconnect WebSocket
+            fakeWindow.dispatchEvent(new CustomEvent('uav:session', {detail: {accessToken: 't2', user: {id: 1}}}));
+            expect(ws1.closed).toBe(false);
+            expect(FakeWebSocket.instances).toHaveLength(1);
+
+            // Switching to another user (id=2) reconnects immediately
+            fakeWindow.dispatchEvent(new CustomEvent('uav:session', {detail: {accessToken: 't3', user: {id: 2}}}));
+            expect(ws1.closed).toBe(true);
+            expect(FakeWebSocket.instances).toHaveLength(2);
+
+            const ws2 = FakeWebSocket.instances[1];
+            ws2.triggerOpen();
+
+            // Refreshing user 2 again keeps ws2 open
+            fakeWindow.dispatchEvent(new CustomEvent('uav:session', {detail: {accessToken: 't4', user: {id: 2}}}));
+            expect(ws2.closed).toBe(false);
+            expect(FakeWebSocket.instances).toHaveLength(2);
+
+            // Signing out (detail=null) resets connection
+            fakeWindow.dispatchEvent(new CustomEvent('uav:session', {detail: null}));
+            expect(ws2.closed).toBe(true);
+            expect(FakeWebSocket.instances).toHaveLength(3);
+        } finally {
+            unsub();
+        }
+    });
 });
