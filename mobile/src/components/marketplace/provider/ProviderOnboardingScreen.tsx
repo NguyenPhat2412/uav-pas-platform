@@ -236,6 +236,8 @@ export function ProviderOnboardingScreen() {
                 documents={profile?.documents ?? []}
                 isAdding={mutations.addDocument.isPending}
                 onUploadAsset={asset => mutations.uploadDocumentAsset.mutateAsync(asset)}
+                onDiscardUpload={mediaId => void mutations.discardDocumentUpload.mutateAsync(mediaId).catch(() => undefined)}
+                onGetDocumentDownloadUrl={docId => mutations.getDocumentDownloadUrl.mutateAsync(docId)}
                 onAddDocument={handleAddDoc}
                 onDeleteDocument={docId => mutations.deleteDocument.mutate(docId)}
             />

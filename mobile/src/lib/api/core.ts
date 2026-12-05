@@ -213,3 +213,38 @@ export function createApiClient(options: ApiClientOptions) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+export interface ProviderDocumentUploadAsset {
+    uri: string;
+    fileName: string;
+    mimeType?: string | null;
+    fileSize?: number | null;
+}
+
+/**
+ * Fetches the local asset Blob first so `size` sent to `upload-url` always equals the actual
+ * `blob.size` (preventing 409 mismatches when ImagePicker omits `fileSize`), then PUTs that exact
+ * Blob once without fetching twice.
+ */
+export async function uploadProviderDocumentAsset(
+    asset: ProviderDocumentUploadAsset,
+    deps: {
+        uploadUrlPath: string;
+        confirmUrlPath: (mediaId: number) => string;
+        readBlob: (uri: string) => Promise<Blob>;
+        post: <T>(path: string, body?: unknown) => Promise<T>;
+        uploadBlob: (signedUrl: string, blob: Blob, contentType: string) => Promise<void>;
+    },
+): Promise<{mediaId: number}> {
+    const blob = await deps.readBlob(asset.uri);
+    const mime = asset.mimeType || blob.type || 'image/jpeg';
+    const signed = await deps.post<{mediaId: number; url: string}>(deps.uploadUrlPath, {
+        originalName: asset.fileName,
+        contentType: mime,
+        size: blob.size,
+        type: mime === 'application/pdf' ? 'DOCUMENT' : 'IMAGE',
+    });
+    await deps.uploadBlob(signed.url, blob, mime);
+    await deps.post(deps.confirmUrlPath(signed.mediaId));
+    return {mediaId: signed.mediaId};
+}

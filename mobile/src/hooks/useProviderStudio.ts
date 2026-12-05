@@ -131,9 +131,15 @@ export function useProviderStudioMutations() {
             mutationFn: (asset: {
                 uri: string;
                 fileName: string;
-                mimeType: string;
-                fileSize: number;
+                mimeType?: string | null;
+                fileSize?: number | null;
             }) => mobileMarketplaceApi.uploadDocumentAsset(asset),
+        }),
+        discardDocumentUpload: useMutation({
+            mutationFn: (mediaId: number) => mobileMarketplaceApi.discardDocumentUpload(mediaId),
+        }),
+        getDocumentDownloadUrl: useMutation({
+            mutationFn: (id: number) => mobileMarketplaceApi.getDocumentDownloadUrl(id),
         }),
         deleteDocument: useMutation({
             mutationFn: (id: number) => mobileMarketplaceApi.deleteDocument(id),
