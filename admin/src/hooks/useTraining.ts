@@ -34,16 +34,43 @@ export function useTrainingOverview(portal: TrainingPortalTier) {
 export function useTrainingDocumentProgress(portal: TrainingPortalTier) {
     const {user} = useAuth();
     const client = useQueryClient();
+    const overviewKey = trainingKeys.overview(user?.id, portal);
     return useMutation({
         mutationFn: ({documentId, checkedSteps, markCompleted}: {documentId: number; checkedSteps: number[]; markCompleted?: boolean}) =>
             trainingService.updateProgress(documentId, {checkedSteps, markCompleted}),
+        onMutate: async ({documentId, checkedSteps, markCompleted}) => {
+            await client.cancelQueries({queryKey: overviewKey});
+            const previous = client.getQueryData<TrainingOverview>(overviewKey);
+            if (previous) {
+                client.setQueryData<TrainingOverview>(overviewKey, {
+                    ...previous,
+                    documents: previous.documents.map(doc =>
+                        doc.id === documentId
+                            ? {
+                                  ...doc,
+                                  checkedSteps,
+                                  progressStatus: markCompleted
+                                      ? 'COMPLETED'
+                                      : checkedSteps.length > 0
+                                        ? 'IN_PROGRESS'
+                                        : 'NOT_STARTED',
+                              }
+                            : doc,
+                    ),
+                });
+            }
+            return {previous};
+        },
+        onError: (_err, _vars, ctx) => {
+            if (ctx?.previous !== undefined) client.setQueryData(overviewKey, ctx.previous);
+        },
         onSuccess: saved => {
-            client.setQueryData<TrainingOverview>(trainingKeys.overview(user?.id, portal), overview =>
+            client.setQueryData<TrainingOverview>(overviewKey, overview =>
                 overview && saved
                     ? {...overview, documents: overview.documents.map(doc => (doc.id === saved.id ? {...doc, ...saved} : doc))}
                     : overview);
-            return client.invalidateQueries({queryKey: trainingKeys.overview(user?.id, portal)});
         },
+        onSettled: () => client.invalidateQueries({queryKey: overviewKey}),
     });
 }
 
