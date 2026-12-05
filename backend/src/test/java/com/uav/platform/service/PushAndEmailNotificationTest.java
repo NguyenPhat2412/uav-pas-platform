@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
-import com.uav.platform.controller.NotificationController;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEquipmentReservationDao;
@@ -40,6 +39,7 @@ import com.uav.platform.error.GlobalExceptionHandler;
 import com.uav.platform.mapper.BillingMapper;
 import com.uav.platform.mapper.MissionMapper;
 import com.uav.platform.mapper.NotificationMapper;
+import com.uav.platform.rest.NotificationController;
 import com.uav.platform.service.impl.BillingServiceImpl;
 import com.uav.platform.service.impl.EmailDomainPolicyServiceImpl;
 import com.uav.platform.service.impl.MissionDispatchServiceImpl;

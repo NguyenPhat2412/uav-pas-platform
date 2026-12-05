@@ -145,7 +145,7 @@ Every build verifies:
 |---|---:|---:|---:|
 | `com.uav.platform.dao.*` | > 80% | **97.30%** (1,766 / 1,815) | **94.21%** (6,133 / 6,510) |
 | `com.uav.platform.service.*` | > 80% | **83.39%** (17,689 / 21,212) | **82.08%** (77,005 / 93,812) |
-| `com.uav.platform.controller.*` | > 80% | **99.37%** (631 / 635) | **99.12%** (3,599 / 3,631) |
+| `com.uav.platform.rest.*` | > 80% | **99.37%** (631 / 635) | **99.12%** (3,599 / 3,631) |
 | **Overall Backend Bundle (1,004 classes)** | > 80% | **84.72%** (24,323 / 28,711) | **84.29%** (113,466 / 134,607) |
 
 Full suite verification: **1,399 tests run, 0 failures, 0 errors** (204 Postgres/MinIO stabilization tests skipped when external Docker containers are not attached).

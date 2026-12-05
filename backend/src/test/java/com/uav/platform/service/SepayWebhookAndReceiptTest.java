@@ -7,8 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.uav.platform.controller.BillingController;
-import com.uav.platform.controller.PaymentIpnController;
 import com.uav.platform.dao.ICustomerBillingProfileDao;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMissionDao;
@@ -30,6 +28,8 @@ import com.uav.platform.enums.MissionType;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.GlobalExceptionHandler;
 import com.uav.platform.error.SystemException;
+import com.uav.platform.rest.BillingController;
+import com.uav.platform.rest.PaymentIpnController;
 import com.uav.platform.service.impl.BillingServiceImpl;
 import com.uav.platform.service.impl.MissionOperations;
 import com.uav.platform.service.impl.ServicePlanOperations;

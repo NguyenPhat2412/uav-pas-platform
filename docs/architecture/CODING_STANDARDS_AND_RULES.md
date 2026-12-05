@@ -91,7 +91,7 @@
 1. **Ngưỡng bắt buộc**: Độ phủ JUnit (`JaCoCo`) phải đạt **> 80%** cho **tất cả các tầng**:
    - Tầng **DAO** (`com.uav.platform.dao.*`) > 80%
    - Tầng **Service** (`com.uav.platform.service.*`) > 80%
-   - Tầng **REST Controller** (`com.uav.platform.controller.*`) > 80%
+   - Tầng **REST Controller** (`com.uav.platform.rest.*`) > 80%
    - **Tổng thể Backend (TOTAL)** > 80%
 2. **Lệnh xác minh bắt buộc trước khi commit/deploy**:
    ```bash

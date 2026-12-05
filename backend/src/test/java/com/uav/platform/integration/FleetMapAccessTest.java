@@ -4,12 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import com.uav.platform.config.PermissionDataInitializer;
-import com.uav.platform.controller.DashboardController;
 import com.uav.platform.dao.IPermissionDao;
 import com.uav.platform.dao.IRoleTemplateDao;
 import com.uav.platform.dao.IRoleTemplatePermissionDao;
 import com.uav.platform.enums.PermissionCode;
 import com.uav.platform.enums.UserRole;
+import com.uav.platform.rest.DashboardController;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

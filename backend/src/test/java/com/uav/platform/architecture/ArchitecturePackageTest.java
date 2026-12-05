@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Guards the source layout: layers (controller, service, dao, entity, dto, ...)
+ * Guards the source layout: layers (rest, service, dao, entity, dto, ...)
  * sit beside common
  * and config, each split into one subpackage per feature.
  */
@@ -24,7 +24,7 @@ class ArchitecturePackageTest {
     private static final Path MAIN_SOURCE = resolveMainSource();
     private static final Set<String> FEATURE_LAYERS =
             Set.of(
-                    "controller",
+                    "rest",
                     "dao",
                     "dto",
                     "entity",
@@ -56,7 +56,7 @@ class ArchitecturePackageTest {
         Pattern mapping =
                 Pattern.compile("@(Get|Post|Put|Patch|Delete|Request)Mapping\\((?<args>[^)]*)\\)");
         List<String> offenders = new ArrayList<>();
-        for (Path file : javaFiles(MAIN_SOURCE.resolve("com/uav/platform/controller")).toList()) {
+        for (Path file : javaFiles(MAIN_SOURCE.resolve("com/uav/platform/rest")).toList()) {
             List<String> lines = Files.readAllLines(file);
             for (int i = 0; i < lines.size(); i++) {
                 Matcher found = mapping.matcher(lines.get(i));
@@ -116,12 +116,12 @@ class ArchitecturePackageTest {
             int expectedDepth = hasRoleSubdir ? 6 : 5;
             assertTrue(
                     parts.length == expectedDepth,
-                    "Classes must sit directly in flat layer/role packages (dao, dao/impl, dao/base, service, service/impl, dto/request|response|record, controller, entity, enums, mapper, specification, transport): "
+                    "Classes must sit directly in flat layer/role packages (dao, dao/impl, dao/base, service, service/impl, dto/request|response|record, rest, entity, enums, mapper, specification, transport): "
                             + relative);
             if (name.endsWith("Controller.java")) {
                 assertTrue(
-                        "controller".equals(layer),
-                        "Controllers must be in the controller package: " + relative);
+                        "rest".equals(layer),
+                        "Controllers must be in the rest package: " + relative);
             }
             if (name.endsWith("Dao.java")
                     && !"IGenericDao.java".equals(name)

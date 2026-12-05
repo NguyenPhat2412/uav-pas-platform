@@ -10,7 +10,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.uav.platform.controller.AuditLogController;
 import com.uav.platform.dao.IAiDetectionDao;
 import com.uav.platform.dao.IAiTaskDao;
 import com.uav.platform.dao.IInvoiceDao;
@@ -38,6 +37,7 @@ import com.uav.platform.enums.SarStatus;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.WebhookMapper;
+import com.uav.platform.rest.AuditLogController;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.impl.AiServiceImpl;
