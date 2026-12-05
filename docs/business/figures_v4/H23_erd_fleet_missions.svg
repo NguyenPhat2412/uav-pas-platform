@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H23. Business ERD Cụm 2 — Đội bay UAV, Trạm, Kho thiết bị, Bảo trì &amp; Nhiệm vụ 1P</text>
+  <line x1="224" y1="113.0" x2="268" y2="113.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="224.0" y="97.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="246.0" y="107.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="224" y1="113.0" x2="530" y2="113.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="355.0" y="97.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="377.0" y="107.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="486" y1="108.75" x2="772" y2="108.75" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="607.0" y="92.8" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="629.0" y="102.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="386.5" y1="162" x2="386.5" y2="250" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="388.5" y="191.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="410.5" y="201.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="268" y1="307.5" x2="230" y2="307.5" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="227.0" y="291.5" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="249.0" y="301.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="524" y1="307.5" x2="566" y2="307.5" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="523.0" y="291.5" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="545.0" y="301.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="646.5" y1="162" x2="646.5" y2="250" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="648.5" y="191.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="670.5" y="201.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="396.0" y1="382" x2="396.0" y2="428" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="398.0" y="390.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="420.0" y="400.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<polyline points="396.0,382 396.0,393.0 762.0,393.0 762.0,404" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="559.0" y="378.0" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="579.0" y="388.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<rect x="24" y="64" width="200" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="64" width="200" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="124.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">uav_stations</text>
+<text x="31" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="31" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">code, name, address</text>
+<text x="31" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">lat, lng, capacity</text>
+<text x="31" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">status (ACTIVE/INACTIVE)</text>
+<rect x="268" y="64" width="218" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="268" y="64" width="218" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="377.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">uavs &amp; uav_status_history</text>
+<text x="275" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, serial_number</text>
+<text x="275" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK station_id, provider_id</text>
+<text x="275" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">airframe (RTK/SAR/VTOL)</text>
+<text x="275" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">status, flight_hours, soh</text>
+<rect x="530" y="64" width="210" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="530" y="64" width="210" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="635.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">equipments &amp; movements</text>
+<text x="537" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, sku, type</text>
+<text x="537" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK station_id</text>
+<text x="537" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">qty_total, qty_reserved</text>
+<text x="537" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">status (ACTIVE/MAINT)</text>
+<rect x="772" y="64" width="186" height="81" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="772" y="64" width="186" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="865.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">maintenance &amp; repair_orders</text>
+<text x="779" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK uav_id</text>
+<text x="779" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">due_status, repair_status</text>
+<text x="779" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">materials_cost, closed_at</text>
+<rect x="268" y="250" width="256" height="132" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="268" y="250" width="256" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="396.0" y="266" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">missions (Lõi Nhiệm vụ)</text>
+<text x="275" y="288" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, code (UNIQUE)</text>
+<text x="275" y="305" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK customer_id, service_id, project_id</text>
+<text x="275" y="322" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK station_id, uav_id, operator_id</text>
+<text x="275" y="339" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">status (10 trạng thái), priority</text>
+<text x="275" y="356" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">flight_clearance, permit_status</text>
+<text x="275" y="373" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">scheduled_start, scheduled_end</text>
+<rect x="24" y="250" width="206" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="250" width="206" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="127.0" y="266" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">mission_events &amp; sites</text>
+<text x="31" y="288" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK mission_id</text>
+<text x="31" y="305" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">event_type (29 loại)</text>
+<text x="31" y="322" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">actor_id, metadata</text>
+<text x="31" y="339" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">saved_flight_sites (lat/lng)</text>
+<rect x="566" y="250" width="184" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="566" y="250" width="184" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="658.0" y="266" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">mission_equip_reservations</text>
+<text x="573" y="288" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="573" y="305" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK mission_id</text>
+<text x="573" y="322" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK equipment_id</text>
+<text x="573" y="339" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">qty, status (HELD/REL)</text>
+<rect x="268" y="428" width="256" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="268" y="428" width="256" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="396.0" y="444" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">uav_telemetry &amp; simulation_logs</text>
+<text x="275" y="466" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK mission_id, FK uav_id</text>
+<text x="275" y="483" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">lat, lng, alt_m, battery_pct</text>
+<text x="275" y="500" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">speed_mps, heading, recorded_at</text>
+<text x="275" y="517" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">simulation_run_logs (3D replay)</text>
+<rect x="566" y="404" width="392" height="81" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="566" y="404" width="392" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="762.0" y="420" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">media_assets &amp; mission_media</text>
+<text x="573" y="442" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, storage_key, mime_type, size_bytes</text>
+<text x="573" y="459" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">visibility (PRIVATE/PROTECTED/PUBLIC), role</text>
+<text x="573" y="476" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK mission_id, geotag_lat, geotag_lng, sha256</text>
+</svg>

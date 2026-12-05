@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H06. Sơ đồ Use Case Phân hệ Nhà cung cấp Dịch vụ bay (3P)</text>
+  <rect x="215" y="62" width="550" height="476" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="490.0" y="84" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold">Phạm vi Hệ thống UAV PAS</text>
+<ellipse cx="357" cy="157.25" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="152.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Nộp 8 loại hồ sơ pháp lý</text>
+<text x="357" y="166.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">(KYC / Giấy phép / Bảo hiểm)</text>
+<ellipse cx="357" cy="263.75" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="259.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Quản lý Đội bay UAV riêng</text>
+<text x="357" y="273.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Danh sách Phi công</text>
+<ellipse cx="357" cy="370.25" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="365.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Cập nhật lịch trống</text>
+<text x="357" y="379.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Trạng thái sẵn sàng</text>
+<ellipse cx="357" cy="476.75" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="472.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Tạo &amp; Chỉnh sửa Tin đăng</text>
+<text x="357" y="486.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">(Dịch vụ / Thuê ướt / Khô)</text>
+<ellipse cx="623" cy="157.25" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="152.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Xem yêu cầu RFQ &amp;</text>
+<text x="623" y="166.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Gửi báo giá cạnh tranh</text>
+<ellipse cx="623" cy="263.75" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="259.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Tiếp nhận đơn hàng,</text>
+<text x="623" y="273.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Bay thực tế &amp; Nộp kết quả</text>
+<ellipse cx="623" cy="370.25" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="365.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Nhận đánh giá chất lượng</text>
+<text x="623" y="379.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Xử lý khiếu nại đơn</text>
+<ellipse cx="623" cy="476.75" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="472.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Xem Ví Ký quỹ (Escrow),</text>
+<text x="623" y="486.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Sao kê &amp; Tạo lệnh Rút tiền</text>
+<circle cx="95" cy="110" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="121" x2="95" y2="146" stroke="#000000" stroke-width="1.4"/>
+<line x1="80" y1="130" x2="110" y2="130" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="146" x2="83" y2="164" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="146" x2="107" y2="164" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="179" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Nhà cung cấp</text>
+<text x="95" y="193" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Cá nhân / DN)</text>
+<line x1="125" y1="136" x2="235" y2="157.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="263.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="370.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="476.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="157.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="263.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="370.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="476.8" stroke="#000000" stroke-width="1.0"/>
+<circle cx="95" cy="300" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="311" x2="95" y2="336" stroke="#000000" stroke-width="1.4"/>
+<line x1="80" y1="320" x2="110" y2="320" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="336" x2="83" y2="354" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="336" x2="107" y2="354" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="369" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Phi công NCC</text>
+<text x="95" y="383" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Provider Pilot)</text>
+<line x1="125" y1="326" x2="235" y2="370.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="326" x2="501" y2="263.8" stroke="#000000" stroke-width="1.0"/>
+<circle cx="885" cy="110" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="121" x2="885" y2="146" stroke="#000000" stroke-width="1.4"/>
+<line x1="870" y1="130" x2="900" y2="130" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="146" x2="873" y2="164" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="146" x2="897" y2="164" stroke="#000000" stroke-width="1.4"/>
+<text x="885" y="179" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Quản trị viên</text>
+<text x="885" y="193" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Thẩm định / Kế toán)</text>
+<line x1="855" y1="136" x2="479" y2="157.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="136" x2="479" y2="476.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="136" x2="745" y2="476.8" stroke="#000000" stroke-width="1.0"/>
+<circle cx="885" cy="300" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="311" x2="885" y2="336" stroke="#000000" stroke-width="1.4"/>
+<line x1="870" y1="320" x2="900" y2="320" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="336" x2="873" y2="354" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="336" x2="897" y2="354" stroke="#000000" stroke-width="1.4"/>
+<text x="885" y="369" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Khách hàng</text>
+<text x="885" y="383" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Người thuê 3P)</text>
+<line x1="855" y1="326" x2="745" y2="157.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="326" x2="745" y2="263.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="326" x2="745" y2="370.2" stroke="#000000" stroke-width="1.0"/>
+</svg>

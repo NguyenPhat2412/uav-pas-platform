@@ -156,3 +156,14 @@ Key test suites covering this architecture:
 - `AllHibernateDaosIntegrationTest` — all 76 Hibernate DAO beans verified against real Hibernate `SessionFactory`.
 - `AesUserAndDocumentEncryptionTest` — AES-256-GCM PII converters, binary `UAVAES01` round-trip, tamper detection.
 - `MarketplaceAdminServiceImplTest` & `ProviderVerificationWorkflowIntegrationTest` — Provider KYC documents, required-document gating, individual document review, signed `downloadUrl` resolution, and RBAC/IDOR guards.
+
+---
+
+## 9. Canonical Lock Ordering (Deadlock Freedom)
+
+Whenever a `@Transactional` service acquires more than one `LockModeType.PESSIMISTIC_WRITE` (`SELECT ... FOR UPDATE`) lock inside the same database transaction, it MUST obey two strict ordering rules to prevent circular-wait deadlocks:
+
+1. **Cross-table lock hierarchy:** Always lock parent/workflow entities before financial or resource rows in this fixed order:
+   `mission` → `mission_invoice_job` / `invoice` / `payout` → `provider_wallet` → `equipment` / `operator` / `uav`.
+   For webhook retries, always lock `webhook_subscription` before `webhook_delivery_log`.
+2. **Same-table multi-row locks:** Whenever locking two or more IDs from the same table (e.g., swapping an operator/UAV or locking multiple equipment reservations), deduplicate and sort IDs ascending (`.distinct().sorted()`) before calling `findByIdForUpdate(...)` (see `MissionDispatchServiceImpl` and `MissionResourceServiceImpl`).

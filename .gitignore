@@ -41,6 +41,3 @@ __pycache__/
 
 # Claude Code local settings and worktrees
 .claude/
-
-# Edge AI models (large binaries; checksums in edge/kv260/README.md)
-*.xmodel

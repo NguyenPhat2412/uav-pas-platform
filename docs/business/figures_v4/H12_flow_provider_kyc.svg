@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H12. Quy trình Đăng ký &amp; Thẩm định Hồ sơ Pháp lý Nhà cung cấp (8 Loại Giấy tờ)</text>
+  <rect x="16" y="48" width="296" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="16" y="48" width="296" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="164.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Nhà cung cấp (3P)</text>
+<rect x="312" y="48" width="320" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="312" y="48" width="320" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="472.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Hệ thống Lưu trữ &amp; Kiểm tra</text>
+<rect x="632" y="48" width="332" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="632" y="48" width="332" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="798.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Quản trị viên Thẩm định</text>
+<rect x="28" y="96" width="272" height="56" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="118.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">1. Tạo Hồ sơ NCC (Cá nhân / DN)</text>
+<text x="164.0" y="133.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Trạng thái: DRAFT</text>
+<rect x="28" y="186" width="272" height="68" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="207.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">2. Tải lên 8 nhóm giấy tờ bắt buộc:</text>
+<text x="164.0" y="222.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">CCCD/ĐKKD, Chứng chỉ bay, Đăng ký UAV,</text>
+<text x="164.0" y="236.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Bảo hiểm, Phép bay, Thỏa thuận phí, Thuế</text>
+<rect x="324" y="186" width="296" height="68" rx="3" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="207.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">3. Kiểm tra định dạng, mã hóa,</text>
+<text x="472.0" y="222.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">lưu MediaAsset &amp; Chuyển</text>
+<text x="472.0" y="236.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">PENDING_REVIEW</text>
+<polygon points="798.0,186.0 933.52,220.0 798.0,254.0 662.48,220.0" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="798.0" y="209.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">4. Rà soát từng chứng từ:</text>
+<text x="798.0" y="222.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">APPROVED / REJECTED</text>
+<text x="798.0" y="235.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">kèm lý do chi tiết</text>
+<rect x="28" y="314" width="272" height="58" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="337.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">5A. Nhận yêu cầu bổ sung</text>
+<text x="164.0" y="352.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">khi bị từ chối &amp; Nộp lại</text>
+<rect x="644" y="314" width="308" height="58" rx="3" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="798.0" y="337.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">5B. Phê duyệt Hồ sơ NCC</text>
+<text x="798.0" y="352.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">→ VERIFIED &amp; Cấp quyền Sàn 3P</text>
+<rect x="324" y="430" width="296" height="58" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="453.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">6. Kích hoạt Ví NCC (ProviderWallet),</text>
+<text x="472.0" y="468.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">mở quyền đăng tin &amp; Ghi Audit Log</text>
+<line x1="164.0" y1="152" x2="164.0" y2="186" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="300" y1="220.0" x2="324" y2="220.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="281.3" y="204.0" width="61.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="312.0" y="214.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Nộp hồ sơ</text>
+<line x1="620" y1="220.0" x2="644" y2="220.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="601.3" y="204.0" width="61.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="632.0" y="214.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Chờ duyệt</text>
+<polyline points="798.0,254 798.0,284.0 164.0,284.0 164.0,314" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="445.5" y="269.0" width="70.9" height="15.0" fill="#FFFFFF"/>
+<text x="481.0" y="279.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Thiếu / Sai</text>
+<line x1="798.0" y1="254" x2="798.0" y2="314" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="792.4" y="274.0" width="79.3" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="832.0" y="284.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Đủ điều kiện</text>
+<polyline points="798.0,372 798.0,401.0 472.0,401.0 472.0,430" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="605.3" y="386.0" width="59.5" height="15.0" fill="#FFFFFF"/>
+<text x="635.0" y="396.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Kích hoạt</text>
+</svg>

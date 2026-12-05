@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H25. Business ERD Cụm 4 — Không phận, Thời tiết, SAR, Học viện, Drive Pool, Thông báo &amp; Chat/AI</text>
+  <polyline points="136.0,162 136.0,204.0 458.0,204.0 458.0,246" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="270.1" y="189.0" width="53.8" height="15.0" fill="#FFFFFF"/>
+<text x="297.0" y="199.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Cảnh báo</text>
+<line x1="422.5" y1="162" x2="422.5" y2="246" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="424.5" y="189.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="446.5" y="199.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">NO_GO</text>
+<polyline points="631.0,162 631.0,204.0 458.0,204.0 458.0,246" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="517.6" y="189.0" width="53.8" height="15.0" fill="#FFFFFF"/>
+<text x="544.5" y="199.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">CRITICAL</text>
+<polyline points="149.0,246 149.0,204.0 861.0,204.0 861.0,162" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="472.4" y="189.0" width="65.2" height="15.0" fill="#FFFFFF"/>
+<text x="505.0" y="199.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Tài nguyên</text>
+<rect x="24" y="64" width="224" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="64" width="224" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="136.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">airspace_zones &amp; permits</text>
+<text x="31" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, zone_type (3 loại)</text>
+<text x="31" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">geometry_type (CIRCLE/POLY)</text>
+<text x="31" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">max_alt_m, geojson</text>
+<text x="31" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">flight_permit_status (5 TT)</text>
+<rect x="280" y="64" width="214" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="280" y="64" width="214" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="387.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">weather_settings &amp; cache</text>
+<text x="287" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, provider (OM/OWM)</text>
+<text x="287" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">api_key_aes256_gcm</text>
+<text x="287" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">obs_cache (wind/rain/kp)</text>
+<text x="287" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">clearance (GO/CAUTION/NO_GO)</text>
+<rect x="526" y="64" width="210" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="526" y="64" width="210" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="631.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">sar_missions &amp; ai_tasks</text>
+<text x="533" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK mission_id</text>
+<text x="533" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">sar_status (4 TT), area</text>
+<text x="533" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">ai_task_type (YOLOv8s/THM)</text>
+<text x="533" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">processing_node (EDGE/GPU)</text>
+<rect x="764" y="64" width="194" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="764" y="64" width="194" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="861.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">training_courses &amp; progress</text>
+<text x="771" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, title, published</text>
+<text x="771" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">training_lessons / slides</text>
+<text x="771" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">training_assets / resources</text>
+<text x="771" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">user_lesson_progress</text>
+<rect x="24" y="246" width="250" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="246" width="250" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="149.0" y="262" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">storage_drive_nodes &amp; objects</text>
+<text x="31" y="284" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, account_email, auth_type</text>
+<text x="31" y="301" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">strategy (FREE/PRIO/RR), health</text>
+<text x="31" y="318" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">quota_total, quota_used</text>
+<text x="31" y="335" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">storage_drive_objects (file_id)</text>
+<rect x="306" y="246" width="304" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="306" y="246" width="304" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="458.0" y="262" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">notifications, policies &amp; push_tokens</text>
+<text x="313" y="284" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK user_id, module (9 nhóm)</text>
+<text x="313" y="301" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">severity (INFO/ACTION/CRITICAL), read_at</text>
+<text x="313" y="318" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">notification_policies (lock_safety)</text>
+<text x="313" y="335" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">user_notification_preferences, push_tokens</text>
+<rect x="642" y="246" width="316" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="642" y="246" width="316" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="800.0" y="262" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">support_threads, messages &amp; quick_replies</text>
+<text x="649" y="284" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK customer_id, assignee_id</text>
+<text x="649" y="301" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">status, sla_due_at</text>
+<text x="649" y="318" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">support_messages (5 trạng thái)</text>
+<text x="649" y="335" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">read_by, read_at, quick_replies</text>
+<rect x="24" y="424" width="444" height="64" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="424" width="444" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="246.0" y="440" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">assistant_conversations &amp; ai_router_logs</text>
+<text x="31" y="462" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK user_id, portal_context, messages_json</text>
+<text x="31" y="479" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">model_route, latency_ms, token_usage, fallback_flag</text>
+<rect x="500" y="424" width="458" height="64" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="500" y="424" width="458" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="729.0" y="440" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">ui_translations &amp; admin_alerts / sla_metrics</text>
+<text x="507" y="462" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, locale (vi/en/ja), namespace, key, value</text>
+<text x="507" y="479" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">admin_alerts (severity, source, ack_by), sla_snapshots</text>
+</svg>

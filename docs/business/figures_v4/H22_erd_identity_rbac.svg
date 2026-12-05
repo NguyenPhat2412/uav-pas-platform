@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H22. Business ERD Cụm 1 — Danh tính, Phân quyền RBAC, Bảo mật 2FA &amp; Kiểm toán</text>
+  <polyline points="136.0,181 136.0,206.5 401.0,206.5 401.0,232" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="248.5" y="191.5" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="268.5" y="201.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="784" y1="106.5" x2="750" y2="106.5" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="745.0" y="90.5" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="767.0" y="100.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="506" y1="110.75" x2="554" y2="110.75" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="508.0" y="94.8" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="530.0" y="104.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="136.0" y1="181" x2="136.0" y2="250" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="138.0" y="200.5" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="160.0" y="210.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<polyline points="136.0,181 136.0,283.5 416.0,283.5 416.0,386" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="256.0" y="268.5" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="276.0" y="278.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<polyline points="401.0,232 401.0,189.5 871.0,189.5 871.0,147" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="616.0" y="174.5" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="636.0" y="184.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">N..1</text>
+<rect x="24" y="66" width="224" height="115" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="66" width="224" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="136.0" y="82" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">users</text>
+<text x="31" y="104" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id (UUID/BIGINT)</text>
+<text x="31" y="121" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">email (UNIQUE), phone</text>
+<text x="31" y="138" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">password_hash, role</text>
+<text x="31" y="155" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">enabled, locked, 2fa_enabled</text>
+<text x="31" y="172" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">avatar_url, locale</text>
+<rect x="296" y="66" width="210" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="296" y="66" width="210" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="401.0" y="82" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">role_templates</text>
+<text x="303" y="104" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="303" y="121" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">code (UNIQUE)</text>
+<text x="303" y="138" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">name, description</text>
+<text x="303" y="155" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">is_system, active</text>
+<rect x="554" y="66" width="196" height="81" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="554" y="66" width="196" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="652.0" y="82" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">role_template_permissions</text>
+<text x="561" y="104" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK (template_id, perm_id)</text>
+<text x="561" y="121" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK role_template_id</text>
+<text x="561" y="138" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK permission_id</text>
+<rect x="784" y="66" width="174" height="81" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="784" y="66" width="174" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="871.0" y="82" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">permissions</text>
+<text x="791" y="104" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="791" y="121" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">code (58 mã quyền)</text>
+<text x="791" y="138" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">module, description</text>
+<rect x="296" y="232" width="210" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="296" y="232" width="210" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="401.0" y="248" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">user_permissions</text>
+<text x="303" y="270" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="303" y="287" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK user_id</text>
+<text x="303" y="304" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK permission_id</text>
+<text x="303" y="321" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">effect (GRANT/REVOKE)</text>
+<rect x="24" y="250" width="224" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="250" width="224" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="136.0" y="266" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">refresh_tokens / invalidated</text>
+<text x="31" y="288" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="31" y="305" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK user_id</text>
+<text x="31" y="322" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">token_hash, expires_at</text>
+<text x="31" y="339" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">revoked, device_info</text>
+<rect x="24" y="396" width="224" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="396" width="224" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="136.0" y="412" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">device_keys / mail_otp</text>
+<text x="31" y="434" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="31" y="451" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK user_id / uav_id</text>
+<text x="31" y="468" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">key_hash, scope, status</text>
+<text x="31" y="485" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">otp_code, expires_at</text>
+<rect x="296" y="386" width="240" height="115" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="296" y="386" width="240" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="416.0" y="402" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">audit_logs</text>
+<text x="303" y="424" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id</text>
+<text x="303" y="441" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK actor_user_id</text>
+<text x="303" y="458" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">action (16 loại), entity</text>
+<text x="303" y="475" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">old_val, new_val, ip</text>
+<text x="303" y="492" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">created_at</text>
+<rect x="580" y="232" width="378" height="132" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="580" y="232" width="378" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="769.0" y="248" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">system_configurations &amp; history</text>
+<text x="587" y="270" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK key (system_configurations)</text>
+<text x="587" y="287" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">value, value_type, encrypted_flag</text>
+<text x="587" y="304" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">updated_by, updated_at</text>
+<text x="587" y="321" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">—</text>
+<text x="587" y="338" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id (system_configuration_history)</text>
+<text x="587" y="355" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">config_key, old_value, new_value, actor</text>
+<rect x="580" y="404" width="378" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="580" y="404" width="378" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="769.0" y="420" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">webhook_subscriptions &amp; delivery_logs</text>
+<text x="587" y="442" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, target_url, secret_enc, events</text>
+<text x="587" y="459" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">active, retry_policy</text>
+<text x="587" y="476" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">—</text>
+<text x="587" y="493" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK subscription_id, status_code, payload</text>
+</svg>

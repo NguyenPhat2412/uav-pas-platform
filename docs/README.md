@@ -8,7 +8,6 @@ uav-pas-platform/
 │   └── infra/ci/   # stack kiểm thử: compose.test.yml (CI, test Postgres/MinIO), compose.e2e.yml (run.py)
 ├── frontend/       # Next.js: src/{api,hooks,components,types,utils,forms}/<tính năng>, src/app (route)
 ├── mobile/         # Expo iPhone app cho khách hàng; src/shared/ sinh từ frontend, không sửa tay
-├── edge/kv260/     # model AI chạy trên board KV260 (không lưu .xmodel trong git)
 ├── api-contract/   # openapi.json, Postman collection và script sinh collection
 ├── deploy/         # docker-compose.prod.yml, nginx, hướng dẫn DEPLOY.md
 ├── docs/           # tài liệu (bên dưới)
@@ -19,7 +18,7 @@ uav-pas-platform/
 
 | Thư mục | Nội dung | Quy ước tên tệp |
 |---|---|---|
-| [architecture/](architecture/) | Kiến trúc, quy tắc code bắt buộc ([CODING_STANDARDS_AND_RULES.md](architecture/CODING_STANDARDS_AND_RULES.md), [HIBERNATE_DAO_AND_SECURITY.md](architecture/HIBERNATE_DAO_AND_SECURITY.md)) | `UPPER_SNAKE.md` |
+| [architecture/](architecture/) | Kiến trúc, quy tắc code bắt buộc ([CODING_STANDARDS_AND_RULES.md](architecture/CODING_STANDARDS_AND_RULES.md), [HIBERNATE_DAO_AND_SECURITY.md](architecture/HIBERNATE_DAO_AND_SECURITY.md), [SYSTEM_QUALITY_12_PRINCIPLES_AUDIT.md](architecture/SYSTEM_QUALITY_12_PRINCIPLES_AUDIT.md)) | `UPPER_SNAKE.md` |
 | [workflows/](workflows/) | Quy trình vận hành & xác minh hồ sơ giấy tờ ([PROVIDER_VERIFICATION_DOCS_WORKFLOW.md](workflows/PROVIDER_VERIFICATION_DOCS_WORKFLOW.md)) | `UPPER_SNAKE.md` |
 | [business/](business/) | Đặc tả nghiệp vụ (BA), traceability, hình minh hoạ | `UPPER_SNAKE.md` |
 | [specs/](specs/) | Bản thiết kế trước khi làm một tính năng | `YYYY-MM-DD-<tên>-design.md` |

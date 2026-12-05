@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H24. Business ERD Cụm 3 — Sàn Giao dịch 3P, Báo giá RFQ, Ví Ký quỹ, Thanh toán &amp; Hóa đơn</text>
+  <line x1="138.0" y1="162" x2="138.0" y2="232" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="140.0" y="182.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="162.0" y="192.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="252" y1="113.0" x2="296" y2="113.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="252.0" y="97.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="274.0" y="107.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="142.5" y1="162" x2="142.5" y2="404" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="144.5" y="268.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="166.5" y="278.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..1</text>
+<line x1="413.0" y1="162" x2="413.0" y2="236" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="415.0" y="184.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="437.0" y="194.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<polyline points="665.0,162 665.0,199.0 416.0,199.0 416.0,236" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="520.5" y="184.0" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="540.5" y="194.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">0..1</text>
+<line x1="536" y1="289.25" x2="580" y2="289.25" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="536.0" y="273.2" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="558.0" y="283.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="270" y1="453.0" x2="316" y2="453.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="271.0" y="437.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="293.0" y="447.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<line x1="646" y1="448.75" x2="600" y2="448.75" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="601.0" y="432.8" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="623.0" y="442.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">1..N</text>
+<polyline points="674.0,334 674.0,369.0 458.0,369.0 458.0,404" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="546.0" y="354.0" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="566.0" y="364.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">0..N</text>
+<rect x="24" y="64" width="228" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="64" width="228" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="138.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">provider_profiles</text>
+<text x="31" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK user_id</text>
+<text x="31" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">provider_type (IND/COMP)</text>
+<text x="31" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">verification_status (5 TT)</text>
+<text x="31" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">tax_code, bank_account</text>
+<rect x="24" y="232" width="228" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="232" width="228" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="138.0" y="248" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">provider_documents &amp; pilots</text>
+<text x="31" y="270" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK provider_id</text>
+<text x="31" y="287" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">doc_type (8 loại), status</text>
+<text x="31" y="304" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK media_asset_id</text>
+<text x="31" y="321" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">provider_pilots (status, uav)</text>
+<rect x="296" y="64" width="228" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="296" y="64" width="228" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="410.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">marketplace_listings</text>
+<text x="303" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK provider_id</text>
+<text x="303" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">listing_type (SVC/WET/DRY)</text>
+<text x="303" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">pricing_model, base_price</text>
+<text x="303" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">moderation_status (5 TT)</text>
+<rect x="568" y="64" width="194" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="568" y="64" width="194" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="665.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">mission_bids (RFQ)</text>
+<text x="575" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK mission_id</text>
+<text x="575" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK provider_id</text>
+<text x="575" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">bid_amount, eta_days</text>
+<text x="575" y="153" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">status (4 TT)</text>
+<rect x="296" y="236" width="240" height="115" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="296" y="236" width="240" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="416.0" y="252" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">orders &amp; project_subscriptions</text>
+<text x="303" y="274" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, order_code</text>
+<text x="303" y="291" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK customer_id, listing_id</text>
+<text x="303" y="308" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">provider_order_status (6 TT)</text>
+<text x="303" y="325" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">escrow_status (6 TT)</text>
+<text x="303" y="342" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">total_amount, platform_fee</text>
+<rect x="580" y="236" width="188" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="580" y="236" width="188" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="674.0" y="252" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">invoices &amp; bank_transfers</text>
+<text x="587" y="274" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, invoice_no</text>
+<text x="587" y="291" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK user_id, order_id</text>
+<text x="587" y="308" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">payment_method (VietQR)</text>
+<text x="587" y="325" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">status (4 TT), paid_at</text>
+<rect x="796" y="64" width="162" height="81" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="796" y="64" width="162" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="877.0" y="80" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">service_plans &amp; quotas</text>
+<text x="803" y="102" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, code, limits</text>
+<text x="803" y="119" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">user_quotas (used/max)</text>
+<text x="803" y="136" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">billing_profiles</text>
+<rect x="24" y="404" width="246" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="24" y="404" width="246" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="147.0" y="420" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">provider_wallets</text>
+<text x="31" y="442" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK provider_id</text>
+<text x="31" y="459" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">balance_available</text>
+<text x="31" y="476" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">balance_pending_escrow</text>
+<text x="31" y="493" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">currency (VND)</text>
+<rect x="316" y="404" width="284" height="98" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="316" y="404" width="284" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="458.0" y="420" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">wallet_transactions (Sổ cái)</text>
+<text x="323" y="442" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK wallet_id</text>
+<text x="323" y="459" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">FK invoice_id, FK payout_id</text>
+<text x="323" y="476" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">type (CREDIT/FEE/PAYOUT/REFUND)</text>
+<text x="323" y="493" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">amount, balance_after, created_at</text>
+<rect x="646" y="404" width="312" height="81" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<rect x="646" y="404" width="312" height="24" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="802.0" y="420" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">provider_payouts</text>
+<text x="653" y="442" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">PK id, FK provider_id</text>
+<text x="653" y="459" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">amount, bank_ref, status (3 TT)</text>
+<text x="653" y="476" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">reviewed_by, paid_at, reject_reason</text>
+</svg>
