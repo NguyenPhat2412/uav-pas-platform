@@ -281,7 +281,7 @@
                                 <rule>
                                     <element>SOURCEFILE</element>
                                     <includes>
-                                        <include>com/uav/platform/controller/*.java</include>
+                                        <include>com/uav/platform/rest/*.java</include>
                                         <include>com/uav/platform/dao/base/*.java</include>
                                         <include>com/uav/platform/dao/impl/*.java</include>
                                         <include>com/uav/platform/service/impl/*.java</include>
