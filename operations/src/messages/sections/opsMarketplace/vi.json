@@ -111,6 +111,7 @@
         "add": "Thêm giấy tờ",
         "empty": "Chưa có giấy tờ đính kèm. Bạn có thể lưu bước 1 rồi thêm giấy tờ tại đây.",
         "saveFirstHint": "Nhấn Tiếp tục ở Bước 1 để khởi tạo hồ sơ trước khi đính kèm giấy tờ.",
+        "uploadNeedsProfileHint": "Lưu hồ sơ ở bước 1 trước",
         "types": {
           "BUSINESS_LICENSE": "Giấy đăng ký doanh nghiệp",
           "IDENTITY_CARD": "CCCD người đại diện",

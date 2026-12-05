@@ -111,6 +111,7 @@
         "add": "書類を追加",
         "empty": "添付書類はまだありません。ステップ1を保存後に追加できます。",
         "saveFirstHint": "ステップ1で「次へ」を押して基本情報を保存してから書類を追加してください。",
+        "uploadNeedsProfileHint": "先にステップ1でプロフィールを保存してください",
         "types": {
           "BUSINESS_LICENSE": "事業登録証明書",
           "IDENTITY_CARD": "代表者身分証",

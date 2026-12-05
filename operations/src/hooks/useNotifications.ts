@@ -82,10 +82,43 @@ export function useNotifications() {
         retry: false,
         queryFn: ({signal}) => notificationsService.unreadCount(signal),
     });
+    const recentKey = [...key, 'recent'] as const;
+    const unreadKey = [...key, 'unread'] as const;
     const mutation = useMutation({
         mutationFn: (id: string | null) =>
             id === null ? notificationsService.markAllRead() : notificationsService.markRead(id),
-        onSuccess: () => client.invalidateQueries({queryKey: key}),
+        onMutate: async (id: string | null) => {
+            await client.cancelQueries({queryKey: key});
+            const prevRecent = client.getQueryData<NotificationItem[]>(recentKey);
+            const prevUnread = client.getQueryData<{unreadCount: number}>(unreadKey);
+            if (prevRecent) {
+                const targetWasUnread =
+                    id !== null && prevRecent.some(item => item.id === id && !item.isRead);
+                client.setQueryData<NotificationItem[]>(
+                    recentKey,
+                    prevRecent.map(item =>
+                        id === null || item.id === id ? {...item, isRead: true} : item,
+                    ),
+                );
+                if (prevUnread) {
+                    client.setQueryData<{unreadCount: number}>(unreadKey, {
+                        unreadCount:
+                            id === null
+                                ? 0
+                                : Math.max(0, prevUnread.unreadCount - (targetWasUnread ? 1 : 0)),
+                    });
+                }
+            } else if (id === null && prevUnread) {
+                client.setQueryData<{unreadCount: number}>(unreadKey, {unreadCount: 0});
+            }
+            return {prevRecent, prevUnread};
+        },
+        onError: (_err, _id, ctx) => {
+            if (!ctx) return;
+            if (ctx.prevRecent !== undefined) client.setQueryData(recentKey, ctx.prevRecent);
+            if (ctx.prevUnread !== undefined) client.setQueryData(unreadKey, ctx.prevUnread);
+        },
+        onSettled: () => client.invalidateQueries({queryKey: key}),
     });
     useRealtimeNotificationFeed();
     return {

@@ -330,6 +330,8 @@ export const API_ROUTES = {
         providerDocumentUploadUrl: '/api/v1/marketplace/provider/documents/upload-url',
         providerDocumentUploadConfirm: (mediaId: string | number) =>
             `/api/v1/marketplace/provider/documents/upload-confirm/${mediaId}`,
+        providerDocumentUploadByMediaId: (mediaId: string | number) =>
+            `/api/v1/marketplace/provider/documents/uploads/${mediaId}`,
         providerDocumentById: (id: string | number) => `/api/v1/marketplace/provider/documents/${id}`,
         providerDocumentDownloadUrl: (id: string | number) =>
             `/api/v1/marketplace/provider/documents/${id}/download-url`,
