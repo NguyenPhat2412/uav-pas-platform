@@ -98,7 +98,15 @@ class AdminAccessControlWebTest {
     void cookieSessionLockMutationWithoutCsrfIsRejected() throws Exception {
         when(permissions.has(any(), eq("USER_LOCK"))).thenReturn(true);
 
-        mvc.perform(post(LOCK_USER, 5).with(user("admin"))).andExpect(status().isForbidden());
+        mvc.perform(post(LOCK_USER, 5).with(user("admin")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
+
+        // Even before JWT/cookie auth populates SecurityContext, missing CSRF must return 403
+        // CSRF_INVALID (never 401), so browsers do not enter an /auth/refresh loop.
+        mvc.perform(post(LOCK_USER, 5))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
 
         verifyNoInteractions(userService);
     }

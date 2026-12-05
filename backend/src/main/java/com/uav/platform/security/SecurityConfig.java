@@ -6,6 +6,9 @@ import static com.uav.platform.common.constant.SecurityConstants.BEARER_PREFIX;
 import com.uav.platform.config.ApiRoutes;
 import com.uav.platform.service.DeviceKeyService;
 
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -13,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -23,8 +27,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 import org.springframework.util.StringUtils;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 @Configuration
 @EnableWebSecurity
@@ -135,11 +143,28 @@ public class SecurityConfig {
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(
                         exceptions ->
-                                exceptions.authenticationEntryPoint(
-                                        (request, response, exception) -> response.sendError(401)))
+                                exceptions
+                                        .authenticationEntryPoint(
+                                                (request, response, exception) ->
+                                                        response.sendError(
+                                                                HttpServletResponse
+                                                                        .SC_UNAUTHORIZED))
+                                        .accessDeniedHandler(
+                                                (request, response, exception) -> {
+                                                    String code =
+                                                            exception instanceof CsrfException
+                                                                    ? "CSRF_INVALID"
+                                                                    : "ACCESS_DENIED";
+                                                    writeForbiddenJson(
+                                                            response,
+                                                            code,
+                                                            request.getRequestURI());
+                                                }))
                 .authorizeHttpRequests(
                         auth ->
-                                auth.requestMatchers(ApiRoutes.Auth.FULL_ME)
+                                auth.dispatcherTypeMatchers(DispatcherType.ERROR)
+                                        .permitAll()
+                                        .requestMatchers(ApiRoutes.Auth.FULL_ME)
                                         .authenticated()
                                         .requestMatchers(
                                                 ApiRoutes.Health.ENDPOINT,
@@ -203,5 +228,49 @@ public class SecurityConfig {
                         JwtAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    private static void writeForbiddenJson(HttpServletResponse response, String code, String path)
+            throws IOException {
+        if (response.isCommitted()) {
+            return;
+        }
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        String safePath = escapeJson(path == null ? "" : path);
+        response.getWriter()
+                .write(
+                        "{\"status\":403,\"error\":\"Forbidden\",\"code\":\""
+                                + code
+                                + "\",\"message\":\""
+                                + code
+                                + "\",\"path\":\""
+                                + safePath
+                                + "\"}");
+    }
+
+    private static String escapeJson(String input) {
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        return sb.toString();
     }
 }

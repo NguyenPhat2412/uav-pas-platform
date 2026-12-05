@@ -350,4 +350,29 @@ describe('lib/api requests, CSRF, credentials isolation, and error handling', ()
 
         await expect(uploadPresignedBinary('https://r2.example.test/obj?sig=bad', blob, 'image/png')).rejects.toThrow('403');
     });
+
+    it('retries once with rotated XSRF-TOKEN on 403 CSRF_INVALID without refreshing JWT or clearing session', async () => {
+        const fakeDoc = {cookie: 'XSRF-TOKEN=old-token', documentElement: {lang: 'vi'}};
+        vi.stubGlobal('document', fakeDoc);
+
+        let refreshCalls = 0;
+        let attempts = 0;
+        vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
+            if (url.endsWith('/api/v1/auth/refresh')) {
+                refreshCalls += 1;
+                return Response.json({});
+            }
+            attempts += 1;
+            if (new Headers(init.headers).get('x-xsrf-token') !== 'rotated-token') {
+                fakeDoc.cookie = 'XSRF-TOKEN=rotated-token';
+                return Response.json({status: 403, code: 'CSRF_INVALID', message: 'CSRF_INVALID'}, {status: 403});
+            }
+            return Response.json({saved: true});
+        }));
+
+        expect(await apiClient.post('/api/v1/missions', {title: 'Test'})).toEqual({saved: true});
+        expect(attempts).toBe(2);
+        expect(refreshCalls).toBe(0);
+        expect(knownSignedOut()).toBe(false);
+    });
 });

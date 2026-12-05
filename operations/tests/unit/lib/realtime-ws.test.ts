@@ -132,4 +132,24 @@ describe('operationsRealtimeClient', () => {
             unsub();
         }
     });
+
+    it('keeps WebSocket alive on same-user token refresh and reconnects when user switches or logs out', () => {
+        window.localStorage.setItem('uav_session', '7:1700000000');
+        const unsub = operationsRealtimeClient.subscribeFrames(() => {});
+        try {
+            const ws1 = FakeWebSocket.instances[0];
+            ws1.triggerOpen();
+
+            window.dispatchEvent(new CustomEvent('uav:session', {detail: {accessToken: 'new-tok', user: {id: 7}}}));
+            expect(ws1.closed).toBe(false);
+            expect(FakeWebSocket.instances).toHaveLength(1);
+
+            window.dispatchEvent(new CustomEvent('uav:session', {detail: {accessToken: 'other-tok', user: {id: 8}}}));
+            expect(ws1.closed).toBe(true);
+            expect(FakeWebSocket.instances).toHaveLength(2);
+        } finally {
+            unsub();
+            window.localStorage.removeItem('uav_session');
+        }
+    });
 });

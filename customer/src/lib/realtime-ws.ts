@@ -51,7 +51,21 @@ const BACKOFF_STEPS_MS = [1_000, 2_000, 4_000, 10_000] as const;
 const HEARTBEAT_INTERVAL_MS = 25_000;
 const IDLE_TEARDOWN_GRACE_MS = 250;
 const SESSION_EVENT_NAME = 'uav:session';
+const SESSION_STORAGE_KEY = 'uav_session';
 const REALTIME_WS_PATH = '/api/v1/ws/realtime';
+
+function readStoredSessionUserId(): number | null {
+    try {
+        if (typeof window === 'undefined' || !window.localStorage) return null;
+        const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+        const prefix = raw?.split(':')[0];
+        if (!prefix) return null;
+        const parsed = Number(prefix);
+        return Number.isFinite(parsed) ? parsed : null;
+    } catch {
+        return null;
+    }
+}
 
 /**
  * Derives the WebSocket URL (`ws://` or `wss://` + `/api/v1/ws/realtime`) from `NEXT_PUBLIC_API_URL`
@@ -109,6 +123,8 @@ export function createRealtimeWsManager(env: RealtimeManagerEnv = {}) {
     let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
     let teardownTimer: ReturnType<typeof setTimeout> | null = null;
     let windowListenersAttached = false;
+    let connectedUserId: number | null = null;
+    let knownUserId: number | null | undefined = undefined;
 
     const statusListeners = new Set<(next: RealtimeConnectionStatus) => void>();
     const eventListeners = new Set<(frame: RealtimeServerFrame) => void>();
@@ -200,6 +216,7 @@ export function createRealtimeWsManager(env: RealtimeManagerEnv = {}) {
         clearReconnect();
         subscribedOnSocket.clear();
         serverAuthenticated = null;
+        connectedUserId = knownUserId !== undefined ? knownUserId : readStoredSessionUserId();
         const primaryToken = visitorTokenRefs.keys().next().value ?? null;
         const url = resolveUrl(primaryToken);
 
@@ -269,8 +286,29 @@ export function createRealtimeWsManager(env: RealtimeManagerEnv = {}) {
         }
     };
 
-    const onSessionEvent = () => {
-        if (hasConsumers()) reconnectNow();
+    const onSessionEvent = (event?: Event) => {
+        if (!hasConsumers()) return;
+        const detail = event && 'detail' in event
+            ? (event as CustomEvent<{ user?: { id?: number | null } | null } | null | undefined>).detail
+            : undefined;
+        if (detail !== undefined) {
+            const nextUserId = detail === null
+                ? null
+                : detail.user?.id !== undefined
+                    ? (detail.user.id ?? null)
+                    : connectedUserId;
+            const prevUserId = knownUserId !== undefined ? knownUserId : connectedUserId;
+            knownUserId = nextUserId;
+            if (
+                nextUserId !== null &&
+                prevUserId === nextUserId &&
+                socket &&
+                (socket.readyState === 0 || socket.readyState === 1)
+            ) {
+                return;
+            }
+        }
+        reconnectNow();
     };
 
     const onBrowserOnline = () => {
@@ -299,6 +337,8 @@ export function createRealtimeWsManager(env: RealtimeManagerEnv = {}) {
         clearTeardown();
         clearReconnect();
         reconnectAttempt = 0;
+        connectedUserId = null;
+        knownUserId = undefined;
         closeCurrentSocket();
         detachWindowListeners();
         setStatus('disconnected');
