@@ -82,6 +82,7 @@ export const ROOTS = [
     'utils/conditions.ts',
     'utils/sky-theme.ts',
     'utils/flight-window.ts',
+    'utils/plan-entitlement.ts',
     'utils/runtime-error.ts',
     'messages/vi.json',
     'messages/en.json',

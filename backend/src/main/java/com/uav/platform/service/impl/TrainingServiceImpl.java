@@ -56,28 +56,28 @@ public class TrainingServiceImpl implements TrainingService {
 
     private static final Set<String> VALID_PORTALS = Set.of("CUSTOMER", "OPERATIONS", "ADMIN");
 
-    private final ITrainingDocumentDao trainingDocumentRepository;
-    private final IUserTrainingProgressDao userTrainingProgressRepository;
-    private final IUserDao userRepository;
-    private final ITrainingLessonDao lessonRepository;
-    private final ITrainingLessonProgressDao lessonProgressRepository;
+    private final ITrainingDocumentDao trainingDocumentDao;
+    private final IUserTrainingProgressDao userTrainingProgressDao;
+    private final IUserDao userDao;
+    private final ITrainingLessonDao lessonDao;
+    private final ITrainingLessonProgressDao lessonProgressDao;
     private final PermissionService permissionService;
-    private final ITrainingAssetDao assetRepository;
+    private final ITrainingAssetDao assetDao;
     private final TrainingMediaUrls mediaUrls;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public TrainingServiceImpl(
-            ITrainingDocumentDao trainingDocumentRepository,
-            IUserTrainingProgressDao userTrainingProgressRepository,
-            IUserDao userRepository,
-            ITrainingLessonDao lessonRepository,
-            ITrainingLessonProgressDao lessonProgressRepository) {
+            ITrainingDocumentDao trainingDocumentDao,
+            IUserTrainingProgressDao userTrainingProgressDao,
+            IUserDao userDao,
+            ITrainingLessonDao lessonDao,
+            ITrainingLessonProgressDao lessonProgressDao) {
         this(
-                trainingDocumentRepository,
-                userTrainingProgressRepository,
-                userRepository,
-                lessonRepository,
-                lessonProgressRepository,
+                trainingDocumentDao,
+                userTrainingProgressDao,
+                userDao,
+                lessonDao,
+                lessonProgressDao,
                 null,
                 null,
                 null);
@@ -85,21 +85,21 @@ public class TrainingServiceImpl implements TrainingService {
 
     @Autowired
     public TrainingServiceImpl(
-            ITrainingDocumentDao trainingDocumentRepository,
-            IUserTrainingProgressDao userTrainingProgressRepository,
-            IUserDao userRepository,
-            ITrainingLessonDao lessonRepository,
-            ITrainingLessonProgressDao lessonProgressRepository,
+            ITrainingDocumentDao trainingDocumentDao,
+            IUserTrainingProgressDao userTrainingProgressDao,
+            IUserDao userDao,
+            ITrainingLessonDao lessonDao,
+            ITrainingLessonProgressDao lessonProgressDao,
             PermissionService permissionService,
-            ITrainingAssetDao assetRepository,
+            ITrainingAssetDao assetDao,
             TrainingMediaUrls mediaUrls) {
-        this.trainingDocumentRepository = trainingDocumentRepository;
-        this.userTrainingProgressRepository = userTrainingProgressRepository;
-        this.userRepository = userRepository;
-        this.lessonRepository = lessonRepository;
-        this.lessonProgressRepository = lessonProgressRepository;
+        this.trainingDocumentDao = trainingDocumentDao;
+        this.userTrainingProgressDao = userTrainingProgressDao;
+        this.userDao = userDao;
+        this.lessonDao = lessonDao;
+        this.lessonProgressDao = lessonProgressDao;
         this.permissionService = permissionService;
-        this.assetRepository = assetRepository;
+        this.assetDao = assetDao;
         this.mediaUrls = mediaUrls;
     }
 
@@ -119,19 +119,16 @@ public class TrainingServiceImpl implements TrainingService {
         List<TrainingDocument> allDocs;
         if (manager) {
             allDocs =
-                    trainingDocumentRepository.findByTargetPortalOrderBySortOrderAscIdAsc(
-                            resolvedPortal);
+                    trainingDocumentDao.findByTargetPortalOrderBySortOrderAscIdAsc(resolvedPortal);
             if (allDocs == null || allDocs.isEmpty()) {
                 allDocs =
-                        trainingDocumentRepository
-                                .findByTargetPortalAndActiveTrueOrderBySortOrderAscIdAsc(
-                                        resolvedPortal);
+                        trainingDocumentDao.findByTargetPortalAndActiveTrueOrderBySortOrderAscIdAsc(
+                                resolvedPortal);
             }
         } else {
             allDocs =
-                    trainingDocumentRepository
-                            .findByTargetPortalAndActiveTrueOrderBySortOrderAscIdAsc(
-                                    resolvedPortal);
+                    trainingDocumentDao.findByTargetPortalAndActiveTrueOrderBySortOrderAscIdAsc(
+                            resolvedPortal);
         }
 
         Map<Long, UserTrainingProgress> progressByDocId = loadProgressMap(userId);
@@ -207,7 +204,7 @@ public class TrainingServiceImpl implements TrainingService {
         }
         String key = codeOrSlug.trim();
         TrainingDocument doc =
-                trainingDocumentRepository
+                trainingDocumentDao
                         .findByCodeIgnoreCaseOrSlugIgnoreCase(key, key)
                         .orElseThrow(
                                 () ->
@@ -218,7 +215,7 @@ public class TrainingServiceImpl implements TrainingService {
         requireReadable(doc, user, authentication);
         UserTrainingProgress progress =
                 user != null
-                        ? userTrainingProgressRepository
+                        ? userTrainingProgressDao
                                 .findByUserIdAndDocumentId(user.getId(), doc.getId())
                                 .orElse(null)
                         : null;
@@ -231,7 +228,7 @@ public class TrainingServiceImpl implements TrainingService {
             Long documentId, UpdateTrainingProgressRequest request, Authentication authentication) {
         AppUser user = resolveUserRequired(authentication);
         TrainingDocument doc =
-                trainingDocumentRepository
+                trainingDocumentDao
                         .findById(documentId)
                         .orElseThrow(
                                 () ->
@@ -273,7 +270,7 @@ public class TrainingServiceImpl implements TrainingService {
         }
 
         UserTrainingProgress existing =
-                userTrainingProgressRepository
+                userTrainingProgressDao
                         .findByUserIdAndDocumentId(user.getId(), doc.getId())
                         .orElse(null);
 
@@ -281,10 +278,10 @@ public class TrainingServiceImpl implements TrainingService {
         // every step
         // alone no longer completes it (same rule as the lesson progress endpoint).
         List<TrainingLesson> activeLessons =
-                lessonRepository.findByDocumentIdAndActiveTrueOrderBySortOrderAscIdAsc(doc.getId());
+                lessonDao.findByDocumentIdAndActiveTrueOrderBySortOrderAscIdAsc(doc.getId());
         if (!activeLessons.isEmpty()) {
             List<TrainingLessonProgress> rows =
-                    lessonProgressRepository.findByUserIdAndLessonIdIn(
+                    lessonProgressDao.findByUserIdAndLessonIdIn(
                             user.getId(),
                             activeLessons.stream().map(TrainingLesson::getId).toList());
             int completedLessons = 0;
@@ -308,9 +305,9 @@ public class TrainingServiceImpl implements TrainingService {
         UserTrainingProgress progress = existing;
         if (progress == null) {
             // Created by an insert that ignores a concurrent duplicate, then loaded and updated.
-            userTrainingProgressRepository.insertIfAbsent(user.getId(), doc.getId());
+            userTrainingProgressDao.insertIfAbsent(user.getId(), doc.getId());
             progress =
-                    userTrainingProgressRepository
+                    userTrainingProgressDao
                             .findByUserIdAndDocumentId(user.getId(), doc.getId())
                             .orElseGet(
                                     () -> {
@@ -325,7 +322,7 @@ public class TrainingServiceImpl implements TrainingService {
         progress.setCheckedStepsJson(writeJson(checkedSteps));
         progress.setLastViewedAt(OffsetDateTime.now());
 
-        UserTrainingProgress saved = userTrainingProgressRepository.save(progress);
+        UserTrainingProgress saved = userTrainingProgressDao.save(progress);
         return toResponse(doc, saved);
     }
 
@@ -334,7 +331,7 @@ public class TrainingServiceImpl implements TrainingService {
     public TrainingDocumentResponse createDocument(
             UpsertTrainingDocumentRequest request, Authentication authentication) {
         String normalizedCode = request.getCode().trim().toUpperCase(Locale.ROOT);
-        trainingDocumentRepository
+        trainingDocumentDao
                 .findByCodeIgnoreCase(normalizedCode)
                 .ifPresent(
                         existing -> {
@@ -373,7 +370,7 @@ public class TrainingServiceImpl implements TrainingService {
                                 ? request.getChecklistSteps()
                                 : Collections.emptyList()));
 
-        TrainingDocument saved = trainingDocumentRepository.save(doc);
+        TrainingDocument saved = trainingDocumentDao.save(doc);
         return toResponse(saved, null);
     }
 
@@ -382,7 +379,7 @@ public class TrainingServiceImpl implements TrainingService {
     public TrainingDocumentResponse updateDocument(
             Long id, UpsertTrainingDocumentRequest request, Authentication authentication) {
         TrainingDocument doc =
-                trainingDocumentRepository
+                trainingDocumentDao
                         .findById(id)
                         .orElseThrow(
                                 () ->
@@ -390,7 +387,7 @@ public class TrainingServiceImpl implements TrainingService {
                                                 "Training document not found: " + id));
 
         String normalizedCode = request.getCode().trim().toUpperCase(Locale.ROOT);
-        trainingDocumentRepository
+        trainingDocumentDao
                 .findByCodeIgnoreCase(normalizedCode)
                 .ifPresent(
                         existing -> {
@@ -430,11 +427,11 @@ public class TrainingServiceImpl implements TrainingService {
             doc.setChecklistJson(writeJson(request.getChecklistSteps()));
         }
 
-        TrainingDocument saved = trainingDocumentRepository.save(doc);
+        TrainingDocument saved = trainingDocumentDao.save(doc);
         AppUser user = resolveUser(authentication);
         UserTrainingProgress progress =
                 user != null
-                        ? userTrainingProgressRepository
+                        ? userTrainingProgressDao
                                 .findByUserIdAndDocumentId(user.getId(), saved.getId())
                                 .orElse(null)
                         : null;
@@ -507,7 +504,7 @@ public class TrainingServiceImpl implements TrainingService {
         if (userId == null) {
             return Collections.emptyMap();
         }
-        List<UserTrainingProgress> list = userTrainingProgressRepository.findByUserId(userId);
+        List<UserTrainingProgress> list = userTrainingProgressDao.findByUserId(userId);
         Map<Long, UserTrainingProgress> map = new HashMap<>();
         for (UserTrainingProgress item : list) {
             if (item.getDocument() != null && item.getDocument().getId() != null) {
@@ -525,22 +522,20 @@ public class TrainingServiceImpl implements TrainingService {
         if (!StringUtils.hasText(username)) {
             return null;
         }
-        return userRepository
-                .findByUsername(username)
-                .or(() -> userRepository.findByEmail(username))
+        return userDao.findByUsername(username)
+                .or(() -> userDao.findByEmail(username))
                 .orElse(null);
     }
 
     private AppUser resolveUserRequired(Authentication authentication) {
         String username = AuthCookieHelper.requireAuthenticatedUsername(authentication);
-        return userRepository
-                .findByUsername(username)
-                .or(() -> userRepository.findByEmail(username))
+        return userDao.findByUsername(username)
+                .or(() -> userDao.findByEmail(username))
                 .orElseThrow(() -> SystemException.notFound("Authenticated user not found"));
     }
 
     private Map<Long, TrainingAsset> loadCoverAssets(List<TrainingDocument> docs) {
-        if (assetRepository == null || docs == null || docs.isEmpty()) {
+        if (assetDao == null || docs == null || docs.isEmpty()) {
             return Collections.emptyMap();
         }
         List<Long> ids =
@@ -552,7 +547,7 @@ public class TrainingServiceImpl implements TrainingService {
             return Collections.emptyMap();
         }
         Map<Long, TrainingAsset> byId = new HashMap<>();
-        assetRepository.findAllById(new HashSet<>(ids)).forEach(a -> byId.put(a.getId(), a));
+        assetDao.findAllById(new HashSet<>(ids)).forEach(a -> byId.put(a.getId(), a));
         return byId;
     }
 
@@ -563,8 +558,8 @@ public class TrainingServiceImpl implements TrainingService {
         TrainingAsset asset =
                 covers != null
                         ? covers.get(doc.getCoverAssetId())
-                        : (assetRepository != null
-                                ? assetRepository.findById(doc.getCoverAssetId()).orElse(null)
+                        : (assetDao != null
+                                ? assetDao.findById(doc.getCoverAssetId()).orElse(null)
                                 : null);
         return mediaUrls.signedGet(asset);
     }
@@ -657,7 +652,7 @@ public class TrainingServiceImpl implements TrainingService {
         String candidate = normalized;
         int suffix = 2;
         while (true) {
-            var existing = trainingDocumentRepository.findBySlugIgnoreCase(candidate);
+            var existing = trainingDocumentDao.findBySlugIgnoreCase(candidate);
             if (existing.isEmpty()
                     || (currentId != null && existing.get().getId().equals(currentId))) {
                 return candidate;

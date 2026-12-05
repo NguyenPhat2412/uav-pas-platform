@@ -109,7 +109,9 @@
         "confirmAction": "Confirm account deletion",
         "deletingAction": "Deleting…",
         "deletedToast": "Your account has been deleted."
-      }
+      },
+      "analyticsEntry": "Advanced analytics",
+      "analyticsDesc": "Flight hours, spend, completion rate & quota"
     },
     "workspace": {
       "title": "Workspace",
@@ -266,7 +268,14 @@
       "qrShareTitle": "Payment QR {code}",
       "cancelInvoice": "Cancel invoice",
       "cancelQuestion": "Cancel invoice {code}? It can no longer be paid afterwards.",
-      "cancelled": "Invoice {code} cancelled."
+      "cancelled": "Invoice {code} cancelled.",
+      "planDetailsToggle": "View plan benefits",
+      "hidePlanDetails": "Hide benefits",
+      "benefitHours": "Flight quota: {limit} hrs/month",
+      "benefitConcurrent": "Up to {count} concurrent UAVs",
+      "benefitAnalytics": "Unlocks Advanced Analytics & AI Assistant",
+      "benefitRental": "Unlocks Wet Lease & Dry Lease UAV rentals",
+      "benefitSarAi": "Unlocks SAR Cockpit & AI analysis"
     },
     "security": {
       "twoFactor": "Two-step verification",
@@ -450,7 +459,9 @@
           "IN_USE": "Flying",
           "MAINTENANCE": "Maintenance",
           "INACTIVE": "Inactive"
-        }
+        },
+        "tapUavHint": "Tap a UAV to inspect health & 3D model",
+        "selectedUavLabel": "Inspecting"
       },
       "maintenance": {
         "loading": "Loading repair & inspection orders…",
@@ -681,7 +692,14 @@
       "storefrontNotFound": "Partner storefront not found.",
       "reviewsShort": "{count} reviews",
       "completedFlights": "completed flights",
-      "storefrontListings": "Published packages ({count})"
+      "storefrontListings": "Published packages ({count})",
+      "securityDepositLabel": "Security deposit",
+      "securityDepositHint": "Refunded after equipment passes return inspection",
+      "providerCardTitle": "Service provider",
+      "viewStorefrontBtn": "View storefront",
+      "providerRatingLabel": "Partner rating",
+      "minDurationLabel": "Minimum booking",
+      "rentalTermsTitle": "Rental terms & details"
     },
     "booking": {
       "optionsSectionTitle": "Booking Mode & Mission Category",
@@ -847,7 +865,14 @@
       "payoutHistoryTitle": "Payout history",
       "noPayouts": "No payout requests yet.",
       "ledgerTitle": "Escrow wallet ledger",
-      "noTransactions": "No wallet transactions recorded yet."
+      "noTransactions": "No wallet transactions recorded yet.",
+      "editListingBtn": "Edit",
+      "previewListingBtn": "View detail",
+      "editListingTitle": "Edit service listing",
+      "saveListingBtn": "Save changes",
+      "listingUpdatedToast": "Service listing updated.",
+      "securityDepositInputLabel": "Security deposit (VND)",
+      "viewOrderDetailBtn": "View mission detail"
     },
     "shop": {
       "guestHeaderSub": "UAV Flight & Lease Marketplace",

@@ -26,11 +26,10 @@ const STUDIO_TABS = [
 
 export function ProviderStudioShell({
     title,
-    subtitle,
     children,
 }: {
     title: string;
-    subtitle: string;
+    subtitle?: string;
     children: ReactNode;
 }) {
     const pathname = usePathname();
@@ -65,7 +64,6 @@ export function ProviderStudioShell({
                                 )}
                             </div>
                             <h1 className="m-0 mt-1.5 text-xl font-black text-slate-900 sm:text-2xl">{title}</h1>
-                            <p className="m-0 mt-0.5 text-xs text-slate-500 sm:text-sm">{subtitle}</p>
                         </div>
 
                         {profile?.slug && profile.verificationStatus === 'VERIFIED' && (

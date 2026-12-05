@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class NotificationBroadcastOperations {
 
-    private final IUserDao userRepository;
+    private final IUserDao userDao;
     private final NotificationService notificationService;
 
     public void notifyActor(
@@ -30,7 +30,7 @@ public class NotificationBroadcastOperations {
             return;
         }
         try {
-            AppUser actor = userRepository.findByUsername(actorUsername.trim()).orElse(null);
+            AppUser actor = userDao.findByUsername(actorUsername.trim()).orElse(null);
             if (actor == null || actor.getId() == null) {
                 return;
             }

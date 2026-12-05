@@ -1,8 +1,9 @@
 import React, {useMemo, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
-import {useRouter} from 'expo-router';
+import {Pressable, StyleSheet, View} from 'react-native';
+import {usePathname, useRouter} from 'expo-router';
 import {
     CheckCircle2,
+    ChevronRight,
     ClipboardList,
     Layers,
     Plane,
@@ -53,6 +54,8 @@ type SellerOrderFilter = 'ALL' | 'PENDING' | 'ACTIVE' | 'DONE';
  */
 export function ProviderOrdersScreen() {
     const {t, formatDate} = useI18n();
+    const pathname = usePathname();
+    const isOpsPortal = pathname.startsWith('/operations');
     const toast = useToast();
     const router = useRouter();
     const {requireEscrowBeforeStart} = useSiteInfo();
@@ -164,33 +167,51 @@ export function ProviderOrdersScreen() {
                         ['ACCEPTED', 'SCHEDULED', 'CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(order.status);
                     const inProgress = order.status === 'IN_PROGRESS' || order.status === 'IN_FLIGHT';
 
+                    const openOrderDetail = () =>
+                        router.push({
+                            pathname: isOpsPortal ? '/operations/mission/[id]' : '/customer/mission/[id]',
+                            params: {id: String(order.id)},
+                        });
+
                     return (
                         <Card key={order.id}>
-                            <View style={styles.rowBetween}>
-                                <AppText variant="caption" style={styles.bold}>
-                                    {order.code}
-                                </AppText>
-                                <MissionStatusBadge status={order.status}/>
-                            </View>
-                            <AppText variant="title" numberOfLines={2}>
-                                {cleanEntityName(order.title)}
-                            </AppText>
-                            <AppText variant="caption" numberOfLines={1}>
-                                {cleanEntityName(order.locationName)} ·{' '}
-                                {formatDate(order.startTime, {dateStyle: 'medium', timeStyle: 'short'})}
-                            </AppText>
-                            <View style={styles.rowBetween}>
-                                <Badge
-                                    label={providerOrderStatusLabel(order.providerResponseStatus)}
-                                    background={colors.primaryLight}
-                                    color={colors.primary}
-                                />
-                                {order.quotedSubtotalVnd != null ? (
-                                    <AppText variant="title" style={styles.price} numberOfLines={1}>
-                                        {formatVndCompact(order.quotedSubtotalVnd)}
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={`${order.code} ${cleanEntityName(order.title)}`}
+                                onPress={openOrderDetail}
+                                style={({pressed}) => [styles.orderHeaderTap, pressed && styles.pressed]}>
+                                <View style={styles.rowBetween}>
+                                    <AppText variant="caption" style={styles.bold}>
+                                        {order.code}
                                     </AppText>
-                                ) : null}
-                            </View>
+                                    <MissionStatusBadge status={order.status}/>
+                                </View>
+                                <View style={styles.rowBetween}>
+                                    <AppText variant="title" numberOfLines={2} style={styles.flex}>
+                                        {cleanEntityName(order.title)}
+                                    </AppText>
+                                    <ChevronRight size={18} color={colors.muted}/>
+                                </View>
+                                <AppText variant="caption" numberOfLines={1}>
+                                    {cleanEntityName(order.locationName)} ·{' '}
+                                    {formatDate(order.startTime, {dateStyle: 'medium', timeStyle: 'short'})}
+                                </AppText>
+                                <View style={styles.rowBetween}>
+                                    <Badge
+                                        label={providerOrderStatusLabel(order.providerResponseStatus)}
+                                        background={colors.primaryLight}
+                                        color={colors.primary}
+                                    />
+                                    {order.quotedSubtotalVnd != null ? (
+                                        <AppText variant="title" style={styles.price} numberOfLines={1}>
+                                            {formatVndCompact(order.quotedSubtotalVnd)}
+                                        </AppText>
+                                    ) : null}
+                                </View>
+                                <AppText variant="caption" style={styles.viewDetailHint}>
+                                    {t('mobile.provider.viewOrderDetailBtn')}
+                                </AppText>
+                            </Pressable>
 
                             {pending ? (
                                 <View style={styles.actionStack}>
@@ -325,4 +346,7 @@ const styles = StyleSheet.create({
     bold: {fontWeight: '700', color: colors.text},
     price: {color: colors.primary, fontWeight: '800'},
     flex: {flex: 1},
+    orderHeaderTap: {gap: spacing.xs},
+    viewDetailHint: {color: colors.primary, fontWeight: '600'},
+    pressed: {opacity: 0.75},
 });

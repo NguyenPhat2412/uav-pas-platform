@@ -1,9 +1,9 @@
 import React, {useMemo} from 'react';
-import {Alert, Image, StyleSheet, View} from 'react-native';
+import {Alert, Image, Pressable, StyleSheet, View} from 'react-native';
 import {Stack, useLocalSearchParams, useRouter} from 'expo-router';
 import MapView, {Polygon} from 'react-native-maps';
 import {
-    CalendarClock, Compass, Edit3, Layers, MapPin, Pause, Play, Plus, Radar, Trash2, XCircle,
+    CalendarClock, ChevronRight, Compass, Edit3, Layers, MapPin, Pause, Play, Plus, Radar, Trash2, XCircle,
 } from 'lucide-react-native';
 import {HeaderIconButton} from '@/components/layout/AppHeader';
 import {resolveProjectCoverSource} from '@/components/marketplace/catalog/listing-cover';
@@ -216,36 +216,36 @@ export function ProjectDetailScreen() {
                     const tone = statusBadgeTone(sub.status, t);
                     const isPaused = sub.status === 'PAUSED';
                     const subTitle = cleanEntityName(sub.listingTitle) || `#${sub.listingId}`;
+                    const openSubListing = sub.listingSlug
+                        ? () => router.push({pathname: '/customer/marketplace/[slug]', params: {slug: sub.listingSlug!}})
+                        : undefined;
                     return (
                         <Card key={sub.id} style={styles.subCard}>
-                            <View style={styles.subTop}>
-                                <Image
-                                    source={resolveProjectCoverSource(subTitle, project.province)}
-                                    style={styles.subThumb}
-                                    resizeMode="cover"
-                                    accessibilityLabel={subTitle}
-                                />
+                            <Pressable
+                                disabled={!openSubListing}
+                                accessibilityRole={openSubListing ? 'button' : undefined}
+                                accessibilityLabel={subTitle}
+                                onPress={openSubListing}
+                                style={({pressed}) => [styles.subTop, openSubListing && pressed && styles.pressed]}>
+                                <Image source={resolveProjectCoverSource(subTitle, project.province)} style={styles.subThumb} resizeMode="cover" accessibilityLabel={subTitle}/>
                                 <View style={styles.flex}>
                                     <View style={styles.rowBetween}>
                                         <Badge label={scheduleLabel(sub.scheduleType, t)} background={colors.slateLight} color={colors.slateDark}/>
                                         <Badge label={tone.label} background={tone.bg} color={tone.fg}/>
                                     </View>
-                                    <AppText variant="title" numberOfLines={2} style={styles.subTitle}>
-                                        {subTitle}
-                                    </AppText>
+                                    <View style={styles.subTitleRow}>
+                                        <AppText variant="title" numberOfLines={2} style={[styles.subTitle, styles.flex]}>{subTitle}</AppText>
+                                        {openSubListing ? <ChevronRight size={17} color={colors.muted}/> : null}
+                                    </View>
                                     <View style={styles.metaRow}>
                                         <CalendarClock size={12} color={colors.slate}/>
-                                        <AppText variant="caption" numberOfLines={1}>
-                                            {formatDate(sub.startDate, {dateStyle: 'medium'})}
-                                        </AppText>
+                                        <AppText variant="caption" numberOfLines={1}>{formatDate(sub.startDate, {dateStyle: 'medium'})}</AppText>
                                     </View>
                                     {sub.estimatedTotalVnd != null ? (
-                                        <AppText variant="title" style={styles.price} numberOfLines={1}>
-                                            {formatVndCompact(sub.estimatedTotalVnd)}
-                                        </AppText>
+                                        <AppText variant="title" style={styles.price} numberOfLines={1}>{formatVndCompact(sub.estimatedTotalVnd)}</AppText>
                                     ) : null}
                                 </View>
-                            </View>
+                            </Pressable>
                             {sub.status !== 'ENDED' ? (
                                 <View style={styles.actionRow}>
                                     <Button
@@ -342,8 +342,10 @@ const styles = StyleSheet.create({
     subTop: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
     subThumb: {width: 72, height: 72, borderRadius: radius.control, backgroundColor: colors.slateLight},
     subTitle: {marginTop: spacing.xs, fontSize: 15, lineHeight: 20},
+    subTitleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     rowBetween: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
     price: {color: colors.primary, fontWeight: '800', marginTop: spacing.xxs},
     actionRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
+    pressed: {opacity: 0.75},
 });

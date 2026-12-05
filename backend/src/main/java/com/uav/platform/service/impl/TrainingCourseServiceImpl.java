@@ -9,6 +9,7 @@ import com.uav.platform.dao.ITrainingLessonDao;
 import com.uav.platform.dao.ITrainingLessonProgressDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.IUserTrainingProgressDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.dto.record.ObjectStream;
 import com.uav.platform.dto.record.TrainingCourseState;
 import com.uav.platform.dto.request.UpdateLessonProgressRequest;
@@ -637,10 +638,11 @@ public class TrainingCourseServiceImpl implements TrainingCourseService {
     private Map<Long, Integer> resourceCounts(Collection<Long> lessonIds) {
         if (lessonIds.isEmpty()) return Collections.emptyMap();
         Map<Long, Integer> counts = new HashMap<>();
-        List<Object[]> rows = lessons.countResources(lessonIds);
+        List<IdCountRow> rows = lessons.countResources(lessonIds);
         if (rows != null)
-            for (Object[] row : rows)
-                counts.put(((Number) row[0]).longValue(), ((Number) row[1]).intValue());
+            for (IdCountRow row : rows)
+                if (row != null && row.id() != null && row.count() != null)
+                    counts.put(row.id(), row.count().intValue());
         return counts;
     }
 

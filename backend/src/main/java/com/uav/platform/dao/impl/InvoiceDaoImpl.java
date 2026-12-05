@@ -2,28 +2,29 @@ package com.uav.platform.dao.impl;
 
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.base.HibernateGenericDao;
+import com.uav.platform.dto.record.MonthlyNewSubscriptionRow;
+import com.uav.platform.dto.record.MonthlyPlanRevenueRow;
+import com.uav.platform.dto.record.PlanInvoiceTotalRow;
 import com.uav.platform.entity.Invoice;
 import com.uav.platform.enums.InvoiceStatus;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import jakarta.persistence.Tuple;
 
 import org.hibernate.query.Query;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public class InvoiceDaoImpl extends HibernateGenericDao<Long, Invoice> implements IInvoiceDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(InvoiceDaoImpl.class);
 
     public InvoiceDaoImpl(final EntityManager entityManager) {
         super(Invoice.class, entityManager);
@@ -163,7 +164,7 @@ public class InvoiceDaoImpl extends HibernateGenericDao<Long, Invoice> implement
     }
 
     @Override
-    public List<Object[]> totalsByPlan(
+    public List<PlanInvoiceTotalRow> totalsByPlan(
             InvoiceStatus pending,
             InvoiceStatus paid,
             LocalDateTime now,
@@ -183,33 +184,55 @@ public class InvoiceDaoImpl extends HibernateGenericDao<Long, Invoice> implement
                                 + " then i.amount else 0 end),"
                                 + " sum(case when i.status = :paid then i.amount else 0 end)"
                                 + " from Invoice i left join i.plan p on i.mission is null group by p.id",
-                        Object[].class)
+                        Tuple.class)
                 .setParameter("pending", pending)
                 .setParameter("paid", paid)
                 .setParameter("now", now)
                 .setParameter("lastMonth", lastMonth)
                 .setParameter("month", month)
                 .setParameter("nextMonth", nextMonth)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(
+                        t ->
+                                new PlanInvoiceTotalRow(
+                                        t.get(0, Long.class),
+                                        longVal(t.get(1)),
+                                        decimalVal(t.get(2)),
+                                        longVal(t.get(3)),
+                                        decimalVal(t.get(4)),
+                                        decimalVal(t.get(5)),
+                                        decimalVal(t.get(6)),
+                                        decimalVal(t.get(7))))
+                .toList();
     }
 
     @Override
-    public List<Object[]> paidByMonthAndPlan(
+    public List<MonthlyPlanRevenueRow> paidByMonthAndPlan(
             InvoiceStatus paid, LocalDateTime from, LocalDateTime to) {
         return hql(
                         "select extract(year from i.paidAt), extract(month from i.paidAt), p.code, sum(i.amount)"
                                 + " from Invoice i left join i.plan p on i.mission is null"
                                 + " where i.status = :paid and i.paidAt >= :from and i.paidAt < :to"
                                 + " group by extract(year from i.paidAt), extract(month from i.paidAt), p.code",
-                        Object[].class)
+                        Tuple.class)
                 .setParameter("paid", paid)
                 .setParameter("from", from)
                 .setParameter("to", to)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(
+                        t ->
+                                new MonthlyPlanRevenueRow(
+                                        (int) longVal(t.get(0)),
+                                        (int) longVal(t.get(1)),
+                                        t.get(2, String.class),
+                                        decimalVal(t.get(3))))
+                .toList();
     }
 
     @Override
-    public List<Object[]> firstPlanPaymentsByMonth(
+    public List<MonthlyNewSubscriptionRow> firstPlanPaymentsByMonth(
             InvoiceStatus paid, LocalDateTime from, LocalDateTime to) {
         return hql(
                         "select extract(year from i.paidAt), extract(month from i.paidAt), count(distinct i.user.id)"
@@ -218,10 +241,27 @@ public class InvoiceDaoImpl extends HibernateGenericDao<Long, Invoice> implement
                                 + " and i.paidAt = (select min(f.paidAt) from Invoice f where f.user = i.user"
                                 + " and f.status = :paid and f.plan is not null and f.mission is null)"
                                 + " group by extract(year from i.paidAt), extract(month from i.paidAt)",
-                        Object[].class)
+                        Tuple.class)
                 .setParameter("paid", paid)
                 .setParameter("from", from)
                 .setParameter("to", to)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(
+                        t ->
+                                new MonthlyNewSubscriptionRow(
+                                        (int) longVal(t.get(0)),
+                                        (int) longVal(t.get(1)),
+                                        longVal(t.get(2))))
+                .toList();
+    }
+
+    private static long longVal(Object value) {
+        return value instanceof Number n ? n.longValue() : 0L;
+    }
+
+    private static BigDecimal decimalVal(Object value) {
+        if (value == null) return BigDecimal.ZERO;
+        return value instanceof BigDecimal bd ? bd : new BigDecimal(value.toString());
     }
 }

@@ -1,15 +1,16 @@
 import {UavIcon} from '@/components/shared/UavIcon';
 import {Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle} from '@/components/ui';
-import {BadgeCheck, Clock3, Radar, Sparkles} from 'lucide-react';
+import {BadgeCheck, Clock3, Crown, Radar, Sparkles} from 'lucide-react';
 import {displayLabel, planName} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 import type {ServicePlan} from '@/types/customer';
 import {useI18n} from '@/providers/I18nContext';
 
 /** onSelect enables the subscribe button; pendingCode marks the plan whose request is in flight. */
-export function ServicePlanCards({plans, currentPlanCode, onSelect, pendingCode}: {
+export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, onSelect, pendingCode}: {
     plans: ServicePlan[];
     currentPlanCode?: string;
+    highlightedPlanCode?: string | null;
     onSelect?: (plan: ServicePlan) => void;
     pendingCode?: string | null;
 }) {
@@ -20,12 +21,17 @@ export function ServicePlanCards({plans, currentPlanCode, onSelect, pendingCode}
                 // A visual editorial highlight, independent of the customer's subscribed plan.
                 const featured = plan.active && plan.code === 'PRO';
                 const current = plan.code === currentPlanCode;
+                const highlighted = !current && Boolean(highlightedPlanCode) && plan.code.toUpperCase() === highlightedPlanCode?.toUpperCase();
                 return (
                     <Card
                         key={plan.id}
                         className={cn(
                             'flex min-w-0 flex-col rounded-none border-0 border-t-4 text-card-foreground',
-                            current ? 'border-t-primary bg-uav-red-light/20' : 'border-t-transparent bg-white',
+                            highlighted
+                                ? 'border-t-amber-500 bg-amber-50/40 ring-1 ring-inset ring-amber-300'
+                                : current
+                                    ? 'border-t-primary bg-uav-red-light/20'
+                                    : 'border-t-transparent bg-white',
                         )}
                     >
                         <CardHeader className="space-y-4 border-b-0 p-5 pb-0">
@@ -39,7 +45,16 @@ export function ServicePlanCards({plans, currentPlanCode, onSelect, pendingCode}
                                     <UavIcon size={26} aria-hidden="true"/>
                                 </span>
                                 <div className="flex flex-col items-end gap-1.5">
-                                    {featured && (
+                                    {highlighted && (
+                                        <Badge
+                                            variant="warning"
+                                            icon={<Crown size={13} className="fill-amber-400 text-amber-700" aria-hidden="true"/>}
+                                            className="border border-amber-300 bg-amber-100 text-amber-900 normal-case tracking-normal"
+                                        >
+                                            {t('planGate.unlockBadge', {plan: plan.code})}
+                                        </Badge>
+                                    )}
+                                    {featured && !highlighted && (
                                         <Badge
                                             variant="primary"
                                             icon={<Sparkles size={13} aria-hidden="true"/>}

@@ -19,14 +19,9 @@ export function HomeFeaturedServicesSection() {
         >
             <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-wrap items-end justify-between gap-2">
-                    <div className="space-y-1">
-                        <h2 id="home-featured-heading" className="m-0 text-lg font-extrabold text-slate-900 sm:text-2xl">
-                            {t('publicSite.homeRedesign.featuredTitle')}
-                        </h2>
-                        <p className="m-0 text-xs text-slate-600 sm:text-sm">
-                            {t('publicSite.homeRedesign.featuredSubtitle')}
-                        </p>
-                    </div>
+                    <h2 id="home-featured-heading" className="m-0 text-lg font-extrabold text-slate-900 sm:text-2xl">
+                        {t('publicSite.homeRedesign.featuredTitle')}
+                    </h2>
                     <Link
                         href="/services"
                         className="inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap text-primary hover:underline sm:text-sm"

@@ -8,6 +8,7 @@ import com.uav.platform.dao.IUserDao;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,29 +36,33 @@ class Phase1AccessIntegrationTest {
     void seedUsers() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         admin =
-                users.save(
-                        new AppUser(
-                                "admin_" + suffix,
-                                "admin_" + suffix + "@test.vn",
-                                encoder.encode("Secret123!"),
-                                null,
-                                null,
-                                null,
-                                UserRole.ROLE_ADMIN,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "admin_" + suffix,
+                                                "admin_" + suffix + "@test.vn",
+                                                encoder.encode("Secret123!"),
+                                                null,
+                                                null,
+                                                null,
+                                                UserRole.ROLE_ADMIN,
+                                                UserStatus.ACTIVE)));
         pilot =
-                users.save(
-                        new AppUser(
-                                "pilot_" + suffix,
-                                "pilot_" + suffix + "@test.vn",
-                                encoder.encode("Secret123!"),
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "pilot_" + suffix,
+                                                "pilot_" + suffix + "@test.vn",
+                                                encoder.encode("Secret123!"),
+                                                null,
+                                                UserStatus.ACTIVE)));
         // New accounts start unverified; these fixtures stand for verified accounts.
         admin.setEmailVerified(true);
         pilot.setEmailVerified(true);
-        admin = users.save(admin);
-        pilot = users.save(pilot);
+        admin = TestTx.call(() -> users.save(admin));
+        pilot = TestTx.call(() -> users.save(pilot));
         adminToken = login(admin);
         pilotToken = login(pilot);
         request(

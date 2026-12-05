@@ -1,7 +1,8 @@
 'use client';
 
 import React, {useEffect, useRef, useState} from 'react';
-import {Clock, Radar} from 'lucide-react';
+import {useSearchParams} from 'next/navigation';
+import {Clock, Crown, Radar} from 'lucide-react';
 import {UavIcon} from '@/components/shared/UavIcon';
 import {
     Alert,
@@ -38,6 +39,8 @@ import type {Invoice} from '@/types/customer';
 // Plan changes create a plan invoice; paying it (VietQR / NAPAS 247) applies the plan to the quota.
 
 export default function CustomerBillingPage() {
+    const searchParams = useSearchParams();
+    const requestedPlan = searchParams?.get('plan')?.trim().toUpperCase() || null;
     const {quota: quotaQuery, invoices: invoicesQuery, plans: plansQuery} = useBilling();
     const billingRealtime = useCustomerBillingRealtime();
     const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
@@ -212,6 +215,12 @@ export default function CustomerBillingPage() {
                             <UavIcon size={18} aria-hidden="true" className="text-primary" />
                             {t('billingPage.plans')}
                         </CardTitle>
+                        {requestedPlan && (
+                            <span className="inline-flex items-center gap-1 rounded-badge border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900">
+                                <Crown size={13} className="fill-amber-400 text-amber-600" aria-hidden="true"/>
+                                {t('planGate.unlockBadge', {plan: requestedPlan})}
+                            </span>
+                        )}
                     </CardHeader>
                     <CardContent className="p-0">
                         {plansQuery.isLoading ? (
@@ -234,6 +243,7 @@ export default function CustomerBillingPage() {
                             <ServicePlanCards
                                 plans={plansList}
                                 currentPlanCode={quota?.planCode}
+                                highlightedPlanCode={requestedPlan}
                                 pendingCode={subscribe.isPending ? subscribe.variables : null}
                                 onSelect={(plan) => {
                                     void confirmDialog({

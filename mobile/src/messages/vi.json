@@ -109,7 +109,9 @@
         "confirmAction": "Xác nhận xoá tài khoản",
         "deletingAction": "Đang xử lý…",
         "deletedToast": "Tài khoản của bạn đã được xoá."
-      }
+      },
+      "analyticsEntry": "Phân tích chuyên sâu",
+      "analyticsDesc": "Giờ bay, chi phí, tỷ lệ hoàn thành & hạn mức"
     },
     "workspace": {
       "title": "Không gian làm việc",
@@ -266,7 +268,14 @@
       "qrShareTitle": "Mã QR thanh toán {code}",
       "cancelInvoice": "Hủy hóa đơn",
       "cancelQuestion": "Hủy hóa đơn {code}? Bạn sẽ không thể thanh toán hóa đơn này nữa.",
-      "cancelled": "Đã hủy hóa đơn {code}."
+      "cancelled": "Đã hủy hóa đơn {code}.",
+      "planDetailsToggle": "Xem quyền lợi gói",
+      "hidePlanDetails": "Thu gọn quyền lợi",
+      "benefitHours": "Hạn mức bay: {limit} giờ/tháng",
+      "benefitConcurrent": "Tối đa {count} UAV bay đồng thời",
+      "benefitAnalytics": "Mở khóa Phân tích chuyên sâu & Trợ lý AI",
+      "benefitRental": "Mở khóa thuê UAV kèm tổ lái & thuê thiết bị",
+      "benefitSarAi": "Mở khóa Buồng lái cứu hộ SAR & AI phân tích"
     },
     "security": {
       "twoFactor": "Xác thực 2 bước",
@@ -450,7 +459,9 @@
           "IN_USE": "Đang bay",
           "MAINTENANCE": "Đang bảo trì",
           "INACTIVE": "Ngưng hoạt động"
-        }
+        },
+        "tapUavHint": "Chạm UAV để xem sức khỏe & mô hình 3D",
+        "selectedUavLabel": "Đang xem"
       },
       "maintenance": {
         "loading": "Đang tải phiếu sửa chữa & bảo dưỡng…",
@@ -681,7 +692,14 @@
       "storefrontNotFound": "Không tìm thấy gian hàng đối tác.",
       "reviewsShort": "{count} đánh giá",
       "completedFlights": "chuyến hoàn thành",
-      "storefrontListings": "Gói dịch vụ đang cung cấp ({count})"
+      "storefrontListings": "Gói dịch vụ đang cung cấp ({count})",
+      "securityDepositLabel": "Tiền cọc đảm bảo",
+      "securityDepositHint": "Hoàn trả sau khi nghiệm thu thiết bị đạt chuẩn",
+      "providerCardTitle": "Đơn vị cung cấp",
+      "viewStorefrontBtn": "Xem gian hàng",
+      "providerRatingLabel": "Đánh giá đối tác",
+      "minDurationLabel": "Đặt tối thiểu",
+      "rentalTermsTitle": "Thông tin & Điều kiện thuê"
     },
     "booking": {
       "optionsSectionTitle": "Hình thức & Thể loại nhiệm vụ",
@@ -847,7 +865,14 @@
       "payoutHistoryTitle": "Lịch sử lệnh rút tiền",
       "noPayouts": "Chưa có lệnh rút tiền nào.",
       "ledgerTitle": "Sổ cái biến động Ký quỹ",
-      "noTransactions": "Chưa phát sinh giao dịch doanh thu nào."
+      "noTransactions": "Chưa phát sinh giao dịch doanh thu nào.",
+      "editListingBtn": "Chỉnh sửa",
+      "previewListingBtn": "Xem chi tiết",
+      "editListingTitle": "Chỉnh sửa gói dịch vụ",
+      "saveListingBtn": "Lưu thay đổi",
+      "listingUpdatedToast": "Đã cập nhật gói dịch vụ.",
+      "securityDepositInputLabel": "Tiền cọc đảm bảo (VNĐ)",
+      "viewOrderDetailBtn": "Xem chi tiết đơn"
     },
     "shop": {
       "guestHeaderSub": "Sàn dịch vụ bay & cho thuê UAV",

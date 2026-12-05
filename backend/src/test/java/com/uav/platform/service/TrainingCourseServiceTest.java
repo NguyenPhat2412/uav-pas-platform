@@ -16,6 +16,7 @@ import com.uav.platform.dao.ITrainingLessonDao;
 import com.uav.platform.dao.ITrainingLessonProgressDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.IUserTrainingProgressDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.dto.record.ObjectStream;
 import com.uav.platform.dto.request.UpdateLessonProgressRequest;
 import com.uav.platform.dto.response.TrainingCourseDetailResponse;
@@ -124,11 +125,13 @@ class TrainingCourseServiceTest {
         when(lessons.countResources(anyCollection()))
                 .thenAnswer(
                         inv -> {
-                            List<Object[]> rows = new ArrayList<>();
+                            List<IdCountRow> rows = new ArrayList<>();
                             for (Object id : (Collection<?>) inv.getArgument(0)) {
                                 TrainingLesson l = lessonsById.get(id);
                                 if (l != null && !l.getResources().isEmpty())
-                                    rows.add(new Object[] {id, (long) l.getResources().size()});
+                                    rows.add(
+                                            new IdCountRow(
+                                                    (Long) id, (long) l.getResources().size()));
                             }
                             return rows;
                         });

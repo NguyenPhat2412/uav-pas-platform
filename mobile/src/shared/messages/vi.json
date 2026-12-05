@@ -363,6 +363,25 @@
     "yes": "Có",
     "no": "Không"
   },
+  "planGate": {
+    "crownLabel": "Gói {plan}",
+    "unlockBadge": "Mở khóa {plan}",
+    "lockedTitle": "Tính năng dành cho gói {plan}",
+    "lockedDescription": "Gói hiện tại của bạn ({current}) chưa bao gồm {feature}. Nâng cấp lên gói {plan} để mở khóa ngay.",
+    "upgradeCta": "Nâng cấp gói {plan}",
+    "viewPlans": "Xem bảng gói cước",
+    "listingBanner": "Dịch vụ chuyên sâu thuộc gói {plan}. Bạn vẫn có thể xem thông tin chi tiết và nâng cấp gói để đăng ký triển khai.",
+    "highlightedPlan": "Gói đề xuất mở khóa tính năng",
+    "featureAnalytics": "Phân tích & báo cáo chuyên sâu",
+    "featureSarCockpit": "Buồng lái SAR & phát hiện AI",
+    "featureSimulation": "Mô phỏng bay 3D (Digital Twin)",
+    "featureAssistant": "Trợ lý AI điều phối UAV",
+    "featureService": "dịch vụ UAV chuyên sâu này",
+    "benefitPro1": "80 giờ bay/tháng & vận hành đồng thời 3 UAV",
+    "benefitPro2": "Mở khóa SAR AI, kiểm tra nhiệt/đa phổ, dựng 3D & phân tích chuyên sâu",
+    "benefitEnterprise1": "300 giờ bay/tháng & vận hành đồng thời 10 UAV",
+    "benefitEnterprise2": "Mở khóa thuê UAV kèm tổ lái (Wet Lease) & thuê thiết bị công nghiệp (Dry Lease)"
+  },
   "notificationsShared": {
     "markReadError": "Chưa cập nhật được trạng thái đã đọc. Vui lòng thử lại.",
     "loadError": "Không tải được thông báo. Vui lòng thử lại."

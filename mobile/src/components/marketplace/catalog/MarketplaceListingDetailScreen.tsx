@@ -1,12 +1,19 @@
-import React, {useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import {Pressable, Share, StyleSheet, View} from 'react-native';
-import {Stack, useLocalSearchParams, useRouter} from 'expo-router';
-import {CheckCircle2, Clock3, MapPin, ShieldCheck, Star} from 'lucide-react-native';
+import {Stack, useLocalSearchParams, usePathname, useRouter} from 'expo-router';
+import {StatusBar} from 'expo-status-bar';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {CheckCircle2, Clock3, Crown, MapPin, ShieldCheck, Star} from 'lucide-react-native';
 import {
     LISTING_CATEGORY_ICONS,
     resolveListingCategoryIconName,
     resolveListingGallerySources,
 } from '@/components/marketplace/catalog/listing-cover';
+import {
+    ListingDepositBanner,
+    ListingProviderCard,
+    ListingStickyTopBar,
+} from '@/components/marketplace/catalog/ListingDetailExtras';
 import {ListingHeroGallery} from '@/components/marketplace/catalog/ListingHeroGallery';
 import {ListingSpecsAndReviews} from '@/components/marketplace/catalog/ListingSpecsAndReviews';
 import {ListingStickyActionBar} from '@/components/marketplace/catalog/ListingStickyActionBar';
@@ -15,6 +22,7 @@ import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer
 import {
     AppText, Badge, Card, ErrorState, LoadingState, ScaledText, Screen, SectionTitle, TextField,
 } from '@/components/ui';
+import {useMyQuota} from '@/hooks/useCustomerBilling';
 import {usePublicListingDetail, usePublicListings} from '@/hooks/useMarketplaceCatalog';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -26,17 +34,28 @@ import {
     pricingUnitLabel,
 } from '@/shared/forms/marketplace-forms';
 import {displayLabel} from '@/shared/lib/presentation';
-import {cleanDescriptionText, cleanEntityName} from '@/utils/clean-text';
+import {hasPlanAccess, requiredPlanForListing, shortPlanTierLabel} from '@/shared/utils/plan-entitlement';
+import {cleanEntityName} from '@/utils/clean-text';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 export function MarketplaceListingDetailScreen() {
     const {t} = useI18n();
-    const {status, can} = useAuth();
+    const {status, can, user} = useAuth();
+    const quotaQuery = useMyQuota(status === 'signed-in');
     const toast = useToast();
     const router = useRouter();
+    const pathname = usePathname();
+    const insets = useSafeAreaInsets();
     const {slug} = useLocalSearchParams<{ slug: string }>();
+    const isFocused = pathname === `/customer/marketplace/${slug}`;
     const query = usePublicListingDetail(slug);
     const [unitsInput, setUnitsInput] = useState('');
+    const [scrolledPastHero, setScrolledPastHero] = useState(false);
+
+    const handleScrollOffset = useCallback((y: number) => {
+        const next = y > 180;
+        setScrolledPastHero(prev => (prev === next ? prev : next));
+    }, []);
 
     const listing = query.data?.listing;
     const reviews = query.data?.reviews ?? [];
@@ -65,8 +84,31 @@ export function MarketplaceListingDetailScreen() {
     const parsedUnits = unitsInput.trim() === '' ? minUnits : Number(unitsInput);
     const effectiveUnits = Number.isFinite(parsedUnits) && parsedUnits >= minUnits ? parsedUnits : minUnits;
     const subtotal = estimateBookingSubtotal(Number(listing.basePriceVnd), effectiveUnits, minUnits);
+    const securityDeposit = Number(listing.securityDepositVnd ?? 0);
     const unitLabel = pricingUnitLabel(listing.pricingModel);
+    const providerSlug = listing.providerSlug?.trim() || null;
+    const openProviderStorefront = providerSlug
+        ? () => router.push({pathname: '/customer/providers/[slug]', params: {slug: providerSlug}})
+        : undefined;
+    const listingReviewCount = Number(listing.reviewCount ?? 0);
+    const partnerReviewCount = Number(listing.providerBadge?.reviewCount ?? 0);
+    const heroRatingLabel = listingReviewCount > 0
+        ? `${Number(listing.ratingAvg).toFixed(1)} (${listingReviewCount})`
+        : partnerReviewCount > 0
+          ? `${Number(listing.providerBadge?.ratingAvg ?? 5).toFixed(1)} (${partnerReviewCount} · ${t('mobile.marketplace.providerRatingLabel')})`
+          : t('mobile.marketplace.newListing');
     const canBook = status !== 'signed-in' || can('MISSION_CREATE');
+    const requiredPlan = requiredPlanForListing(listing);
+    const isPlanLocked =
+        requiredPlan != null &&
+        status === 'signed-in' &&
+        !quotaQuery.isPending &&
+        !hasPlanAccess({
+            currentPlanCode: quotaQuery.data?.planCode,
+            requiredPlan,
+            role: user?.role,
+            allowSarAi: quotaQuery.data?.allowSarAi,
+        });
     const gallery = resolveListingGallerySources(listing);
     const CategoryIcon = LISTING_CATEGORY_ICONS[resolveListingCategoryIconName(listing)];
     const presets = Array.from(
@@ -96,10 +138,12 @@ export function MarketplaceListingDetailScreen() {
     return (
         <View style={styles.root}>
             <Stack.Screen options={{headerShown: false}}/>
+            {isFocused ? <StatusBar style={scrolledPastHero ? 'dark' : 'light'}/> : null}
 
             <Screen
                 onRefresh={() => void query.refetch()}
                 refreshing={query.isRefetching}
+                onScrollOffset={handleScrollOffset}
                 contentStyle={styles.scrollPad}>
                 <ListingHeroGallery
                     gallery={gallery}
@@ -122,6 +166,14 @@ export function MarketplaceListingDetailScreen() {
                             color={colors.white}
                         />
                         <Badge label={listingTypeLabel(listing.listingType)} background={colors.slateLight} color={colors.slateDark}/>
+                        {requiredPlan ? (
+                            <Badge
+                                icon={Crown}
+                                label={t('planGate.crownLabel', {plan: shortPlanTierLabel(requiredPlan)})}
+                                background={colors.warningLight}
+                                color={colors.warning}
+                            />
+                        ) : null}
                     </View>
 
                     <View style={styles.priceHeadRow}>
@@ -132,15 +184,12 @@ export function MarketplaceListingDetailScreen() {
                     </View>
 
                     <AppText variant="heading" style={styles.titleText}>{cleanTitle}</AppText>
-                    {listing.summary ? <AppText variant="small">{cleanDescriptionText(listing.summary)}</AppText> : null}
 
                     <View style={styles.metaRow}>
                         <View style={styles.metaItem}>
                             <Star size={14} color={colors.warning} fill={colors.warning}/>
                             <AppText variant="caption" style={styles.bold} numberOfLines={1}>
-                                {(listing.providerBadge?.reviewCount ?? listing.reviewCount) > 0
-                                    ? `${Number(listing.providerBadge?.ratingAvg ?? listing.ratingAvg).toFixed(1)} (${listing.providerBadge?.reviewCount ?? listing.reviewCount})`
-                                    : t('mobile.marketplace.newListing')}
+                                {heroRatingLabel}
                             </AppText>
                         </View>
                         {listing.bookingCount > 0 ? (
@@ -201,7 +250,14 @@ export function MarketplaceListingDetailScreen() {
                         <AppText variant="small" numberOfLines={1}>{t('mobile.marketplace.estimatedEscrow')}</AppText>
                         <AppText variant="title" style={styles.priceText} numberOfLines={1}>{formatVndCompact(subtotal)}</AppText>
                     </View>
+                    <ListingDepositBanner amount={securityDeposit}/>
                 </Card>
+
+                <ListingProviderCard
+                    listing={listing}
+                    partnerReviewCount={partnerReviewCount}
+                    onOpenStorefront={openProviderStorefront}
+                />
 
                 <ListingSpecsAndReviews listing={listing} reviews={reviews}/>
 
@@ -215,12 +271,28 @@ export function MarketplaceListingDetailScreen() {
                 <IllustrativeFooterNote/>
             </Screen>
 
+            {scrolledPastHero ? (
+                <ListingStickyTopBar
+                    topInset={insets.top}
+                    title={cleanTitle}
+                    onBack={() => router.back()}
+                    onShare={handleShare}
+                />
+            ) : null}
+
             <ListingStickyActionBar
                 priceLabel={formatVndCompact(subtotal)}
-                hasShop={false}
+                hasShop={Boolean(openProviderStorefront)}
                 canBook={canBook}
+                upgradePlan={isPlanLocked ? requiredPlan : null}
                 onChatPress={() => router.push('/customer/support')}
+                onShopPress={openProviderStorefront}
                 onCheckoutPress={handleSubscribeForProject}
+                onUpgradePress={
+                    requiredPlan
+                        ? () => router.push({pathname: '/customer/billing', params: {plan: requiredPlan}})
+                        : undefined
+                }
             />
         </View>
     );
@@ -251,6 +323,18 @@ const styles = StyleSheet.create({
         marginTop: spacing.xxs,
     },
     guaranteeSub: {flex: 1, color: colors.slateDark, fontWeight: '600'},
+    planBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.xs,
+        paddingHorizontal: spacing.sm,
+        paddingVertical: spacing.sm,
+        borderRadius: radius.control,
+        backgroundColor: colors.warningLight,
+        borderWidth: 1,
+        borderColor: colors.amberBorder,
+    },
+    planBannerText: {flex: 1, color: colors.warning, fontWeight: '600'},
     bold: {fontWeight: '700', color: colors.text},
     priceText: {color: colors.primary, fontWeight: '800'},
     presetRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},

@@ -44,11 +44,11 @@ final class AuthOtpOperations {
                 null, null, null, userResponse, false, "PENDING_APPROVAL", null, null, null);
     }
 
-    static void applyPendingSignup(AppUser user, AuthOtpToken token, IUserDao userRepository) {
+    static void applyPendingSignup(AppUser user, AuthOtpToken token, IUserDao userDao) {
         String username = token.getPendingUsername();
         if (username != null && !username.equals(user.getUsername())) {
             if (!username.equalsIgnoreCase(user.getUsername())
-                    && userRepository.existsByUsernameIgnoreCase(username)) {
+                    && userDao.existsByUsernameIgnoreCase(username)) {
                 throw SystemException.conflict(
                                 RegistrationOperations.TAKEN_USERNAME, "REGISTER_USERNAME_TAKEN")
                         .at("username");
@@ -57,7 +57,7 @@ final class AuthOtpOperations {
         }
         String phone = token.getPendingPhoneNumber();
         if (phone != null && !phone.equals(user.getPhoneNumber())) {
-            if (userRepository.existsByPhoneNumber(phone)) {
+            if (userDao.existsByPhoneNumber(phone)) {
                 throw SystemException.conflict(
                                 RegistrationOperations.TAKEN_PHONE, "REGISTER_PHONE_TAKEN")
                         .at("phoneNumber");

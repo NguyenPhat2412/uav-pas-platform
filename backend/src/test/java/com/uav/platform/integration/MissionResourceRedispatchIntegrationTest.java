@@ -29,6 +29,7 @@ import com.uav.platform.service.MissionService;
 import com.uav.platform.service.UavService;
 import com.uav.platform.service.impl.StationOperations;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,21 +72,27 @@ class MissionResourceRedispatchIntegrationTest {
         admin = user("dispatch_admin_", UserRole.ROLE_ADMIN);
         operator = user("dispatch_operator_", UserRole.ROLE_OPERATOR);
         station =
-                stations.save(
-                        StationOperations.create(
-                                "DSP-" + suffix,
-                                "Dispatch station",
-                                "Hanoi",
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "DSP-" + suffix,
+                                                "Dispatch station",
+                                                "Hanoi",
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         previousId = uav("old", station);
         replacementId = uav("new", station);
         equipmentId =
-                equipment
-                        .save(
-                                new Equipment(
-                                        "Dispatch battery", EquipmentType.BATTERY, null, station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Dispatch battery",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(equipmentId, new QuantityRequest(8, "Fixture"), admin.getUsername());
     }
@@ -234,14 +241,16 @@ class MissionResourceRedispatchIntegrationTest {
     void stationChangeRequiresExplicitReleaseAndRetainsOperator() {
         Long id = allocated(previousId, true);
         Station target =
-                stations.save(
-                        StationOperations.create(
-                                "NEW-" + suffix,
-                                "New station",
-                                null,
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "NEW-" + suffix,
+                                                "New station",
+                                                null,
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         var before = snapshot(id);
         assertEquals(
                 "MISSION_STATION_RESOURCES_CONFLICT",
@@ -272,14 +281,16 @@ class MissionResourceRedispatchIntegrationTest {
     void stationReplacementCannotBypassRedispatchOrUseInactiveStation() {
         Long id = confirmed(3);
         Station target =
-                stations.save(
-                        StationOperations.create(
-                                "OFF-" + suffix,
-                                "Inactive",
-                                null,
-                                null,
-                                null,
-                                StationStatus.INACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "OFF-" + suffix,
+                                                "Inactive",
+                                                null,
+                                                null,
+                                                null,
+                                                StationStatus.INACTIVE)));
         assertThrows(
                 SystemException.class,
                 () ->
@@ -308,13 +319,14 @@ class MissionResourceRedispatchIntegrationTest {
                         "SELECT count(*) FROM mission_equipment_reservations WHERE id=? AND released=true",
                         original));
         Long alternate =
-                equipment
-                        .save(
-                                new Equipment(
-                                        "Replacement battery",
-                                        EquipmentType.BATTERY,
-                                        null,
-                                        station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Replacement battery",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(alternate, new QuantityRequest(5, "Fixture"), admin.getUsername());
         missions.redispatchEquipment(
@@ -425,17 +437,25 @@ class MissionResourceRedispatchIntegrationTest {
                         missions.redispatchEquipment(
                                 id, equipmentChange(id, original, equipmentId, 99), auth(admin)));
         Station other =
-                stations.save(
-                        StationOperations.create(
-                                "E-" + suffix,
-                                "Elsewhere",
-                                null,
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "E-" + suffix,
+                                                "Elsewhere",
+                                                null,
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         Long wrong =
-                equipment
-                        .save(new Equipment("Wrong base", EquipmentType.BATTERY, null, other))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Wrong base",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        other)))
                         .getId();
         inventory.stockIn(wrong, new QuantityRequest(5, "Fixture"), admin.getUsername());
         before = snapshot(id);
@@ -602,10 +622,14 @@ class MissionResourceRedispatchIntegrationTest {
         missions.reserveEquipment(
                 b, new ResourceAssignmentRequest(equipmentId, 2, "Other"), auth(admin));
         Long alternate =
-                equipment
-                        .save(
-                                new Equipment(
-                                        "Shared replacement", EquipmentType.BATTERY, null, station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Shared replacement",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(alternate, new QuantityRequest(3, "Fixture"), admin.getUsername());
         var requestA = equipmentChange(a, reservation(a), alternate, 3);
@@ -770,21 +794,23 @@ class MissionResourceRedispatchIntegrationTest {
     private Long uav(String name, Station home) {
         Uav uav = new Uav("Dispatch test", "DSP-" + suffix + "-" + name, "Test");
         uav.setStation(home);
-        return uavs.save(uav).getId();
+        return TestTx.call(() -> uavs.save(uav)).getId();
     }
 
     private AppUser user(String name, UserRole role) {
         String username = name + suffix;
-        return users.save(
-                new AppUser(
-                        username,
-                        username + "@example.invalid",
-                        "fixture-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        username,
+                                        username + "@example.invalid",
+                                        "fixture-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser user) {

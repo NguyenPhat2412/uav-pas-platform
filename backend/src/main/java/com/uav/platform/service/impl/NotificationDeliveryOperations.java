@@ -70,7 +70,7 @@ public class NotificationDeliveryOperations {
                     NotificationType.PAYMENT);
 
     private final ObjectMapper json = new ObjectMapper();
-    private final IPushDeviceTokenDao pushTokenRepository;
+    private final IPushDeviceTokenDao pushTokenDao;
     private final ObjectProvider<AuthMailService> authMailProvider;
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
     private final ExecutorService defaultExecutor;
@@ -93,14 +93,14 @@ public class NotificationDeliveryOperations {
 
     @Autowired
     public NotificationDeliveryOperations(
-            @Autowired(required = false) IPushDeviceTokenDao pushTokenRepository,
+            @Autowired(required = false) IPushDeviceTokenDao pushTokenDao,
             @Autowired(required = false) ObjectProvider<AuthMailService> authMailProvider,
             @Autowired(required = false) ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${app.push.enabled:false}") boolean pushEnabled,
             @Value("${app.push.expo-url:https://exp.host/--/api/v2/push/send}") String expoPushUrl,
             @Value("${app.push.access-token:}") String expoAccessToken,
             @Value("${app.mail.from:no-reply@uav.all1.vn}") String fromAddress) {
-        this.pushTokenRepository = pushTokenRepository;
+        this.pushTokenDao = pushTokenDao;
         this.authMailProvider = authMailProvider;
         this.mailSenderProvider = mailSenderProvider;
         this.pushEnabled = pushEnabled;
@@ -244,14 +244,14 @@ public class NotificationDeliveryOperations {
     void dispatchExpoPush(NotificationDeliveryPayload payload) throws Exception {
         if (Boolean.FALSE.equals(payload.mobilePushAllowed())
                 || !pushEnabled
-                || pushTokenRepository == null
+                || pushTokenDao == null
                 || payload.userId() == null
                 || expoPushUrl == null
                 || expoPushUrl.isBlank()) {
             return;
         }
         List<PushDeviceToken> activeTokens =
-                pushTokenRepository.findByUserIdAndActiveTrue(payload.userId());
+                pushTokenDao.findByUserIdAndActiveTrue(payload.userId());
         if (activeTokens == null || activeTokens.isEmpty()) {
             return;
         }
@@ -346,7 +346,7 @@ public class NotificationDeliveryOperations {
         if (token == null || !token.isActive()) return;
         token.setActive(false);
         token.setLastSeenAt(LocalDateTime.now());
-        pushTokenRepository.save(token);
+        pushTokenDao.save(token);
     }
 
     void dispatchOperationalEmail(NotificationDeliveryPayload payload) throws Exception {

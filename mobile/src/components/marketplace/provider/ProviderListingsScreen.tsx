@@ -1,13 +1,11 @@
 import React, {useState} from 'react';
-import {Image, StyleSheet, View} from 'react-native';
-import {Award, Layers, Package, Pause, Plane, Play, Plus, Send, Tag, Trash2, X} from 'lucide-react-native';
-import {resolveListingCoverSource} from '@/components/marketplace/catalog/listing-cover';
+import {StyleSheet, View} from 'react-native';
+import {useRouter} from 'expo-router';
+import {Award, Layers, Package, Plane, Plus, Send, Tag, X} from 'lucide-react-native';
+import {ProviderListingCard} from '@/components/marketplace/provider/ProviderListingCard';
 import {ProviderTemplateQuickCard} from '@/components/marketplace/provider/ProviderTemplateQuickCard';
 import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
-import {cleanEntityName} from '@/utils/clean-text';
 import {
-    AppText,
-    Badge,
     Button,
     Card,
     ChipGroup,
@@ -29,39 +27,71 @@ import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
     extractActionableError,
-    formatVndCompact,
     initialListingForm,
     LISTING_TYPE_OPTIONS,
-    listingTypeLabel,
-    moderationStatusLabel,
     PRICING_MODEL_OPTIONS,
-    pricingUnitLabel,
 } from '@/shared/forms/marketplace-forms';
 import {missionTypes} from '@/shared/forms/mission-form';
 import {displayLabel} from '@/shared/lib/presentation';
 import type {
     ListingType,
+    MarketplaceListing,
     MarketplaceListingUpsertInput,
     PricingModel,
 } from '@/shared/types/marketplace.types';
 import type {MissionType} from '@/shared/types/mission.types';
-import {colors, radius, spacing} from '@/styles/tokens';
+import {spacing} from '@/styles/tokens';
 
 type CreateMode = 'TEMPLATE' | 'CUSTOM';
 
 export function ProviderListingsScreen() {
     const {t} = useI18n();
     const toast = useToast();
+    const router = useRouter();
     const {defaultServiceRadiusKm} = useSiteInfo();
     const profileQuery = useMyProviderProfile();
     const listingsQuery = useMyProviderListings();
     const mutations = useProviderStudioMutations();
 
     const [showCreate, setShowCreate] = useState(false);
+    const [editingId, setEditingId] = useState<number | null>(null);
     const [createMode, setCreateMode] = useState<CreateMode>('TEMPLATE');
     const [form, setForm] = useState<MarketplaceListingUpsertInput>(() =>
         initialListingForm(profileQuery.data?.province ?? 'Hà Nội', defaultServiceRadiusKm),
     );
+
+    const resetForm = () => {
+        setEditingId(null);
+        setShowCreate(false);
+        setCreateMode('TEMPLATE');
+        setForm(initialListingForm(profileQuery.data?.province ?? 'Hà Nội', defaultServiceRadiusKm));
+    };
+
+    const startEditing = (item: MarketplaceListing) => {
+        setEditingId(item.id);
+        setCreateMode('CUSTOM');
+        setForm({
+            categoryServiceId: item.categoryServiceId ?? undefined,
+            title: item.title,
+            summary: item.summary ?? '',
+            description: item.description ?? '',
+            listingType: item.listingType,
+            missionType: item.missionType,
+            pricingModel: item.pricingModel,
+            basePriceVnd: Number(item.basePriceVnd ?? 0),
+            minBookingUnits: Number(item.minBookingUnits ?? 1),
+            securityDepositVnd: Number(item.securityDepositVnd ?? 0),
+            province: item.province || profileQuery.data?.province || 'Hà Nội',
+            serviceRadiusKm: item.serviceRadiusKm ?? defaultServiceRadiusKm,
+            equipmentSpecs: item.equipmentSpecs ?? '',
+            deliverablesSummary: item.deliverablesSummary ?? '',
+            coverImageUrl: item.coverImageUrl ?? undefined,
+            onSiteSlaHours: item.onSiteSlaHours ?? undefined,
+            deliverySlaHours: item.deliverySlaHours ?? undefined,
+            submitForReview: true,
+        });
+        setShowCreate(true);
+    };
 
     const set = <K extends keyof MarketplaceListingUpsertInput>(
         key: K,
@@ -93,12 +123,30 @@ export function ProviderListingsScreen() {
             toast.show(t('mobile.provider.listingTitleRequired'), 'error');
             return;
         }
+        const payload: MarketplaceListingUpsertInput = {
+            ...form,
+            title: form.title.trim(),
+            province: form.province.trim() || 'Hà Nội',
+            submitForReview: true,
+        };
+        if (editingId != null) {
+            mutations.updateListing.mutate(
+                {id: editingId, payload},
+                {
+                    onSuccess: () => {
+                        resetForm();
+                        toast.show(t('mobile.provider.listingUpdatedToast'), 'success');
+                    },
+                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                },
+            );
+            return;
+        }
         mutations.createListing.mutate(
-            {...form, title: form.title.trim(), province: form.province.trim() || 'Hà Nội', submitForReview: true},
+            payload,
             {
                 onSuccess: () => {
-                    setShowCreate(false);
-                    setForm(initialListingForm(profileQuery.data?.province ?? 'Hà Nội', defaultServiceRadiusKm));
+                    resetForm();
                     toast.show(t('mobile.provider.listingCreatedToast'), 'success');
                 },
                 onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
@@ -116,22 +164,27 @@ export function ProviderListingsScreen() {
                 icon={showCreate ? X : Plus}
                 tone={showCreate ? 'secondary' : 'primary'}
                 label={showCreate ? t('common.cancel') : t('mobile.provider.newListingBtn')}
-                onPress={() => setShowCreate(prev => !prev)}
+                onPress={() => {
+                    if (showCreate) resetForm();
+                    else setShowCreate(true);
+                }}
             />
 
             {showCreate ? (
                 <Card>
-                    <SectionTitle title={t('mobile.provider.newListingBtn')}/>
-                    <ChipGroup<CreateMode>
-                        value={createMode}
-                        onChange={setCreateMode}
-                        options={[
-                            {value: 'TEMPLATE', label: t('mobile.overnight.fromTemplateBtn')},
-                            {value: 'CUSTOM', label: t('mobile.overnight.customListingBtn')},
-                        ]}
-                    />
+                    <SectionTitle title={editingId != null ? t('mobile.provider.editListingTitle') : t('mobile.provider.newListingBtn')}/>
+                    {editingId == null ? (
+                        <ChipGroup<CreateMode>
+                            value={createMode}
+                            onChange={setCreateMode}
+                            options={[
+                                {value: 'TEMPLATE', label: t('mobile.overnight.fromTemplateBtn')},
+                                {value: 'CUSTOM', label: t('mobile.overnight.customListingBtn')},
+                            ]}
+                        />
+                    ) : null}
 
-                    {createMode === 'TEMPLATE' ? (
+                    {editingId == null && createMode === 'TEMPLATE' ? (
                         <ProviderTemplateQuickCard
                             defaultProvince={profileQuery.data?.province ?? 'Hà Nội'}
                             defaultRadiusKm={defaultServiceRadiusKm}
@@ -200,6 +253,14 @@ export function ProviderListingsScreen() {
                                     />
                                 </View>
                             </View>
+                            {(form.listingType === 'WET_LEASE' || form.listingType === 'DRY_LEASE') ? (
+                                <TextField
+                                    label={t('mobile.provider.securityDepositInputLabel')} optional
+                                    keyboardType="number-pad"
+                                    value={String(form.securityDepositVnd ?? 0)}
+                                    onChangeText={val => set('securityDepositVnd', Number(val) || 0)}
+                                />
+                            ) : null}
                             <TextField
                                 label={t('mobile.marketplace.equipmentLabel')} optional
                                 value={form.equipmentSpecs ?? ''}
@@ -212,8 +273,8 @@ export function ProviderListingsScreen() {
                             />
                             <Button
                                 icon={Send}
-                                loading={mutations.createListing.isPending}
-                                label={t('mobile.provider.publishListingBtn')}
+                                loading={mutations.createListing.isPending || mutations.updateListing.isPending}
+                                label={editingId != null ? t('mobile.provider.saveListingBtn') : t('mobile.provider.publishListingBtn')}
                                 onPress={submitListing}
                             />
                         </>
@@ -245,88 +306,25 @@ export function ProviderListingsScreen() {
                     }
                 />
             ) : (
-                listings.map(item => {
-                    const cover = resolveListingCoverSource(item);
-                    const cleanTitle = cleanEntityName(item.title);
-                    return (
-                        <Card key={item.id} style={styles.itemCard}>
-                            <View style={styles.itemTop}>
-                                {cover ? (
-                                    <Image source={cover} style={styles.thumb} resizeMode="cover" accessibilityLabel={cleanTitle}/>
-                                ) : (
-                                    <View style={styles.thumbFallback}>
-                                        <Layers size={22} color={colors.primary}/>
-                                    </View>
-                                )}
-                                <View style={styles.flex}>
-                                    <View style={styles.badgeRow}>
-                                        <Badge
-                                            label={listingTypeLabel(item.listingType)}
-                                            background={colors.slateLight}
-                                            color={colors.slateDark}
-                                        />
-                                        <Badge
-                                            label={moderationStatusLabel(item.moderationStatus)}
-                                            background={
-                                                item.moderationStatus === 'PUBLISHED'
-                                                    ? colors.primaryLight
-                                                    : item.moderationStatus === 'REJECTED'
-                                                      ? colors.dangerLight
-                                                      : colors.warningLight
-                                            }
-                                            color={
-                                                item.moderationStatus === 'PUBLISHED'
-                                                    ? colors.primary
-                                                    : item.moderationStatus === 'REJECTED'
-                                                      ? colors.danger
-                                                      : colors.warning
-                                            }
-                                        />
-                                    </View>
-                                    <AppText variant="title" numberOfLines={2} style={styles.itemTitle}>
-                                        {cleanTitle}
-                                    </AppText>
-                                    <AppText variant="title" style={styles.price} numberOfLines={1}>
-                                        {formatVndCompact(item.basePriceVnd)} / {pricingUnitLabel(item.pricingModel)}
-                                    </AppText>
-                                </View>
-                            </View>
-
-                            {item.moderationNote ? (
-                                <AppText variant="caption" style={styles.danger}>
-                                    {item.moderationNote}
-                                </AppText>
-                            ) : null}
-
-                            <View style={styles.row}>
-                                {(item.moderationStatus === 'PUBLISHED' || item.moderationStatus === 'PAUSED') && (
-                                    <Button
-                                        size="sm"
-                                        tone="secondary"
-                                        style={styles.flex}
-                                        icon={item.moderationStatus === 'PAUSED' ? Play : Pause}
-                                        loading={mutations.toggleListingPause.isPending && mutations.toggleListingPause.variables === item.id}
-                                        label={item.moderationStatus === 'PAUSED' ? t('mobile.provider.resumeListingBtn') : t('mobile.provider.pauseListingBtn')}
-                                        onPress={() => mutations.toggleListingPause.mutate(item.id)}
-                                    />
-                                )}
-                                <Button
-                                    size="sm"
-                                    tone="ghost"
-                                    icon={Trash2}
-                                    loading={mutations.deleteListing.isPending && mutations.deleteListing.variables === item.id}
-                                    label={t('mobile.overnight.deleteListingBtn')}
-                                    onPress={() =>
-                                        mutations.deleteListing.mutate(item.id, {
-                                            onSuccess: () => toast.show(t('mobile.overnight.listingDeletedToast'), 'info'),
-                                            onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
-                                        })
-                                    }
-                                />
-                            </View>
-                        </Card>
-                    );
-                })
+                listings.map(item => (
+                    <ProviderListingCard
+                        key={item.id}
+                        item={item}
+                        togglingPause={mutations.toggleListingPause.isPending && mutations.toggleListingPause.variables === item.id}
+                        deleting={mutations.deleteListing.isPending && mutations.deleteListing.variables === item.id}
+                        onPreview={() =>
+                            router.push({pathname: '/customer/marketplace/[slug]', params: {slug: item.slug}})
+                        }
+                        onEdit={() => startEditing(item)}
+                        onTogglePause={() => mutations.toggleListingPause.mutate(item.id)}
+                        onDelete={() =>
+                            mutations.deleteListing.mutate(item.id, {
+                                onSuccess: () => toast.show(t('mobile.overnight.listingDeletedToast'), 'info'),
+                                onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                            })
+                        }
+                    />
+                ))
             )}
             <IllustrativeFooterNote/>
         </Screen>
@@ -334,21 +332,6 @@ export function ProviderListingsScreen() {
 }
 
 const styles = StyleSheet.create({
-    itemCard: {padding: spacing.md, gap: spacing.sm},
-    itemTop: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
-    thumb: {width: 72, height: 72, borderRadius: radius.control, backgroundColor: colors.slateLight},
-    thumbFallback: {
-        width: 72,
-        height: 72,
-        borderRadius: radius.control,
-        backgroundColor: colors.primaryLight,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    itemTitle: {fontSize: 15, lineHeight: 20, marginTop: spacing.xs},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
-    badgeRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
-    price: {color: colors.primary, fontWeight: '800', marginTop: spacing.xxs},
-    danger: {color: colors.danger, fontWeight: '600'},
 });

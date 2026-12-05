@@ -247,6 +247,38 @@ class ArchitecturePackageTest {
         }
     }
 
+    @Test
+    void daoLayerEnforcesCleanBoundariesWithoutTransactionalOrRawObjectArrays() throws IOException {
+        Pattern repoFieldPattern =
+                Pattern.compile("\\bI[A-Z][A-Za-z0-9]*Dao\\s+[a-z][A-Za-z0-9]*Repository\\b");
+        for (Path file : javaFiles(MAIN_SOURCE).toList()) {
+            String relative =
+                    MAIN_SOURCE
+                            .relativize(file)
+                            .toString()
+                            .replace(file.getFileSystem().getSeparator(), "/");
+            String source = Files.readString(file);
+            if (relative.startsWith("com/uav/platform/dao/")) {
+                assertFalse(
+                        source.contains("@Transactional"),
+                        "Transaction boundaries belong in the service layer, not in DAO: "
+                                + relative);
+                assertFalse(
+                        source.contains("Object[]"),
+                        "DAO layer must return typed Record projections instead of Object[]: "
+                                + relative);
+            } else if (!relative.startsWith("com/uav/platform/config/")) {
+                assertFalse(
+                        source.contains("jakarta.persistence.EntityManager"),
+                        "EntityManager must stay encapsulated inside config/ and dao/: "
+                                + relative);
+            }
+            assertFalse(
+                    repoFieldPattern.matcher(source).find(),
+                    "DAO fields and parameters must use *Dao naming, not *Repository: " + relative);
+        }
+    }
+
     private Stream<Path> javaFiles(Path root) throws IOException {
         return Files.walk(root)
                 .filter(path -> Files.isRegularFile(path) && path.toString().endsWith(".java"));

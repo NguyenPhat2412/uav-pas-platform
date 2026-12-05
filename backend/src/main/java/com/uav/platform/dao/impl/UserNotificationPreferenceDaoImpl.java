@@ -7,8 +7,6 @@ import com.uav.platform.enums.NotificationModuleCode;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,9 +16,6 @@ import java.util.Optional;
 public class UserNotificationPreferenceDaoImpl
         extends HibernateGenericDao<Long, UserNotificationPreference>
         implements IUserNotificationPreferenceDao {
-
-    private static final Logger logger =
-            LoggerFactory.getLogger(UserNotificationPreferenceDaoImpl.class);
 
     public UserNotificationPreferenceDaoImpl(final EntityManager entityManager) {
         super(UserNotificationPreference.class, entityManager);

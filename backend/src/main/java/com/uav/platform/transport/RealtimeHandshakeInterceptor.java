@@ -34,9 +34,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RealtimeHandshakeInterceptor implements HandshakeInterceptor {
 
-    private final IUserDao userRepository;
+    private final IUserDao userDao;
     private final PermissionService permissionService;
-    private final ISupportThreadDao supportThreadRepository;
+    private final ISupportThreadDao supportThreadDao;
 
     @Override
     public boolean beforeHandshake(
@@ -59,7 +59,7 @@ public class RealtimeHandshakeInterceptor implements HandshakeInterceptor {
                 && !ANONYMOUS_USER.equals(auth.getName())
                 && auth.getName() != null
                 && !auth.getName().isBlank()) {
-            AppUser user = userRepository.findByUsername(auth.getName()).orElse(null);
+            AppUser user = userDao.findByUsername(auth.getName()).orElse(null);
             if (user != null && user.getStatus() == UserStatus.ACTIVE && !user.isManualLocked()) {
                 userId = user.getId();
                 username = user.getUsername();
@@ -79,7 +79,7 @@ public class RealtimeHandshakeInterceptor implements HandshakeInterceptor {
             if (tokenParam != null && !tokenParam.isBlank()) {
                 String trimmed = tokenParam.trim();
                 if (trimmed.length() <= 64
-                        && supportThreadRepository.findByVisitorToken(trimmed).isPresent()) {
+                        && supportThreadDao.findByVisitorToken(trimmed).isPresent()) {
                     validatedVisitorToken = trimmed;
                 }
             }

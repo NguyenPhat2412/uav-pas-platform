@@ -107,6 +107,18 @@ export function useCustomerBillingRealtime(enabled = true) {
     };
 }
 
+/** Lightweight query for the signed-in user's current service plan & quota (safe for sidebars and gates). */
+export function useMyQuota(enabled = true) {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: billingKeys.customer(user?.id, 'quota'),
+        queryFn: ({signal}) => customerBillingService.quota(signal),
+        enabled: !!user && enabled,
+        staleTime: 60_000,
+        retry: false,
+    });
+}
+
 /** The signed-in customer's quota, invoices and the plans they can switch to. */
 export function useBilling(invoicePage = 0) {
     const {user} = useAuth();

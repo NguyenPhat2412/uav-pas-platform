@@ -6,16 +6,12 @@ import com.uav.platform.entity.Project;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
 public class ProjectDaoImpl extends HibernateGenericDao<Long, Project> implements IProjectDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(ProjectDaoImpl.class);
 
     public ProjectDaoImpl(final EntityManager entityManager) {
         super(Project.class, entityManager);

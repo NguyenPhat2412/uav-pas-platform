@@ -19,6 +19,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.DeviceKeyService;
 import com.uav.platform.service.UavService;
 import com.uav.platform.service.impl.SystemConfigurationOperations;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,16 +60,18 @@ class PlatformDeviceKeyIntegrationTest {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         String s = UUID.randomUUID().toString().substring(0, 8);
         admin =
-                users.save(
-                        new AppUser(
-                                "dk_admin_" + s,
-                                "dk_admin_" + s + "@example.invalid",
-                                "synthetic-placeholder",
-                                null,
-                                null,
-                                null,
-                                UserRole.ROLE_ADMIN,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "dk_admin_" + s,
+                                                "dk_admin_" + s + "@example.invalid",
+                                                "synthetic-placeholder",
+                                                null,
+                                                null,
+                                                null,
+                                                UserRole.ROLE_ADMIN,
+                                                UserStatus.ACTIVE)));
         uavId =
                 uavs.create(new UavRequest("Key test", "DK-" + s, "Synthetic"), admin.getUsername())
                         .id();
@@ -198,7 +201,7 @@ class PlatformDeviceKeyIntegrationTest {
                         .findFirst()
                         .orElseThrow();
         row.setExpiresAt(LocalDateTime.now().minusMinutes(1));
-        keyRepository.save(row);
+        TestTx.call(() -> keyRepository.save(row));
         mvc.perform(telemetry(uavId, expired)).andExpect(status().isUnauthorized());
     }
 
@@ -243,46 +246,54 @@ class PlatformDeviceKeyIntegrationTest {
         String s = UUID.randomUUID().toString().substring(0, 6);
         settings.findByConfigKey("contact.dispatch_hotline").ifPresent(settings::delete);
         settings.findByConfigKey("contact.zalo_phone").ifPresent(settings::delete);
-        settings.save(
-                SystemConfigurationOperations.createTyped(
-                        "contact.dispatch_hotline",
-                        "1900 1234",
-                        "CONTACT",
-                        SettingValueType.PHONE,
-                        null,
-                        null,
-                        null,
-                        true));
-        settings.save(
-                SystemConfigurationOperations.createTyped(
-                        "contact.zalo_phone",
-                        "0983549821",
-                        "CONTACT",
-                        SettingValueType.PHONE,
-                        null,
-                        null,
-                        null,
-                        true));
-        settings.save(
-                SystemConfigurationOperations.createTyped(
-                        "private.secret_" + s,
-                        "do-not-leak",
-                        "OPERATIONS",
-                        SettingValueType.STRING,
-                        null,
-                        null,
-                        null,
-                        false));
-        settings.save(
-                SystemConfigurationOperations.createTyped(
-                        "contact.blank_" + s,
-                        "",
-                        "CONTACT",
-                        SettingValueType.STRING,
-                        null,
-                        null,
-                        null,
-                        true));
+        TestTx.call(
+                () ->
+                        settings.save(
+                                SystemConfigurationOperations.createTyped(
+                                        "contact.dispatch_hotline",
+                                        "1900 1234",
+                                        "CONTACT",
+                                        SettingValueType.PHONE,
+                                        null,
+                                        null,
+                                        null,
+                                        true)));
+        TestTx.call(
+                () ->
+                        settings.save(
+                                SystemConfigurationOperations.createTyped(
+                                        "contact.zalo_phone",
+                                        "0983549821",
+                                        "CONTACT",
+                                        SettingValueType.PHONE,
+                                        null,
+                                        null,
+                                        null,
+                                        true)));
+        TestTx.call(
+                () ->
+                        settings.save(
+                                SystemConfigurationOperations.createTyped(
+                                        "private.secret_" + s,
+                                        "do-not-leak",
+                                        "OPERATIONS",
+                                        SettingValueType.STRING,
+                                        null,
+                                        null,
+                                        null,
+                                        false)));
+        TestTx.call(
+                () ->
+                        settings.save(
+                                SystemConfigurationOperations.createTyped(
+                                        "contact.blank_" + s,
+                                        "",
+                                        "CONTACT",
+                                        SettingValueType.STRING,
+                                        null,
+                                        null,
+                                        null,
+                                        true)));
         String body =
                 mvc.perform(get("/api/v1/public/site-info"))
                         .andExpect(status().isOk())
@@ -301,16 +312,18 @@ class PlatformDeviceKeyIntegrationTest {
     @Test
     void settingsHistoryEndpointListsChanges() throws Exception {
         String key = "uav.test_threshold_" + UUID.randomUUID().toString().substring(0, 6);
-        settings.save(
-                SystemConfigurationOperations.createTyped(
-                        key,
-                        "10",
-                        "SAFETY",
-                        SettingValueType.INTEGER,
-                        java.math.BigDecimal.ONE,
-                        java.math.BigDecimal.valueOf(50),
-                        null,
-                        false));
+        TestTx.call(
+                () ->
+                        settings.save(
+                                SystemConfigurationOperations.createTyped(
+                                        key,
+                                        "10",
+                                        "SAFETY",
+                                        SettingValueType.INTEGER,
+                                        java.math.BigDecimal.ONE,
+                                        java.math.BigDecimal.valueOf(50),
+                                        null,
+                                        false)));
         mvc.perform(
                         put("/api/v1/settings/" + key)
                                 .with(authentication(adminAuth()))

@@ -6,10 +6,7 @@ import com.uav.platform.entity.PushDeviceToken;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class PushDeviceTokenDaoImpl extends HibernateGenericDao<Long, PushDeviceToken>
         implements IPushDeviceTokenDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(PushDeviceTokenDaoImpl.class);
 
     public PushDeviceTokenDaoImpl(final EntityManager entityManager) {
         super(PushDeviceToken.class, entityManager);
@@ -39,7 +34,6 @@ public class PushDeviceTokenDaoImpl extends HibernateGenericDao<Long, PushDevice
     }
 
     @Override
-    @Transactional
     public void deleteByUserId(Long userId) {
         hqlMutation("delete from PushDeviceToken e where e.user.id = :userId")
                 .setParameter("userId", userId)

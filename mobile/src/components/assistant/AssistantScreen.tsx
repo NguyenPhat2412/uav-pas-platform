@@ -5,6 +5,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AlertCircle, ArrowUp, Check, CheckCheck, Clock, Trash2} from 'lucide-react-native';
 import {AppText, ChipGroup, LoadingState, ScaledText} from '@/components/ui';
 import {AssistantMascot} from '@/components/assistant/AssistantMascot';
+import {MobilePlanUpgradeGate} from '@/components/billing/MobilePlanUpgradeGate';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {useAssistantChat, useAssistantInfo} from '@/hooks/useAssistant';
 import {useAssistantThread} from '@/providers/AssistantContext';
@@ -163,7 +164,8 @@ export function AssistantScreen() {
     return (
         <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
             {header}
-            <AppBackground/>
+            <MobilePlanUpgradeGate requiredPlan="PRO" featureKey="featureAssistant" requiresSarAi>
+                <AppBackground/>
             <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" directionalLockEnabled alwaysBounceHorizontal={false} showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled"
                         onContentSizeChange={() => scroll.current?.scrollToEnd({animated: true})}>
@@ -215,6 +217,7 @@ export function AssistantScreen() {
                     </Pressable>
                 </View>
             </View>
+            </MobilePlanUpgradeGate>
         </KeyboardAvoidingView>
     );
 }

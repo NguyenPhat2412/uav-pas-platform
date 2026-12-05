@@ -43,8 +43,8 @@ final class AuthOtpTokenOperations {
 
     private static final int MAX_OTP_ATTEMPTS = 5;
 
-    private final IUserDao userRepository;
-    private final IAuthOtpTokenDao otpTokenRepository;
+    private final IUserDao userDao;
+    private final IAuthOtpTokenDao otpTokenDao;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenService refreshTokenService;
@@ -61,8 +61,8 @@ final class AuthOtpTokenOperations {
     private final MailOtpSettingsService mailOtpSettings;
 
     AuthOtpTokenOperations(
-            IUserDao userRepository,
-            IAuthOtpTokenDao otpTokenRepository,
+            IUserDao userDao,
+            IAuthOtpTokenDao otpTokenDao,
             PasswordEncoder passwordEncoder,
             JwtTokenProvider jwtTokenProvider,
             RefreshTokenService refreshTokenService,
@@ -77,8 +77,8 @@ final class AuthOtpTokenOperations {
             SessionTerminationService sessionTermination,
             AuthSessionLock sessionLock,
             MailOtpSettingsService mailOtpSettings) {
-        this.userRepository = userRepository;
-        this.otpTokenRepository = otpTokenRepository;
+        this.userDao = userDao;
+        this.otpTokenDao = otpTokenDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenService = refreshTokenService;
@@ -109,17 +109,15 @@ final class AuthOtpTokenOperations {
         if (username == null || username.isBlank()) {
             throw SystemException.unauthorized("Authentication required");
         }
-        return userRepository
-                .findByUsername(username)
-                .or(() -> userRepository.findByEmail(username))
+        return userDao.findByUsername(username)
+                .or(() -> userDao.findByEmail(username))
                 .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
     }
 
     AppUser tokenUser(AuthOtpToken token) {
         AppUser user = token.getUser();
         if (user != null) return user;
-        return userRepository
-                .findByEmail(token.getEmail())
+        return userDao.findByEmail(token.getEmail())
                 .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
     }
 
@@ -189,7 +187,7 @@ final class AuthOtpTokenOperations {
 
     AuthOtpToken createTotpChallengeToken(AppUser user) {
         invalidateExistingTokens(user.getEmail(), AuthOtpServiceImpl.PURPOSE_LOGIN_2FA);
-        return otpTokenRepository.save(
+        return otpTokenDao.save(
                 AuthOtpOperations.buildTotpChallengeToken(user, effectiveOtpTtlMinutes()));
     }
 
@@ -225,7 +223,7 @@ final class AuthOtpTokenOperations {
         String challengeToken = UUID.randomUUID().toString();
         int ttlMinutes = effectiveOtpTtlMinutes();
 
-        otpTokenRepository.save(
+        otpTokenDao.save(
                 AuthOtpOperations.buildOtpToken(
                         user,
                         email,
@@ -246,7 +244,7 @@ final class AuthOtpTokenOperations {
     IssuedChallenge issueDecoyResetToken(String email) {
         invalidateExistingTokens(email, AuthOtpServiceImpl.PURPOSE_PASSWORD_RESET);
         String challengeToken = UUID.randomUUID().toString();
-        otpTokenRepository.save(
+        otpTokenDao.save(
                 AuthOtpOperations.buildDecoyResetToken(
                         email,
                         passwordEncoder.encode(AuthOtpOperations.decoyResetSecret()),
@@ -267,15 +265,15 @@ final class AuthOtpTokenOperations {
     AuthOtpToken resolveActiveToken(String challengeToken, String email, String expectedPurpose) {
         Optional<AuthOtpToken> candidate = Optional.empty();
         if (challengeToken != null && !challengeToken.isBlank()) {
-            candidate = otpTokenRepository.findByChallengeTokenForUpdate(challengeToken.trim());
+            candidate = otpTokenDao.findByChallengeTokenForUpdate(challengeToken.trim());
         } else if (email != null && !email.isBlank()) {
             candidate =
-                    otpTokenRepository
+                    otpTokenDao
                             .findFirstByEmailIgnoreCaseAndPurposeAndConsumedAtIsNullOrderByCreatedAtDesc(
                                     email.trim(), expectedPurpose)
                             .flatMap(
                                     t ->
-                                            otpTokenRepository.findByChallengeTokenForUpdate(
+                                            otpTokenDao.findByChallengeTokenForUpdate(
                                                     t.getChallengeToken()));
         }
         AuthOtpToken token =
@@ -299,7 +297,7 @@ final class AuthOtpTokenOperations {
 
     void consume(AuthOtpToken token) {
         token.setConsumedAt(LocalDateTime.now());
-        otpTokenRepository.save(token);
+        otpTokenDao.save(token);
     }
 
     void incrementChallengeAttempt(AuthOtpToken token) {
@@ -307,19 +305,18 @@ final class AuthOtpTokenOperations {
         if (token.getAttempts() >= effectiveMaxOtpAttempts()) {
             token.setConsumedAt(LocalDateTime.now());
         }
-        otpTokenRepository.save(token);
+        otpTokenDao.save(token);
     }
 
     private void invalidateExistingTokens(String email, String purpose) {
         List<AuthOtpToken> active =
-                otpTokenRepository.findByEmailIgnoreCaseAndPurposeAndConsumedAtIsNull(
-                        email, purpose);
+                otpTokenDao.findByEmailIgnoreCaseAndPurposeAndConsumedAtIsNull(email, purpose);
         LocalDateTime now = LocalDateTime.now();
         for (AuthOtpToken existing : active) {
             existing.setConsumedAt(now);
         }
         if (!active.isEmpty()) {
-            otpTokenRepository.saveAll(active);
+            otpTokenDao.saveAll(active);
         }
     }
 }

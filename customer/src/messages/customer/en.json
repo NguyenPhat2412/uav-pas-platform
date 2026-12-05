@@ -22,6 +22,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "analytics": "Advanced Analytics",
     "services": "Service Shop",
     "projects": "My Projects",
     "training": "User guide",

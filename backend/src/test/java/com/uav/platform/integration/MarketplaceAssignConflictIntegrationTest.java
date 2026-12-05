@@ -33,6 +33,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -251,10 +252,10 @@ class MarketplaceAssignConflictIntegrationTest {
         // cancelling C unblocks B (10:00-12:00) -> 200
         Mission loadedA = missions.findById(orderA.getId()).orElseThrow();
         loadedA.setStatus(MissionStatus.COMPLETED);
-        missions.save(loadedA);
+        TestTx.call(() -> missions.save(loadedA));
         Mission loadedC = missions.findById(orderC.getId()).orElseThrow();
         loadedC.setStatus(MissionStatus.CANCELLED);
-        missions.save(loadedC);
+        TestTx.call(() -> missions.save(loadedC));
 
         mvc.perform(
                         post("/api/v1/marketplace/provider/orders/" + orderB.getId() + "/assign")
@@ -340,7 +341,7 @@ class MarketplaceAssignConflictIntegrationTest {
                         prefix + " " + id,
                         UserStatus.ACTIVE);
         u.setRole(role);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private UsernamePasswordAuthenticationToken authToken(AppUser user) {
@@ -393,6 +394,6 @@ class MarketplaceAssignConflictIntegrationTest {
         m.setLocationName("TP. Hồ Chí Minh");
         m.setLatitude(new java.math.BigDecimal("10.7769"));
         m.setLongitude(new java.math.BigDecimal("106.7009"));
-        return missions.save(m);
+        return TestTx.call(() -> missions.save(m));
     }
 }

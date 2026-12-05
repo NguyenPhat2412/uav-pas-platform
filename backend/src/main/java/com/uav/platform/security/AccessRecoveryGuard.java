@@ -7,8 +7,6 @@ import com.uav.platform.error.SystemException;
 import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.impl.UserAccountServiceImpl;
 
-import jakarta.persistence.EntityManager;
-
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -21,17 +19,12 @@ public class AccessRecoveryGuard {
     private final IPermissionDao catalog;
     private final IUserDao users;
     private final ObjectProvider<PermissionService> permissions;
-    private final EntityManager entityManager;
 
     public AccessRecoveryGuard(
-            IPermissionDao catalog,
-            IUserDao users,
-            ObjectProvider<PermissionService> permissions,
-            EntityManager entityManager) {
+            IPermissionDao catalog, IUserDao users, ObjectProvider<PermissionService> permissions) {
         this.catalog = catalog;
         this.users = users;
         this.permissions = permissions;
-        this.entityManager = entityManager;
     }
 
     public long begin() {
@@ -42,7 +35,7 @@ public class AccessRecoveryGuard {
     }
 
     public void finish(long before) {
-        entityManager.flush();
+        users.flush();
         if (before > 0 && countManagers() == 0)
             throw SystemException.conflict(
                     "LAST_ACCESS_MANAGER: retain an active account with USER_MANAGE and USER_PERMISSION_MANAGE");

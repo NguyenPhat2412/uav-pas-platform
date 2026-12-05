@@ -19,6 +19,7 @@ import com.uav.platform.service.AlertCenterService;
 import com.uav.platform.service.DeviceKeyService;
 import com.uav.platform.service.SystemHealthService;
 import com.uav.platform.service.UavService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,16 +52,18 @@ class PlatformAlertCenterIntegrationTest {
 
     private AppUser user(UserRole role) {
         String s = UUID.randomUUID().toString().substring(0, 8);
-        return users.save(
-                new AppUser(
-                        "al_" + s,
-                        "al_" + s + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        "al_" + s,
+                                        "al_" + s + "@example.invalid",
+                                        "synthetic-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private AdminAlertResponse find(List<AdminAlertResponse> items, String id) {

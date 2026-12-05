@@ -6,8 +6,6 @@ import com.uav.platform.entity.SavedFlightSite;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class SavedFlightSiteDaoImpl extends HibernateGenericDao<Long, SavedFlightSite>
         implements ISavedFlightSiteDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(SavedFlightSiteDaoImpl.class);
 
     public SavedFlightSiteDaoImpl(final EntityManager entityManager) {
         super(SavedFlightSite.class, entityManager);

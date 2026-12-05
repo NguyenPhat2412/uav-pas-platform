@@ -48,10 +48,6 @@ export function HomeHeroSection() {
                         {t('publicSite.homeRedesign.heroTitle')}
                     </h1>
 
-                    <p className="m-0 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                        {t('publicSite.homeRedesign.heroSubtitle')}
-                    </p>
-
                     <form
                         onSubmit={onSearch}
                         role="search"

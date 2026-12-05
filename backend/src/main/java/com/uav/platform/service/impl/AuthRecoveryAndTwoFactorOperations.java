@@ -29,17 +29,17 @@ import java.util.OptionalLong;
  */
 final class AuthRecoveryAndTwoFactorOperations {
 
-    private final IUserDao userRepository;
+    private final IUserDao userDao;
     private final PasswordEncoder passwordEncoder;
     private final TotpService totpService;
     private final AuthOtpTokenOperations tokens;
 
     AuthRecoveryAndTwoFactorOperations(
-            IUserDao userRepository,
+            IUserDao userDao,
             PasswordEncoder passwordEncoder,
             TotpService totpService,
             AuthOtpTokenOperations tokens) {
-        this.userRepository = userRepository;
+        this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
         this.totpService = totpService;
         this.tokens = tokens;
@@ -62,9 +62,8 @@ final class AuthRecoveryAndTwoFactorOperations {
         tokens.checkCooldown(email, AuthOtpServiceImpl.PURPOSE_PASSWORD_RESET);
         tokens.limitAccount(AuthRateLimitAction.OTP_ISSUE, email);
         AppUser user =
-                userRepository
-                        .findByEmail(email)
-                        .or(() -> userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(email))
+                userDao.findByEmail(email)
+                        .or(() -> userDao.findFirstByEmailIgnoreCaseOrderByIdAsc(email))
                         .orElse(null);
         IssuedChallenge issued =
                 user != null
@@ -105,7 +104,7 @@ final class AuthRecoveryAndTwoFactorOperations {
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         user.setEmailVerified(true);
         UserAccountServiceImpl.resetFailedAttempts(user);
-        userRepository.save(user);
+        userDao.save(user);
         tokens.terminateSessions(user, "PASSWORD_RESET");
 
         return new MessageResponse("Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay.");
@@ -125,7 +124,7 @@ final class AuthRecoveryAndTwoFactorOperations {
         if (AuthOtpServiceImpl.METHOD_TOTP.equals(method)) {
             String secret = totpService.generateSecret();
             user.setPendingTotpSecret(secret);
-            userRepository.save(user);
+            userDao.save(user);
             String otpauthUri = totpService.buildOtpAuthUri(user.getEmail(), secret);
             return new TwoFactorSetupResponse(
                     AuthOtpServiceImpl.METHOD_TOTP,
@@ -188,7 +187,7 @@ final class AuthRecoveryAndTwoFactorOperations {
             user.setTwoFactorEnabled(true);
             user.setTwoFactorMethod(AuthOtpServiceImpl.METHOD_TOTP);
             user.setEmailVerified(true);
-            userRepository.save(user);
+            userDao.save(user);
             return AuthOtpOperations.to2faStatus(user);
         }
 
@@ -206,7 +205,7 @@ final class AuthRecoveryAndTwoFactorOperations {
         user.setTwoFactorEnabled(true);
         user.setTwoFactorMethod(AuthOtpServiceImpl.METHOD_EMAIL);
         user.setEmailVerified(true);
-        userRepository.save(user);
+        userDao.save(user);
         return AuthOtpOperations.to2faStatus(user);
     }
 
@@ -236,7 +235,7 @@ final class AuthRecoveryAndTwoFactorOperations {
         user.setTwoFactorEnabled(false);
         user.setTwoFactorMethod(AuthOtpServiceImpl.METHOD_EMAIL);
         user.setPendingTotpSecret(null);
-        userRepository.save(user);
+        userDao.save(user);
         return AuthOtpOperations.to2faStatus(user);
     }
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
     Bell as BellIcon,
     CircleHelp,
+    Crown,
     LayoutDashboard,
     PanelLeftClose,
     PanelLeftOpen,
@@ -25,10 +26,13 @@ import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
 import {Badge, Button} from '@/components/ui';
 import {LanguageSwitcher} from '@/components/ui/LanguageSwitcher';
 import {CUSTOMER_SIDEBAR_GROUPS, type CUSTOMER_SIDEBAR_ROUTES, type CustomerNavGroup} from '@/config/sidebar-routes';
+import {useMyQuota} from '@/hooks/useCustomerBilling';
 import type {useSidebarController} from '@/hooks/useSidebarController';
 import {useSidebarCounts} from '@/hooks/useSidebarCounts';
 import {cn} from '@/lib/utils';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {hasPlanAccess, type RequiredPlanTier} from '@/utils/plan-entitlement';
 
 type CustomerRouteItem = (typeof CUSTOMER_SIDEBAR_ROUTES)[number];
 type SidebarController = ReturnType<typeof useSidebarController>;
@@ -60,10 +64,33 @@ export function CustomerNavSidebar({
     searchItems,
 }: CustomerNavSidebarProps) {
     const {t} = useI18n();
+    const {user} = useAuth();
+    const quotaQuery = useMyQuota();
     const counts = useSidebarCounts();
     const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, rail, navList} = sidebar;
     const {openGroups, toggleGroup} = useFoldedNavGroups('uav_customer_nav_open_groups', activeNav?.group);
     const flyout = useCollapsedNavFlyout(railCollapsed);
+
+    const isRouteLocked = (requiredPlan?: RequiredPlanTier) => {
+        if (!requiredPlan || quotaQuery.isPending) return false;
+        return !hasPlanAccess({
+            currentPlanCode: quotaQuery.data?.planCode,
+            requiredPlan,
+            role: user?.role,
+            allowSarAi: quotaQuery.data?.allowSarAi,
+        });
+    };
+
+    const renderCrownBadge = (requiredPlan?: RequiredPlanTier) =>
+        requiredPlan && isRouteLocked(requiredPlan) ? (
+            <span
+                title={t('planGate.crownLabel', {plan: requiredPlan})}
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-800"
+            >
+                <Crown size={11} className="fill-amber-400 text-amber-600" aria-hidden="true"/>
+                <span>{requiredPlan === 'ENTERPRISE' ? 'ENT' : 'PRO'}</span>
+            </span>
+        ) : null;
 
     const renderBadge = (count: number, compact: boolean) =>
         count > 0 ? (
@@ -162,7 +189,7 @@ export function CustomerNavSidebar({
                                     controller={flyout}
                                     onNavigate={() => setOpen(false)}
                                     badge={renderBadge(groupBadgeTotal, true)}
-                                    items={items.map(({href, key, defaultLabel, badge}) => {
+                                    items={items.map(({href, key, defaultLabel, badge, requiredPlan}) => {
                                         const translated = t(`nav.${key}`);
                                         const label = (translated && translated !== `nav.${key}` ? translated : defaultLabel) || key;
                                         const active = href === activeNav?.href;
@@ -173,7 +200,7 @@ export function CustomerNavSidebar({
                                             label,
                                             active,
                                             accessibleLabel,
-                                            badge: renderBadge(count, false),
+                                            badge: renderBadge(count, false) ?? renderCrownBadge(requiredPlan),
                                         };
                                     })}
                                 />
@@ -189,7 +216,7 @@ export function CustomerNavSidebar({
                                 active={groupActive}
                                 onToggle={() => toggleGroup(group)}
                             >
-                                {items.map(({href, key, defaultLabel, badge}) => {
+                                {items.map(({href, key, defaultLabel, badge, requiredPlan}) => {
                                     const translated = t(`nav.${key}`);
                                     const label = (translated && translated !== `nav.${key}` ? translated : defaultLabel) || key;
                                     const active = href === activeNav?.href;
@@ -206,7 +233,7 @@ export function CustomerNavSidebar({
                                                 className={cn(foldedLinkClass(active), 'flex items-center justify-between gap-2')}
                                             >
                                                 <span className="truncate">{label}</span>
-                                                {renderBadge(count, false)}
+                                                {renderBadge(count, false) ?? renderCrownBadge(requiredPlan)}
                                             </Link>
                                         </li>
                                     );

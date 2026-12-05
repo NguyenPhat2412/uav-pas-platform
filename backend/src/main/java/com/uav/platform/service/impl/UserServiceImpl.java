@@ -45,30 +45,30 @@ public class UserServiceImpl implements UserService {
                     "createdAt",
                     "updatedAt");
 
-    private final IUserDao userRepository;
+    private final IUserDao userDao;
     private final AuditLogService auditLogService;
     private final com.uav.platform.security.AccessRecoveryGuard recovery;
     private final UserMapper userMapper;
     private ObjectProvider<PermissionService> permissions;
     private SessionTerminationService sessionTermination;
 
-    public UserServiceImpl(IUserDao userRepository) {
-        this(userRepository, null);
+    public UserServiceImpl(IUserDao userDao) {
+        this(userDao, null);
     }
 
     public UserServiceImpl(
-            IUserDao userRepository,
+            IUserDao userDao,
             @org.springframework.beans.factory.annotation.Autowired(required = false)
                     AuditLogService auditLogService) {
-        this(userRepository, auditLogService, null);
+        this(userDao, auditLogService, null);
     }
 
     public UserServiceImpl(
-            IUserDao userRepository,
+            IUserDao userDao,
             AuditLogService auditLogService,
             com.uav.platform.security.AccessRecoveryGuard recovery) {
         this(
-                userRepository,
+                userDao,
                 auditLogService,
                 recovery,
                 org.mapstruct.factory.Mappers.getMapper(UserMapper.class));
@@ -76,12 +76,12 @@ public class UserServiceImpl implements UserService {
 
     @org.springframework.beans.factory.annotation.Autowired
     public UserServiceImpl(
-            IUserDao userRepository,
+            IUserDao userDao,
             AuditLogService auditLogService,
             com.uav.platform.security.AccessRecoveryGuard recovery,
             UserMapper userMapper) {
         this.recovery = recovery;
-        this.userRepository = userRepository;
+        this.userDao = userDao;
         this.auditLogService = auditLogService;
         this.userMapper = userMapper;
     }
@@ -98,10 +98,7 @@ public class UserServiceImpl implements UserService {
 
     private void requireAdministrator(String actor, String message) {
         AdminPrivilegeOperations.requireAdministrator(
-                actor,
-                userRepository,
-                permissions != null ? permissions.getIfAvailable() : null,
-                message);
+                actor, userDao, permissions != null ? permissions.getIfAvailable() : null, message);
     }
 
     @Override
@@ -128,7 +125,7 @@ public class UserServiceImpl implements UserService {
                 HibernateSpecification.where(UserSpecifications.hasKeyword(keyword))
                         .and(UserSpecifications.hasRole(role))
                         .and(UserSpecifications.hasStatus(request.status()));
-        Page<AppUser> userPage = userRepository.findAll(spec, pageable);
+        Page<AppUser> userPage = userDao.findAll(spec, pageable);
 
         return PageResponse.from(userPage, userMapper::toResponse);
     }
@@ -140,8 +137,7 @@ public class UserServiceImpl implements UserService {
         }
 
         AppUser user =
-                userRepository
-                        .findById(id)
+                userDao.findById(id)
                         .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
 
         return userMapper.toResponse(user);
@@ -152,14 +148,13 @@ public class UserServiceImpl implements UserService {
     public void lockUser(Long id, String actor) {
         long before = recovery == null ? 0 : recovery.begin();
         AppUser user =
-                userRepository
-                        .findById(id)
+                userDao.findById(id)
                         .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
         if (AdminPrivilegeOperations.isAdmin(user))
             requireAdministrator(
                     actor, "Chỉ quản trị viên hệ thống mới được khóa tài khoản quản trị.");
         UserAccountServiceImpl.lockAccount(user);
-        userRepository.save(user);
+        userDao.save(user);
         // A lock ends every session now, so nothing issued before it works again after unlock.
         if (sessionTermination != null) sessionTermination.terminateAll(user, actor);
         if (recovery != null) recovery.finish(before);
@@ -170,14 +165,13 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void unlockUser(Long id, String actor) {
         AppUser user =
-                userRepository
-                        .findById(id)
+                userDao.findById(id)
                         .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
         if (AdminPrivilegeOperations.isAdmin(user))
             requireAdministrator(
                     actor, "Chỉ quản trị viên hệ thống mới được mở khóa tài khoản quản trị.");
         UserAccountServiceImpl.unlockAccount(user);
-        userRepository.save(user);
+        userDao.save(user);
         record(actor, AuditAction.STATUS_CHANGE, id, "UNLOCKED");
     }
 
@@ -186,8 +180,7 @@ public class UserServiceImpl implements UserService {
     public UserResponse updateRole(Long id, RoleUpdateRequest request, String actor) {
         long before = recovery == null ? 0 : recovery.begin();
         AppUser user =
-                userRepository
-                        .findById(id)
+                userDao.findById(id)
                         .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
         UserRole previous = user.getRole();
         // Granting or removing administrator power, or changing one's own role, is an
@@ -199,7 +192,7 @@ public class UserServiceImpl implements UserService {
                     actor,
                     "Chỉ quản trị viên hệ thống mới được cấp hoặc thu hồi quyền quản trị, hoặc đổi vai trò của chính mình.");
         UserAccountServiceImpl.setRole(user, request.role());
-        userRepository.save(user);
+        userDao.save(user);
         if (recovery != null) recovery.finish(before);
         record(actor, AuditAction.UPDATE, id, "ROLE:" + previous + "->" + request.role());
         return userMapper.toResponse(user);

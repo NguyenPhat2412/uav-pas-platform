@@ -1,6 +1,7 @@
 package com.uav.platform.dao;
 
 import com.uav.platform.dao.base.IGenericDao;
+import com.uav.platform.dto.record.OperatorRatingRow;
 import com.uav.platform.entity.MissionReview;
 
 import java.util.Collection;
@@ -16,7 +17,7 @@ public interface IMissionReviewDao extends IGenericDao<Long, MissionReview> {
 
     List<MissionReview> findAllWithMissionAndCustomer();
 
-    List<Object[]> averageOverallRatingByOperator();
+    List<OperatorRatingRow> averageOverallRatingByOperator();
 
     List<MissionReview> findTop20ByMissionListingIdOrderByUpdatedAtDescIdDesc(Long listingId);
 

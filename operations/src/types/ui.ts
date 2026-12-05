@@ -182,6 +182,8 @@ export interface SidebarRouteItem<G extends string = string> {
     aliases?: string[];
     defaultLabel?: string;
     badge?: CustomerNavBadge;
+    /** Minimum subscription tier required to unlock this route (displays a Crown badge when locked). */
+    requiredPlan?: 'PRO' | 'ENTERPRISE';
 }
 
 export interface ToastContextType {

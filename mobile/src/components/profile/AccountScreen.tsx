@@ -3,7 +3,7 @@ import {ActivityIndicator, Alert, Pressable, StyleSheet, View} from 'react-nativ
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import {ArrowRightLeft, Camera, ChevronRight, Languages, MessageCircle, Settings, Store, UserRound, type LucideIcon} from 'lucide-react-native';
+import {ArrowRightLeft, BarChart3, Camera, ChevronRight, Languages, MessageCircle, Settings, Store, UserRound, type LucideIcon} from 'lucide-react-native';
 import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
 import {OrderStatusBarCard} from '@/components/home/OrderStatusBarCard';
 import {AccountFooterActions} from '@/components/profile/AccountFooterActions';
@@ -157,13 +157,14 @@ export function AccountScreen() {
     };
 
     return (
-        <Screen>
-            <Stack.Screen options={{headerShown: false}}/>
+        <View style={styles.root}>
+            <Screen>
+                <Stack.Screen options={{headerShown: false}}/>
 
-            <View style={[styles.headerBleed, {marginTop: -(insets.top + spacing.lg)}]}>
-                <BrandGradientBox
-                    variant="brand"
-                    style={[styles.heroHeader, {paddingTop: insets.top + spacing.sm}]}>
+                <View style={[styles.headerBleed, {marginTop: -(insets.top + spacing.lg)}]}>
+                    <BrandGradientBox
+                        variant="brand"
+                        style={[styles.heroHeader, {paddingTop: insets.top + spacing.md}]}>
                     <View style={styles.topActionsRow}>
                         <AppText variant="title" style={styles.pageTitle}>{t('mobile.nav.me')}</AppText>
                         <View style={styles.headerIcons}>
@@ -233,15 +234,18 @@ export function AccountScreen() {
                         <AppText variant="title" style={styles.sellerTitle} numberOfLines={1}>
                             {t('mobile.provider.hubEntry')}
                         </AppText>
-                        <AppText variant="caption" style={styles.sellerDesc} numberOfLines={1}>
-                            {t('mobile.provider.accountBannerDesc')}
-                        </AppText>
                     </View>
                     <ChevronRight size={19} color={colors.border}/>
                 </View>
             </Card>
 
             <Card style={styles.supportCard}>
+                <AccountRow
+                    icon={BarChart3}
+                    label={t('mobile.account.analyticsEntry')}
+                    onPress={() => router.push('/customer/analytics')}
+                />
+                <View style={styles.rowDivider}/>
                 <AccountRow
                     icon={MessageCircle}
                     label={t('mobile.support.publicTitle')}
@@ -257,11 +261,16 @@ export function AccountScreen() {
                 NguyenPhat2412 · UAV PAS
             </AppText>
         </Screen>
+        {insets.top > 0 ? <View pointerEvents="none" style={[styles.statusBarGuard, {height: insets.top}]}/> : null}
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
+    root: {flex: 1, backgroundColor: colors.canvas},
+    statusBarGuard: {position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.primary},
     flex: {flex: 1},
+    rowDivider: {height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 48},
     headerBleed: {marginHorizontal: -spacing.lg},
     heroHeader: {paddingHorizontal: spacing.lg, paddingBottom: 38, gap: spacing.md, borderBottomLeftRadius: 24, borderBottomRightRadius: 24},
     topActionsRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},

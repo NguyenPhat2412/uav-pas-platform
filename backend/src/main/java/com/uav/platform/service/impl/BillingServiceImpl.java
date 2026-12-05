@@ -50,13 +50,13 @@ import java.util.Objects;
 @Transactional
 public class BillingServiceImpl implements BillingService {
 
-    private final IServicePlanDao planRepository;
-    private final IInvoiceDao invoiceRepository;
-    private final IPaymentTransactionDao paymentRepository;
-    private final IUserDao userRepository;
-    private final IMissionDao missionRepository;
+    private final IServicePlanDao planDao;
+    private final IInvoiceDao invoiceDao;
+    private final IPaymentTransactionDao paymentDao;
+    private final IUserDao userDao;
+    private final IMissionDao missionDao;
     private final PermissionService permissions;
-    private final IUserQuotaDao quotaRepository;
+    private final IUserQuotaDao quotaDao;
     private final WebhookService webhookService;
     private final String ipnSecret;
     private final BillingMapper billingMapper;
@@ -77,7 +77,7 @@ public class BillingServiceImpl implements BillingService {
     private PaymentSettingsService paymentSettingsService;
 
     @Autowired(required = false)
-    private ICustomerBillingProfileDao billingProfileRepository;
+    private ICustomerBillingProfileDao billingProfileDao;
 
     @Autowired(required = false)
     private ObjectProvider<NotificationService> notifications;
@@ -120,63 +120,54 @@ public class BillingServiceImpl implements BillingService {
     }
 
     public BillingServiceImpl(
-            IServicePlanDao planRepository,
-            IInvoiceDao invoiceRepository,
-            IPaymentTransactionDao paymentRepository,
-            IUserDao userRepository,
-            IMissionDao missionRepository,
+            IServicePlanDao planDao,
+            IInvoiceDao invoiceDao,
+            IPaymentTransactionDao paymentDao,
+            IUserDao userDao,
+            IMissionDao missionDao,
             PermissionService permissions) {
-        this(
-                planRepository,
-                invoiceRepository,
-                paymentRepository,
-                userRepository,
-                missionRepository,
-                permissions,
-                null,
-                null,
-                "");
+        this(planDao, invoiceDao, paymentDao, userDao, missionDao, permissions, null, null, "");
     }
 
     public BillingServiceImpl(
-            IServicePlanDao planRepository,
-            IInvoiceDao invoiceRepository,
-            IPaymentTransactionDao paymentRepository,
-            IUserDao userRepository,
-            IMissionDao missionRepository,
+            IServicePlanDao planDao,
+            IInvoiceDao invoiceDao,
+            IPaymentTransactionDao paymentDao,
+            IUserDao userDao,
+            IMissionDao missionDao,
             PermissionService permissions,
-            IUserQuotaDao quotaRepository,
+            IUserQuotaDao quotaDao,
             WebhookService webhookService) {
         this(
-                planRepository,
-                invoiceRepository,
-                paymentRepository,
-                userRepository,
-                missionRepository,
+                planDao,
+                invoiceDao,
+                paymentDao,
+                userDao,
+                missionDao,
                 permissions,
-                quotaRepository,
+                quotaDao,
                 webhookService,
                 "");
     }
 
     public BillingServiceImpl(
-            IServicePlanDao planRepository,
-            IInvoiceDao invoiceRepository,
-            IPaymentTransactionDao paymentRepository,
-            IUserDao userRepository,
-            IMissionDao missionRepository,
+            IServicePlanDao planDao,
+            IInvoiceDao invoiceDao,
+            IPaymentTransactionDao paymentDao,
+            IUserDao userDao,
+            IMissionDao missionDao,
             PermissionService permissions,
-            IUserQuotaDao quotaRepository,
+            IUserQuotaDao quotaDao,
             WebhookService webhookService,
             String ipnSecret) {
         this(
-                planRepository,
-                invoiceRepository,
-                paymentRepository,
-                userRepository,
-                missionRepository,
+                planDao,
+                invoiceDao,
+                paymentDao,
+                userDao,
+                missionDao,
                 permissions,
-                quotaRepository,
+                quotaDao,
                 webhookService,
                 ipnSecret,
                 org.mapstruct.factory.Mappers.getMapper(BillingMapper.class));
@@ -184,24 +175,24 @@ public class BillingServiceImpl implements BillingService {
 
     @Autowired
     public BillingServiceImpl(
-            IServicePlanDao planRepository,
-            IInvoiceDao invoiceRepository,
-            IPaymentTransactionDao paymentRepository,
-            IUserDao userRepository,
-            IMissionDao missionRepository,
+            IServicePlanDao planDao,
+            IInvoiceDao invoiceDao,
+            IPaymentTransactionDao paymentDao,
+            IUserDao userDao,
+            IMissionDao missionDao,
             PermissionService permissions,
-            @Autowired(required = false) IUserQuotaDao quotaRepository,
+            @Autowired(required = false) IUserQuotaDao quotaDao,
             @Autowired(required = false) WebhookService webhookService,
             @org.springframework.beans.factory.annotation.Value("${app.billing.ipn-secret:}")
                     String ipnSecret,
             BillingMapper billingMapper) {
-        this.planRepository = planRepository;
-        this.invoiceRepository = invoiceRepository;
-        this.paymentRepository = paymentRepository;
-        this.userRepository = userRepository;
-        this.missionRepository = missionRepository;
+        this.planDao = planDao;
+        this.invoiceDao = invoiceDao;
+        this.paymentDao = paymentDao;
+        this.userDao = userDao;
+        this.missionDao = missionDao;
         this.permissions = permissions;
-        this.quotaRepository = quotaRepository;
+        this.quotaDao = quotaDao;
         this.webhookService = webhookService;
         this.ipnSecret = (ipnSecret != null && !ipnSecret.isBlank()) ? ipnSecret : "";
         this.billingMapper = billingMapper;
@@ -215,8 +206,7 @@ public class BillingServiceImpl implements BillingService {
                         org.springframework.security.authentication.AnonymousAuthenticationToken) {
             throw SystemException.unauthorized("Authentication required");
         }
-        return userRepository
-                .findByUsername(auth.getName())
+        return userDao.findByUsername(auth.getName())
                 .filter(
                         user ->
                                 UserAccountServiceImpl.isEnabled(user)
@@ -227,7 +217,7 @@ public class BillingServiceImpl implements BillingService {
     private Invoice accessibleInvoice(Long id, Authentication auth) {
         AppUser user = getCurrentUser(auth);
         Invoice invoice =
-                invoiceRepository
+                invoiceDao
                         .findById(id)
                         .orElseThrow(() -> SystemException.notFound("Invoice not found"));
         if (!Objects.equals(invoice.getUser().getId(), user.getId())
@@ -239,25 +229,25 @@ public class BillingServiceImpl implements BillingService {
 
     private BillingInvoiceLifecycleOperations invoiceWorkflow() {
         return new BillingInvoiceLifecycleOperations(
-                planRepository,
-                invoiceRepository,
-                userRepository,
-                missionRepository,
+                planDao,
+                invoiceDao,
+                userDao,
+                missionDao,
                 permissions,
                 quotaService,
                 financialEvents,
                 billingJdbc,
                 billingMapper,
                 paymentSettingsService,
-                billingProfileRepository,
+                billingProfileDao,
                 invoiceMailService);
     }
 
     private BillingPaymentProcessingOperations paymentWorkflow() {
         return new BillingPaymentProcessingOperations(
-                invoiceRepository,
-                paymentRepository,
-                missionRepository,
+                invoiceDao,
+                paymentDao,
+                missionDao,
                 quotaService,
                 financialEvents,
                 billingJdbc,
@@ -268,8 +258,7 @@ public class BillingServiceImpl implements BillingService {
     }
 
     private SepayWebhookOperations sepayWorkflow() {
-        return new SepayWebhookOperations(
-                invoiceRepository, paymentRepository, permissions, billingMapper);
+        return new SepayWebhookOperations(invoiceDao, paymentDao, permissions, billingMapper);
     }
 
     @Override

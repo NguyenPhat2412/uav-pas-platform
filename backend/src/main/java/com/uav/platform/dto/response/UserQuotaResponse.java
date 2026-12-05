@@ -16,4 +16,5 @@ public record UserQuotaResponse(
         Integer concurrentUavsLimit,
         LocalDateTime cycleStart,
         LocalDateTime cycleEnd,
-        LocalDateTime planPaidUntil) {}
+        LocalDateTime planPaidUntil,
+        Boolean allowSarAi) {}

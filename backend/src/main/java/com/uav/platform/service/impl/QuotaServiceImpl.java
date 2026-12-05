@@ -56,11 +56,11 @@ public class QuotaServiceImpl implements QuotaService {
     /** Upper bound on cycles advanced in one refresh (100 years of monthly cycles). */
     private static final int MAX_CYCLES_PER_REFRESH = 1200;
 
-    private final IUserQuotaDao quotaRepository;
-    private final IServicePlanDao planRepository;
-    private final IUserDao userRepository;
+    private final IUserQuotaDao quotaDao;
+    private final IServicePlanDao planDao;
+    private final IUserDao userDao;
     private final BillingMapper billingMapper;
-    private final IMissionDao missionRepository;
+    private final IMissionDao missionDao;
     private final PlatformTransactionManager transactionManager;
 
     @Value("${app.billing.quota-rollover-enabled:true}")
@@ -69,24 +69,21 @@ public class QuotaServiceImpl implements QuotaService {
     private UserQuota getOrCreateUserQuota(Long userId) {
         // The user row exists before the quota: lock it for both creation and every mutation.
         AppUser user =
-                userRepository
-                        .findByIdForUpdate(userId)
+                userDao.findByIdForUpdate(userId)
                         .orElseThrow(() -> SystemException.notFound("User not found: " + userId));
         UserQuota quota =
-                quotaRepository
-                        .findByUserId(userId)
+                quotaDao.findByUserId(userId)
                         .orElseGet(
                                 () ->
-                                        quotaRepository.save(
+                                        quotaDao.save(
                                                 UserQuotaOperations.create(user, defaultPlan())));
         // Lazy rollover: a read or booking never works on a cycle that already ended.
-        if (refresh(quota, LocalDateTime.now())) quotaRepository.save(quota);
+        if (refresh(quota, LocalDateTime.now())) quotaDao.save(quota);
         return quota;
     }
 
     private ServicePlan defaultPlan() {
-        return planRepository
-                .findByCode(DEFAULT_PLAN_CODE)
+        return planDao.findByCode(DEFAULT_PLAN_CODE)
                 .orElseThrow(
                         () -> SystemException.conflict("Default service plan is not configured"));
     }
@@ -99,7 +96,7 @@ public class QuotaServiceImpl implements QuotaService {
     boolean refresh(UserQuota quota, LocalDateTime now) {
         boolean changed = false;
         if (quota.getPlanPaidUntil() != null && !now.isBefore(quota.getPlanPaidUntil())) {
-            ServicePlan free = planRepository.findByCode(DEFAULT_PLAN_CODE).orElse(null);
+            ServicePlan free = planDao.findByCode(DEFAULT_PLAN_CODE).orElse(null);
             if (free != null) {
                 quota.setPlan(free);
                 quota.setFlightHoursLimit(free.getMaxMonthlyFlightHours());
@@ -141,9 +138,7 @@ public class QuotaServiceImpl implements QuotaService {
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         List<Long> due =
                 tx.execute(
-                        s ->
-                                quotaRepository.dueForRollover(
-                                        LocalDateTime.now(), PageRequest.of(0, 500)));
+                        s -> quotaDao.dueForRollover(LocalDateTime.now(), PageRequest.of(0, 500)));
         if (due == null) return;
         for (Long userId : due) {
             try {
@@ -161,8 +156,7 @@ public class QuotaServiceImpl implements QuotaService {
     @Override
     public UserQuotaResponse getQuota(Authentication authentication) {
         AppUser user =
-                userRepository
-                        .findByUsername(authentication.getName())
+                userDao.findByUsername(authentication.getName())
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
@@ -180,16 +174,14 @@ public class QuotaServiceImpl implements QuotaService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<UserQuotaResponse> listQuotas(Pageable pageable) {
-        return PageResponse.from(
-                quotaRepository.findAll(pageable).map(billingMapper::toQuotaResponse));
+        return PageResponse.from(quotaDao.findAll(pageable).map(billingMapper::toQuotaResponse));
     }
 
     @Override
     public UserQuotaResponse updateQuota(Long userId, UpdateQuotaRequest request) {
         UserQuota quota = getOrCreateUserQuota(userId);
         ServicePlan plan =
-                planRepository
-                        .findByCode(request.planCode())
+                planDao.findByCode(request.planCode())
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
@@ -207,7 +199,7 @@ public class QuotaServiceImpl implements QuotaService {
                         ? request.flightHoursLimit()
                         : plan.getMaxMonthlyFlightHours());
         quota.setConcurrentUavsLimit(plan.getMaxConcurrentUavs());
-        return billingMapper.toQuotaResponse(quotaRepository.save(quota));
+        return billingMapper.toQuotaResponse(quotaDao.save(quota));
     }
 
     @Override
@@ -229,7 +221,7 @@ public class QuotaServiceImpl implements QuotaService {
                 plan.getPrice() != null && plan.getPrice().signum() > 0
                         ? advance(from, plan.getBillingCycle())
                         : null);
-        quotaRepository.save(quota);
+        quotaDao.save(quota);
     }
 
     @Override
@@ -262,10 +254,9 @@ public class QuotaServiceImpl implements QuotaService {
 
     /** Planned hours of the customer's missions that are still open (not closed). */
     private double openPlannedHours(Long userId, Long excludeMissionId) {
-        if (missionRepository == null) return 0.0;
+        if (missionDao == null) return 0.0;
         double total = 0.0;
-        for (Mission m :
-                missionRepository.findByCustomerIdAndStatusNotIn(userId, CLOSED_MISSIONS)) {
+        for (Mission m : missionDao.findByCustomerIdAndStatusNotIn(userId, CLOSED_MISSIONS)) {
             if (excludeMissionId != null && excludeMissionId.equals(m.getId())) continue;
             total += FlightHoursOperations.plannedHours(m.getStartTime(), m.getExpectedEndTime());
         }
@@ -278,6 +269,6 @@ public class QuotaServiceImpl implements QuotaService {
             throw SystemException.badRequest("Invalid planned hours");
         UserQuota quota = getOrCreateUserQuota(userId);
         quota.setFlightHoursUsed(quota.getFlightHoursUsed() + hoursUsed);
-        quotaRepository.save(quota);
+        quotaDao.save(quota);
     }
 }

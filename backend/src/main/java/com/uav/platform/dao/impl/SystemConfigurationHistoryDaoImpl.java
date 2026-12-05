@@ -7,8 +7,6 @@ import com.uav.platform.entity.SystemConfigurationHistory;
 import jakarta.persistence.EntityManager;
 
 import org.hibernate.query.Query;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -18,9 +16,6 @@ import java.util.List;
 public class SystemConfigurationHistoryDaoImpl
         extends HibernateGenericDao<Long, SystemConfigurationHistory>
         implements ISystemConfigurationHistoryDao {
-
-    private static final Logger logger =
-            LoggerFactory.getLogger(SystemConfigurationHistoryDaoImpl.class);
 
     public SystemConfigurationHistoryDaoImpl(final EntityManager entityManager) {
         super(SystemConfigurationHistory.class, entityManager);

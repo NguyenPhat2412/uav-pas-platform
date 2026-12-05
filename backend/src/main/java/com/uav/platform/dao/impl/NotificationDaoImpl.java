@@ -8,13 +8,10 @@ import com.uav.platform.enums.NotificationModuleCode;
 import jakarta.persistence.EntityManager;
 
 import org.hibernate.query.Query;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,8 +19,6 @@ import java.util.List;
 @Repository
 public class NotificationDaoImpl extends HibernateGenericDao<Long, Notification>
         implements INotificationDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(NotificationDaoImpl.class);
 
     public NotificationDaoImpl(final EntityManager entityManager) {
         super(Notification.class, entityManager);
@@ -84,7 +79,6 @@ public class NotificationDaoImpl extends HibernateGenericDao<Long, Notification>
     }
 
     @Override
-    @Transactional
     public void markAllAsReadForUser(Long userId) {
         hqlMutation(
                         "UPDATE Notification n SET n.isRead = true WHERE n.user.id = :userId AND n.isRead = false")

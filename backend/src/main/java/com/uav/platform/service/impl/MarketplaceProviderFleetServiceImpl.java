@@ -80,7 +80,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
     private final IMarketplaceListingDao listings;
     private final IServiceOfferingDao serviceOfferings;
     private final IUavDao uavs;
-    private final IEquipmentDao equipmentRepository;
+    private final IEquipmentDao equipmentDao;
     private final IMissionDao missions;
     private final IMissionEventDao missionEvents;
     private final IUserDao users;
@@ -315,7 +315,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
     public void deleteMyEquipment(Long equipmentId, String username) {
         ProviderProfile provider = requireMyProfile(username);
         Equipment eq =
-                equipmentRepository
+                equipmentDao
                         .findById(equipmentId)
                         .filter(
                                 e ->
@@ -325,7 +325,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                         .orElseThrow(() -> SystemException.notFound("EQUIPMENT_NOT_FOUND"));
         eq.setProvider(null);
         eq.setStatus(EquipmentStatus.INACTIVE);
-        equipmentRepository.save(eq);
+        equipmentDao.save(eq);
     }
 
     @Override

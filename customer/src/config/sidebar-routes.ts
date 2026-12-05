@@ -519,7 +519,15 @@ export const CUSTOMER_SIDEBAR_ROUTES: SidebarRouteItem<CustomerNavGroup>[] = [
         group: 'overview',
         icon: LayoutDashboard,
         permission: 'MISSION_VIEW',
-        aliases: ['/customer/dashboard/analytics'],
+    },
+    {
+        href: '/customer/dashboard/analytics',
+        key: 'analytics',
+        defaultLabel: 'Phân tích chuyên sâu',
+        group: 'overview',
+        icon: BarChart3,
+        permission: 'MISSION_VIEW',
+        requiredPlan: 'PRO',
     },
     {
         href: '/customer/notifications',

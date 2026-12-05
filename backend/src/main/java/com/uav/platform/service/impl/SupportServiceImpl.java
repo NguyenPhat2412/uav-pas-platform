@@ -44,40 +44,34 @@ import java.util.Set;
 @Service
 public class SupportServiceImpl implements SupportService {
 
-    private final ISupportThreadDao threadRepository;
-    private final ISupportMessageDao messageRepository;
-    private final ISupportQuickReplyDao quickReplyRepository;
-    private final IUserDao userRepository;
+    private final ISupportThreadDao threadDao;
+    private final ISupportMessageDao messageDao;
+    private final ISupportQuickReplyDao quickReplyDao;
+    private final IUserDao userDao;
     private final NotificationService notificationService;
     private final RealtimeEventBroadcaster realtimeBroadcaster;
 
     public SupportServiceImpl(
-            ISupportThreadDao threadRepository,
-            ISupportMessageDao messageRepository,
-            ISupportQuickReplyDao quickReplyRepository,
-            IUserDao userRepository,
+            ISupportThreadDao threadDao,
+            ISupportMessageDao messageDao,
+            ISupportQuickReplyDao quickReplyDao,
+            IUserDao userDao,
             NotificationService notificationService) {
-        this(
-                threadRepository,
-                messageRepository,
-                quickReplyRepository,
-                userRepository,
-                notificationService,
-                null);
+        this(threadDao, messageDao, quickReplyDao, userDao, notificationService, null);
     }
 
     @Autowired
     public SupportServiceImpl(
-            ISupportThreadDao threadRepository,
-            ISupportMessageDao messageRepository,
-            ISupportQuickReplyDao quickReplyRepository,
-            IUserDao userRepository,
+            ISupportThreadDao threadDao,
+            ISupportMessageDao messageDao,
+            ISupportQuickReplyDao quickReplyDao,
+            IUserDao userDao,
             NotificationService notificationService,
             @Autowired(required = false) RealtimeEventBroadcaster realtimeBroadcaster) {
-        this.threadRepository = threadRepository;
-        this.messageRepository = messageRepository;
-        this.quickReplyRepository = quickReplyRepository;
-        this.userRepository = userRepository;
+        this.threadDao = threadDao;
+        this.messageDao = messageDao;
+        this.quickReplyDao = quickReplyDao;
+        this.userDao = userDao;
         this.notificationService = notificationService;
         this.realtimeBroadcaster = realtimeBroadcaster;
     }
@@ -89,12 +83,12 @@ public class SupportServiceImpl implements SupportService {
         LocalDateTime now = LocalDateTime.now();
         String content = request.message().trim();
         SupportThread thread =
-                threadRepository.save(
+                threadDao.save(
                         SupportOperations.newThread(
                                 SupportTokenOperations.nextUniqueCode(
-                                        now.toLocalDate(), threadRepository::existsByCode),
+                                        now.toLocalDate(), threadDao::existsByCode),
                                 SupportTokenOperations.nextUniqueVisitorToken(
-                                        threadRepository::existsByVisitorToken),
+                                        threadDao::existsByVisitorToken),
                                 request,
                                 now));
         LocalDateTime deliveredAt =
@@ -102,7 +96,7 @@ public class SupportServiceImpl implements SupportService {
                         ? now
                         : null;
         SupportMessage firstMessage =
-                messageRepository.save(
+                messageDao.save(
                         SupportOperations.createMessage(
                                 thread.getId(),
                                 SupportOperations.ROLE_VISITOR,
@@ -133,11 +127,11 @@ public class SupportServiceImpl implements SupportService {
         boolean clearedUnread = false;
         if (markRead && thread.getUnreadForVisitor() > 0) {
             thread.setUnreadForVisitor(0);
-            thread = threadRepository.save(thread);
+            thread = threadDao.save(thread);
             clearedUnread = true;
         }
         List<SupportMessage> messages =
-                messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
+                messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
         List<SupportMessage> changed =
                 markRead
                         ? SupportOperations.stampRead(
@@ -145,7 +139,7 @@ public class SupportServiceImpl implements SupportService {
                         : SupportOperations.stampDelivered(
                                 messages, SupportOperations.ROLE_ADMIN, now);
         if (!changed.isEmpty()) {
-            messageRepository.saveAll(changed);
+            messageDao.saveAll(changed);
         }
         PublicSupportThreadSessionResponse session =
                 SupportOperations.toPublicSessionResponse(thread, messages);
@@ -163,18 +157,18 @@ public class SupportServiceImpl implements SupportService {
         LocalDateTime now = LocalDateTime.now();
         String content = request.content().trim();
         List<SupportMessage> existing =
-                messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
+                messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
         List<SupportMessage> readByVisitor =
                 SupportOperations.stampRead(
                         existing, SupportOperations.ROLE_ADMIN, thread.getFullName(), now);
         if (!readByVisitor.isEmpty()) {
-            messageRepository.saveAll(readByVisitor);
+            messageDao.saveAll(readByVisitor);
         }
         LocalDateTime deliveredAt =
                 realtimeBroadcaster != null && realtimeBroadcaster.hasActiveAdminSupportSubscriber()
                         ? now
                         : null;
-        messageRepository.save(
+        messageDao.save(
                 SupportOperations.createMessage(
                         thread.getId(),
                         SupportOperations.ROLE_VISITOR,
@@ -184,13 +178,13 @@ public class SupportServiceImpl implements SupportService {
                         deliveredAt));
         thread.setUnreadForVisitor(0);
         SupportOperations.applyVisitorMessage(thread, content, now);
-        thread = threadRepository.save(thread);
+        thread = threadDao.save(thread);
         notifyAdminsSafely(
                 thread,
                 "Tin nhắn mới từ khách [" + thread.getCode() + "]",
                 thread.getFullName() + ": " + SupportOperations.preview(content, 160));
         List<SupportMessage> messages =
-                messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
+                messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
         publishThreadSnapshot(thread, messages);
         return SupportOperations.toPublicSessionResponse(thread, messages);
     }
@@ -199,12 +193,12 @@ public class SupportServiceImpl implements SupportService {
     @Transactional(readOnly = true)
     public SupportAdminSummaryResponse getAdminSummary() {
         return new SupportAdminSummaryResponse(
-                threadRepository.count(),
-                threadRepository.countByStatus(SupportOperations.STATUS_OPEN),
-                threadRepository.countByStatus(SupportOperations.STATUS_IN_PROGRESS),
-                threadRepository.countByStatus(SupportOperations.STATUS_RESOLVED),
-                threadRepository.countByUnreadForAdminGreaterThan(0),
-                threadRepository.sumUnreadForAdmin());
+                threadDao.count(),
+                threadDao.countByStatus(SupportOperations.STATUS_OPEN),
+                threadDao.countByStatus(SupportOperations.STATUS_IN_PROGRESS),
+                threadDao.countByStatus(SupportOperations.STATUS_RESOLVED),
+                threadDao.countByUnreadForAdminGreaterThan(0),
+                threadDao.sumUnreadForAdmin());
     }
 
     @Override
@@ -217,12 +211,12 @@ public class SupportServiceImpl implements SupportService {
                         .and(SupportThreadSpecifications.unreadOnly(unreadOnly))
                         .and(SupportThreadSpecifications.matching(q));
         Page<SupportThread> result =
-                threadRepository.findAll(spec, Pageables.desc(page, size, "updatedAt"));
+                threadDao.findAll(spec, Pageables.desc(page, size, "updatedAt"));
         Map<Long, Long> counts =
                 result.isEmpty()
                         ? Map.of()
                         : SupportOperations.toCountMap(
-                                messageRepository.countGroupedByThreadIds(
+                                messageDao.countGroupedByThreadIds(
                                         result.getContent().stream()
                                                 .map(SupportThread::getId)
                                                 .toList()));
@@ -235,8 +229,7 @@ public class SupportServiceImpl implements SupportService {
     @Transactional
     public int acknowledgeAdminDelivered() {
         List<SupportMessage> undelivered =
-                messageRepository.findBySenderRoleAndDeliveredAtIsNull(
-                        SupportOperations.ROLE_VISITOR);
+                messageDao.findBySenderRoleAndDeliveredAtIsNull(SupportOperations.ROLE_VISITOR);
         if (undelivered.isEmpty()) {
             return 0;
         }
@@ -248,15 +241,14 @@ public class SupportServiceImpl implements SupportService {
                 affectedThreadIds.add(message.getThreadId());
             }
         }
-        messageRepository.saveAll(undelivered);
+        messageDao.saveAll(undelivered);
         for (Long threadId : affectedThreadIds) {
-            threadRepository
+            threadDao
                     .findById(threadId)
                     .ifPresent(
                             thread -> {
                                 List<SupportMessage> messages =
-                                        messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(
-                                                threadId);
+                                        messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(threadId);
                                 publishThreadSnapshot(thread, messages);
                             });
         }
@@ -271,17 +263,17 @@ public class SupportServiceImpl implements SupportService {
         boolean clearedAdminUnread = false;
         if (thread.getUnreadForAdmin() > 0) {
             thread.setUnreadForAdmin(0);
-            thread = threadRepository.save(thread);
+            thread = threadDao.save(thread);
             clearedAdminUnread = true;
         }
         String viewerName = resolveViewerAdminName(auth);
         List<SupportMessage> messages =
-                messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
+                messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
         List<SupportMessage> readMessages =
                 SupportOperations.stampRead(
                         messages, SupportOperations.ROLE_VISITOR, viewerName, now);
         if (!readMessages.isEmpty()) {
-            messageRepository.saveAll(readMessages);
+            messageDao.saveAll(readMessages);
         }
         if (clearedAdminUnread || !readMessages.isEmpty()) {
             publishThreadSnapshot(thread, messages);
@@ -304,12 +296,12 @@ public class SupportServiceImpl implements SupportService {
         String adminDisplayName = resolveAdminDisplayName(adminUsername);
         String content = request.content().trim();
         List<SupportMessage> existing =
-                messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
+                messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
         List<SupportMessage> readVisitorMessages =
                 SupportOperations.stampRead(
                         existing, SupportOperations.ROLE_VISITOR, adminDisplayName, now);
         if (!readVisitorMessages.isEmpty()) {
-            messageRepository.saveAll(readVisitorMessages);
+            messageDao.saveAll(readVisitorMessages);
         }
         LocalDateTime deliveredAt =
                 realtimeBroadcaster != null
@@ -317,7 +309,7 @@ public class SupportServiceImpl implements SupportService {
                                         thread.getVisitorToken())
                         ? now
                         : null;
-        messageRepository.save(
+        messageDao.save(
                 SupportOperations.createMessage(
                         thread.getId(),
                         SupportOperations.ROLE_ADMIN,
@@ -326,9 +318,9 @@ public class SupportServiceImpl implements SupportService {
                         now,
                         deliveredAt));
         SupportOperations.applyAdminReply(thread, adminUsername, content, request.status(), now);
-        thread = threadRepository.save(thread);
+        thread = threadDao.save(thread);
         List<SupportMessage> messages =
-                messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
+                messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
         publishThreadSnapshot(thread, messages);
         return new SupportThreadDetailResponse(
                 SupportOperations.toThreadResponse(thread, messages.size()),
@@ -341,9 +333,9 @@ public class SupportServiceImpl implements SupportService {
         SupportThread thread = findByIdOrThrow(id);
         thread.setStatus(SupportOperations.requireValidStatus(request.status()));
         thread.setUpdatedAt(LocalDateTime.now());
-        thread = threadRepository.save(thread);
+        thread = threadDao.save(thread);
         List<SupportMessage> messages =
-                messageRepository.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
+                messageDao.findByThreadIdOrderByCreatedAtAscIdAsc(thread.getId());
         publishThreadSnapshot(thread, messages);
         return SupportOperations.toThreadResponse(thread, messages.size());
     }
@@ -353,8 +345,8 @@ public class SupportServiceImpl implements SupportService {
     public void deleteThread(Long id) {
         SupportThread thread = findByIdOrThrow(id);
         String visitorToken = thread.getVisitorToken();
-        messageRepository.deleteByThreadId(thread.getId());
-        threadRepository.delete(thread);
+        messageDao.deleteByThreadId(thread.getId());
+        threadDao.delete(thread);
         if (realtimeBroadcaster != null) {
             realtimeBroadcaster.publishSupportThreadDeleted(id, visitorToken, getAdminSummary());
         }
@@ -363,7 +355,7 @@ public class SupportServiceImpl implements SupportService {
     @Override
     @Transactional(readOnly = true)
     public List<SupportQuickReplyResponse> listQuickReplies() {
-        return quickReplyRepository.findAllByOrderBySortOrderAscIdAsc().stream()
+        return quickReplyDao.findAllByOrderBySortOrderAscIdAsc().stream()
                 .map(SupportOperations::toQuickReplyResponse)
                 .toList();
     }
@@ -379,7 +371,7 @@ public class SupportServiceImpl implements SupportService {
                         ? auth.getName().trim()
                         : null);
         entity.setCreatedAt(LocalDateTime.now());
-        return SupportOperations.toQuickReplyResponse(quickReplyRepository.save(entity));
+        return SupportOperations.toQuickReplyResponse(quickReplyDao.save(entity));
     }
 
     @Override
@@ -388,13 +380,13 @@ public class SupportServiceImpl implements SupportService {
             Long id, SupportQuickReplyUpsertRequest request) {
         SupportQuickReply entity = findQuickReplyOrThrow(id);
         SupportOperations.applyQuickReplyFields(entity, request);
-        return SupportOperations.toQuickReplyResponse(quickReplyRepository.save(entity));
+        return SupportOperations.toQuickReplyResponse(quickReplyDao.save(entity));
     }
 
     @Override
     @Transactional
     public void deleteQuickReply(Long id) {
-        quickReplyRepository.delete(findQuickReplyOrThrow(id));
+        quickReplyDao.delete(findQuickReplyOrThrow(id));
     }
 
     private void publishThreadSnapshot(SupportThread thread, List<SupportMessage> messages) {
@@ -413,17 +405,17 @@ public class SupportServiceImpl implements SupportService {
         if (visitorToken == null || visitorToken.isBlank()) {
             throw SupportOperations.threadNotFound();
         }
-        return threadRepository
+        return threadDao
                 .findByVisitorToken(visitorToken.trim())
                 .orElseThrow(SupportOperations::threadNotFound);
     }
 
     private SupportThread findByIdOrThrow(Long id) {
-        return threadRepository.findById(id).orElseThrow(SupportOperations::threadNotFound);
+        return threadDao.findById(id).orElseThrow(SupportOperations::threadNotFound);
     }
 
     private SupportQuickReply findQuickReplyOrThrow(Long id) {
-        return quickReplyRepository.findById(id).orElseThrow(SupportOperations::quickReplyNotFound);
+        return quickReplyDao.findById(id).orElseThrow(SupportOperations::quickReplyNotFound);
     }
 
     private String resolveViewerAdminName(Authentication auth) {
@@ -434,8 +426,7 @@ public class SupportServiceImpl implements SupportService {
     }
 
     private String resolveAdminDisplayName(String adminUsername) {
-        return userRepository
-                .findByUsername(adminUsername)
+        return userDao.findByUsername(adminUsername)
                 .map(AppUser::getFullName)
                 .filter(name -> !name.isBlank())
                 .map(String::trim)
@@ -445,7 +436,7 @@ public class SupportServiceImpl implements SupportService {
     private void notifyAdminsSafely(SupportThread thread, String title, String content) {
         try {
             SupportOperations.notifyActiveAdminsSafely(
-                    userRepository.findByRole(UserRole.ROLE_ADMIN),
+                    userDao.findByRole(UserRole.ROLE_ADMIN),
                     notificationService,
                     thread,
                     title,

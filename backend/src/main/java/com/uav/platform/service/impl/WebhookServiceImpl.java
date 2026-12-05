@@ -52,8 +52,8 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
                 "Đã ghi nhận yêu cầu. Kiểm tra nhật ký để biết kết quả HTTP; chưa xác nhận bên nhận đã xử lý.");
     }
 
-    private final IWebhookSubscriptionDao subscriptionRepository;
-    private final IWebhookDeliveryLogDao deliveryLogRepository;
+    private final IWebhookSubscriptionDao subscriptionDao;
+    private final IWebhookDeliveryLogDao deliveryLogDao;
     private final ObjectMapper objectMapper;
     private final WebhookMapper webhookMapper;
 
@@ -70,7 +70,7 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
 
     @Override
     public String dispatchStatus() {
-        return subscriptionRepository.findAll().stream()
+        return subscriptionDao.findAll().stream()
                         .anyMatch(
                                 sub ->
                                         sub.getDeletedAt() == null
@@ -88,24 +88,24 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
     }
 
     public WebhookServiceImpl(
-            IWebhookSubscriptionDao subscriptionRepository,
-            IWebhookDeliveryLogDao deliveryLogRepository,
+            IWebhookSubscriptionDao subscriptionDao,
+            IWebhookDeliveryLogDao deliveryLogDao,
             ObjectMapper objectMapper) {
         this(
-                subscriptionRepository,
-                deliveryLogRepository,
+                subscriptionDao,
+                deliveryLogDao,
                 objectMapper,
                 org.mapstruct.factory.Mappers.getMapper(WebhookMapper.class));
     }
 
     @Autowired
     public WebhookServiceImpl(
-            IWebhookSubscriptionDao subscriptionRepository,
-            IWebhookDeliveryLogDao deliveryLogRepository,
+            IWebhookSubscriptionDao subscriptionDao,
+            IWebhookDeliveryLogDao deliveryLogDao,
             @Autowired(required = false) ObjectMapper objectMapper,
             WebhookMapper webhookMapper) {
-        this.subscriptionRepository = subscriptionRepository;
-        this.deliveryLogRepository = deliveryLogRepository;
+        this.subscriptionDao = subscriptionDao;
+        this.deliveryLogDao = deliveryLogDao;
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
         this.webhookMapper = webhookMapper;
     }
@@ -113,7 +113,7 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
     @Override
     @Transactional(readOnly = true)
     public List<WebhookSubscriptionResponse> listSubscriptions() {
-        return subscriptionRepository.findAll().stream()
+        return subscriptionDao.findAll().stream()
                 .filter(sub -> sub.getDeletedAt() == null)
                 .map(webhookMapper::toSubscriptionResponse)
                 .toList();
@@ -139,7 +139,7 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
                     .at("secretKey");
         WebhookSubscription sub =
                 new WebhookSubscription(name, targetUrl.trim(), secretKey, eventsSubscribed);
-        return webhookMapper.toSubscriptionResponse(subscriptionRepository.save(sub));
+        return webhookMapper.toSubscriptionResponse(subscriptionDao.save(sub));
     }
 
     public static void validateSafeWebhookUrl(String targetUrl) {
@@ -153,7 +153,7 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
     @Override
     public void toggleSubscription(Long id, boolean active) {
         WebhookSubscription sub =
-                subscriptionRepository
+                subscriptionDao
                         .findByIdForUpdate(id)
                         .orElseThrow(
                                 () ->
@@ -163,10 +163,10 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
             throw SystemException.notFound("Webhook subscription was removed");
         sub.setIsActive(active);
         sub.setUpdatedAt(LocalDateTime.now());
-        subscriptionRepository.save(sub);
+        subscriptionDao.save(sub);
         // Deliveries parked while the destination was off are released once it can receive them.
         if (active && approved(sub.getTargetUrl()))
-            deliveryLogRepository.requeueUnconfigured(id, LocalDateTime.now());
+            deliveryLogDao.requeueUnconfigured(id, LocalDateTime.now());
     }
 
     /**
@@ -178,16 +178,16 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
     public void requeueApprovedDestinations() {
         if (!enabled) return;
         LocalDateTime now = LocalDateTime.now();
-        for (var sub : subscriptionRepository.findByIsActiveTrue()) {
+        for (var sub : subscriptionDao.findByIsActiveTrue()) {
             if (sub.getDeletedAt() == null && approved(sub.getTargetUrl()))
-                deliveryLogRepository.requeueUnconfigured(sub.getId(), now);
+                deliveryLogDao.requeueUnconfigured(sub.getId(), now);
         }
     }
 
     @Override
     public void deleteSubscription(Long id) {
         var sub =
-                subscriptionRepository
+                subscriptionDao
                         .findByIdForUpdate(id)
                         .orElseThrow(
                                 () -> SystemException.notFound("Webhook subscription not found"));
@@ -197,7 +197,7 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
         sub.setDeletedAt(LocalDateTime.now());
         sub.setIsActive(false);
         sub.setUpdatedAt(LocalDateTime.now());
-        deliveryLogRepository.cancelPendingForSubscription(id);
+        deliveryLogDao.cancelPendingForSubscription(id);
     }
 
     @Override
@@ -231,18 +231,17 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
                                     "UAV_PAS",
                                     "data",
                                     eventData));
-            var targets = subscriptionRepository.findActiveSubscribersForEvent(eventType);
+            var targets = subscriptionDao.findActiveSubscribersForEvent(eventType);
             int ready = 0;
             for (var sub : targets) {
                 if (approved(sub.getTargetUrl())) ready++;
-                if (deliveryLogRepository.existsByEventIdAndSubscriptionId(eventId, sub.getId()))
-                    continue;
+                if (deliveryLogDao.existsByEventIdAndSubscriptionId(eventId, sub.getId())) continue;
                 var entry =
                         WebhookDeliveryLogOperations.create(
                                 sub, eventType, payload, null, null, 0, false);
                 entry.setEventId(eventId);
                 entry.setDeliveryStatus(approved(sub.getTargetUrl()) ? "QUEUED" : "UNCONFIGURED");
-                deliveryLogRepository.save(entry);
+                deliveryLogDao.save(entry);
             }
             return new QueueResult(targets.size(), ready);
         } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
@@ -255,7 +254,7 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
             initialDelayString = "${app.webhook.retry-delay-ms:60000}")
     public void retryDue() {
         for (Long id :
-                deliveryLogRepository.dueIds(
+                deliveryLogDao.dueIds(
                         LocalDateTime.now(),
                         org.springframework.data.domain.PageRequest.of(0, Math.max(1, batchSize))))
             processDelivery(id);
@@ -268,11 +267,10 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
                 org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         tx.executeWithoutResult(
                 status -> {
-                    var subscriptionId =
-                            deliveryLogRepository.subscriptionIdForDelivery(id).orElse(null);
+                    var subscriptionId = deliveryLogDao.subscriptionIdForDelivery(id).orElse(null);
                     if (subscriptionId == null) return;
-                    var sub = subscriptionRepository.findByIdForUpdate(subscriptionId).orElse(null);
-                    var entry = deliveryLogRepository.findByIdForUpdate(id).orElse(null);
+                    var sub = subscriptionDao.findByIdForUpdate(subscriptionId).orElse(null);
+                    var entry = deliveryLogDao.findByIdForUpdate(id).orElse(null);
                     if (entry == null
                             || java.util.Set.of(
                                             "DELIVERED", "FAILED", "CANCELLED", "LEGACY_UNVERIFIED")
@@ -338,7 +336,7 @@ public class WebhookServiceImpl implements WebhookService, WebhookEventQueue {
     @Override
     @Transactional(readOnly = true)
     public Page<WebhookDeliveryLogResponse> listDeliveryLogs(Pageable pageable) {
-        return deliveryLogRepository
+        return deliveryLogDao
                 .findAllByOrderByAttemptedAtDesc(pageable)
                 .map(webhookMapper::toDeliveryLogResponse);
     }

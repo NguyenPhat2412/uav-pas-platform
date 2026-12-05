@@ -2,14 +2,13 @@ package com.uav.platform.dao.impl;
 
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.base.HibernateGenericDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.enums.*;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -18,8 +17,6 @@ import java.util.Optional;
 
 @Repository
 public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implements IMissionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(MissionDaoImpl.class);
 
     public MissionDaoImpl(final EntityManager entityManager) {
         super(Mission.class, entityManager);
@@ -168,10 +165,12 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
     }
 
     @Override
-    public List<Object[]> countCompletedByOperator() {
+    public List<IdCountRow> countCompletedByOperator() {
         return hql(
-                        "select m.operator.id, count(m) from Mission m where m.status = com.uav.platform.enums.MissionStatus.COMPLETED and m.operator is not null group by m.operator.id",
-                        Object[].class)
+                        "select new com.uav.platform.dto.record.IdCountRow(m.operator.id, count(m))"
+                                + " from Mission m where m.status = com.uav.platform.enums.MissionStatus.COMPLETED"
+                                + " and m.operator is not null group by m.operator.id",
+                        IdCountRow.class)
                 .getResultList();
     }
 

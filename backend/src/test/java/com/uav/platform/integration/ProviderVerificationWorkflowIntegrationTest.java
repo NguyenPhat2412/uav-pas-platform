@@ -35,6 +35,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -115,7 +116,7 @@ class ProviderVerificationWorkflowIntegrationTest {
         media.setUploadedBy(companyOwner.getUsername());
         media.setStorageProvider("minio");
         media.setConfirmed(true);
-        MediaAsset savedMedia = mediaAssets.save(media);
+        MediaAsset savedMedia = TestTx.call(() -> mediaAssets.save(media));
 
         var idCardDoc =
                 providerService.addDocument(
@@ -363,7 +364,7 @@ class ProviderVerificationWorkflowIntegrationTest {
         u.setRole(role);
         u.setStatus(UserStatus.ACTIVE);
         u.setEmailVerified(true);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private UsernamePasswordAuthenticationToken authOf(AppUser user) {

@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
-import {CheckCircle2, Clock3, MapPin, Star} from 'lucide-react';
+import {CheckCircle2, Clock3, Crown, MapPin, Star} from 'lucide-react';
 import {ServiceCategoryIcon} from '@/components/marketplace/shop/ServiceCategoryIcon';
 import {formatVndCompact} from '@/forms/marketplace-forms';
 import {resolveListingBadge, sanitizeMarketplaceName} from '@/forms/project-form';
@@ -10,6 +10,7 @@ import {trackAbEvent, useAbExperiment} from '@/lib/experiments/ab-experiments';
 import {iconNameForMissionType} from '@/lib/marketplace/service-categories';
 import {useI18n} from '@/providers/I18nContext';
 import type {ListingType, MarketplaceListing, PricingModel} from '@/types/marketplace.types';
+import {requiredPlanForListing, shortPlanTierLabel} from '@/utils/plan-entitlement';
 
 const BANNED_LOGO_IMAGE_PATTERN =
     /usgs-plum-island-team|data-collection-corridor|managed-ops-command|step-01-select-service|usgs-yosemite-preflight/i;
@@ -82,6 +83,7 @@ export function MarketplaceListingCard({
     const encodedSlug = encodeURIComponent(item.slug);
     const detailHref = mode === 'portal' ? `/customer/services/${encodedSlug}` : `/services/${encodedSlug}`;
     const createHref = `/customer/services/${encodedSlug}?subscribe=1`;
+    const requiredPlan = requiredPlanForListing(item);
 
     const handleCardClick = (source: 'image' | 'title' | 'cta') => {
         trackAbEvent('localized_catalog_cards', cardVariant, 'card_click', {slug: item.slug, source});
@@ -133,10 +135,21 @@ export function MarketplaceListingCard({
                         </div>
                     )}
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-badge bg-primary px-2 py-0.5 text-[11px] font-bold text-white shadow-xs">
-                            <CheckCircle2 size={11} aria-hidden="true"/>
-                            <span>Mall</span>
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1 rounded-badge bg-primary px-2 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                                <CheckCircle2 size={11} aria-hidden="true"/>
+                                <span>Mall</span>
+                            </span>
+                            {requiredPlan && (
+                                <span
+                                    title={t('planGate.crownLabel', {plan: requiredPlan})}
+                                    className="inline-flex items-center gap-1 rounded-badge border border-amber-300/90 bg-amber-400 px-2 py-0.5 text-[10.5px] font-extrabold text-slate-950 shadow-xs"
+                                >
+                                    <Crown size={11} className="fill-amber-100 text-slate-950" aria-hidden="true"/>
+                                    <span>{shortPlanTierLabel(requiredPlan)}</span>
+                                </span>
+                            )}
+                        </div>
                         {item.deliverySlaHours != null ? (
                             <span className="inline-flex items-center gap-1 rounded-badge bg-slate-950/75 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs tabular-nums">
                                 <Clock3 size={11} aria-hidden="true"/>

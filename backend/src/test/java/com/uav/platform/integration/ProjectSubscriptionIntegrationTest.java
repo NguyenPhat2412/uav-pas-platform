@@ -68,6 +68,7 @@ import com.uav.platform.service.MarketplaceProviderService;
 import com.uav.platform.service.MissionQueryService;
 import com.uav.platform.service.OrderTrackingService;
 import com.uav.platform.service.ProjectService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -208,7 +209,7 @@ class ProjectSubscriptionIntegrationTest {
                         "Thu thập ảnh trực quan theo lịch dự án — minh hoạ",
                         90);
         template.setActive(true);
-        ServiceOffering savedTemplate = serviceOfferings.save(template);
+        ServiceOffering savedTemplate = TestTx.call(() -> serviceOfferings.save(template));
 
         var fromTemplate =
                 fleetService.createListingFromTemplate(
@@ -478,7 +479,7 @@ class ProjectSubscriptionIntegrationTest {
                         projects,
                         passwordEncoder);
         ReflectionTestUtils.setField(seeder, "rawPassword", "TestOnlySeedPass!2026");
-        seeder.run(new DefaultApplicationArguments());
+        TestTx.run(() -> seeder.run(new DefaultApplicationArguments()));
 
         AppUser customer =
                 users.findByUsername(DevSeedDataInitializer.DEMO_CUSTOMER_USERNAME).orElseThrow();
@@ -531,7 +532,7 @@ class ProjectSubscriptionIntegrationTest {
         u.setPasswordHash("hashed");
         u.setRole(role);
         u.setStatus(UserStatus.ACTIVE);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private static UsernamePasswordAuthenticationToken authToken(AppUser user) {

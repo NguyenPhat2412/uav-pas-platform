@@ -65,8 +65,8 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
     private static final String SMTP_TIMEOUT_MS = "10000";
 
     private final IMailOtpSettingsDao repository;
-    private final IAuthOtpTokenDao otpTokenRepository;
-    private final IUserDao userRepository;
+    private final IAuthOtpTokenDao otpTokenDao;
+    private final IUserDao userDao;
     private final ObjectProvider<JavaMailSender> defaultMailSenderProvider;
     private final ObjectProvider<MailDiagnosticsService> mailDiagnosticsProvider;
     private final ObjectProvider<AuthOtpService> authOtpProvider;
@@ -114,8 +114,8 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
     @Autowired
     public MailOtpSettingsServiceImpl(
             IMailOtpSettingsDao repository,
-            IAuthOtpTokenDao otpTokenRepository,
-            IUserDao userRepository,
+            IAuthOtpTokenDao otpTokenDao,
+            IUserDao userDao,
             @Autowired(required = false) ObjectProvider<JavaMailSender> defaultMailSenderProvider,
             @Autowired(required = false)
                     ObjectProvider<MailDiagnosticsService> mailDiagnosticsProvider,
@@ -142,8 +142,8 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
             throw new IllegalStateException("Secret key material is required");
         }
         this.repository = repository;
-        this.otpTokenRepository = otpTokenRepository;
-        this.userRepository = userRepository;
+        this.otpTokenDao = otpTokenDao;
+        this.userDao = userDao;
         this.defaultMailSenderProvider = defaultMailSenderProvider;
         this.mailDiagnosticsProvider = mailDiagnosticsProvider;
         this.authOtpProvider = authOtpProvider;
@@ -605,7 +605,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
                 };
 
         Page<AuthOtpToken> result =
-                otpTokenRepository.findAll(spec, Pageables.desc(page, size, "createdAt"));
+                otpTokenDao.findAll(spec, Pageables.desc(page, size, "createdAt"));
         return PageResponse.from(result.map(token -> toOtpTokenResponse(token, now, maxAttempts)));
     }
 
@@ -613,7 +613,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
     @Transactional
     public AdminOtpTokenResponse invalidateOtpToken(Long id, Authentication authentication) {
         AuthOtpToken token =
-                otpTokenRepository
+                otpTokenDao
                         .findById(id)
                         .orElseThrow(
                                 () ->
@@ -623,7 +623,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
         LocalDateTime now = LocalDateTime.now();
         if (token.getConsumedAt() == null) {
             token.setExpiresAt(now.minusSeconds(1));
-            token = otpTokenRepository.saveAndFlush(token);
+            token = otpTokenDao.saveAndFlush(token);
         }
         recordAudit(
                 authentication,
@@ -643,12 +643,8 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
         }
         String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
         AppUser user =
-                userRepository
-                        .findByEmail(normalizedEmail)
-                        .or(
-                                () ->
-                                        userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(
-                                                normalizedEmail))
+                userDao.findByEmail(normalizedEmail)
+                        .or(() -> userDao.findFirstByEmailIgnoreCaseOrderByIdAsc(normalizedEmail))
                         .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
 
         AuthRateLimitService limiter =
@@ -692,12 +688,8 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
         }
         String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
         AppUser user =
-                userRepository
-                        .findByEmail(normalizedEmail)
-                        .or(
-                                () ->
-                                        userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(
-                                                normalizedEmail))
+                userDao.findByEmail(normalizedEmail)
+                        .or(() -> userDao.findFirstByEmailIgnoreCaseOrderByIdAsc(normalizedEmail))
                         .orElse(null);
 
         AuthRateLimitService limiter =
@@ -880,8 +872,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
         Long actorId = null;
         String actorUsername = auth != null ? auth.getName() : "system";
         if (auth != null && StringUtils.hasText(auth.getName())) {
-            actorId =
-                    userRepository.findByUsername(auth.getName()).map(AppUser::getId).orElse(null);
+            actorId = userDao.findByUsername(auth.getName()).map(AppUser::getId).orElse(null);
         }
         auditLogService.record(actorId, actorUsername, action, entityType, entityId, details);
     }

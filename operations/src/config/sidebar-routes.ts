@@ -418,6 +418,7 @@ export const OPERATIONS_SIDEBAR_ROUTES: SidebarRouteItem<OperationsNavGroup>[] =
         icon: Crosshair,
         permission: 'MISSION_VIEW',
         aliases: ['/operations/flight-ops'],
+        requiredPlan: 'PRO',
     },
     {
         href: '/operations/simulation',
@@ -425,6 +426,7 @@ export const OPERATIONS_SIDEBAR_ROUTES: SidebarRouteItem<OperationsNavGroup>[] =
         group: 'command',
         icon: Gamepad2,
         permission: 'UAV_VIEW',
+        requiredPlan: 'PRO',
     },
     {
         href: '/operations/weather',

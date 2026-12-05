@@ -43,7 +43,7 @@ import java.util.UUID;
 @Transactional
 public class AuthServiceImpl implements AuthService {
 
-    private final IUserDao userRepository;
+    private final IUserDao userDao;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenService refreshTokenService;
@@ -89,14 +89,14 @@ public class AuthServiceImpl implements AuthService {
     }
 
     public AuthServiceImpl(
-            IUserDao userRepository,
+            IUserDao userDao,
             PasswordEncoder passwordEncoder,
             JwtTokenProvider jwtTokenProvider,
             RefreshTokenService refreshTokenService,
             InvalidatedTokenService invalidatedTokenService,
             com.uav.platform.service.AuthSessionLock sessionLock) {
         this(
-                userRepository,
+                userDao,
                 passwordEncoder,
                 jwtTokenProvider,
                 refreshTokenService,
@@ -108,7 +108,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     public AuthServiceImpl(
-            IUserDao userRepository,
+            IUserDao userDao,
             PasswordEncoder passwordEncoder,
             JwtTokenProvider jwtTokenProvider,
             @Autowired(required = false) RefreshTokenService refreshTokenService,
@@ -116,7 +116,7 @@ public class AuthServiceImpl implements AuthService {
             com.uav.platform.service.AuthSessionLock sessionLock,
             AuthMapper authMapper,
             UserMapper userMapper) {
-        this.userRepository = userRepository;
+        this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenService = refreshTokenService;
@@ -135,15 +135,15 @@ public class AuthServiceImpl implements AuthService {
         if (rateLimiter != null) {
             rateLimiter.checkAccount(AuthRateLimitAction.OTP_ISSUE, in.email());
         }
-        if (userRepository.existsByEmailIgnoreCase(in.email()))
+        if (userDao.existsByEmailIgnoreCase(in.email()))
             throw SystemException.conflict(
                             RegistrationOperations.TAKEN_EMAIL, "REGISTER_EMAIL_TAKEN")
                     .at("email");
-        if (userRepository.existsByUsernameIgnoreCase(in.username()))
+        if (userDao.existsByUsernameIgnoreCase(in.username()))
             throw SystemException.conflict(
                             RegistrationOperations.TAKEN_USERNAME, "REGISTER_USERNAME_TAKEN")
                     .at("username");
-        if (userRepository.existsByPhoneNumber(in.phoneNumber()))
+        if (userDao.existsByPhoneNumber(in.phoneNumber()))
             throw SystemException.conflict(
                             RegistrationOperations.TAKEN_PHONE, "REGISTER_PHONE_TAKEN")
                     .at("phoneNumber");
@@ -161,7 +161,7 @@ public class AuthServiceImpl implements AuthService {
         // Not proven yet: the first sign-in asks for the code emailed to this address.
         newUser.setEmailVerified(false);
 
-        AppUser savedUser = userRepository.save(newUser);
+        AppUser savedUser = userDao.save(newUser);
         return userMapper.toResponse(savedUser);
     }
 
@@ -179,13 +179,9 @@ public class AuthServiceImpl implements AuthService {
             rateLimiter.checkAccount(AuthRateLimitAction.LOGIN, usernameOrEmail);
 
         AppUser user =
-                userRepository
-                        .findByEmail(usernameOrEmail)
-                        .or(
-                                () ->
-                                        userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(
-                                                usernameOrEmail))
-                        .or(() -> userRepository.findByUsername(usernameOrEmail))
+                userDao.findByEmail(usernameOrEmail)
+                        .or(() -> userDao.findFirstByEmailIgnoreCaseOrderByIdAsc(usernameOrEmail))
+                        .or(() -> userDao.findByUsername(usernameOrEmail))
                         .orElseThrow(
                                 () ->
                                         SystemException.unauthorized(
@@ -200,7 +196,7 @@ public class AuthServiceImpl implements AuthService {
         if (user.getPasswordHash() == null
                 || !passwordEncoder.matches(password, user.getPasswordHash())) {
             UserAccountServiceImpl.incrementFailedAttempts(user);
-            userRepository.save(user);
+            userDao.save(user);
             if (UserAccountServiceImpl.isAccountLocked(user)) {
                 throw SystemException.unauthorized(
                         "Tài khoản đã bị tạm khóa do nhập sai mật khẩu quá 5 lần. Vui lòng thử lại sau 15 phút.");
@@ -218,7 +214,7 @@ public class AuthServiceImpl implements AuthService {
 
         if (user.getFailedAttempts() > 0) {
             UserAccountServiceImpl.resetFailedAttempts(user);
-            userRepository.save(user);
+            userDao.save(user);
         }
 
         if (authOtpService != null && (!user.isEmailVerified() || user.isTwoFactorEnabled())) {
@@ -253,9 +249,8 @@ public class AuthServiceImpl implements AuthService {
     private AuthResponse signInWithGoogle(GoogleIdentity identity) {
         String email = identity.email();
         AppUser user =
-                userRepository
-                        .findByEmail(email)
-                        .or(() -> userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(email))
+                userDao.findByEmail(email)
+                        .or(() -> userDao.findFirstByEmailIgnoreCaseOrderByIdAsc(email))
                         .orElse(null);
         if (user == null) {
             return issueSession(createGoogleCustomer(identity));
@@ -292,7 +287,7 @@ public class AuthServiceImpl implements AuthService {
             UserAccountServiceImpl.resetFailedAttempts(user);
             changed = true;
         }
-        if (changed) userRepository.save(user);
+        if (changed) userDao.save(user);
         // Refresh tokens only: an unverified account never received an access token (login asks
         // for the emailed code first), and SessionTerminationService's access-token cut-off covers
         // the current second, so it would also reject the session issued just below.
@@ -324,7 +319,7 @@ public class AuthServiceImpl implements AuthService {
         user.setEmailVerified(true);
         user.setTwoFactorEnabled(false);
         user.setTwoFactorMethod(AuthOtpServiceImpl.METHOD_EMAIL);
-        return userRepository.save(user);
+        return userDao.save(user);
     }
 
     @Override
@@ -351,13 +346,12 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private AuthResponse signInWithApple(AppleIdentity identity, String requestedFullName) {
-        AppUser user = userRepository.findByAppleSub(identity.sub()).orElse(null);
+        AppUser user = userDao.findByAppleSub(identity.sub()).orElse(null);
         if (user == null && identity.email() != null) {
             String email = identity.email();
             user =
-                    userRepository
-                            .findByEmail(email)
-                            .or(() -> userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(email))
+                    userDao.findByEmail(email)
+                            .or(() -> userDao.findFirstByEmailIgnoreCaseOrderByIdAsc(email))
                             .orElse(null);
         }
         if (user == null) {
@@ -412,7 +406,7 @@ public class AuthServiceImpl implements AuthService {
             UserAccountServiceImpl.resetFailedAttempts(user);
             changed = true;
         }
-        if (changed) userRepository.save(user);
+        if (changed) userDao.save(user);
         if (dropCredentials && refreshTokenService != null) refreshTokenService.deleteByUser(user);
 
         if (authOtpService != null && user.isTwoFactorEnabled()) {
@@ -436,19 +430,19 @@ public class AuthServiceImpl implements AuthService {
         user.setEmailVerified(true);
         user.setTwoFactorEnabled(false);
         user.setTwoFactorMethod(AuthOtpServiceImpl.METHOD_EMAIL);
-        return userRepository.save(user);
+        return userDao.save(user);
     }
 
     /** base, then base-2 … base-20, then a few random suffixes; at most 49 characters. */
     private String uniqueUsername(String base) {
-        if (!userRepository.existsByUsernameIgnoreCase(base)) return base;
+        if (!userDao.existsByUsernameIgnoreCase(base)) return base;
         for (int i = 2; i <= 20; i++) {
             String candidate = base + "-" + i;
-            if (!userRepository.existsByUsernameIgnoreCase(candidate)) return candidate;
+            if (!userDao.existsByUsernameIgnoreCase(candidate)) return candidate;
         }
         for (int i = 0; i < 5; i++) {
             String candidate = base + "-" + UUID.randomUUID().toString().substring(0, 8);
-            if (!userRepository.existsByUsernameIgnoreCase(candidate)) return candidate;
+            if (!userDao.existsByUsernameIgnoreCase(candidate)) return candidate;
         }
         throw SystemException.conflict(
                 RegistrationOperations.TAKEN_USERNAME, "REGISTER_USERNAME_TAKEN");
@@ -523,8 +517,7 @@ public class AuthServiceImpl implements AuthService {
                 Long owner = jwtTokenProvider.getUserIdFromToken(accessToken);
                 if (owner == null) {
                     owner =
-                            userRepository
-                                    .findByUsername(
+                            userDao.findByUsername(
                                             jwtTokenProvider.getUsernameFromToken(accessToken))
                                     .map(AppUser::getId)
                                     .orElse(null);
@@ -553,9 +546,8 @@ public class AuthServiceImpl implements AuthService {
         }
 
         AppUser user =
-                userRepository
-                        .findByUsername(username)
-                        .or(() -> userRepository.findByEmail(username))
+                userDao.findByUsername(username)
+                        .or(() -> userDao.findByEmail(username))
                         .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
 
         return userMapper.toResponse(user);

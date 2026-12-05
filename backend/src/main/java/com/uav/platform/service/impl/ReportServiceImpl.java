@@ -23,42 +23,36 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class ReportServiceImpl implements ReportService {
 
-    private final IMissionDao missionRepository;
-    private final IUavDao uavRepository;
-    private final IStationDao stationRepository;
-    private final ISarMissionDao sarMissionRepository;
-    private final IAiDetectionDao aiDetectionRepository;
+    private final IMissionDao missionDao;
+    private final IUavDao uavDao;
+    private final IStationDao stationDao;
+    private final ISarMissionDao sarMissionDao;
+    private final IAiDetectionDao aiDetectionDao;
     private final com.uav.platform.service.PermissionService permissionService;
 
     public ReportServiceImpl(
-            IMissionDao missionRepository,
-            IUavDao uavRepository,
-            IStationDao stationRepository,
-            ISarMissionDao sarMissionRepository,
-            IAiDetectionDao aiDetectionRepository) {
-        this(
-                missionRepository,
-                uavRepository,
-                stationRepository,
-                sarMissionRepository,
-                aiDetectionRepository,
-                null);
+            IMissionDao missionDao,
+            IUavDao uavDao,
+            IStationDao stationDao,
+            ISarMissionDao sarMissionDao,
+            IAiDetectionDao aiDetectionDao) {
+        this(missionDao, uavDao, stationDao, sarMissionDao, aiDetectionDao, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public ReportServiceImpl(
-            IMissionDao missionRepository,
-            IUavDao uavRepository,
-            IStationDao stationRepository,
-            ISarMissionDao sarMissionRepository,
-            IAiDetectionDao aiDetectionRepository,
+            IMissionDao missionDao,
+            IUavDao uavDao,
+            IStationDao stationDao,
+            ISarMissionDao sarMissionDao,
+            IAiDetectionDao aiDetectionDao,
             @org.springframework.beans.factory.annotation.Autowired(required = false)
                     com.uav.platform.service.PermissionService permissionService) {
-        this.missionRepository = missionRepository;
-        this.uavRepository = uavRepository;
-        this.stationRepository = stationRepository;
-        this.sarMissionRepository = sarMissionRepository;
-        this.aiDetectionRepository = aiDetectionRepository;
+        this.missionDao = missionDao;
+        this.uavDao = uavDao;
+        this.stationDao = stationDao;
+        this.sarMissionDao = sarMissionDao;
+        this.aiDetectionDao = aiDetectionDao;
         this.permissionService = permissionService;
     }
 
@@ -78,7 +72,7 @@ public class ReportServiceImpl implements ReportService {
         String actor = auth != null ? auth.getName() : null;
 
         List<Mission> missions =
-                missionRepository.findAll().stream()
+                missionDao.findAll().stream()
                         .filter(
                                 m ->
                                         viewAll
@@ -117,7 +111,7 @@ public class ReportServiceImpl implements ReportService {
                                                         / 60.0))
                         .sum();
 
-        List<Uav> uavs = uavRepository.findAll();
+        List<Uav> uavs = uavDao.findAll();
         long activeUavCount =
                 uavs.stream()
                         .filter(
@@ -128,12 +122,12 @@ public class ReportServiceImpl implements ReportService {
                         .count();
         long maintenanceUavCount =
                 uavs.stream().filter(u -> u.getStatus() == UavStatus.MAINTENANCE).count();
-        long totalStationsCount = stationRepository.count();
+        long totalStationsCount = stationDao.count();
 
         long sarOperationsCount =
                 viewAll
-                        ? sarMissionRepository.count()
-                        : sarMissionRepository.findAll().stream()
+                        ? sarMissionDao.count()
+                        : sarMissionDao.findAll().stream()
                                 .filter(
                                         s ->
                                                 s.getMission() != null
@@ -141,7 +135,7 @@ public class ReportServiceImpl implements ReportService {
                                                                 s.getMission().getId()))
                                 .count();
         long victimsRescued =
-                aiDetectionRepository.findAll().stream()
+                aiDetectionDao.findAll().stream()
                         .filter(
                                 d ->
                                         viewAll

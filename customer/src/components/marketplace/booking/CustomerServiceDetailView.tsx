@@ -8,12 +8,16 @@ import {PageGuard} from '@/components/customer/CustomerLayout';
 import {localizeOfficialListingTitle, resolveListingPhoto} from '@/components/marketplace/catalog/MarketplaceListingCard';
 import {ServiceCategoryIcon} from '@/components/marketplace/shop/ServiceCategoryIcon';
 import {ProjectSubscriptionWizardDialog} from '@/components/marketplace/booking/ProjectSubscriptionWizardDialog';
+import {ServiceDetailStickyBar, ServicePlanLockBanner, ServiceTierCrownBadge} from '@/components/marketplace/booking/ServicePlanLockBanner';
 import {Alert, Button} from '@/components/ui';
 import {formatVndCompact, listingTypeLabel, pricingUnitLabel} from '@/forms/marketplace-forms';
 import {resolveListingBadge, sanitizeMarketplaceText} from '@/forms/project-form';
+import {useMyQuota} from '@/hooks/useCustomerBilling';
 import {usePublicListingDetail} from '@/hooks/useMarketplace';
 import {iconNameForMissionType} from '@/lib/marketplace/service-categories';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {hasPlanAccess, requiredPlanForListing} from '@/utils/plan-entitlement';
 
 export default function CustomerServiceDetailPage({slug}: { slug: string }) {
     return <PageGuard><CustomerServiceDetailView slug={slug}/></PageGuard>;
@@ -21,6 +25,8 @@ export default function CustomerServiceDetailPage({slug}: { slug: string }) {
 
 function CustomerServiceDetailView({slug}: { slug: string }) {
     const {t, locale} = useI18n();
+    const {user} = useAuth();
+    const quotaQuery = useMyQuota();
     const searchParams = useSearchParams();
     const initialSubscribe = searchParams.get('subscribe') === '1';
     const initialUnitsParam = Number(searchParams.get('units') || '');
@@ -73,21 +79,21 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
     const cleanTitle = localizeOfficialListingTitle(listing.title, locale);
     const cover = resolveListingPhoto(listing, true);
     const slides = cover
-        ? [
-              cover,
-              {src: '/images/hero-slides/uav-hero-2.webp', alt: cleanTitle},
-              {src: '/images/process/step-05-data-handover.webp', alt: cleanTitle},
-          ]
+        ? [cover, {src: '/images/hero-slides/uav-hero-2.webp', alt: cleanTitle}, {src: '/images/process/step-05-data-handover.webp', alt: cleanTitle}]
         : [];
     const activeSlide = slides.length > 0 ? (slides[slideIdx % slides.length] ?? null) : null;
     const badge = resolveListingBadge(listing);
     const unitLabel = pricingUnitLabel(listing.pricingModel);
-
-    const deliverableBullets = (
-        listing.deliverablesSummary
-            ? sanitizeMarketplaceText(listing.deliverablesSummary).split(/[,;•\n]+/).map(s => s.trim()).filter(Boolean)
-            : []
+    const requiredPlan = requiredPlanForListing(listing);
+    const isPlanLocked = Boolean(
+        requiredPlan && !quotaQuery.isPending && !hasPlanAccess({
+            currentPlanCode: quotaQuery.data?.planCode, requiredPlan, role: user?.role, allowSarAi: quotaQuery.data?.allowSarAi,
+        }),
     );
+
+    const deliverableBullets = listing.deliverablesSummary
+        ? sanitizeMarketplaceText(listing.deliverablesSummary).split(/[,;•\n]+/).map(s => s.trim()).filter(Boolean)
+        : [];
     const checklist = deliverableBullets.length > 0
         ? deliverableBullets
         : [
@@ -107,9 +113,12 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                     >
                         {t('marketplaceShop.backToShop')}
                     </Link>
-                    <span className="rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-700">
-                        {listingTypeLabel(listing.listingType)}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                        {requiredPlan && <ServiceTierCrownBadge requiredPlan={requiredPlan}/>}
+                        <span className="rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-700">
+                            {listingTypeLabel(listing.listingType)}
+                        </span>
+                    </div>
                 </div>
 
                 {/* Slideable Hero Photo Gallery or Brand-Consistent Category Icon Fallback */}
@@ -201,6 +210,8 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                     </div>
                 </section>
 
+                {isPlanLocked && requiredPlan && <ServicePlanLockBanner requiredPlan={requiredPlan}/>}
+
                 <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {[
                         {icon: MapPin, label: t('marketplaceShop.specProvince'), value: listing.province},
@@ -263,29 +274,16 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                 </section>
             </div>
 
-            {/* Pinned Bottom CTA Bar (extra right padding clears the floating support launcher) */}
-            <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 py-3 pr-20 pl-4 backdrop-blur-xs sm:pr-24 lg:left-[220px]">
-                <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-                    <div className="min-w-0 tabular-nums">
-                        <span className="block text-[11px] leading-tight text-slate-500 sm:text-xs">
-                            {t('marketplaceShop.stickyPriceLabel')}
-                        </span>
-                        <strong className="mt-0.5 block text-sm leading-tight font-bold text-primary sm:text-base">
-                            {formatVndCompact(listing.basePriceVnd)} / {unitLabel}
-                        </strong>
-                    </div>
-                    <Button
-                        type="button"
-                        onClick={() => setWizardOpen(true)}
-                        className="min-h-11 shrink-0 px-6 text-sm font-bold whitespace-nowrap"
-                    >
-                        {t('marketplaceShop.subscribeForProject')}
-                    </Button>
-                </div>
-            </div>
+            <ServiceDetailStickyBar
+                priceLabel={formatVndCompact(listing.basePriceVnd)}
+                unitLabel={unitLabel}
+                requiredPlan={requiredPlan}
+                isPlanLocked={isPlanLocked}
+                onSubscribe={() => setWizardOpen(true)}
+            />
 
             <ProjectSubscriptionWizardDialog
-                open={wizardOpen}
+                open={wizardOpen && !isPlanLocked}
                 listing={listing}
                 initialUnits={Number.isFinite(initialUnitsParam) && initialUnitsParam > 0 ? initialUnitsParam : undefined}
                 preselectedProjectId={Number.isFinite(preselectedProjectParam) && preselectedProjectParam > 0 ? preselectedProjectParam : null}

@@ -33,16 +33,16 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
     private static final long CACHE_TTL_NANOS = 5_000_000_000L;
 
-    private final ISystemConfigurationDao configRepository;
+    private final ISystemConfigurationDao configDao;
     private final SystemConfigMapper systemConfigMapper;
-    private final ISystemConfigurationHistoryDao historyRepository;
+    private final ISystemConfigurationHistoryDao historyDao;
     private final AuditLogService auditLogService;
     private final ConcurrentHashMap<String, CachedSettingValue> valueCache =
             new ConcurrentHashMap<>();
 
-    public SystemConfigServiceImpl(ISystemConfigurationDao configRepository) {
+    public SystemConfigServiceImpl(ISystemConfigurationDao configDao) {
         this(
-                configRepository,
+                configDao,
                 org.mapstruct.factory.Mappers.getMapper(SystemConfigMapper.class),
                 null,
                 null);
@@ -50,20 +50,20 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
     @Autowired
     public SystemConfigServiceImpl(
-            ISystemConfigurationDao configRepository,
+            ISystemConfigurationDao configDao,
             SystemConfigMapper systemConfigMapper,
-            @Autowired(required = false) ISystemConfigurationHistoryDao historyRepository,
+            @Autowired(required = false) ISystemConfigurationHistoryDao historyDao,
             @Autowired(required = false) AuditLogService auditLogService) {
-        this.configRepository = configRepository;
+        this.configDao = configDao;
         this.systemConfigMapper = systemConfigMapper;
-        this.historyRepository = historyRepository;
+        this.historyDao = historyDao;
         this.auditLogService = auditLogService;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<SystemConfigurationResponse> listAll() {
-        return configRepository.findAll().stream()
+        return configDao.findAll().stream()
                 .sorted(Comparator.comparing(SystemConfiguration::getConfigKey))
                 .map(systemConfigMapper::toResponse)
                 .toList();
@@ -84,7 +84,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
         if (cached != null && now < cached.expiresAtNanos()) {
             return cached.value();
         }
-        var found = configRepository.findByConfigKey(key).map(SystemConfiguration::getConfigValue);
+        var found = configDao.findByConfigKey(key).map(SystemConfiguration::getConfigValue);
         if (found.isPresent()) {
             valueCache.put(key, new CachedSettingValue(found.get(), now + CACHE_TTL_NANOS));
             return found.get();
@@ -94,7 +94,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     }
 
     private SystemConfiguration find(String key) {
-        return configRepository
+        return configDao
                 .findByConfigKey(key)
                 .orElseThrow(() -> SystemException.notFound("Config key not found: " + key));
     }
@@ -146,13 +146,12 @@ public class SystemConfigServiceImpl implements SystemConfigService {
             cfg.setDescription(request.description());
         }
         cfg.setUpdatedBy(actor);
-        SystemConfiguration saved = configRepository.save(cfg);
+        SystemConfiguration saved = configDao.save(cfg);
         valueCache.put(key, new CachedSettingValue(value, System.nanoTime() + CACHE_TTL_NANOS));
 
         if (changed) {
-            if (historyRepository != null)
-                historyRepository.save(
-                        SystemConfigurationOperations.history(key, previous, value, actor));
+            if (historyDao != null)
+                historyDao.save(SystemConfigurationOperations.history(key, previous, value, actor));
             if (auditLogService != null)
                 auditLogService.record(
                         null,
@@ -169,9 +168,9 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Transactional(readOnly = true)
     public List<SystemConfigurationHistoryResponse> history(String key, int limit) {
         find(key);
-        if (historyRepository == null) return List.of();
+        if (historyDao == null) return List.of();
         int size = Math.max(1, Math.min(limit, 200));
-        return historyRepository
+        return historyDao
                 .findByConfigKeyOrderByChangedAtDescIdDesc(key, PageRequest.of(0, size))
                 .stream()
                 .map(systemConfigMapper::toHistoryResponse)
@@ -182,8 +181,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Transactional(readOnly = true)
     public PublicSiteInfoResponse publicSiteInfo() {
         Map<String, String> values = new LinkedHashMap<>();
-        for (SystemConfiguration c :
-                configRepository.findByPublicSettingTrueOrderByConfigKeyAsc()) {
+        for (SystemConfiguration c : configDao.findByPublicSettingTrueOrderByConfigKeyAsc()) {
             if (c.isPublicSetting() && c.getConfigValue() != null && !c.getConfigValue().isBlank())
                 values.put(c.getConfigKey(), c.getConfigValue());
         }

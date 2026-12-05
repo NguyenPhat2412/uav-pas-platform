@@ -1,8 +1,14 @@
 package com.uav.platform.dao;
 
 import com.uav.platform.dao.base.IGenericDao;
+import com.uav.platform.dto.record.NearLimitQuotaRow;
+import com.uav.platform.dto.record.PlanUsageSummaryRow;
 import com.uav.platform.entity.UserQuota;
 
+import org.springframework.data.domain.Pageable;
+
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface IUserQuotaDao extends IGenericDao<Long, UserQuota> {
@@ -10,10 +16,10 @@ public interface IUserQuotaDao extends IGenericDao<Long, UserQuota> {
 
     void deleteByUserId(Long userId);
 
-    java.util.List<Long> dueForRollover(
-            java.time.LocalDateTime now, org.springframework.data.domain.Pageable pageable);
+    List<Long> dueForRollover(LocalDateTime now, Pageable pageable);
 
-    java.util.List<Object[]> usageByPlan(java.time.LocalDateTime now, java.time.LocalDateTime soon);
+    List<PlanUsageSummaryRow> usageByPlan(
+            LocalDateTime now, LocalDateTime soon, double nearLimitRatio);
 
-    java.util.List<Object[]> nearLimit(org.springframework.data.domain.Pageable pageable);
+    List<NearLimitQuotaRow> nearLimit(double nearLimitRatio, Pageable pageable);
 }

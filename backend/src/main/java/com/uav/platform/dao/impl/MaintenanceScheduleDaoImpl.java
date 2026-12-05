@@ -7,8 +7,6 @@ import com.uav.platform.entity.MaintenanceSchedule;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -16,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class MaintenanceScheduleDaoImpl extends HibernateGenericDao<Long, MaintenanceSchedule>
         implements IMaintenanceScheduleDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(MaintenanceScheduleDaoImpl.class);
 
     public MaintenanceScheduleDaoImpl(final EntityManager entityManager) {
         super(MaintenanceSchedule.class, entityManager);

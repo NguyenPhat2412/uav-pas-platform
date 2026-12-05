@@ -110,13 +110,13 @@ describe('components/maintenance/OrderDetail', () => {
         await waitFor(() => expect(calls.some(c => c.method === 'PUT' && c.url.endsWith('/orders/31'))).toBe(true));
 
         // Open MaterialEditor and save
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.maintenance.order.editMaterials'}));
+        fireEvent.click(await screen.findByRole('button', {name: 'opsAssets.maintenance.order.editMaterials'}));
         const saveMaterialsBtn = screen.getByRole('button', {name: /opsAssets\.maintenance\.materials\.save/});
         fireEvent.click(saveMaterialsBtn);
         await waitFor(() => expect(calls.some(c => c.method === 'PUT' && c.url.includes('/materials'))).toBe(true));
 
         // Start order via confirmation form
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.maintenance.order.start'}));
+        fireEvent.click(await screen.findByRole('button', {name: 'opsAssets.maintenance.order.start'}));
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.maintenance.order.confirm.start'}));
         await waitFor(() => expect(calls.some(c => c.method === 'POST' && c.url.includes('/start'))).toBe(true));
     });

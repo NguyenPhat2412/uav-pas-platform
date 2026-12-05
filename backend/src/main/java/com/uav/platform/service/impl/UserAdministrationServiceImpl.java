@@ -43,7 +43,7 @@ import java.util.List;
 public class UserAdministrationServiceImpl implements UserAdministrationService {
     private static final int EXPORT_LIMIT = 5000;
 
-    private final IUserDao userRepository;
+    private final IUserDao userDao;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
@@ -64,10 +64,7 @@ public class UserAdministrationServiceImpl implements UserAdministrationService 
 
     private void requireAdministrator(String actor, String message) {
         AdminPrivilegeOperations.requireAdministrator(
-                actor,
-                userRepository,
-                permissions != null ? permissions.getIfAvailable() : null,
-                message);
+                actor, userDao, permissions != null ? permissions.getIfAvailable() : null, message);
     }
 
     @Override
@@ -89,11 +86,11 @@ public class UserAdministrationServiceImpl implements UserAdministrationService 
                 && !request.confirmPassword().equals(request.password()))
             throw SystemException.badRequest("Mật khẩu xác nhận không khớp.", "PASSWORD_MISMATCH")
                     .at("confirmPassword");
-        if (userRepository.existsByUsername(username))
+        if (userDao.existsByUsername(username))
             throw SystemException.conflict(CoreConstants.USERNAME_ALREADY_EXISTS).at("username");
-        if (userRepository.existsByEmail(email))
+        if (userDao.existsByEmail(email))
             throw SystemException.conflict(CoreConstants.EMAIL_ALREADY_EXISTS).at("email");
-        if (userRepository.existsByPhoneNumber(phone))
+        if (userDao.existsByPhoneNumber(phone))
             throw SystemException.conflict(CoreConstants.PHONE_ALREADY_EXISTS).at("phoneNumber");
         String fullName =
                 request.fullName() == null || request.fullName().isBlank()
@@ -111,7 +108,7 @@ public class UserAdministrationServiceImpl implements UserAdministrationService 
                         UserStatus.ACTIVE);
         // The administrator vouches for the address of an account they provision.
         user.setEmailVerified(true);
-        AppUser saved = userRepository.save(user);
+        AppUser saved = userDao.save(user);
         auditLogService.record(
                 null,
                 actor,
@@ -126,8 +123,7 @@ public class UserAdministrationServiceImpl implements UserAdministrationService 
     @Transactional
     public void resetPassword(Long id, PasswordResetRequest request, String actor) {
         AppUser user =
-                userRepository
-                        .findById(id)
+                userDao.findById(id)
                         .orElseThrow(() -> SystemException.notFound(CoreConstants.USER_NOT_FOUND));
         if (AdminPrivilegeOperations.isAdmin(user))
             requireAdministrator(
@@ -135,7 +131,7 @@ public class UserAdministrationServiceImpl implements UserAdministrationService 
                     "Chỉ quản trị viên hệ thống mới được đặt lại mật khẩu tài khoản quản trị.");
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         user.setFailedAttempts(0);
-        userRepository.save(user);
+        userDao.save(user);
         // Existing sessions (refresh and access tokens) must not outlive a credential reset.
         refreshTokens.deleteByUser(user);
         if (sessionTermination != null) sessionTermination.terminateAll(user, actor);
@@ -148,7 +144,7 @@ public class UserAdministrationServiceImpl implements UserAdministrationService 
         List<Long> processed = new ArrayList<>();
         List<BulkActionResponse.Skipped> skipped = new ArrayList<>();
         for (Long id : new LinkedHashSet<>(request.ids())) {
-            AppUser user = userRepository.findById(id).orElse(null);
+            AppUser user = userDao.findById(id).orElse(null);
             if (user == null) {
                 skipped.add(new BulkActionResponse.Skipped(id, "NOT_FOUND"));
             } else if (request.locked() && user.getUsername().equals(actor)) {
@@ -172,7 +168,7 @@ public class UserAdministrationServiceImpl implements UserAdministrationService 
         StringBuilder csv =
                 new StringBuilder(
                         "﻿id,username,full_name,email,phone,role,status,locked,created_at\n");
-        userRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "createdAt")).stream()
+        userDao.findAll(spec, Sort.by(Sort.Direction.DESC, "createdAt")).stream()
                 .limit(EXPORT_LIMIT)
                 .forEach(
                         u ->

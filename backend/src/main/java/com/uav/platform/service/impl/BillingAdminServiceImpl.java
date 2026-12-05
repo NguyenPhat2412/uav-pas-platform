@@ -41,7 +41,7 @@ public class BillingAdminServiceImpl implements BillingAdminService {
     private final IPaymentTransactionDao payments;
     private final PaymentSettingsService paymentSettingsService;
     private final SystemConfigService systemConfigService;
-    private final ISystemConfigurationDao configRepository;
+    private final ISystemConfigurationDao configDao;
     private final boolean providerEnabled;
     private final String ipnSecret;
 
@@ -57,13 +57,13 @@ public class BillingAdminServiceImpl implements BillingAdminService {
             IPaymentTransactionDao payments,
             @Autowired(required = false) PaymentSettingsService paymentSettingsService,
             @Autowired(required = false) SystemConfigService systemConfigService,
-            @Autowired(required = false) ISystemConfigurationDao configRepository,
+            @Autowired(required = false) ISystemConfigurationDao configDao,
             @Value("${app.billing.provider-enabled:false}") boolean providerEnabled,
             @Value("${app.billing.ipn-secret:}") String ipnSecret) {
         this.payments = payments;
         this.paymentSettingsService = paymentSettingsService;
         this.systemConfigService = systemConfigService;
-        this.configRepository = configRepository;
+        this.configDao = configDao;
         this.providerEnabled = providerEnabled;
         this.ipnSecret = ipnSecret != null ? ipnSecret : "";
     }
@@ -187,14 +187,14 @@ public class BillingAdminServiceImpl implements BillingAdminService {
     }
 
     private void ensureSettingRowExists(String key, SettingValueType type, String description) {
-        if (configRepository == null || configRepository.findByConfigKey(key).isPresent()) {
+        if (configDao == null || configDao.findByConfigKey(key).isPresent()) {
             return;
         }
         var entity =
                 SystemConfigurationOperations.createTyped(
                         key, "", "BILLING", type, null, null, null, false);
         entity.setDescription(description);
-        configRepository.save(entity);
+        configDao.save(entity);
     }
 
     private static String trimOrEmpty(String value) {

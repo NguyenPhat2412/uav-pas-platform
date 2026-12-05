@@ -109,7 +109,9 @@
         "confirmAction": "アカウント削除を確定",
         "deletingAction": "処理中…",
         "deletedToast": "アカウントを削除しました。"
-      }
+      },
+      "analyticsEntry": "詳細分析",
+      "analyticsDesc": "飛行時間・費用・完了率・利用枠の推移"
     },
     "workspace": {
       "title": "ワークスペース",
@@ -266,7 +268,14 @@
       "qrShareTitle": "支払い QR {code}",
       "cancelInvoice": "請求書を取り消す",
       "cancelQuestion": "請求書 {code} を取り消しますか？取り消し後は支払えません。",
-      "cancelled": "請求書 {code} を取り消しました。"
+      "cancelled": "請求書 {code} を取り消しました。",
+      "planDetailsToggle": "プラン特典を見る",
+      "hidePlanDetails": "特典を閉じる",
+      "benefitHours": "月間飛行枠: {limit}時間",
+      "benefitConcurrent": "同時稼働UAV: 最大{count}機",
+      "benefitAnalytics": "詳細分析・AIアシスタントを利用可能",
+      "benefitRental": "操縦付き・機材レンタルUAVを利用可能",
+      "benefitSarAi": "SARコックピット・AI解析を利用可能"
     },
     "security": {
       "twoFactor": "2段階認証",
@@ -450,7 +459,9 @@
           "IN_USE": "飛行中",
           "MAINTENANCE": "保守中",
           "INACTIVE": "休止中"
-        }
+        },
+        "tapUavHint": "機体をタップして状態・3Dモデルを確認",
+        "selectedUavLabel": "表示中"
       },
       "maintenance": {
         "loading": "修理・点検オーダーを読み込み中…",
@@ -681,7 +692,14 @@
       "storefrontNotFound": "パートナースタジオが見つかりません。",
       "reviewsShort": "{count} 件の評価",
       "completedFlights": "完了フライト",
-      "storefrontListings": "提供中のパッケージ ({count})"
+      "storefrontListings": "提供中のパッケージ ({count})",
+      "securityDepositLabel": "保証金",
+      "securityDepositHint": "機材返却検収に合格後に返金されます",
+      "providerCardTitle": "提供事業者",
+      "viewStorefrontBtn": "ストアを見る",
+      "providerRatingLabel": "事業者評価",
+      "minDurationLabel": "最小予約単位",
+      "rentalTermsTitle": "レンタル条件・詳細"
     },
     "booking": {
       "optionsSectionTitle": "発注方式とミッション種別",
@@ -847,7 +865,14 @@
       "payoutHistoryTitle": "出金申請履歴",
       "noPayouts": "出金申請履歴はまだありません。",
       "ledgerTitle": "エスクロー入出金台帳",
-      "noTransactions": "取引履歴はまだありません。"
+      "noTransactions": "取引履歴はまだありません。",
+      "editListingBtn": "編集",
+      "previewListingBtn": "詳細を見る",
+      "editListingTitle": "サービス内容を編集",
+      "saveListingBtn": "変更を保存",
+      "listingUpdatedToast": "サービス内容を更新しました。",
+      "securityDepositInputLabel": "保証金 (VND)",
+      "viewOrderDetailBtn": "ミッション詳細を見る"
     },
     "shop": {
       "guestHeaderSub": "UAVフライト＆機材マーケット",

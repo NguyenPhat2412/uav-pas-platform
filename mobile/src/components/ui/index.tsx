@@ -16,6 +16,7 @@ import {useI18n} from '@/providers/I18nContext';
 import {useTextScale} from '@/providers/TextSizeContext';
 
 export {FieldLabel, GlassSurface, liquidGlass};
+export {ChipGroup} from './ChipGroup';
 
 /** Widest a content column grows (phones use the full width; iPad and landscape centre it). */
 export const CONTENT_WIDTH = 640;
@@ -66,7 +67,7 @@ export function KeyboardAnchor({children}: { children: ReactNode }) {
     return <View ref={screen?.anchor} collapsable={false}>{children}</View>;
 }
 
-export function Screen({children, onRefresh, refreshing = false, scroll = true, edges = [], contentStyle, maxWidth = CONTENT_WIDTH}: {
+export function Screen({children, onRefresh, refreshing = false, scroll = true, edges = [], contentStyle, maxWidth = CONTENT_WIDTH, onScrollOffset}: {
     children: ReactNode;
     onRefresh?: () => void;
     refreshing?: boolean;
@@ -74,6 +75,7 @@ export function Screen({children, onRefresh, refreshing = false, scroll = true, 
     edges?: Edge[];
     contentStyle?: StyleProp<ViewStyle>;
     maxWidth?: number;
+    onScrollOffset?: (y: number) => void;
 }) {
     const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
     const anchor = useRef<React.ComponentRef<typeof View>>(null);
@@ -128,7 +130,11 @@ export function Screen({children, onRefresh, refreshing = false, scroll = true, 
                                 scrollRef.current?.scrollToEnd({animated: false});
                             }
                         }}
-                        onScroll={event => { scrolled.current = event.nativeEvent.contentOffset.y; }}
+                        onScroll={event => {
+                            const y = event.nativeEvent.contentOffset.y;
+                            scrolled.current = y;
+                            onScrollOffset?.(y);
+                        }}
                         scrollEventThrottle={16}
                         contentInsetAdjustmentBehavior={isTabRoot ? 'automatic' : 'never'}
                         automaticallyAdjustsScrollIndicatorInsets={isTabRoot}
@@ -284,27 +290,6 @@ export function EmptyState({message, icon: Icon = Inbox, action}: { message: str
     );
 }
 
-/** Selectable chips (scrollable row by default, or wrapped inside cards when wrap is true). */
-export function ChipGroup<T extends string>({options, value, onChange, wrap = false}: {
-    options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; wrap?: boolean;
-}) {
-    const items = options.map(option => {
-        const active = option.value === value;
-        return (
-            <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="button" accessibilityLabel={option.label}
-                       accessibilityState={{selected: active}}>
-                <GlassSurface interactive tint={active ? colors.slateDark : colors.slateLight}
-                              style={[styles.chip, wrap && styles.chipWrapItem, liquidGlass && styles.chipGlass]}
-                              fallback={active ? styles.chipActive : undefined}>
-                    <ScaledText numberOfLines={1} style={[styles.chipText, active && styles.chipTextActive]}>{option.label}</ScaledText>
-                </GlassSurface>
-            </Pressable>
-        );
-    });
-    if (wrap) return <View style={styles.chipsWrap}>{items}</View>;
-    return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>{items}</ScrollView>;
-}
-
 export const styles = StyleSheet.create({
     flex: {flex: 1},
     screen: {flex: 1, backgroundColor: colors.canvas, overflow: 'hidden'},
@@ -343,16 +328,4 @@ export const styles = StyleSheet.create({
     sectionTitleText: {flexShrink: 1},
     state: {alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.xl, backgroundColor: colors.glassSurface, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
     center: {textAlign: 'center'},
-    chips: {gap: spacing.sm, paddingVertical: spacing.xxs},
-    chipsWrap: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
-    chip: {
-        borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
-        paddingHorizontal: spacing.md, paddingVertical: spacing.sm, maxWidth: '100%',
-    },
-    chipWrapItem: {paddingHorizontal: spacing.md, paddingVertical: spacing.xs6},
-    chipActive: {backgroundColor: colors.slateDark, borderColor: colors.slateDark},
-    // Glass draws its own edge and fill; the solid chip border would sit on top of it.
-    chipGlass: {borderWidth: 0, backgroundColor: 'transparent', borderRadius: 999},
-    chipText: {fontSize: font.small, color: colors.text, fontWeight: '500', flexShrink: 1},
-    chipTextActive: {color: colors.white},
 });

@@ -98,9 +98,6 @@ export function HomeSimulationHighlightSection() {
                         <h2 id="home-sim-heading" className="m-0 text-lg font-extrabold text-slate-900 sm:text-2xl">
                             {t('publicSite.homeRedesign.simTitle')}
                         </h2>
-                        <p className="m-0 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                            {t('publicSite.homeRedesign.simSubtitle')}
-                        </p>
 
                         <dl className="m-0 grid grid-cols-2 gap-2.5 tabular-nums sm:grid-cols-4">
                             {metrics.map(({icon: Icon, label, value, accent}) => (

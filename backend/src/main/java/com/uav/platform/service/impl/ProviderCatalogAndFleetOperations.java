@@ -36,7 +36,7 @@ final class ProviderCatalogAndFleetOperations {
     private final IMarketplaceListingDao listings;
     private final IServiceOfferingDao serviceOfferings;
     private final IUavDao uavs;
-    private final IEquipmentDao equipmentRepository;
+    private final IEquipmentDao equipmentDao;
     private final SystemConfigService systemConfig;
     private final MarketplaceMapper mapper;
 
@@ -44,13 +44,13 @@ final class ProviderCatalogAndFleetOperations {
             IMarketplaceListingDao listings,
             IServiceOfferingDao serviceOfferings,
             IUavDao uavs,
-            IEquipmentDao equipmentRepository,
+            IEquipmentDao equipmentDao,
             SystemConfigService systemConfig,
             MarketplaceMapper mapper) {
         this.listings = listings;
         this.serviceOfferings = serviceOfferings;
         this.uavs = uavs;
-        this.equipmentRepository = equipmentRepository;
+        this.equipmentDao = equipmentDao;
         this.systemConfig = systemConfig;
         this.mapper = mapper;
     }
@@ -120,7 +120,7 @@ final class ProviderCatalogAndFleetOperations {
                         .map(mapper::toUavResponse)
                         .toList();
         var myEquipment =
-                equipmentRepository.findByProviderIdOrderByIdDesc(provider.getId()).stream()
+                equipmentDao.findByProviderIdOrderByIdDesc(provider.getId()).stream()
                         .filter(e -> e.getStatus() != EquipmentStatus.INACTIVE)
                         .map(mapper::toEquipmentResponse)
                         .toList();
@@ -143,7 +143,7 @@ final class ProviderCatalogAndFleetOperations {
     ProviderEquipmentResponse registerProviderEquipment(
             ProviderProfile provider, ProviderEquipmentCreateRequest request) {
         String serial = MarketplaceProviderOperations.trimOrNull(request.serialNumber());
-        if (serial != null && equipmentRepository.existsBySerialNumber(serial)) {
+        if (serial != null && equipmentDao.existsBySerialNumber(serial)) {
             throw SystemException.conflict("Số serial thiết bị đã tồn tại.").at("serialNumber");
         }
         Equipment eq = new Equipment(request.name().trim(), request.type(), serial, null);
@@ -152,7 +152,7 @@ final class ProviderCatalogAndFleetOperations {
         eq.setAvailableQuantity(request.quantity());
         eq.setReservedQuantity(0);
         eq.setStatus(EquipmentStatus.ACTIVE);
-        return mapper.toEquipmentResponse(equipmentRepository.save(eq));
+        return mapper.toEquipmentResponse(equipmentDao.save(eq));
     }
 
     private void applyListingFields(

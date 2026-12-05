@@ -39,9 +39,9 @@ final class BillingPaymentProcessingOperations {
         void record(Invoice invoice, PaymentIpnRequest request, String status);
     }
 
-    private final IInvoiceDao invoiceRepository;
-    private final IPaymentTransactionDao paymentRepository;
-    private final IMissionDao missionRepository;
+    private final IInvoiceDao invoiceDao;
+    private final IPaymentTransactionDao paymentDao;
+    private final IMissionDao missionDao;
     private final QuotaService quotaService;
     private final FinancialOutboxService financialEvents;
     private final JdbcTemplate billingJdbc;
@@ -51,9 +51,9 @@ final class BillingPaymentProcessingOperations {
     private final boolean providerEnabled;
 
     BillingPaymentProcessingOperations(
-            IInvoiceDao invoiceRepository,
-            IPaymentTransactionDao paymentRepository,
-            IMissionDao missionRepository,
+            IInvoiceDao invoiceDao,
+            IPaymentTransactionDao paymentDao,
+            IMissionDao missionDao,
             QuotaService quotaService,
             FinancialOutboxService financialEvents,
             JdbcTemplate billingJdbc,
@@ -61,9 +61,9 @@ final class BillingPaymentProcessingOperations {
             MarketplaceEscrowService marketplaceEscrow,
             String ipnSecret,
             boolean providerEnabled) {
-        this.invoiceRepository = invoiceRepository;
-        this.paymentRepository = paymentRepository;
-        this.missionRepository = missionRepository;
+        this.invoiceDao = invoiceDao;
+        this.paymentDao = paymentDao;
+        this.missionDao = missionDao;
         this.quotaService = quotaService;
         this.financialEvents = financialEvents;
         this.billingJdbc = billingJdbc;
@@ -74,17 +74,17 @@ final class BillingPaymentProcessingOperations {
     }
 
     PaymentTransaction resolveSettledTransaction(Long invoiceId) {
-        if (paymentRepository == null || invoiceId == null) {
+        if (paymentDao == null || invoiceId == null) {
             return null;
         }
         var settled =
-                paymentRepository.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(
+                paymentDao.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(
                         invoiceId, "SUCCESS");
         if (settled != null && settled.isPresent()) {
             return settled.get();
         }
         try {
-            var single = paymentRepository.findByInvoiceId(invoiceId);
+            var single = paymentDao.findByInvoiceId(invoiceId);
             return single != null
                     ? single.filter(t -> "SUCCESS".equals(t.getStatus())).orElse(null)
                     : null;
@@ -153,18 +153,17 @@ final class BillingPaymentProcessingOperations {
         String invoiceCode = request.invoiceCode();
         Invoice invoice = null;
         if (invoiceCode != null && !invoiceCode.isBlank()) {
-            invoice = invoiceRepository.findByCode(invoiceCode).orElse(null);
+            invoice = invoiceDao.findByCode(invoiceCode).orElse(null);
         }
         if (invoice == null && request.invoiceId() != null) {
-            invoice = invoiceRepository.findById(request.invoiceId()).orElse(null);
+            invoice = invoiceDao.findById(request.invoiceId()).orElse(null);
         }
         if (invoice == null) {
             throw SystemException.notFound("INVOICE_NOT_FOUND");
         }
 
         BillingPaymentOperations.validateIpnInvoiceIdentifiers(invoice, request);
-        var existing =
-                paymentRepository.findByTransactionCode(request.transactionCode()).orElse(null);
+        var existing = paymentDao.findByTransactionCode(request.transactionCode()).orElse(null);
         if (existing != null) {
             BillingPaymentOperations.validateDuplicateIpnTransaction(existing, invoice, request);
             return BillingPaymentOperations.paymentResult(invoice, request.transactionCode());
@@ -214,21 +213,21 @@ final class BillingPaymentProcessingOperations {
             Consumer<Invoice> publishRealtime) {
         invoice.setStatus(InvoiceStatus.PAID);
         invoice.setPaidAt(LocalDateTime.now());
-        invoiceRepository.save(invoice);
+        invoiceDao.save(invoice);
         if (marketplaceEscrow != null && invoice.getId() != null) {
             marketplaceEscrow.onInvoicePaid(invoice.getId());
         }
 
         if (invoice.getMission() != null) {
             invoice.getMission().setBillingStatus("PAID");
-            if (missionRepository != null) {
-                missionRepository.save(invoice.getMission());
+            if (missionDao != null) {
+                missionDao.save(invoice.getMission());
             }
         } else if (invoice.getPlan() != null && quotaService != null) {
             quotaService.applyPaidPlan(invoice.getUser().getId(), invoice.getPlan());
         }
 
-        paymentRepository.save(
+        paymentDao.save(
                 BillingPaymentOperations.buildTransaction(
                         invoice,
                         transactionCode,

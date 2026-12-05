@@ -113,8 +113,7 @@ class SepayWebhookAndReceiptTest {
         ReflectionTestUtils.setField(billingService, "financialEvents", financialEvents);
         ReflectionTestUtils.setField(
                 billingService, "paymentSettingsService", paymentSettingsService);
-        ReflectionTestUtils.setField(
-                billingService, "billingProfileRepository", billingProfileRepository);
+        ReflectionTestUtils.setField(billingService, "billingProfileDao", billingProfileRepository);
 
         when(paymentSettingsService.current())
                 .thenReturn(

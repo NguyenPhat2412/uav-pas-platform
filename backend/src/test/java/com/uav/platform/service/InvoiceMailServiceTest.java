@@ -153,8 +153,7 @@ class InvoiceMailServiceTest {
                         userRepository,
                         mock(IMissionDao.class),
                         permissions);
-        ReflectionTestUtils.setField(
-                billingService, "billingProfileRepository", billingProfileRepository);
+        ReflectionTestUtils.setField(billingService, "billingProfileDao", billingProfileRepository);
         ReflectionTestUtils.setField(
                 billingService, "paymentSettingsService", paymentSettingsService);
         billingService.setInvoiceMailService(invoiceMailService);

@@ -35,6 +35,7 @@ export function FleetMaintenanceScreen() {
     const [tab, setTab] = useState<FleetTab>('uavs');
     const [orderFilter, setOrderFilter] = useState<OrderFilter>('');
     const [selectedProfile, setSelectedProfile] = useState<UavHealthProfile | null>(null);
+    const [selectedUavId, setSelectedUavId] = useState<number | null>(null);
     const [refreshing, setRefreshing] = useState(false);
 
     const {overview, telemetry, telemetryByUavId} = useFleetOverview();
@@ -84,7 +85,25 @@ export function FleetMaintenanceScreen() {
         }
     };
 
-    const activeSample = selectedProfile ? telemetryByUavId.get(selectedProfile.uavId) : undefined;
+    const selectedUav = useMemo(
+        () => uavs.find(item => item.id === (selectedUavId ?? selectedProfile?.uavId)) ?? uavs[0],
+        [selectedProfile?.uavId, selectedUavId, uavs],
+    );
+    const activeUavId = selectedUavId ?? selectedProfile?.uavId ?? selectedUav?.id;
+    const activeSample = activeUavId != null ? telemetryByUavId.get(activeUavId) : undefined;
+    const viewerTarget = selectedUavId != null ? selectedUav : (selectedProfile ?? uavs[0]);
+    const viewerCard = viewerTarget ? (
+        <MobileUav3DViewerCard
+            key={`uav-3d-${activeUavId ?? 'default'}`}
+            serialNumber={viewerTarget.serialNumber}
+            modelName={viewerTarget.model}
+            airframeClass={selectedProfile?.uavId === activeUavId ? selectedProfile.airframeClass : 'QUADCOPTER_RTK'}
+            altitudeM={activeSample?.altitudeAglMeters ?? 0}
+            speedMps={activeSample?.groundSpeedMs ?? 0}
+            batteryPct={activeSample?.batteryPct ?? (selectedProfile?.uavId === activeUavId ? selectedProfile.batteryStateOfHealthPct : 0) ?? 0}
+            yawDeg={activeSample?.headingDeg ?? 0}
+        />
+    ) : null;
 
     return (
         <View style={styles.screen}>
@@ -127,33 +146,27 @@ export function FleetMaintenanceScreen() {
                         <Card style={styles.summaryCard}>
                             <SectionTitle title={t('mobile.ops.fleet.summaryTitle')}/>
                             <View style={styles.summaryGrid}>
-                                <View style={styles.summaryCell}>
-                                    <AppText variant="title" style={styles.summaryValue}>{fleetStats.total}</AppText>
-                                    <AppText variant="caption">{t('mobile.ops.fleet.stats.total')}</AppText>
-                                </View>
-                                <View style={styles.summaryCell}>
-                                    <AppText variant="title" style={styles.summaryValue}>{fleetStats.available}</AppText>
-                                    <AppText variant="caption">{t('mobile.ops.fleet.stats.available')}</AppText>
-                                </View>
-                                <View style={styles.summaryCell}>
-                                    <AppText variant="title" style={styles.summaryValue}>{fleetStats.active}</AppText>
-                                    <AppText variant="caption">{t('mobile.ops.fleet.stats.active')}</AppText>
-                                </View>
-                                <View style={styles.summaryCell}>
-                                    <AppText variant="title" style={styles.summaryValue}>{fleetStats.maintenance}</AppText>
-                                    <AppText variant="caption">{t('mobile.ops.fleet.stats.maintenance')}</AppText>
-                                </View>
+                                {([
+                                    ['total', fleetStats.total],
+                                    ['available', fleetStats.available],
+                                    ['active', fleetStats.active],
+                                    ['maintenance', fleetStats.maintenance],
+                                ] as const).map(([key, count]) => (
+                                    <View key={key} style={styles.summaryCell}>
+                                        <AppText variant="title" style={styles.summaryValue}>{count}</AppText>
+                                        <AppText variant="caption">{t(`mobile.ops.fleet.stats.${key}`)}</AppText>
+                                    </View>
+                                ))}
                             </View>
                         </Card>
+
+                        {uavs.length > 0 ? <AppText variant="caption" style={styles.tapHint}>{t('mobile.ops.fleet.tapUavHint')}</AppText> : null}
+                        {selectedUavId != null ? viewerCard : null}
 
                         {overview.isPending ? (
                             <LoadingState label={t('mobile.ops.fleet.loading')}/>
                         ) : overview.isError ? (
-                            <ErrorState
-                                message={t('mobile.ops.fleet.loadError')}
-                                retryLabel={t('common.retry')}
-                                onRetry={() => void overview.refetch()}
-                            />
+                            <ErrorState message={t('mobile.ops.fleet.loadError')} retryLabel={t('common.retry')} onRetry={() => void overview.refetch()}/>
                         ) : uavs.length === 0 ? (
                             <EmptyState icon={Cpu} message={t('mobile.ops.fleet.emptyUavs')}/>
                         ) : (
@@ -162,32 +175,24 @@ export function FleetMaintenanceScreen() {
                                     key={uav.id}
                                     uav={uav}
                                     sample={telemetryByUavId.get(uav.id)}
-                                    onOpenMission={missionId =>
-                                        router.push({pathname: '/operations/mission/[id]', params: {id: String(missionId)}})
-                                    }
+                                    selected={activeUavId === uav.id}
+                                    onSelect={() => setSelectedUavId(prev => (prev === uav.id ? null : uav.id))}
+                                    onOpenMission={missionId => router.push({pathname: '/operations/mission/[id]', params: {id: String(missionId)}})}
                                 />
                             ))
                         )}
 
                         {can('UAV_VIEW') && (
                             <MobileUavHealthAnalyticsCard
-                                selectedUavId={selectedProfile?.uavId}
-                                onSelectUav={setSelectedProfile}
+                                selectedUavId={activeUavId}
+                                onSelectUav={profile => {
+                                    setSelectedProfile(profile);
+                                    setSelectedUavId(profile.uavId);
+                                }}
                             />
                         )}
 
-                        {(selectedProfile || uavs[0]) && (
-                            <MobileUav3DViewerCard
-                                key={selectedProfile?.uavId ?? uavs[0]?.id ?? 'uav-3d'}
-                                serialNumber={selectedProfile?.serialNumber ?? uavs[0]!.serialNumber}
-                                modelName={selectedProfile?.model ?? uavs[0]!.model}
-                                airframeClass={selectedProfile?.airframeClass ?? 'QUADCOPTER_RTK'}
-                                altitudeM={activeSample?.altitudeAglMeters ?? 0}
-                                speedMps={activeSample?.groundSpeedMs ?? 0}
-                                batteryPct={activeSample?.batteryPct ?? selectedProfile?.batteryStateOfHealthPct ?? 0}
-                                yawDeg={activeSample?.headingDeg ?? 0}
-                            />
-                        )}
+                        {selectedUavId == null ? viewerCard : null}
                     </>
                 )}
 
@@ -349,4 +354,5 @@ const styles = StyleSheet.create({
         gap: spacing.xxs,
     },
     summaryValue: {color: colors.primary},
+    tapHint: {color: colors.muted, paddingHorizontal: spacing.xxs},
 });

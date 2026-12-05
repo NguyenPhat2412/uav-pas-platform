@@ -1,6 +1,8 @@
 package com.uav.platform.service.impl;
 
 import com.uav.platform.common.util.GeoDistance;
+import com.uav.platform.dto.record.IdCountRow;
+import com.uav.platform.dto.record.OperatorRatingRow;
 import com.uav.platform.dto.response.MissionDispatchCandidatesResponse;
 import com.uav.platform.dto.response.MissionDispatchCandidatesResponse.EquipmentCandidate;
 import com.uav.platform.dto.response.MissionDispatchCandidatesResponse.OperatorCandidate;
@@ -39,33 +41,27 @@ public final class MissionSmartDispatchOperations {
 
     private MissionSmartDispatchOperations() {}
 
-    public static Map<Long, Long> parseOperatorCounts(List<Object[]> rows) {
+    public static Map<Long, Long> parseOperatorCounts(List<IdCountRow> rows) {
         Map<Long, Long> result = new HashMap<>();
         if (rows == null) {
             return result;
         }
-        for (Object[] row : rows) {
-            if (row != null
-                    && row.length >= 2
-                    && row[0] instanceof Number opId
-                    && row[1] instanceof Number cnt) {
-                result.put(opId.longValue(), cnt.longValue());
+        for (IdCountRow row : rows) {
+            if (row != null && row.id() != null && row.count() != null) {
+                result.put(row.id(), row.count());
             }
         }
         return result;
     }
 
-    public static Map<Long, Double> parseOperatorRatings(List<Object[]> rows) {
+    public static Map<Long, Double> parseOperatorRatings(List<OperatorRatingRow> rows) {
         Map<Long, Double> result = new HashMap<>();
         if (rows == null) {
             return result;
         }
-        for (Object[] row : rows) {
-            if (row != null
-                    && row.length >= 2
-                    && row[0] instanceof Number opId
-                    && row[1] instanceof Number avg) {
-                result.put(opId.longValue(), round1(avg.doubleValue()));
+        for (OperatorRatingRow row : rows) {
+            if (row != null && row.operatorId() != null && row.averageRating() != null) {
+                result.put(row.operatorId(), round1(row.averageRating()));
             }
         }
         return result;

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.uav.platform.dao.ITrainingLessonDao;
 import com.uav.platform.dao.ITrainingLessonProgressDao;
 import com.uav.platform.dao.IUserTrainingProgressDao;
+import com.uav.platform.dto.record.IdCountRow;
 
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationVersion;
@@ -182,10 +183,10 @@ class TrainingProgressPostgresTest {
                 asset,
                 lessonId,
                 asset);
-        List<Object[]> rows = lessons.countResources(List.of(lessonId, -1L));
+        List<IdCountRow> rows = lessons.countResources(List.of(lessonId, -1L));
         assertEquals(1, rows.size());
-        assertEquals(lessonId, ((Number) rows.get(0)[0]).longValue());
-        assertEquals(2, ((Number) rows.get(0)[1]).intValue());
+        assertEquals(lessonId, rows.get(0).id());
+        assertEquals(2L, rows.get(0).count());
     }
 
     @Test

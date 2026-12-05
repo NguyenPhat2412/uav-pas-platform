@@ -74,15 +74,15 @@ public class UserProfileServiceImpl implements UserProfileService {
     private final AuditLogService audit;
 
     private SystemConfigService systemConfigService;
-    private IMissionDao missionRepository;
-    private IInvoiceDao invoiceRepository;
+    private IMissionDao missionDao;
+    private IInvoiceDao invoiceDao;
     private PasswordEncoder passwordEncoder;
     private SessionRevocationService sessionRevocationService;
     private SessionTerminationService sessionTerminationService;
     private RefreshTokenService refreshTokenService;
-    private IPushDeviceTokenDao pushDeviceTokenRepository;
-    private IUserPermissionDao userPermissionRepository;
-    private IUserQuotaDao userQuotaRepository;
+    private IPushDeviceTokenDao pushDeviceTokenDao;
+    private IUserPermissionDao userPermissionDao;
+    private IUserQuotaDao userQuotaDao;
 
     @Autowired(required = false)
     public void setSystemConfigService(SystemConfigService systemConfigService) {
@@ -90,13 +90,13 @@ public class UserProfileServiceImpl implements UserProfileService {
     }
 
     @Autowired(required = false)
-    public void setMissionRepository(IMissionDao missionRepository) {
-        this.missionRepository = missionRepository;
+    public void setMissionRepository(IMissionDao missionDao) {
+        this.missionDao = missionDao;
     }
 
     @Autowired(required = false)
-    public void setInvoiceRepository(IInvoiceDao invoiceRepository) {
-        this.invoiceRepository = invoiceRepository;
+    public void setInvoiceRepository(IInvoiceDao invoiceDao) {
+        this.invoiceDao = invoiceDao;
     }
 
     @Autowired(required = false)
@@ -120,18 +120,18 @@ public class UserProfileServiceImpl implements UserProfileService {
     }
 
     @Autowired(required = false)
-    public void setPushDeviceTokenRepository(IPushDeviceTokenDao pushDeviceTokenRepository) {
-        this.pushDeviceTokenRepository = pushDeviceTokenRepository;
+    public void setPushDeviceTokenRepository(IPushDeviceTokenDao pushDeviceTokenDao) {
+        this.pushDeviceTokenDao = pushDeviceTokenDao;
     }
 
     @Autowired(required = false)
-    public void setUserPermissionRepository(IUserPermissionDao userPermissionRepository) {
-        this.userPermissionRepository = userPermissionRepository;
+    public void setUserPermissionRepository(IUserPermissionDao userPermissionDao) {
+        this.userPermissionDao = userPermissionDao;
     }
 
     @Autowired(required = false)
-    public void setUserQuotaRepository(IUserQuotaDao userQuotaRepository) {
-        this.userQuotaRepository = userQuotaRepository;
+    public void setUserQuotaRepository(IUserQuotaDao userQuotaDao) {
+        this.userQuotaDao = userQuotaDao;
     }
 
     @Override
@@ -291,28 +291,24 @@ public class UserProfileServiceImpl implements UserProfileService {
         if (refreshTokenService != null) {
             refreshTokenService.deleteByUser(user);
         }
-        if (pushDeviceTokenRepository != null && userId != null) {
-            pushDeviceTokenRepository.deleteByUserId(userId);
+        if (pushDeviceTokenDao != null && userId != null) {
+            pushDeviceTokenDao.deleteByUserId(userId);
         }
 
         long totalMissions =
-                missionRepository != null && userId != null
-                        ? missionRepository.countAnyByUserId(userId)
-                        : 0L;
+                missionDao != null && userId != null ? missionDao.countAnyByUserId(userId) : 0L;
         long totalInvoices =
-                invoiceRepository != null && userId != null
-                        ? invoiceRepository.countByUserId(userId)
-                        : 0L;
+                invoiceDao != null && userId != null ? invoiceDao.countByUserId(userId) : 0L;
         boolean executeHardDelete =
                 HARD_DELETE_MODE.equals(policy.mode()) && totalMissions == 0 && totalInvoices == 0;
 
         String effectiveMode;
         if (executeHardDelete) {
-            if (userPermissionRepository != null && userId != null) {
-                userPermissionRepository.deleteByUserId(userId);
+            if (userPermissionDao != null && userId != null) {
+                userPermissionDao.deleteByUserId(userId);
             }
-            if (userQuotaRepository != null && userId != null) {
-                userQuotaRepository.deleteByUserId(userId);
+            if (userQuotaDao != null && userId != null) {
+                userQuotaDao.deleteByUserId(userId);
             }
             users.delete(user);
             effectiveMode = HARD_DELETE_MODE;
@@ -370,14 +366,12 @@ public class UserProfileServiceImpl implements UserProfileService {
         String noticeMessage = rawNotice.isEmpty() ? DEFAULT_NOTICE_MESSAGE : rawNotice;
 
         long activeMissionCount =
-                missionRepository != null && user.getId() != null
-                        ? missionRepository.countActiveByUserId(
-                                user.getId(), TERMINAL_MISSION_STATUSES)
+                missionDao != null && user.getId() != null
+                        ? missionDao.countActiveByUserId(user.getId(), TERMINAL_MISSION_STATUSES)
                         : 0L;
         long unpaidInvoiceCount =
-                invoiceRepository != null && user.getId() != null
-                        ? invoiceRepository.countByUserIdAndStatus(
-                                user.getId(), InvoiceStatus.PENDING)
+                invoiceDao != null && user.getId() != null
+                        ? invoiceDao.countByUserIdAndStatus(user.getId(), InvoiceStatus.PENDING)
                         : 0L;
 
         boolean hasPassword = user.getPasswordHash() != null && !user.getPasswordHash().isBlank();

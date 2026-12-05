@@ -8,8 +8,6 @@ import com.uav.platform.entity.ProviderPayout;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -20,8 +18,6 @@ import java.util.Optional;
 @Repository
 public class ProviderPayoutDaoImpl extends HibernateGenericDao<Long, ProviderPayout>
         implements IProviderPayoutDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(ProviderPayoutDaoImpl.class);
 
     public ProviderPayoutDaoImpl(final EntityManager entityManager) {
         super(ProviderPayout.class, entityManager);

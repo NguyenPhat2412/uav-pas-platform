@@ -56,50 +56,48 @@ final class BillingInvoiceLifecycleOperations {
         void notify(Invoice invoice, String title, String content);
     }
 
-    private final IServicePlanDao planRepository;
-    private final IInvoiceDao invoiceRepository;
-    private final IUserDao userRepository;
-    private final IMissionDao missionRepository;
+    private final IServicePlanDao planDao;
+    private final IInvoiceDao invoiceDao;
+    private final IUserDao userDao;
+    private final IMissionDao missionDao;
     private final PermissionService permissions;
     private final QuotaService quotaService;
     private final FinancialOutboxService financialEvents;
     private final JdbcTemplate billingJdbc;
     private final BillingMapper billingMapper;
     private final PaymentSettingsService paymentSettingsService;
-    private final ICustomerBillingProfileDao billingProfileRepository;
+    private final ICustomerBillingProfileDao billingProfileDao;
     private final InvoiceMailService invoiceMailService;
 
     BillingInvoiceLifecycleOperations(
-            IServicePlanDao planRepository,
-            IInvoiceDao invoiceRepository,
-            IUserDao userRepository,
-            IMissionDao missionRepository,
+            IServicePlanDao planDao,
+            IInvoiceDao invoiceDao,
+            IUserDao userDao,
+            IMissionDao missionDao,
             PermissionService permissions,
             QuotaService quotaService,
             FinancialOutboxService financialEvents,
             JdbcTemplate billingJdbc,
             BillingMapper billingMapper,
             PaymentSettingsService paymentSettingsService,
-            ICustomerBillingProfileDao billingProfileRepository,
+            ICustomerBillingProfileDao billingProfileDao,
             InvoiceMailService invoiceMailService) {
-        this.planRepository = planRepository;
-        this.invoiceRepository = invoiceRepository;
-        this.userRepository = userRepository;
-        this.missionRepository = missionRepository;
+        this.planDao = planDao;
+        this.invoiceDao = invoiceDao;
+        this.userDao = userDao;
+        this.missionDao = missionDao;
         this.permissions = permissions;
         this.quotaService = quotaService;
         this.financialEvents = financialEvents;
         this.billingJdbc = billingJdbc;
         this.billingMapper = billingMapper;
         this.paymentSettingsService = paymentSettingsService;
-        this.billingProfileRepository = billingProfileRepository;
+        this.billingProfileDao = billingProfileDao;
         this.invoiceMailService = invoiceMailService;
     }
 
     List<ServicePlanResponse> listActivePlans() {
-        return planRepository.findByActiveTrue().stream()
-                .map(billingMapper::toPlanResponse)
-                .toList();
+        return planDao.findByActiveTrue().stream().map(billingMapper::toPlanResponse).toList();
     }
 
     PageResponse<InvoiceResponse> listInvoices(
@@ -107,9 +105,8 @@ final class BillingInvoiceLifecycleOperations {
         boolean canManage = permissions.has(auth, "USER_MANAGE");
         Page<Invoice> page =
                 canManage
-                        ? invoiceRepository.findAll(pageable)
-                        : invoiceRepository.findByUserIdOrderByCreatedAtDesc(
-                                user.getId(), pageable);
+                        ? invoiceDao.findAll(pageable)
+                        : invoiceDao.findByUserIdOrderByCreatedAtDesc(user.getId(), pageable);
         return PageResponse.from(page.map(billingMapper::toInvoiceResponse));
     }
 
@@ -123,7 +120,7 @@ final class BillingInvoiceLifecycleOperations {
         boolean canManage = permissions.has(auth, "USER_MANAGE");
         Long ownerId = canManage ? null : user.getId();
         return PageResponse.from(
-                invoiceRepository
+                invoiceDao
                         .findAll(
                                 BillingPaymentOperations.invoiceFilter(
                                         ownerId, status, overdue, LocalDateTime.now()),
@@ -135,8 +132,8 @@ final class BillingInvoiceLifecycleOperations {
             Invoice invoice, Function<Long, PaymentTransaction> resolveSettledTxn) {
         AppUser customer = invoice.getUser();
         CustomerBillingProfile profile =
-                (billingProfileRepository != null && customer != null && customer.getId() != null)
-                        ? billingProfileRepository.findById(customer.getId()).orElse(null)
+                (billingProfileDao != null && customer != null && customer.getId() != null)
+                        ? billingProfileDao.findById(customer.getId()).orElse(null)
                         : null;
         PaymentTransaction settledTxn = resolveSettledTxn.apply(invoice.getId());
         PaymentAccountSettings settings =
@@ -164,8 +161,7 @@ final class BillingInvoiceLifecycleOperations {
             throw SystemException.forbidden("Permission denied", "PERMISSION_DENIED");
         }
         AppUser user =
-                userRepository
-                        .findById(request.userId())
+                userDao.findById(request.userId())
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
@@ -174,7 +170,7 @@ final class BillingInvoiceLifecycleOperations {
         Mission mission = null;
         if (request.missionId() != null) {
             mission =
-                    missionRepository
+                    missionDao
                             .findById(request.missionId())
                             .orElseThrow(() -> SystemException.notFound("Mission not found"));
             if (!Objects.equals(mission.getCustomer().getId(), user.getId())) {
@@ -185,7 +181,7 @@ final class BillingInvoiceLifecycleOperations {
                 throw SystemException.badRequest(
                         "A cancelled or rejected mission cannot be billed", "MISSION_NOT_BILLABLE");
             }
-            if (invoiceRepository.existsByMissionIdAndStatusIn(
+            if (invoiceDao.existsByMissionIdAndStatusIn(
                     mission.getId(), List.of(InvoiceStatus.PENDING, InvoiceStatus.PAID))) {
                 throw SystemException.conflict(
                         "Mission already has an open or paid invoice", "INVOICE_ALREADY_EXISTS");
@@ -195,8 +191,7 @@ final class BillingInvoiceLifecycleOperations {
         ServicePlan plan = null;
         if (request.planId() != null) {
             plan =
-                    planRepository
-                            .findById(request.planId())
+                    planDao.findById(request.planId())
                             .orElseThrow(() -> SystemException.notFound("Service plan not found"));
             if (!Boolean.TRUE.equals(plan.getActive())) {
                 throw SystemException.badRequest("Service plan is inactive");
@@ -217,7 +212,7 @@ final class BillingInvoiceLifecycleOperations {
                         BillingServiceImpl.wholeDong(request.amount()),
                         LocalDateTime.now().plusDays(dueDays),
                         request.notes());
-        Invoice saved = invoiceRepository.save(invoice);
+        Invoice saved = invoiceDao.save(invoice);
         if (financialEvents != null) {
             financialEvents.recordInvoiceIssued(saved);
         }
@@ -227,16 +222,15 @@ final class BillingInvoiceLifecycleOperations {
 
     InvoiceResponse subscribe(
             AppUser user, String planCode, int dueDays, Consumer<Invoice> publishInvoiceRealtime) {
-        userRepository.findByIdForUpdate(user.getId());
+        userDao.findByIdForUpdate(user.getId());
         ServicePlan plan =
-                planRepository
-                        .findByCode(planCode)
+                planDao.findByCode(planCode)
                         .orElseThrow(() -> SystemException.notFound("Service plan not found"));
         if (!Boolean.TRUE.equals(plan.getActive())) {
             throw SystemException.badRequest("Service plan is inactive");
         }
         Invoice open =
-                invoiceRepository.findByUserId(user.getId()).stream()
+                invoiceDao.findByUserId(user.getId()).stream()
                         .filter(
                                 i ->
                                         i.getStatus() == InvoiceStatus.PENDING
@@ -246,7 +240,7 @@ final class BillingInvoiceLifecycleOperations {
                         .findFirst()
                         .orElse(null);
         if (open != null) return billingMapper.toInvoiceResponse(open);
-        invoiceRepository.findByUserId(user.getId()).stream()
+        invoiceDao.findByUserId(user.getId()).stream()
                 .filter(
                         i ->
                                 i.getStatus() == InvoiceStatus.PENDING
@@ -266,8 +260,7 @@ final class BillingInvoiceLifecycleOperations {
             return null;
         }
         Invoice saved =
-                invoiceRepository.save(
-                        BillingPaymentOperations.buildPlanInvoice(user, plan, dueDays));
+                invoiceDao.save(BillingPaymentOperations.buildPlanInvoice(user, plan, dueDays));
         if (financialEvents != null) {
             financialEvents.recordInvoiceIssued(saved);
         }
@@ -304,7 +297,7 @@ final class BillingInvoiceLifecycleOperations {
             Mission mission, String reason, Consumer<Invoice> publishInvoiceRealtime) {
         if (mission == null || mission.getId() == null) return 0;
         List<Invoice> open =
-                invoiceRepository.findByMissionIdAndStatus(mission.getId(), InvoiceStatus.PENDING);
+                invoiceDao.findByMissionIdAndStatus(mission.getId(), InvoiceStatus.PENDING);
         for (Invoice invoice : open) {
             close(
                     invoice,
@@ -319,7 +312,7 @@ final class BillingInvoiceLifecycleOperations {
     int expireOverduePlanInvoices(
             CustomerNotifier notifier, Consumer<Invoice> publishInvoiceRealtime) {
         List<Invoice> overdue =
-                invoiceRepository.findByStatusAndDueDateBeforeAndMissionIsNull(
+                invoiceDao.findByStatusAndDueDateBeforeAndMissionIsNull(
                         InvoiceStatus.PENDING, LocalDateTime.now());
         for (Invoice invoice : overdue) {
             close(invoice, InvoiceStatus.EXPIRED, "[Hết hạn thanh toán]", publishInvoiceRealtime);
@@ -340,7 +333,7 @@ final class BillingInvoiceLifecycleOperations {
             String note,
             Consumer<Invoice> publishInvoiceRealtime) {
         BillingPaymentOperations.applyCloseStatus(invoice, status, note);
-        invoiceRepository.save(invoice);
+        invoiceDao.save(invoice);
         publishInvoiceRealtime.accept(invoice);
     }
 }

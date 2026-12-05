@@ -35,6 +35,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -204,12 +205,14 @@ class MarketplaceIdorSecurityIntegrationTest {
                         fleetOwnerB.getUsername());
 
         ServiceOffering template =
-                serviceOfferings.save(
-                        new ServiceOffering(
-                                "SEC_SURVEY_" + tag.toUpperCase(),
-                                "Khảo sát bản đồ an ninh phân quyền",
-                                "Dịch vụ kiểm thử phân quyền — minh hoạ",
-                                90));
+                TestTx.call(
+                        () ->
+                                serviceOfferings.save(
+                                        new ServiceOffering(
+                                                "SEC_SURVEY_" + tag.toUpperCase(),
+                                                "Khảo sát bản đồ an ninh phân quyền",
+                                                "Dịch vụ kiểm thử phân quyền — minh hoạ",
+                                                90)));
         var draftListingB =
                 fleetService.createListingFromTemplate(
                         new CreateListingFromTemplateRequest(
@@ -813,7 +816,7 @@ class MarketplaceIdorSecurityIntegrationTest {
         u.setPasswordHash("hashed");
         u.setRole(role);
         u.setStatus(UserStatus.ACTIVE);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private static UsernamePasswordAuthenticationToken authFor(AppUser user) {

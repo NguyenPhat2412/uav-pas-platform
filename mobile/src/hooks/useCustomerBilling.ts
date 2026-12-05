@@ -93,6 +93,18 @@ export function useBillingRealtime(watchInvoiceId?: number) {
     return {wsConnected, lastSettledInvoice};
 }
 
+/** Lightweight query for the signed-in user's service plan and SAR/AI entitlement. */
+export function useMyQuota(enabled = true) {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: billingKeys.customer(user?.id, 'quota'),
+        queryFn: ({signal}) => customerBillingService.quota(signal),
+        enabled: !!user && enabled,
+        staleTime: 60_000,
+        retry: false,
+    });
+}
+
 /** Quota, invoices, plans, and real-time payment settlement status of the signed-in customer. */
 export function useBilling() {
     const {user} = useAuth();

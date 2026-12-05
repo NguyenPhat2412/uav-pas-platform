@@ -11,6 +11,7 @@ import {usePathname} from 'next/navigation';
 import {
     Activity,
     ClipboardList,
+    Crown,
     LayoutDashboard,
     Menu,
     Plane,
@@ -38,7 +39,9 @@ import {
 import {cn} from '@/lib/utils';
 import type {LucideIcon} from 'lucide-react';
 import {FoldingNavGroup, foldedLinkClass, useFoldedNavGroups} from '@/components/layout/FoldingNavGroup';
+import {useMyQuota} from '@/hooks/useUserQuota';
 import {OPERATIONS_RECENT_PAGES_KEY, rememberRecentPage} from '@/lib/recent-pages';
+import {hasPlanAccess, type RequiredPlanTier} from '@/utils/plan-entitlement';
 
 // Cấu hình routes của Sidebar Điều hành (bao gồm /sar-cockpit [key: 'sar'], /notifications, v.v.)
 // được tách riêng và quản lý tập trung tại `@/config/sidebar-routes.ts`.
@@ -76,11 +79,33 @@ export function AppShell({children, activeResource}: { children: React.ReactNode
 
 function OperationsShell({children, activeResource}: { children: React.ReactNode; activeResource?: string }) {
     const pathname = usePathname();
-    const {can, permissionsReady} = useAuth();
+    const {can, permissionsReady, user} = useAuth();
+    const quotaQuery = useMyQuota();
     const {t} = useI18n();
     const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, menuButton, rail, navList} =
         useSidebarController('uav_sidebar_collapsed');
     const flyout = useCollapsedNavFlyout(railCollapsed);
+
+    const renderCrownBadge = (requiredPlan?: RequiredPlanTier) => {
+        if (!requiredPlan || quotaQuery.isPending) return null;
+        const unlocked = hasPlanAccess({
+            currentPlanCode: quotaQuery.data?.planCode,
+            requiredPlan,
+            role: user?.role,
+            allowSarAi: quotaQuery.data?.allowSarAi,
+            requiresSarAi: requiredPlan === 'PRO',
+        });
+        if (unlocked) return null;
+        return (
+            <span
+                title={t('planGate.crownLabel', {plan: requiredPlan})}
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-800"
+            >
+                <Crown size={11} className="fill-amber-400 text-amber-600" aria-hidden="true"/>
+                <span>{requiredPlan === 'ENTERPRISE' ? 'ENT' : 'PRO'}</span>
+            </span>
+        );
+    };
 
     const visibleNav = nav.filter(item => !item.permission || (permissionsReady && can(item.permission)));
     const activeNav = resolveSidebarActiveItem(visibleNav, pathname, activeResource);
@@ -189,6 +214,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                                         href: item.href,
                                         label: getNavLabel(item),
                                         active: item.href === activeNav?.href,
+                                        badge: renderCrownBadge(item.requiredPlan),
                                     }))}
                                 />
                             );
@@ -200,9 +226,13 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                                 {items.map(item => {
                                     const active = item.href === activeNav?.href;
                                     const label = getNavLabel(item);
+                                    const crown = renderCrownBadge(item.requiredPlan);
                                     return <li key={item.href}>
                                         <Link href={item.href} onClick={() => setOpen(false)} aria-current={active ? 'page' : undefined}
-                                              aria-label={label} title={label} className={foldedLinkClass(active)}>{label}</Link>
+                                              aria-label={label} title={label} className={cn(foldedLinkClass(active), 'flex items-center justify-between gap-2')}>
+                                            <span className="truncate">{label}</span>
+                                            {crown}
+                                        </Link>
                                     </li>;
                                 })}
                             </FoldingNavGroup>

@@ -101,9 +101,6 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
                         <h2 className="m-0 text-xl font-black tracking-tight text-slate-900 sm:text-3xl">
                             {t('publicSite.catalog.title')}
                         </h2>
-                        <p className="m-0 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                            {t('publicSite.catalog.subtitle')}
-                        </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
                         <Link

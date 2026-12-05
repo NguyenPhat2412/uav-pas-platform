@@ -31,6 +31,7 @@ public interface BillingMapper {
     @Mapping(target = "fullName", source = "user.fullName")
     @Mapping(target = "planCode", source = "plan.code")
     @Mapping(target = "planName", source = "plan.name")
+    @Mapping(target = "allowSarAi", source = "plan.allowSarAi")
     @Mapping(
             target = "flightHoursRemaining",
             expression = "java(Math.max(0.0, q.getFlightHoursLimit() - q.getFlightHoursUsed()))")

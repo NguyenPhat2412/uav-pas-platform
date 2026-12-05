@@ -147,6 +147,8 @@ export interface UserQuota {
     concurrentUavsLimit: number;
     cycleStart: string;
     cycleEnd: string;
+    planPaidUntil?: string | null;
+    allowSarAi?: boolean | null;
 }
 
 export interface Invoice {

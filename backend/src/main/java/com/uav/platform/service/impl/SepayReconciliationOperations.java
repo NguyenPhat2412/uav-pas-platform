@@ -96,8 +96,8 @@ public final class SepayReconciliationOperations {
     }
 
     public static Optional<Invoice> resolveInvoice(
-            SepayWebhookRequest request, IInvoiceDao invoiceRepository) {
-        if (request == null || invoiceRepository == null) {
+            SepayWebhookRequest request, IInvoiceDao invoiceDao) {
+        if (request == null || invoiceDao == null) {
             return Optional.empty();
         }
         List<String> sources =
@@ -112,12 +112,11 @@ public final class SepayReconciliationOperations {
             Matcher m = HYPHENATED_INVOICE.matcher(text);
             while (m.find()) {
                 String exact = m.group(1).toUpperCase(Locale.ROOT);
-                Optional<Invoice> byExact = invoiceRepository.findByCode(exact);
+                Optional<Invoice> byExact = invoiceDao.findByCode(exact);
                 if (byExact.isPresent()) {
                     return byExact;
                 }
-                Optional<Invoice> byNorm =
-                        invoiceRepository.findByNormalizedCode(exact.replace("-", ""));
+                Optional<Invoice> byNorm = invoiceDao.findByNormalizedCode(exact.replace("-", ""));
                 if (byNorm.isPresent()) {
                     return byNorm;
                 }
@@ -131,20 +130,20 @@ public final class SepayReconciliationOperations {
             while (m.find()) {
                 String raw = m.group(1).toUpperCase(Locale.ROOT);
                 if (raw.contains("-")) {
-                    Optional<Invoice> byExact = invoiceRepository.findByCode(raw);
+                    Optional<Invoice> byExact = invoiceDao.findByCode(raw);
                     if (byExact.isPresent()) {
                         return byExact;
                     }
                 }
                 String normalized = normalizeAlphanumeric(raw);
                 if (!normalized.isEmpty()) {
-                    Optional<Invoice> byNorm = invoiceRepository.findByNormalizedCode(normalized);
+                    Optional<Invoice> byNorm = invoiceDao.findByNormalizedCode(normalized);
                     if (byNorm.isPresent()) {
                         return byNorm;
                     }
                     if (!normalized.startsWith("INV")) {
                         Optional<Invoice> prefixed =
-                                invoiceRepository.findByNormalizedCode("INV" + normalized);
+                                invoiceDao.findByNormalizedCode("INV" + normalized);
                         if (prefixed.isPresent()) {
                             return prefixed;
                         }
@@ -159,7 +158,7 @@ public final class SepayReconciliationOperations {
             Matcher m = COMPACT_INV_TOKEN.matcher(text);
             while (m.find()) {
                 String normalized = normalizeAlphanumeric(m.group(1));
-                Optional<Invoice> byNorm = invoiceRepository.findByNormalizedCode(normalized);
+                Optional<Invoice> byNorm = invoiceDao.findByNormalizedCode(normalized);
                 if (byNorm.isPresent()) {
                     return byNorm;
                 }

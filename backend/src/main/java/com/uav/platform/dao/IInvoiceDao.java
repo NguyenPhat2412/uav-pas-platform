@@ -1,6 +1,9 @@
 package com.uav.platform.dao;
 
 import com.uav.platform.dao.base.IGenericDao;
+import com.uav.platform.dto.record.MonthlyNewSubscriptionRow;
+import com.uav.platform.dto.record.MonthlyPlanRevenueRow;
+import com.uav.platform.dto.record.PlanInvoiceTotalRow;
 import com.uav.platform.entity.Invoice;
 import com.uav.platform.enums.InvoiceStatus;
 
@@ -38,7 +41,7 @@ public interface IInvoiceDao extends IGenericDao<Long, Invoice> {
 
     List<Invoice> findForStatistics(LocalDateTime from, LocalDateTime to, InvoiceStatus pending);
 
-    List<Object[]> totalsByPlan(
+    List<PlanInvoiceTotalRow> totalsByPlan(
             InvoiceStatus pending,
             InvoiceStatus paid,
             LocalDateTime now,
@@ -46,8 +49,9 @@ public interface IInvoiceDao extends IGenericDao<Long, Invoice> {
             LocalDateTime month,
             LocalDateTime nextMonth);
 
-    List<Object[]> paidByMonthAndPlan(InvoiceStatus paid, LocalDateTime from, LocalDateTime to);
+    List<MonthlyPlanRevenueRow> paidByMonthAndPlan(
+            InvoiceStatus paid, LocalDateTime from, LocalDateTime to);
 
-    List<Object[]> firstPlanPaymentsByMonth(
+    List<MonthlyNewSubscriptionRow> firstPlanPaymentsByMonth(
             InvoiceStatus paid, LocalDateTime from, LocalDateTime to);
 }

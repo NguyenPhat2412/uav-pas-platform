@@ -2,6 +2,7 @@
 
 import {SimulationConsole} from '@/components/simulation/SimulationConsole';
 import {OperationsPage} from '@/components/layout/OperationsPage';
+import {PlanUpgradeGate} from '@/components/shared/PlanUpgradeGate';
 
 export default function SimulationPage() {
     return (
@@ -9,7 +10,9 @@ export default function SimulationPage() {
             permission="UAV_VIEW"
             activeResource="simulation"
         >
-            <SimulationConsole/>
+            <PlanUpgradeGate requiredPlan="PRO" featureKey="featureSimulation" requiresSarAi>
+                <SimulationConsole/>
+            </PlanUpgradeGate>
         </OperationsPage>
     );
 }

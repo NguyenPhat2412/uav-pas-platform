@@ -6,8 +6,6 @@ import com.uav.platform.entity.SarMission;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -15,8 +13,6 @@ import java.util.Optional;
 @Repository
 public class SarMissionDaoImpl extends HibernateGenericDao<Long, SarMission>
         implements ISarMissionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(SarMissionDaoImpl.class);
 
     public SarMissionDaoImpl(final EntityManager entityManager) {
         super(SarMission.class, entityManager);

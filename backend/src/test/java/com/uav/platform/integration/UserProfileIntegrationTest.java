@@ -13,6 +13,7 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.AuditLogService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +71,7 @@ class UserProfileIntegrationTest {
                 new AppUser(
                         name, name + "@example.invalid", "synthetic-hash", null, UserStatus.ACTIVE);
         user.setFullName("Tên ban đầu");
-        return users.save(user);
+        return TestTx.call(() -> users.save(user));
     }
 
     org.springframework.test.web.servlet.request.RequestPostProcessor as(AppUser user) {
@@ -385,7 +386,8 @@ class UserProfileIntegrationTest {
                                                         }
                                                         stale.setRole(UserRole.ROLE_OPERATOR);
                                                         stale.setManualLocked(true);
-                                                        users.saveAndFlush(stale);
+                                                        TestTx.call(
+                                                                () -> users.saveAndFlush(stale));
                                                         return null;
                                                     }));
             assertTrue(loaded.await(10, TimeUnit.SECONDS));

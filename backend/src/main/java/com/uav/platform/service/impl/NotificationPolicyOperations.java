@@ -25,8 +25,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class NotificationPolicyOperations {
 
-    private final INotificationModulePolicyDao policyRepository;
-    private final IUserNotificationPreferenceDao preferenceRepository;
+    private final INotificationModulePolicyDao policyDao;
+    private final IUserNotificationPreferenceDao preferenceDao;
 
     public static NotificationModuleCode resolveModuleCode(
             NotificationType type, String referenceType) {
@@ -87,9 +87,7 @@ public class NotificationPolicyOperations {
             Long userId, NotificationType type, String referenceType) {
         NotificationModuleCode moduleCode = resolveModuleCode(type, referenceType);
         NotificationModulePolicy policy =
-                policyRepository
-                        .findByModuleCode(moduleCode)
-                        .orElseGet(() -> fallbackPolicy(moduleCode));
+                policyDao.findByModuleCode(moduleCode).orElseGet(() -> fallbackPolicy(moduleCode));
         if (!Boolean.TRUE.equals(policy.getEnabled())) {
             return new EffectiveNotificationChannels(
                     moduleCode,
@@ -108,9 +106,7 @@ public class NotificationPolicyOperations {
         UserNotificationPreference pref =
                 (mandatory || userId == null)
                         ? null
-                        : preferenceRepository
-                                .findByUserIdAndModuleCode(userId, moduleCode)
-                                .orElse(null);
+                        : preferenceDao.findByUserIdAndModuleCode(userId, moduleCode).orElse(null);
 
         boolean userMuted = pref != null && Boolean.TRUE.equals(pref.getMuted());
         boolean inApp = Boolean.TRUE.equals(policy.getInAppEnabled()) && !userMuted;
@@ -147,8 +143,7 @@ public class NotificationPolicyOperations {
     }
 
     public List<NotificationModulePolicy> ensureAllSeeded() {
-        List<NotificationModulePolicy> existing =
-                policyRepository.findAllByOrderBySortOrderAscIdAsc();
+        List<NotificationModulePolicy> existing = policyDao.findAllByOrderBySortOrderAscIdAsc();
         Map<NotificationModuleCode, NotificationModulePolicy> byCode =
                 new EnumMap<>(NotificationModuleCode.class);
         for (NotificationModulePolicy item : existing) {
@@ -161,8 +156,8 @@ public class NotificationPolicyOperations {
             }
         }
         if (!missing.isEmpty()) {
-            policyRepository.saveAll(missing);
-            return policyRepository.findAllByOrderBySortOrderAscIdAsc();
+            policyDao.saveAll(missing);
+            return policyDao.findAllByOrderBySortOrderAscIdAsc();
         }
         return existing;
     }

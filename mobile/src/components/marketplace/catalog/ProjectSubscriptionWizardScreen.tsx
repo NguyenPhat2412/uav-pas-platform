@@ -9,6 +9,7 @@ import {
     SubscriptionWizardStepper,
     type WizardStep,
 } from '@/components/marketplace/catalog/SubscriptionScheduleConfirmCard';
+import {MobilePlanUpgradeGate} from '@/components/billing/MobilePlanUpgradeGate';
 import {ProjectZoneMapField} from '@/components/project/ProjectZoneMapField';
 import {
     AppText,
@@ -28,6 +29,7 @@ import {useToast} from '@/providers/ToastContext';
 import {extractActionableError} from '@/shared/forms/marketplace-forms';
 import {validateProjectInput, validateSubscriptionBooking} from '@/shared/forms/project-form';
 import type {CustomerProject, ProjectScheduleType} from '@/shared/types/project.types';
+import {requiredPlanForListing} from '@/shared/utils/plan-entitlement';
 import {cleanEntityName} from '@/utils/clean-text';
 import {colors, radius, spacing} from '@/styles/tokens';
 
@@ -78,6 +80,8 @@ export function ProjectSubscriptionWizardScreen() {
             </Screen>
         );
     }
+
+    const requiredPlan = requiredPlanForListing(listing);
 
     const projects = projectsQuery.data?.content ?? [];
     const activeProject = selectedProject ?? projects[0] ?? null;
@@ -167,7 +171,7 @@ export function ProjectSubscriptionWizardScreen() {
         );
     };
 
-    return (
+    const wizardContent = (
         <View style={styles.root}>
             <Screen contentStyle={styles.scrollPad}>
                 <SubscriptionWizardStepper step={step} onSelectStep={setStep}/>
@@ -304,6 +308,15 @@ export function ProjectSubscriptionWizardScreen() {
             </View>
         </View>
     );
+
+    if (requiredPlan) {
+        return (
+            <MobilePlanUpgradeGate requiredPlan={requiredPlan} featureKey="featureService">
+                {wizardContent}
+            </MobilePlanUpgradeGate>
+        );
+    }
+    return wizardContent;
 }
 
 const styles = StyleSheet.create({

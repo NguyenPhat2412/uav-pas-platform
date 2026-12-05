@@ -6,10 +6,7 @@ import com.uav.platform.entity.WeatherObservationCache;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -18,9 +15,6 @@ import java.util.Optional;
 public class WeatherObservationCacheDaoImpl
         extends HibernateGenericDao<Long, WeatherObservationCache>
         implements IWeatherObservationCacheDao {
-
-    private static final Logger logger =
-            LoggerFactory.getLogger(WeatherObservationCacheDaoImpl.class);
 
     public WeatherObservationCacheDaoImpl(final EntityManager entityManager) {
         super(WeatherObservationCache.class, entityManager);
@@ -38,7 +32,6 @@ public class WeatherObservationCacheDaoImpl
     }
 
     @Override
-    @Transactional
     public long deleteByFetchedAtBefore(LocalDateTime cutoff) {
         return (long)
                 hqlMutation("delete from WeatherObservationCache e where e.fetchedAt < :cutoff")

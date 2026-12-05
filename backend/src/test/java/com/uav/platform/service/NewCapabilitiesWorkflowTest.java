@@ -24,6 +24,8 @@ import com.uav.platform.dao.IUavDao;
 import com.uav.platform.dao.IUavTelemetryDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.base.HibernateSpecification;
+import com.uav.platform.dto.record.IdCountRow;
+import com.uav.platform.dto.record.OperatorRatingRow;
 import com.uav.platform.dto.request.AirspaceCheckRequest;
 import com.uav.platform.dto.request.AirspaceZoneUpsertRequest;
 import com.uav.platform.dto.request.FlightPlanRequest;
@@ -1222,10 +1224,9 @@ class NewCapabilitiesWorkflowTest {
         when(stations.findAll()).thenReturn(List.of(st));
         when(equipmentRepo.findAllWithStation()).thenReturn(List.of());
         when(missions.findActiveWithResourcesNotIn(anyCollection())).thenReturn(List.of(target));
-        when(missions.countCompletedByOperator())
-                .thenReturn(List.<Object[]>of(new Object[] {22L, 4L}));
+        when(missions.countCompletedByOperator()).thenReturn(List.of(new IdCountRow(22L, 4L)));
         when(reviews.averageOverallRatingByOperator())
-                .thenReturn(List.<Object[]>of(new Object[] {22L, 4.8}));
+                .thenReturn(List.of(new OperatorRatingRow(22L, 4.8)));
         when(reservations.findByMissionIdAndReleasedFalse(902L)).thenReturn(List.of());
 
         MissionExtendedWorkflowServiceImpl ext =

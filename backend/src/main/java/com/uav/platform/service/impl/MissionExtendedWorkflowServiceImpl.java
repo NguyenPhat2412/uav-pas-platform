@@ -100,7 +100,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
     private final IStationDao stations;
     private final IUavDao uavs;
     private final IUavTelemetryDao telemetry;
-    private final IEquipmentDao equipmentRepository;
+    private final IEquipmentDao equipmentDao;
     private final IUserDao users;
     private final MissionAccessService access;
     private final MissionLifecycleService lifecycle;
@@ -130,7 +130,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
             IStationDao stations,
             IUavDao uavs,
             IUavTelemetryDao telemetry,
-            IEquipmentDao equipmentRepository,
+            IEquipmentDao equipmentDao,
             IUserDao users,
             MissionAccessService access,
             MissionLifecycleService lifecycle,
@@ -152,7 +152,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                 stations,
                 uavs,
                 telemetry,
-                equipmentRepository,
+                equipmentDao,
                 users,
                 access,
                 lifecycle,
@@ -178,7 +178,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
             IStationDao stations,
             IUavDao uavs,
             IUavTelemetryDao telemetry,
-            IEquipmentDao equipmentRepository,
+            IEquipmentDao equipmentDao,
             IUserDao users,
             MissionAccessService access,
             MissionLifecycleService lifecycle,
@@ -200,7 +200,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         this.stations = stations;
         this.uavs = uavs;
         this.telemetry = telemetry;
-        this.equipmentRepository = equipmentRepository;
+        this.equipmentDao = equipmentDao;
         this.users = users;
         this.access = access;
         this.lifecycle = lifecycle;
@@ -563,7 +563,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         List<Station> allStations = Objects.requireNonNullElse(stations.findAll(), List.of());
         List<Uav> allUavs = Objects.requireNonNullElse(uavs.findAllWithStation(), List.of());
         List<Equipment> allEquipment =
-                Objects.requireNonNullElse(equipmentRepository.findAllWithStation(), List.of());
+                Objects.requireNonNullElse(equipmentDao.findAllWithStation(), List.of());
         List<AppUser> operators =
                 Objects.requireNonNullElse(users.findByRole(UserRole.ROLE_OPERATOR), List.of());
         List<Mission> activeMissions =

@@ -80,7 +80,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     private final IServiceOfferingDao serviceOfferings;
     private final IMediaAssetDao mediaAssets;
     private final IUavDao uavs;
-    private final IEquipmentDao equipmentRepository;
+    private final IEquipmentDao equipmentDao;
     private final IMissionDao missions;
     private final IMissionEventDao missionEvents;
     private final IInvoiceDao invoices;
@@ -161,7 +161,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
 
     private ProviderCatalogAndFleetOperations catalogAndFleetWorkflow() {
         return new ProviderCatalogAndFleetOperations(
-                listings, serviceOfferings, uavs, equipmentRepository, systemConfig, mapper);
+                listings, serviceOfferings, uavs, equipmentDao, systemConfig, mapper);
     }
 
     private ProviderOrderExecutionOperations orderExecutionWorkflow() {

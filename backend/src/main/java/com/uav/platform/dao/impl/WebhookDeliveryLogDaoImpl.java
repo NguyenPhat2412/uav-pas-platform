@@ -8,21 +8,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
 import org.hibernate.query.Query;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Repository
 public class WebhookDeliveryLogDaoImpl extends HibernateGenericDao<Long, WebhookDeliveryLog>
         implements IWebhookDeliveryLogDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(WebhookDeliveryLogDaoImpl.class);
 
     public WebhookDeliveryLogDaoImpl(final EntityManager entityManager) {
         super(WebhookDeliveryLog.class, entityManager);
@@ -36,7 +31,6 @@ public class WebhookDeliveryLogDaoImpl extends HibernateGenericDao<Long, Webhook
     }
 
     @Override
-    @Transactional
     public int cancelPendingForSubscription(Long subscriptionId) {
         return hqlMutation(
                         "update WebhookDeliveryLog d set d.deliveryStatus='CANCELLED', d.responseBody='DESTINATION_REMOVED' where d.subscription.id=:subscriptionId and d.deliveryStatus in ('QUEUED','RETRYING','UNCONFIGURED')")
@@ -45,7 +39,6 @@ public class WebhookDeliveryLogDaoImpl extends HibernateGenericDao<Long, Webhook
     }
 
     @Override
-    @Transactional
     public int requeueUnconfigured(Long subscriptionId, java.time.LocalDateTime now) {
         return hqlMutation(
                         "update WebhookDeliveryLog d set d.deliveryStatus='QUEUED', d.nextAttemptAt=:now where d.subscription.id=:subscriptionId and d.deliveryStatus='UNCONFIGURED'")

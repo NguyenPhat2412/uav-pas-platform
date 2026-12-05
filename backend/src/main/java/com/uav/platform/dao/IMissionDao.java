@@ -1,6 +1,7 @@
 package com.uav.platform.dao;
 
 import com.uav.platform.dao.base.IGenericDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.enums.*;
 
@@ -33,7 +34,7 @@ public interface IMissionDao extends IGenericDao<Long, Mission> {
 
     List<Mission> findActiveWithResourcesNotIn(Collection<MissionStatus> excludedStatuses);
 
-    List<Object[]> countCompletedByOperator();
+    List<IdCountRow> countCompletedByOperator();
 
     List<Mission> findAllNonDraftWithAssociations();
 

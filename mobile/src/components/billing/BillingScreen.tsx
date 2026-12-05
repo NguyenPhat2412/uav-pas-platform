@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, StyleSheet, View} from 'react-native';
-import {useRouter} from 'expo-router';
-import {CheckCircle2, ChevronRight, Gauge, MessageCircle, Radio, Receipt} from 'lucide-react-native';
+import {Alert, Pressable, StyleSheet, View} from 'react-native';
+import {useLocalSearchParams, useRouter} from 'expo-router';
+import {CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Crown, Gauge, MessageCircle, Radio, Receipt} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle} from '@/components/ui';
 import {useBilling, useBillingActions} from '@/hooks/useCustomerBilling';
 import {useI18n} from '@/providers/I18nContext';
@@ -24,6 +24,8 @@ export function BillingScreen() {
     const {t, formatCurrency, formatDate, formatNumber} = useI18n();
     const toast = useToast();
     const router = useRouter();
+    const params = useLocalSearchParams<{plan?: string}>();
+    const requestedPlan = params.plan?.trim().toUpperCase() || null;
     const {quota, invoices, plans, wsConnected, lastSettledInvoice} = useBilling();
     const {subscribe} = useBillingActions();
     const announcedSettlement = useRef<string | null>(null);
@@ -50,6 +52,7 @@ export function BillingScreen() {
     ]);
 
     const [refreshing, setRefreshing] = useState(false);
+    const [expandedPlanId, setExpandedPlanId] = useState<number | null>(null);
     const handleRefresh = async () => {
         setRefreshing(true);
         try {
@@ -106,9 +109,8 @@ export function BillingScreen() {
                     : !invoices.data?.content.length ? <EmptyState icon={Receipt} message={t('billingPage.noInvoices')}/>
                         : invoices.data.content.map(invoice => {
                             const tone = INVOICE_TONE[invoice.status];
-                            const canOpen = invoice.status === 'PENDING' || invoice.status === 'PAID';
                             return (
-                                <Card key={invoice.id} onPress={canOpen ? () => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}}) : undefined}>
+                                <Card key={invoice.id} onPress={() => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}})}>
                                     <View style={styles.row}>
                                         <AppText variant="caption" style={styles.code}>{invoice.code}</AppText>
                                         {invoice.escrowStatus && invoice.escrowStatus !== 'NONE' ? (
@@ -129,36 +131,73 @@ export function BillingScreen() {
                                             <AppText variant="caption">{t('billingPage.dueDate')}: {formatDate(invoice.dueDate, {dateStyle: 'medium'})}</AppText>
                                         </View>
                                         <AppText variant="title">{formatCurrency(invoice.amount)}</AppText>
-                                        {canOpen && <ChevronRight size={18} color={colors.muted}/>}
+                                        <ChevronRight size={18} color={colors.muted}/>
                                     </View>
                                 </Card>
                             );
                         })}
 
-            <Card>
-                <AppText variant="small">{t('mobile.billing.supportReconcileHint')}</AppText>
-                <Button
-                    label={t('mobile.billing.contactSupportButton')}
-                    tone="secondary"
-                    icon={MessageCircle}
-                    onPress={() => router.push('/customer/support')}
-                />
-            </Card>
+            <Button
+                label={t('mobile.billing.contactSupportButton')}
+                tone="secondary"
+                icon={MessageCircle}
+                onPress={() => router.push('/customer/support')}
+            />
 
             <SectionTitle title={t('billingPage.plans')}/>
             {plans.isPending ? <LoadingState label={t('billingPage.loadingPlans')}/>
                 : !plans.data?.length ? <EmptyState message={t('billingPage.noPlans')}/>
                     : plans.data.filter(plan => plan.active).map(plan => {
+                        const codeUpper = plan.code.toUpperCase();
                         const isCurrent = current?.planCode === plan.code;
+                        const isHighlighted = !isCurrent && Boolean(requestedPlan) && codeUpper === requestedPlan;
+                        const isExpanded = isHighlighted || expandedPlanId === plan.id;
+                        const ToggleIcon = isExpanded ? ChevronUp : ChevronDown;
+                        const benefits = [
+                            t('mobile.billing.benefitHours', {limit: plan.maxMonthlyFlightHours}),
+                            t('mobile.billing.benefitConcurrent', {count: plan.maxConcurrentUavs}),
+                            ...(codeUpper !== 'FREE' ? [t('mobile.billing.benefitAnalytics')] : []),
+                            ...(codeUpper === 'ENTERPRISE' || codeUpper.includes('ENT') ? [t('mobile.billing.benefitRental')] : []),
+                            ...(plan.allowSarAi ? [t('mobile.billing.benefitSarAi')] : []),
+                        ];
                         return (
-                            <Card key={plan.id} style={isCurrent ? styles.currentPlan : undefined}>
+                            <Card key={plan.id} style={isHighlighted ? styles.highlightedPlan : isCurrent ? styles.currentPlan : undefined}>
+                                {isHighlighted ? (
+                                    <View style={styles.highlightBadgeRow}>
+                                        <Badge
+                                            icon={Crown}
+                                            label={t('planGate.unlockBadge', {plan: plan.code})}
+                                            background={colors.warningLight}
+                                            color={colors.warning}
+                                        />
+                                    </View>
+                                ) : null}
                                 <View style={styles.row}>
                                     <AppText variant="title" style={styles.flex}>{planName(plan.name)}</AppText>
                                     <AppText variant="title">{formatCurrency(plan.price)}</AppText>
                                 </View>
                                 <AppText variant="small">{t('billingPage.hoursTotal', {limit: plan.maxMonthlyFlightHours})} · {t('billingPage.concurrentMissions')} {plan.maxConcurrentUavs}</AppText>
-                                {plan.description ? <AppText variant="caption">{plan.description}</AppText> : null}
-                                {!isCurrent && <Button label={t('mobile.billing.choosePlan')} tone="secondary" loading={subscribe.isPending && subscribe.variables === plan.code}
+                                <Pressable
+                                    accessibilityRole="button"
+                                    accessibilityState={{expanded: isExpanded}}
+                                    onPress={() => setExpandedPlanId(prev => (prev === plan.id ? null : plan.id))}
+                                    style={({pressed}) => [styles.planToggle, pressed && styles.pressed]}>
+                                    <AppText variant="caption" style={styles.planToggleText}>
+                                        {isExpanded ? t('mobile.billing.hidePlanDetails') : t('mobile.billing.planDetailsToggle')}
+                                    </AppText>
+                                    <ToggleIcon size={15} color={colors.primary}/>
+                                </Pressable>
+                                {isExpanded ? (
+                                    <View style={styles.planBenefits}>
+                                        {benefits.map(item => (
+                                            <View key={item} style={styles.benefitRow}>
+                                                <CheckCircle2 size={14} color={colors.primary}/>
+                                                <AppText variant="caption" style={styles.benefitText}>{item}</AppText>
+                                            </View>
+                                        ))}
+                                    </View>
+                                ) : null}
+                                {!isCurrent && <Button label={isHighlighted ? t('planGate.upgradeCta', {plan: plan.code}) : t('mobile.billing.choosePlan')} tone={isHighlighted ? 'primary' : 'secondary'} icon={isHighlighted ? Crown : undefined} loading={subscribe.isPending && subscribe.variables === plan.code}
                                                        onPress={() => choosePlan(plan)}/>}
                             </Card>
                         );
@@ -175,6 +214,21 @@ const styles = StyleSheet.create({
     barFill: {height: 8, borderRadius: 4, backgroundColor: colors.primary},
     barDanger: {backgroundColor: colors.danger},
     currentPlan: {borderColor: colors.primary, borderWidth: 1.5, borderRadius: radius.card},
+    highlightedPlan: {borderColor: colors.warning, borderWidth: 1.5, backgroundColor: colors.warningLight, borderRadius: radius.card},
+    highlightBadgeRow: {flexDirection: 'row', alignItems: 'center'},
     settledCard: {borderColor: colors.primary, backgroundColor: colors.primaryLight},
     settledText: {flex: 1, fontWeight: '600', color: colors.primary},
+    planToggle: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', paddingVertical: spacing.xxs},
+    planToggleText: {color: colors.primary, fontWeight: '700'},
+    planBenefits: {
+        backgroundColor: colors.surface,
+        borderRadius: radius.control,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.border,
+        padding: spacing.sm,
+        gap: spacing.xs,
+    },
+    benefitRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
+    benefitText: {flex: 1, color: colors.slateDark},
+    pressed: {opacity: 0.72},
 });

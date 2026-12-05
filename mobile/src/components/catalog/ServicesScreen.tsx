@@ -23,16 +23,11 @@ import {displayLabel, serviceName} from '@/shared/lib/presentation';
 import type {ListingSortOption, ListingType} from '@/shared/types/marketplace.types';
 import type {MissionType} from '@/shared/types/mission.types';
 import {colors, radius, spacing} from '@/styles/tokens';
-import {cleanDescriptionText, cleanEntityName} from '@/utils/clean-text';
+import {cleanEntityName} from '@/utils/clean-text';
 
 type LeaseFilter = ListingType | 'ALL';
 const VALID_LEASE_FILTERS: readonly LeaseFilter[] = ['ALL', 'FLIGHT_SERVICE', 'WET_LEASE', 'DRY_LEASE'];
-const VALID_MISSION_TYPES: readonly MissionType[] = [
-    'AREA_INSPECTION',
-    'DATA_COLLECTION',
-    'AERIAL_RECORDING',
-    'UAV_RENTAL',
-];
+const VALID_MISSION_TYPES: readonly MissionType[] = ['AREA_INSPECTION', 'DATA_COLLECTION', 'AERIAL_RECORDING', 'UAV_RENTAL'];
 
 export function ServicesScreen() {
     const {t, formatNumber} = useI18n();
@@ -306,33 +301,27 @@ export function ServicesScreen() {
             ) : null}
 
             {showStandard &&
-                activeStandard.map(service => (
-                    <Card key={service.id}>
-                        <Badge
-                            label={displayLabel(service.code)}
-                            background={colors.slateLight}
-                            color={colors.slateDark}
-                        />
-                        <AppText variant="title">{cleanEntityName(serviceName(service))}</AppText>
-                        <AppText variant="small">
-                            {cleanDescriptionText(service.description || t('services.defaultDescription'))}
-                        </AppText>
-                        {can('MISSION_CREATE') ? (
-                            <Button
-                                size="sm"
-                                tone="secondary"
-                                icon={Plus}
-                                label={t('services.book')}
-                                onPress={() =>
-                                    router.push({
-                                        pathname: '/customer/mission/create',
-                                        params: {serviceId: String(service.id)},
-                                    })
-                                }
-                            />
-                        ) : null}
-                    </Card>
-                ))}
+                activeStandard.map(service => {
+                    const openBooking = can('MISSION_CREATE')
+                        ? () => router.push({pathname: '/customer/mission/create', params: {serviceId: String(service.id)}})
+                        : undefined;
+                    return (
+                        <Card key={service.id}>
+                            <Pressable
+                                disabled={!openBooking}
+                                onPress={openBooking}
+                                accessibilityRole={openBooking ? 'button' : undefined}
+                                accessibilityLabel={cleanEntityName(serviceName(service))}
+                                style={({pressed}) => [styles.stdBody, openBooking && pressed && styles.pressed]}>
+                                <Badge label={displayLabel(service.code)} background={colors.slateLight} color={colors.slateDark}/>
+                                <AppText variant="title">{cleanEntityName(serviceName(service))}</AppText>
+                            </Pressable>
+                            {openBooking ? (
+                                <Button size="sm" tone="secondary" icon={Plus} label={t('services.book')} onPress={openBooking}/>
+                            ) : null}
+                        </Card>
+                    );
+                })}
             <IllustrativeFooterNote/>
         </Screen>
     );
@@ -356,5 +345,6 @@ const styles = StyleSheet.create({
     assistantBtn: {width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'},
     assistantBtnFallback: {backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
     pressed: {opacity: 0.72},
+    stdBody: {gap: spacing.xs},
     flex: {flex: 1},
 });

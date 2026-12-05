@@ -44,9 +44,9 @@ import java.util.Properties;
 @Slf4j
 public class InvoiceMailServiceImpl implements InvoiceMailService {
 
-    private final IInvoiceDao invoiceRepository;
-    private final IPaymentTransactionDao paymentRepository;
-    private final ICustomerBillingProfileDao billingProfileRepository;
+    private final IInvoiceDao invoiceDao;
+    private final IPaymentTransactionDao paymentDao;
+    private final ICustomerBillingProfileDao billingProfileDao;
     private final PaymentSettingsService paymentSettingsService;
     private final ObjectProvider<MailOtpSettingsService> mailOtpSettingsProvider;
     private final ObjectProvider<AuthMailService> authMailProvider;
@@ -58,9 +58,9 @@ public class InvoiceMailServiceImpl implements InvoiceMailService {
 
     @Autowired
     public InvoiceMailServiceImpl(
-            IInvoiceDao invoiceRepository,
-            @Autowired(required = false) IPaymentTransactionDao paymentRepository,
-            @Autowired(required = false) ICustomerBillingProfileDao billingProfileRepository,
+            IInvoiceDao invoiceDao,
+            @Autowired(required = false) IPaymentTransactionDao paymentDao,
+            @Autowired(required = false) ICustomerBillingProfileDao billingProfileDao,
             @Autowired(required = false) PaymentSettingsService paymentSettingsService,
             @Autowired(required = false)
                     ObjectProvider<MailOtpSettingsService> mailOtpSettingsProvider,
@@ -71,9 +71,9 @@ public class InvoiceMailServiceImpl implements InvoiceMailService {
             @Autowired(required = false) PlatformTransactionManager transactionManager,
             @Value("${app.mail.from:no-reply@uav.all1.vn}") String defaultFromAddress,
             @Value("${app.mail.enabled:false}") boolean defaultMailEnabled) {
-        this.invoiceRepository = invoiceRepository;
-        this.paymentRepository = paymentRepository;
-        this.billingProfileRepository = billingProfileRepository;
+        this.invoiceDao = invoiceDao;
+        this.paymentDao = paymentDao;
+        this.billingProfileDao = billingProfileDao;
         this.paymentSettingsService = paymentSettingsService;
         this.mailOtpSettingsProvider = mailOtpSettingsProvider;
         this.authMailProvider = authMailProvider;
@@ -189,22 +189,19 @@ public class InvoiceMailServiceImpl implements InvoiceMailService {
             tx.setReadOnly(true);
             return tx.execute(
                     status ->
-                            invoiceRepository
+                            invoiceDao
                                     .findById(invoiceId)
                                     .map(this::buildSnapshotFromInvoice)
                                     .orElse(null));
         }
-        return invoiceRepository
-                .findById(invoiceId)
-                .map(this::buildSnapshotFromInvoice)
-                .orElse(null);
+        return invoiceDao.findById(invoiceId).map(this::buildSnapshotFromInvoice).orElse(null);
     }
 
     private Snapshot buildSnapshotFromInvoice(Invoice invoice) {
         AppUser customer = invoice.getUser();
         CustomerBillingProfile profile =
-                (billingProfileRepository != null && customer != null && customer.getId() != null)
-                        ? billingProfileRepository.findById(customer.getId()).orElse(null)
+                (billingProfileDao != null && customer != null && customer.getId() != null)
+                        ? billingProfileDao.findById(customer.getId()).orElse(null)
                         : null;
         PaymentTransaction settledTxn = resolveSettledTransaction(invoice.getId());
         PaymentAccountSettings settings =
@@ -288,17 +285,17 @@ public class InvoiceMailServiceImpl implements InvoiceMailService {
     }
 
     private PaymentTransaction resolveSettledTransaction(Long invoiceId) {
-        if (paymentRepository == null || invoiceId == null) {
+        if (paymentDao == null || invoiceId == null) {
             return null;
         }
         var settled =
-                paymentRepository.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(
+                paymentDao.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(
                         invoiceId, "SUCCESS");
         if (settled != null && settled.isPresent()) {
             return settled.get();
         }
         try {
-            var single = paymentRepository.findByInvoiceId(invoiceId);
+            var single = paymentDao.findByInvoiceId(invoiceId);
             return single != null
                     ? single.filter(t -> "SUCCESS".equals(t.getStatus())).orElse(null)
                     : null;
@@ -354,13 +351,13 @@ public class InvoiceMailServiceImpl implements InvoiceMailService {
         }
         Runnable persist =
                 () ->
-                        invoiceRepository
+                        invoiceDao
                                 .findById(invoiceId)
                                 .ifPresent(
                                         inv -> {
                                             inv.setLastEmailedAt(sentAt);
                                             inv.setLastEmailedTo(recipient);
-                                            invoiceRepository.save(inv);
+                                            invoiceDao.save(inv);
                                         });
         if (transactionManager != null) {
             TransactionTemplate tx = new TransactionTemplate(transactionManager);

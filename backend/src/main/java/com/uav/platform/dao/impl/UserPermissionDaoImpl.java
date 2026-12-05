@@ -6,10 +6,7 @@ import com.uav.platform.entity.UserPermission;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class UserPermissionDaoImpl extends HibernateGenericDao<Long, UserPermission>
         implements IUserPermissionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(UserPermissionDaoImpl.class);
 
     public UserPermissionDaoImpl(final EntityManager entityManager) {
         super(UserPermission.class, entityManager);
@@ -41,7 +36,6 @@ public class UserPermissionDaoImpl extends HibernateGenericDao<Long, UserPermiss
     }
 
     @Override
-    @Transactional
     public void deleteByUserIdAndPermissionCode(
             Long userId, com.uav.platform.enums.PermissionCode code) {
         hqlMutation(
@@ -52,7 +46,6 @@ public class UserPermissionDaoImpl extends HibernateGenericDao<Long, UserPermiss
     }
 
     @Override
-    @Transactional
     public void deleteByUserId(Long userId) {
         hqlMutation("delete from UserPermission e where e.user.id = :userId")
                 .setParameter("userId", userId)

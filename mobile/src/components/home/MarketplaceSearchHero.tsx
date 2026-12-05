@@ -96,7 +96,12 @@ export function MarketplaceSearchHero() {
                                 <AppText variant="caption" style={styles.headerSub} numberOfLines={1}>
                                     {t('mobile.shop.guestHeaderSub')}
                                 </AppText>
-                                <AppText variant="title" style={styles.headerTitle} numberOfLines={1}>
+                                <AppText
+                                    variant="title"
+                                    style={styles.headerTitle}
+                                    numberOfLines={1}
+                                    adjustsFontSizeToFit
+                                    minimumFontScale={0.78}>
                                     {t('mobile.shop.guestHeaderTitle')}
                                 </AppText>
                             </View>

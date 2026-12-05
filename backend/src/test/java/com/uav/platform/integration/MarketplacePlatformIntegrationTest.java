@@ -52,6 +52,7 @@ import com.uav.platform.service.MarketplaceProviderService;
 import com.uav.platform.service.MissionExtendedWorkflowService;
 import com.uav.platform.service.MissionLifecycleService;
 import com.uav.platform.service.SystemConfigService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -301,7 +302,7 @@ class MarketplacePlatformIntegrationTest {
         // deliverables
         escrowInvoice.setStatus(InvoiceStatus.PAID);
         escrowInvoice.setPaidAt(LocalDateTime.now());
-        invoices.saveAndFlush(escrowInvoice);
+        TestTx.call(() -> invoices.saveAndFlush(escrowInvoice));
         escrowService.onInvoicePaid(escrowInvoice.getId());
 
         var heldWallet = providerService.getMyWallet(seller.getUsername());
@@ -470,7 +471,7 @@ class MarketplacePlatformIntegrationTest {
             foreignMedia.setUploadedBy(otherUser.getUsername());
             foreignMedia.setStorageProvider("LOCAL");
             foreignMedia.setConfirmed(true);
-            MediaAsset savedForeign = mediaAssets.save(foreignMedia);
+            MediaAsset savedForeign = TestTx.call(() -> mediaAssets.save(foreignMedia));
 
             SystemException idorErr =
                     assertThrows(
@@ -601,7 +602,7 @@ class MarketplacePlatformIntegrationTest {
             Invoice inv1 = m1Invoices.get(0);
             inv1.setStatus(InvoiceStatus.PAID);
             inv1.setPaidAt(LocalDateTime.now());
-            invoices.saveAndFlush(inv1);
+            TestTx.call(() -> invoices.saveAndFlush(inv1));
             escrowService.onInvoicePaid(inv1.getId());
 
             providerService.startOrder(m1.id(), seller.getUsername());
@@ -687,7 +688,7 @@ class MarketplacePlatformIntegrationTest {
             Invoice inv2 = invoices.findByMissionIdOrderByIdDesc(m2.id()).get(0);
             inv2.setStatus(InvoiceStatus.PAID);
             inv2.setPaidAt(LocalDateTime.now());
-            invoices.saveAndFlush(inv2);
+            TestTx.call(() -> invoices.saveAndFlush(inv2));
             escrowService.onInvoicePaid(inv2.getId());
             assertEquals(
                     0,
@@ -766,7 +767,7 @@ class MarketplacePlatformIntegrationTest {
         u.setPasswordHash("hashed");
         u.setRole(role);
         u.setStatus(UserStatus.ACTIVE);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private static UsernamePasswordAuthenticationToken authToken(AppUser user) {

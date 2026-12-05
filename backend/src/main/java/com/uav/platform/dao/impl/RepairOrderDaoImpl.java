@@ -8,8 +8,6 @@ import com.uav.platform.enums.RepairStatus;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -20,8 +18,6 @@ import java.util.Set;
 @Repository
 public class RepairOrderDaoImpl extends HibernateGenericDao<Long, RepairOrder>
         implements IRepairOrderDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(RepairOrderDaoImpl.class);
 
     public RepairOrderDaoImpl(final EntityManager entityManager) {
         super(RepairOrder.class, entityManager);

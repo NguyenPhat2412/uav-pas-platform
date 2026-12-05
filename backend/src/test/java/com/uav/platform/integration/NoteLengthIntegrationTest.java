@@ -29,6 +29,7 @@ import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.impl.StationOperations;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -90,21 +91,29 @@ class NoteLengthIntegrationTest {
         customer = user("note_customer_" + suffix, UserRole.ROLE_PILOT);
         operator = user("note_operator_" + suffix, UserRole.ROLE_OPERATOR);
         Station station =
-                stations.save(
-                        StationOperations.create(
-                                "NOTE-" + suffix,
-                                "Note station",
-                                "Hanoi",
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "NOTE-" + suffix,
+                                                "Note station",
+                                                "Hanoi",
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         stationId = station.getId();
         Uav uav = new Uav("Note UAV", "NOTE-" + suffix, "Synthetic");
         uav.setStation(station);
-        uavId = uavs.save(uav).getId();
+        uavId = TestTx.call(() -> uavs.save(uav)).getId();
         equipmentId =
-                equipment
-                        .save(new Equipment("Note battery", EquipmentType.BATTERY, null, station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Note battery",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(equipmentId, new QuantityRequest(5, "Fixture"), admin.getUsername());
         start = LocalDateTime.now().plusDays(4).withNano(0);
@@ -329,14 +338,19 @@ class NoteLengthIntegrationTest {
                             .content(json.writeValueAsString(Map.of("quantity", 1, "note", note)));
             if (action.equals("transfer")) {
                 var target =
-                        stations.save(
-                                StationOperations.create(
-                                        "DEST-" + UUID.randomUUID().toString().substring(0, 8),
-                                        "Target",
-                                        "Hanoi",
-                                        null,
-                                        null,
-                                        StationStatus.ACTIVE));
+                        TestTx.call(
+                                () ->
+                                        stations.save(
+                                                StationOperations.create(
+                                                        "DEST-"
+                                                                + UUID.randomUUID()
+                                                                        .toString()
+                                                                        .substring(0, 8),
+                                                        "Target",
+                                                        "Hanoi",
+                                                        null,
+                                                        null,
+                                                        StationStatus.ACTIVE)));
                 request =
                         post("/api/v1/inventory/equipment/"
                                         + equipmentId
@@ -368,16 +382,18 @@ class NoteLengthIntegrationTest {
     }
 
     private AppUser user(String name, UserRole role) {
-        return users.save(
-                new AppUser(
-                        name,
-                        name + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        name,
+                                        name + "@example.invalid",
+                                        "synthetic-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser user) {

@@ -53,14 +53,14 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
     private static final Set<RepairStatus> ACTIVE_REPAIR_STATUSES =
             Set.of(RepairStatus.OPEN, RepairStatus.IN_PROGRESS);
 
-    private final IMissionDao missionRepository;
-    private final IMissionEventDao eventRepository;
-    private final IMissionReviewDao reviewRepository;
-    private final IMissionPreflightLogDao preflightRepository;
-    private final IUavDao uavRepository;
-    private final IUavTelemetryDao telemetryRepository;
-    private final IRepairOrderDao repairOrderRepository;
-    private final IUserDao userRepository;
+    private final IMissionDao missionDao;
+    private final IMissionEventDao eventDao;
+    private final IMissionReviewDao reviewDao;
+    private final IMissionPreflightLogDao preflightDao;
+    private final IUavDao uavDao;
+    private final IUavTelemetryDao telemetryDao;
+    private final IRepairOrderDao repairOrderDao;
+    private final IUserDao userDao;
     private final PermissionService permissionService;
 
     @Override
@@ -78,21 +78,16 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
         }
 
         List<Mission> allMissions =
-                Objects.requireNonNullElse(
-                        missionRepository.findAllNonDraftWithAssociations(), List.of());
+                Objects.requireNonNullElse(missionDao.findAllNonDraftWithAssociations(), List.of());
         List<MissionEvent> allEvents =
-                Objects.requireNonNullElse(
-                        eventRepository.findConfirmationTimelineEvents(), List.of());
+                Objects.requireNonNullElse(eventDao.findConfirmationTimelineEvents(), List.of());
         List<MissionReview> allReviews =
-                Objects.requireNonNullElse(
-                        reviewRepository.findAllWithMissionAndCustomer(), List.of());
+                Objects.requireNonNullElse(reviewDao.findAllWithMissionAndCustomer(), List.of());
         List<MissionPreflightLog> allPreflights =
-                Objects.requireNonNullElse(preflightRepository.findAllWithMission(), List.of());
-        List<Uav> allUavs =
-                Objects.requireNonNullElse(uavRepository.findAllWithStation(), List.of());
+                Objects.requireNonNullElse(preflightDao.findAllWithMission(), List.of());
+        List<Uav> allUavs = Objects.requireNonNullElse(uavDao.findAllWithStation(), List.of());
         List<AppUser> allUsers =
-                Objects.requireNonNullElse(
-                        userRepository.findByRole(UserRole.ROLE_OPERATOR), List.of());
+                Objects.requireNonNullElse(userDao.findByRole(UserRole.ROLE_OPERATOR), List.of());
 
         Map<Long, LocalDateTime> submittedAtByMission = new HashMap<>();
         Map<Long, LocalDateTime> confirmedAtByMission = new HashMap<>();
@@ -246,7 +241,7 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
         // Predictive Fleet Maintenance Risk Matrix
         LocalDateTime now = LocalDateTime.now();
         Map<Long, Integer> latestBatteryByUav = new HashMap<>();
-        List<UavTelemetry> latestTelemetry = telemetryRepository.latestPerUav();
+        List<UavTelemetry> latestTelemetry = telemetryDao.latestPerUav();
         if (latestTelemetry != null) {
             for (UavTelemetry t : latestTelemetry) {
                 if (t != null && t.getUavId() != null) {
@@ -256,8 +251,7 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
         }
         Set<Long> openRepairUavIds =
                 Objects.requireNonNullElse(
-                        repairOrderRepository.findUavIdsWithStatusIn(ACTIVE_REPAIR_STATUSES),
-                        Set.of());
+                        repairOrderDao.findUavIdsWithStatusIn(ACTIVE_REPAIR_STATUSES), Set.of());
 
         List<UavMaintenanceRiskRow> riskRows = new ArrayList<>();
         long dueSoonCount = 0;
@@ -351,7 +345,7 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
 
         // Recent customer reviews
         List<CustomerReviewRow> recentReviews =
-                reviewRepository.findTop20ByOrderByUpdatedAtDescIdDesc().stream()
+                reviewDao.findTop20ByOrderByUpdatedAtDescIdDesc().stream()
                         .map(
                                 r -> {
                                     Mission m = r.getMission();

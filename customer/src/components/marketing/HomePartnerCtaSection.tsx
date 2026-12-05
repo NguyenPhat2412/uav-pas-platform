@@ -25,9 +25,6 @@ export function HomePartnerCtaSection() {
                         <h2 id="home-partner-heading" className="m-0 text-lg font-extrabold text-slate-900 sm:text-2xl">
                             {t('publicSite.homeRedesign.partnerTitle')}
                         </h2>
-                        <p className="m-0 max-w-xl text-xs leading-relaxed text-slate-600 sm:text-sm">
-                            {t('publicSite.homeRedesign.partnerSubtitle')}
-                        </p>
                         <ul className="m-0 flex flex-wrap gap-3 list-none p-0 pt-1">
                             {benefits.map(({icon: Icon, label}) => (
                                 <li

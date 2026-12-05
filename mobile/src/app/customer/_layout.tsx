@@ -9,7 +9,7 @@ import {AssistantProvider} from '@/providers/AssistantContext';
 import {detailHeader} from '@/components/layout/TabStack';
 import {AppSplash} from '@/components/shared/AppStatusViews';
 
-const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|provider(\/|$))/;
+const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|analytics|provider(\/|$))/;
 
 /**
  * Customer Marketplace & Booking stack: supports Guest browsing across discovery tabs, listing pages, and partner
@@ -25,11 +25,7 @@ export default function CustomerLayout() {
     if (status !== 'signed-in' && PRIVATE_CUSTOMER_ROUTE.test(pathname)) {
         return <Redirect href="/login"/>;
     }
-    const isLightStatus =
-        pathname.endsWith('/home') ||
-        pathname === '/customer' ||
-        (status === 'signed-in' && pathname.endsWith('/account')) ||
-        (pathname.startsWith('/customer/marketplace/') && !pathname.endsWith('/subscribe'));
+    const isLightStatus = status === 'signed-in' && pathname.endsWith('/account');
     return (
         <AssistantProvider>
             <View style={styles.fill}>
@@ -64,6 +60,7 @@ export default function CustomerLayout() {
                     <Stack.Screen name="provider/orders" options={{title: t('mobile.provider.menuOrders')}}/>
                     <Stack.Screen name="provider/wallet" options={{title: t('mobile.provider.menuWallet')}}/>
                     <Stack.Screen name="assistant" options={{title: t('admin.assistant.open')}}/>
+                    <Stack.Screen name="analytics" options={{title: t('mobile.account.analyticsEntry')}}/>
                     <Stack.Screen name="account-more" options={{title: t('mobile.account.moreTitle')}}/>
                 </Stack>
             </View>

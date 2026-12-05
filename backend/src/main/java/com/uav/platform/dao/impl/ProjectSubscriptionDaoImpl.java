@@ -7,8 +7,6 @@ import com.uav.platform.enums.ProjectSubscriptionStatus;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -17,8 +15,6 @@ import java.util.Optional;
 @Repository
 public class ProjectSubscriptionDaoImpl extends HibernateGenericDao<Long, ProjectSubscription>
         implements IProjectSubscriptionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(ProjectSubscriptionDaoImpl.class);
 
     public ProjectSubscriptionDaoImpl(final EntityManager entityManager) {
         super(ProjectSubscription.class, entityManager);

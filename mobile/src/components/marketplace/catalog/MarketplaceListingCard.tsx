@@ -4,6 +4,7 @@ import {useRouter} from 'expo-router';
 import {
     CheckCircle2,
     Clock3,
+    Crown,
     MapPin,
     ShieldCheck,
     Star,
@@ -20,6 +21,7 @@ import {
     pricingUnitLabel,
 } from '@/shared/forms/marketplace-forms';
 import type {MarketplaceListing} from '@/shared/types/marketplace.types';
+import {requiredPlanForListing, shortPlanTierLabel} from '@/shared/utils/plan-entitlement';
 import {cleanEntityName} from '@/utils/clean-text';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
@@ -47,6 +49,7 @@ export function MarketplaceListingCard({
     const deliveryHours = item.deliverySlaHours ?? 48;
     const cleanTitle = cleanEntityName(item.title);
     const isMall = Boolean(item.officialPlatformListing);
+    const requiredPlan = requiredPlanForListing(item);
 
     return (
         <Card
@@ -82,6 +85,15 @@ export function MarketplaceListingCard({
                         {isMall ? t('mobile.shop.mallTag') : t('mobile.shop.verifiedTag')}
                     </ScaledText>
                 </View>
+
+                {requiredPlan ? (
+                    <View style={styles.crownTag}>
+                        <Crown size={10} color={colors.warning} fill={colors.amberBorder}/>
+                        <ScaledText style={styles.crownTagText} numberOfLines={1}>
+                            {shortPlanTierLabel(requiredPlan)}
+                        </ScaledText>
+                    </View>
+                ) : null}
 
                 <View style={styles.slaPill}>
                     <Clock3 size={10} color={colors.white}/>
@@ -167,6 +179,21 @@ const styles = StyleSheet.create({
     mallTag: {backgroundColor: colors.primary},
     kycTag: {backgroundColor: colors.overlayPill},
     topTagText: {color: colors.white, fontSize: 10, fontWeight: '700'},
+    crownTag: {
+        position: 'absolute',
+        top: 6,
+        right: 6,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: spacing.xs6,
+        paddingVertical: spacing.xxs,
+        borderRadius: 5,
+        backgroundColor: colors.warningLight,
+        borderWidth: 1,
+        borderColor: colors.amberBorder,
+    },
+    crownTagText: {color: colors.warning, fontSize: 9.5, fontWeight: '800'},
     slaPill: {
         position: 'absolute',
         right: 6,

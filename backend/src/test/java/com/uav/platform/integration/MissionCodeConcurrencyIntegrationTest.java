@@ -18,6 +18,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,16 +55,18 @@ class MissionCodeConcurrencyIntegrationTest {
         ServicePlanTestData.ensureBasicPlan(servicePlans);
         String username = "code_" + UUID.randomUUID().toString().substring(0, 12);
         customer =
-                users.save(
-                        new AppUser(
-                                username,
-                                username + "@example.invalid",
-                                "fixture-placeholder",
-                                null,
-                                null,
-                                null,
-                                UserRole.ROLE_PILOT,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                username,
+                                                username + "@example.invalid",
+                                                "fixture-placeholder",
+                                                null,
+                                                null,
+                                                null,
+                                                UserRole.ROLE_PILOT,
+                                                UserStatus.ACTIVE)));
     }
 
     @Test

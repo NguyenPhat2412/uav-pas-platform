@@ -30,20 +30,20 @@ import java.util.function.Function;
  */
 final class AuthRegisterAndLoginOtpOperations {
 
-    private final IUserDao userRepository;
-    private final IAuthOtpTokenDao otpTokenRepository;
+    private final IUserDao userDao;
+    private final IAuthOtpTokenDao otpTokenDao;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
     private final AuthOtpTokenOperations tokens;
 
     AuthRegisterAndLoginOtpOperations(
-            IUserDao userRepository,
-            IAuthOtpTokenDao otpTokenRepository,
+            IUserDao userDao,
+            IAuthOtpTokenDao otpTokenDao,
             PasswordEncoder passwordEncoder,
             UserMapper userMapper,
             AuthOtpTokenOperations tokens) {
-        this.userRepository = userRepository;
-        this.otpTokenRepository = otpTokenRepository;
+        this.userDao = userDao;
+        this.otpTokenDao = otpTokenDao;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
         this.tokens = tokens;
@@ -55,7 +55,7 @@ final class AuthRegisterAndLoginOtpOperations {
         tokens.checkCooldown(in.email(), AuthOtpServiceImpl.PURPOSE_REGISTER_VERIFY);
         tokens.limitAccount(AuthRateLimitAction.OTP_ISSUE, in.email());
         Optional<AppUser> existingByEmail =
-                userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(in.email());
+                userDao.findFirstByEmailIgnoreCaseOrderByIdAsc(in.email());
         IssuedChallenge issued;
         AppUser targetUser;
 
@@ -67,13 +67,13 @@ final class AuthRegisterAndLoginOtpOperations {
                         .at("email");
             }
             if (!existing.getUsername().equalsIgnoreCase(in.username())
-                    && userRepository.existsByUsernameIgnoreCase(in.username())) {
+                    && userDao.existsByUsernameIgnoreCase(in.username())) {
                 throw SystemException.conflict(
                                 RegistrationOperations.TAKEN_USERNAME, "REGISTER_USERNAME_TAKEN")
                         .at("username");
             }
             if (!in.phoneNumber().equals(existing.getPhoneNumber())
-                    && userRepository.existsByPhoneNumber(in.phoneNumber())) {
+                    && userDao.existsByPhoneNumber(in.phoneNumber())) {
                 throw SystemException.conflict(
                                 RegistrationOperations.TAKEN_PHONE, "REGISTER_PHONE_TAKEN")
                         .at("phoneNumber");
@@ -90,12 +90,12 @@ final class AuthRegisterAndLoginOtpOperations {
                                     in.phoneNumber(),
                                     passwordEncoder.encode(request.password())));
         } else {
-            if (userRepository.existsByUsernameIgnoreCase(in.username())) {
+            if (userDao.existsByUsernameIgnoreCase(in.username())) {
                 throw SystemException.conflict(
                                 RegistrationOperations.TAKEN_USERNAME, "REGISTER_USERNAME_TAKEN")
                         .at("username");
             }
-            if (userRepository.existsByPhoneNumber(in.phoneNumber())) {
+            if (userDao.existsByPhoneNumber(in.phoneNumber())) {
                 throw SystemException.conflict(
                                 RegistrationOperations.TAKEN_PHONE, "REGISTER_PHONE_TAKEN")
                         .at("phoneNumber");
@@ -113,7 +113,7 @@ final class AuthRegisterAndLoginOtpOperations {
             newUser.setEmailVerified(false);
             newUser.setTwoFactorEnabled(false);
             newUser.setTwoFactorMethod(AuthOtpServiceImpl.METHOD_EMAIL);
-            targetUser = userRepository.save(newUser);
+            targetUser = userDao.save(newUser);
             issued =
                     tokens.issueOtpToken(
                             targetUser,
@@ -149,14 +149,14 @@ final class AuthRegisterAndLoginOtpOperations {
         tokens.verifyTokenCode(token, request.code());
 
         AppUser user = tokens.tokenUser(token);
-        AuthOtpOperations.applyPendingSignup(user, token, userRepository);
+        AuthOtpOperations.applyPendingSignup(user, token, userDao);
         user.setEmailVerified(true);
         UserAccountServiceImpl.resetFailedAttempts(user);
         if (RegistrationOperations.awaitsApproval(user)) {
-            userRepository.save(user);
+            userDao.save(user);
             return AuthOtpOperations.pendingApprovalResponse(userMapper.toResponse(user));
         }
-        userRepository.save(user);
+        userDao.save(user);
         if (user.getStatus() != UserStatus.ACTIVE || user.isManualLocked()) {
             throw SystemException.badRequest(CoreConstants.ACCOUNT_INACTIVE);
         }
@@ -246,7 +246,7 @@ final class AuthRegisterAndLoginOtpOperations {
             throw SystemException.badRequest(CoreConstants.ACCOUNT_INACTIVE);
         }
         UserAccountServiceImpl.resetFailedAttempts(user);
-        userRepository.save(user);
+        userDao.save(user);
         return tokens.issueFullSession(user);
     }
 
@@ -278,7 +278,7 @@ final class AuthRegisterAndLoginOtpOperations {
         }
 
         Optional<AuthOtpToken> found =
-                otpTokenRepository.findByChallengeToken(request.challengeToken().trim());
+                otpTokenDao.findByChallengeToken(request.challengeToken().trim());
         if (found.isEmpty()) {
             if (AuthOtpServiceImpl.PURPOSE_PASSWORD_RESET.equals(requestedPurpose)
                     && requestedEmail != null
@@ -302,7 +302,7 @@ final class AuthRegisterAndLoginOtpOperations {
         AppUser user = prev.getUser();
         String email = prev.getEmail();
         if (user == null && email != null && !email.isBlank()) {
-            user = userRepository.findByEmail(email).orElse(null);
+            user = userDao.findByEmail(email).orElse(null);
         }
         if (user == null || email == null || email.isBlank()) {
             throw SystemException.notFound("Không tìm thấy phiên xác thực hoặc tài khoản email");

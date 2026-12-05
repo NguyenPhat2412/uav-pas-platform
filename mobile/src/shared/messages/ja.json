@@ -363,6 +363,25 @@
     "yes": "あり",
     "no": "なし"
   },
+  "planGate": {
+    "crownLabel": "{plan}プラン",
+    "unlockBadge": "{plan}で解放",
+    "lockedTitle": "{plan}プラン限定機能",
+    "lockedDescription": "現在のプラン（{current}）には{feature}が含まれていません。{plan}プランへアップグレードして今すぐ解放できます。",
+    "upgradeCta": "{plan}プランにアップグレード",
+    "viewPlans": "料金プランを見る",
+    "listingBanner": "この専門サービスは{plan}プラン対象です。詳細を確認のうえ、アップグレードして予約できます。",
+    "highlightedPlan": "この機能を解放するおすすめプラン",
+    "featureAnalytics": "高度な分析・レポート",
+    "featureSarCockpit": "SARコックピット＆AI検知",
+    "featureSimulation": "3D飛行シミュレーション（デジタルツイン）",
+    "featureAssistant": "UAV AI運航アシスタント",
+    "featureService": "この専門UAVサービス",
+    "benefitPro1": "月間80飛行時間・最大3機同時運航",
+    "benefitPro2": "SAR AI・赤外線／マルチスペクトル点検・3Dモデル生成・詳細分析を解放",
+    "benefitEnterprise1": "月間300飛行時間・最大10機同時運航",
+    "benefitEnterprise2": "操縦士付きウェットリース＆長期ドライリースを解放"
+  },
   "notificationsShared": {
     "markReadError": "既読状態を更新できませんでした。再度お試しください。",
     "loadError": "通知を読み込めませんでした。再度お試しください。"

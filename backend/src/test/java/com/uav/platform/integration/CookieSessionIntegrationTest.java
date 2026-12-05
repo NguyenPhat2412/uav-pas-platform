@@ -9,6 +9,7 @@ import com.uav.platform.dao.IUserDao;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
+import com.uav.platform.support.TestTx;
 
 import jakarta.servlet.http.Cookie;
 
@@ -48,7 +49,7 @@ class CookieSessionIntegrationTest {
                         UserStatus.ACTIVE);
         // New accounts start unverified; this fixture stands for a verified account.
         account.setEmailVerified(true);
-        users.save(account);
+        TestTx.call(() -> users.save(account));
         var login =
                 mvc.perform(
                                 post("/api/v1/auth/login")
@@ -157,7 +158,7 @@ class CookieSessionIntegrationTest {
         assertNull(user.getRole());
         assertNull(user.getStatus());
 
-        AppUser saved = users.saveAndFlush(user);
+        AppUser saved = TestTx.call(() -> users.saveAndFlush(user));
         try {
             AppUser loaded = users.findById(saved.getId()).orElseThrow();
             assertEquals(UserRole.ROLE_PILOT, loaded.getRole());
@@ -165,7 +166,7 @@ class CookieSessionIntegrationTest {
             assertNotNull(loaded.getCreatedAt());
             assertNotNull(loaded.getUpdatedAt());
         } finally {
-            users.delete(saved);
+            TestTx.run(() -> users.delete(saved));
         }
     }
 }

@@ -49,8 +49,8 @@ public class AuthOtpServiceImpl implements AuthOtpService {
     public static final String RESET_SENT_MESSAGE =
             "Nếu email đã được đăng ký, mã OTP đặt lại mật khẩu đã được gửi tới hộp thư của bạn.";
 
-    private final IUserDao userRepository;
-    private final IAuthOtpTokenDao otpTokenRepository;
+    private final IUserDao userDao;
+    private final IAuthOtpTokenDao otpTokenDao;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenService refreshTokenService;
@@ -68,8 +68,8 @@ public class AuthOtpServiceImpl implements AuthOtpService {
 
     @Autowired
     public AuthOtpServiceImpl(
-            IUserDao userRepository,
-            IAuthOtpTokenDao otpTokenRepository,
+            IUserDao userDao,
+            IAuthOtpTokenDao otpTokenDao,
             PasswordEncoder passwordEncoder,
             JwtTokenProvider jwtTokenProvider,
             @Autowired(required = false) RefreshTokenService refreshTokenService,
@@ -78,8 +78,8 @@ public class AuthOtpServiceImpl implements AuthOtpService {
             AuthMapper authMapper,
             UserMapper userMapper,
             @Value("${app.auth.otp-ttl-minutes:10}") int otpTtlMinutes) {
-        this.userRepository = userRepository;
-        this.otpTokenRepository = otpTokenRepository;
+        this.userDao = userDao;
+        this.otpTokenDao = otpTokenDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenService = refreshTokenService;
@@ -117,8 +117,8 @@ public class AuthOtpServiceImpl implements AuthOtpService {
 
     private AuthOtpTokenOperations tokenOperations() {
         return new AuthOtpTokenOperations(
-                userRepository,
-                otpTokenRepository,
+                userDao,
+                otpTokenDao,
                 passwordEncoder,
                 jwtTokenProvider,
                 refreshTokenService,
@@ -137,12 +137,12 @@ public class AuthOtpServiceImpl implements AuthOtpService {
 
     private AuthRegisterAndLoginOtpOperations registerAndLoginOperations() {
         return new AuthRegisterAndLoginOtpOperations(
-                userRepository, otpTokenRepository, passwordEncoder, userMapper, tokenOperations());
+                userDao, otpTokenDao, passwordEncoder, userMapper, tokenOperations());
     }
 
     private AuthRecoveryAndTwoFactorOperations recoveryAndTwoFactorOperations() {
         return new AuthRecoveryAndTwoFactorOperations(
-                userRepository, passwordEncoder, totpService, tokenOperations());
+                userDao, passwordEncoder, totpService, tokenOperations());
     }
 
     @Override

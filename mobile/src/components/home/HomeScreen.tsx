@@ -1,6 +1,8 @@
-import React, {useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
-import {Stack, useRouter} from 'expo-router';
+import {Stack, usePathname, useRouter} from 'expo-router';
+import {StatusBar} from 'expo-status-bar';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Compass, Layers} from 'lucide-react-native';
 import {FeaturedServicesStrip} from '@/components/home/FeaturedServicesStrip';
 import {MarketplaceSearchHero} from '@/components/home/MarketplaceSearchHero';
@@ -36,10 +38,19 @@ export function HomeScreen() {
     const {t} = useI18n();
     const {status} = useAuth();
     const router = useRouter();
+    const pathname = usePathname();
+    const isFocused = pathname === '/customer' || pathname.endsWith('/home');
+    const insets = useSafeAreaInsets();
     const orderSummary = useCustomerOrderSummary();
     const listingsQuery = usePublicListings({sortBy: 'featured', size: 16});
     const [refreshing, setRefreshing] = useState(false);
     const [feedCat, setFeedCat] = useState('all');
+    const [scrolledPastHeader, setScrolledPastHeader] = useState(false);
+
+    const handleScrollOffset = useCallback((y: number) => {
+        const next = y > 120;
+        setScrolledPastHeader(prev => (prev === next ? prev : next));
+    }, []);
 
     const listings = useMemo(() => listingsQuery.data?.content ?? [], [listingsQuery.data?.content]);
 
@@ -68,8 +79,10 @@ export function HomeScreen() {
     };
 
     return (
-        <Screen onRefresh={handleRefresh} refreshing={refreshing}>
-            <Stack.Screen options={{headerShown: false}}/>
+        <View style={styles.root}>
+            {isFocused ? <StatusBar style={scrolledPastHeader ? 'dark' : 'light'}/> : null}
+            <Screen onRefresh={handleRefresh} refreshing={refreshing} onScrollOffset={handleScrollOffset}>
+                <Stack.Screen options={{headerShown: false}}/>
 
             <MarketplaceSearchHero/>
 
@@ -134,10 +147,22 @@ export function HomeScreen() {
                 </>
             )}
         </Screen>
+        {insets.top > 0 ? (
+            <View
+                pointerEvents="none"
+                style={[
+                    styles.statusBarGuard,
+                    {height: insets.top, backgroundColor: scrolledPastHeader ? colors.surface : colors.primary},
+                ]}
+            />
+        ) : null}
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
+    root: {flex: 1, backgroundColor: colors.canvas},
+    statusBarGuard: {position: 'absolute', top: 0, left: 0, right: 0},
     feedHead: {gap: spacing.xs},
     viewAllLink: {color: colors.primary, fontWeight: '700'},
     pressed: {opacity: 0.72},
