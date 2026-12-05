@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H07. Sơ đồ Use Case Cổng Vận hành, Điều phối, Phi công &amp; Kỹ thuật</text>
+  <rect x="215" y="62" width="550" height="476" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="490.0" y="84" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold">Phạm vi Hệ thống UAV PAS</text>
+<ellipse cx="357" cy="146.6" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="142.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Xác nhận / Từ chối</text>
+<text x="357" y="155.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Yêu cầu Nhiệm vụ 1P</text>
+<ellipse cx="357" cy="231.79999999999998" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="227.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Quản lý Trạm căn cứ,</text>
+<text x="357" y="241.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Đội UAV &amp; Kho thiết bị</text>
+<ellipse cx="357" cy="317.0" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="312.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Đánh giá An toàn Tiền phi</text>
+<text x="357" y="326.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">(Thời tiết + Vùng cấm bay)</text>
+<ellipse cx="357" cy="402.20000000000005" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="397.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Gán Trạm, UAV, Phi công</text>
+<text x="357" y="411.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Giữ chỗ Pin/Cảm biến</text>
+<ellipse cx="357" cy="487.40000000000003" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="483.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Chuyển sẵn sàng (READY)</text>
+<text x="357" y="496.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Chặn cất cánh khi NO_GO</text>
+<ellipse cx="623" cy="146.6" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="142.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Thực thi bay, Giám sát</text>
+<text x="623" y="155.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Telemetry &amp; Replay 3D</text>
+<ellipse cx="623" cy="231.79999999999998" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="227.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Điều phối Cứu hộ SAR</text>
+<text x="623" y="241.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Nhận diện AI (YOLOv8s)</text>
+<ellipse cx="623" cy="317.0" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="312.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Tải lên Media kết quả</text>
+<text x="623" y="326.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Hoàn tất / Chứng nhận</text>
+<ellipse cx="623" cy="402.20000000000005" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="397.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Lập lịch Bảo trì định kỳ,</text>
+<text x="623" y="411.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Phiếu sửa &amp; Theo dõi SOH</text>
+<ellipse cx="623" cy="487.40000000000003" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="483.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Nhận cảnh báo khẩn SAR</text>
+<text x="623" y="496.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Tra cứu nhật ký ca bay</text>
+<circle cx="95" cy="110" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="121" x2="95" y2="146" stroke="#000000" stroke-width="1.4"/>
+<line x1="80" y1="130" x2="110" y2="130" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="146" x2="83" y2="164" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="146" x2="107" y2="164" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="179" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Điều phối viên</text>
+<text x="95" y="193" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Dispatcher)</text>
+<line x1="125" y1="136" x2="235" y2="146.6" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="231.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="487.4" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="487.4" stroke="#000000" stroke-width="1.0"/>
+<circle cx="95" cy="236" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="247" x2="95" y2="272" stroke="#000000" stroke-width="1.4"/>
+<line x1="80" y1="256" x2="110" y2="256" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="272" x2="83" y2="290" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="272" x2="107" y2="290" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="305" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Phi công</text>
+<text x="95" y="319" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Operator / Pilot)</text>
+<line x1="125" y1="262" x2="235" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="262" x2="501" y2="146.6" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="262" x2="501" y2="231.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="262" x2="501" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="262" x2="501" y2="487.4" stroke="#000000" stroke-width="1.0"/>
+<circle cx="95" cy="362" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="373" x2="95" y2="398" stroke="#000000" stroke-width="1.4"/>
+<line x1="80" y1="382" x2="110" y2="382" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="398" x2="83" y2="416" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="398" x2="107" y2="416" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="431" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Kỹ thuật viên</text>
+<text x="95" y="445" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Maintenance)</text>
+<line x1="125" y1="388" x2="235" y2="231.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="388" x2="501" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+<circle cx="885" cy="110" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="121" x2="885" y2="146" stroke="#000000" stroke-width="1.4"/>
+<line x1="870" y1="130" x2="900" y2="130" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="146" x2="873" y2="164" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="146" x2="897" y2="164" stroke="#000000" stroke-width="1.4"/>
+<text x="885" y="179" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Edge Agent</text>
+<text x="885" y="193" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(KV260 / MAVLink)</text>
+<line x1="855" y1="136" x2="745" y2="146.6" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="136" x2="745" y2="231.8" stroke="#000000" stroke-width="1.0"/>
+<circle cx="885" cy="300" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="311" x2="885" y2="336" stroke="#000000" stroke-width="1.4"/>
+<line x1="870" y1="320" x2="900" y2="320" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="336" x2="873" y2="354" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="336" x2="897" y2="354" stroke="#000000" stroke-width="1.4"/>
+<text x="885" y="369" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Thời tiết &amp;</text>
+<text x="885" y="383" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Không phận</text>
+<line x1="855" y1="326" x2="479" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="326" x2="479" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+</svg>

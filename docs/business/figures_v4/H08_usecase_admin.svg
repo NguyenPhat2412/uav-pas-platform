@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H08. Sơ đồ Use Case Cổng Quản trị Hệ thống (Admin Portal)</text>
+  <rect x="215" y="62" width="550" height="476" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="490.0" y="84" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold">Phạm vi Hệ thống UAV PAS</text>
+<ellipse cx="357" cy="146.6" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="142.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Quản lý Người dùng,</text>
+<text x="357" y="155.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Khóa/Mở khóa &amp; Phục hồi</text>
+<ellipse cx="357" cy="231.79999999999998" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="227.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Cấu hình 58 Quyền RBAC</text>
+<text x="357" y="241.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Mẫu Vai trò (Template)</text>
+<ellipse cx="357" cy="317.0" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="312.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Thẩm định Hồ sơ NCC,</text>
+<text x="357" y="326.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Duyệt Tin đăng &amp; Phép bay</text>
+<ellipse cx="357" cy="402.20000000000005" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="397.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Vẽ Vùng cấm bay (Airspace)</text>
+<text x="357" y="411.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Cấu hình Nguồn Thời tiết</text>
+<ellipse cx="357" cy="487.40000000000003" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="357" y="483.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Quản lý Gói cước, Hạn mức,</text>
+<text x="357" y="496.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Đối soát QR &amp; Duyệt Rút tiền</text>
+<ellipse cx="623" cy="146.6" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="142.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Kết nối Cụm Drive Pool,</text>
+<text x="623" y="155.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Chuyển tệp &amp; Dọn kho</text>
+<ellipse cx="623" cy="231.79999999999998" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="227.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Cấu hình 9 nhóm Thông báo</text>
+<text x="623" y="241.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">&amp; Khóa cảnh báo an toàn</text>
+<ellipse cx="623" cy="317.0" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="312.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Quản trị Chat Hỗ trợ 5TT,</text>
+<text x="623" y="326.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">AI Router &amp; Học viện</text>
+<ellipse cx="623" cy="402.20000000000005" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="397.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Quản lý Webhook, Đa ngôn</text>
+<text x="623" y="411.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">ngữ i18n &amp; Cấu hình hệ thống</text>
+<ellipse cx="623" cy="487.40000000000003" rx="122" ry="28" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="623" y="483.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Giám sát SLA Intelligence,</text>
+<text x="623" y="496.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Cảnh báo, Báo cáo &amp; Audit</text>
+<circle cx="95" cy="110" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="121" x2="95" y2="146" stroke="#000000" stroke-width="1.4"/>
+<line x1="80" y1="130" x2="110" y2="130" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="146" x2="83" y2="164" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="146" x2="107" y2="164" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="179" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Quản trị Hệ thống</text>
+<text x="95" y="193" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">(Super Admin)</text>
+<line x1="125" y1="136" x2="235" y2="146.6" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="231.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="235" y2="487.4" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="146.6" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="231.8" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="136" x2="501" y2="487.4" stroke="#000000" stroke-width="1.0"/>
+<circle cx="95" cy="300" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="311" x2="95" y2="336" stroke="#000000" stroke-width="1.4"/>
+<line x1="80" y1="320" x2="110" y2="320" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="336" x2="83" y2="354" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="336" x2="107" y2="354" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="369" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Quản trị Tài chính</text>
+<text x="95" y="383" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">&amp; Duyệt đối tác</text>
+<line x1="125" y1="326" x2="235" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="326" x2="235" y2="487.4" stroke="#000000" stroke-width="1.0"/>
+<line x1="125" y1="326" x2="501" y2="487.4" stroke="#000000" stroke-width="1.0"/>
+<circle cx="885" cy="110" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="121" x2="885" y2="146" stroke="#000000" stroke-width="1.4"/>
+<line x1="870" y1="130" x2="900" y2="130" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="146" x2="873" y2="164" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="146" x2="897" y2="164" stroke="#000000" stroke-width="1.4"/>
+<text x="885" y="179" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Google Drive Pool</text>
+<text x="885" y="193" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">&amp; Cloudflare R2</text>
+<line x1="855" y1="136" x2="745" y2="146.6" stroke="#000000" stroke-width="1.0"/>
+<circle cx="885" cy="300" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="311" x2="885" y2="336" stroke="#000000" stroke-width="1.4"/>
+<line x1="870" y1="320" x2="900" y2="320" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="336" x2="873" y2="354" stroke="#000000" stroke-width="1.4"/>
+<line x1="885" y1="336" x2="897" y2="354" stroke="#000000" stroke-width="1.4"/>
+<text x="885" y="369" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Cơ quan / Đối tác</text>
+<text x="885" y="383" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Webhook &amp; AI</text>
+<line x1="855" y1="326" x2="479" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="326" x2="745" y2="317.0" stroke="#000000" stroke-width="1.0"/>
+<line x1="855" y1="326" x2="745" y2="402.2" stroke="#000000" stroke-width="1.0"/>
+</svg>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="400" viewBox="0 0 980 400">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="400" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="392" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H21. Sơ đồ Trạng thái Chat Hỗ trợ 5 Trạng thái &amp; Phê duyệt Giấy phép bay</text>
+  <text x="490" y="64" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Phần trên: Tin nhắn Hỗ trợ &amp; AI 5 Trạng thái  |  Phần dưới: Giấy phép bay (FlightPermitStatus)</text>
+<circle cx="38" cy="120" r="8" fill="#000000"/>
+<rect x="66" y="94" width="134" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="133.0" y="114.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">1. ĐANG GỬI</text>
+<text x="133.0" y="130.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(SENDING · Tức thì)</text>
+<rect x="248" y="94" width="134" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="315.0" y="114.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">2. ĐÃ GỬI</text>
+<text x="315.0" y="130.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(SENT · Lưu DB)</text>
+<rect x="430" y="94" width="148" height="52" rx="12" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="504.0" y="114.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">3. ĐÃ NHẬN</text>
+<text x="504.0" y="130.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(DELIVERED · Online)</text>
+<rect x="626" y="94" width="152" height="52" rx="12" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="702.0" y="114.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">4. ĐÃ XEM</text>
+<text x="702.0" y="130.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(READ · Tên + Giờ)</text>
+<rect x="66" y="174" width="180" height="44" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="156.0" y="190.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">5. KHÔNG GỬI ĐƯỢC (FAILED)</text>
+<text x="156.0" y="206.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">Nút Thử lại tại chỗ</text>
+<circle cx="846" cy="120" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><circle cx="846" cy="120" r="5.5" fill="#000000"/>
+<line x1="46" y1="120" x2="66" y2="120" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="200" y1="120" x2="248" y2="120" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="202.0" y="105.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="224.0" y="115.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">ACK</text>
+<line x1="382" y1="120" x2="430" y2="120" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="384.0" y="105.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="406.0" y="115.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">WS</text>
+<line x1="578" y1="120" x2="626" y2="120" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="580.0" y="105.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="602.0" y="115.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Mở đọc</text>
+<line x1="778" y1="120" x2="836" y2="120" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="120" y1="146" x2="120" y2="174" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="52.2" y="152.0" width="55.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="80.0" y="162.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Mất mạng</text>
+<line x1="160" y1="174" x2="160" y2="146" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+<rect x="175.2" y="152.0" width="49.6" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="200.0" y="162.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Thử lại</text>
+<line x1="24" y1="234" x2="956" y2="234" stroke="#000000" stroke-width="1" stroke-dasharray="6,4"/>
+<circle cx="38" cy="306" r="8" fill="#000000"/>
+<rect x="66" y="280" width="142" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="137.0" y="300.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">NOT_REQUIRED</text>
+<text x="137.0" y="316.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(Ngoài vùng hạn chế)</text>
+<rect x="254" y="280" width="132" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="320.0" y="300.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">PENDING</text>
+<text x="320.0" y="316.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(Cần nộp phép)</text>
+<rect x="432" y="280" width="140" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="502.0" y="300.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">SUBMITTED</text>
+<text x="502.0" y="316.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(Đã nộp hồ sơ)</text>
+<rect x="622" y="250" width="144" height="48" rx="12" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="694.0" y="268.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">VERIFIED</text>
+<text x="694.0" y="284.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(Đã xác minh)</text>
+<rect x="622" y="322" width="144" height="48" rx="12" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="694.0" y="340.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">REJECTED</text>
+<text x="694.0" y="356.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">(Từ chối phép)</text>
+<circle cx="846" cy="306" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><circle cx="846" cy="306" r="5.5" fill="#000000"/>
+<line x1="46" y1="306" x2="66" y2="306" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="208" y1="306" x2="254" y2="306" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="203.2" y="291.0" width="55.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="231.0" y="301.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Vào vùng</text>
+<line x1="386" y1="306" x2="432" y2="306" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="381.2" y="291.0" width="55.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="409.0" y="301.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Tải giấy</text>
+<polyline points="572,294 598,294 598,274 622,274" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="574.0" y="250.0" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="594.0" y="260.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Duyệt</text>
+<polyline points="572,318 598,318 598,346 622,346" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="574.0" y="352.0" width="40.0" height="15.0" fill="#FFFFFF"/>
+<text x="594.0" y="362.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Sai</text>
+<polyline points="766,274 846,274 846,296" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<polyline points="766,346 846,346 846,316" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+</svg>

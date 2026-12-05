@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H01. Sơ đồ Ngữ cảnh Hệ thống Nền tảng UAV PAS Platform</text>
+  <rect x="24" y="66" width="200" height="74" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="124.0" y="97.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">Khách hàng (Customer)</text>
+<text x="124.0" y="113.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">Đặt bay 1P, Sàn 3P, Học viện</text>
+<rect x="24" y="158" width="200" height="74" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="124.0" y="189.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">Nhà cung cấp (Provider 3P)</text>
+<text x="124.0" y="205.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">Đăng dịch vụ, Báo giá, Rút tiền</text>
+<rect x="24" y="250" width="200" height="74" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="124.0" y="281.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">Điều phối &amp; Phi công (Ops)</text>
+<text x="124.0" y="297.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">Phân công, Bay 3D, SAR, Bảo trì</text>
+<rect x="24" y="342" width="200" height="74" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="124.0" y="373.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">Quản trị viên (Admin)</text>
+<text x="124.0" y="389.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">RBAC, Duyệt NCC/Phép, Tài chính</text>
+<rect x="24" y="434" width="200" height="74" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="124.0" y="465.1" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold" fill="#000000">Thiết bị Edge / UAV (KV260)</text>
+<text x="124.0" y="481.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="normal" fill="#000000">MAVLink Bridge, AI DPU, Spool</text>
+<rect x="290" y="64" width="380" height="448" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="290" y="64" width="380" height="36" rx="6" fill="#E6E6E6" stroke="#000000" stroke-width="1.5"/>
+<text x="480" y="87" text-anchor="middle" font-family="Times New Roman, serif" font-size="14" font-weight="bold">NỀN TẢNG UAV PAS PLATFORM</text>
+<rect x="310" y="114" width="165" height="56" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="392.5" y="136.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Cổng Khách hàng</text>
+<text x="392.5" y="151.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">customer (:3100 · 41 trang)</text>
+<rect x="485" y="114" width="165" height="56" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="567.5" y="136.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Cổng Vận hành</text>
+<text x="567.5" y="151.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">operations (:3200 · 36 trang)</text>
+<rect x="310" y="182" width="165" height="56" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="392.5" y="204.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Cổng Quản trị</text>
+<text x="392.5" y="219.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">admin (:3300 · 63 trang)</text>
+<rect x="485" y="182" width="165" height="56" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="567.5" y="204.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Ứng dụng Di động</text>
+<text x="567.5" y="219.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Mobile Expo (57 màn hình)</text>
+<rect x="310" y="256" width="340" height="108" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="480.0" y="289.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Lõi Nghiệp vụ Trung tâm (Spring Boot 4.1 · Java 21)</text>
+<text x="480.0" y="304.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">61 Controllers · ~462 API Endpoints · 16 Miền nghiệp vụ</text>
+<text x="480.0" y="319.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">JWT + 2FA + 58 Quyền RBAC · WebSocket Realtime</text>
+<text x="480.0" y="335.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Đánh giá Thời tiết · Không phận · Escrow · Thông báo 9 nhóm</text>
+<rect x="310" y="382" width="165" height="54" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="392.5" y="403.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">PostgreSQL 16</text>
+<text x="392.5" y="418.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Flyway V1–V73 · 81 bảng</text>
+<rect x="485" y="382" width="165" height="54" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="567.5" y="403.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Kho Đối tượng &amp; Cache</text>
+<text x="567.5" y="418.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">MinIO / R2 + Outbox</text>
+<rect x="310" y="448" width="340" height="48" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="480.0" y="466.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Kênh Kiểm toán, SLA Intelligence &amp; Báo cáo</text>
+<text x="480.0" y="481.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Audit Log · Webhook · Đa ngôn ngữ VI/EN/JA</text>
+<rect x="742" y="66" width="214" height="62" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="849.0" y="91.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Thời tiết &amp; Không gian</text>
+<text x="849.0" y="106.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Open-Meteo · OWM · NOAA Kp</text>
+<line x1="670" y1="97" x2="742" y2="97" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="742" y="140" width="214" height="62" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="849.0" y="165.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Thanh toán &amp; Ngân hàng</text>
+<text x="849.0" y="180.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">VietQR · SePay / IPN</text>
+<line x1="670" y1="171" x2="742" y2="171" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="742" y="214" width="214" height="62" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="849.0" y="239.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Kho Google Drive Pool</text>
+<text x="849.0" y="254.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Cụm nhiều tài khoản Drive</text>
+<line x1="670" y1="245" x2="742" y2="245" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="742" y="288" width="214" height="62" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="849.0" y="313.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Bản đồ &amp; Vùng cấm bay</text>
+<text x="849.0" y="328.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">GeoJSON · Tọa độ Không phận</text>
+<line x1="670" y1="319" x2="742" y2="319" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="742" y="362" width="214" height="62" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="849.0" y="387.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">AI Router &amp; Trợ lý AI</text>
+<text x="849.0" y="402.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">LLM · YOLOv8s SAR Detection</text>
+<line x1="670" y1="393" x2="742" y2="393" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="742" y="436" width="214" height="62" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="849.0" y="461.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Thư điện tử &amp; Đẩy thông báo</text>
+<text x="849.0" y="476.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">SMTP OTP · Web/iOS/Android Push</text>
+<line x1="670" y1="467" x2="742" y2="467" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="224" y1="103" x2="290" y2="103" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="224" y1="195" x2="290" y2="195" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="224" y1="287" x2="290" y2="287" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="224" y1="379" x2="290" y2="379" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="224" y1="471" x2="290" y2="471" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+</svg>

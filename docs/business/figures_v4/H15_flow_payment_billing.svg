@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H15. Quy trình Thanh toán VietQR, Xác nhận IPN Tự động, Hạn mức &amp; Hóa đơn PDF</text>
+  <rect x="16" y="48" width="296" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="16" y="48" width="296" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="164.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Khách hàng</text>
+<rect x="312" y="48" width="320" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="312" y="48" width="320" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="472.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Cổng Thanh toán &amp; Hóa đơn</text>
+<rect x="632" y="48" width="332" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="632" y="48" width="332" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="798.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Ngân hàng / IPN &amp; Kế toán</text>
+<rect x="28" y="96" width="272" height="56" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="118.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">1. Chọn gói cước / Đơn hàng</text>
+<text x="164.0" y="133.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">hoặc thanh toán hóa đơn PENDING</text>
+<rect x="324" y="96" width="296" height="56" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="118.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">2. Sinh mã VietQR động kèm</text>
+<text x="472.0" y="133.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">mã tham chiếu duy nhất</text>
+<rect x="28" y="196" width="272" height="56" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="218.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">3. Quét QR chuyển khoản</text>
+<text x="164.0" y="233.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">từ ứng dụng ngân hàng</text>
+<polygon points="798.0,196.0 933.52,225.0 798.0,254.0 662.48,225.0" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="798.0" y="220.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">4. Gửi Webhook IPN xác thực</text>
+<text x="798.0" y="233.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">chữ ký + chống trùng lặp</text>
+<rect x="324" y="306" width="296" height="58" rx="3" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="329.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">5. Chuyển Hóa đơn → PAID,</text>
+<text x="472.0" y="344.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">cộng Hạn mức / giữ Escrow</text>
+<rect x="324" y="416" width="296" height="58" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="439.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">6. Xuất Hóa đơn PDF,</text>
+<text x="472.0" y="454.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">gửi Thông báo nhóm BILLING</text>
+<rect x="28" y="416" width="272" height="58" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="439.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">7. Xem biên lai &amp; Tải PDF</text>
+<text x="164.0" y="454.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Quản trị đối soát khi lỗi IPN)</text>
+<line x1="300" y1="124.0" x2="324" y2="124.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="284.2" y="108.0" width="55.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="312.0" y="118.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Tạo lệnh</text>
+<polyline points="472.0,152 472.0,174.0 164.0,174.0 164.0,196" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="282.5" y="159.0" width="70.9" height="15.0" fill="#FFFFFF"/>
+<text x="318.0" y="169.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Hiển thị QR</text>
+<line x1="300" y1="224.0" x2="644" y2="225.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="441.3" y="208.0" width="61.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="472.0" y="218.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Giao dịch</text>
+<polyline points="798.0,254 798.0,280.0 472.0,280.0 472.0,306" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="613.8" y="265.0" width="42.3" height="15.0" fill="#FFFFFF"/>
+<text x="635.0" y="275.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Hợp lệ</text>
+<line x1="472.0" y1="364" x2="472.0" y2="416" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="324" y1="445.0" x2="300" y2="445.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="284.2" y="429.0" width="55.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="312.0" y="439.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Hoàn tất</text>
+</svg>

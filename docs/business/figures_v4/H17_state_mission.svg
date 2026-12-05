@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="440" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="432" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H17. Sơ đồ Trạng thái Vòng đời Nhiệm vụ bay (MissionStatus)</text>
+  <circle cx="36" cy="128" r="8" fill="#000000"/>
+<rect x="66" y="102" width="108" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="120.0" y="122.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">DRAFT</text>
+<text x="120.0" y="137.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Bản nháp)</text>
+<rect x="226" y="102" width="182" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="317.0" y="122.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">PENDING_CONFIRMATION</text>
+<text x="317.0" y="137.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Chờ xác nhận)</text>
+<rect x="456" y="102" width="126" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="519.0" y="122.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">CONFIRMED</text>
+<text x="519.0" y="137.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Đã xác nhận)</text>
+<rect x="630" y="102" width="166" height="52" rx="12" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="713.0" y="122.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">RESOURCE_RESERVED</text>
+<text x="713.0" y="137.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Đã giữ tài nguyên)</text>
+<rect x="840" y="102" width="118" height="52" rx="12" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="899.0" y="122.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">READY</text>
+<text x="899.0" y="137.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Sẵn sàng bay)</text>
+<rect x="630" y="244" width="152" height="54" rx="12" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="706.0" y="265.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">IN_PROGRESS</text>
+<text x="706.0" y="280.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Đang thực hiện)</text>
+<rect x="350" y="244" width="146" height="54" rx="12" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="423.0" y="265.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">COMPLETED</text>
+<text x="423.0" y="280.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Hoàn thành)</text>
+<rect x="106" y="344" width="140" height="52" rx="12" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="176.0" y="364.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">CANCELLED</text>
+<text x="176.0" y="379.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Đã hủy)</text>
+<rect x="350" y="344" width="146" height="52" rx="12" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="423.0" y="364.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">REJECTED</text>
+<text x="423.0" y="379.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Bị từ chối)</text>
+<rect x="630" y="344" width="152" height="52" rx="12" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="706.0" y="364.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">FAILED</text>
+<text x="706.0" y="379.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(Thất bại sự cố)</text>
+<circle cx="920" cy="370" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><circle cx="920" cy="370" r="5.5" fill="#000000"/>
+<line x1="44" y1="128" x2="66" y2="128" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="174" y1="128" x2="226" y2="128" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="171.7" y="107.0" width="56.6" height="14.0" fill="#FFFFFF" stroke="none"/>
+<text x="200.0" y="116.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#000000">Gửi duyệt</text>
+<line x1="408" y1="128" x2="456" y2="128" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="410.0" y="107.0" width="44.0" height="14.0" fill="#FFFFFF" stroke="none"/>
+<text x="432.0" y="116.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#000000">Duyệt</text>
+<line x1="582" y1="128" x2="630" y2="128" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="583.1" y="107.0" width="45.8" height="14.0" fill="#FFFFFF" stroke="none"/>
+<text x="606.0" y="116.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#000000">Gán kho</text>
+<line x1="796" y1="128" x2="840" y2="128" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="796.0" y="107.0" width="44.0" height="14.0" fill="#FFFFFF" stroke="none"/>
+<text x="818.0" y="116.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#000000">Đủ đ/k</text>
+<polyline points="899,154 899,271 782,271" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="802.8" y="250.0" width="82.4" height="15.0" fill="#FFFFFF"/>
+<text x="844.0" y="260.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Cất cánh (GO)</text>
+<line x1="630" y1="271" x2="496" y2="271" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="523.4" y="250.0" width="79.3" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="563.0" y="260.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Bàn giao đạt</text>
+<line x1="706" y1="298" x2="706" y2="344" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="715.3" y="314.0" width="61.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="746.0" y="324.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Sự cố bay</text>
+<polyline points="317,154 317,370 350,370" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="260.0" y="250.0" width="48.0" height="15.0" fill="#FFFFFF"/>
+<text x="284.0" y="260.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Từ chối</text>
+<polyline points="120,154 120,344" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="54.3" y="240.0" width="59.5" height="15.0" fill="#FFFFFF"/>
+<text x="84.0" y="250.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Khách hủy</text>
+<polyline points="519,154 519,208 186,208 186,344" fill="none" stroke="#000000" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+<rect x="318.8" y="188.0" width="82.4" height="15.0" fill="#FFFFFF"/>
+<text x="360.0" y="198.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Hủy trước bay</text>
+<polyline points="496,286 562,286 562,416 920,416 920,380" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="713.1" y="396.0" width="53.8" height="15.0" fill="#FFFFFF"/>
+<text x="740.0" y="406.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Kết thúc</text>
+<line x1="782" y1="370" x2="910" y2="370" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+</svg>

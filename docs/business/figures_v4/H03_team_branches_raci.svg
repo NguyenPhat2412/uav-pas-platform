@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="520" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="512" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H03. Tổ chức Nhóm 3 Thành viên, Phân công Vai trò &amp; Kiến trúc 8 Nhánh</text>
+  <rect x="310" y="62" width="360" height="58" rx="4" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="490.0" y="84.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold" fill="#000000">ĐỘI NGŨ DỰ ÁN UAV PAS (VJU — BCSE2023)</text>
+<text x="490.0" y="102.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.0" font-weight="normal" fill="#000000">Nhánh tích hợp chuẩn: main (CI/CD + Quality Gates)</text>
+<rect x="28" y="162" width="292" height="118" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="174.0" y="199.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">Nguyễn Xuân Phát (23110209)</text>
+<text x="174.0" y="215.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Nhóm trưởng · PO / Lead BA / Architect</text>
+<text x="174.0" y="231.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Nhánh: main, backend, database, ba</text>
+<text x="174.0" y="247.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">61 Controllers · Flyway V1–V73 · Tài liệu BA</text>
+<line x1="490" y1="120" x2="174" y2="162" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="344" y="162" width="292" height="118" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="490.0" y="199.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">Đoàn Kinh Quốc (23110215)</text>
+<text x="490.0" y="215.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">BA phối hợp · Frontend Web Lead</text>
+<text x="490.0" y="231.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Nhánh: customer, operations, admin</text>
+<text x="490.0" y="247.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">140 trang Web (41 Cust · 36 Ops · 63 Adm)</text>
+<line x1="490" y1="120" x2="490" y2="162" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="660" y="162" width="292" height="118" rx="4" fill="#F8F8F8" stroke="#000000" stroke-width="1.3"/>
+<text x="806.0" y="199.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">Lương Gia Khánh (23110180)</text>
+<text x="806.0" y="215.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">BA phối hợp · Mobile &amp; SQA/QA Lead</text>
+<text x="806.0" y="231.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Nhánh: mobile, testcase</text>
+<text x="806.0" y="247.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">57 màn hình Mobile · 565 TCs · 1.758+ Tests</text>
+<line x1="490" y1="120" x2="806" y2="162" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="28" y="318" width="924" height="178" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" stroke-dasharray="6,3"/>
+<text x="490" y="340" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold">KIẾN TRÚC 8 NHÁNH CÔ LẬP &amp; CỔNG KIỂM ĐỊNH CHẤT LƯỢNG (SQA GATE)</text>
+<rect x="42" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="93.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">backend</text>
+<text x="93.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Spring Boot 4.1</text>
+<rect x="155" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="206.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">database</text>
+<text x="206.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Flyway V1–V73</text>
+<rect x="268" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="319.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">customer</text>
+<text x="319.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Web :3100</text>
+<rect x="381" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="432.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">operations</text>
+<text x="432.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Web :3200</text>
+<rect x="494" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="545.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">admin</text>
+<text x="545.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Web :3300</text>
+<rect x="607" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="658.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">mobile</text>
+<text x="658.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Expo App</text>
+<rect x="720" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="771.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">ba</text>
+<text x="771.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Tài liệu BA</text>
+<rect x="833" y="358" width="103" height="56" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="884.5" y="380.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">testcase</text>
+<text x="884.5" y="395.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">565 TCs / E2E</text>
+<rect x="42" y="430" width="896" height="50" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="490.0" y="449.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#000000">Cơ chế đồng bộ một chiều: main  →  ./scripts/sync-branches.sh --push  →  8 nhánh chuyên biệt</text>
+<text x="490.0" y="464.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Bắt buộc PASS: Spotless · Maven Test · Typecheck · Lint · Architecture Check · Sync Shared · 0 lỗi 500 Postman</text>
+<line x1="174" y1="280" x2="174" y2="318" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="490" y1="280" x2="490" y2="318" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="806" y1="280" x2="806" y2="318" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+</svg>

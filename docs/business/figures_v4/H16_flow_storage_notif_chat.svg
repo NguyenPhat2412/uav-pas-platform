@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H16. Luồng Lưu trữ Google Drive Pool, Trung tâm Thông báo 9 Nhóm &amp; Chat Hỗ trợ 5 Trạng thái</text>
+  <rect x="16" y="48" width="296" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="16" y="48" width="296" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="164.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Người dùng (Web / Mobile)</text>
+<rect x="312" y="48" width="320" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="312" y="48" width="320" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="472.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Cổng Lưu trữ &amp; Điều phối</text>
+<rect x="632" y="48" width="332" height="502" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="632" y="48" width="332" height="32" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+<text x="798.0" y="69" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.5" font-weight="bold">Drive Pool / WebSocket / Admin</text>
+<rect x="28" y="96" width="272" height="56" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="118.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">1. Tải lên ảnh/video/PDF</text>
+<text x="164.0" y="133.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">hoặc gửi tin nhắn Hỗ trợ/AI</text>
+<rect x="324" y="96" width="296" height="62" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="121.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">2. StorageGateway chọn node Drive</text>
+<text x="472.0" y="136.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">(MOST_FREE_SPACE / PRIORITY)</text>
+<rect x="644" y="96" width="308" height="62" rx="3" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="798.0" y="121.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">3. Lưu đối tượng &amp; Phục vụ</text>
+<text x="798.0" y="136.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">xem trực tiếp (không gãy link)</text>
+<polygon points="472.0,212.0 602.24,243.0 472.0,274.0 341.76,243.0" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="238.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">4. Phân loại 9 nhóm Thông báo</text>
+<text x="472.0" y="251.6" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" fill="#000000">(Khóa tắt SAR / AIRSPACE)</text>
+<rect x="644" y="212" width="308" height="62" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="798.0" y="237.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">5. Đẩy nổi màn hình + Web/iOS</text>
+<text x="798.0" y="252.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">/Android Push + Lưu Preferences</text>
+<rect x="28" y="336" width="272" height="60" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="164.0" y="360.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">6. Chat hiển thị tức thì:</text>
+<text x="164.0" y="375.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Đang gửi → Thử lại (nếu mất mạng)</text>
+<rect x="644" y="336" width="308" height="60" rx="3" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="798.0" y="360.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">7. Đồng bộ WebSocket hai chiều:</text>
+<text x="798.0" y="375.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">Đã gửi → Đã nhận → Đã xem</text>
+<rect x="324" y="444" width="296" height="56" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="472.0" y="466.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">8. Lưu lịch sử hội thoại, SLA</text>
+<text x="472.0" y="481.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#000000">phản hồi &amp; Nhật ký hệ thống</text>
+<line x1="300" y1="124.0" x2="324" y2="127.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="290.0" y="108.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="312.0" y="118.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Tệp</text>
+<line x1="620" y1="127.0" x2="644" y2="127.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="598.3" y="111.0" width="67.4" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="632.0" y="121.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Định tuyến</text>
+<polyline points="798.0,158 798.0,185.0 472.0,185.0 472.0,212" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="611.0" y="170.0" width="48.0" height="15.0" fill="#FFFFFF"/>
+<text x="635.0" y="180.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Sự kiện</text>
+<line x1="620" y1="243.0" x2="644" y2="243.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="604.2" y="227.0" width="55.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="632.0" y="237.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Phát tin</text>
+<line x1="164.0" y1="152" x2="164.0" y2="336" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="170.2" y="234.0" width="55.5" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="198.0" y="244.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Nhắn tin</text>
+<line x1="300" y1="366.0" x2="644" y2="366.0" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="450.0" y="350.0" width="44.0" height="15.0" fill="#FFFFFF" stroke="none"/>
+<text x="472.0" y="360.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Gửi đi</text>
+<polyline points="798.0,396 798.0,420.0 472.0,420.0 472.0,444" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#arr)"/>
+<rect x="608.1" y="405.0" width="53.8" height="15.0" fill="#FFFFFF"/>
+<text x="635.0" y="415.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" fill="#000000">Ghi nhận</text>
+</svg>

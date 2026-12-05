@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="972" height="552" fill="none" stroke="#000000" stroke-width="1.2"/>
+  <rect x="4" y="4" width="972" height="38" fill="#F2F2F2" stroke="#000000" stroke-width="1.2"/>
+  <text x="490.0" y="28" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">H02. Bản đồ 16 Miền Nghiệp vụ &amp; 4 Nền tảng Giao diện UAV PAS</text>
+  <rect x="24" y="66" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="133.0" y="106.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M01. Danh tính &amp; Bảo mật</text>
+<text x="133.0" y="122.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Đăng ký, JWT, 2FA, OAuth, DeviceKey</text>
+<rect x="258" y="66" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="367.0" y="106.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M02. Phân quyền RBAC</text>
+<text x="367.0" y="122.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">58 mã quyền, Mẫu vai trò, Cô lập DL</text>
+<rect x="492" y="66" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="601.0" y="106.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M03. Đội bay, Trạm &amp; Kho</text>
+<text x="601.0" y="122.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">UAV 3D, Trạm căn cứ, Pin/Thiết bị</text>
+<rect x="726" y="66" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="835.0" y="106.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M04. Nhiệm vụ bay 1P</text>
+<text x="835.0" y="122.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Đặt bay, Dự án, Điều phối, Bàn giao</text>
+<rect x="24" y="174" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="133.0" y="214.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M05. Telemetry &amp; Giả lập 3D</text>
+<text x="133.0" y="230.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Luồng bay trực tuyến, Replay quỹ đạo</text>
+<rect x="258" y="174" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="367.0" y="214.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M06. Cứu hộ SAR &amp; AI</text>
+<text x="367.0" y="230.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Nhiệm vụ SAR, YOLOv8s, Trợ lý AI</text>
+<rect x="492" y="174" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="601.0" y="214.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M07. Không phận &amp; Phép bay</text>
+<text x="601.0" y="230.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Vùng cấm/hạn chế, Duyệt phép bay</text>
+<rect x="726" y="174" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="835.0" y="214.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M08. Thời tiết An toàn bay</text>
+<text x="835.0" y="230.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Open-Meteo/OWM, NOAA Kp, GO/NO_GO</text>
+<rect x="24" y="282" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="133.0" y="322.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M09. Bảo trì &amp; Sức khỏe SOH</text>
+<text x="133.0" y="338.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Lịch định kỳ, Phiếu sửa, Vật tư</text>
+<rect x="258" y="282" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="367.0" y="322.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M10. Học viện E-Learning</text>
+<text x="367.0" y="338.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Khóa học, Bài giảng, Tiến độ an toàn</text>
+<rect x="492" y="282" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="601.0" y="322.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M11. Sàn 3P &amp; Báo giá RFQ</text>
+<text x="601.0" y="338.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Hồ sơ NCC, Tin đăng, Đấu giá, Đơn 3P</text>
+<rect x="726" y="282" width="218" height="92" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.3"/>
+<text x="835.0" y="322.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M12. Thanh toán &amp; Ví Ký quỹ</text>
+<text x="835.0" y="338.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">VietQR, IPN, Escrow, Rút tiền, Hóa đơn</text>
+<rect x="24" y="390" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="133.0" y="430.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M13. Lưu trữ &amp; Drive Pool</text>
+<text x="133.0" y="446.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Media, R2/MinIO, Cụm Google Drive</text>
+<rect x="258" y="390" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="367.0" y="430.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M14. Thông báo 9 nhóm</text>
+<text x="367.0" y="446.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Nổi, Đẩy thiết bị, Chính sách khóa an toàn</text>
+<rect x="492" y="390" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="601.0" y="430.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M15. Chat 5 trạng thái &amp; i18n</text>
+<text x="601.0" y="446.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Hỗ trợ đa kênh, Web công khai VI/EN/JA</text>
+<rect x="726" y="390" width="218" height="92" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="835.0" y="430.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">M16. SLA, Audit &amp; Webhook</text>
+<text x="835.0" y="446.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-weight="normal" fill="#000000">Cảnh báo, Báo cáo, Nhật ký, Cấu hình</text>
+<rect x="24" y="500" width="932" height="42" rx="4" fill="#E6E6E6" stroke="#000000" stroke-width="1.3"/>
+<text x="490.0" y="523.3" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold" fill="#000000">4 Cổng Giao tiếp Tách biệt: Customer (:3100 · 41 trang)  |  Operations (:3200 · 36 trang)  |  Admin (:3300 · 63 trang)  |  Mobile Expo (57 màn hình)</text>
+</svg>
