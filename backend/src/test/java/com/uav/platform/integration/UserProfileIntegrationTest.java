@@ -351,7 +351,8 @@ class UserProfileIntegrationTest {
                         anyString(),
                         anyString());
         try {
-            update(a, request, 409);
+            // An audit write failing is a server fault: 500, not a 409 the client could act on.
+            update(a, request, 500);
         } finally {
             reset(audit);
         }

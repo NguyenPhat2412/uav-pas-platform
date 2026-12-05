@@ -154,8 +154,11 @@ class AesUserAndDocumentEncryptionTest {
         assertTrue(documentEncryptionService.isEncrypted(encrypted));
         assertFalse(new String(encrypted, StandardCharsets.UTF_8).contains("confidential"));
 
-        // Re-encrypting already encrypted bytes is idempotent
-        assertArrayEquals(encrypted, documentEncryptionService.encryptDocument(encrypted));
+        // A file whose bytes already start with the magic header is still sealed, and comes back
+        // byte for byte (it used to be stored as plaintext and then fail to download).
+        byte[] lookalike = documentEncryptionService.encryptDocument(encrypted);
+        assertFalse(java.util.Arrays.equals(encrypted, lookalike));
+        assertArrayEquals(encrypted, documentEncryptionService.decryptDocument(lookalike));
 
         byte[] decrypted = documentEncryptionService.decryptDocument(encrypted);
         assertArrayEquals(pdfBytes, decrypted);
@@ -245,30 +248,31 @@ class AesUserAndDocumentEncryptionTest {
     }
 
     @Test
-    void aesCryptoConfigRejectsMissingShortOrJwtIdenticalSecretAndSupportsLegacyRotation()
-            throws Exception {
-        String jwtSecret = "jwt-signing-secret-must-stay-isolated-32-bytes";
-        String legacyAes = "legacy-aes-secret-used-before-key-rotation-32b";
-        String rotatedAes = "rotated-primary-aes-secret-32-bytes-distinct!!";
+    void aesCryptoConfigThrowsWhenSecretMissingOrTooShort() {
+        assertThrows(
+                IllegalStateException.class,
+                () -> new com.uav.platform.config.AesCryptoConfig("", ""));
+        assertThrows(
+                IllegalStateException.class,
+                () -> new com.uav.platform.config.AesCryptoConfig("too-short", ""));
+    }
 
-        assertThrows(
-                IllegalStateException.class,
-                () -> new com.uav.platform.config.AesCryptoConfig("", "", jwtSecret));
-        assertThrows(
-                IllegalStateException.class,
-                () -> new com.uav.platform.config.AesCryptoConfig("too-short", "", jwtSecret));
-        assertThrows(
-                IllegalStateException.class,
-                () -> new com.uav.platform.config.AesCryptoConfig(jwtSecret, "", jwtSecret));
-
-        // Encrypt with legacy key, then rotate to new primary key with legacy fallback
-        AesCryptoRegistry.configure(legacyAes);
+    @Test
+    void dataEncryptedWithKeyXDecryptsWhenAesSecretIsXRegardlessOfJwtSecret() {
+        String keyX = "existing-production-key-x-minimum-32-bytes-value";
+        AesCryptoRegistry.configure(keyX);
         AesStringAttributeConverter converter = new AesStringAttributeConverter();
-        String legacyCipher = converter.convertToDatabaseColumn("SENSITIVE-KYC-999");
-        assertTrue(AesGcmCipher.isEncryptedText(legacyCipher));
+        String cipherText = converter.convertToDatabaseColumn("SENSITIVE-KYC-999");
+        assertTrue(AesGcmCipher.isEncryptedText(cipherText));
 
-        new com.uav.platform.config.AesCryptoConfig(rotatedAes, legacyAes, jwtSecret);
-        assertEquals("SENSITIVE-KYC-999", converter.convertToEntityAttribute(legacyCipher));
+        // Configuring AesCryptoConfig with keyX (independent of app.jwt.secret) still decrypts.
+        new com.uav.platform.config.AesCryptoConfig(keyX, "");
+        assertEquals("SENSITIVE-KYC-999", converter.convertToEntityAttribute(cipherText));
+
+        // Optional rotation path with legacy fallback still works too.
+        String rotatedAes = "rotated-primary-aes-secret-32-bytes-distinct!!";
+        new com.uav.platform.config.AesCryptoConfig(rotatedAes, keyX);
+        assertEquals("SENSITIVE-KYC-999", converter.convertToEntityAttribute(cipherText));
         String rotatedCipher = converter.convertToDatabaseColumn("SENSITIVE-KYC-999");
         assertEquals("SENSITIVE-KYC-999", converter.convertToEntityAttribute(rotatedCipher));
 

@@ -157,4 +157,34 @@ class BackupStatusServiceImplTest {
         assertTrue(BackupStatusServiceImpl.parseTimestamp("garbage").isEmpty());
         assertTrue(BackupStatusServiceImpl.parseTimestamp("").isEmpty());
     }
+
+    @Test
+    void detectsDailyCustomDumpsInsideDbSubdirAndRejectsSymlinkedSubdir() throws Exception {
+        Path daily = Files.createDirectories(dir.resolve("db/daily"));
+        Path newest =
+                Files.write(daily.resolve("uav-20261025-020000.dump"), new byte[] {1, 2, 3, 4});
+        Files.setLastModifiedTime(newest, FileTime.from(NOW.minus(Duration.ofHours(1))));
+        Path older = dump("uav_pas-2026-10-24.sql.gz", NOW.minus(Duration.ofHours(12)));
+        assertTrue(Files.exists(older));
+        Files.writeString(dir.resolve("LAST_SUCCESS"), "2026-10-25T02:00:00Z");
+
+        BackupStatusResponse response = status(dir.toString());
+        assertEquals("OK", response.status());
+        assertEquals(2, response.fileCount());
+        assertEquals("db/daily/uav-20261025-020000.dump", response.files().get(0).name());
+        assertEquals("uav_pas-2026-10-24.sql.gz", response.files().get(1).name());
+        assertTrue(response.offsiteTarget().contains("Google Drive"));
+
+        // Symlinked db/weekly directory must be ignored.
+        Path outsideDir = Files.createTempDirectory("outside-weekly");
+        try {
+            Files.write(outsideDir.resolve("uav-20261025-023000.dump"), new byte[] {9, 9});
+            Files.createSymbolicLink(dir.resolve("db/weekly"), outsideDir);
+            BackupStatusResponse withLink = status(dir.toString());
+            assertEquals(2, withLink.fileCount());
+        } finally {
+            Files.deleteIfExists(outsideDir.resolve("uav-20261025-023000.dump"));
+            Files.deleteIfExists(outsideDir);
+        }
+    }
 }
