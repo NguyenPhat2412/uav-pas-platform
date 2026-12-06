@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     // zone's /_next files apart; nginx routes /admin-static/* here. Dev servers keep their own port and no prefix.
     assetPrefix: process.env.NODE_ENV === 'production' ? '/admin-static' : undefined,
     devIndicators: false,
+    images: {
+        remotePatterns: [{protocol: 'https', hostname: 'cdn.uav.all1.vn'}],
+    },
     async redirects() {
         return [
             {source: '/favicon.ico', destination: '/uav-pas-logo.svg', permanent: false},

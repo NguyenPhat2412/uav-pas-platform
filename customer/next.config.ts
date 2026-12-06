@@ -7,6 +7,9 @@ const adminOrigin = process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3300'
 const nextConfig: NextConfig = {
     output: 'standalone',
     devIndicators: false,
+    images: {
+        remotePatterns: [{protocol: 'https', hostname: 'cdn.uav.all1.vn'}],
+    },
     async redirects() {
         return [
             {source: '/favicon.ico', destination: '/uav-pas-logo.svg', permanent: false},

@@ -187,8 +187,10 @@ describe('CustomerProfilePage, AvatarEditor, PasswordChangeCard', () => {
         // Valid upload success
         const goodFile = new File(['pngdata'], 'pic.png', {type: 'image/png'});
         fireEvent.change(input, {target: {files: [goodFile]}});
-        await waitFor(() => expect(mocks.avatarUploadAsync).toHaveBeenCalledWith(goodFile));
-        expect(screen.getByRole('status').textContent).toBe('avatar.saved');
+        await waitFor(() => {
+            expect(mocks.avatarUploadAsync).toHaveBeenCalledWith(goodFile);
+            expect(screen.getByRole('status').textContent).toBe('avatar.saved');
+        });
 
         // Remove failure
         mocks.avatarRemoveAsync.mockRejectedValueOnce(new Error('fail'));

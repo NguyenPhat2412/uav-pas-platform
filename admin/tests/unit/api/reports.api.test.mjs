@@ -48,7 +48,9 @@ const javaRoutes = (() => {
 })();
 
 function controllerGet(controller, method) {
-    const source = read(`../backend/src/main/java/com/uav/platform/controller/${controller}`);
+    const restPath = `../backend/src/main/java/com/uav/platform/rest/${controller}`;
+    const legacyPath = `../backend/src/main/java/com/uav/platform/controller/${controller}`;
+    const source = read(existsSync(new URL(`../../../${restPath}`, import.meta.url)) ? restPath : legacyPath);
     const mapping = source.match(/^@RequestMapping\((.+)\)$/m)?.[1];
     const base = mapping?.startsWith('"') ? JSON.parse(mapping) : mapping && javaRoutes(mapping);
     const declaration = source.indexOf(` ${method}(`);
