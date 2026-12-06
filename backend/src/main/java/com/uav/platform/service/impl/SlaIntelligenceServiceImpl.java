@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -108,7 +109,11 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
         for (Map.Entry<Long, LocalDateTime> entry : confirmedAtByMission.entrySet()) {
             LocalDateTime submittedAt = submittedAtByMission.get(entry.getKey());
             if (submittedAt != null && !entry.getValue().isBefore(submittedAt)) {
-                totalConfirmMinutes += Duration.between(submittedAt, entry.getValue()).toMinutes();
+                totalConfirmMinutes +=
+                        Duration.between(
+                                        submittedAt.toInstant(ZoneOffset.UTC),
+                                        entry.getValue().toInstant(ZoneOffset.UTC))
+                                .toMinutes();
                 confirmedSamples++;
             }
         }
@@ -262,7 +267,12 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
             Long daysSince =
                     lastMaint == null
                             ? null
-                            : Math.max(0L, Duration.between(lastMaint, now).toDays());
+                            : Math.max(
+                                    0L,
+                                    Duration.between(
+                                                    lastMaint.toInstant(ZoneOffset.UTC),
+                                                    now.toInstant(ZoneOffset.UTC))
+                                            .toDays());
             long missionsSince = 0;
             double hoursSince = 0.0;
             for (Mission m : allMissions) {
@@ -393,11 +403,18 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
         if (m.getStartTime() == null) return 0.5;
         long plannedMinutes =
                 m.getExpectedEndTime() != null && m.getExpectedEndTime().isAfter(m.getStartTime())
-                        ? Duration.between(m.getStartTime(), m.getExpectedEndTime()).toMinutes()
+                        ? Duration.between(
+                                        m.getStartTime().toInstant(ZoneOffset.UTC),
+                                        m.getExpectedEndTime().toInstant(ZoneOffset.UTC))
+                                .toMinutes()
                         : 60L;
         long effectiveMinutes = plannedMinutes;
         if (m.getCompletedAt() != null && m.getCompletedAt().isAfter(m.getStartTime())) {
-            long actualMinutes = Duration.between(m.getStartTime(), m.getCompletedAt()).toMinutes();
+            long actualMinutes =
+                    Duration.between(
+                                    m.getStartTime().toInstant(ZoneOffset.UTC),
+                                    m.getCompletedAt().toInstant(ZoneOffset.UTC))
+                            .toMinutes();
             if (actualMinutes <= Math.max(plannedMinutes * 2L, 240L)) {
                 effectiveMinutes = actualMinutes;
             }

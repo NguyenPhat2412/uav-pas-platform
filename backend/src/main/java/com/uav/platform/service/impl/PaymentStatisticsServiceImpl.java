@@ -26,6 +26,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -112,7 +113,11 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
                         .filter(i -> i.getCreatedAt() != null)
                         .mapToDouble(
                                 i ->
-                                        Duration.between(i.getCreatedAt(), i.getPaidAt())
+                                        Duration.between(
+                                                                i.getCreatedAt()
+                                                                        .toInstant(ZoneOffset.UTC),
+                                                                i.getPaidAt()
+                                                                        .toInstant(ZoneOffset.UTC))
                                                         .toMinutes()
                                                 / 1440.0)
                         .average()
@@ -220,7 +225,10 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
         for (String key : List.of("NOT_DUE", "D1_7", "D8_30", "D31_PLUS"))
             buckets.put(key, new Slice(key, 0, BigDecimal.ZERO));
         for (Invoice invoice : pending(rows)) {
-            long late = ChronoUnit.DAYS.between(invoice.getDueDate(), now);
+            long late =
+                    ChronoUnit.DAYS.between(
+                            invoice.getDueDate().toInstant(ZoneOffset.UTC),
+                            now.toInstant(ZoneOffset.UTC));
             String key =
                     !invoice.getDueDate().isBefore(now)
                             ? "NOT_DUE"

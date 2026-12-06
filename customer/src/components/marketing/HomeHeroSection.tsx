@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {ArrowRight, CheckCircle2, Lock, Search, ShieldCheck} from 'lucide-react';
 import {customerUrl} from '@/content/marketing/origins';
+import {cdnAsset} from '@/lib/cdn';
 import {trackAbEvent, useAbExperiment} from '@/lib/experiments/ab-experiments';
 import {useI18n} from '@/providers/I18nContext';
 
@@ -117,7 +118,7 @@ export function HomeHeroSection() {
                 <div className="lg:col-span-5">
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200 bg-uav-red-light shadow-sm">
                         <Image
-                            src={HERO_SLIDES[slideIdx]}
+                            src={cdnAsset(HERO_SLIDES[slideIdx])}
                             alt={t('publicSite.homeRedesign.heroImageAlt')}
                             fill
                             priority

@@ -81,7 +81,7 @@ function Matrix({permissions, template, target, values}: {
         // The result stays visible while the server-backed queries refresh.
     };
     const result = mutation.data;
-    const modules = [...new Set(permissions.map(p => p.code.split('_')[0]))].sort();
+    const modules = [...new Set(permissions.map(p => p.code.split('_')[0]))].sort((a, b) => a.localeCompare(b));
     return <section className="space-y-4"><h2
         className="text-[15px] font-semibold">{target ? t('admin.access.effectiveMatrix') : t('admin.access.rolePermissions')}</h2><p
         className="text-xs text-slate-500">{t('admin.access.overrideHint')}</p>

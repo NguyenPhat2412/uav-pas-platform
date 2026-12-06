@@ -13,7 +13,7 @@ export function formatMarketplaceVnd(amount: number): string {
 }
 
 const LEGACY_NAME_ILLUSTRATIVE_RE = new RegExp(
-    '\\s*(?:[—–·-]\\s*|\\(\\s*)(?:giá\\s+)?(?:minh\\s*(?:hoạ|họa|hoa)|mô\\s*phỏng|giả\\s*lập|illustrative)\\s*\\)?|\\s+\\bMINH\\s+HOA\\b$',
+    '(?:\\s*(?:[—–·-]\\s*|\\(\\s*)(?:giá\\s+)?(?:minh\\s*(?:hoạ|họa|hoa)|mô\\s*phỏng|giả\\s*lập|illustrative)\\s*\\)?)|(?:\\s+\\bMINH\\s+HOA\\b$)',
     'gi',
 );
 const LEGACY_POS_CLAIM_RE = new RegExp('\\b' + 'R' + 'TK\\b', 'gi');

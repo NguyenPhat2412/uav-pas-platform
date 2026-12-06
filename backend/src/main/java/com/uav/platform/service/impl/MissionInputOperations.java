@@ -4,6 +4,7 @@ import com.uav.platform.error.SystemException;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 /** Cross-field mission rules that bean validation cannot express; each error names the field it belongs to. */
 public final class MissionInputOperations {
@@ -32,7 +33,11 @@ public final class MissionInputOperations {
                     .at("expectedEndTime");
         if (startTime != null
                 && expectedEndTime != null
-                && Duration.between(startTime, expectedEndTime).compareTo(MAX_DURATION) > 0)
+                && Duration.between(
+                                        startTime.toInstant(ZoneOffset.UTC),
+                                        expectedEndTime.toInstant(ZoneOffset.UTC))
+                                .compareTo(MAX_DURATION)
+                        > 0)
             throw SystemException.badRequest(
                             "Một nhiệm vụ không được kéo dài quá 24 giờ.",
                             "MISSION_DURATION_TOO_LONG")

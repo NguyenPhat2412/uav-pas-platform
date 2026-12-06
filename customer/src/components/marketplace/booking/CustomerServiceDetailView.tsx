@@ -16,6 +16,7 @@ import {useMyQuota} from '@/hooks/useCustomerBilling';
 import {usePublicListingDetail} from '@/hooks/useMarketplace';
 import {iconNameForMissionType} from '@/lib/marketplace/service-categories';
 import {useAuth} from '@/providers/AuthContext';
+import {cdnAsset} from '@/lib/cdn';
 import {useI18n} from '@/providers/I18nContext';
 import {hasPlanAccess, requiredPlanForListing} from '@/utils/plan-entitlement';
 
@@ -79,7 +80,7 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
     const cleanTitle = localizeOfficialListingTitle(listing.title, locale);
     const cover = resolveListingPhoto(listing, true);
     const slides = cover
-        ? [cover, {src: '/images/hero-slides/uav-hero-2.webp', alt: cleanTitle}, {src: '/images/process/step-05-data-handover.webp', alt: cleanTitle}]
+        ? [cover, {src: cdnAsset('/images/hero-slides/uav-hero-2.webp'), alt: cleanTitle}, {src: cdnAsset('/images/process/step-05-data-handover.webp'), alt: cleanTitle}]
         : [];
     const activeSlide = slides.length > 0 ? (slides[slideIdx % slides.length] ?? null) : null;
     const badge = resolveListingBadge(listing);

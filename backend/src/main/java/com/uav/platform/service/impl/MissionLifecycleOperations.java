@@ -31,6 +31,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
@@ -109,8 +110,9 @@ final class MissionLifecycleOperations {
                         ? Math.max(
                                 30L,
                                 Duration.between(
-                                                mission.getStartTime(),
-                                                mission.getExpectedEndTime())
+                                                mission.getStartTime().toInstant(ZoneOffset.UTC),
+                                                mission.getExpectedEndTime()
+                                                        .toInstant(ZoneOffset.UTC))
                                         .toMinutes())
                         : 60L;
         LocalDateTime effectiveStart =
@@ -188,13 +190,13 @@ final class MissionLifecycleOperations {
     }
 
     static void verifyPreflightClearance(
-            java.util.Optional<MissionPreflightLog> existing, boolean preflightSignoffRequired) {
-        if (existing != null && existing.isPresent() && !existing.get().isClearedForTakeoff()) {
+            MissionPreflightLog existing, boolean preflightSignoffRequired) {
+        if (existing != null && !existing.isClearedForTakeoff()) {
             throw SystemException.conflict(
                     "Biên bản tiền bay chưa đạt đủ điều kiện an toàn để cất cánh hoặc cần ký lại sau khi thay đổi thiết bị.",
                     "MISSION_PREFLIGHT_NOT_CLEARED");
         }
-        if ((existing == null || existing.isEmpty()) && preflightSignoffRequired) {
+        if (existing == null && preflightSignoffRequired) {
             throw SystemException.conflict(
                     "Nhiệm vụ phải hoàn tất biên bản kiểm tra an toàn tiền bay trước khi cất cánh.",
                     "MISSION_PREFLIGHT_NOT_CLEARED");

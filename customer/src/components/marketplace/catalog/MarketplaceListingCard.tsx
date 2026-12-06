@@ -6,6 +6,7 @@ import {CheckCircle2, Clock3, Crown, MapPin, Star} from 'lucide-react';
 import {ServiceCategoryIcon} from '@/components/marketplace/shop/ServiceCategoryIcon';
 import {formatVndCompact} from '@/forms/marketplace-forms';
 import {resolveListingBadge, sanitizeMarketplaceName} from '@/forms/project-form';
+import {cdnAsset} from '@/lib/cdn';
 import {trackAbEvent, useAbExperiment} from '@/lib/experiments/ab-experiments';
 import {iconNameForMissionType} from '@/lib/marketplace/service-categories';
 import {useI18n} from '@/providers/I18nContext';
@@ -56,10 +57,10 @@ export function resolveListingPhoto(
         (/^https?:\/\//i.test(customUrl) || customUrl.startsWith('/')) &&
         !BANNED_LOGO_IMAGE_PATTERN.test(customUrl)
     ) {
-        return {src: customUrl, alt: sanitizeMarketplaceName(listing.title)};
+        return {src: cdnAsset(customUrl), alt: sanitizeMarketplaceName(listing.title)};
     }
     if (useMissionFallback) {
-        const src = MISSION_FALLBACK_PHOTO[listing.missionType] ?? '/images/hero-slides/uav-hero-1.webp';
+        const src = cdnAsset(MISSION_FALLBACK_PHOTO[listing.missionType] ?? '/images/hero-slides/uav-hero-1.webp');
         return {src, alt: sanitizeMarketplaceName(listing.title)};
     }
     return null;

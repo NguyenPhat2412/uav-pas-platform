@@ -18,6 +18,7 @@ import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.StationService;
 import com.uav.platform.service.UserService;
 import com.uav.platform.service.impl.MissionOperations;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -103,13 +104,15 @@ class StabilizationPostgresTest {
     @Test
     void concurrentInitialQuotaCreationHasOneRowAndNoFailures() throws Exception {
         var owner =
-                users.save(
-                        new AppUser(
-                                "quota_initial",
-                                "initial@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "quota_initial",
+                                                "initial@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         parallel(8, () -> quotas.getQuotaByUserId(owner.getId()));
         assertEquals(
                 1,
@@ -122,13 +125,15 @@ class StabilizationPostgresTest {
     @Test
     void concurrentQuotaUsagePreservesEveryIncrement() throws Exception {
         var owner =
-                users.save(
-                        new AppUser(
-                                "quota_usage",
-                                "usage@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "quota_usage",
+                                                "usage@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         quotas.getQuotaByUserId(owner.getId());
         parallel(
                 12,
@@ -159,8 +164,15 @@ class StabilizationPostgresTest {
     }
 
     private AppUser owner(String name) {
-        return users.save(
-                new AppUser(name, name + "@example.test", "hash", null, UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        name,
+                                        name + "@example.test",
+                                        "hash",
+                                        null,
+                                        UserStatus.ACTIVE)));
     }
 
     private org.springframework.security.core.Authentication auth(AppUser user) {
@@ -189,7 +201,7 @@ class StabilizationPostgresTest {
         MissionOperations.assignOperator(m, operator);
         org.springframework.test.util.ReflectionTestUtils.setField(
                 m, "status", MissionStatus.IN_PROGRESS);
-        return missionRepository.save(m);
+        return TestTx.call(() -> missionRepository.save(m));
     }
 
     @Test
@@ -297,21 +309,25 @@ class StabilizationPostgresTest {
         var mission = runningMission(customer, operator, 1);
         org.springframework.test.util.ReflectionTestUtils.setField(
                 mission, "status", MissionStatus.COMPLETED);
-        missionRepository.save(mission);
+        TestTx.run(() -> missionRepository.save(mission));
         var invoice =
-                invoices.save(
-                        new com.uav.platform.entity.Invoice(
-                                "INV-MISSION-" + mission.getId(),
-                                customer,
-                                mission,
-                                null,
-                                new java.math.BigDecimal("123.45"),
-                                java.time.LocalDateTime.now().plusDays(7),
-                                "Existing invoice"));
+                TestTx.call(
+                        () ->
+                                invoices.save(
+                                        new com.uav.platform.entity.Invoice(
+                                                "INV-MISSION-" + mission.getId(),
+                                                customer,
+                                                mission,
+                                                null,
+                                                new java.math.BigDecimal("123.45"),
+                                                java.time.LocalDateTime.now().plusDays(7),
+                                                "Existing invoice")));
         var job =
-                billingJobs.save(
-                        new com.uav.platform.entity.MissionBillingJob(
-                                mission, 1, new java.math.BigDecimal("123.45")));
+                TestTx.call(
+                        () ->
+                                billingJobs.save(
+                                        new com.uav.platform.entity.MissionBillingJob(
+                                                mission, 1, new java.math.BigDecimal("123.45"))));
         invoiceWorker.process(job.getId());
         var failed = billingJobs.findById(job.getId()).orElseThrow();
         assertEquals("ERROR", failed.getStatus());
@@ -332,11 +348,11 @@ class StabilizationPostgresTest {
             var mission = runningMission(customer, operator, 1);
             org.springframework.test.util.ReflectionTestUtils.setField(
                     mission, "status", MissionStatus.COMPLETED);
-            missionRepository.save(mission);
+            TestTx.run(() -> missionRepository.save(mission));
             var amount = i < 50 ? null : new java.math.BigDecimal("123.45");
             var job = new com.uav.platform.entity.MissionBillingJob(mission, 1, amount);
             job.setNextAttemptAt(java.time.LocalDateTime.now().minusHours(i < 50 ? 2 : 1));
-            var saved = billingJobs.save(job);
+            var saved = TestTx.call(() -> billingJobs.save(job));
             if (i == 50) healthyJob = saved.getId();
         }
         org.springframework.test.util.ReflectionTestUtils.setField(
@@ -375,15 +391,17 @@ class StabilizationPostgresTest {
             AppUser customer,
             com.uav.platform.entity.Mission mission,
             com.uav.platform.entity.ServicePlan plan) {
-        return invoices.save(
-                new com.uav.platform.entity.Invoice(
-                        "INV-TEST-" + UUID.randomUUID().toString().substring(0, 8),
-                        customer,
-                        mission,
-                        plan,
-                        new java.math.BigDecimal("100.00"),
-                        java.time.LocalDateTime.now().plusDays(7),
-                        null));
+        return TestTx.call(
+                () ->
+                        invoices.save(
+                                new com.uav.platform.entity.Invoice(
+                                        "INV-TEST-" + UUID.randomUUID().toString().substring(0, 8),
+                                        customer,
+                                        mission,
+                                        plan,
+                                        new java.math.BigDecimal("100.00"),
+                                        java.time.LocalDateTime.now().plusDays(7),
+                                        null)));
     }
 
     private com.uav.platform.dto.request.PaymentIpnRequest ipn(
@@ -517,16 +535,18 @@ class StabilizationPostgresTest {
         var customer = owner("rollback_payment");
         quotas.recordMissionUsage(customer.getId(), 2);
         var paidPlan =
-                plans.save(
-                        com.uav.platform.service.impl.ServicePlanOperations.create(
-                                "ROLLBACK-PLAN",
-                                "Rollback test",
-                                java.math.BigDecimal.valueOf(100),
-                                "MONTHLY",
-                                90.0,
-                                3,
-                                false,
-                                null));
+                TestTx.call(
+                        () ->
+                                plans.save(
+                                        com.uav.platform.service.impl.ServicePlanOperations.create(
+                                                "ROLLBACK-PLAN",
+                                                "Rollback test",
+                                                java.math.BigDecimal.valueOf(100),
+                                                "MONTHLY",
+                                                90.0,
+                                                3,
+                                                false,
+                                                null)));
         var inv = invoice(customer, null, paidPlan);
         var request = ipn(inv, "ROLLBACK-TX", "SUCCESS");
         db.execute(
@@ -799,13 +819,25 @@ class StabilizationPostgresTest {
     @Test
     void concurrentRecoveryRevocationsRetainOneEffectiveManager() throws Exception {
         var a =
-                users.save(
-                        new AppUser(
-                                "manager_a", "a@example.test", "hash", null, UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "manager_a",
+                                                "a@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         var b =
-                users.save(
-                        new AppUser(
-                                "manager_b", "b@example.test", "hash", null, UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "manager_b",
+                                                "b@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         for (var u : List.of(a, b)) {
             permissions.setUserPermission(
                     u.getId(), PermissionCode.USER_PERMISSION_MANAGE, true, "setup");

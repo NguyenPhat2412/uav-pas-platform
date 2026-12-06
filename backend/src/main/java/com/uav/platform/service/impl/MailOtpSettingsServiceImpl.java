@@ -740,19 +740,19 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
                         : envSmtpStarttls;
 
         boolean passwordConfigured;
-        String passwordSource;
+        String credentialSource;
         String passwordHint;
         if (row != null && StringUtils.hasText(row.getSmtpPasswordEncrypted())) {
             passwordConfigured = true;
-            passwordSource = "DATABASE";
+            credentialSource = "DATABASE";
             passwordHint = row.getSmtpPasswordHint();
         } else if (StringUtils.hasText(envSmtpPassword)) {
             passwordConfigured = true;
-            passwordSource = "ENV";
+            credentialSource = "ENV";
             passwordHint = buildPasswordHint(envSmtpPassword);
         } else {
             passwordConfigured = false;
-            passwordSource = "NONE";
+            credentialSource = "NONE";
             passwordHint = null;
         }
 
@@ -792,7 +792,7 @@ public class MailOtpSettingsServiceImpl implements MailOtpSettingsService {
                 smtpAuth,
                 smtpStarttls,
                 passwordConfigured,
-                passwordSource,
+                credentialSource,
                 passwordHint,
                 hasDbOverride,
                 otpTtl,

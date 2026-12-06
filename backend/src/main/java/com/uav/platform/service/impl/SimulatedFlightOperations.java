@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * One simulated UAV: a point-mass flight model with wind resistance, flight-mode state machine,
@@ -33,6 +34,7 @@ public final class SimulatedFlightOperations {
     static final int MAX_TRACK_POINTS = 900;
     static final int MAX_EVENTS = 60;
 
+    private final Object lock = new Object();
     private final long uavId;
     private final Long missionId;
     private final List<List<Double>> waypoints;
@@ -97,6 +99,18 @@ public final class SimulatedFlightOperations {
                 now,
                 SimEventLevel.INFO,
                 "Cất cánh tới độ cao " + Math.round(settings.altitudeMeters()) + " m" + windNote);
+    }
+
+    <T> T withLock(Supplier<T> action) {
+        synchronized (lock) {
+            return action.get();
+        }
+    }
+
+    void withLock(Runnable action) {
+        synchronized (lock) {
+            action.run();
+        }
     }
 
     /** Advances the model by {@code dt} seconds and queues the telemetry sample of this instant. */

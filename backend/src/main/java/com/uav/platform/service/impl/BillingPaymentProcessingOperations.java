@@ -80,14 +80,14 @@ final class BillingPaymentProcessingOperations {
         var settled =
                 paymentDao.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(
                         invoiceId, "SUCCESS");
-        if (settled != null && settled.isPresent()) {
+        if (settled.isPresent()) {
             return settled.get();
         }
         try {
-            var single = paymentDao.findByInvoiceId(invoiceId);
-            return single != null
-                    ? single.filter(t -> "SUCCESS".equals(t.getStatus())).orElse(null)
-                    : null;
+            return paymentDao
+                    .findByInvoiceId(invoiceId)
+                    .filter(t -> "SUCCESS".equals(t.getStatus()))
+                    .orElse(null);
         } catch (RuntimeException ex) {
             return null;
         }

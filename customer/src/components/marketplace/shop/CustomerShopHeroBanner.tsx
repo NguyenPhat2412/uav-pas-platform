@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {ChevronLeft, ChevronRight, FolderKanban, ShieldCheck} from 'lucide-react';
+import {cdnAsset} from '@/lib/cdn';
 import {useI18n} from '@/providers/I18nContext';
 
 const HERO_SLIDES = [
@@ -52,7 +53,7 @@ export function CustomerShopHeroBanner() {
                 <div className="relative aspect-[16/7] min-h-[168px] w-full sm:min-h-[196px]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                        src={slide.src}
+                        src={cdnAsset(slide.src)}
                         alt={t(slide.altKey)}
                         className="h-full w-full object-cover"
                     />

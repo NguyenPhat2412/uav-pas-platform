@@ -33,6 +33,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -281,9 +282,19 @@ public class CustomerAnalyticsServiceImpl implements CustomerAnalyticsService {
                                     e.getEventType() == MissionEventType.COMPLETED
                                             || e.getNewStatus() == MissionStatus.COMPLETED);
             if (confirmed != null && !confirmed.isBefore(submitted))
-                confirm.add(Duration.between(submitted, confirmed).toMinutes() / 60.0);
+                confirm.add(
+                        Duration.between(
+                                                submitted.toInstant(ZoneOffset.UTC),
+                                                confirmed.toInstant(ZoneOffset.UTC))
+                                        .toMinutes()
+                                / 60.0);
             if (completedAt != null && !completedAt.isBefore(submitted))
-                complete.add(Duration.between(submitted, completedAt).toMinutes() / 60.0);
+                complete.add(
+                        Duration.between(
+                                                submitted.toInstant(ZoneOffset.UTC),
+                                                completedAt.toInstant(ZoneOffset.UTC))
+                                        .toMinutes()
+                                / 60.0);
         }
         return new Turnaround(
                 average(confirm), average(complete), Math.max(confirm.size(), complete.size()));

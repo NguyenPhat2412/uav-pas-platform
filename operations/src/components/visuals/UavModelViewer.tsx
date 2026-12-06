@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {Box, Compass, Download, Eye, Fan, Layers, Maximize2, RotateCcw, ZoomIn, ZoomOut} from 'lucide-react';
 import {Button, StatusBadge} from '@/components/ui';
+import {cdnAsset} from '@/lib/cdn';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useI18n} from '@/providers/I18nContext';
 import {
@@ -254,7 +255,7 @@ function ThreeUavCanvas({
         >
             {webglFallback && (
                 <Image
-                    src="/images/uav-blueprint/uav-350-rtk-isometric.jpg"
+                    src={cdnAsset('/images/uav-blueprint/uav-350-rtk-isometric.jpg')}
                     alt={ariaLabel}
                     fill
                     unoptimized
@@ -359,7 +360,7 @@ export function UavModelViewer({
             return (
                 <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-[#0f172a] ${isExpanded ? 'h-[460px]' : 'h-[260px]'}`}>
                     <Image
-                        src="/images/uav-blueprint/uav-orthographic-blueprint.svg"
+                        src={cdnAsset('/images/uav-blueprint/uav-orthographic-blueprint.svg')}
                         alt={`2D CAD Blueprint ${serial}`}
                         fill
                         unoptimized
@@ -372,7 +373,7 @@ export function UavModelViewer({
             return (
                 <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f4f4f6] ${isExpanded ? 'h-[460px]' : 'h-[260px]'}`}>
                     <Image
-                        src="/images/uav-blueprint/uav-350-rtk-turnaround.jpg"
+                        src={cdnAsset('/images/uav-blueprint/uav-350-rtk-turnaround.jpg')}
                         alt={`2D Turnaround ${serial}`}
                         fill
                         unoptimized
@@ -515,7 +516,7 @@ export function UavModelViewer({
                     </span>
                     <div className="flex items-center gap-2">
                         <a
-                            href="/models/uav-350-rtk.glb"
+                            href={cdnAsset('/models/uav-350-rtk.glb')}
                             download="uav-350-rtk.glb"
                             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 no-underline hover:bg-slate-100"
                         >

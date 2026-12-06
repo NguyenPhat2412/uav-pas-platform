@@ -251,7 +251,7 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
 
             <aside className="space-y-4 rounded-panel border border-border bg-card p-2.5 lg:row-span-2 2xl:row-span-1" aria-label={t('weather.workspace.filters')}>
                 <FilterGroup icon={<MapPin size={12}/>} title={t('weather.workspace.place')}>
-                    {presetPlaces.map(placeRow)}
+                    {presetPlaces.map((place, index) => placeRow(place, index))}
                     <button type="button" className={row(current.label === t('weather.workspace.myLocation'))} onClick={locate} disabled={locating}>
                         <LocateFixed size={18} className="shrink-0 text-slate-400"/>
                         <span className="truncate">{locating ? t('common.loading') : t('weather.workspace.myLocation')}</span>

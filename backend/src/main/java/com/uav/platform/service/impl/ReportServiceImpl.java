@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Service
@@ -105,8 +106,14 @@ public class ReportServiceImpl implements ReportService {
                                         Math.max(
                                                 0.5,
                                                 Duration.between(
-                                                                        m.getStartTime(),
-                                                                        m.getExpectedEndTime())
+                                                                        m.getStartTime()
+                                                                                .toInstant(
+                                                                                        ZoneOffset
+                                                                                                .UTC),
+                                                                        m.getExpectedEndTime()
+                                                                                .toInstant(
+                                                                                        ZoneOffset
+                                                                                                .UTC))
                                                                 .toMinutes()
                                                         / 60.0))
                         .sum();

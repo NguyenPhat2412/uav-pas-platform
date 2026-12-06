@@ -23,7 +23,7 @@ public final class SepayReconciliationOperations {
 
     private static final Pattern AUTH_SCHEME_PREFIX = Pattern.compile("(?i)^(apikey|bearer)\\s+");
     private static final Pattern HYPHENATED_INVOICE =
-            Pattern.compile("(?i)\\b(INV-[A-Z0-9]+(?:-[A-Z0-9]+)+)\\b");
+            Pattern.compile("(?i)\\b(INV-[A-Z0-9]+(?:-[A-Z0-9]+){1,10})\\b");
     private static final Pattern UAV_INV_MEMO =
             Pattern.compile("(?i)\\bUAV\\s*[-_.]?\\s*INV\\s*[-_.:]?\\s*([A-Z0-9-]{4,40})\\b");
     private static final Pattern COMPACT_INV_TOKEN =

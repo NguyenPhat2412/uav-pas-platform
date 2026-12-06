@@ -132,6 +132,9 @@ public class AuthCookieHelper {
         return builder.build();
     }
 
+    // Non-sensitive boolean presence indicator ("1") allowing the SPA to detect an active session
+    // without exposing the HttpOnly JWT access/refresh cookies to JavaScript.
+    @SuppressWarnings("java:S3330")
     public ResponseCookie createSessionPresenceCookie(long maxAgeSeconds) {
         ResponseCookie.ResponseCookieBuilder builder =
                 ResponseCookie.from(SESSION_PRESENCE_COOKIE + portalSuffix(null), "1")
@@ -147,6 +150,8 @@ public class AuthCookieHelper {
         return builder.build();
     }
 
+    // Clears the non-sensitive JS-readable session presence indicator cookie.
+    @SuppressWarnings("java:S3330")
     public ResponseCookie clearSessionPresenceCookie() {
         ResponseCookie.ResponseCookieBuilder builder =
                 ResponseCookie.from(SESSION_PRESENCE_COOKIE + portalSuffix(null), "")

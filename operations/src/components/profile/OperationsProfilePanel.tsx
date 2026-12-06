@@ -58,7 +58,7 @@ function OperationsProfileWorkspace() {
 
     const saveError = save.error && !profileError(save.error, tp).fields ? profileError(save.error, tp) : null;
     const displayName = profile.data?.fullName || user?.fullName || user?.username || '';
-    const permissionList = [...(permissions ?? [])].sort();
+    const permissionList = [...(permissions ?? [])].sort((a, b) => a.localeCompare(b));
 
     return (
         <div className="space-y-4">

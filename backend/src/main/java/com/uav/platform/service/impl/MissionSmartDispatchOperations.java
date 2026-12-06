@@ -24,6 +24,7 @@ import com.uav.platform.service.MissionResourceService;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -238,7 +239,12 @@ public final class MissionSmartDispatchOperations {
                     u.getLastMaintenanceAt() == null
                             ? null
                             : Math.max(
-                                    0L, Duration.between(u.getLastMaintenanceAt(), now).toDays());
+                                    0L,
+                                    Duration.between(
+                                                    u.getLastMaintenanceAt()
+                                                            .toInstant(ZoneOffset.UTC),
+                                                    now.toInstant(ZoneOffset.UTC))
+                                            .toDays());
 
             boolean alreadyOnThisMission =
                     mission.getUav() != null && Objects.equals(mission.getUav().getId(), u.getId());

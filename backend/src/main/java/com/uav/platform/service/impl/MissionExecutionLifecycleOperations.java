@@ -363,8 +363,9 @@ final class MissionExecutionLifecycleOperations {
                 preflightLogs == null ? null : preflightLogs.getIfAvailable();
         Optional<MissionPreflightLog> existing =
                 (repo == null || mission.getId() == null)
-                        ? null
+                        ? Optional.empty()
                         : repo.findByMissionId(mission.getId());
-        MissionLifecycleOperations.verifyPreflightClearance(existing, preflightSignoffRequired);
+        MissionLifecycleOperations.verifyPreflightClearance(
+                existing.orElse(null), preflightSignoffRequired);
     }
 }

@@ -51,7 +51,13 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // java:S3330: OWASP double-submit CSRF cookie (XSRF-TOKEN) must be JS-readable (HttpOnly=false)
+    // so the SPA can echo it in X-XSRF-TOKEN; auth JWT cookies remain strictly HttpOnly=true.
+    // java:S4502: CSRF exemptions apply strictly to stateless public auth/webhook/device/Bearer
+    // endpoints that are immune to ambient cookie CSRF; cookie-authenticated browser mutations
+    // enforce X-XSRF-TOKEN validation.
     @Bean
+    @SuppressWarnings({"java:S3330", "java:S4502"})
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http, @Value("${app.cookie.domain:}") String cookieDomain)
             throws Exception {

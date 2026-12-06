@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Sync deduplicated static frontend assets (images/, models/, media/) to Cloudflare R2 (uavpas / cdn.uav.all1.vn).
+# Sync deduplicated static frontend assets into static/{images,models,media}/ on Cloudflare R2 (uavpas / cdn.uav.all1.vn).
+# Supports rclone (default on VPS) or aws CLI.
 # Usage:
 #   bash deploy/scripts/sync-frontend-r2.sh [path/to/.env.production]
 
@@ -20,8 +21,6 @@ fi
 : "${APP_STORAGE_ACCESS_KEY:?Missing APP_STORAGE_ACCESS_KEY}"
 : "${APP_STORAGE_SECRET_KEY:?Missing APP_STORAGE_SECRET_KEY}"
 
-command -v aws >/dev/null 2>&1 || { echo "Error: aws CLI is required (brew install awscli / apt install awscli)." >&2; exit 1; }
-
 STAGE_DIR="$(mktemp -d)"
 trap 'rm -rf "$STAGE_DIR"' EXIT
 
@@ -37,14 +36,32 @@ for app in customer operations admin; do
 done
 
 FILE_COUNT="$(find "$STAGE_DIR" -type f | wc -l | tr -d ' ')"
-echo "Syncing $FILE_COUNT unique frontend static files to s3://$APP_STORAGE_BUCKET/ ($APP_STORAGE_ENDPOINT)..."
+echo "Syncing $FILE_COUNT unique frontend static files to R2 bucket '$APP_STORAGE_BUCKET/static/'..."
 
-AWS_ACCESS_KEY_ID="$APP_STORAGE_ACCESS_KEY" \
-AWS_SECRET_ACCESS_KEY="$APP_STORAGE_SECRET_KEY" \
-AWS_DEFAULT_REGION="auto" \
-aws s3 sync "$STAGE_DIR" "s3://$APP_STORAGE_BUCKET/" \
-  --endpoint-url "$APP_STORAGE_ENDPOINT" \
-  --cache-control "public, max-age=31536000, immutable" \
-  --no-progress
+if command -v rclone >/dev/null 2>&1; then
+  RCLONE_CONFIG_R2CDN_TYPE=s3 \
+  RCLONE_CONFIG_R2CDN_PROVIDER=Cloudflare \
+  RCLONE_CONFIG_R2CDN_ACCESS_KEY_ID="$APP_STORAGE_ACCESS_KEY" \
+  RCLONE_CONFIG_R2CDN_SECRET_ACCESS_KEY="$APP_STORAGE_SECRET_KEY" \
+  RCLONE_CONFIG_R2CDN_ENDPOINT="$APP_STORAGE_ENDPOINT" \
+  RCLONE_CONFIG_R2CDN_ACL=private \
+  rclone copy "$STAGE_DIR" "r2cdn:$APP_STORAGE_BUCKET/static" \
+    --header-upload "Cache-Control: public, max-age=31536000, immutable" \
+    --transfers 8 \
+    --checkers 8 \
+    --stats-one-line \
+    -v
+elif command -v aws >/dev/null 2>&1; then
+  AWS_ACCESS_KEY_ID="$APP_STORAGE_ACCESS_KEY" \
+  AWS_SECRET_ACCESS_KEY="$APP_STORAGE_SECRET_KEY" \
+  AWS_DEFAULT_REGION="auto" \
+  aws s3 sync "$STAGE_DIR" "s3://$APP_STORAGE_BUCKET/static/" \
+    --endpoint-url "$APP_STORAGE_ENDPOINT" \
+    --cache-control "public, max-age=31536000, immutable" \
+    --no-progress
+else
+  echo "Error: neither rclone nor aws CLI is installed." >&2
+  exit 1
+fi
 
-echo "Done. Assets are live at https://cdn.uav.all1.vn/{images,models,media}/..."
+echo "Done. All $FILE_COUNT assets are live at https://cdn.uav.all1.vn/static/{images,models,media}/..."

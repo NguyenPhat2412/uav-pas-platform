@@ -18,7 +18,7 @@ export function authEntryUrl(mode: AuthEntryMode, next?: string): string {
 export function safeNextPath(next: string | null | undefined): string | null {
     if (!next || !next.startsWith('/')) return null;
     try {
-        const base = 'http://app.invalid';
+        const base = 'https://app.invalid';
         const url = new URL(next, base);
         return url.origin === base ? url.pathname + url.search + url.hash : null;
     } catch {

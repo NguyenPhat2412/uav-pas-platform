@@ -27,6 +27,7 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -192,7 +193,10 @@ public class AlertCenterServiceImpl implements AlertCenterService {
                                 "minutes",
                                 recordedAt == null
                                         ? null
-                                        : Duration.between(recordedAt, now).toMinutes());
+                                        : Duration.between(
+                                                        recordedAt.toInstant(ZoneOffset.UTC),
+                                                        now.toInstant(ZoneOffset.UTC))
+                                                .toMinutes());
                         items.add(
                                 alert(
                                         "uav-telemetry-" + id,
@@ -371,7 +375,13 @@ public class AlertCenterServiceImpl implements AlertCenterService {
                         Timestamp.valueOf(now));
         if (overdue != null && (long) overdue[0] > 0) {
             LocalDateTime oldest = toLocal(overdue[1]);
-            long days = oldest == null ? 0 : Duration.between(oldest, now).toDays();
+            long days =
+                    oldest == null
+                            ? 0
+                            : Duration.between(
+                                            oldest.toInstant(ZoneOffset.UTC),
+                                            now.toInstant(ZoneOffset.UTC))
+                                    .toDays();
             items.add(
                     alert(
                             "invoices-overdue",
@@ -386,7 +396,11 @@ public class AlertCenterServiceImpl implements AlertCenterService {
 
     private void expiringKeys(List<AdminAlertResponse> items, LocalDateTime now) {
         for (DeviceApiKey key : deviceKeys.findExpiringBetween(now, now.plus(KEY_EXPIRY_WINDOW))) {
-            long hours = Duration.between(now, key.getExpiresAt()).toHours();
+            long hours =
+                    Duration.between(
+                                    now.toInstant(ZoneOffset.UTC),
+                                    key.getExpiresAt().toInstant(ZoneOffset.UTC))
+                            .toHours();
             Map<String, Object> params = new LinkedHashMap<>();
             params.put("name", key.getName());
             params.put("days", hours / 24);

@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
@@ -124,7 +125,13 @@ public class TelemetryServiceImpl implements TelemetryService {
     }
 
     static TelemetryResponse toResponse(UavTelemetry t, LocalDateTime now) {
-        long age = Math.max(0, Duration.between(t.getRecordedAt(), now).getSeconds());
+        long age =
+                Math.max(
+                        0,
+                        Duration.between(
+                                        t.getRecordedAt().toInstant(ZoneOffset.UTC),
+                                        now.toInstant(ZoneOffset.UTC))
+                                .getSeconds());
         return new TelemetryResponse(
                 t.getUavId(),
                 t.getMissionId(),

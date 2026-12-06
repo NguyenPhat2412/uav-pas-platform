@@ -258,7 +258,7 @@ final class StoragePoolOperations {
                 prefix =
                         "gdrive-"
                                 + (local.length() > 14 ? local.substring(0, 14) : local)
-                                        .replaceAll("^-|-$", "");
+                                        .replaceAll("(?:^-)|(?:-$)", "");
             }
         }
         return prefix + "-" + UUID.randomUUID().toString().substring(0, 6);

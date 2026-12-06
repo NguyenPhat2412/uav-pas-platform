@@ -64,6 +64,27 @@ public class SimulationServiceImpl implements SimulationService {
     /** Geofence margin beyond the farthest planned point when no radius is given. */
     static final double GEOFENCE_MARGIN_M = 300;
 
+    private static final class TickSnapshot {
+        final List<TelemetryReportRequest> ready;
+        final double lat;
+        final double lng;
+        final int alt;
+        final boolean airborneForAirspace;
+
+        TickSnapshot(
+                List<TelemetryReportRequest> ready,
+                double lat,
+                double lng,
+                int alt,
+                boolean airborneForAirspace) {
+            this.ready = ready;
+            this.lat = lat;
+            this.lng = lng;
+            this.alt = alt;
+            this.airborneForAirspace = airborneForAirspace;
+        }
+    }
+
     private final IUavDao uavs;
     private final IMissionDao missions;
     private final TelemetryService telemetry;
@@ -333,17 +354,18 @@ public class SimulationServiceImpl implements SimulationService {
     @Transactional
     public SimulationStateResponse command(Long uavId, SimCommand command, String operator) {
         SimulatedFlightOperations flight = require(uavId);
-        synchronized (flight) {
-            try {
-                flight.command(command, LocalDateTime.now());
-            } catch (IllegalStateException e) {
-                throw SystemException.conflict(
-                        "Lệnh không áp dụng được khi thiết bị đang "
-                                + SimulatedFlightOperations.modeLabelVi(flight.mode())
-                                + ".",
-                        e.getMessage());
-            }
-        }
+        flight.withLock(
+                () -> {
+                    try {
+                        flight.command(command, LocalDateTime.now());
+                    } catch (IllegalStateException e) {
+                        throw SystemException.conflict(
+                                "Lệnh không áp dụng được khi thiết bị đang "
+                                        + SimulatedFlightOperations.modeLabelVi(flight.mode())
+                                        + ".",
+                                e.getMessage());
+                    }
+                });
         audit.record(
                 null,
                 operator,
@@ -426,28 +448,25 @@ public class SimulationServiceImpl implements SimulationService {
     public void tick() {
         LocalDateTime now = LocalDateTime.now();
         for (SimulatedFlightOperations flight : flights.values()) {
-            List<TelemetryReportRequest> ready;
-            double checkLat;
-            double checkLng;
-            int checkAlt;
-            boolean airborneForAirspace;
-            synchronized (flight) {
-                flight.step(flight.settings().timeScale(), now);
-                ready = flight.due(now);
-                checkLat = flight.latitude();
-                checkLng = flight.longitude();
-                checkAlt = (int) Math.round(flight.altitude());
-                airborneForAirspace =
-                        flight.mode() != SimFlightMode.LANDING
-                                && flight.mode() != SimFlightMode.LANDED;
-            }
+            TickSnapshot snap =
+                    flight.withLock(
+                            () -> {
+                                flight.step(flight.settings().timeScale(), now);
+                                return new TickSnapshot(
+                                        flight.due(now),
+                                        flight.latitude(),
+                                        flight.longitude(),
+                                        (int) Math.round(flight.altitude()),
+                                        flight.mode() != SimFlightMode.LANDING
+                                                && flight.mode() != SimFlightMode.LANDED);
+                            });
 
-            if (airspace != null && airborneForAirspace) {
-                evaluateAirspaceSafety(flight, checkLat, checkLng, checkAlt, now);
+            if (airspace != null && snap.airborneForAirspace) {
+                evaluateAirspaceSafety(flight, snap.lat, snap.lng, snap.alt, now);
             }
 
             boolean abortedOnIngestError = false;
-            for (TelemetryReportRequest sample : ready) {
+            for (TelemetryReportRequest sample : snap.ready) {
                 try {
                     telemetry.ingest(flight.uavId(), sample, REPORTER);
                 } catch (RuntimeException e) {
@@ -489,21 +508,22 @@ public class SimulationServiceImpl implements SimulationService {
             if (check == null || check.violations() == null || check.violations().isEmpty()) {
                 return;
             }
-            synchronized (flight) {
-                for (AirspaceViolationResponse v : check.violations()) {
-                    boolean ceilingExceeded =
-                            v.requiresPermit()
-                                    && v.maxAltitudeAglM() != null
-                                    && flight.altitude() > v.maxAltitudeAglM();
-                    boolean triggerRth = v.blocking() || ceilingExceeded;
-                    flight.notifyAirspaceViolation(
-                            v.zoneId() != null ? v.zoneId() : -1L,
-                            v.code(),
-                            v.name(),
-                            triggerRth,
-                            now);
-                }
-            }
+            flight.withLock(
+                    () -> {
+                        for (AirspaceViolationResponse v : check.violations()) {
+                            boolean ceilingExceeded =
+                                    v.requiresPermit()
+                                            && v.maxAltitudeAglM() != null
+                                            && flight.altitude() > v.maxAltitudeAglM();
+                            boolean triggerRth = v.blocking() || ceilingExceeded;
+                            flight.notifyAirspaceViolation(
+                                    v.zoneId() != null ? v.zoneId() : -1L,
+                                    v.code(),
+                                    v.name(),
+                                    triggerRth,
+                                    now);
+                        }
+                    });
         } catch (RuntimeException e) {
             log.debug(
                     "Airspace check skipped for simulated UAV {}: {}",
@@ -515,34 +535,33 @@ public class SimulationServiceImpl implements SimulationService {
     private void finalizeRunLog(
             SimulatedFlightOperations flight, boolean abortedByOperator, LocalDateTime endedAt) {
         if (runLogs == null) return;
-        Long runLogId;
-        synchronized (flight) {
-            runLogId = flight.runLogId();
-        }
+        Long runLogId = flight.withLock(flight::runLogId);
         if (runLogId == null || !finalizedRuns.add(runLogId)) return;
         try {
             runLogs.findById(runLogId)
                     .ifPresent(
                             entry -> {
-                                synchronized (flight) {
-                                    var link = flight.linkStats();
-                                    entry.setStatus(flight.terminalRunStatus(abortedByOperator));
-                                    entry.setEndBatteryPct(round(flight.battery()));
-                                    entry.setWaypointsReached(
-                                            Math.min(
-                                                    flight.nextWaypoint(),
-                                                    flight.waypoints().size()));
-                                    entry.setDistanceFlownM(round(flight.distanceFlown()));
-                                    entry.setElapsedSeconds(round(flight.elapsedSeconds()));
-                                    entry.setSamplesSent(link.sent());
-                                    entry.setSamplesDelivered(link.delivered());
-                                    entry.setSamplesLost(link.lost());
-                                    entry.setAirspaceBreaches(flight.airspaceBreaches());
-                                    entry.setGpsDegraded(flight.gpsDegraded());
-                                    entry.setOutcomeSummary(
-                                            flight.outcomeSummary(abortedByOperator));
-                                    entry.setEndedAt(endedAt);
-                                }
+                                flight.withLock(
+                                        () -> {
+                                            var link = flight.linkStats();
+                                            entry.setStatus(
+                                                    flight.terminalRunStatus(abortedByOperator));
+                                            entry.setEndBatteryPct(round(flight.battery()));
+                                            entry.setWaypointsReached(
+                                                    Math.min(
+                                                            flight.nextWaypoint(),
+                                                            flight.waypoints().size()));
+                                            entry.setDistanceFlownM(round(flight.distanceFlown()));
+                                            entry.setElapsedSeconds(round(flight.elapsedSeconds()));
+                                            entry.setSamplesSent(link.sent());
+                                            entry.setSamplesDelivered(link.delivered());
+                                            entry.setSamplesLost(link.lost());
+                                            entry.setAirspaceBreaches(flight.airspaceBreaches());
+                                            entry.setGpsDegraded(flight.gpsDegraded());
+                                            entry.setOutcomeSummary(
+                                                    flight.outcomeSummary(abortedByOperator));
+                                            entry.setEndedAt(endedAt);
+                                        });
                                 runLogs.save(entry);
                             });
         } catch (RuntimeException e) {
@@ -652,60 +671,61 @@ public class SimulationServiceImpl implements SimulationService {
     }
 
     private SimulationStateResponse toResponse(SimulatedFlightOperations f) {
-        synchronized (f) {
-            var link = f.linkStats();
-            var s = f.settings();
-            return new SimulationStateResponse(
-                    f.runLogId(),
-                    f.uavId(),
-                    labels.getOrDefault(f.uavId(), "UAV #" + f.uavId()),
-                    f.missionId(),
-                    f.missionCode(),
-                    f.mode(),
-                    f.finished(),
-                    f.startedAt(),
-                    round(f.elapsedSeconds()),
-                    f.latitude(),
-                    f.longitude(),
-                    round(f.altitude()),
-                    round(f.speed()),
-                    round(f.heading()),
-                    round(f.battery()),
-                    f.rtkStatus(),
-                    f.satelliteCount(),
-                    f.airspaceBreaches(),
-                    f.gpsDegraded(),
-                    f.nextWaypoint(),
-                    f.waypoints().size(),
-                    round(f.distanceFlown()),
-                    round(f.distanceToHome()),
-                    List.of(f.homeLat(), f.homeLng()),
-                    f.waypoints(),
-                    f.track(),
-                    new SimulationStateResponse.Settings(
-                            s.altitudeMeters(),
-                            s.cruiseSpeedMs(),
-                            s.packetLossPct(),
-                            s.latencyMs(),
-                            s.jitterMs(),
-                            round(s.geofenceRadiusMeters()),
-                            round(s.windSpeedMs()),
-                            round(s.windDirectionDeg()),
-                            round(s.timeScale())),
-                    new SimulationStateResponse.Link(
-                            link.sent(),
-                            link.delivered(),
-                            link.lost(),
-                            link.sent() == 0 ? 0 : round(100.0 * link.lost() / link.sent()),
-                            round(link.averageLatencyMs()),
-                            link.maxLatencyMs()),
-                    f.events().stream()
-                            .map(
-                                    e ->
-                                            new SimulationStateResponse.Event(
-                                                    e.at(), e.level(), e.message()))
-                            .toList());
-        }
+        return f.withLock(
+                () -> {
+                    var link = f.linkStats();
+                    var s = f.settings();
+                    return new SimulationStateResponse(
+                            f.runLogId(),
+                            f.uavId(),
+                            labels.getOrDefault(f.uavId(), "UAV #" + f.uavId()),
+                            f.missionId(),
+                            f.missionCode(),
+                            f.mode(),
+                            f.finished(),
+                            f.startedAt(),
+                            round(f.elapsedSeconds()),
+                            f.latitude(),
+                            f.longitude(),
+                            round(f.altitude()),
+                            round(f.speed()),
+                            round(f.heading()),
+                            round(f.battery()),
+                            f.rtkStatus(),
+                            f.satelliteCount(),
+                            f.airspaceBreaches(),
+                            f.gpsDegraded(),
+                            f.nextWaypoint(),
+                            f.waypoints().size(),
+                            round(f.distanceFlown()),
+                            round(f.distanceToHome()),
+                            List.of(f.homeLat(), f.homeLng()),
+                            f.waypoints(),
+                            f.track(),
+                            new SimulationStateResponse.Settings(
+                                    s.altitudeMeters(),
+                                    s.cruiseSpeedMs(),
+                                    s.packetLossPct(),
+                                    s.latencyMs(),
+                                    s.jitterMs(),
+                                    round(s.geofenceRadiusMeters()),
+                                    round(s.windSpeedMs()),
+                                    round(s.windDirectionDeg()),
+                                    round(s.timeScale())),
+                            new SimulationStateResponse.Link(
+                                    link.sent(),
+                                    link.delivered(),
+                                    link.lost(),
+                                    link.sent() == 0 ? 0 : round(100.0 * link.lost() / link.sent()),
+                                    round(link.averageLatencyMs()),
+                                    link.maxLatencyMs()),
+                            f.events().stream()
+                                    .map(
+                                            e ->
+                                                    new SimulationStateResponse.Event(
+                                                            e.at(), e.level(), e.message()))
+                                    .toList());
+                });
     }
 
     private SimulationRunLogResponse toRunLogResponse(SimulationRunLog logEntry) {

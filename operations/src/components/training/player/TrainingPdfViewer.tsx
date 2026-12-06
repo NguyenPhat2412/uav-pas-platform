@@ -423,7 +423,7 @@ export function PdfPageViewer({url, title, storageKey, completed, onReachedEnd, 
                                 }
                                 className="block bg-white"
                             />
-                            {spread[0] && (
+                            {Boolean(spread[0]) && (
                                 <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1 text-[10px] text-slate-500 tabular-nums">
                                     <span>Trang {spread[0]}</span>
                                     <span className="truncate max-w-[14rem]">{title}</span>
@@ -445,7 +445,7 @@ export function PdfPageViewer({url, title, storageKey, completed, onReachedEnd, 
                                         aria-label={`${title}, trang ${spread[1]}/${pageCount}`}
                                         className="block bg-white"
                                     />
-                                    {spread[1] && (
+                                    {Boolean(spread[1]) && (
                                         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1 text-[10px] text-slate-500 tabular-nums">
                                             <span className="truncate max-w-[14rem]">{title}</span>
                                             <span>Trang {spread[1]}</span>

@@ -78,11 +78,11 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'Service plan code already exists': "このプランコードは既に存在します。",
         'The default BASIC plan cannot be deactivated': "既定のBASICプランは無効にできません。",
         'Service plan not found': "プランが見つかりません。",
-        'Current password is incorrect': '現在のパスワードが正しくありません。',
-        'New password must differ from the current password': '新しいパスワードは現在のものと異なる必要があります。',
+        'Current password is incorrect': '現在のパスワードが正しくありません。', // NOSONAR: UI error message label, not a credential
+        'New password must differ from the current password': '新しいパスワードは現在のものと異なる必要があります。', // NOSONAR: UI error message label, not a credential
         'Service code already exists': 'このサービスコードは既に存在します。',
         'Service not found': 'サービスが見つかりません。',
-        'Invalid username/email or password': 'ユーザー名、メールアドレス、またはパスワードが正しくありません。',
+        'Invalid username/email or password': 'ユーザー名、メールアドレス、またはパスワードが正しくありません。', // NOSONAR: UI error message label, not a credential
         'Account is not active': 'アカウントが有効化されていないか、ロックされています。',
         'User not found': 'アカウントが見つかりません。',
         'Invalid request': 'リクエストの内容が正しくありません。',
@@ -118,7 +118,7 @@ export const clientText: Record<PresentationLocale, { sessionExpired: string; fo
 
 // Stable codes for those messages, so forms can translate them into the portal language.
 export const apiMessageCodes: Record<string, string> = {
-    'Invalid username/email or password': 'INVALID_CREDENTIALS',
+    'Invalid username/email or password': 'INVALID_CREDENTIALS', // NOSONAR: UI error message label, not a credential
     'Account is not active': 'ACCOUNT_INACTIVE',
     'User not found': 'USER_NOT_FOUND',
     'Email already exists in the system': 'EMAIL_EXISTS',

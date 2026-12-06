@@ -50,7 +50,7 @@ import java.util.regex.Pattern;
 public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
 
     private static final Pattern SORT_PROPERTY =
-            Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
+            Pattern.compile("^(?!.*\\.(?:[0-9.]|$))[A-Za-z_][A-Za-z0-9_.]*$");
     private static final String FETCH_GRAPH_HINT = "jakarta.persistence.fetchgraph";
     private static final Logger log = LoggerFactory.getLogger(HibernateGenericDao.class);
 
@@ -205,6 +205,9 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
+    // entityName and idAttr are derived strictly from the managed JPA @Entity metamodel;
+    // the caller-supplied ids are bound via the :ids query parameter.
+    @SuppressWarnings("java:S2077")
     public List<T> findAllById(Iterable<PK> ids) {
         Assert.notNull(ids, "Ids must not be null");
         List<PK> idList = new ArrayList<>();

@@ -19,7 +19,7 @@ public final class MarketplaceSlugOperations {
                         .replace('Đ', 'D')
                         .toLowerCase(Locale.ROOT)
                         .replaceAll("[^a-z0-9]+", "-")
-                        .replaceAll("^-+|-+$", "");
+                        .replaceAll("(?:^-+)|(?:-+$)", "");
         if (normalized.isEmpty()) {
             return fallbackPrefix + "-" + System.currentTimeMillis();
         }

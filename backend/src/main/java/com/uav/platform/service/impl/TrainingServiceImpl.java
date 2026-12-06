@@ -645,7 +645,7 @@ public class TrainingServiceImpl implements TrainingService {
                         .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
                         .replace('đ', 'd')
                         .replaceAll("[^a-z0-9]+", "-")
-                        .replaceAll("(^-|-$)", "");
+                        .replaceAll("(?:^-)|(?:-$)", "");
         if (normalized.length() > 120) {
             normalized = normalized.substring(0, 120).replaceAll("-$", "");
         }

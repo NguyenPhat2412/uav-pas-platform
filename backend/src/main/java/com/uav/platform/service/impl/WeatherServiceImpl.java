@@ -515,7 +515,12 @@ public class WeatherServiceImpl implements WeatherService {
         Double best = null;
         long bestDistance = KP_STALE_LIMIT.toMinutes() + 1;
         for (KpReading point : points) {
-            long distance = Math.abs(Duration.between(point.tagUtc(), targetUtc).toMinutes());
+            long distance =
+                    Math.abs(
+                            Duration.between(
+                                            point.tagUtc().toInstant(ZoneOffset.UTC),
+                                            targetUtc.toInstant(ZoneOffset.UTC))
+                                    .toMinutes());
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = point.kp();

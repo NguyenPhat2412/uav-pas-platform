@@ -269,7 +269,7 @@ export function DataTable<T extends { id: number }>({
 }
 
 export function options(values: (string | undefined)[]) {
-    return [...new Set(values.filter((value): value is string => !!value))].sort().map(value => ({
+    return [...new Set(values.filter((value): value is string => !!value))].sort((a, b) => a.localeCompare(b)).map(value => ({
         value,
         label: displayLabel(value) === value ? value.replaceAll('_', ' ') : displayLabel(value)
     }));

@@ -330,13 +330,13 @@ class SonarBranch1BillingEscrowTest {
         PaymentTransaction pendingTx = new PaymentTransaction();
         pendingTx.setStatus("PENDING");
         when(paymentDao.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(3L, "SUCCESS"))
-                .thenReturn(null);
+                .thenReturn(Optional.empty());
         when(paymentDao.findByInvoiceId(3L)).thenReturn(Optional.of(pendingTx));
         assertThat(ops.resolveSettledTransaction(3L)).isNull();
 
         when(paymentDao.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(4L, "SUCCESS"))
                 .thenReturn(Optional.empty());
-        when(paymentDao.findByInvoiceId(4L)).thenReturn(null);
+        when(paymentDao.findByInvoiceId(4L)).thenReturn(Optional.empty());
         assertThat(ops.resolveSettledTransaction(4L)).isNull();
 
         when(paymentDao.findFirstByInvoiceIdAndStatusOrderByCompletedAtDescIdDesc(5L, "SUCCESS"))
