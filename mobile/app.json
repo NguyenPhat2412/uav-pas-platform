@@ -13,6 +13,11 @@
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "UAV PAS sử dụng Face ID để bảo vệ phiên đăng nhập và xác thực thao tác tài khoản của bạn.",
+        "NSMicrophoneUsageDescription": "UAV PAS cần micro khi bạn ghi hình hiện trường hoặc gửi phản hồi giọng nói cho nhiệm vụ.",
+        "NSMotionUsageDescription": "UAV PAS dùng cảm biến chuyển động để hiệu chỉnh hướng nhìn bản đồ và mô phỏng bay."
       }
     },
     "android": {
@@ -55,7 +60,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "UAV PAS dùng vị trí của bạn để xem thời tiết bay và chọn điểm bay cho nhiệm vụ."
+          "locationWhenInUsePermission": "UAV PAS dùng vị trí của bạn để xem thời tiết bay và chọn điểm bay cho nhiệm vụ.",
+          "locationAlwaysAndWhenInUsePermission": "UAV PAS dùng vị trí của bạn để xem thời tiết bay và hỗ trợ giám sát tọa độ nhiệm vụ khi cần.",
+          "isIosBackgroundLocationEnabled": false
         }
       ],
       [

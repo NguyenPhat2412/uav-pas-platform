@@ -1,12 +1,13 @@
 import React from 'react';
 import {Image, Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
-import {Flame, ShieldCheck, Star} from 'lucide-react-native';
+import {Crown, Flame, ShieldCheck, Star} from 'lucide-react-native';
 import {resolveListingCoverSource} from '@/components/marketplace/catalog/listing-cover';
 import {AppText, ScaledText} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {formatVndCompact, pricingUnitLabel} from '@/shared/forms/marketplace-forms';
 import type {MarketplaceListing} from '@/shared/types/marketplace.types';
+import {requiredPlanForListing, shortPlanTierLabel} from '@/shared/utils/plan-entitlement';
 import {cleanEntityName} from '@/utils/clean-text';
 import {cardShadow, colors, radius, spacing} from '@/styles/tokens';
 
@@ -50,6 +51,7 @@ export function FeaturedServicesStrip({items}: { items: MarketplaceListing[] }) 
                     const title = cleanEntityName(item.title);
                     const unit = pricingUnitLabel(item.pricingModel);
                     const rating = Number(item.providerBadge?.ratingAvg ?? item.ratingAvg ?? 5).toFixed(1);
+                    const requiredPlan = requiredPlanForListing(item);
                     return (
                         <Pressable
                             key={item.id}
@@ -77,6 +79,14 @@ export function FeaturedServicesStrip({items}: { items: MarketplaceListing[] }) 
                                         {t('mobile.shop.fastDeliveryTag', {hours: item.deliverySlaHours ?? 24})}
                                     </ScaledText>
                                 </View>
+                                {requiredPlan ? (
+                                    <View style={styles.crownBadge}>
+                                        <Crown size={10} color="#FDE68A"/>
+                                        <ScaledText style={styles.crownBadgeText} numberOfLines={1}>
+                                            {shortPlanTierLabel(requiredPlan)}
+                                        </ScaledText>
+                                    </View>
+                                ) : null}
                             </View>
                             <View style={styles.body}>
                                 <AppText variant="small" style={styles.title} numberOfLines={2}>
@@ -143,6 +153,19 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primary,
     },
     badgeText: {color: colors.white, fontSize: 10, fontWeight: '700'},
+    crownBadge: {
+        position: 'absolute',
+        left: 6,
+        bottom: 6,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: 6,
+        paddingVertical: spacing.xxs,
+        borderRadius: 5,
+        backgroundColor: 'rgba(15, 23, 42, 0.88)',
+    },
+    crownBadgeText: {color: '#FDE68A', fontSize: 9, fontWeight: '800', letterSpacing: 0.3},
     body: {padding: 9, gap: spacing.xs},
     title: {color: colors.text, fontWeight: '600', fontSize: 12.5, lineHeight: 16, minHeight: 32},
     price: {color: colors.primary, fontWeight: '800', fontSize: 13.5},
