@@ -83,6 +83,9 @@ public class BillingServiceImpl implements BillingService {
     private ObjectProvider<NotificationService> notifications;
 
     @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @Autowired(required = false)
     private com.uav.platform.transport.RealtimeEventBroadcaster realtimeBroadcaster;
 
     @Autowired(required = false)
@@ -410,8 +413,20 @@ public class BillingServiceImpl implements BillingService {
     private void notifyCustomer(Invoice invoice, String title, String content) {
         if (invoice == null
                 || invoice.getUser() == null
-                || invoice.getUser().getId() == null
-                || notifications == null) {
+                || invoice.getUser().getId() == null) {
+            return;
+        }
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    invoice.getUser().getId(),
+                    title,
+                    content,
+                    NotificationType.PAYMENT,
+                    "INVOICE",
+                    invoice.getId());
+            return;
+        }
+        if (notifications == null) {
             return;
         }
         NotificationService notificationService = notifications.getIfAvailable();

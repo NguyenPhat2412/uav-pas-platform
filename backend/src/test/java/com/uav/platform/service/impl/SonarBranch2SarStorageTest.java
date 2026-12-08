@@ -863,7 +863,13 @@ class SonarBranch2SarStorageTest {
         StorageR2MigrationResponse failedMig = svcNoEnv.migrateFromR2(null, "admin");
         assertThat(failedMig.failedCount()).isEqualTo(1);
         verify(notifBroadcast)
-                .notifyActor(eq("admin"), anyString(), anyString(), any(), eq("STORAGE"), any());
+                .notifyAdmins(
+                        org.mockito.ArgumentMatchers.isNull(),
+                        anyString(),
+                        anyString(),
+                        any(),
+                        eq("STORAGE"),
+                        any());
 
         // Now provide an eligible node via fallback list, test IOException (lines 681-682), size
         // mismatch (lines 688-689), and success with r2 delete error (lines 715-716)

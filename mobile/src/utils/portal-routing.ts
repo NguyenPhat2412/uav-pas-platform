@@ -29,9 +29,16 @@ export function resolvePortalEntryHref(portal: MobilePortal): '/operations/missi
 
 export type NotificationDeepLink =
     | { pathname: '/customer/invoices/[id]'; params: { id: string } }
+    | { pathname: '/customer/billing' }
+    | { pathname: '/customer/provider/listings' }
+    | { pathname: '/customer/provider/wallet' }
+    | { pathname: '/customer/provider/onboarding' }
+    | { pathname: '/customer/provider/orders' }
     | { pathname: '/operations/sar/[missionId]'; params: { missionId: string } }
     | { pathname: '/operations/support'; params: { threadId: string } }
     | { pathname: '/operations/mission/[id]'; params: { id: string } }
+    | { pathname: '/operations/fleet' }
+    | { pathname: '/operations/missions' }
     | { pathname: '/customer/mission/[id]'; params: { id: string } };
 
 /** Maps an inbox notification row to its mobile screen destination for the active workspace and role. */
@@ -40,10 +47,19 @@ export function resolveNotificationTarget(
     portal: MobilePortal,
     role?: string | null,
 ): NotificationDeepLink | null {
-    if (!item.referenceId) return null;
-    const id = String(item.referenceId);
     const ref = (item.referenceType ?? '').trim().toUpperCase();
     const staffAllowed = portal === 'operations' || canAccessOperationsPortal(role);
+
+    if (ref === 'LISTING') return {pathname: '/customer/provider/listings'};
+    if (ref === 'PAYOUT' || ref === 'ESCROW') return {pathname: '/customer/provider/wallet'};
+    if (ref === 'PROVIDER') return {pathname: '/customer/provider/onboarding'};
+    if (ref === 'MARKETPLACE') return {pathname: '/customer/provider/orders'};
+    if (ref === 'BILLING' || ref === 'QUOTA' || ref === 'PAYMENT') return {pathname: '/customer/billing'};
+    if ((ref === 'MAINTENANCE' || ref === 'REPAIR') && staffAllowed) return {pathname: '/operations/fleet'};
+    if (ref === 'AIRSPACE' && staffAllowed) return {pathname: '/operations/missions'};
+
+    if (!item.referenceId) return null;
+    const id = String(item.referenceId);
 
     if (ref === 'INVOICE') {
         return {pathname: '/customer/invoices/[id]', params: {id}};

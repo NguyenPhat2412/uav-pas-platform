@@ -93,7 +93,8 @@ export type OperationsRealtimeFrame =
           missionId: number;
           status: string;
           statusGroup?: string;
-      };
+      }
+    | { type: 'NOTIFICATION_UNREAD_SYNC'; timestamp: string; unreadCount: number };
 
 type FrameListener = (frame: OperationsRealtimeFrame) => void;
 type StatusListener = (connected: boolean) => void;

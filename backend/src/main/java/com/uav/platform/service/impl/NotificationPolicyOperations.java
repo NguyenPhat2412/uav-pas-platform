@@ -30,6 +30,9 @@ public class NotificationPolicyOperations {
 
     public static NotificationModuleCode resolveModuleCode(
             NotificationType type, String referenceType) {
+        if (type == NotificationType.SAR_TARGET_FOUND) {
+            return NotificationModuleCode.SAR;
+        }
         String ref = referenceType == null ? "" : referenceType.trim().toUpperCase(Locale.ROOT);
         switch (ref) {
             case "SAR":

@@ -113,6 +113,9 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
     private final PermissionService permissionService;
     private final ObjectProvider<AirspaceService> airspace;
     private final ObjectProvider<NotificationService> notifications;
+
+    @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
     private final IRepairOrderDao repairOrders;
 
     @Autowired(required = false)
@@ -708,20 +711,31 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
     }
 
     private void notifyOperatorOfReview(Mission mission, MissionReview review) {
+        if (mission.getOperator() == null || mission.getOperator().getId() == null) {
+            return;
+        }
+        String title = "Khách hàng đã nghiệm thu nhiệm vụ " + mission.getCode();
+        String content = "Đánh giá chất lượng bàn giao: " + review.getOverallRating() + "/5 sao.";
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    mission.getOperator().getId(),
+                    title,
+                    content,
+                    NotificationType.MISSION_STATUS_CHANGED,
+                    "MISSION",
+                    mission.getId());
+            return;
+        }
         NotificationService service = notifications == null ? null : notifications.getIfAvailable();
-        if (service == null
-                || mission.getOperator() == null
-                || mission.getOperator().getId() == null) {
+        if (service == null) {
             return;
         }
         try {
             service.sendNotification(
                     new CreateNotificationRequest(
                             mission.getOperator().getId(),
-                            "Khách hàng đã nghiệm thu nhiệm vụ " + mission.getCode(),
-                            "Đánh giá chất lượng bàn giao: "
-                                    + review.getOverallRating()
-                                    + "/5 sao.",
+                            title,
+                            content,
                             NotificationType.MISSION_STATUS_CHANGED,
                             "MISSION",
                             mission.getId()));

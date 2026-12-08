@@ -109,13 +109,21 @@ public class NotificationServiceImpl implements NotificationService {
         }
 
         notification.setIsRead(true);
-        return notificationMapper.toResponse(notificationDao.save(notification));
+        Notification saved = notificationDao.save(notification);
+        if (realtime != null) {
+            long unreadCount = notificationDao.countByUserIdAndIsReadFalse(user.getId());
+            realtime.publishNotificationUnreadSync(user.getId(), unreadCount);
+        }
+        return notificationMapper.toResponse(saved);
     }
 
     @Override
     public void markAllAsRead(Authentication auth) {
         AppUser user = getCurrentUser(auth);
         notificationDao.markAllAsReadForUser(user.getId());
+        if (realtime != null) {
+            realtime.publishNotificationUnreadSync(user.getId(), 0L);
+        }
     }
 
     @Override
@@ -157,13 +165,7 @@ public class NotificationServiceImpl implements NotificationService {
                 channels != null ? channels.moduleCode() : fallbackModule;
         NotificationSeverity severity = channels != null ? channels.severity() : fallbackSeverity;
 
-        boolean withinCooldown =
-                channels != null
-                        && channels.cooldownSeconds() > 0
-                        && notificationDao.existsByUserIdAndModuleCodeAndCreatedAtAfter(
-                                user.getId(),
-                                moduleCode,
-                                LocalDateTime.now().minusSeconds(channels.cooldownSeconds()));
+        boolean withinCooldown = isWithinCooldown(user.getId(), moduleCode, channels, request);
 
         Notification notif =
                 NotificationOperations.create(
@@ -206,6 +208,25 @@ public class NotificationServiceImpl implements NotificationService {
                     desktopOs);
         }
         return response;
+    }
+
+    private boolean isWithinCooldown(
+            Long userId,
+            NotificationModuleCode moduleCode,
+            EffectiveNotificationChannels channels,
+            CreateNotificationRequest request) {
+        if (channels == null || channels.cooldownSeconds() <= 0) {
+            return false;
+        }
+        LocalDateTime cutoff = LocalDateTime.now().minusSeconds(channels.cooldownSeconds());
+        String refType = request.referenceType() == null ? null : request.referenceType().trim();
+        if (refType != null && !refType.isBlank() && request.referenceId() != null) {
+            return notificationDao
+                    .existsByUserIdAndModuleCodeAndReferenceTypeAndReferenceIdAndCreatedAtAfter(
+                            userId, moduleCode, refType, request.referenceId(), cutoff);
+        }
+        return notificationDao.existsByUserIdAndModuleCodeAndCreatedAtAfter(
+                userId, moduleCode, cutoff);
     }
 
     @Override

@@ -40,7 +40,8 @@ export type RealtimeServerFrame =
           unreadCount: number;
           screenPopup?: boolean;
           desktopOs?: boolean;
-      };
+      }
+    | { type: 'NOTIFICATION_UNREAD_SYNC'; timestamp: string; unreadCount: number };
 
 export interface RealtimeAcquireOptions {
     authenticated?: boolean;

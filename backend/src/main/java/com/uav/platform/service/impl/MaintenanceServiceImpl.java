@@ -172,10 +172,10 @@ public class MaintenanceServiceImpl implements MaintenanceService {
         audit("REPAIR_ORDER", o.getId(), "CREATED", actor);
         orders.flush();
         if (notificationBroadcast != null) {
-            notificationBroadcast.notifyActor(
+            notificationBroadcast.notifyOperationsStaff(
                     actor,
                     "Phiếu sửa chữa mới: " + o.getTitle(),
-                    "UAV " + uav.getSerialNumber() + " đã chuyển sang bảo trì kỹ thuật.",
+                    "UAV " + uav.getSerialNumber() + " đã mở phiếu bảo trì kỹ thuật.",
                     NotificationType.SYSTEM,
                     "MAINTENANCE",
                     o.getId());
@@ -243,7 +243,17 @@ public class MaintenanceServiceImpl implements MaintenanceService {
                         UavStatus.MAINTENANCE,
                         "Repair order #" + id + " started",
                         actor));
-        return finish(o, "STARTED", actor);
+        RepairOrderResponse res = finish(o, "STARTED", actor);
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyOperationsStaff(
+                    actor,
+                    "Bắt đầu bảo trì UAV " + uav.getSerialNumber(),
+                    "Phiếu #" + o.getId() + " (" + o.getTitle() + ") đã chuyển trạng thái ĐANG SỬA CHỮA.",
+                    NotificationType.SYSTEM,
+                    "MAINTENANCE",
+                    o.getId());
+        }
+        return res;
     }
 
     @Override
@@ -270,7 +280,17 @@ public class MaintenanceServiceImpl implements MaintenanceService {
             MaintenanceScheduleOperations.completedOn(schedule, now.toLocalDate());
             audit("MAINTENANCE_SCHEDULE", schedule.getId(), "ADVANCED order=" + id, actor);
         }
-        return finish(o, "COMPLETED", actor);
+        RepairOrderResponse res = finish(o, "COMPLETED", actor);
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyOperationsStaff(
+                    actor,
+                    "Hoàn tất bảo trì UAV " + uav.getSerialNumber(),
+                    "Phiếu #" + o.getId() + " hoàn tất — UAV đã sẵn sàng vận hành trở lại.",
+                    NotificationType.SYSTEM,
+                    "MAINTENANCE",
+                    o.getId());
+        }
+        return res;
     }
 
     @Override
@@ -280,7 +300,17 @@ public class MaintenanceServiceImpl implements MaintenanceService {
         requireEditable(o);
         // Cancellation deliberately never releases a UAV or removes recorded costs.
         RepairOrderOperations.cancel(o, LocalDateTime.now(BUSINESS_ZONE), r.reason().trim());
-        return finish(o, "CANCELLED", actor);
+        RepairOrderResponse res = finish(o, "CANCELLED", actor);
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyOperationsStaff(
+                    actor,
+                    "Đã hủy phiếu sửa chữa #" + o.getId(),
+                    "Phiếu \"" + o.getTitle() + "\" đã bị hủy. Lý do: " + r.reason().trim(),
+                    NotificationType.SYSTEM,
+                    "MAINTENANCE",
+                    o.getId());
+        }
+        return res;
     }
 
     private Uav lockUav(Long id) {

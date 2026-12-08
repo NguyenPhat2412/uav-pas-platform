@@ -68,4 +68,25 @@ test('notification deep-linking: routes INVOICE, SAR, MISSION and PERMIT to the 
         resolveNotificationTarget({type: 'SYSTEM', referenceType: 'SUPPORT', referenceId: 77}, 'customer', 'ROLE_PILOT'),
         null,
     );
+
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'LISTING', referenceId: 12}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/listings'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'PAYMENT', referenceType: 'PAYOUT', referenceId: 15}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/wallet'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'PROVIDER', referenceId: 5}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/onboarding'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'MAINTENANCE', referenceId: 8}, 'operations', 'ROLE_OPERATOR'),
+        {pathname: '/operations/fleet'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'AIRSPACE', referenceId: 3}, 'operations', 'ROLE_OPERATOR'),
+        {pathname: '/operations/missions'},
+    );
 });

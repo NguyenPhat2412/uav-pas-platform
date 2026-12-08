@@ -68,6 +68,9 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                     com.uav.platform.service.NotificationService>
             notifications;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
     private void notifyProvider(
             ProviderProfile provider,
             String title,
@@ -77,8 +80,13 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
             Long refId) {
         if (provider == null
                 || provider.getUser() == null
-                || provider.getUser().getId() == null
-                || notifications == null) return;
+                || provider.getUser().getId() == null) return;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    provider.getUser().getId(), title, content, type, refType, refId);
+            return;
+        }
+        if (notifications == null) return;
         var svc = notifications.getIfAvailable();
         if (svc == null) return;
         try {

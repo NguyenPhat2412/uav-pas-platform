@@ -99,25 +99,31 @@ export function resolveNotificationPortalHref(
     const id = item.referenceId;
 
     if (area === 'customer') {
-        if (ref === 'MISSION' && id) return `/customer/missions/${id}`;
+        if (ref === 'MISSION') return id ? `/customer/missions/${id}` : '/customer/missions';
         if (ref === 'INVOICE' || ref === 'BILLING' || ref === 'QUOTA' || ref === 'PAYMENT') {
             return '/customer/billing';
         }
-        if (ref === 'MARKETPLACE' || ref === 'ESCROW' || ref === 'PAYOUT' || ref === 'LISTING') {
-            return '/customer/provider/orders';
-        }
-        if (ref === 'AIRSPACE' || ref === 'PERMIT') {
-            return id ? `/customer/missions/${id}` : '/customer/missions';
-        }
+        if (ref === 'LISTING') return '/customer/provider/listings';
+        if (ref === 'PAYOUT' || ref === 'ESCROW') return '/customer/provider/wallet';
+        if (ref === 'PROVIDER') return '/customer/provider/onboarding';
+        if (ref === 'MARKETPLACE') return '/customer/provider/orders';
+        if (ref === 'PERMIT') return id ? `/customer/missions/${id}` : '/customer/missions';
+        if (ref === 'AIRSPACE') return '/customer/missions';
+        if (ref === 'USER') return '/customer/profile';
         return '/customer/notifications';
     }
 
     if (area === 'operations') {
         if (ref === 'SAR') return '/operations/sar-cockpit';
-        if ((ref === 'MISSION' || ref === 'PERMIT' || ref === 'AIRSPACE') && id) {
-            return `/operations/missions/${id}`;
+        if (ref === 'MISSION' || ref === 'PERMIT') {
+            return id ? `/operations/missions/${id}` : '/operations/missions';
         }
+        if (ref === 'AIRSPACE') return '/operations/flight-ops';
         if (ref === 'MAINTENANCE' || ref === 'REPAIR') return '/operations/maintenance';
+        if (ref === 'LISTING') return '/operations/provider/listings';
+        if (ref === 'PAYOUT' || ref === 'ESCROW') return '/operations/provider/wallet';
+        if (ref === 'PROVIDER') return '/operations/provider/onboarding';
+        if (ref === 'MARKETPLACE') return '/operations/provider/orders';
         return '/operations/notifications';
     }
 
@@ -125,14 +131,16 @@ export function resolveNotificationPortalHref(
     if (ref === 'INVOICE' || ref === 'BILLING' || ref === 'QUOTA' || ref === 'PAYMENT') {
         return '/admin/billing';
     }
-    if (ref === 'MARKETPLACE' || ref === 'ESCROW' || ref === 'PAYOUT') {
-        return '/admin/billing/payouts';
+    if (ref === 'PAYOUT') return '/admin/billing/payouts';
+    if (ref === 'MARKETPLACE' || ref === 'ESCROW') {
+        return '/admin/marketplace/orders';
     }
     if (ref === 'LISTING') return '/admin/marketplace/listings';
     if (ref === 'PROVIDER') return '/admin/marketplace/providers';
     if (ref === 'AIRSPACE' || ref === 'PERMIT') return '/admin/airspace';
+    if (ref === 'MAINTENANCE' || ref === 'REPAIR') return '/admin/uavs';
     if (ref === 'STORAGE' || ref === 'DRIVE' || ref === 'FILE') return '/admin/infrastructure/storage';
-    if (ref === 'USER' && id) return `/admin/users/${id}`;
+    if (ref === 'USER') return id ? `/admin/users/${id}` : '/admin/users';
     return '/admin/notifications';
 }
 

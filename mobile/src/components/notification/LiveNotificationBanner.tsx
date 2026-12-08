@@ -125,6 +125,17 @@ export function LiveNotificationBanner() {
             router.push({pathname: '/customer/invoices/[id]', params: target.params});
             return;
         }
+        if (
+            target.pathname === '/customer/billing' ||
+            target.pathname === '/customer/provider/listings' ||
+            target.pathname === '/customer/provider/wallet' ||
+            target.pathname === '/customer/provider/onboarding' ||
+            target.pathname === '/customer/provider/orders'
+        ) {
+            if (activePortal !== 'customer') void switchPortal('customer');
+            router.push(target.pathname);
+            return;
+        }
         if (target.pathname === '/operations/sar/[missionId]') {
             if (activePortal === 'operations' || canUsePortal(user?.role, 'operations')) {
                 if (activePortal !== 'operations') void switchPortal('operations');
@@ -136,6 +147,13 @@ export function LiveNotificationBanner() {
             if (activePortal === 'operations' || canUsePortal(user?.role, 'operations')) {
                 if (activePortal !== 'operations') void switchPortal('operations');
                 router.push({pathname: '/operations/support', params: target.params});
+            }
+            return;
+        }
+        if (target.pathname === '/operations/fleet' || target.pathname === '/operations/missions') {
+            if (activePortal === 'operations' || canUsePortal(user?.role, 'operations')) {
+                if (activePortal !== 'operations') void switchPortal('operations');
+                router.push(target.pathname);
             }
             return;
         }

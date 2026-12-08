@@ -27,7 +27,8 @@ export type RealtimeServerFrame =
     | { type: 'SUPPORT_VISITOR_TYPING'; timestamp: string; threadId: number; senderName?: string; typing: boolean }
     | { type: 'INVOICE_UPDATED'; timestamp: string; invoiceId: number; invoiceCode: string; status: InvoiceStatus | string }
     | { type: 'ORDER_UPDATED'; timestamp?: string; missionId: number; orderId?: number; status: string; statusGroup?: OrderStatusGroup }
-    | { type: 'NOTIFICATION_CREATED'; timestamp: string; notification: RealtimeNotificationPopupPayload; unreadCount: number; screenPopup?: boolean; desktopOs?: boolean };
+    | { type: 'NOTIFICATION_CREATED'; timestamp: string; notification: RealtimeNotificationPopupPayload; unreadCount: number; screenPopup?: boolean; desktopOs?: boolean }
+    | { type: 'NOTIFICATION_UNREAD_SYNC'; timestamp: string; unreadCount: number };
 
 export interface RealtimeSocketLike {
     readonly readyState: number;

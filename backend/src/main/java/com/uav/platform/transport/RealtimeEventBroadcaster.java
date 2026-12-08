@@ -286,6 +286,25 @@ public class RealtimeEventBroadcaster {
     }
 
     /**
+     * Broadcasts updated unread counter after mark-as-read / mark-all-read so other open tabs,
+     * portals, and mobile devices signed in as the same user stay in sync immediately.
+     */
+    public void publishNotificationUnreadSync(Long recipientUserId, long unreadCount) {
+        if (recipientUserId == null) {
+            return;
+        }
+        runAfterCommit(
+                () -> {
+                    Map<String, Object> frame = new LinkedHashMap<>();
+                    frame.put("type", "NOTIFICATION_UNREAD_SYNC");
+                    frame.put("timestamp", Instant.now().toString());
+                    frame.put("unreadCount", Math.max(0L, unreadCount));
+                    broadcastMatching(
+                            slot -> recipientUserId.equals(slot.principal().userId()), frame);
+                });
+    }
+
+    /**
      * Broadcasts an order/mission lifecycle transition after DB commit strictly to the customer
      * owner, assigned fleet/pilot user, and staff holding marketplace moderation rights.
      */

@@ -79,6 +79,26 @@ public class NotificationDaoImpl extends HibernateGenericDao<Long, Notification>
     }
 
     @Override
+    public boolean existsByUserIdAndModuleCodeAndReferenceTypeAndReferenceIdAndCreatedAtAfter(
+            Long userId,
+            NotificationModuleCode moduleCode,
+            String referenceType,
+            Long referenceId,
+            LocalDateTime cutoff) {
+        return !hql(
+                        "select 1 from Notification e where e.user.id = :userId and e.moduleCode = :moduleCode and e.referenceType = :referenceType and e.referenceId = :referenceId and e.createdAt > :cutoff",
+                        Integer.class)
+                .setParameter("userId", userId)
+                .setParameter("moduleCode", moduleCode)
+                .setParameter("referenceType", referenceType)
+                .setParameter("referenceId", referenceId)
+                .setParameter("cutoff", cutoff)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
+    }
+
+    @Override
     public void markAllAsReadForUser(Long userId) {
         hqlMutation(
                         "UPDATE Notification n SET n.isRead = true WHERE n.user.id = :userId AND n.isRead = false")

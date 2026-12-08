@@ -36,20 +36,6 @@ export function PublicFooter() {
                             </span>
                         </div>
                     </Link>
-                    <div className="space-y-1 text-xs text-slate-500">
-                        <p>{t('publicFooter.disclaimer')}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700">
-                            Next.js
-                        </span>
-                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700">
-                            Spring Boot
-                        </span>
-                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700">
-                            PostGIS / R2
-                        </span>
-                    </div>
                 </div>
 
                 {/* Col 2: Products & Services (2 cols) */}

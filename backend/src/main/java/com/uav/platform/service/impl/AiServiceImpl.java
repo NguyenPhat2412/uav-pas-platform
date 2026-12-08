@@ -46,6 +46,9 @@ public class AiServiceImpl implements AiService {
     private final IMediaAssetDao mediaAssetDao;
     private final ISarMissionDao sarMissionDao;
     private final NotificationService notificationService;
+
+    @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
     private final WebhookService webhookService;
     private final com.uav.platform.service.PermissionService permissionService;
     private final SarMapper sarMapper;
@@ -279,25 +282,38 @@ public class AiServiceImpl implements AiService {
         aiDetectionDao.saveAll(detections);
 
         if (!detections.isEmpty()
-                && notificationService != null
+                && (notificationEvents != null || notificationService != null)
                 && mission.getCustomer() != null
                 && mission.getCustomer().getId() != null) {
-            try {
-                notificationService.sendNotification(
-                        new CreateNotificationRequest(
-                                mission.getCustomer().getId(),
-                                "AI detections - Mission " + mission.getCode(),
-                                detections.size()
-                                        + " candidate(s) reported by "
-                                        + saved.getProcessingNode(),
-                                NotificationType.SAR_TARGET_FOUND,
-                                "MISSION",
-                                mission.getId()));
-            } catch (RuntimeException ex) {
-                log.warn(
-                        "Skipped optional notification dispatch for missionId={}: {}",
-                        mission.getId(),
-                        ex.getMessage());
+            String title = "AI detections - Mission " + mission.getCode();
+            String content =
+                    detections.size()
+                            + " candidate(s) reported by "
+                            + saved.getProcessingNode();
+            if (notificationEvents != null) {
+                notificationEvents.notifyUser(
+                        mission.getCustomer().getId(),
+                        title,
+                        content,
+                        NotificationType.SAR_TARGET_FOUND,
+                        "MISSION",
+                        mission.getId());
+            } else {
+                try {
+                    notificationService.sendNotification(
+                            new CreateNotificationRequest(
+                                    mission.getCustomer().getId(),
+                                    title,
+                                    content,
+                                    NotificationType.SAR_TARGET_FOUND,
+                                    "MISSION",
+                                    mission.getId()));
+                } catch (RuntimeException ex) {
+                    log.warn(
+                            "Skipped optional notification dispatch for missionId={}: {}",
+                            mission.getId(),
+                            ex.getMessage());
+                }
             }
         }
         return sarMapper.toAiTaskResponse(saved);
@@ -331,29 +347,42 @@ public class AiServiceImpl implements AiService {
                                     sarMissionDao.save(sar);
                                 });
             }
-            if (notificationService != null
+            if ((notificationEvents != null || notificationService != null)
                     && mission.getCustomer() != null
                     && mission.getCustomer().getId() != null) {
-                try {
-                    notificationService.sendNotification(
-                            new CreateNotificationRequest(
-                                    mission.getCustomer().getId(),
-                                    "SAR Target Verified - " + saved.getLabel(),
-                                    "Verified by "
-                                            + verifier
-                                            + " at ("
-                                            + saved.getLatitude()
-                                            + ", "
-                                            + saved.getLongitude()
-                                            + ")",
-                                    NotificationType.SAR_TARGET_FOUND,
-                                    "MISSION",
-                                    mission.getId()));
-                } catch (RuntimeException ex) {
-                    log.warn(
-                            "Skipped optional notification dispatch for missionId={}: {}",
-                            mission.getId(),
-                            ex.getMessage());
+                String title = "SAR Target Verified - " + saved.getLabel();
+                String content =
+                        "Verified by "
+                                + verifier
+                                + " at ("
+                                + saved.getLatitude()
+                                + ", "
+                                + saved.getLongitude()
+                                + ")";
+                if (notificationEvents != null) {
+                    notificationEvents.notifyUser(
+                            mission.getCustomer().getId(),
+                            title,
+                            content,
+                            NotificationType.SAR_TARGET_FOUND,
+                            "MISSION",
+                            mission.getId());
+                } else {
+                    try {
+                        notificationService.sendNotification(
+                                new CreateNotificationRequest(
+                                        mission.getCustomer().getId(),
+                                        title,
+                                        content,
+                                        NotificationType.SAR_TARGET_FOUND,
+                                        "MISSION",
+                                        mission.getId()));
+                    } catch (RuntimeException ex) {
+                        log.warn(
+                                "Skipped optional notification dispatch for missionId={}: {}",
+                                mission.getId(),
+                                ex.getMessage());
+                    }
                 }
             }
             if (webhookService != null) {

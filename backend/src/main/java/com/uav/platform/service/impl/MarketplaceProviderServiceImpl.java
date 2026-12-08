@@ -98,6 +98,12 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             notifications;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationBroadcastOperations notificationBroadcast;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.uav.platform.dao.IProviderPilotDao pilots;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -132,7 +138,12 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             com.uav.platform.enums.NotificationType type,
             String refType,
             Long refId) {
-        if (target == null || target.getId() == null || notifications == null) return;
+        if (target == null || target.getId() == null) return;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(target.getId(), title, content, type, refType, refId);
+            return;
+        }
+        if (notifications == null) return;
         var svc = notifications.getIfAvailable();
         if (svc == null) return;
         try {
@@ -141,6 +152,27 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
                             target.getId(), title, content, type, refType, refId));
         } catch (RuntimeException ignored) {
             // Best-effort realtime notification.
+        }
+    }
+
+    private void notifyAdmins(
+            String actorUsername,
+            String title,
+            String content,
+            com.uav.platform.enums.NotificationType type,
+            String refType,
+            Long refId) {
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyAdmins(actorUsername, title, content, type, refType, refId);
+        } else if (notificationEvents != null) {
+            notificationEvents.notifyRoles(
+                    List.of(com.uav.platform.enums.UserRole.ROLE_ADMIN),
+                    actorUsername,
+                    title,
+                    content,
+                    type,
+                    refType,
+                    refId);
         }
     }
 
@@ -208,8 +240,17 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
 
     @Override
     public ProviderProfileResponse submitForVerification(String username) {
-        return onboardingAndWalletWorkflow()
-                .submitForVerification(requireOwnedProfile(username), username);
+        ProviderProfileResponse saved =
+                onboardingAndWalletWorkflow()
+                        .submitForVerification(requireOwnedProfile(username), username);
+        notifyAdmins(
+                username,
+                "Hồ sơ đối tác chờ thẩm định KYC",
+                "Đối tác " + saved.displayName() + " vừa gửi hồ sơ xác minh pháp lý.",
+                com.uav.platform.enums.NotificationType.SYSTEM,
+                "PROVIDER",
+                saved.id());
+        return saved;
     }
 
     @Override
@@ -234,14 +275,38 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     public MarketplaceListingResponse createListing(
             MarketplaceListingUpsertRequest request, String username) {
-        return catalogAndFleetWorkflow().createListing(requireMyProfile(username), request);
+        MarketplaceListingResponse saved =
+                catalogAndFleetWorkflow().createListing(requireMyProfile(username), request);
+        if (saved.moderationStatus() == com.uav.platform.enums.ListingModerationStatus.PENDING_REVIEW) {
+            notifyAdmins(
+                    username,
+                    "Tin đăng dịch vụ mới chờ duyệt",
+                    "Tin đăng \"" + saved.title() + "\" vừa được gửi thẩm định lên sàn.",
+                    com.uav.platform.enums.NotificationType.SYSTEM,
+                    "LISTING",
+                    saved.id());
+        }
+        return saved;
     }
 
     @Override
     public MarketplaceListingResponse updateListing(
             Long listingId, MarketplaceListingUpsertRequest request, String username) {
-        return catalogAndFleetWorkflow()
-                .updateListing(requireMyProfile(username), listingId, request);
+        MarketplaceListingResponse saved =
+                catalogAndFleetWorkflow()
+                        .updateListing(requireMyProfile(username), listingId, request);
+        if (Boolean.TRUE.equals(request.submitForReview())
+                && saved.moderationStatus()
+                        == com.uav.platform.enums.ListingModerationStatus.PENDING_REVIEW) {
+            notifyAdmins(
+                    username,
+                    "Tin đăng dịch vụ cập nhật chờ duyệt",
+                    "Tin đăng \"" + saved.title() + "\" vừa được gửi lại để thẩm định.",
+                    com.uav.platform.enums.NotificationType.SYSTEM,
+                    "LISTING",
+                    saved.id());
+        }
+        return saved;
     }
 
     @Override
@@ -351,8 +416,22 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
 
     @Override
     public ProviderPayoutResponse requestPayout(PayoutCreateRequest request, String username) {
-        return onboardingAndWalletWorkflow()
-                .requestPayout(requireVerifiedProfile(username), request);
+        ProviderPayoutResponse saved =
+                onboardingAndWalletWorkflow()
+                        .requestPayout(requireVerifiedProfile(username), request);
+        notifyAdmins(
+                username,
+                "Yêu cầu rút tiền đối tác mới",
+                "Đơn rút tiền #"
+                        + saved.id()
+                        + (saved.amountVnd() != null
+                                ? " (" + saved.amountVnd().toPlainString() + " VND)"
+                                : "")
+                        + " đang chờ kế toán đối soát và phê duyệt.",
+                com.uav.platform.enums.NotificationType.PAYMENT,
+                "PAYOUT",
+                saved.id());
+        return saved;
     }
 
     private Optional<ProviderProfile> resolveProfile(String username) {

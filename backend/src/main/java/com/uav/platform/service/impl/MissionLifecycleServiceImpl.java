@@ -65,6 +65,9 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     private ObjectProvider<NotificationService> notifications;
 
     @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @Autowired(required = false)
     private ObjectProvider<IMissionPreflightLogDao> preflightLogs;
 
     /** Optional so focused mission tests run without the billing module. */
@@ -189,6 +192,7 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                 billing,
                 missionMapper,
                 notifications,
+                notificationEvents,
                 marketplaceListings,
                 marketplaceEscrow,
                 systemConfig,
@@ -399,19 +403,30 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
             String content,
             String referenceType) {
         if (missionEvents != null && missionEvents.deliversNotifications()) return;
-        NotificationService service = notifications == null ? null : notifications.getIfAvailable();
         AppUser customer = mission == null ? null : mission.getCustomer();
         String actorName = actor == null ? null : actor.getName();
-        if (service == null
-                || customer == null
+        if (customer == null
                 || customer.getId() == null
                 || customer.getUsername().equals(actorName)) return;
+        String body = content == null || content.isBlank() ? title : content;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    customer.getId(),
+                    title,
+                    body,
+                    NotificationType.MISSION_STATUS_CHANGED,
+                    referenceType,
+                    mission.getId());
+            return;
+        }
+        NotificationService service = notifications == null ? null : notifications.getIfAvailable();
+        if (service == null) return;
         try {
             service.sendNotification(
                     new CreateNotificationRequest(
                             customer.getId(),
                             title,
-                            content == null || content.isBlank() ? title : content,
+                            body,
                             NotificationType.MISSION_STATUS_CHANGED,
                             referenceType,
                             mission.getId()));

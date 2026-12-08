@@ -25,6 +25,9 @@ public class MissionEventServiceImpl implements MissionEventService {
     private final NotificationService notifications;
     private final MissionAccessService access;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
     @Override
     public void record(
             Mission mission,
@@ -48,7 +51,7 @@ public class MissionEventServiceImpl implements MissionEventService {
     @Override
     public void notifyParties(
             Mission mission, Authentication actor, MissionEventType type, String description) {
-        if (notifications == null) return;
+        if (notifications == null && notificationEvents == null) return;
         String actorName = actor == null ? null : actor.getName();
         AppUser customer = mission.getCustomer();
         AppUser operator = mission.getOperator();
@@ -84,6 +87,12 @@ public class MissionEventServiceImpl implements MissionEventService {
         String title =
                 "Mission " + (mission.getCode() == null ? mission.getId() : mission.getCode());
         String content = description == null || description.isBlank() ? type.name() : description;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    recipient.getId(), title, content, notificationType, "MISSION", mission.getId());
+            return;
+        }
+        if (notifications == null) return;
         try {
             notifications.sendNotification(
                     new CreateNotificationRequest(
@@ -103,6 +112,6 @@ public class MissionEventServiceImpl implements MissionEventService {
 
     @Override
     public boolean deliversNotifications() {
-        return notifications != null;
+        return notificationEvents != null || notifications != null;
     }
 }

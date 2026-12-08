@@ -59,7 +59,8 @@ export type AdminRealtimeFrame =
           unreadCount: number;
           screenPopup?: boolean;
           desktopOs?: boolean;
-      };
+      }
+    | { type: 'NOTIFICATION_UNREAD_SYNC'; timestamp: string; unreadCount: number };
 
 type FrameListener = (frame: AdminRealtimeFrame) => void;
 type StatusListener = (connected: boolean) => void;

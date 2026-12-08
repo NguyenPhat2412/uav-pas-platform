@@ -109,7 +109,9 @@ describe('forms/notification-policy-form', () => {
         // Customer portal
         expect(resolveNotificationPortalHref('customer', {referenceType: 'MISSION', referenceId: 5})).toBe('/customer/missions/5');
         expect(resolveNotificationPortalHref('customer', {referenceType: 'INVOICE'})).toBe('/customer/billing');
-        expect(resolveNotificationPortalHref('customer', {referenceType: 'ESCROW'})).toBe('/customer/provider/orders');
+        expect(resolveNotificationPortalHref('customer', {referenceType: 'ESCROW'})).toBe('/customer/provider/wallet');
+        expect(resolveNotificationPortalHref('customer', {referenceType: 'LISTING'})).toBe('/customer/provider/listings');
+        expect(resolveNotificationPortalHref('customer', {referenceType: 'PROVIDER'})).toBe('/customer/provider/onboarding');
         expect(resolveNotificationPortalHref('customer', {referenceType: 'PERMIT', referenceId: 7})).toBe('/customer/missions/7');
         expect(resolveNotificationPortalHref('customer', {referenceType: 'PERMIT'})).toBe('/customer/missions');
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'SYSTEM'})).toBe('/customer/notifications');
@@ -117,6 +119,7 @@ describe('forms/notification-policy-form', () => {
         // Operations portal
         expect(resolveNotificationPortalHref('operations', {referenceType: 'SAR'})).toBe('/operations/sar-cockpit');
         expect(resolveNotificationPortalHref('operations', {referenceType: 'MISSION', referenceId: 9})).toBe('/operations/missions/9');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'AIRSPACE', referenceId: 4})).toBe('/operations/flight-ops');
         expect(resolveNotificationPortalHref('operations', {referenceType: 'REPAIR'})).toBe('/operations/maintenance');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'SYSTEM'})).toBe('/operations/notifications');
 

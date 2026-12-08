@@ -20,5 +20,12 @@ public interface INotificationDao extends IGenericDao<Long, Notification> {
     boolean existsByUserIdAndModuleCodeAndCreatedAtAfter(
             Long userId, NotificationModuleCode moduleCode, LocalDateTime cutoff);
 
+    boolean existsByUserIdAndModuleCodeAndReferenceTypeAndReferenceIdAndCreatedAtAfter(
+            Long userId,
+            NotificationModuleCode moduleCode,
+            String referenceType,
+            Long referenceId,
+            LocalDateTime cutoff);
+
     void markAllAsReadForUser(Long userId);
 }

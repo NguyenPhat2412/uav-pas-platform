@@ -51,6 +51,9 @@ public class SupportServiceImpl implements SupportService {
     private final NotificationService notificationService;
     private final RealtimeEventBroadcaster realtimeBroadcaster;
 
+    @Autowired(required = false)
+    private NotificationBroadcastOperations notificationBroadcast;
+
     public SupportServiceImpl(
             ISupportThreadDao threadDao,
             ISupportMessageDao messageDao,
@@ -434,6 +437,16 @@ public class SupportServiceImpl implements SupportService {
     }
 
     private void notifyAdminsSafely(SupportThread thread, String title, String content) {
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyAdmins(
+                    null,
+                    title,
+                    content,
+                    com.uav.platform.enums.NotificationType.SYSTEM,
+                    "SUPPORT",
+                    thread.getId());
+            return;
+        }
         try {
             SupportOperations.notifyActiveAdminsSafely(
                     userDao.findByRole(UserRole.ROLE_ADMIN),

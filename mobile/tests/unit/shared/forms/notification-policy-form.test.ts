@@ -91,7 +91,8 @@ describe('shared/forms/notification-policy-form', () => {
 
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'MISSION' as never, referenceType: 'MISSION', referenceId: 42})).toBe('/customer/missions/42');
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'BILLING' as never, referenceType: 'INVOICE', referenceId: 1})).toBe('/customer/billing');
-        expect(resolveNotificationPortalHref('customer', {moduleCode: 'MARKETPLACE' as never, referenceType: 'ESCROW'})).toBe('/customer/provider/orders');
+        expect(resolveNotificationPortalHref('customer', {moduleCode: 'MARKETPLACE' as never, referenceType: 'ESCROW'})).toBe('/customer/provider/wallet');
+        expect(resolveNotificationPortalHref('customer', {moduleCode: 'MARKETPLACE' as never, referenceType: 'LISTING'})).toBe('/customer/provider/listings');
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'AIRSPACE' as never, referenceType: 'PERMIT', referenceId: 9})).toBe('/customer/missions/9');
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'AIRSPACE' as never, referenceType: 'PERMIT'})).toBe('/customer/missions');
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'SYSTEM' as never})).toBe('/customer/notifications');

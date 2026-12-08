@@ -53,6 +53,9 @@ public class SarServiceImpl implements SarService {
     private final ISarMissionDao sarDao;
     private final IMissionDao missionDao;
     private final NotificationService notificationService;
+
+    @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
     private final WebhookService webhookService;
     private final com.uav.platform.service.PermissionService permissionService;
     private final SarMapper sarMapper;
@@ -524,31 +527,42 @@ public class SarServiceImpl implements SarService {
                         ? webhookService.dispatchEvent("SAR_EMERGENCY_TRIGGERED", eventData)
                         : "UNCONFIGURED";
 
-        if (notificationService != null && missionId != null) {
+        if ((notificationEvents != null || notificationService != null) && missionId != null) {
             missionDao
                     .findById(missionId)
                     .ifPresent(
                             mission -> {
                                 if (mission.getCustomer() != null
                                         && mission.getCustomer().getId() != null) {
-                                    try {
-                                        notificationService.sendNotification(
-                                                new CreateNotificationRequest(
-                                                        mission.getCustomer().getId(),
-                                                        "SAR Target Located - Mission "
-                                                                + mission.getCode(),
-                                                        "Tọa độ cứu hộ đã được ghi nhận nội bộ, chưa xác nhận giao tới cơ quan cứu hộ: "
-                                                                + eventData.getOrDefault(
-                                                                        "coordinates",
-                                                                        "Chưa cung cấp"),
-                                                        NotificationType.SAR_TARGET_FOUND,
-                                                        "MISSION",
-                                                        mission.getId()));
-                                    } catch (RuntimeException ex) {
-                                        log.warn(
-                                                "Skipped optional notification dispatch for missionId={}: {}",
-                                                mission.getId(),
-                                                ex.getMessage());
+                                    String title = "SAR Target Located - Mission " + mission.getCode();
+                                    String content =
+                                            "Tọa độ cứu hộ đã được ghi nhận nội bộ, chưa xác nhận giao tới cơ quan cứu hộ: "
+                                                    + eventData.getOrDefault(
+                                                            "coordinates", "Chưa cung cấp");
+                                    if (notificationEvents != null) {
+                                        notificationEvents.notifyUser(
+                                                mission.getCustomer().getId(),
+                                                title,
+                                                content,
+                                                NotificationType.SAR_TARGET_FOUND,
+                                                "MISSION",
+                                                mission.getId());
+                                    } else {
+                                        try {
+                                            notificationService.sendNotification(
+                                                    new CreateNotificationRequest(
+                                                            mission.getCustomer().getId(),
+                                                            title,
+                                                            content,
+                                                            NotificationType.SAR_TARGET_FOUND,
+                                                            "MISSION",
+                                                            mission.getId()));
+                                        } catch (RuntimeException ex) {
+                                            log.warn(
+                                                    "Skipped optional notification dispatch for missionId={}: {}",
+                                                    mission.getId(),
+                                                    ex.getMessage());
+                                        }
                                     }
                                 }
                             });
@@ -611,16 +625,27 @@ public class SarServiceImpl implements SarService {
                 mission.getOperator() != null
                         ? mission.getOperator().getId()
                         : mission.getCustomer() != null ? mission.getCustomer().getId() : null;
-        if (notificationService != null && userId != null) {
-            notificationService.sendNotification(
-                    new CreateNotificationRequest(
-                            userId,
-                            "UAV Safety Alert: " + req.uavCode(),
-                            recommendation,
-                            NotificationType.SYSTEM,
-                            "MISSION",
-                            mission.getId()));
-            notified = true;
+        if (userId != null) {
+            if (notificationEvents != null) {
+                notificationEvents.notifyUser(
+                        userId,
+                        "UAV Safety Alert: " + req.uavCode(),
+                        recommendation,
+                        NotificationType.SYSTEM,
+                        "MISSION",
+                        mission.getId());
+                notified = true;
+            } else if (notificationService != null) {
+                notificationService.sendNotification(
+                        new CreateNotificationRequest(
+                                userId,
+                                "UAV Safety Alert: " + req.uavCode(),
+                                recommendation,
+                                NotificationType.SYSTEM,
+                                "MISSION",
+                                mission.getId()));
+                notified = true;
+            }
         }
         return new AlertResult(queued || notified, queued ? "QUEUED" : "UNCONFIGURED");
     }

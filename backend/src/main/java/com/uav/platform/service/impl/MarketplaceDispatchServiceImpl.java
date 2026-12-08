@@ -81,6 +81,9 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
     private ObjectProvider<NotificationService> notifications;
 
     @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @Autowired(required = false)
     private RealtimeEventBroadcaster realtime;
 
     @Override
@@ -445,8 +448,20 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
             ProviderProfile provider, String title, String content, Long missionId) {
         if (provider == null
                 || provider.getUser() == null
-                || provider.getUser().getId() == null
-                || notifications == null) {
+                || provider.getUser().getId() == null) {
+            return;
+        }
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    provider.getUser().getId(),
+                    title,
+                    content,
+                    NotificationType.MISSION_ASSIGNED,
+                    "MISSION",
+                    missionId);
+            return;
+        }
+        if (notifications == null) {
             return;
         }
         NotificationService svc = notifications.getIfAvailable();

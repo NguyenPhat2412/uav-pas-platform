@@ -81,7 +81,7 @@ export function FeaturedServicesStrip({items}: { items: MarketplaceListing[] }) 
                                 </View>
                                 {requiredPlan ? (
                                     <View style={styles.crownBadge}>
-                                        <Crown size={10} color="#FDE68A"/>
+                                        <Crown size={10} color={colors.amberBorder}/>
                                         <ScaledText style={styles.crownBadgeText} numberOfLines={1}>
                                             {shortPlanTierLabel(requiredPlan)}
                                         </ScaledText>
@@ -163,9 +163,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: 6,
         paddingVertical: spacing.xxs,
         borderRadius: 5,
-        backgroundColor: 'rgba(15, 23, 42, 0.88)',
+        backgroundColor: colors.overlayPill,
     },
-    crownBadgeText: {color: '#FDE68A', fontSize: 9, fontWeight: '800', letterSpacing: 0.3},
+    crownBadgeText: {color: colors.amberBorder, fontSize: 9, fontWeight: '800', letterSpacing: 0.3},
     body: {padding: 9, gap: spacing.xs},
     title: {color: colors.text, fontWeight: '600', fontSize: 12.5, lineHeight: 16, minHeight: 32},
     price: {color: colors.primary, fontWeight: '800', fontSize: 13.5},

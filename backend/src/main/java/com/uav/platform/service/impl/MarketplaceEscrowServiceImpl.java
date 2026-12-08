@@ -51,14 +51,27 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
             notifications;
 
     @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @Autowired(required = false)
     private com.uav.platform.service.FinancialOutboxService financialEvents;
 
     private void notifyProvider(
             ProviderProfile provider, String title, String content, String refType, Long refId) {
         if (provider == null
                 || provider.getUser() == null
-                || provider.getUser().getId() == null
-                || notifications == null) return;
+                || provider.getUser().getId() == null) return;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    provider.getUser().getId(),
+                    title,
+                    content,
+                    com.uav.platform.enums.NotificationType.PAYMENT,
+                    refType,
+                    refId);
+            return;
+        }
+        if (notifications == null) return;
         var svc = notifications.getIfAvailable();
         if (svc == null) return;
         try {

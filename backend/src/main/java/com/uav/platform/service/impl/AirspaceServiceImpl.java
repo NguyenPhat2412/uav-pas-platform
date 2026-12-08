@@ -85,9 +85,10 @@ public class AirspaceServiceImpl implements AirspaceService {
                     saved.getId() == null ? normalizedCode : saved.getId().toString(),
                     saved.getCode() + ":" + saved.getZoneType());
         }
-        if (notificationBroadcast != null && saved.isActive() && authentication != null) {
-            notificationBroadcast.notifyActor(
-                    authentication.getName(),
+        if (notificationBroadcast != null && saved.isActive()) {
+            String actor = authentication == null ? null : authentication.getName();
+            notificationBroadcast.notifyOperationsStaff(
+                    actor,
                     "Vùng không phận mới: " + saved.getName(),
                     "Đã kích hoạt vùng " + saved.getZoneType() + " (" + saved.getCode() + ").",
                     NotificationType.SYSTEM,
@@ -124,6 +125,16 @@ public class AirspaceServiceImpl implements AirspaceService {
                     "AIRSPACE_ZONE",
                     id.toString(),
                     saved.getCode() + ":" + saved.getZoneType());
+        }
+        if (notificationBroadcast != null && saved.isActive()) {
+            String actor = authentication == null ? null : authentication.getName();
+            notificationBroadcast.notifyOperationsStaff(
+                    actor,
+                    "Cập nhật vùng không phận: " + saved.getName(),
+                    "Vùng " + saved.getZoneType() + " (" + saved.getCode() + ") vừa được cập nhật.",
+                    NotificationType.SYSTEM,
+                    "AIRSPACE",
+                    saved.getId());
         }
         return airspaceMapper.toResponse(saved);
     }

@@ -87,8 +87,8 @@ test('mobile ios-design-review: HIG touch targets, NativeTabs clearance, Vietnam
 test('cross-platform Web ↔ Mobile sync: WebSocket invalidates live state and 409 conflicts self-heal via onSettled', () => {
     const notifications = read('hooks/useNotifications.ts');
     assert.match(notifications, /NOTIFICATION_CREATED/);
-    assert.match(notifications, /q\.queryKey\[0\] === 'marketplace'/);
-    assert.match(notifications, /q\.queryKey\[0\] === 'public'/);
+    assert.match(notifications, /NOTIFICATION_UNREAD_SYNC/);
+    assert.match(notifications, /queryKey:\s*\['marketplace'\]/);
 
     const billing = read('hooks/useCustomerBilling.ts');
     assert.match(billing, /escrowStatus[\s\S]*?'HELD'/);

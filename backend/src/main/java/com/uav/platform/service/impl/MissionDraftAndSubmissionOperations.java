@@ -64,6 +64,7 @@ final class MissionDraftAndSubmissionOperations {
     private final MissionBillingService billing;
     private final MissionMapper missionMapper;
     private final ObjectProvider<NotificationService> notifications;
+    private final NotificationEventOperations notificationEvents;
     private final IMarketplaceListingDao marketplaceListings;
     private final MarketplaceEscrowService marketplaceEscrow;
     private final SystemConfigService systemConfig;
@@ -81,6 +82,7 @@ final class MissionDraftAndSubmissionOperations {
             MissionBillingService billing,
             MissionMapper missionMapper,
             ObjectProvider<NotificationService> notifications,
+            NotificationEventOperations notificationEvents,
             IMarketplaceListingDao marketplaceListings,
             MarketplaceEscrowService marketplaceEscrow,
             SystemConfigService systemConfig,
@@ -96,6 +98,7 @@ final class MissionDraftAndSubmissionOperations {
         this.billing = billing;
         this.missionMapper = missionMapper;
         this.notifications = notifications;
+        this.notificationEvents = notificationEvents;
         this.marketplaceListings = marketplaceListings;
         this.marketplaceEscrow = marketplaceEscrow;
         this.systemConfig = systemConfig;
@@ -425,7 +428,18 @@ final class MissionDraftAndSubmissionOperations {
         if (mission == null
                 || mission.getProvider() == null
                 || mission.getProvider().getUser() == null
-                || notifications == null) return;
+                || mission.getProvider().getUser().getId() == null) return;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    mission.getProvider().getUser().getId(),
+                    title,
+                    content,
+                    type,
+                    "MISSION",
+                    mission.getId());
+            return;
+        }
+        if (notifications == null) return;
         NotificationService svc = notifications.getIfAvailable();
         if (svc == null) return;
         try {

@@ -9,6 +9,7 @@ import com.uav.platform.dto.request.UserQueryRequest;
 import com.uav.platform.dto.response.UserResponse;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.AuditAction;
+import com.uav.platform.enums.NotificationType;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.UserMapper;
@@ -51,6 +52,9 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private ObjectProvider<PermissionService> permissions;
     private SessionTerminationService sessionTermination;
+
+    @Autowired(required = false)
+    private NotificationBroadcastOperations notificationBroadcast;
 
     public UserServiceImpl(IUserDao userDao) {
         this(userDao, null);
@@ -159,6 +163,15 @@ public class UserServiceImpl implements UserService {
         if (sessionTermination != null) sessionTermination.terminateAll(user, actor);
         if (recovery != null) recovery.finish(before);
         record(actor, AuditAction.STATUS_CHANGE, id, "LOCKED");
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyAdmins(
+                    actor,
+                    "Đã khóa tài khoản " + user.getUsername(),
+                    "Quản trị viên " + (actor != null ? actor : "SYSTEM") + " vừa khóa tài khoản người dùng #" + id + ".",
+                    NotificationType.SYSTEM,
+                    "USER",
+                    id);
+        }
     }
 
     @Override
@@ -173,6 +186,15 @@ public class UserServiceImpl implements UserService {
         UserAccountServiceImpl.unlockAccount(user);
         userDao.save(user);
         record(actor, AuditAction.STATUS_CHANGE, id, "UNLOCKED");
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyUser(
+                    user.getId(),
+                    "Tài khoản đã được mở khóa",
+                    "Tài khoản của bạn đã được quản trị viên mở khóa và có thể đăng nhập trở lại.",
+                    NotificationType.SYSTEM,
+                    "USER",
+                    user.getId());
+        }
     }
 
     @Override
@@ -195,6 +217,19 @@ public class UserServiceImpl implements UserService {
         userDao.save(user);
         if (recovery != null) recovery.finish(before);
         record(actor, AuditAction.UPDATE, id, "ROLE:" + previous + "->" + request.role());
+        if (notificationBroadcast != null && previous != request.role()) {
+            notificationBroadcast.notifyUser(
+                    user.getId(),
+                    "Quyền tài khoản đã được cập nhật",
+                    "Vai trò tài khoản của bạn đã thay đổi từ "
+                            + previous
+                            + " sang "
+                            + request.role()
+                            + ".",
+                    NotificationType.SYSTEM,
+                    "USER",
+                    user.getId());
+        }
         return userMapper.toResponse(user);
     }
 

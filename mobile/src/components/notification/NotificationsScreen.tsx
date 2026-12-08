@@ -55,6 +55,17 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
             router.push({pathname: '/customer/invoices/[id]', params: target.params});
             return;
         }
+        if (
+            target.pathname === '/customer/billing' ||
+            target.pathname === '/customer/provider/listings' ||
+            target.pathname === '/customer/provider/wallet' ||
+            target.pathname === '/customer/provider/onboarding' ||
+            target.pathname === '/customer/provider/orders'
+        ) {
+            if (portal !== 'customer') void switchPortal('customer');
+            router.push(target.pathname);
+            return;
+        }
         if (target.pathname === '/operations/sar/[missionId]') {
             if (portal === 'operations' || canUsePortal(user?.role, 'operations')) {
                 if (portal !== 'operations') void switchPortal('operations');
@@ -66,6 +77,13 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
             if (portal === 'operations' || canUsePortal(user?.role, 'operations')) {
                 if (portal !== 'operations') void switchPortal('operations');
                 router.push({pathname: '/operations/support', params: target.params});
+            }
+            return;
+        }
+        if (target.pathname === '/operations/fleet' || target.pathname === '/operations/missions') {
+            if (portal === 'operations' || canUsePortal(user?.role, 'operations')) {
+                if (portal !== 'operations') void switchPortal('operations');
+                router.push(target.pathname);
             }
             return;
         }

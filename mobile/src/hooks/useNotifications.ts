@@ -102,6 +102,56 @@ export interface MobileIncomingNotificationEvent {
     screenPopup: boolean;
 }
 
+function invalidateMobileNotificationDomain(
+    client: ReturnType<typeof useQueryClient>,
+    userId: number,
+    moduleCode?: string | null,
+    referenceType?: string | null,
+) {
+    const mod = (moduleCode ?? '').toUpperCase();
+    const ref = (referenceType ?? '').toUpperCase();
+    const features = new Set<string>();
+    let invalidateMarketplace = false;
+
+    if (mod === 'MISSION' || ref === 'MISSION' || ref === 'PERMIT') {
+        features.add('customer');
+        features.add('orders');
+        features.add('projects');
+        features.add('operations');
+        invalidateMarketplace = true;
+    } else if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER'].includes(ref)) {
+        features.add('customer');
+        features.add('orders');
+        features.add('marketplace');
+        features.add('admin-marketplace');
+        invalidateMarketplace = true;
+    } else if (mod === 'BILLING' || ['INVOICE', 'BILLING', 'QUOTA', 'PAYMENT'].includes(ref)) {
+        features.add('customer');
+        invalidateMarketplace = true;
+    } else if (mod === 'SAR' || ref === 'SAR') {
+        features.add('sar');
+        features.add('operations');
+    } else if (mod === 'MAINTENANCE' || ref === 'MAINTENANCE' || ref === 'REPAIR') {
+        features.add('maintenance');
+        features.add('fleet');
+    } else if (mod === 'AIRSPACE' || ref === 'AIRSPACE') {
+        features.add('airspace');
+        features.add('operations');
+    } else if (mod === 'SUPPORT' || ref === 'SUPPORT') {
+        features.add('operations');
+    } else {
+        features.add('customer');
+        features.add('operations');
+    }
+
+    for (const f of features) {
+        void client.invalidateQueries({queryKey: queryKeys.feature(userId, f)});
+    }
+    if (invalidateMarketplace) {
+        void client.invalidateQueries({queryKey: ['marketplace']});
+    }
+}
+
 export function useRealtimeMobileNotifications(
     onIncoming?: (event: MobileIncomingNotificationEvent) => void,
 ) {
@@ -115,17 +165,20 @@ export function useRealtimeMobileNotifications(
         const feature = queryKeys.feature(userId, 'notifications');
         realtimeWs.syncAccessToken(sessionStore.read()?.accessToken ?? null);
         return realtimeWs.subscribe(frame => {
+            if (frame.type === 'NOTIFICATION_UNREAD_SYNC') {
+                client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount});
+                void client.invalidateQueries({queryKey: [...feature, 'recent']});
+                return;
+            }
             if (frame.type !== 'NOTIFICATION_CREATED') return;
             client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount});
             void client.invalidateQueries({queryKey: [...feature, 'recent']});
-            void client.invalidateQueries({
-                predicate: q =>
-                    (q.queryKey[0] === 'session' &&
-                        q.queryKey[1] === userId &&
-                        q.queryKey[2] !== 'notifications') ||
-                    q.queryKey[0] === 'marketplace' ||
-                    q.queryKey[0] === 'public',
-            });
+            invalidateMobileNotificationDomain(
+                client,
+                userId,
+                frame.notification?.moduleCode,
+                frame.notification?.referenceType,
+            );
             if (onIncoming && frame.notification) {
                 onIncoming({
                     notification: frame.notification,
