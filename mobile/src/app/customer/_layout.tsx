@@ -25,11 +25,10 @@ export default function CustomerLayout() {
     if (status !== 'signed-in' && PRIVATE_CUSTOMER_ROUTE.test(pathname)) {
         return <Redirect href="/login"/>;
     }
-    const isLightStatus = status === 'signed-in' && pathname.endsWith('/account');
     return (
         <AssistantProvider>
             <View style={styles.fill}>
-                <StatusBar style={isLightStatus ? 'light' : 'dark'}/>
+                <StatusBar style="light"/>
                 <Stack screenOptions={detailHeader}>
                     <Stack.Screen name="(tabs)" options={{headerShown: false}}/>
                     <Stack.Screen name="orders/index" options={{title: t('mobile.overnight.navOrders')}}/>

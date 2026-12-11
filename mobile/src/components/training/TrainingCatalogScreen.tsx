@@ -18,12 +18,12 @@ function CourseCard({course, onPress}: { course: TrainingCourseSummary; onPress:
     const documents = course.documentCount ?? 0;
     return (
         <Card onPress={onPress} accessibilityLabel={course.title} style={styles.card}>
-            <View style={styles.cover}>
+            <View style={[styles.cover, !course.coverUrl && styles.coverCompact]}>
                 {course.coverUrl
                     ? <Image source={{uri: course.coverUrl}} style={styles.coverImage} resizeMode="cover" accessibilityIgnoresInvertColors/>
                     : (
                         <View style={styles.coverFallback}>
-                            <GraduationCap size={32} color={colors.slate} strokeWidth={1.5}/>
+                            <GraduationCap size={26} color={colors.primary} strokeWidth={1.6}/>
                             <AppText variant="caption">{categoryLabel(t, course.category)}</AppText>
                         </View>
                     )}
@@ -31,7 +31,6 @@ function CourseCard({course, onPress}: { course: TrainingCourseSummary; onPress:
             </View>
             <View style={styles.body}>
                 <AppText variant="title" numberOfLines={2}>{course.title}</AppText>
-                {course.summary ? <AppText variant="small" numberOfLines={1}>{course.summary}</AppText> : null}
                 {empty ? <AppText variant="caption">{t('mobile.training.noLessons')}</AppText> : (
                     <>
                         <AppText variant="caption">
@@ -58,18 +57,24 @@ export function TrainingCatalogScreen() {
     const query = useTrainingCourses();
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('ALL');
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const courses = useMemo(() => query.data ?? [], [query.data]);
     const categories = useMemo(() => Array.from(new Set(courses.map(course => course.category))), [courses]);
     const visible = courses.filter(course => (category === 'ALL' || course.category === category) && matchesCourseSearch(course, search));
     const completed = courses.filter(course => course.status === 'COMPLETED').length;
 
     return (
-        <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+        <Screen
+            onRefresh={() => {
+                setPullRefreshing(true);
+                void query.refetch().finally(() => setPullRefreshing(false));
+            }}
+            refreshing={pullRefreshing}>
             {courses.length > 0 && <AppText variant="caption">{t('mobile.training.completedCount', {done: completed, total: courses.length})}</AppText>}
             {courses.length > 0 && (
                 <>
-                    <TextField label={t('mobile.training.search')} placeholder={t('mobile.training.search')} value={search} onChangeText={setSearch}
-                               autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search"/>
+                    <TextField placeholder={t('mobile.training.search')} value={search} onChangeText={setSearch}
+                               accessibilityLabel={t('mobile.training.search')} autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search"/>
                     {categories.length > 1 && (
                         <ChipGroup value={category} onChange={setCategory}
                                    options={[{value: 'ALL', label: t('mobile.training.all')}, ...categories.map(value => ({value, label: categoryLabel(t, value)}))]}/>
@@ -90,8 +95,9 @@ export function TrainingCatalogScreen() {
 const styles = StyleSheet.create({
     card: {padding: 0, overflow: 'hidden', gap: 0},
     cover: {aspectRatio: 16 / 9, backgroundColor: colors.slateLight},
+    coverCompact: {aspectRatio: undefined, height: 88},
     coverImage: {width: '100%', height: '100%'},
-    coverFallback: {flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm},
+    coverFallback: {flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.md},
     mandatory: {position: 'absolute', top: spacing.sm, left: spacing.sm, borderRadius: radius.control},
     body: {padding: spacing.lg, gap: spacing.sm},
     cta: {color: colors.primary, fontWeight: '600'},

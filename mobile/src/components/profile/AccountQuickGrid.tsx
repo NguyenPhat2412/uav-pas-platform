@@ -2,7 +2,7 @@ import React from 'react';
 import {Platform, Pressable, StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable} from 'expo-glass-effect';
-import {CreditCard, Ellipsis, GraduationCap, ShieldCheck, UserRound, type LucideIcon} from 'lucide-react-native';
+import {BarChart3, CreditCard, GraduationCap, UserRound, type LucideIcon} from 'lucide-react-native';
 import {AppText, Card} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {colors, radius, spacing} from '@/styles/tokens';
@@ -30,9 +30,8 @@ export function AccountQuickGrid() {
         <View style={styles.grid}>
             <Tile icon={UserRound} label={t('mobile.account.tiles.profile')} onPress={() => router.push('/customer/profile')}/>
             <Tile icon={CreditCard} label={t('mobile.account.tiles.billing')} onPress={() => router.push('/customer/billing')}/>
-            <Tile icon={ShieldCheck} label={t('mobile.account.tiles.security')} onPress={() => router.push('/customer/security')}/>
+            <Tile icon={BarChart3} label={t('mobile.account.analyticsEntry')} onPress={() => router.push('/customer/analytics')}/>
             <Tile icon={GraduationCap} label={t('mobile.account.tiles.training')} onPress={() => router.push('/customer/training')}/>
-            <Tile icon={Ellipsis} label={t('mobile.account.more')} onPress={() => router.push('/customer/account-more')}/>
         </View>
     );
     return glass

@@ -60,14 +60,14 @@ export function ProviderListingCard({
                                     ? colors.primaryLight
                                     : item.moderationStatus === 'REJECTED'
                                       ? colors.dangerLight
-                                      : colors.warningLight
+                                      : colors.slateLight
                             }
                             color={
                                 item.moderationStatus === 'PUBLISHED'
                                     ? colors.primary
                                     : item.moderationStatus === 'REJECTED'
                                       ? colors.danger
-                                      : colors.warning
+                                      : colors.textSecondary
                             }
                         />
                     </View>

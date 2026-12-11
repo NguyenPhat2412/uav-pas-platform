@@ -53,7 +53,7 @@ export function HomeHeroSection() {
                         onSubmit={onSearch}
                         role="search"
                         aria-label={t('publicSite.homeRedesign.searchAria')}
-                        className="flex flex-col gap-2 rounded-panel border border-slate-200 bg-slate-50/80 p-1.5 sm:flex-row sm:items-center"
+                        className="flex flex-col gap-2 rounded-panel border border-slate-200 bg-background p-1.5 sm:flex-row sm:items-center"
                     >
                         <label className="relative flex-1">
                             <span className="sr-only">{t('common.search')}</span>
@@ -100,7 +100,7 @@ export function HomeHeroSection() {
                     {heroTrustVariant === 'treatment' && (
                         <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 p-0 text-xs font-medium text-slate-600">
                             <li className="inline-flex items-center gap-1.5">
-                                <Lock size={13} className="shrink-0 text-slate-800" aria-hidden="true"/>
+                                <Lock size={13} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span>{t('marketplaceShop.heroTrustEscrow')}</span>
                             </li>
                             <li className="inline-flex items-center gap-1.5">
@@ -108,7 +108,7 @@ export function HomeHeroSection() {
                                 <span>{t('marketplaceShop.heroTrustKyc')}</span>
                             </li>
                             <li className="inline-flex items-center gap-1.5">
-                                <ShieldCheck size={13} className="shrink-0 text-slate-800" aria-hidden="true"/>
+                                <ShieldCheck size={13} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span>{t('marketplaceShop.heroTrustWorkflow')}</span>
                             </li>
                         </ul>

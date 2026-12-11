@@ -333,11 +333,9 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
         h.prefs = q(rows);
 
         renderWithProviders(<NotificationModulePrefsCard/>);
-        // Expand accordion (line 47)
-        fireEvent.click(screen.getByRole('button'));
-        // Toggle all interactive switches (muted, screenPopup, mobilePush, email) (lines 109, 130, 152, 173)
+        // Renders one clean ON/OFF switch per row (label left, toggle right — no channel jargon)
         const switches = screen.getAllByRole('switch');
-        expect(switches.length).toBeGreaterThanOrEqual(4);
+        expect(switches.length).toBeGreaterThanOrEqual(1);
         switches.forEach(sw => fireEvent.click(sw));
         expect(h.updatePreference.mutate).toHaveBeenCalled();
         expect(toast.show).toHaveBeenCalled();

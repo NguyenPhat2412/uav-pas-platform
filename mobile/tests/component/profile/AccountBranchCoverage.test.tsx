@@ -170,7 +170,8 @@ describe('AccountScreen & AvatarButton branch coverage', () => {
         for (const b of screen.getAllByRole('button')) fireEvent.click(b);
         await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/operations/missions'));
         expect(router.push).toHaveBeenCalledWith('/customer/provider');
-        expect(router.push).toHaveBeenCalledWith('/customer/analytics');
+        expect(router.push).toHaveBeenCalledWith('/customer/support');
+        expect(router.push).toHaveBeenCalledWith('/customer/account-more');
         uAdmin();
 
         // 3) Signed-in CUSTOMER without role, unreadCount=7

@@ -1,9 +1,9 @@
 import React, {useRef, useState} from 'react';
 import {ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View} from 'react-native';
-import {Stack} from 'expo-router';
+import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {AlertCircle, ArrowUp, Check, CheckCheck, Clock, Trash2} from 'lucide-react-native';
-import {AppText, ChipGroup, LoadingState, ScaledText} from '@/components/ui';
+import {AlertCircle, ArrowUp, Check, CheckCheck, Clock, MessageCircle, Trash2} from 'lucide-react-native';
+import {AppText, Button, ChipGroup, LoadingState, ScaledText} from '@/components/ui';
 import {AssistantMascot} from '@/components/assistant/AssistantMascot';
 import {MobilePlanUpgradeGate} from '@/components/billing/MobilePlanUpgradeGate';
 import {AppBackground} from '@/components/layout/AppBackground';
@@ -77,6 +77,7 @@ function Bubble({
 export function AssistantScreen() {
     const {t} = useI18n();
     const {user} = useAuth();
+    const router = useRouter();
     const insets = useSafeAreaInsets();
     const info = useAssistantInfo();
     const chat = useAssistantChat();
@@ -141,9 +142,9 @@ export function AssistantScreen() {
     const header = (
         <Stack.Screen options={{
             title: t('admin.assistant.title'),
-            headerRight: thread.messages.length ? () => (
+            headerRight: thread.messages.length ? ({tintColor}) => (
                 <Pressable onPress={thread.clear} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('admin.assistant.clear')}>
-                    <Trash2 size={20} color={colors.primary}/>
+                    <Trash2 size={20} color={tintColor ?? colors.primary}/>
                 </Pressable>
             ) : undefined,
         }}/>
@@ -154,9 +155,14 @@ export function AssistantScreen() {
         return (
             <View style={[styles.screen, styles.center]}>
                 {header}
-                <AssistantMascot size={88}/>
-                <AppText variant="title">{t('admin.assistant.offTitle')}</AppText>
+                <AssistantMascot size={84}/>
+                <AppText variant="title" style={styles.centerText}>{t('admin.assistant.offTitle')}</AppText>
                 <AppText variant="small" style={styles.centerText}>{t('admin.assistant.offBodyUser')}</AppText>
+                <Button
+                    icon={MessageCircle}
+                    label={t('mobile.shop.liveCoordinatorTitle')}
+                    onPress={() => router.replace('/customer/support')}
+                />
             </View>
         );
     }

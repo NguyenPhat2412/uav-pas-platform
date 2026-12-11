@@ -66,7 +66,7 @@ export function ListingStickyActionBar({
                     accessibilityLabel={t('planGate.upgradeCta', {plan: upgradePlan})}
                     onPress={onUpgradePress}
                     style={({pressed}) => [styles.upgradeBtn, pressed && styles.pressed]}>
-                    <Crown size={18} color={colors.warning} fill={colors.amberBorder}/>
+                    <Crown size={18} color={colors.primary}/>
                     <View style={styles.checkoutTextCol}>
                         <ScaledText
                             style={styles.upgradeTitle}
@@ -154,9 +154,9 @@ const styles = StyleSheet.create({
         flex: 1,
         minHeight: 50,
         borderRadius: radius.control,
-        backgroundColor: colors.warningLight,
+        backgroundColor: colors.primaryLight,
         borderWidth: 1.5,
-        borderColor: colors.amberBorder,
+        borderColor: colors.primarySoftBorder,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -164,8 +164,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.xs6,
     },
-    upgradeTitle: {color: colors.warning, fontSize: font.small, fontWeight: '800', lineHeight: 16},
-    upgradeSub: {color: colors.amberText, fontSize: font.caption, fontWeight: '600', lineHeight: 15},
+    upgradeTitle: {color: colors.primary, fontSize: font.small, fontWeight: '800', lineHeight: 16},
+    upgradeSub: {color: colors.textSecondary, fontSize: font.caption, fontWeight: '600', lineHeight: 15},
     checkoutTextCol: {alignItems: 'flex-start', flexShrink: 1},
     checkoutTitle: {color: colors.white, fontSize: font.small, fontWeight: '700', lineHeight: 16},
     checkoutPrice: {color: colors.primaryLight, fontSize: font.caption, fontWeight: '700', lineHeight: 15},

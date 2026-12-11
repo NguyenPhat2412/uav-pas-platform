@@ -132,14 +132,14 @@ export function MobileMissionMarketplaceCard({
                                 ? colors.dangerLight
                                 : escrowStatus === 'HELD' || escrowStatus === 'RELEASED'
                                   ? colors.primaryLight
-                                  : colors.warningLight
+                                  : colors.slateLight
                         }
                         color={
                             escrowStatus === 'DISPUTED'
                                 ? colors.danger
                                 : escrowStatus === 'HELD' || escrowStatus === 'RELEASED'
                                   ? colors.primary
-                                  : colors.warning
+                                  : colors.textSecondary
                         }
                     />
                 }
@@ -253,7 +253,7 @@ export function MobileMissionMarketplaceCard({
                                     </AppText>
                                 </View>
                                 <View style={styles.metaRow}>
-                                    <Star size={13} color={colors.warning}/>
+                                    <Star size={13} color={colors.primary} fill={colors.primary}/>
                                     <AppText variant="caption">
                                         {Number(bid.providerRatingAvg || 0).toFixed(1)}
                                     </AppText>

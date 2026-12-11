@@ -104,7 +104,6 @@ export function PlanCards({detailed = false}: { detailed?: boolean }) {
                             </div>
                             <div>
                                 <h3 className="m-0 text-xl font-extrabold text-foreground">{plan.name}</h3>
-                                <p className="m-0 mt-1 text-xs font-semibold text-slate-500">{plan.subtitle}</p>
                             </div>
                             <div className={`border-y py-4 ${featured ? 'border-primary/20' : 'border-slate-100'}`}>
                                 <div className="flex flex-wrap items-baseline gap-2 tabular-nums">
@@ -137,9 +136,6 @@ export function PlanCards({detailed = false}: { detailed?: boolean }) {
                                     </div>
                                 </dl>
                             </div>
-                            {detailed && (
-                                <p className="m-0 text-xs leading-relaxed text-slate-600">{plan.targetAudience}</p>
-                            )}
                             <ul className="m-0 flex-1 list-none space-y-2 p-0 text-sm text-slate-700">
                                 {(detailed ? plan.highlights : plan.highlights.slice(0, 3)).map(item => (
                                     <li key={item} className="flex items-start gap-2">

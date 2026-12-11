@@ -107,16 +107,13 @@ export function ContactTopicPicker({
                             >
                                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                             </span>
-                            <span className="min-w-0">
+                            <span className="min-w-0 self-center">
                                 <span
                                     className={`block text-xs font-bold leading-snug ${
                                         active ? 'text-primary' : 'text-slate-900'
                                     }`}
                                 >
                                     {t(item.labelKey)}
-                                </span>
-                                <span className="mt-0.5 block truncate text-[11px] text-slate-500">
-                                    {t(item.hintKey)}
                                 </span>
                             </span>
                         </button>

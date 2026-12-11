@@ -15,28 +15,24 @@ export function HowItWorksPageView() {
             role: t('publicSite.howItWorksPage.s1Role'),
             icon: Search,
             title: t('publicSite.howItWorksPage.s1Title'),
-            short: t('publicSite.howItWorksPage.s1Short'),
         },
         {
             number: '02',
             role: t('publicSite.howItWorksPage.s2Role'),
             icon: MapPin,
             title: t('publicSite.howItWorksPage.s2Title'),
-            short: t('publicSite.howItWorksPage.s2Short'),
         },
         {
             number: '03',
             role: t('publicSite.howItWorksPage.s3Role'),
             icon: ShieldCheck,
             title: t('publicSite.howItWorksPage.s3Title'),
-            short: t('publicSite.howItWorksPage.s3Short'),
         },
         {
             number: '04',
             role: t('publicSite.howItWorksPage.s4Role'),
             icon: PackageCheck,
             title: t('publicSite.howItWorksPage.s4Title'),
-            short: t('publicSite.howItWorksPage.s4Short'),
         },
     ];
 
@@ -59,13 +55,10 @@ export function HowItWorksPageView() {
                         <h1 className="m-0 text-2xl font-black tracking-tight text-foreground sm:text-4xl">
                             {keepVietnamesePhrases(t('publicSite.howItWorksPage.title'))}
                         </h1>
-                        <p className="m-0 text-sm leading-relaxed text-slate-600">
-                            {t('publicSite.howItWorksPage.intro')}
-                        </p>
                     </div>
 
                     <ol className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
-                        {steps.map(({number, role, icon: Icon, title, short}) => (
+                        {steps.map(({number, role, icon: Icon, title}) => (
                             <li key={number} className="flex flex-col gap-3 rounded-panel border border-slate-200 bg-white p-5 shadow-2xs">
                                 <div className="flex items-center justify-between">
                                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-uav-red-light text-primary">
@@ -76,7 +69,6 @@ export function HowItWorksPageView() {
                                     </span>
                                 </div>
                                 <h2 className="m-0 text-base font-bold text-slate-900">{keepVietnamesePhrases(title)}</h2>
-                                <p className="m-0 text-xs leading-relaxed text-slate-600">{short}</p>
                             </li>
                         ))}
                     </ol>

@@ -35,8 +35,8 @@ function StarRow({
                             style={({pressed}) => [styles.starBtn, pressed && styles.pressed]}>
                             <Star
                                 size={18}
-                                color={active ? colors.warning : colors.inputBorder}
-                                fill={active ? colors.warning : 'transparent'}
+                                color={active ? colors.primary : colors.inputBorder}
+                                fill={active ? colors.primary : 'transparent'}
                             />
                         </Pressable>
                     );
@@ -110,13 +110,12 @@ export function CustomerHandoverReviewCard({
                                 : t('capabilities.review.pendingBadge')
                         }
                         background={
-                            review?.reviewed && review.deliverablesAccepted ? colors.slateLight : colors.warningLight
+                            review?.reviewed && review.deliverablesAccepted ? colors.slateDark : colors.primaryLight
                         }
-                        color={review?.reviewed && review.deliverablesAccepted ? colors.slateDark : colors.warning}
+                        color={review?.reviewed && review.deliverablesAccepted ? colors.white : colors.primary}
                     />
                 }
             />
-            <AppText variant="caption">{t('capabilities.review.subtitle')}</AppText>
 
             <StarRow
                 label={t('capabilities.review.overallRating')}

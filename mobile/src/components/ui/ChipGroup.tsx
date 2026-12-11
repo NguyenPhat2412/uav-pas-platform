@@ -55,7 +55,7 @@ export function ChipGroup<T extends string>({options, value, onChange, wrap = fa
                 accessibilityState={{selected: active}}>
                 <GlassSurface
                     interactive
-                    tint={active ? colors.slateDark : colors.slateLight}
+                    tint={active ? colors.primary : colors.slateLight}
                     style={[styles.chip, wrap && styles.chipWrapItem, liquidGlass && styles.chipGlass]}
                     fallback={active ? styles.chipActive : undefined}>
                     <ChipLabel numberOfLines={1} style={[styles.chipText, active && styles.chipTextActive]}>
@@ -79,10 +79,10 @@ const styles = StyleSheet.create({
     chipsWrap: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     chip: {
         borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
-        paddingHorizontal: spacing.md, paddingVertical: spacing.sm, maxWidth: '100%',
+        paddingHorizontal: spacing.sm + 4, paddingVertical: spacing.xs6, maxWidth: '100%',
     },
     chipWrapItem: {paddingHorizontal: spacing.md, paddingVertical: spacing.xs6},
-    chipActive: {backgroundColor: colors.slateDark, borderColor: colors.slateDark},
+    chipActive: {backgroundColor: colors.primary, borderColor: colors.primary},
     chipGlass: {borderWidth: 0, backgroundColor: 'transparent', borderRadius: 999},
     chipText: {fontSize: font.small, color: colors.text, fontWeight: '500', flexShrink: 1},
     chipTextActive: {color: colors.white},

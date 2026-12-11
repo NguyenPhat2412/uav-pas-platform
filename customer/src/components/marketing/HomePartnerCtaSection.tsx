@@ -17,7 +17,7 @@ export function HomePartnerCtaSection() {
     return (
         <section
             aria-labelledby="home-partner-heading"
-            className="bg-slate-50/70 py-9 sm:py-12"
+            className="bg-background py-9 sm:py-12"
         >
             <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-7 lg:flex-row lg:items-center">
@@ -29,7 +29,7 @@ export function HomePartnerCtaSection() {
                             {benefits.map(({icon: Icon, label}) => (
                                 <li
                                     key={label}
-                                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+                                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-background px-3 py-1.5 text-xs font-semibold text-slate-800"
                                 >
                                     <Icon size={14} className="shrink-0 text-primary" aria-hidden="true"/>
                                     <span>{label}</span>

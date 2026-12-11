@@ -11,6 +11,7 @@ import {
 } from '@/components/ui';
 import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {signInErrorText} from '@/forms/sign-in-flow';
+import {useAssistantInfo} from '@/hooks/useAssistant';
 import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
 import {useSupportOutboxMobile} from '@/hooks/useSupportOutboxMobile';
 import {useAuth} from '@/providers/AuthContext';
@@ -25,7 +26,7 @@ import {cardShadow, colors, font, radius, spacing} from '@/styles/tokens';
 const TOPIC_CHIPS = SUPPORT_TOPIC_OPTIONS.map(option => ({value: option.value, label: option.label}));
 
 function resolveStatusTone(status: SupportThreadStatus, t: (key: string) => string) {
-    if (status === 'IN_PROGRESS') return {label: t('mobile.support.statusInProgress'), background: colors.warningLight, color: colors.warning};
+    if (status === 'IN_PROGRESS') return {label: t('mobile.support.statusInProgress'), background: colors.primaryLight, color: colors.primary};
     if (status === 'RESOLVED') return {label: t('mobile.support.statusResolved'), background: colors.slateLight, color: colors.slateDark};
     return {label: t('mobile.support.statusOpen'), background: colors.primaryLight, color: colors.primary};
 }
@@ -63,6 +64,8 @@ export function PublicSupportSheetScreen() {
         hydrated, visitorToken, session, wsConnected, adminTyping, notifyVisitorTyping,
         isLoading, refetch, startThread, sendMessage, resetSession,
     } = usePublicSupportSession(isActiveRoute);
+    const assistantInfo = useAssistantInfo();
+    const showAiEntry = isCustomerSupport && status === 'signed-in' && Boolean(assistantInfo.data?.enabled);
 
     const [refreshing, setRefreshing] = useState(false);
     const [topic, setTopic] = useState<SupportTopic>('GENERAL_SUPPORT');
@@ -149,11 +152,11 @@ export function PublicSupportSheetScreen() {
 
     return (
         <Screen onRefresh={() => void handleRefresh()} refreshing={refreshing} contentStyle={styles.scrollClearance}>
-            {isCustomerSupport && (
+            {showAiEntry && (
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('mobile.shop.aiSupportOpenBtn')}
-                    onPress={() => router.push(status === 'signed-in' ? '/customer/assistant' : '/login')}
+                    onPress={() => router.push('/customer/assistant')}
                     style={({pressed}) => [pressed && styles.pressed]}>
                     <BrandGradientBox variant="brand" style={styles.aiCompact}>
                         <View style={styles.aiMascotBox}>
@@ -171,10 +174,6 @@ export function PublicSupportSheetScreen() {
                     </BrandGradientBox>
                 </Pressable>
             )}
-
-            <SupportFaqCard/>
-
-            <MobileSupportContactCard/>
 
             {!hydrated || (Boolean(visitorToken) && isLoading && !session) ? (
                 <LoadingState/>
@@ -257,6 +256,10 @@ export function PublicSupportSheetScreen() {
                     </Card>
                 </>
             )}
+
+            <SupportFaqCard/>
+
+            <MobileSupportContactCard/>
         </Screen>
     );
 }

@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
-import {BadgeCheck, Building2, Edit3, Package, Save, Store, Wallet, X} from 'lucide-react-native';
+import {BadgeCheck, Edit3, Package, Save, Store, Wallet, X} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, SectionTitle, TextField} from '@/components/ui';
 import {useMyProviderProfile} from '@/hooks/useProviderStudio';
 import {useBillingProfile, useUpdateBillingProfile} from '@/hooks/useProfile';
@@ -74,7 +74,6 @@ export function MobileBillingProfileCard() {
                     ) : null
                 }
             />
-            <AppText variant="small">{t('publicSite.profileHub.mobileOrgSubtitle')}</AppText>
 
             {query.isPending ? (
                 <AppText variant="small">{t('enterprise.loading')}</AppText>
@@ -144,10 +143,6 @@ export function MobileBillingProfileCard() {
                             </AppText>
                         </View>
                     ))}
-                    <View style={styles.metaNote}>
-                        <Building2 size={14} color={colors.primary}/>
-                        <AppText variant="caption" style={styles.flexText}>{t('enterprise.invoiceNote')}</AppText>
-                    </View>
                 </View>
             ) : null}
         </Card>
@@ -177,19 +172,21 @@ export function MobileSellerDossierCard() {
             return (
                 <Badge
                     label={t('publicSite.profileHub.sellerStatusPending')}
-                    background={colors.warningLight}
-                    color={colors.warning}
+                    background={colors.primaryLight}
+                    color={colors.primary}
                 />
             );
         }
         return <Badge label={t('publicSite.profileHub.sellerStatusDraft')}/>;
     };
 
+    if (isPending || !provider) {
+        return null;
+    }
+
     return (
         <Card>
-            <SectionTitle title={t('publicSite.profileHub.sellerCardTitle')}/>
-            {!isPending && badge()}
-            <AppText variant="small">{t('publicSite.profileHub.sellerCardDesc')}</AppText>
+            <SectionTitle title={t('publicSite.profileHub.sellerCardTitle')} action={badge()}/>
 
             {provider ? (
                 <View style={styles.summaryBox}>

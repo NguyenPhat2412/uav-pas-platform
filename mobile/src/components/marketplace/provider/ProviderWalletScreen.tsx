@@ -2,10 +2,6 @@ import React, {useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {ArrowDownToLine, Receipt, Wallet} from 'lucide-react-native';
 import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/shared/IllustrativeDisclaimer';
-import {
     AppText,
     Badge,
     Button,
@@ -42,6 +38,7 @@ export function ProviderWalletScreen() {
 
     const [amountInput, setAmountInput] = useState('');
     const [note, setNote] = useState('');
+    const [pullRefreshing, setPullRefreshing] = useState(false);
 
     if (walletQuery.isPending && !walletQuery.data) {
         return (
@@ -101,17 +98,23 @@ export function ProviderWalletScreen() {
     const payouts = wallet?.payouts ?? [];
     const transactions = wallet?.recentTransactions ?? [];
 
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await walletQuery.refetch();
+        } finally {
+            setPullRefreshing(false);
+        }
+    };
+
     return (
         <Screen
-            onRefresh={() => void walletQuery.refetch()}
-            refreshing={walletQuery.isRefetching}>
+            onRefresh={() => void handleRefresh()}
+            refreshing={pullRefreshing}>
             <GlassSurface style={styles.heroGlass} fallback={styles.heroFallback}>
-                <View style={styles.rowBetween}>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {t('mobile.provider.availableBalance')}
-                    </AppText>
-                    <IllustrativeBadge/>
-                </View>
+                <AppText variant="caption" numberOfLines={1}>
+                    {t('mobile.provider.availableBalance')}
+                </AppText>
                 <AppText variant="display" style={styles.price} numberOfLines={1} adjustsFontSizeToFit>
                     {formatVndCompact(available)}
                 </AppText>
@@ -129,12 +132,11 @@ export function ProviderWalletScreen() {
                         </AppText>
                     </View>
                 </View>
-                <AppText variant="caption">
-                    {t('mobile.provider.feeBanner', {fee: feePct})}
-                    {wallet?.bankName
-                        ? ` · ${wallet.bankName}${wallet.bankAccountNumber ? ` · ${wallet.bankAccountNumber}` : ''}`
-                        : ''}
-                </AppText>
+                {wallet?.bankName ? (
+                    <AppText variant="caption">
+                        {wallet.bankName}{wallet.bankAccountNumber ? ` · ${wallet.bankAccountNumber}` : ''} · {feePct}%
+                    </AppText>
+                ) : null}
             </GlassSurface>
 
             <Card>
@@ -193,17 +195,17 @@ export function ProviderWalletScreen() {
                                 label={payoutStatusLabel(item.status)}
                                 background={
                                     item.status === 'PAID'
-                                        ? colors.primaryLight
+                                        ? colors.slateDark
                                         : item.status === 'REJECTED'
                                           ? colors.dangerLight
-                                          : colors.warningLight
+                                          : colors.primaryLight
                                 }
                                 color={
                                     item.status === 'PAID'
-                                        ? colors.primary
+                                        ? colors.white
                                         : item.status === 'REJECTED'
                                           ? colors.danger
-                                          : colors.warning
+                                          : colors.primary
                                 }
                             />
                         </View>
@@ -251,7 +253,6 @@ export function ProviderWalletScreen() {
                     </Card>
                 ))
             )}
-            <IllustrativeFooterNote/>
         </Screen>
     );
 }

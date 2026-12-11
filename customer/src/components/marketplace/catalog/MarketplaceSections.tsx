@@ -22,44 +22,29 @@ export function MarketplaceTrustBar() {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <article className="uav-bezel">
-                        <div className="uav-bezel-core h-full p-5">
-                            <div className="flex items-center gap-2.5">
-                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
-                                    <Lock size={17} aria-hidden="true"/>
-                                </span>
-                                <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card1Title')}</h3>
-                            </div>
-                            <p className="m-0 mt-2.5 text-xs leading-relaxed text-slate-600">
-                                {t('publicSite.trust.card1Desc')}
-                            </p>
+                        <div className="uav-bezel-core flex h-full items-center gap-2.5 p-4">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
+                                <Lock size={17} aria-hidden="true"/>
+                            </span>
+                            <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card1Title')}</h3>
                         </div>
                     </article>
 
                     <article className="uav-bezel">
-                        <div className="uav-bezel-core h-full p-5">
-                            <div className="flex items-center gap-2.5">
-                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
-                                    <CheckCircle2 size={17} aria-hidden="true"/>
-                                </span>
-                                <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card2Title')}</h3>
-                            </div>
-                            <p className="m-0 mt-2.5 text-xs leading-relaxed text-slate-600">
-                                {t('publicSite.trust.card2Desc')}
-                            </p>
+                        <div className="uav-bezel-core flex h-full items-center gap-2.5 p-4">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
+                                <CheckCircle2 size={17} aria-hidden="true"/>
+                            </span>
+                            <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card2Title')}</h3>
                         </div>
                     </article>
 
                     <article className="uav-bezel">
-                        <div className="uav-bezel-core h-full p-5">
-                            <div className="flex items-center gap-2.5">
-                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
-                                    <ShieldCheck size={17} aria-hidden="true"/>
-                                </span>
-                                <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card3Title')}</h3>
-                            </div>
-                            <p className="m-0 mt-2.5 text-xs leading-relaxed text-slate-600">
-                                {t('publicSite.trust.card3Desc')}
-                            </p>
+                        <div className="uav-bezel-core flex h-full items-center gap-2.5 p-4">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
+                                <ShieldCheck size={17} aria-hidden="true"/>
+                            </span>
+                            <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card3Title')}</h3>
                         </div>
                     </article>
                 </div>
@@ -82,9 +67,6 @@ export function MarketplaceDiptychCta() {
                         <h2 className="m-0 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
                             {t('publicSite.diptych.buyerTitle')}
                         </h2>
-                        <p className="m-0 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                            {t('publicSite.diptych.buyerDesc')}
-                        </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3 pt-2">
                         <Link
@@ -112,9 +94,6 @@ export function MarketplaceDiptychCta() {
                             <h2 className="m-0 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                                 {t('publicSite.diptych.sellerTitle')}
                             </h2>
-                            <p className="m-0 text-xs leading-relaxed text-slate-600">
-                                {t('publicSite.diptych.sellerDesc')}
-                            </p>
                         </div>
                         <div className="relative aspect-[4/3] overflow-hidden rounded-panel border border-slate-200 bg-slate-900 sm:col-span-5">
                             <Image

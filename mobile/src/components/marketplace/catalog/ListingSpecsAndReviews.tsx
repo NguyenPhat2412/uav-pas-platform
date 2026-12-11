@@ -111,8 +111,8 @@ export function ListingSpecsAndReviews({
                             <Badge
                                 icon={Star}
                                 label={`${rev.overallRating ?? 5}/5`}
-                                background={colors.warningLight}
-                                color={colors.warning}
+                                background={colors.primaryLight}
+                                color={colors.primary}
                             />
                         </View>
                         {rev.comment ? <AppText variant="small">{rev.comment}</AppText> : null}

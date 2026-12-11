@@ -44,17 +44,6 @@ export default function ContactPage() {
                                 {keepVietnamesePhrases('Tư vấn dịch vụ bay và hỗ trợ điều phối nhiệm vụ.')}
                             </h1>
 
-                            <div className="space-y-4 border-t border-white/15 pt-5 text-xs">
-                                <div>
-                                    <p className="font-bold text-rose-300">Điều phối nhiệm vụ &amp; Gói cước</p>
-                                    <p className="mt-0.5 text-slate-300">Tư vấn cấu hình cảm biến, độ phân giải GSD, hạn mức giờ bay và phương án triển khai phù hợp cho khu vực khảo sát của bạn.</p>
-                                </div>
-                                <div>
-                                    <p className="font-bold text-rose-300">Cấp tài khoản vận hành nội bộ</p>
-                                    <p className="mt-0.5 text-slate-300">Tài khoản khách hàng có thể tự đăng ký trực tuyến. Tài khoản Phi công và Điều phối viên do Quản trị hệ thống xét duyệt và cấp phát.</p>
-                                </div>
-                            </div>
-
                             <ContactDirectChannels/>
                         </div>
 
@@ -85,9 +74,6 @@ export default function ContactPage() {
                             <h2 className="text-2xl font-black tracking-tight text-slate-900">
                                 Gửi yêu cầu tư vấn &amp; điều phối
                             </h2>
-                            <p className="text-xs text-slate-500">
-                                Để lại nhu cầu khảo sát hoặc câu hỏi kỹ thuật; bạn cũng có thể đăng nhập Cổng Khách hàng để khởi tạo vùng bay trực tiếp trên bản đồ GIS.
-                            </p>
                         </div>
 
                         <ContactQuickForm/>

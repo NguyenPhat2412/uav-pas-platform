@@ -88,8 +88,15 @@ describe('project screens', () => {
     });
 
     test('list: search, totals and navigation; signed-out and empty', () => {
+        h.list = q(page([
+            project(),
+            project({id: 6, name: 'Kho Đông Anh', areaGeoJson: null, activeSubscriptionCount: 0, missionCount: 0, status: 'ARCHIVED'}),
+            project({id: 7, name: 'Khu CNC Hòa Lạc'}),
+            project({id: 8, name: 'Cảng Cát Lái'}),
+        ]));
         renderWithProviders(<ProjectListScreen/>);
         fireEvent.change(screen.getAllByRole('textbox')[0], {target: {value: 'Ba Vì'}});
+        fireEvent.click(screen.getByText('Nông trại Ba Vì'));
         pressAll();
         expect(router.push).toHaveBeenCalled();
         authState.user = null;

@@ -45,6 +45,7 @@ export function ProjectListScreen() {
     const router = useRouter();
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<ProjectFilter>('ALL');
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const query = useProjectList(search);
     const {refetch: refetchProjects} = query;
     const listingsQuery = usePublicListings({sortBy: 'featured', size: 4});
@@ -90,10 +91,10 @@ export function ProjectListScreen() {
     return (
         <Screen
             onRefresh={() => {
-                void query.refetch();
-                void listingsQuery.refetch();
+                setPullRefreshing(true);
+                void Promise.allSettled([query.refetch(), listingsQuery.refetch()]).finally(() => setPullRefreshing(false));
             }}
-            refreshing={query.isRefetching}>
+            refreshing={pullRefreshing}>
             <Stack.Screen
                 options={{
                     headerRight: () => (
@@ -106,28 +107,25 @@ export function ProjectListScreen() {
                 }}
             />
 
-            <View style={styles.statsRow}>
-                <Card style={styles.statTile}>
-                    <ScaledText style={styles.statVal}>{totals.count}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsTotal')}</AppText>
-                </Card>
-                <Card style={styles.statTile}>
-                    <ScaledText style={[styles.statVal, styles.statPrimary]}>{totals.subs}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsActive')}</AppText>
-                </Card>
-                <Card style={styles.statTile}>
-                    <ScaledText style={styles.statVal}>{totals.orders}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsOrders')}</AppText>
-                </Card>
+            <View style={styles.summaryStrip}>
+                <ScaledText style={styles.summaryText} numberOfLines={1}>
+                    <ScaledText style={styles.summaryStrong}>{totals.count}</ScaledText> {t('mobile.shop.projectStatsTotal').toLowerCase()}
+                    {' · '}
+                    <ScaledText style={styles.summaryPrimary}>{totals.subs}</ScaledText> {t('mobile.shop.projectStatsActive').toLowerCase()}
+                    {' · '}
+                    <ScaledText style={styles.summaryStrong}>{totals.orders}</ScaledText> {t('mobile.shop.projectStatsOrders').toLowerCase()}
+                </ScaledText>
             </View>
 
             <View style={styles.controls}>
-                <TextField
-                    placeholder={t('mobile.overnight.projectNamePlaceholder')}
-                    value={search}
-                    onChangeText={setSearch}
-                    clearButtonMode="while-editing"
-                />
+                {projects.length >= 4 || search.length > 0 ? (
+                    <TextField
+                        placeholder={t('common.search')}
+                        value={search}
+                        onChangeText={setSearch}
+                        clearButtonMode="while-editing"
+                    />
+                ) : null}
                 <ChipGroup<ProjectFilter>
                     value={filter}
                     onChange={setFilter}
@@ -220,7 +218,7 @@ export function ProjectListScreen() {
                 })
             )}
 
-            {recommended.length > 0 ? (
+            {projects.length === 0 && recommended.length > 0 ? (
                 <View style={styles.recSection}>
                     <SectionTitle
                         title={t('mobile.shop.projectRecommendTitle')}
@@ -251,10 +249,17 @@ export function ProjectListScreen() {
 }
 
 const styles = StyleSheet.create({
-    statsRow: {flexDirection: 'row', gap: spacing.sm},
-    statTile: {flex: 1, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center', gap: spacing.xxs},
-    statVal: {fontSize: 20, fontWeight: '800', color: colors.text},
-    statPrimary: {color: colors.primary},
+    summaryStrip: {
+        backgroundColor: colors.surface,
+        borderRadius: radius.control,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.border,
+        paddingHorizontal: spacing.md,
+        paddingVertical: spacing.xs6 + 2,
+    },
+    summaryText: {fontSize: 12.5, color: colors.textSecondary, fontWeight: '500'},
+    summaryStrong: {fontWeight: '800', color: colors.text},
+    summaryPrimary: {fontWeight: '800', color: colors.primary},
     controls: {gap: spacing.sm},
     projectCard: {padding: spacing.sm + 2, gap: 0},
     cardMain: {flexDirection: 'row', gap: spacing.md, alignItems: 'center'},

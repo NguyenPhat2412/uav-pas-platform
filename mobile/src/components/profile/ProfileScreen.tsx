@@ -37,9 +37,9 @@ function ProfileForm({profile, onReload}: { profile: CustomerProfile; onReload: 
         <Card>
             <SectionTitle title={t('profile.personalInfo')}/>
             <TextField label={t('profile.fullName')} optional value={fields.fullName} onChangeText={fullName => setFields({...fields, fullName})} maxLength={100}
-                       hint={t('profile.nameHint')} error={errors.fullName} autoComplete="name" textContentType="name"/>
+                       error={errors.fullName} autoComplete="name" textContentType="name"/>
             <TextField label={t('profile.phone')} required value={fields.phoneNumber} onChangeText={phoneNumber => setFields({...fields, phoneNumber})} maxLength={20}
-                       hint={t('profile.phoneHint')} error={errors.phoneNumber} keyboardType="phone-pad" autoComplete="tel"/>
+                       error={errors.phoneNumber} keyboardType="phone-pad" autoComplete="tel"/>
             {message ? <AppText variant="small" style={styles.error}>{message.text}</AppText> : null}
             {message?.conflict && <Button label={t('profile.loadLatest')} icon={RefreshCw} tone="secondary" onPress={onReload}/>}
             <Button label={update.isPending ? t('profile.saving') : t('profile.saveChanges')} icon={Save} loading={update.isPending} onPress={save}/>
@@ -53,16 +53,22 @@ export function ProfileScreen() {
     const pathname = usePathname();
     const {profile} = useProfile();
     const billing = useBillingProfile();
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const isCustomerPortal = pathname.startsWith('/customer');
     if (profile.isPending) return <Screen><LoadingState label={t('profile.loading')}/></Screen>;
     if (!profile.data) return <Screen><ErrorState message={t('profile.loadError')} retryLabel={t('common.retry')} onRetry={() => void profile.refetch()}/></Screen>;
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await Promise.all([profile.refetch(), billing.refetch()]);
+        } finally {
+            setPullRefreshing(false);
+        }
+    };
     return (
         <Screen
-            refreshing={profile.isRefetching || billing.isRefetching}
-            onRefresh={() => {
-                void profile.refetch();
-                void billing.refetch();
-            }}
+            refreshing={pullRefreshing}
+            onRefresh={() => void handleRefresh()}
         >
             {/* Keyed by revision: loading the latest version replaces the draft. */}
             <ProfileForm key={profile.data.revision} profile={profile.data} onReload={() => void profile.refetch()}/>
@@ -74,11 +80,7 @@ export function ProfileScreen() {
                 <AppText>{user?.username}</AppText>
                 <AppText variant="caption">Email</AppText>
                 <AppText>{user?.email}</AppText>
-                <AppText variant="caption">{t('profile.readonlyNote')}</AppText>
             </Card>
-            <AppText variant="caption" style={styles.version}>
-                NguyenPhat2412 · UAV PAS
-            </AppText>
         </Screen>
     );
 }

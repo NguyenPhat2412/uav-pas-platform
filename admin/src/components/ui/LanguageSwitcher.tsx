@@ -12,7 +12,8 @@ export function LanguageSwitcher({className}: LanguageSwitcherProps) {
     return <LanguageSelect value={locale} onChange={setLocale} className={className}
                            options={supportedLocales.map(value => ({
                                value,
+                               shortLabel: value.toUpperCase(),
                                label: localeMetaMap[value].nativeName,
-                               flag: <LocaleFlag code={value}/>
+                               flag: <LocaleFlag code={value}/>,
                            }))}/>;
 }

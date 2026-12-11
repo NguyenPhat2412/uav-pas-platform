@@ -228,7 +228,7 @@ export function MissionDetailScreen() {
                 </View>
                 {isPastSchedule && (
                     <Pressable onPress={submit} accessibilityRole="button" style={styles.pastNotice}>
-                        <AlertTriangle size={15} color={colors.warning}/>
+                        <AlertTriangle size={15} color={colors.primary}/>
                         <AppText variant="caption" style={styles.pastNoticeText}>{t('mobile.missions.pastStartWarning')}</AppText>
                     </Pressable>
                 )}
@@ -342,9 +342,9 @@ const styles = StyleSheet.create({
     meta: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
     pastNotice: {
         flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm,
-        borderRadius: radius.control, backgroundColor: colors.warningLight,
+        borderRadius: radius.control, backgroundColor: colors.primaryLight,
     },
-    pastNoticeText: {flex: 1, color: colors.warning, fontWeight: '600'},
+    pastNoticeText: {flex: 1, color: colors.primary, fontWeight: '600'},
     map: {height: 152, borderRadius: radius.control, overflow: 'hidden', marginTop: spacing.xs},
     file: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm},
     event: {flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.xs},

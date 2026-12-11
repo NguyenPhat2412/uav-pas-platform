@@ -81,7 +81,7 @@ export function FeaturedServicesStrip({items}: { items: MarketplaceListing[] }) 
                                 </View>
                                 {requiredPlan ? (
                                     <View style={styles.crownBadge}>
-                                        <Crown size={10} color={colors.amberBorder}/>
+                                        <Crown size={10} color={colors.white}/>
                                         <ScaledText style={styles.crownBadgeText} numberOfLines={1}>
                                             {shortPlanTierLabel(requiredPlan)}
                                         </ScaledText>
@@ -100,7 +100,7 @@ export function FeaturedServicesStrip({items}: { items: MarketplaceListing[] }) 
                                     {formatVndCompact(item.basePriceVnd)}/{unit}
                                 </ScaledText>
                                 <View style={styles.meta}>
-                                    <Star size={11} color={colors.warning} fill={colors.warning}/>
+                                    <Star size={11} color={colors.primary} fill={colors.primary}/>
                                     <ScaledText style={styles.metaText} numberOfLines={1}>
                                         {rating} · {t('mobile.shop.bookedCount', {count: item.bookingCount ?? 0})}
                                     </ScaledText>
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         backgroundColor: colors.overlayPill,
     },
-    crownBadgeText: {color: colors.amberBorder, fontSize: 9, fontWeight: '800', letterSpacing: 0.3},
+    crownBadgeText: {color: colors.white, fontSize: 9, fontWeight: '800', letterSpacing: 0.3},
     body: {padding: 9, gap: spacing.xs},
     title: {color: colors.text, fontWeight: '600', fontSize: 12.5, lineHeight: 16, minHeight: 32},
     price: {color: colors.primary, fontWeight: '800', fontSize: 13.5},

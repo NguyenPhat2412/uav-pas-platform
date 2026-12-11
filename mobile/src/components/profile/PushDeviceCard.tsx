@@ -1,14 +1,14 @@
 import React, {useState} from 'react';
 import {Linking, StyleSheet, Switch, View} from 'react-native';
 import {ExternalLink, Smartphone} from 'lucide-react-native';
-import {AppText, Button, Card} from '@/components/ui';
+import {AppText, Button, GlassSurface, styles as ui} from '@/components/ui';
 import {useNotifications} from '@/hooks/useNotifications';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {signInErrorText} from '@/forms/sign-in-flow';
 import {colors, radius, spacing} from '@/styles/tokens';
 
-/** Sleek, single-row device push notification toggle (native iOS/Android permissions + APNs/Expo Push). */
+/** Clean iOS 26 Liquid Glass device notification switch (label left, toggle right). */
 export function PushDeviceCard() {
     const {t} = useI18n();
     const toast = useToast();
@@ -43,25 +43,17 @@ export function PushDeviceCard() {
     };
 
     return (
-        <Card style={styles.card}>
+        <GlassSurface style={styles.glassCard} fallback={[ui.card, styles.glassCard]}>
             <View style={styles.row}>
-                <View style={[styles.iconBadge, active && styles.iconBadgeActive]}>
-                    <Smartphone size={15} color={active ? colors.primary : colors.slateDark}/>
-                </View>
-                <View style={styles.textBlock}>
-                    <AppText variant="small" numberOfLines={1} style={styles.title}>
-                        {t('mobile.push.title')}
-                    </AppText>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {active ? t('mobile.push.compactActive') : t('mobile.push.compactOff')}
-                    </AppText>
-                </View>
+                <Smartphone size={18} color={colors.primary}/>
+                <AppText variant="body" numberOfLines={1} style={styles.title}>
+                    {t('mobile.push.title')}
+                </AppText>
                 <Switch
-                    style={styles.compactSwitch}
                     value={active}
                     onValueChange={on => (on ? handleRegister() : handleUnregister())}
                     disabled={busy}
-                    trackColor={{true: colors.primary}}
+                    trackColor={{false: colors.border, true: colors.primary}}
                     accessibilityLabel={t('mobile.push.title')}
                 />
             </View>
@@ -79,25 +71,14 @@ export function PushDeviceCard() {
                     />
                 </View>
             )}
-        </Card>
+        </GlassSurface>
     );
 }
 
 const styles = StyleSheet.create({
-    card: {paddingVertical: spacing.sm, paddingHorizontal: spacing.md, gap: spacing.xs},
-    row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs},
-    iconBadge: {
-        width: 30,
-        height: 30,
-        borderRadius: radius.control,
-        backgroundColor: colors.slateLight,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    iconBadgeActive: {backgroundColor: colors.primaryLight},
-    textBlock: {flex: 1, gap: 1},
-    title: {fontWeight: '600', color: colors.text},
-    compactSwitch: {transform: [{scaleX: 0.86}, {scaleY: 0.86}]},
+    glassCard: {borderRadius: radius.card, padding: spacing.md, gap: spacing.xs},
+    row: {minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    title: {flex: 1, fontSize: 15, fontWeight: '600', color: colors.text},
     deniedRow: {
         flexDirection: 'row',
         alignItems: 'center',

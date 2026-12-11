@@ -60,7 +60,6 @@ export function PricingPageView() {
         <PublicPage
             eyebrow={t('publicSite.pricing.pageEyebrow')}
             title={t('publicSite.pricing.pageTitle')}
-            intro={t('publicSite.pricing.pageIntro')}
             scene="rentalFleet"
         >
             <div className="space-y-12">
@@ -77,9 +76,6 @@ export function PricingPageView() {
                         <h2 id="pricing-customer-heading" className="m-0 text-xl font-extrabold text-slate-900">
                             {t('publicSite.homeRedesign.pricingCustomerTitle')}
                         </h2>
-                        <p className="m-0 max-w-2xl text-sm text-slate-600">
-                            {t('publicSite.homeRedesign.pricingCustomerDesc')}
-                        </p>
                         <ul className="m-0 flex flex-wrap gap-3 list-none p-0 pt-1 text-xs font-semibold text-slate-700">
                             <li className="inline-flex items-center gap-1.5">
                                 <CheckCircle2 size={14} className="text-primary" aria-hidden="true"/>
@@ -102,12 +98,9 @@ export function PricingPageView() {
 
                 {/* Partner Fleet Plans */}
                 <section aria-labelledby="pricing-tiers-heading" className="space-y-4">
-                    <div className="space-y-1">
-                        <h2 id="pricing-tiers-heading" className="m-0 text-2xl font-black tracking-tight text-foreground">
-                            {shapeVi(t('publicSite.pricing.tiersHeading'))}
-                        </h2>
-                        <p className="m-0 text-sm text-slate-600">{t('publicSite.homeRedesign.pricingPartnerIntro')}</p>
-                    </div>
+                    <h2 id="pricing-tiers-heading" className="m-0 text-2xl font-black tracking-tight text-foreground">
+                        {shapeVi(t('publicSite.pricing.tiersHeading'))}
+                    </h2>
                     <PlanCards detailed/>
                 </section>
 

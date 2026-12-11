@@ -31,7 +31,7 @@ function permitStatusTone(status: FlightPermitStatus): { background: string; col
             return {background: colors.slateDark, color: colors.white};
         case 'SUBMITTED':
         case 'PENDING':
-            return {background: colors.warningLight, color: colors.warning};
+            return {background: colors.primaryLight, color: colors.primary};
         case 'REJECTED':
             return {background: colors.dangerLight, color: colors.danger};
         default:

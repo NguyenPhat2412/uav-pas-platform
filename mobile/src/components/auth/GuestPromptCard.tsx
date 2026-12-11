@@ -30,14 +30,22 @@ export function GuestPromptCard({
                 <View style={styles.iconWrap}>
                     <Icon size={24} color={colors.primary}/>
                 </View>
-                <Badge
-                    icon={ShieldCheck}
-                    label={t('mobile.shop.mallBadge')}
-                    background={colors.primaryLight}
-                    color={colors.primary}
-                />
-                <AppText variant="heading">{title}</AppText>
-                <AppText variant="small">{description}</AppText>
+                <View style={styles.badgeWrap}>
+                    <Badge
+                        icon={ShieldCheck}
+                        label={t('mobile.shop.mallBadge')}
+                        background={colors.primaryLight}
+                        color={colors.primary}
+                    />
+                </View>
+                <View style={styles.copyBlock}>
+                    <AppText variant="heading" style={styles.centerText}>
+                        {title}
+                    </AppText>
+                    <AppText variant="small" style={styles.descText}>
+                        {description}
+                    </AppText>
+                </View>
                 <View style={styles.ctaCol}>
                     <Button
                         icon={LogIn}
@@ -55,20 +63,18 @@ export function GuestPromptCard({
 
             {showSellerTeaser && (
                 <Card style={styles.sellerCard} onPress={() => router.push('/login')}>
-                    <View style={styles.sellerHeader}>
+                    <View style={styles.sellerTop}>
                         <View style={styles.sellerIcon}>
-                            <Store size={18} color={colors.white}/>
+                            <Store size={16} color={colors.white}/>
                         </View>
-                        <View style={styles.flex}>
-                            <AppText variant="caption" style={styles.sellerBadge}>
-                                {t('mobile.shop.sellerCardBadge')}
-                            </AppText>
-                            <AppText variant="title" style={styles.sellerTitle}>
-                                {t('mobile.shop.sellerCardTitle')}
-                            </AppText>
-                        </View>
+                        <AppText variant="caption" style={styles.sellerBadge}>
+                            {t('mobile.shop.sellerCardBadge')}
+                        </AppText>
                     </View>
-                    <AppText variant="small" style={styles.sellerDesc}>
+                    <AppText variant="title" style={[styles.sellerTitle, styles.centerText]}>
+                        {t('mobile.shop.sellerCardTitle')}
+                    </AppText>
+                    <AppText variant="caption" style={[styles.sellerDesc, styles.centerText]}>
                         {t('mobile.shop.sellerCardDesc')}
                     </AppText>
                 </Card>
@@ -79,10 +85,15 @@ export function GuestPromptCard({
 
 const styles = StyleSheet.create({
     wrap: {gap: spacing.md},
-    heroCard: {gap: spacing.md, padding: spacing.lg},
+    heroCard: {
+        alignItems: 'center',
+        gap: spacing.sm,
+        paddingVertical: spacing.xl,
+        paddingHorizontal: spacing.lg,
+    },
     iconWrap: {
-        width: 52,
-        height: 52,
+        width: 54,
+        height: 54,
         borderRadius: radius.card,
         backgroundColor: colors.primaryLight,
         borderWidth: 1,
@@ -90,23 +101,34 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    ctaCol: {gap: spacing.sm, marginTop: spacing.xs},
+    badgeWrap: {alignItems: 'center'},
+    copyBlock: {
+        width: '100%',
+        alignItems: 'center',
+        gap: spacing.xs,
+        marginTop: spacing.xxs,
+    },
+    centerText: {textAlign: 'center'},
+    descText: {textAlign: 'center', maxWidth: 320},
+    ctaCol: {width: '100%', gap: spacing.sm, marginTop: spacing.sm},
     sellerCard: {
         backgroundColor: colors.slate900,
         borderColor: colors.slateDark,
-        gap: spacing.sm,
+        alignItems: 'center',
+        gap: spacing.xs,
+        paddingVertical: spacing.lg,
+        paddingHorizontal: spacing.lg,
     },
-    sellerHeader: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    sellerTop: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     sellerIcon: {
-        width: 38,
-        height: 38,
+        width: 28,
+        height: 28,
         borderRadius: radius.control,
         backgroundColor: colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    sellerBadge: {color: colors.primarySoftBorder, fontWeight: '700'},
+    sellerBadge: {color: colors.primarySoftBorder, fontWeight: '700', letterSpacing: 0.4},
     sellerTitle: {color: colors.white},
     sellerDesc: {color: colors.border},
-    flex: {flex: 1},
 });

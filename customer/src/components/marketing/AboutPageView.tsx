@@ -15,17 +15,14 @@ export function AboutPageView() {
         {
             icon: ShieldCheck,
             title: t('publicSite.aboutPage.pillar1Title'),
-            description: t('publicSite.aboutPage.pillar1Desc'),
         },
         {
             icon: Compass,
             title: t('publicSite.aboutPage.pillar2Title'),
-            description: t('publicSite.aboutPage.pillar2Desc'),
         },
         {
             icon: Users,
             title: t('publicSite.aboutPage.pillar3Title'),
-            description: t('publicSite.aboutPage.pillar3Desc'),
         },
     ];
 
@@ -66,13 +63,12 @@ export function AboutPageView() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        {pillars.map(({icon: Icon, title, description}) => (
-                            <article key={title} className="space-y-2.5 rounded-panel border border-slate-200 bg-white p-5 shadow-2xs">
-                                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-uav-red-light text-primary">
+                        {pillars.map(({icon: Icon, title}) => (
+                            <article key={title} className="flex items-center gap-3 rounded-panel border border-slate-200 bg-white p-5 shadow-2xs">
+                                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-uav-red-light text-primary">
                                     <Icon size={19} aria-hidden="true"/>
                                 </span>
                                 <h3 className="m-0 text-base font-bold text-slate-900">{title}</h3>
-                                <p className="m-0 text-xs leading-relaxed text-slate-600">{description}</p>
                             </article>
                         ))}
                     </div>

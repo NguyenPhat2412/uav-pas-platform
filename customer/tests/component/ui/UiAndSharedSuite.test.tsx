@@ -176,8 +176,9 @@ describe('UI primitives suite', () => {
         fireEvent.click(toggleButtons[0]);
         expect(pw.type).toBe('text');
 
-        const langSelect = screen.getByLabelText('Ngôn ngữ / Language');
-        fireEvent.change(langSelect, {target: {value: 'en'}});
+        const langSelect = screen.getByRole('button', {name: 'Ngôn ngữ / Language'});
+        fireEvent.click(langSelect);
+        fireEvent.click(screen.getByRole('option', {name: 'English'}));
         expect(mocks.setLocale).toHaveBeenCalledWith('en');
     });
 });
@@ -345,10 +346,16 @@ describe('Shared components suite', () => {
         fireEvent.click(screen.getByLabelText('planner.controls.resetView'));
         expect(onReset).toHaveBeenCalledTimes(1);
 
-        // FilterSelect & LanguageSelect
+        // FilterSelect & LanguageSelect (custom flag dropdown)
         fireEvent.change(screen.getByDisplayValue('All (5)'), {target: {value: 'OPEN'}});
         expect(onFilter).toHaveBeenCalledWith('OPEN');
-        fireEvent.change(screen.getByLabelText('Ngôn ngữ / Language'), {target: {value: 'en'}});
+        const langTrigger = screen.getByRole('button', {name: 'Ngôn ngữ / Language'});
+        fireEvent.click(langTrigger);
+        fireEvent.keyDown(document, {key: 'Escape'});
+        fireEvent.click(langTrigger);
+        fireEvent.mouseDown(document.body);
+        fireEvent.click(langTrigger);
+        fireEvent.click(screen.getByRole('option', {name: 'EN'}));
         expect(onLang).toHaveBeenCalledWith('en');
 
         expect(screen.getByTestId('shop-catalog')).toBeTruthy();

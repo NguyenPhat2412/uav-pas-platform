@@ -40,6 +40,7 @@ export function ProviderOnboardingScreen() {
     const profile = profileQuery.data;
 
     const [overrides, setOverrides] = useState<Partial<ProviderOnboardingInput>>({});
+    const [pullRefreshing, setPullRefreshing] = useState(false);
 
     if (profileQuery.isPending) {
         return (
@@ -63,13 +64,11 @@ export function ProviderOnboardingScreen() {
         {
             value: 'COMPANY',
             label: t('mobile.provider.typeCompany'),
-            description: t('mobile.provider.typeCompanyDesc'),
             icon: Building2,
         },
         {
             value: 'INDIVIDUAL',
             label: t('mobile.provider.typeIndividual'),
-            description: t('mobile.provider.typeIndividualDesc'),
             icon: UserRound,
         },
     ];
@@ -117,10 +116,19 @@ export function ProviderOnboardingScreen() {
         });
     };
 
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await profileQuery.refetch();
+        } finally {
+            setPullRefreshing(false);
+        }
+    };
+
     return (
         <Screen
-            onRefresh={() => void profileQuery.refetch()}
-            refreshing={profileQuery.isRefetching}>
+            onRefresh={() => void handleRefresh()}
+            refreshing={pullRefreshing}>
             <Card>
                 <SectionTitle
                     title={t('mobile.provider.kycSectionTitle')}
@@ -130,12 +138,16 @@ export function ProviderOnboardingScreen() {
                             background={
                                 profile?.verificationStatus === 'VERIFIED'
                                     ? colors.primaryLight
-                                    : colors.warningLight
+                                    : profile?.verificationStatus === 'REJECTED'
+                                      ? colors.dangerLight
+                                      : colors.slateLight
                             }
                             color={
                                 profile?.verificationStatus === 'VERIFIED'
                                     ? colors.primary
-                                    : colors.warning
+                                    : profile?.verificationStatus === 'REJECTED'
+                                      ? colors.danger
+                                      : colors.textSecondary
                             }
                         />
                     }
@@ -246,7 +258,7 @@ export function ProviderOnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-    row: {flexDirection: 'row', gap: spacing.sm},
+    row: {flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm},
     flex: {flex: 1},
     actions: {gap: spacing.xs},
 });

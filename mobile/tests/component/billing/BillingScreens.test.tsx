@@ -44,20 +44,22 @@ describe('InvoicePaymentScreen', () => {
         toast.show.mockClear();
     });
 
-    test('pending invoice: copy transfer lines, check status, email, share and cancel', async () => {
+    test('pending invoice: copy transfer lines, check status, and cancel without showing paid receipt card', async () => {
         h.instructions = q(bankTransfer());
         pressConfirm();
         renderWithProviders(<InvoicePaymentScreen/>);
         expect(screen.getByText('Vietcombank')).toBeTruthy();
+        expect(screen.queryByText(/biên lai PDF|receipt PDF/i)).toBeNull();
         for (const button of screen.getAllByRole('button')) fireEvent.click(button);
         await waitFor(() => expect(Clipboard.setStringAsync).toHaveBeenCalledWith('0123456789'));
-        await waitFor(() => expect(Share.share).toHaveBeenCalled());
         expect(toast.show).toHaveBeenCalled();
     });
 
-    test('paid and cancelled invoices show their closed state', () => {
+    test('paid and cancelled invoices show their closed state and paid receipt actions', async () => {
         h.instructions = q(bankTransfer({status: 'PAID', qrPayload: null}));
         const {unmount} = renderWithProviders(<InvoicePaymentScreen/>);
+        for (const button of screen.getAllByRole('button')) fireEvent.click(button);
+        await waitFor(() => expect(Share.share).toHaveBeenCalled());
         unmount();
         h.wsConnected = false;
         h.instructions = q(bankTransfer({status: 'EXPIRED', qrPayload: null}));
@@ -117,7 +119,13 @@ describe('BillingScreen', () => {
         pressConfirm();
         renderWithProviders(<BillingScreen/>);
         expect(screen.getAllByText(/INV-0031/).length).toBeGreaterThan(0);
-        for (const button of screen.getAllByRole('button')) fireEvent.click(button);
+        for (const button of screen.getAllByRole('button')) {
+            if (!/Các gói dịch vụ|Plans/i.test(button.textContent ?? '')) fireEvent.click(button);
+        }
+        fireEvent.click(screen.getByText(/Các gói dịch vụ|Plans/i));
+        for (const button of screen.getAllByRole('button')) {
+            if (!/Lịch sử hóa đơn|Invoice/i.test(button.textContent ?? '')) fireEvent.click(button);
+        }
         await waitFor(() => expect(router.push).toHaveBeenCalled());
         expect(toast.show).toHaveBeenCalled();
     });

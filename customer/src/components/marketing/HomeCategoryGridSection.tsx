@@ -11,7 +11,7 @@ export function HomeCategoryGridSection() {
     return (
         <section
             aria-labelledby="home-categories-heading"
-            className="border-b border-slate-200 bg-slate-50/70 py-7 sm:py-9"
+            className="border-b border-slate-200 bg-background py-7 sm:py-9"
         >
             <div className="mx-auto w-full max-w-[1280px] space-y-4 px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between gap-2">

@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useCallback, useState} from 'react';
 import {Pressable, Share, StyleSheet, View} from 'react-native';
 import {Stack, useLocalSearchParams, usePathname, useRouter} from 'expo-router';
 import {StatusBar} from 'expo-status-bar';
@@ -17,13 +17,11 @@ import {
 import {ListingHeroGallery} from '@/components/marketplace/catalog/ListingHeroGallery';
 import {ListingSpecsAndReviews} from '@/components/marketplace/catalog/ListingSpecsAndReviews';
 import {ListingStickyActionBar} from '@/components/marketplace/catalog/ListingStickyActionBar';
-import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
-import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
     AppText, Badge, Card, ErrorState, LoadingState, ScaledText, Screen, SectionTitle, TextField,
 } from '@/components/ui';
 import {useMyQuota} from '@/hooks/useCustomerBilling';
-import {usePublicListingDetail, usePublicListings} from '@/hooks/useMarketplaceCatalog';
+import {usePublicListingDetail} from '@/hooks/useMarketplaceCatalog';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
@@ -33,7 +31,6 @@ import {
     listingTypeLabel,
     pricingUnitLabel,
 } from '@/shared/forms/marketplace-forms';
-import {displayLabel} from '@/shared/lib/presentation';
 import {hasPlanAccess, requiredPlanForListing, shortPlanTierLabel} from '@/shared/utils/plan-entitlement';
 import {cleanEntityName} from '@/utils/clean-text';
 import {colors, font, radius, spacing} from '@/styles/tokens';
@@ -51,6 +48,7 @@ export function MarketplaceListingDetailScreen() {
     const query = usePublicListingDetail(slug);
     const [unitsInput, setUnitsInput] = useState('');
     const [scrolledPastHero, setScrolledPastHero] = useState(false);
+    const [pullRefreshing, setPullRefreshing] = useState(false);
 
     const handleScrollOffset = useCallback((y: number) => {
         const next = y > 180;
@@ -59,11 +57,6 @@ export function MarketplaceListingDetailScreen() {
 
     const listing = query.data?.listing;
     const reviews = query.data?.reviews ?? [];
-    const similarQuery = usePublicListings({missionType: listing?.missionType ?? '', size: 5});
-    const similarItems = useMemo(
-        () => (similarQuery.data?.content ?? []).filter(item => item.slug !== listing?.slug).slice(0, 4),
-        [listing?.slug, similarQuery.data?.content],
-    );
 
     if (query.isPending) {
         return <Screen><LoadingState label={t('services.loading')}/></Screen>;
@@ -141,8 +134,11 @@ export function MarketplaceListingDetailScreen() {
             {isFocused ? <StatusBar style={scrolledPastHero ? 'dark' : 'light'}/> : null}
 
             <Screen
-                onRefresh={() => void query.refetch()}
-                refreshing={query.isRefetching}
+                onRefresh={() => {
+                    setPullRefreshing(true);
+                    void query.refetch().finally(() => setPullRefreshing(false));
+                }}
+                refreshing={pullRefreshing}
                 onScrollOffset={handleScrollOffset}
                 contentStyle={styles.scrollPad}>
                 <ListingHeroGallery
@@ -170,8 +166,8 @@ export function MarketplaceListingDetailScreen() {
                             <Badge
                                 icon={Crown}
                                 label={t('planGate.crownLabel', {plan: shortPlanTierLabel(requiredPlan)})}
-                                background={colors.warningLight}
-                                color={colors.warning}
+                                background={colors.slate900}
+                                color={colors.white}
                             />
                         ) : null}
                     </View>
@@ -187,7 +183,7 @@ export function MarketplaceListingDetailScreen() {
 
                     <View style={styles.metaRow}>
                         <View style={styles.metaItem}>
-                            <Star size={14} color={colors.warning} fill={colors.warning}/>
+                            <Star size={14} color={colors.primary} fill={colors.primary}/>
                             <AppText variant="caption" style={styles.bold} numberOfLines={1}>
                                 {heroRatingLabel}
                             </AppText>
@@ -205,14 +201,6 @@ export function MarketplaceListingDetailScreen() {
                             <Clock3 size={13} color={colors.slate}/>
                             <AppText variant="caption" numberOfLines={1}>{listing.deliverySlaHours ?? 48}h</AppText>
                         </View>
-                        <Badge label={displayLabel(listing.missionType)} background={colors.slateLight} color={colors.slateDark}/>
-                    </View>
-
-                    <View style={styles.guaranteeBar}>
-                        <ShieldCheck size={15} color={colors.primary}/>
-                        <AppText variant="caption" style={styles.guaranteeSub} numberOfLines={1}>
-                            {t('mobile.shop.guaranteeStripItems')}
-                        </AppText>
                     </View>
                 </Card>
 
@@ -260,15 +248,6 @@ export function MarketplaceListingDetailScreen() {
                 />
 
                 <ListingSpecsAndReviews listing={listing} reviews={reviews}/>
-
-                {similarItems.length > 0 ? (
-                    <View style={styles.similarWrap}>
-                        <SectionTitle title={t('mobile.shop.similarServicesTitle')}/>
-                        <MarketplaceListingGrid items={similarItems}/>
-                    </View>
-                ) : null}
-
-                <IllustrativeFooterNote/>
             </Screen>
 
             {scrolledPastHero ? (
@@ -330,11 +309,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.sm,
         paddingVertical: spacing.sm,
         borderRadius: radius.control,
-        backgroundColor: colors.warningLight,
+        backgroundColor: colors.primaryLight,
         borderWidth: 1,
-        borderColor: colors.amberBorder,
+        borderColor: colors.primarySoftBorder,
     },
-    planBannerText: {flex: 1, color: colors.warning, fontWeight: '600'},
+    planBannerText: {flex: 1, color: colors.primary, fontWeight: '600'},
     bold: {fontWeight: '700', color: colors.text},
     priceText: {color: colors.primary, fontWeight: '800'},
     presetRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},

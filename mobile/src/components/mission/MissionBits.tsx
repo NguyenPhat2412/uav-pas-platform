@@ -14,7 +14,7 @@ const TONE: Record<StatusTone, { background: string; color: string }> = {
     neutral: {background: colors.slateLight, color: colors.textSecondary},
     progress: {background: colors.primaryLight, color: colors.primary},
     success: {background: colors.slateDark, color: colors.white},
-    warning: {background: colors.warningLight, color: colors.warning},
+    warning: {background: colors.primaryLight, color: colors.primary},
     danger: {background: colors.dangerLight, color: colors.danger},
 };
 

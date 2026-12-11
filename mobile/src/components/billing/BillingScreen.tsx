@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Alert, Pressable, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import {CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Crown, Gauge, MessageCircle, Radio, Receipt} from 'lucide-react-native';
-import {AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle} from '@/components/ui';
+import {CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Crown, Gauge, MessageCircle, Receipt} from 'lucide-react-native';
+import {AppText, Badge, Button, Card, ChipGroup, EmptyState, ErrorState, LoadingState, Screen} from '@/components/ui';
 import {useBilling, useBillingActions} from '@/hooks/useCustomerBilling';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
@@ -14,7 +14,7 @@ import {colors, radius, spacing} from '@/styles/tokens';
 
 const INVOICE_TONE: Record<InvoiceStatus, { background: string; color: string }> = {
     PAID: {background: colors.slateDark, color: colors.white},
-    PENDING: {background: colors.warningLight, color: colors.warning},
+    PENDING: {background: colors.primaryLight, color: colors.primary},
     FAILED: {background: colors.dangerLight, color: colors.danger},
     CANCELLED: {background: colors.slateLight, color: colors.textSecondary},
     EXPIRED: {background: colors.slateLight, color: colors.textSecondary},
@@ -26,7 +26,7 @@ export function BillingScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{plan?: string}>();
     const requestedPlan = params.plan?.trim().toUpperCase() || null;
-    const {quota, invoices, plans, wsConnected, lastSettledInvoice} = useBilling();
+    const {quota, invoices, plans, lastSettledInvoice} = useBilling();
     const {subscribe} = useBillingActions();
     const announcedSettlement = useRef<string | null>(null);
 
@@ -52,6 +52,7 @@ export function BillingScreen() {
     ]);
 
     const [refreshing, setRefreshing] = useState(false);
+    const [tab, setTab] = useState<'INVOICES' | 'PLANS'>(requestedPlan ? 'PLANS' : 'INVOICES');
     const [expandedPlanId, setExpandedPlanId] = useState<number | null>(null);
     const handleRefresh = async () => {
         setRefreshing(true);
@@ -93,59 +94,58 @@ export function BillingScreen() {
                 </Card>
             ) : null}
 
-            <SectionTitle
-                title={t('billingPage.invoiceHistory')}
-                action={
-                    <Badge
-                        icon={Radio}
-                        label={wsConnected ? t('mobile.billing.liveReconcileActive') : t('mobile.support.liveSyncing')}
-                        background={wsConnected ? colors.primaryLight : colors.slateLight}
-                        color={wsConnected ? colors.primary : colors.slateDark}
+            <ChipGroup<'INVOICES' | 'PLANS'>
+                value={tab}
+                onChange={setTab}
+                options={[
+                    {value: 'INVOICES', label: t('billingPage.invoiceHistory')},
+                    {value: 'PLANS', label: t('billingPage.plans')},
+                ]}
+            />
+
+            {tab === 'INVOICES' ? (
+                <>
+                    {invoices.isPending ? <LoadingState/>
+                        : invoices.isError ? <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void invoices.refetch()}/>
+                            : !invoices.data?.content.length ? <EmptyState icon={Receipt} message={t('billingPage.noInvoices')}/>
+                                : invoices.data.content.map(invoice => {
+                                    const tone = INVOICE_TONE[invoice.status];
+                                    return (
+                                        <Card key={invoice.id} onPress={() => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}})}>
+                                            <View style={styles.row}>
+                                                <AppText variant="caption" style={styles.code}>{invoice.code}</AppText>
+                                                {invoice.escrowStatus && invoice.escrowStatus !== 'NONE' ? (
+                                                    <Badge
+                                                        label={escrowStatusLabel(invoice.escrowStatus)}
+                                                        background={invoice.escrowStatus === 'DISPUTED' ? colors.dangerLight : colors.primaryLight}
+                                                        color={invoice.escrowStatus === 'DISPUTED' ? colors.danger : colors.primary}
+                                                    />
+                                                ) : null}
+                                                <Badge label={t(`billingPage.status.${invoice.status}`)} background={tone.background} color={tone.color}/>
+                                            </View>
+                                            <View style={styles.row}>
+                                                <View style={styles.flex}>
+                                                    <AppText numberOfLines={1}>{invoice.missionTitle || planName(invoice.planName) || invoice.notes || invoice.code}</AppText>
+                                                    {invoice.providerDisplayName ? (
+                                                        <AppText variant="caption">{invoice.providerDisplayName}</AppText>
+                                                    ) : null}
+                                                    <AppText variant="caption">{t('billingPage.dueDate')}: {formatDate(invoice.dueDate, {dateStyle: 'medium'})}</AppText>
+                                                </View>
+                                                <AppText variant="title">{formatCurrency(invoice.amount)}</AppText>
+                                                <ChevronRight size={18} color={colors.muted}/>
+                                            </View>
+                                        </Card>
+                                    );
+                                })}
+
+                    <Button
+                        label={t('mobile.billing.contactSupportButton')}
+                        tone="secondary"
+                        icon={MessageCircle}
+                        onPress={() => router.push('/customer/support')}
                     />
-                }
-            />
-            {invoices.isPending ? <LoadingState/>
-                : invoices.isError ? <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void invoices.refetch()}/>
-                    : !invoices.data?.content.length ? <EmptyState icon={Receipt} message={t('billingPage.noInvoices')}/>
-                        : invoices.data.content.map(invoice => {
-                            const tone = INVOICE_TONE[invoice.status];
-                            return (
-                                <Card key={invoice.id} onPress={() => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}})}>
-                                    <View style={styles.row}>
-                                        <AppText variant="caption" style={styles.code}>{invoice.code}</AppText>
-                                        {invoice.escrowStatus && invoice.escrowStatus !== 'NONE' ? (
-                                            <Badge
-                                                label={escrowStatusLabel(invoice.escrowStatus)}
-                                                background={invoice.escrowStatus === 'DISPUTED' ? colors.dangerLight : colors.primaryLight}
-                                                color={invoice.escrowStatus === 'DISPUTED' ? colors.danger : colors.primary}
-                                            />
-                                        ) : null}
-                                        <Badge label={t(`billingPage.status.${invoice.status}`)} background={tone.background} color={tone.color}/>
-                                    </View>
-                                    <View style={styles.row}>
-                                        <View style={styles.flex}>
-                                            <AppText numberOfLines={1}>{invoice.missionTitle || planName(invoice.planName) || invoice.notes || invoice.code}</AppText>
-                                            {invoice.providerDisplayName ? (
-                                                <AppText variant="caption">{invoice.providerDisplayName}</AppText>
-                                            ) : null}
-                                            <AppText variant="caption">{t('billingPage.dueDate')}: {formatDate(invoice.dueDate, {dateStyle: 'medium'})}</AppText>
-                                        </View>
-                                        <AppText variant="title">{formatCurrency(invoice.amount)}</AppText>
-                                        <ChevronRight size={18} color={colors.muted}/>
-                                    </View>
-                                </Card>
-                            );
-                        })}
-
-            <Button
-                label={t('mobile.billing.contactSupportButton')}
-                tone="secondary"
-                icon={MessageCircle}
-                onPress={() => router.push('/customer/support')}
-            />
-
-            <SectionTitle title={t('billingPage.plans')}/>
-            {plans.isPending ? <LoadingState label={t('billingPage.loadingPlans')}/>
+                </>
+            ) : plans.isPending ? <LoadingState label={t('billingPage.loadingPlans')}/>
                 : !plans.data?.length ? <EmptyState message={t('billingPage.noPlans')}/>
                     : plans.data.filter(plan => plan.active).map(plan => {
                         const codeUpper = plan.code.toUpperCase();
@@ -167,8 +167,8 @@ export function BillingScreen() {
                                         <Badge
                                             icon={Crown}
                                             label={t('planGate.unlockBadge', {plan: plan.code})}
-                                            background={colors.warningLight}
-                                            color={colors.warning}
+                                            background={colors.primaryLight}
+                                            color={colors.primary}
                                         />
                                     </View>
                                 ) : null}
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     barFill: {height: 8, borderRadius: 4, backgroundColor: colors.primary},
     barDanger: {backgroundColor: colors.danger},
     currentPlan: {borderColor: colors.primary, borderWidth: 1.5, borderRadius: radius.card},
-    highlightedPlan: {borderColor: colors.warning, borderWidth: 1.5, backgroundColor: colors.warningLight, borderRadius: radius.card},
+    highlightedPlan: {borderColor: colors.primary, borderWidth: 1.5, backgroundColor: colors.primaryLight, borderRadius: radius.card},
     highlightBadgeRow: {flexDirection: 'row', alignItems: 'center'},
     settledCard: {borderColor: colors.primary, backgroundColor: colors.primaryLight},
     settledText: {flex: 1, fontWeight: '600', color: colors.primary},

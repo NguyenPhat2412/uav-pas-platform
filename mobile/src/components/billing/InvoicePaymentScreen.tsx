@@ -108,7 +108,7 @@ export function InvoicePaymentScreen() {
                             </View>
                         ) : null}
                         <View style={styles.due}>
-                            <Landmark size={18} color={colors.warning}/>
+                            <Landmark size={18} color={colors.primary}/>
                             <AppText variant="title" style={styles.flex}>{t('payment.notConfiguredTitle')}</AppText>
                         </View>
                         <AppText variant="small">{t('payment.notConfiguredDesc')}</AppText>
@@ -121,7 +121,7 @@ export function InvoicePaymentScreen() {
                 ) : (
                     <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void instructions.refetch()}/>
                 )}
-                {Number.isSafeInteger(invoiceId) && invoiceId > 0 && (
+                {Number.isSafeInteger(invoiceId) && invoiceId > 0 && (!unconfigured || invoiceRecord?.status === 'PAID') && (
                     <Card>
                         <SectionTitle title={t('mobile.billing.receiptTitle')}/>
                         <AppText variant="small">{invoiceRecord?.status === 'PAID' ? t('mobile.billing.receiptPaidHint') : t('mobile.billing.receiptPendingHint')}</AppText>
@@ -272,9 +272,9 @@ export function InvoicePaymentScreen() {
                 </>
             )}
 
-            {!closed && <Card>
+            {paid && <Card>
                 <SectionTitle title={t('mobile.billing.receiptTitle')}/>
-                <AppText variant="small">{paid ? t('mobile.billing.receiptPaidHint') : t('mobile.billing.receiptPendingHint')}</AppText>
+                <AppText variant="small">{t('mobile.billing.receiptPaidHint')}</AppText>
                 {lastEmailedTo ? (
                     <View style={styles.due}>
                         <Mail size={14} color={colors.primary}/>
@@ -290,7 +290,7 @@ export function InvoicePaymentScreen() {
                 />
                 <Button
                     label={t('mobile.billing.shareReceiptPdf')}
-                    tone={paid ? 'primary' : 'secondary'}
+                    tone="primary"
                     icon={Download}
                     loading={downloadReceipt.isPending}
                     onPress={() => void shareReceipt(data.invoiceId, data.invoiceCode)}

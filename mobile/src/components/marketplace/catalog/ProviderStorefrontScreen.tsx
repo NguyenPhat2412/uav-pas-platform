@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {Award, CheckCircle2, Layers, MapPin, Star, Store} from 'lucide-react-native';
@@ -22,6 +22,7 @@ export function ProviderStorefrontScreen() {
     const {t, formatNumber} = useI18n();
     const {slug} = useLocalSearchParams<{ slug: string }>();
     const query = usePublicProvider(slug);
+    const [pullRefreshing, setPullRefreshing] = useState(false);
 
     if (query.isPending) {
         return (
@@ -46,10 +47,19 @@ export function ProviderStorefrontScreen() {
 
     const {provider, listings, reviews} = storefront;
 
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await query.refetch();
+        } finally {
+            setPullRefreshing(false);
+        }
+    };
+
     return (
         <Screen
-            onRefresh={() => void query.refetch()}
-            refreshing={query.isRefetching}>
+            onRefresh={() => void handleRefresh()}
+            refreshing={pullRefreshing}>
             <BrandGradientBox variant="brand" style={styles.shopBanner}>
                 <View style={styles.topRow}>
                     <View style={styles.iconCircle}>
@@ -84,7 +94,7 @@ export function ProviderStorefrontScreen() {
 
                 <View style={styles.statsRow}>
                     <View style={styles.statBox}>
-                        <Star size={15} color={colors.warning} fill={colors.warning}/>
+                        <Star size={15} color={colors.primary} fill={colors.primary}/>
                         <AppText variant="title">
                             {provider.reviewCount > 0 ? Number(provider.ratingAvg).toFixed(1) : '—'}
                         </AppText>
@@ -123,8 +133,8 @@ export function ProviderStorefrontScreen() {
                                 <Badge
                                     icon={Star}
                                     label={`${rev.overallRating ?? 5}/5`}
-                                    background={colors.warningLight}
-                                    color={colors.warning}
+                                    background={colors.primaryLight}
+                                    color={colors.primary}
                                 />
                             </View>
                             {rev.comment ? <AppText variant="small">{rev.comment}</AppText> : null}

@@ -3,21 +3,17 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {customerUrl} from "@/content/marketing/site-content";
+import {LanguageSelect} from '@/components/shared/LanguageSelect';
+import {LocaleFlag} from '@/components/shared/LocaleFlag';
 import {useI18n} from '@/providers/I18nContext';
-import type {SupportedLocale} from '@/i18n/config';
-
-const LOCALES: { code: SupportedLocale; label: string }[] = [
-    {code: 'vi', label: 'VI'},
-    {code: 'en', label: 'EN'},
-    {code: 'ja', label: 'JA'},
-];
+import {localeMetaMap, supportedLocales} from '@/i18n/config';
 
 export function PublicFooter() {
     const {t, locale, setLocale} = useI18n();
     const year = new Date().getFullYear();
 
     return (
-        <footer className="border-t border-border bg-slate-50/80 pt-14 pb-8 text-sm text-slate-600">
+        <footer className="border-t border-border bg-background pt-14 pb-8 text-sm text-slate-600">
             <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-8 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-12 lg:px-12">
                 {/* Col 1: Brand & platform overview (5 cols) */}
                 <div className="space-y-3.5 lg:col-span-5">
@@ -99,22 +95,18 @@ export function PublicFooter() {
             <div className="mx-auto mt-10 flex w-full max-w-[1380px] flex-wrap items-center justify-between gap-4 border-t border-border px-5 pt-6 text-xs text-slate-500 sm:px-8 lg:px-12">
                 <span>{t('publicFooter.copyright', {year})}</span>
                 <div className="flex items-center gap-4">
-                    <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5" role="group" aria-label="Language selector">
-                        {LOCALES.map((item) => (
-                            <button
-                                key={item.code}
-                                type="button"
-                                onClick={() => setLocale(item.code)}
-                                className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition-colors ${
-                                    locale === item.code
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'text-slate-600 hover:text-primary'
-                                }`}
-                            >
-                                {item.label}
-                            </button>
-                        ))}
-                    </div>
+                    <LanguageSelect
+                        value={locale}
+                        onChange={setLocale}
+                        placement="up"
+                        ariaLabel="Language selector"
+                        options={supportedLocales.map(code => ({
+                            value: code,
+                            shortLabel: code.toUpperCase(),
+                            label: localeMetaMap[code].nativeName,
+                            flag: <LocaleFlag code={code}/>,
+                        }))}
+                    />
                     <span>NguyenPhat2412</span>
                 </div>
             </div>

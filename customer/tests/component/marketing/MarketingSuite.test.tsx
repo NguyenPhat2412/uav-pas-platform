@@ -191,14 +191,16 @@ describe('PublicHeader & PublicFooter & ScrollToTopButton', () => {
         // Operations user
         h.user = {username: 'op1', role: 'ROLE_OPERATOR'};
         rerender(<PublicHeader/>);
-        // Locale switch
-        fireEvent.click(screen.getAllByRole('button', {name: 'en'})[0]);
+        // Locale switch via custom flag dropdown
+        fireEvent.click(screen.getAllByRole('button', {name: 'publicSite.header.languageLabel'})[0]);
+        fireEvent.click(screen.getByRole('option', {name: 'English'}));
         expect(h.setLocale).toHaveBeenCalledWith('en');
     });
 
     it('renders PublicFooter and switches locales', () => {
         render(<PublicFooter/>);
-        fireEvent.click(screen.getByRole('button', {name: 'EN'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Language selector'}));
+        fireEvent.click(screen.getByRole('option', {name: 'English'}));
         expect(h.setLocale).toHaveBeenCalledWith('en');
     });
 

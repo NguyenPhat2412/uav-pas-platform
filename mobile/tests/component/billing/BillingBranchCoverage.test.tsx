@@ -170,9 +170,14 @@ describe('BillingScreen & InvoicePaymentScreen branch coverage', () => {
         renderWithProviders(<BillingScreen/>);
         expect(toast.show).toHaveBeenCalled();
 
-        // Click invoice card, support button, plan detail toggles, and plan choose buttons
+        // Starts on PLANS tab because nav.params.plan='enterprise': click plan detail toggles & choose buttons
         for (const btn of screen.getAllByRole('button')) {
-            fireEvent.click(btn);
+            if (!/Lịch sử hóa đơn|Invoice/i.test(btn.textContent ?? '')) fireEvent.click(btn);
+        }
+        // Switch to INVOICES tab: click invoice cards & support button
+        fireEvent.click(screen.getByText(/Lịch sử hóa đơn|Invoice/i));
+        for (const btn of screen.getAllByRole('button')) {
+            if (!/Các gói dịch vụ|Plans/i.test(btn.textContent ?? '')) fireEvent.click(btn);
         }
         expect(h.subscribe.mutate).toHaveBeenCalled();
         expect(router.push).toHaveBeenCalledWith('/customer/support');

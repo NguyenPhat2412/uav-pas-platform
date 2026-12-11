@@ -1,16 +1,17 @@
 import React from 'react';
-import {ActivityIndicator, Alert, Pressable, StyleSheet, View} from 'react-native';
+import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import {ArrowRightLeft, BarChart3, Camera, ChevronRight, Languages, MessageCircle, Settings, Store, UserRound, type LucideIcon} from 'lucide-react-native';
+import {ArrowRightLeft, Camera, ChevronRight, Languages, MessageCircle, Settings, Store, UserRound, type LucideIcon} from 'lucide-react-native';
 import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
 import {OrderStatusBarCard} from '@/components/home/OrderStatusBarCard';
-import {AccountFooterActions} from '@/components/profile/AccountFooterActions';
+import {AppBackground} from '@/components/layout/AppBackground';
 import {AccountQuickGrid} from '@/components/profile/AccountQuickGrid';
-import {PushDeviceCard} from '@/components/profile/PushDeviceCard';
+import {AccountSkeleton} from '@/components/profile/AccountSkeleton';
 import {UserAvatar} from '@/components/profile/UserAvatar';
-import {AppText, Badge, Card, ScaledText, Screen} from '@/components/ui';
+import {OfflineBanner} from '@/components/shared/OfflineBanner';
+import {AppText, Badge, Card, CONTENT_WIDTH, ScaledText, Screen} from '@/components/ui';
 import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {useAvatarMutations} from '@/hooks/useProfile';
 import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
@@ -128,6 +129,10 @@ export function AccountScreen() {
     const insets = useSafeAreaInsets();
     const router = useRouter();
 
+    if (status === 'loading') {
+        return <AccountSkeleton/>;
+    }
+
     if (status !== 'signed-in') {
         return (
             <Screen>
@@ -158,13 +163,22 @@ export function AccountScreen() {
 
     return (
         <View style={styles.root}>
-            <Screen>
-                <Stack.Screen options={{headerShown: false}}/>
-
-                <View style={[styles.headerBleed, {marginTop: -(insets.top + spacing.lg)}]}>
-                    <BrandGradientBox
-                        variant="brand"
-                        style={[styles.heroHeader, {paddingTop: insets.top + spacing.md}]}>
+            <Stack.Screen options={{headerShown: false}}/>
+            <AppBackground/>
+            <ScrollView
+                bounces={false}
+                alwaysBounceVertical={false}
+                overScrollMode="never"
+                contentInsetAdjustmentBehavior="never"
+                automaticallyAdjustsScrollIndicatorInsets={false}
+                directionalLockEnabled
+                alwaysBounceHorizontal={false}
+                showsHorizontalScrollIndicator={false}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={[styles.scrollContent, {paddingBottom: insets.bottom + 68}]}>
+                <BrandGradientBox
+                    variant="brand"
+                    style={[styles.heroHeader, {paddingTop: insets.top + spacing.sm}]}>
                     <View style={styles.topActionsRow}>
                         <AppText variant="title" style={styles.pageTitle}>{t('mobile.nav.me')}</AppText>
                         <View style={styles.headerIcons}>
@@ -214,64 +228,54 @@ export function AccountScreen() {
                         </View>
                     </View>
                 </BrandGradientBox>
-            </View>
 
-            <View style={styles.orderOverlap}>
-                <OrderStatusBarCard/>
-            </View>
+                <View style={styles.bodyColumn}>
+                    <OfflineBanner/>
 
-            <AccountQuickGrid/>
-
-            <Card
-                style={styles.sellerCenterCard}
-                onPress={() => router.push('/customer/provider')}
-                accessibilityLabel={t('mobile.shop.sellerOpenBtn')}>
-                <View style={styles.sellerTopRow}>
-                    <View style={styles.sellerBadgeBox}>
-                        <Store size={19} color={colors.white}/>
+                    <View style={styles.orderOverlap}>
+                        <OrderStatusBarCard/>
                     </View>
-                    <View style={styles.flex}>
-                        <AppText variant="title" style={styles.sellerTitle} numberOfLines={1}>
-                            {t('mobile.provider.hubEntry')}
-                        </AppText>
-                    </View>
-                    <ChevronRight size={19} color={colors.border}/>
+
+                    <AccountQuickGrid/>
+
+                    <Card
+                        style={styles.sellerCenterCard}
+                        onPress={() => router.push('/customer/provider')}
+                        accessibilityLabel={t('mobile.shop.sellerOpenBtn')}>
+                        <View style={styles.sellerTopRow}>
+                            <View style={styles.sellerBadgeBox}>
+                                <Store size={19} color={colors.white}/>
+                            </View>
+                            <View style={styles.flex}>
+                                <AppText variant="title" style={styles.sellerTitle} numberOfLines={1}>
+                                    {t('mobile.provider.hubEntry')}
+                                </AppText>
+                            </View>
+                            <ChevronRight size={19} color={colors.border}/>
+                        </View>
+                    </Card>
+
+                    <AppText variant="caption" style={styles.version}>
+                        NguyenPhat2412 · UAV PAS
+                    </AppText>
                 </View>
-            </Card>
-
-            <Card style={styles.supportCard}>
-                <AccountRow
-                    icon={BarChart3}
-                    label={t('mobile.account.analyticsEntry')}
-                    onPress={() => router.push('/customer/analytics')}
-                />
-                <View style={styles.rowDivider}/>
-                <AccountRow
-                    icon={MessageCircle}
-                    label={t('mobile.support.publicTitle')}
-                    onPress={() => router.push('/customer/support')}
-                />
-            </Card>
-
-            <PushDeviceCard/>
-
-            <AccountFooterActions/>
-
-            <AppText variant="caption" style={styles.version}>
-                NguyenPhat2412 · UAV PAS
-            </AppText>
-        </Screen>
-        {insets.top > 0 ? <View pointerEvents="none" style={[styles.statusBarGuard, {height: insets.top}]}/> : null}
+            </ScrollView>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     root: {flex: 1, backgroundColor: colors.canvas},
-    statusBarGuard: {position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.primary},
+    scrollContent: {flexGrow: 1},
+    bodyColumn: {
+        width: '100%',
+        maxWidth: CONTENT_WIDTH,
+        alignSelf: 'center',
+        paddingHorizontal: spacing.lg,
+        gap: spacing.md,
+    },
     flex: {flex: 1},
     rowDivider: {height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 48},
-    headerBleed: {marginHorizontal: -spacing.lg},
     heroHeader: {paddingHorizontal: spacing.lg, paddingBottom: 38, gap: spacing.md, borderBottomLeftRadius: 24, borderBottomRightRadius: 24},
     topActionsRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
     pageTitle: {color: colors.white, fontWeight: '700'},
@@ -284,7 +288,7 @@ const styles = StyleSheet.create({
     userName: {color: colors.white, fontSize: 20},
     userEmail: {color: colors.headerSubWhite, marginTop: spacing.xxs},
     roleWrap: {marginTop: spacing.xs6},
-    orderOverlap: {marginTop: -26},
+    orderOverlap: {marginTop: -24},
     avatarBusy: {...StyleSheet.absoluteFill, borderRadius: 32, backgroundColor: colors.overlayDark, alignItems: 'center', justifyContent: 'center'},
     cameraBadge: {position: 'absolute', right: -1, bottom: -1, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primarySoftBorder, alignItems: 'center', justifyContent: 'center'},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs},

@@ -12,13 +12,13 @@ export function PublicPage({eyebrow, title, accent, intro, scene, children}: {
     title: string;
     /** Optional closing phrase of the title, set on its own line in the italic accent colour. */
     accent?: string;
-    intro: string;
+    intro?: string;
     scene?: UavScene;
     children: ReactNode;
 }) {
     return (
         <>
-            <section className="border-b border-border bg-gradient-to-br from-sky-50/70 via-card to-card py-14 sm:py-20">
+            <section className="border-b border-border bg-gradient-to-br from-uav-red-light/55 via-card to-card py-14 sm:py-20">
                 <div className={`mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12 ${scene ? 'grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12' : ''}`}>
                     <div className={scene ? 'space-y-4 lg:col-span-6' : 'max-w-3xl space-y-4'}>
                         <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
@@ -29,7 +29,7 @@ export function PublicPage({eyebrow, title, accent, intro, scene, children}: {
                             {keepVietnamesePhrases(title)}
                             {accent && <><br/><em className="font-medium italic text-primary">{keepVietnamesePhrases(accent)}</em></>}
                         </h1>
-                        <p className="text-base leading-relaxed text-slate-600 sm:text-lg">{intro}</p>
+                        {intro ? <p className="text-base leading-relaxed text-slate-600 sm:text-lg">{intro}</p> : null}
                     </div>
                     {scene && (
                         <div className="lg:col-span-6">

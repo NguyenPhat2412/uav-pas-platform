@@ -63,14 +63,14 @@ export function MobilePlanUpgradeGate({
             <Card style={styles.card}>
                 <View style={styles.headerRow}>
                     <View style={styles.crownIconBox}>
-                        <Crown size={22} color={colors.warning} fill={colors.amberBorder}/>
+                        <Crown size={22} color={colors.primary}/>
                     </View>
                     <View style={styles.headerTextCol}>
                         <Badge
                             icon={Crown}
                             label={t('planGate.crownLabel', {plan: requiredPlan})}
-                            background={colors.warningLight}
-                            color={colors.warning}
+                            background={colors.primaryLight}
+                            color={colors.primary}
                         />
                         <AppText variant="title" style={styles.title}>
                             {t('planGate.lockedTitle', {plan: requiredPlan})}
@@ -81,7 +81,7 @@ export function MobilePlanUpgradeGate({
                 <View style={styles.benefitsBox}>
                     {benefits.map(item => (
                         <View key={item} style={styles.benefitRow}>
-                            <CheckCircle2 size={15} color={colors.warning}/>
+                            <CheckCircle2 size={15} color={colors.primary}/>
                             <AppText variant="small" style={styles.benefitText}>{item}</AppText>
                         </View>
                     ))}
@@ -99,15 +99,15 @@ export function MobilePlanUpgradeGate({
 
 const styles = StyleSheet.create({
     wrap: {flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.canvas},
-    card: {borderColor: colors.amberBorder, borderWidth: 1, gap: spacing.md},
+    card: {borderColor: colors.primarySoftBorder, borderWidth: 1, gap: spacing.md},
     headerRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     crownIconBox: {
         width: 44,
         height: 44,
         borderRadius: radius.card,
-        backgroundColor: colors.warningLight,
+        backgroundColor: colors.primaryLight,
         borderWidth: 1,
-        borderColor: colors.amberBorder,
+        borderColor: colors.primarySoftBorder,
         alignItems: 'center',
         justifyContent: 'center',
     },

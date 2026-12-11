@@ -263,7 +263,7 @@ export function SectionTitle({title, action}: { title: string; action?: ReactNod
     );
 }
 
-export {Skeleton, SkeletonList} from './Skeleton';
+export {ListingGridSkeleton, Skeleton, SkeletonList} from './Skeleton';
 
 /** First-load placeholder: card-shaped skeletons instead of a spinner; the label stays for screen readers. */
 export function LoadingState({label}: { label?: string }) {

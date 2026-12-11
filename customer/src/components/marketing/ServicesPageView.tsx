@@ -40,9 +40,6 @@ export function ServicesPageView() {
                         <h1 className="m-0 text-2xl font-bold tracking-tight text-white sm:text-4xl">
                             {shapeVi(t('publicSite.servicesPage.title'))}
                         </h1>
-                        <p className="m-0 text-sm leading-relaxed text-slate-200">
-                            {t('publicSite.servicesPage.subtitle')}
-                        </p>
                         <div className="flex flex-wrap items-center gap-2.5 pt-1">
                             <Link
                                 href={`${customerUrl}/services`}

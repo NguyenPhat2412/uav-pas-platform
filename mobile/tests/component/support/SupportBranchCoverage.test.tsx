@@ -13,6 +13,7 @@ import {authState, resetAuth} from '../_setup/auth-mock';
 import {toast} from '../_setup/toast-mock';
 
 const h = vi.hoisted(() => ({
+    assistantInfo: {data: {enabled: true}} as Record<string, unknown>,
     siteInfo: {} as Record<string, unknown>,
     publicSession: {} as Record<string, unknown>,
     canManage: true,
@@ -37,6 +38,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@/providers/AuthContext', () => import('../_setup/auth-mock'));
 vi.mock('@/providers/ToastContext', () => import('../_setup/toast-mock'));
+vi.mock('@/hooks/useAssistant', () => ({
+    useAssistantInfo: () => h.assistantInfo,
+}));
 vi.mock('@/hooks/usePublicSupportMobile', () => ({
     usePublicSiteInfo: () => h.siteInfo,
     usePublicSupportSession: () => h.publicSession,
@@ -74,6 +78,7 @@ describe('Support components branch coverage', () => {
         resetAuth();
         nav.pathname = '/customer/support';
         nav.params = {};
+        h.assistantInfo = {data: {enabled: true}};
         h.siteInfo = {
             data: {
                 zaloPhone: '84901234567',
@@ -196,7 +201,7 @@ describe('Support components branch coverage', () => {
         expect(router.push).toHaveBeenCalledWith('/customer/assistant');
 
         // Submit with empty message -> validation error (lines 82-87)
-        const startBtn = screen.getAllByRole('button').at(-1)!;
+        const startBtn = screen.getByText(/Gửi yêu cầu|Bắt đầu|Send/i);
         fireEvent.click(startBtn);
         expect(toast.show).toHaveBeenCalled();
 
@@ -205,16 +210,17 @@ describe('Support components branch coverage', () => {
         fireEvent.click(toggleContactBtn);
         const textboxes = screen.getAllByRole('textbox');
         textboxes.forEach((box, i) => fireEvent.change(box, {target: {value: i === 2 ? 'test@uav.vn' : 'Cần hỗ trợ bay'}}));
-        fireEvent.click(screen.getAllByRole('button').at(-1)!);
+        fireEvent.click(screen.getByText(/Gửi yêu cầu|Bắt đầu|Send/i));
         expect((h.publicSession.startThread as ReturnType<typeof m>).mutate).toHaveBeenCalled();
         uStart();
 
-        // 3) Signed-out guest AI card click -> /login
+        // 3) Disabled AI or signed-out guest hides AI banner and shows live chat directly
+        h.assistantInfo = {data: {enabled: false}};
         authState.user = null;
         const {unmount: uGuest} = renderWithProviders(<PublicSupportSheetScreen/>);
-        fireEvent.click(screen.getAllByRole('button')[0]);
-        expect(router.push).toHaveBeenCalledWith('/login');
+        expect(screen.queryByLabelText(/Mở trợ lý|Open assistant/i)).toBeNull();
         uGuest();
+        h.assistantInfo = {data: {enabled: true}};
 
         // 4) Active session IN_PROGRESS + adminTyping + outbox sending/failed + send reply + reset session
         authState.user = {id: 1, username: 'u1', fullName: 'Khách'};
@@ -256,7 +262,7 @@ describe('Support components branch coverage', () => {
         // Type reply & click Send (lines 115-127)
         const replyBox = screen.getByRole('textbox');
         fireEvent.change(replyBox, {target: {value: 'Cảm ơn nhiều'}});
-        fireEvent.click(screen.getAllByRole('button').at(-1)!);
+        fireEvent.click(screen.getByRole('button', {name: /gửi tin nhắn|send message/i}));
         expect(h.enqueue).toHaveBeenCalled();
 
         // Click retry on failed outbox message & click reset session (lines 129-135, 242)

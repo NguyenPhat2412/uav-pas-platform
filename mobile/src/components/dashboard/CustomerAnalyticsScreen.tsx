@@ -84,14 +84,14 @@ function CustomerAnalyticsBody() {
             {data.pendingInvoices.count > 0 ? (
                 <Card style={styles.warningCard} onPress={() => router.push('/customer/billing')}>
                     <View style={styles.row}>
-                        <AlertTriangle size={18} color={colors.warning}/>
+                        <AlertTriangle size={18} color={colors.primary}/>
                         <AppText variant="small" style={styles.warningText}>
                             {t('dashboard.analytics.pendingInvoices', {
                                 count: data.pendingInvoices.count,
                                 amount: formatCurrency(data.pendingInvoices.amount),
                             })}
                         </AppText>
-                        <ChevronRight size={16} color={colors.warning}/>
+                        <ChevronRight size={16} color={colors.primary}/>
                     </View>
                 </Card>
             ) : null}
@@ -117,7 +117,7 @@ function CustomerAnalyticsBody() {
                         <AppText variant="caption" style={styles.flex} numberOfLines={2}>
                             {t('dashboard.analytics.kpi.spend')}
                         </AppText>
-                        <Wallet size={16} color={colors.warning}/>
+                        <Wallet size={16} color={colors.primary}/>
                     </View>
                     <AppText variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
                         {formatCurrency(data.thisMonth.spend)}
@@ -307,8 +307,8 @@ const styles = StyleSheet.create({
     rowBetween: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
     bold: {fontWeight: '700', color: colors.text},
     primaryVal: {color: colors.primary},
-    warningCard: {backgroundColor: colors.warningLight, borderColor: colors.amberBorder, borderWidth: 1},
-    warningText: {flex: 1, color: colors.warning, fontWeight: '600'},
+    warningCard: {backgroundColor: colors.primaryLight, borderColor: colors.primarySoftBorder, borderWidth: 1},
+    warningText: {flex: 1, color: colors.primary, fontWeight: '600'},
     kpiGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
     kpiCell: {flexBasis: '47%', minWidth: 145, flexGrow: 1, padding: spacing.md, gap: spacing.xs},
     barTrack: {height: 8, borderRadius: 4, backgroundColor: colors.slateLight, overflow: 'hidden'},

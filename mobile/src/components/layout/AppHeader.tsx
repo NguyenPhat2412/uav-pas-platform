@@ -5,6 +5,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChevronLeft, X, type LucideIcon} from 'lucide-react-native';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {GlassSurface, liquidGlass, ScaledText} from '@/components/ui';
+import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {useOptionalAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {resolvePortalEntryHref} from '@/utils/portal-routing';
@@ -20,12 +21,20 @@ export function HeaderIconButton({icon: Icon, label, onPress, count = 0, loading
     count?: number;
     loading?: boolean;
 }) {
+    const pathname = usePathname();
+    const onBrand = pathname.startsWith('/customer');
     return (
         <Pressable onPress={onPress} disabled={loading} hitSlop={8} accessibilityRole="button"
                    accessibilityLabel={count > 0 ? `${label} (${count})` : label}
                    style={({pressed}) => [pressed && styles.roundPressed]}>
-            <GlassSurface interactive style={styles.roundShape} fallback={styles.round}>
-                {loading ? <ActivityIndicator color={colors.primary}/> : <Icon size={20} color={colors.text} strokeWidth={2}/>}
+            <GlassSurface
+                interactive
+                tint={onBrand ? colors.overlayLight : undefined}
+                style={styles.roundShape}
+                fallback={onBrand ? styles.roundOnBrand : styles.round}>
+                {loading
+                    ? <ActivityIndicator color={onBrand ? colors.white : colors.primary}/>
+                    : <Icon size={20} color={onBrand ? colors.white : colors.text} strokeWidth={2}/>}
             </GlassSurface>
             {count > 0 && <View style={styles.count}><ScaledText style={styles.countText}>{count > 99 ? '99+' : count}</ScaledText></View>}
         </Pressable>
@@ -45,10 +54,13 @@ export function AppHeader({back, options, route, navigation}: NativeStackHeaderP
     const activePortal = useOptionalAuth()?.activePortal ?? 'customer';
     const {t} = useI18n();
     const sheet = SHEETS.has(options.presentation ?? '');
+    const brandBar = isCustomer && !sheet;
     const title = typeof options.headerTitle === 'string' ? options.headerTitle : options.title ?? route.name;
     // A screen may draw its own title (the home greeting); it fills the title slot.
-    const customTitle = typeof options.headerTitle === 'function' ? options.headerTitle({children: title, tintColor: colors.text}) : null;
-    const right = options.headerRight?.({tintColor: colors.primary, canGoBack: !!back});
+    const customTitle = typeof options.headerTitle === 'function'
+        ? options.headerTitle({children: title, tintColor: brandBar ? colors.white : colors.text})
+        : null;
+    const right = options.headerRight?.({tintColor: brandBar ? colors.white : colors.primary, canGoBack: !!back});
     const root = options.headerBackVisible === false;
     const leftTitle = options.headerTitleAlign === 'left';
 
@@ -59,6 +71,43 @@ export function AppHeader({back, options, route, navigation}: NativeStackHeaderP
     const Icon = sheet ? X : ChevronLeft;
     const label = sheet ? t('common.close') : t('common.back');
 
+    const row = (
+        <View style={[styles.row, sheet && styles.rowSheet]}>
+            {!root && (
+                <View style={styles.side}>
+                    <Pressable onPress={leave} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}
+                               style={({pressed}) => [pressed && styles.roundPressed]}>
+                        <GlassSurface
+                            interactive
+                            tint={brandBar ? colors.overlayLight : undefined}
+                            style={styles.roundShape}
+                            fallback={brandBar ? styles.roundOnBrand : styles.round}>
+                            <Icon size={sheet ? 20 : 22} color={brandBar ? colors.white : colors.text} strokeWidth={2.2}/>
+                        </GlassSurface>
+                    </Pressable>
+                </View>
+            )}
+            {customTitle ? <View style={styles.customTitle}>{customTitle}</View>
+                : (
+                    <ScaledText
+                        style={[styles.title, leftTitle && styles.titleLeft, brandBar && styles.titleBrand]}
+                        numberOfLines={1}
+                        accessibilityRole="header">
+                        {title}
+                    </ScaledText>
+                )}
+            <View style={[styles.side, styles.sideRight, root && leftTitle && styles.sideAuto]}>{right}</View>
+        </View>
+    );
+
+    if (brandBar) {
+        return (
+            <BrandGradientBox variant="brand" style={[styles.barBrand, {paddingTop: insets.top}]}>
+                {row}
+            </BrandGradientBox>
+        );
+    }
+
     return (
         // Fixed opaque header bar: extra top & horizontal clearance on sheets keeps buttons away from rounded top corners.
         <View
@@ -68,21 +117,7 @@ export function AppHeader({back, options, route, navigation}: NativeStackHeaderP
                 {paddingTop: sheet ? 14 : insets.top},
             ]}>
             {!isCustomer && <AppBackground/>}
-            <View style={[styles.row, sheet && styles.rowSheet]}>
-                {!root && (
-                    <View style={styles.side}>
-                        <Pressable onPress={leave} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}
-                                   style={({pressed}) => [pressed && styles.roundPressed]}>
-                            <GlassSurface interactive style={styles.roundShape} fallback={styles.round}>
-                                <Icon size={sheet ? 20 : 22} color={colors.text} strokeWidth={2.2}/>
-                            </GlassSurface>
-                        </Pressable>
-                    </View>
-                )}
-                {customTitle ? <View style={styles.customTitle}>{customTitle}</View>
-                    : <ScaledText style={[styles.title, leftTitle && styles.titleLeft]} numberOfLines={1} accessibilityRole="header">{title}</ScaledText>}
-                <View style={[styles.side, styles.sideRight, root && leftTitle && styles.sideAuto]}>{right}</View>
-            </View>
+            {row}
         </View>
     );
 }
@@ -97,12 +132,14 @@ const styles = StyleSheet.create({
         borderBottomColor: colors.border,
     },
     barCustomer: {backgroundColor: colors.surface},
+    barBrand: {zIndex: 20, overflow: 'hidden'},
     row: {height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8},
     rowSheet: {paddingHorizontal: 18},
     // Equal side slots keep the title centred whatever sits on the right.
     side: {minWidth: 44, alignItems: 'flex-start', justifyContent: 'center'},
     sideRight: {alignItems: 'flex-end'},
     roundShape: {width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'},
+    roundOnBrand: {backgroundColor: colors.overlayLight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.headerBorderWhite},
     // Solid fallback where Liquid Glass is unavailable (older iOS, Android).
     round: {
         backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
@@ -118,4 +155,5 @@ const styles = StyleSheet.create({
     countText: {color: colors.white, fontSize: 11, fontWeight: '700'},
     title: {flex: 1, textAlign: 'center', fontSize: font.title, fontWeight: '600', color: colors.text},
     titleLeft: {textAlign: 'left', fontSize: font.heading, fontWeight: '700', paddingLeft: 4},
+    titleBrand: {color: colors.white},
 });

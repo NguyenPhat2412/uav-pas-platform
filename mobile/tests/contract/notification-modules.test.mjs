@@ -9,7 +9,7 @@ test('mobile LiveNotificationBanner, foreground Expo handler, and NotificationMo
     const hook = readSrc('hooks/useNotifications.ts');
     const banner = readSrc('components/notification/LiveNotificationBanner.tsx');
     const prefs = readSrc('components/notification/NotificationModulePrefsCard.tsx');
-    const screen = readSrc('components/notification/NotificationsScreen.tsx');
+    const settingsSheet = readSrc('components/profile/AccountMoreSheet.tsx');
 
     assert.match(rootLayout, /<LiveNotificationBanner\/>/);
     assert.match(hook, /setNotificationHandler/);
@@ -18,5 +18,5 @@ test('mobile LiveNotificationBanner, foreground Expo handler, and NotificationMo
     assert.match(banner, /popupDurationMs/);
     assert.match(prefs, /useUserNotificationPreferences/);
     assert.match(prefs, /mandatoryBadge/);
-    assert.match(screen, /<NotificationModulePrefsCard\/>/);
+    assert.match(settingsSheet, /<NotificationModulePrefsCard\/>/);
 });

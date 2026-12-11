@@ -144,9 +144,9 @@ export function MarketplaceListingCard({
                             {requiredPlan && (
                                 <span
                                     title={t('planGate.crownLabel', {plan: requiredPlan})}
-                                    className="inline-flex items-center gap-1 rounded-badge border border-amber-300/90 bg-amber-400 px-2 py-0.5 text-[10.5px] font-extrabold text-slate-950 shadow-xs"
+                                    className="inline-flex items-center gap-1 rounded-badge border border-white/15 bg-slate-900/90 px-2 py-0.5 text-[10.5px] font-bold text-white shadow-xs backdrop-blur-xs"
                                 >
-                                    <Crown size={11} className="fill-amber-100 text-slate-950" aria-hidden="true"/>
+                                    <Crown size={11} className="text-white" aria-hidden="true"/>
                                     <span>{shortPlanTierLabel(requiredPlan)}</span>
                                 </span>
                             )}
@@ -194,7 +194,7 @@ export function MarketplaceListingCard({
 
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
                         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-slate-700">
-                            <Star size={12} className="shrink-0 fill-amber-400 text-amber-500" aria-hidden="true"/>
+                            <Star size={12} className="shrink-0 fill-primary text-primary" aria-hidden="true"/>
                             {badge.reviewCount > 0
                                 ? `${badge.ratingAvg.toFixed(1)} (${badge.reviewCount})`
                                 : t('publicSite.catalog.newListing')}

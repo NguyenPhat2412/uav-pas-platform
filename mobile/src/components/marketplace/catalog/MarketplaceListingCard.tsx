@@ -88,7 +88,7 @@ export function MarketplaceListingCard({
 
                 {requiredPlan ? (
                     <View style={styles.crownTag}>
-                        <Crown size={10} color={colors.warning} fill={colors.amberBorder}/>
+                        <Crown size={10} color={colors.white}/>
                         <ScaledText style={styles.crownTagText} numberOfLines={1}>
                             {shortPlanTierLabel(requiredPlan)}
                         </ScaledText>
@@ -126,7 +126,7 @@ export function MarketplaceListingCard({
 
                 <View style={styles.footerRow}>
                     <View style={styles.ratingInline}>
-                        <Star size={11} color={colors.warning} fill={colors.warning}/>
+                        <Star size={11} color={colors.primary} fill={colors.primary}/>
                         <ScaledText style={styles.ratingText} numberOfLines={1}>
                             {reviewCount > 0 ? ratingAvg.toFixed(1) : '5.0'}
                         </ScaledText>
@@ -189,11 +189,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.xs6,
         paddingVertical: spacing.xxs,
         borderRadius: 5,
-        backgroundColor: colors.warningLight,
-        borderWidth: 1,
-        borderColor: colors.amberBorder,
+        backgroundColor: colors.overlayPill,
     },
-    crownTagText: {color: colors.warning, fontSize: 9.5, fontWeight: '800'},
+    crownTagText: {color: colors.white, fontSize: 9.5, fontWeight: '800'},
     slaPill: {
         position: 'absolute',
         right: 6,

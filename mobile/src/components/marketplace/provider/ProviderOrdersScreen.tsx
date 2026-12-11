@@ -12,7 +12,6 @@ import {
 } from 'lucide-react-native';
 import {ProviderOrderAssignBox} from '@/components/marketplace/provider/ProviderOrderAssignBox';
 import {MissionStatusBadge} from '@/components/mission/MissionBits';
-import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
     AppText,
     Badge,
@@ -65,6 +64,7 @@ export function ProviderOrdersScreen() {
     const mutations = useProviderStudioMutations();
 
     const [filter, setFilter] = useState<SellerOrderFilter>('ALL');
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const [uavChoice, setUavChoice] = useState<Record<number, string>>({});
     const [notes, setNotes] = useState<Record<number, string>>({});
 
@@ -101,21 +101,24 @@ export function ProviderOrdersScreen() {
         })),
     ];
 
-    const handleRefresh = () => {
-        void ordersQuery.refetch();
-        void fleetQuery.refetch();
-        void pilotsQuery.refetch();
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await Promise.all([ordersQuery.refetch(), fleetQuery.refetch(), pilotsQuery.refetch()]);
+        } finally {
+            setPullRefreshing(false);
+        }
     };
 
     const showErr = (err: unknown) => {
         toast.show(formatProviderConflictError(err, t), 'error');
         if (isHttpConflict(err)) {
-            handleRefresh();
+            void handleRefresh();
         }
     };
 
     return (
-        <Screen onRefresh={handleRefresh} refreshing={ordersQuery.isRefetching}>
+        <Screen onRefresh={() => void handleRefresh()} refreshing={pullRefreshing}>
             <ChipGroup<SellerOrderFilter>
                 value={filter}
                 onChange={setFilter}
@@ -127,7 +130,7 @@ export function ProviderOrdersScreen() {
                 ]}
             />
 
-            {requireEscrowBeforeStart ? (
+            {requireEscrowBeforeStart && visibleOrders.length > 0 ? (
                 <View style={styles.escrowHint}>
                     <ShieldCheck size={15} color={colors.primary}/>
                     <AppText variant="caption" style={styles.escrowText}>
@@ -323,7 +326,6 @@ export function ProviderOrdersScreen() {
                     );
                 })
             )}
-            <IllustrativeFooterNote/>
         </Screen>
     );
 }

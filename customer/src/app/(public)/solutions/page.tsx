@@ -40,9 +40,6 @@ export default function SolutionsPage() {
                         <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl leading-tight">
                             {keepVietnamesePhrases('Từ khảo sát thương mại đến buồng lái cứu nạn AI.')}
                         </h1>
-                        <p className="text-sm text-slate-300 sm:text-base">
-                            Hai phân nhóm giải pháp tách biệt: điều phối vận hành UAV và mô-đun AI thử nghiệm / SAR theo mẫu IAMSAR.
-                        </p>
                     </div>
                 </div>
             </section>
@@ -83,7 +80,6 @@ export default function SolutionsPage() {
                                                 <h3 className="text-lg font-extrabold text-foreground group-hover:text-primary transition-colors">
                                                     {keepVietnamesePhrases(item.title)}
                                                 </h3>
-                                                <p className="text-xs leading-relaxed text-slate-600">{item.text}</p>
                                             </div>
                                             <div className="flex flex-wrap gap-1.5">
                                                 {detail?.techStack.slice(0, 3).map((tech) => (
@@ -141,7 +137,6 @@ export default function SolutionsPage() {
                                             <h3 className="text-xl font-black text-white group-hover:text-rose-300 transition-colors">
                                                 {keepVietnamesePhrases(item.title)}
                                             </h3>
-                                            <p className="text-xs text-slate-200">{item.text}</p>
                                             <div className="flex flex-wrap gap-1.5 pt-1">
                                                 {detail?.techStack.slice(0, 3).map((tech) => (
                                                     <span

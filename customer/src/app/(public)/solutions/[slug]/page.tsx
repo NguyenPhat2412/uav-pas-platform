@@ -31,7 +31,6 @@ export default async function SolutionDetail({params}: { params: Promise<{ slug:
         <PublicPage
             eyebrow={`Giải pháp • ${solution.status === 'AVAILABLE' ? 'Đã hỗ trợ gửi yêu cầu' : 'Lộ trình R&D & Tích hợp chuyên sâu'}`}
             title={solution.title}
-            intro={solution.text}
             scene={solutionScenes[canonicalSlug]}
         >
             <div className="space-y-8 text-slate-600">

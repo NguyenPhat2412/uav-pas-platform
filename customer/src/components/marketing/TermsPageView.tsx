@@ -21,7 +21,6 @@ export function TermsPageView() {
         <PublicPage
             eyebrow={t('publicSite.termsPage.eyebrow')}
             title={t('publicSite.termsPage.title')}
-            intro={t('publicSite.termsPage.intro')}
             scene="opsCommand"
         >
             <div className="space-y-8">

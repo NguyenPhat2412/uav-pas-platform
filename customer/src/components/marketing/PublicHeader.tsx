@@ -6,8 +6,10 @@ import {useEffect, useRef, useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {Briefcase, ChevronDown, LogOut, Menu, Radar, ShieldCheck, Store, UserCheck, X} from 'lucide-react';
 import {Button} from '@/components/ui';
+import {LanguageSelect} from '@/components/shared/LanguageSelect';
+import {LocaleFlag} from '@/components/shared/LocaleFlag';
 import {customerUrl} from '@/content/marketing/origins';
-import {supportedLocales} from '@/i18n/config';
+import {localeMetaMap, supportedLocales} from '@/i18n/config';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -67,28 +69,17 @@ export function PublicHeader() {
     const multiPortal = canUsePortal(user?.role ?? '', 'admin') || canUsePortal(user?.role ?? '', 'operations');
 
     const localeToggle = (
-        <div
-            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-control border border-slate-200 bg-slate-50 p-0.5"
-            role="group"
-            aria-label={t('publicSite.header.languageLabel')}
-        >
-            {supportedLocales.map(code => (
-                <button
-                    key={code}
-                    type="button"
-                    aria-pressed={locale === code}
-                    onClick={() => setLocale(code)}
-                    className={cn(
-                        'cursor-pointer whitespace-nowrap rounded-badge px-2 py-1 text-[11px] font-bold uppercase transition-colors',
-                        locale === code
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-slate-600 hover:text-slate-900',
-                    )}
-                >
-                    {code}
-                </button>
-            ))}
-        </div>
+        <LanguageSelect
+            value={locale}
+            onChange={setLocale}
+            ariaLabel={t('publicSite.header.languageLabel')}
+            options={supportedLocales.map(code => ({
+                value: code,
+                shortLabel: code.toUpperCase(),
+                label: localeMetaMap[code].nativeName,
+                flag: <LocaleFlag code={code}/>,
+            }))}
+        />
     );
 
     const renderActions = (inDrawer: boolean) =>

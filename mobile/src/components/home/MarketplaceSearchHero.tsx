@@ -67,10 +67,10 @@ export function MarketplaceSearchHero() {
     ];
 
     return (
-        <View style={[styles.wrap, {marginTop: -(insets.top + spacing.lg)}]}>
+        <View style={styles.wrap}>
             <BrandGradientBox
                 variant="brand"
-                style={[styles.brandHeader, {paddingTop: insets.top + spacing.md}]}>
+                style={[styles.brandHeader, {paddingTop: insets.top + spacing.sm}]}>
                 <View style={styles.topBar}>
                     {status === 'signed-in' ? (
                         <View style={styles.identityRow} accessibilityRole="header">
@@ -149,12 +149,12 @@ export function MarketplaceSearchHero() {
 
                 <Pressable
                     accessibilityRole="search"
-                    accessibilityLabel={t('mobile.shop.searchFakePlaceholder')}
+                    accessibilityLabel={t('mobile.marketplace.searchPlaceholder')}
                     onPress={() => router.navigate('/customer/services')}
                     style={({pressed}) => [styles.searchBar, pressed && styles.pressed]}>
                     <Search size={17} color={colors.primary}/>
                     <AppText variant="small" style={styles.searchPlaceholder} numberOfLines={1}>
-                        {t('mobile.shop.searchFakePlaceholder')}
+                        {t('mobile.marketplace.searchPlaceholder')}
                     </AppText>
                     <View style={styles.searchCta}>
                         <ScaledText style={styles.searchCtaText} numberOfLines={1}>
@@ -224,7 +224,7 @@ export function MarketplaceSearchHero() {
 }
 
 const styles = StyleSheet.create({
-    wrap: {marginHorizontal: -spacing.lg, marginTop: -spacing.lg},
+    wrap: {width: '100%'},
     brandHeader: {
         paddingHorizontal: spacing.lg,
         paddingBottom: 42,

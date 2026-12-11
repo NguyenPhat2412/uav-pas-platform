@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import MapView, {Marker, Polyline} from 'react-native-maps';
@@ -75,9 +75,11 @@ export function OrderTrackingScreen() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [waypoints.length, track.length]);
 
+    const [pullRefreshing, setPullRefreshing] = useState(false);
+
     const handleRefresh = () => {
-        void trackingQuery.refetch();
-        void detail.refetch();
+        setPullRefreshing(true);
+        void Promise.all([trackingQuery.refetch(), detail.refetch()]).finally(() => setPullRefreshing(false));
     };
 
     if (trackingQuery.isPending && detail.isPending) {
@@ -132,7 +134,7 @@ export function OrderTrackingScreen() {
     return (
         <Screen
             onRefresh={handleRefresh}
-            refreshing={trackingQuery.isRefetching || detail.isRefetching}>
+            refreshing={pullRefreshing}>
             <Card>
                 <View style={styles.headerRow}>
                     <AppText variant="caption" style={styles.code} numberOfLines={1}>

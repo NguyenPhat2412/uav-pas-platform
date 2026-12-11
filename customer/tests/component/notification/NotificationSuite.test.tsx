@@ -180,6 +180,8 @@ describe('UserNotificationPreferencesCard, CustomerNotificationsPanel & Notifica
         mocks.prefsData = [
             {
                 moduleCode: 'MISSION',
+                displayNameVi: 'Nhiệm vụ',
+                displayNameEn: 'Missions',
                 nameVi: 'Nhiệm vụ',
                 nameEn: 'Missions',
                 descriptionVi: 'Cập nhật nhiệm vụ',
@@ -198,6 +200,8 @@ describe('UserNotificationPreferencesCard, CustomerNotificationsPanel & Notifica
             },
             {
                 moduleCode: 'SECURITY',
+                displayNameVi: 'Bảo mật',
+                displayNameEn: 'Security',
                 nameVi: 'Bảo mật',
                 nameEn: 'Security',
                 descriptionVi: 'Bắt buộc',
@@ -220,15 +224,14 @@ describe('UserNotificationPreferencesCard, CustomerNotificationsPanel & Notifica
         fireEvent.click(screen.getByRole('button', {name: /desktopEnableBtn/}));
         expect(requestPermission).toHaveBeenCalledTimes(1);
 
-        fireEvent.click(screen.getByRole('button', {name: /prefsExpand/}));
-        expect(screen.getByText('MISSION')).toBeTruthy();
-        expect(screen.getByText('SECURITY')).toBeTruthy();
+        expect(screen.getByText('Nhiệm vụ')).toBeTruthy();
+        expect(screen.getByText('Bảo mật')).toBeTruthy();
 
         const switches = screen.getAllByRole('switch').filter(el => !(el as HTMLButtonElement).disabled);
         for (const sw of switches) {
             fireEvent.click(sw);
         }
-        expect(mocks.updatePrefMutate).toHaveBeenCalledTimes(5);
+        expect(mocks.updatePrefMutate).toHaveBeenCalledTimes(1);
         expect(mocks.toastSuccess).toHaveBeenCalled();
     });
 

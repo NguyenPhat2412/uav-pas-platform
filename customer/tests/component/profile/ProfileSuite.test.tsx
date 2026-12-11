@@ -112,6 +112,9 @@ vi.mock('@/components/profile/EnterpriseProfilePanel', () => ({
 vi.mock('@/components/profile/AccountDeletionCard', () => ({
     AccountDeletionCard: () => <div data-testid="account-delete-stub" />,
 }));
+vi.mock('@/components/notification/policy/UserNotificationPreferencesCard', () => ({
+    UserNotificationPreferencesCard: () => <div data-testid="notification-prefs-stub" />,
+}));
 
 import {CustomerProfilePage} from '@/components/profile/Profile';
 import {TwoFactorSettingsCard} from '@/components/profile/TwoFactorSettingsCard';

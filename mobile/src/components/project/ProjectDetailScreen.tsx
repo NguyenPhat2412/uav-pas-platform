@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React, {useMemo, useState} from 'react';
 import {Alert, Image, Pressable, StyleSheet, View} from 'react-native';
 import {Stack, useLocalSearchParams, useRouter} from 'expo-router';
 import MapView, {Polygon} from 'react-native-maps';
@@ -8,7 +8,6 @@ import {
 import {HeaderIconButton} from '@/components/layout/AppHeader';
 import {resolveProjectCoverSource} from '@/components/marketplace/catalog/listing-cover';
 import {MissionRow} from '@/components/mission/MissionBits';
-import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
     AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle,
 } from '@/components/ui';
@@ -30,7 +29,7 @@ function scheduleLabel(type: ProjectScheduleType, t: (key: string) => string): s
 
 function statusBadgeTone(status: ProjectSubscriptionStatus, t: (key: string) => string) {
     if (status === 'PAUSED') {
-        return {label: t('mobile.overnight.subPaused'), bg: colors.warningLight, fg: colors.warning};
+        return {label: t('mobile.overnight.subPaused'), bg: colors.slateLight, fg: colors.textSecondary};
     }
     if (status === 'ENDED') {
         return {label: t('mobile.overnight.subEnded'), bg: colors.slateLight, fg: colors.slateDark};
@@ -53,6 +52,7 @@ export function ProjectDetailScreen() {
     const subsQuery = useProjectSubscriptions(projectId);
     const ordersQuery = useMissionList(undefined, '', {projectId});
     const mutations = useProjectMutations();
+    const [pullRefreshing, setPullRefreshing] = useState(false);
 
     const orders = useMemo(() => {
         const all = ordersQuery.data?.pages.flatMap(page => page.content) ?? [];
@@ -64,10 +64,13 @@ export function ProjectDetailScreen() {
         [detail.data?.areaGeoJson],
     );
 
-    const handleRefresh = () => {
-        void detail.refetch();
-        void subsQuery.refetch();
-        void ordersQuery.refetch();
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await Promise.all([detail.refetch(), subsQuery.refetch(), ordersQuery.refetch()]);
+        } finally {
+            setPullRefreshing(false);
+        }
     };
 
     const confirmDelete = () => {
@@ -117,8 +120,8 @@ export function ProjectDetailScreen() {
 
     return (
         <Screen
-            onRefresh={handleRefresh}
-            refreshing={detail.isRefetching || subsQuery.isRefetching}>
+            onRefresh={() => void handleRefresh()}
+            refreshing={pullRefreshing}>
             <Stack.Screen
                 options={{
                     title: cleanName,
@@ -325,7 +328,6 @@ export function ProjectDetailScreen() {
                 label={t('mobile.overnight.deleteProjectAction')}
                 onPress={confirmDelete}
             />
-            <IllustrativeFooterNote/>
         </Screen>
     );
 }

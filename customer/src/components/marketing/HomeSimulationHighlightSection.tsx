@@ -20,7 +20,7 @@ export function HomeSimulationHighlightSection() {
             className="border-b border-slate-200 bg-white py-9 sm:py-11"
         >
             <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-7 lg:grid-cols-12 lg:gap-8">
+                <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-background p-5 sm:p-7 lg:grid-cols-12 lg:gap-8">
                     {/* Lightweight SVG Grid-Sweep Flight Path Illustration */}
                     <div className="lg:col-span-6">
                         <div className="relative overflow-hidden rounded-panel border border-slate-200 bg-white p-3">
@@ -39,9 +39,9 @@ export function HomeSimulationHighlightSection() {
                                 {/* Survey polygon zone */}
                                 <polygon
                                     points="72,38 412,38 424,222 60,222"
-                                    fill="#fdf2f2"
+                                    fill="var(--uav-color-primary-light)"
                                     fillOpacity="0.65"
-                                    stroke="#ab2523"
+                                    stroke="var(--primary)"
                                     strokeOpacity="0.35"
                                     strokeWidth="1.5"
                                     strokeDasharray="5 5"
@@ -60,7 +60,7 @@ export function HomeSimulationHighlightSection() {
                                 <polyline
                                     points="92,200 92,62 152,62 152,200 212,200 212,62 272,62 272,200 332,200 332,126"
                                     fill="none"
-                                    stroke="#ab2523"
+                                    stroke="var(--primary)"
                                     strokeWidth="3.5"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
@@ -68,8 +68,8 @@ export function HomeSimulationHighlightSection() {
                                 {/* Home / Takeoff point */}
                                 <circle cx="92" cy="200" r="6" fill="#0f172a" stroke="#ffffff" strokeWidth="2"/>
                                 {/* Active UAV position */}
-                                <circle cx="332" cy="126" r="18" fill="#ab2523" fillOpacity="0.14"/>
-                                <circle cx="332" cy="126" r="10" fill="#ab2523" stroke="#ffffff" strokeWidth="2.5"/>
+                                <circle cx="332" cy="126" r="18" fill="var(--primary)" fillOpacity="0.14"/>
+                                <circle cx="332" cy="126" r="10" fill="var(--primary)" stroke="#ffffff" strokeWidth="2.5"/>
                                 <polygon points="332,119 337,131 332,128 327,131" fill="#ffffff"/>
                             </svg>
                             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium text-slate-600">

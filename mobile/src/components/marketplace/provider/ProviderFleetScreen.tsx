@@ -38,6 +38,7 @@ export function ProviderFleetScreen() {
     const mutations = useProviderStudioMutations();
 
     const [tab, setTab] = useState<FleetTab>('UAV');
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const [uavForm, setUavForm] = useState(initialUavForm);
     const [equipForm, setEquipForm] = useState(initialEquipmentForm);
 
@@ -123,10 +124,19 @@ export function ProviderFleetScreen() {
         return status;
     };
 
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await fleetQuery.refetch();
+        } finally {
+            setPullRefreshing(false);
+        }
+    };
+
     return (
         <Screen
-            onRefresh={() => void fleetQuery.refetch()}
-            refreshing={fleetQuery.isRefetching}>
+            onRefresh={() => void handleRefresh()}
+            refreshing={pullRefreshing}>
             <GlassSelectCards<FleetTab>
                 columns={2}
                 value={tab}
@@ -182,13 +192,17 @@ export function ProviderFleetScreen() {
                                         label={formatUavStatus(item.status)}
                                         background={
                                             item.status === 'IN_USE'
-                                                ? colors.warningLight
-                                                : colors.primaryLight
+                                                ? colors.slateDark
+                                                : item.status === 'MAINTENANCE'
+                                                  ? colors.slateLight
+                                                  : colors.primaryLight
                                         }
                                         color={
                                             item.status === 'IN_USE'
-                                                ? colors.warning
-                                                : colors.primary
+                                                ? colors.white
+                                                : item.status === 'MAINTENANCE'
+                                                  ? colors.textSecondary
+                                                  : colors.primary
                                         }
                                     />
                                 </View>
@@ -300,7 +314,7 @@ export function ProviderFleetScreen() {
 }
 
 const styles = StyleSheet.create({
-    row: {flexDirection: 'row', gap: spacing.sm},
+    row: {flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm},
     rowBetween: {
         flexDirection: 'row',
         justifyContent: 'space-between',

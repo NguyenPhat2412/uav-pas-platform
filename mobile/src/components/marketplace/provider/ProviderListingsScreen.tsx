@@ -4,7 +4,6 @@ import {useRouter} from 'expo-router';
 import {Award, Layers, Package, Plane, Plus, Send, Tag, X} from 'lucide-react-native';
 import {ProviderListingCard} from '@/components/marketplace/provider/ProviderListingCard';
 import {ProviderTemplateQuickCard} from '@/components/marketplace/provider/ProviderTemplateQuickCard';
-import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
     Button,
     Card,
@@ -54,6 +53,7 @@ export function ProviderListingsScreen() {
     const mutations = useProviderStudioMutations();
 
     const [showCreate, setShowCreate] = useState(false);
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [createMode, setCreateMode] = useState<CreateMode>('TEMPLATE');
     const [form, setForm] = useState<MarketplaceListingUpsertInput>(() =>
@@ -101,7 +101,6 @@ export function ProviderListingsScreen() {
     const typeOptions: GlassOption<ListingType>[] = LISTING_TYPE_OPTIONS.map(opt => ({
         value: opt.value,
         label: opt.label,
-        description: opt.hint,
         icon: opt.value === 'FLIGHT_SERVICE' ? Plane : opt.value === 'WET_LEASE' ? Award : Package,
     }));
 
@@ -156,10 +155,19 @@ export function ProviderListingsScreen() {
 
     const listings = listingsQuery.data ?? [];
 
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await listingsQuery.refetch();
+        } finally {
+            setPullRefreshing(false);
+        }
+    };
+
     return (
         <Screen
-            onRefresh={() => void listingsQuery.refetch()}
-            refreshing={listingsQuery.isRefetching}>
+            onRefresh={() => void handleRefresh()}
+            refreshing={pullRefreshing}>
             <Button
                 icon={showCreate ? X : Plus}
                 tone={showCreate ? 'secondary' : 'primary'}
@@ -293,18 +301,7 @@ export function ProviderListingsScreen() {
                     onRetry={() => void listingsQuery.refetch()}
                 />
             ) : listings.length === 0 ? (
-                <EmptyState
-                    icon={Layers}
-                    message={t('mobile.provider.noListings')}
-                    action={
-                        <Button
-                            size="sm"
-                            icon={Plus}
-                            label={t('mobile.provider.newListingBtn')}
-                            onPress={() => setShowCreate(true)}
-                        />
-                    }
-                />
+                <EmptyState icon={Layers} message={t('mobile.provider.noListings')}/>
             ) : (
                 listings.map(item => (
                     <ProviderListingCard
@@ -326,12 +323,11 @@ export function ProviderListingsScreen() {
                     />
                 ))
             )}
-            <IllustrativeFooterNote/>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    row: {flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm},
     flex: {flex: 1},
 });

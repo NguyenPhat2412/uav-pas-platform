@@ -71,7 +71,10 @@ describe('AssistantProvider, AssistantLauncher & AssistantScreen', () => {
         renderWithProviders(<AssistantProvider><AssistantScreen/></AssistantProvider>).unmount();
 
         h.info = q({enabled: false, modes: []});
-        renderWithProviders(<AssistantProvider><AssistantScreen/></AssistantProvider>).unmount();
+        const rDisabled = renderWithProviders(<AssistantProvider><AssistantScreen/></AssistantProvider>);
+        fireEvent.click(screen.getByRole('button'));
+        expect(router.replace).toHaveBeenCalledWith('/customer/support');
+        rDisabled.unmount();
 
         h.info = q({
             enabled: true,

@@ -71,7 +71,15 @@ vi.mock('three', async importOriginal => {
 vi.mock('@/providers/AuthContext', () => import('../_setup/auth-mock'));
 vi.mock('@/hooks/useTraining', () => ({useTrainingCourses: () => h.courses}));
 vi.mock('@/hooks/useNetworkStatus', () => ({useNetworkStatus: () => h.network}));
-vi.mock('@/hooks/useNotifications', () => ({useNotifications: () => h.notifications}));
+vi.mock('@/hooks/useNotifications', () => ({
+    useNotifications: () => h.notifications,
+    useUserNotificationPreferences: () => ({data: [], isPending: false}),
+    useUserNotificationPreferenceActions: () => ({updatePreference: {mutate: vi.fn(), isPending: false}}),
+}));
+vi.mock('@/hooks/useProfile', () => ({
+    useAccountDeletionPolicy: () => ({data: {enabled: true, eligible: true}, isPending: false}),
+    useDeleteOwnAccount: () => ({mutate: vi.fn(), isPending: false}),
+}));
 
 function ToastTrigger() {
     const toast = useToast();
@@ -337,11 +345,11 @@ describe('AppHeader, TabStack, ConnectionLostScreen, TrainingCatalogScreen, Acco
     test('AccountMoreSheet & PushDeviceCard', async () => {
         authState.user = {id: 7, username: 'admin', role: 'ROLE_ADMIN'};
         (router as unknown as {canDismiss?: () => boolean}).canDismiss = vi.fn(() => true);
-        const rSheet = renderWithProviders(<AccountMoreSheet/>);
-        fireEvent.click(screen.getAllByRole('button')[0]);
+        const rSheet = renderWithProviders(<ToastProvider><AccountMoreSheet/></ToastProvider>);
+        fireEvent.click(screen.getByRole('button', {name: /quản trị|admin/i}));
         await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/operations/admin-quick'));
         // Also switch language & text size chips
-        screen.getAllByRole('button').slice(1).forEach(b => fireEvent.click(b));
+        screen.getAllByRole('button').slice(0, 6).forEach(b => fireEvent.click(b));
         rSheet.unmount();
 
         // PushDeviceCard: register success, permission denied + open settings, unregister

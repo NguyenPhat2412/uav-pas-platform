@@ -292,9 +292,10 @@ describe('Shared, UI, and Data Components Suite', () => {
         const img = document.querySelector('img');
         if (img) fireEvent.error(img);
 
-        // Switch language via select
-        const langSelects = screen.getAllByLabelText('Ngôn ngữ / Language');
-        fireEvent.change(langSelects[0], {target: {value: 'en'}});
+        // Switch language via custom flag dropdown
+        const langTriggers = screen.getAllByRole('button', {name: 'Ngôn ngữ / Language'});
+        fireEvent.click(langTriggers[0]);
+        fireEvent.click(screen.getByRole('option', {name: 'English'}));
         expect(setLocaleMock).toHaveBeenCalledWith('en');
     });
 

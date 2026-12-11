@@ -133,6 +133,7 @@ describe('CustomerAnalyticsScreen & P0 rental/billing detail flows', () => {
         fireEvent.click(screen.getByText('INV-0077'));
         expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '77'}});
 
+        fireEvent.click(screen.getByText(/Các gói dịch vụ|Plans/i));
         fireEvent.click(screen.getByText(/Xem quyền lợi gói/i));
         expect(screen.getByText(/Mở khóa thuê UAV kèm tổ lái/i)).toBeTruthy();
     });

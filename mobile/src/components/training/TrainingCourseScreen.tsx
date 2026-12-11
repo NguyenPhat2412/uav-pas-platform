@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {Image, Pressable, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, usePathname, useRouter} from 'expo-router';
 import {CheckSquare, ChevronRight, CircleCheck, GraduationCap, Play, Square} from 'lucide-react-native';
@@ -54,6 +54,7 @@ export function TrainingCourseScreen() {
     const lessonPathname = pathname.startsWith('/operations') ? '/operations/training/lesson/[id]' : '/customer/training/lesson/[id]';
     const {slug = ''} = useLocalSearchParams<{ slug: string }>();
     const query = useTrainingCourse(slug);
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const course = query.data;
 
     if (query.isPending) return <Screen><LoadingState label={t('mobile.training.loading')}/></Screen>;
@@ -68,7 +69,12 @@ export function TrainingCourseScreen() {
     const openLesson = (id: number) => router.push({pathname: lessonPathname, params: {id: String(id), slug}});
 
     return (
-        <Screen onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+        <Screen
+            onRefresh={() => {
+                setPullRefreshing(true);
+                void query.refetch().finally(() => setPullRefreshing(false));
+            }}
+            refreshing={pullRefreshing}>
             <Card style={styles.hero}>
                 <View style={styles.cover}>
                     {course.coverUrl

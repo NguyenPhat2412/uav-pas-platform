@@ -1,10 +1,6 @@
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {CalendarClock, CheckCircle2, FolderKanban, Repeat} from 'lucide-react-native';
-import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/shared/IllustrativeDisclaimer';
 import {AppText, Card, ScaledText, SectionTitle, TextField} from '@/components/ui';
 import {GlassSelectCards, type GlassOption} from '@/components/ui/GlassSelect';
 import {useI18n} from '@/providers/I18nContext';
@@ -184,13 +180,11 @@ export function SubscriptionScheduleConfirmCard({
                     {cleanEntityName(listing.title)}
                 </AppText>
                 <View style={styles.totalRow}>
-                    <IllustrativeBadge/>
                     <AppText variant="heading" style={styles.price} numberOfLines={1}>
                         {formatVndCompact(subtotal)}
                     </AppText>
                 </View>
             </Card>
-            <IllustrativeFooterNote/>
         </>
     );
 }

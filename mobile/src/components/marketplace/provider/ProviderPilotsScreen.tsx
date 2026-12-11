@@ -44,6 +44,7 @@ export function ProviderPilotsScreen() {
     const mutations = useProviderStudioMutations();
 
     const [showForm, setShowForm] = useState(false);
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const [fullName, setFullName] = useState('');
     const [phone, setPhone] = useState('');
     const [email, setEmail] = useState('');
@@ -96,10 +97,19 @@ export function ProviderPilotsScreen() {
 
     const pilots = pilotsQuery.data ?? [];
 
+    const handleRefresh = async () => {
+        setPullRefreshing(true);
+        try {
+            await pilotsQuery.refetch();
+        } finally {
+            setPullRefreshing(false);
+        }
+    };
+
     return (
         <Screen
-            onRefresh={() => void pilotsQuery.refetch()}
-            refreshing={pilotsQuery.isRefetching}>
+            onRefresh={() => void handleRefresh()}
+            refreshing={pullRefreshing}>
             <Button
                 icon={showForm ? X : Plus}
                 tone={showForm ? 'secondary' : 'primary'}
@@ -230,7 +240,7 @@ export function ProviderPilotsScreen() {
                                     mutations.deletePilot.isPending &&
                                     mutations.deletePilot.variables === pilot.id
                                 }
-                                label={t('mobile.overnight.deleteProjectAction')}
+                                label={t('mobile.provider.deleteDocBtn')}
                                 onPress={() =>
                                     mutations.deletePilot.mutate(pilot.id, {
                                         onSuccess: () =>
