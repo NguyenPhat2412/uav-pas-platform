@@ -4,9 +4,9 @@ import {apiMessageCodes, apiMessages, clientText} from '@/shared/lib/api/message
 import {API_ROUTES} from '@/shared/lib/api/routes';
 import {getPresentationLocale} from '@/shared/lib/presentation';
 import {sessionStore} from '@/lib/api/session';
-import {ApiError, bytesToBase64, createApiClient} from '@/lib/api/core';
+import {ApiError, bytesToBase64, createApiClient, isTransportOutageResponse} from '@/lib/api/core';
 
-export {API_ROUTES, ApiError};
+export {API_ROUTES, ApiError, isTransportOutageResponse};
 
 export type TransportSignal = 'online' | 'server' | 'maintenance';
 type TransportListener = (signal: TransportSignal) => void;
@@ -40,7 +40,7 @@ export const apiClient = createApiClient({
         try {
             const response = await fetch(input, init);
             if (isApi) {
-                if (response.status === 502 || response.status === 503 || response.status === 504) {
+                if (await isTransportOutageResponse(response)) {
                     emitTransport('maintenance');
                 } else {
                     emitTransport('online');
@@ -48,7 +48,8 @@ export const apiClient = createApiClient({
             }
             return response;
         } catch (error) {
-            if (isApi && !init?.signal?.aborted) emitTransport('server');
+            const aborted = Boolean(init?.signal?.aborted) || (error instanceof Error && error.name === 'AbortError');
+            if (isApi && !aborted) emitTransport('server');
             throw error;
         }
     },

@@ -97,6 +97,21 @@ export function bytesToBase64(bytes: Uint8Array): string {
     return chunks.join('');
 }
 
+/**
+ * Distinguishes real gateway/maintenance outages (502/504, HTML/text 503, or MAINTENANCE_MODE)
+ * from structured JSON 503 feature errors (e.g. PAYMENT_UNAVAILABLE, AI_ROUTER_DISABLED) where
+ * the API server is healthy and reachable.
+ */
+export async function isTransportOutageResponse(response: Response): Promise<boolean> {
+    if (response.status === 502 || response.status === 504) return true;
+    if (response.status !== 503) return false;
+    const contentType = response.headers?.get?.('content-type') ?? '';
+    if (!contentType.includes('application/json') || typeof response.clone !== 'function') return true;
+    const body = await response.clone().json().catch(() => null) as { code?: unknown } | null;
+    const code = typeof body?.code === 'string' ? body.code.trim().toUpperCase() : '';
+    return !code || code === 'MAINTENANCE_MODE' || code === 'SERVICE_UNAVAILABLE';
+}
+
 export function createApiClient(options: ApiClientOptions) {
     const {baseUrl, session} = options;
     const resolveBaseUrl = () => (typeof baseUrl === 'function' ? baseUrl() : baseUrl);

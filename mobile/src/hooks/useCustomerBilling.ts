@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {bankTransferService, customerBillingService} from '@/api/customer-billing.api';
+import {ApiError} from '@/lib/api/core';
 import {sessionStore} from '@/lib/api/session';
 import {realtimeWs, type RealtimeServerFrame} from '@/lib/realtime/realtime-ws';
 import {useAuth} from '@/providers/AuthContext';
@@ -119,7 +120,21 @@ export function useBilling() {
     };
 }
 
-export function useBankTransferInstructions(invoiceId: number) {
+export function isBankTransferUnconfiguredError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') return false;
+    const status = 'status' in error ? (error as { status?: unknown }).status : undefined;
+    const code = 'code' in error && typeof (error as { code?: unknown }).code === 'string'
+        ? (error as { code: string }).code.toUpperCase()
+        : '';
+    const message = error instanceof Error ? error.message : '';
+    return (
+        code === 'PAYMENT_UNAVAILABLE' ||
+        code === 'BANK_TRANSFER_NOT_CONFIGURED' ||
+        (status === 503 && /not configured|chưa cấu hình|payment gateway/i.test(message))
+    );
+}
+
+export function useBankTransferInstructions(invoiceId: number, enabled = true) {
     const {user} = useAuth();
     const client = useQueryClient();
     const previous = useRef<{ invoiceId: number; status?: string }>({invoiceId});
@@ -127,7 +142,11 @@ export function useBankTransferInstructions(invoiceId: number) {
     const query = useQuery({
         queryKey: billingKeys.customer(user?.id, 'bank-transfer', invoiceId),
         queryFn: ({signal}) => bankTransferService.instructions(invoiceId, signal),
-        enabled: !!user && Number.isSafeInteger(invoiceId) && invoiceId > 0,
+        enabled: enabled && !!user && Number.isSafeInteger(invoiceId) && invoiceId > 0,
+        retry: (failureCount, error) =>
+            !isBankTransferUnconfiguredError(error) &&
+            !(error instanceof ApiError && error.status === 404) &&
+            failureCount < 1,
         refetchInterval: q => (q.state.data?.status === 'PENDING' ? 5000 : false),
     });
     const status = query.data?.status;

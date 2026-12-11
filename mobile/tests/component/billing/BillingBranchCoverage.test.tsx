@@ -51,6 +51,8 @@ vi.mock('@/hooks/useCustomerBilling', () => ({
     useBankTransferInstructions: () => h.instructions,
     useInvoiceRecord: () => h.invoiceRecord,
     useBillingRealtime: () => ({wsConnected: h.wsConnected}),
+    isBankTransferUnconfiguredError: (err: unknown) =>
+        Boolean(err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'PAYMENT_UNAVAILABLE'),
 }));
 
 describe('BillingScreen & InvoicePaymentScreen branch coverage', () => {

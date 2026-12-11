@@ -270,7 +270,7 @@ class BatchASecurityAuditExamCoverageTest {
                         "1",
                         "ZN-01:RESTRICTED");
         verify(broadcast)
-                .notifyActor(
+                .notifyOperationsStaff(
                         eq("admin"),
                         anyString(),
                         anyString(),

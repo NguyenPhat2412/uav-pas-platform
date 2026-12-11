@@ -3,9 +3,9 @@ import {Alert, Pressable, Share, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
-import {AlertTriangle, Ban, CalendarClock, CheckCircle2, Copy, Download, ImageDown, Mail, MessageCircle, Radio, Receipt, RefreshCw, XCircle} from 'lucide-react-native';
+import {AlertTriangle, Ban, CalendarClock, CheckCircle2, Copy, Download, ImageDown, Landmark, Mail, MessageCircle, Radio, Receipt, RefreshCw, XCircle} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, ErrorState, LoadingState, Screen, SectionTitle} from '@/components/ui';
-import {useBankTransferInstructions, useBillingActions, useBillingRealtime, useInvoiceRecord} from '@/hooks/useCustomerBilling';
+import {isBankTransferUnconfiguredError, useBankTransferInstructions, useBillingActions, useBillingRealtime, useInvoiceRecord} from '@/hooks/useCustomerBilling';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {signInErrorText} from '@/forms/sign-in-flow';
@@ -92,13 +92,39 @@ export function InvoicePaymentScreen() {
 
     if (instructions.isPending) return <Screen><LoadingState/></Screen>;
     if (instructions.isError || !data) {
+        const unconfigured = isBankTransferUnconfiguredError(instructions.error);
+        const fallbackCode = invoiceRecord?.code ?? `#${invoiceId}`;
         return (
             <Screen onRefresh={() => void handlePullRefresh()} refreshing={refreshing}>
-                <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void instructions.refetch()}/>
+                {unconfigured ? (
+                    <Card>
+                        {invoiceRecord ? (
+                            <View style={styles.center}>
+                                <AppText variant="caption">{`${t('payment.invoice')} · ${invoiceRecord.code}`}</AppText>
+                                <AppText variant="display">{formatCurrency(invoiceRecord.amount)}</AppText>
+                                {invoiceRecord.missionTitle || invoiceRecord.planName ? (
+                                    <AppText variant="small">{invoiceRecord.missionTitle || invoiceRecord.planName}</AppText>
+                                ) : null}
+                            </View>
+                        ) : null}
+                        <View style={styles.due}>
+                            <Landmark size={18} color={colors.warning}/>
+                            <AppText variant="title" style={styles.flex}>{t('payment.notConfiguredTitle')}</AppText>
+                        </View>
+                        <AppText variant="small">{t('payment.notConfiguredDesc')}</AppText>
+                        <Button
+                            label={t('mobile.billing.contactSupportButton')}
+                            icon={MessageCircle}
+                            onPress={() => router.push('/customer/support')}
+                        />
+                    </Card>
+                ) : (
+                    <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void instructions.refetch()}/>
+                )}
                 {Number.isSafeInteger(invoiceId) && invoiceId > 0 && (
                     <Card>
                         <SectionTitle title={t('mobile.billing.receiptTitle')}/>
-                        <AppText variant="small">{t('mobile.billing.receiptPendingHint')}</AppText>
+                        <AppText variant="small">{invoiceRecord?.status === 'PAID' ? t('mobile.billing.receiptPaidHint') : t('mobile.billing.receiptPendingHint')}</AppText>
                         {lastEmailedTo ? <AppText variant="caption">{t('mobile.billing.lastEmailedTo', {email: lastEmailedTo})}</AppText> : null}
                         <Button
                             label={t('mobile.billing.sendInvoiceEmail')}
@@ -112,7 +138,7 @@ export function InvoicePaymentScreen() {
                             tone="secondary"
                             icon={Download}
                             loading={downloadReceipt.isPending}
-                            onPress={() => void shareReceipt(invoiceId, `#${invoiceId}`)}
+                            onPress={() => void shareReceipt(invoiceId, fallbackCode)}
                         />
                     </Card>
                 )}

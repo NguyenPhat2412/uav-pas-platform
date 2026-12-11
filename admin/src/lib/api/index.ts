@@ -282,9 +282,9 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         throw new ApiError(0, 'NetworkError', error instanceof Error ? error.message : 'Network error', endpoint, 'NETWORK_ERROR');
     }
     if (isApiOrigin) {
-        if (response.status === 502 || response.status === 503 || response.status === 504) {
+        if (response.status === 502 || response.status === 504) {
             emitTransportStatus('maintenance', response.status);
-        } else {
+        } else if (response.status !== 503) {
             emitTransportStatus('online', response.status);
         }
     }
@@ -309,6 +309,14 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         try {
             detail = await response.json();
         } catch { /* Preserve status for non-JSON errors. */
+        }
+        if (isApiOrigin && response.status === 503) {
+            const errCode = typeof detail.code === 'string' ? detail.code.trim().toUpperCase() : '';
+            if (!errCode || errCode === 'MAINTENANCE_MODE' || errCode === 'SERVICE_UNAVAILABLE') {
+                emitTransportStatus('maintenance', response.status);
+            } else {
+                emitTransportStatus('online', response.status);
+            }
         }
         if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf && response.status === 403 && detail.code === 'CSRF_INVALID') {
             const freshCsrf = readCookie('XSRF-TOKEN');

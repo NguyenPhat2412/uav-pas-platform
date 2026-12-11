@@ -56,7 +56,7 @@ public class BankTransferServiceImpl implements BankTransferService {
     public BankTransferInstructionsResponse instructions(Long invoiceId, Authentication auth) {
         InvoiceResponse invoice = billing.getInvoice(invoiceId, auth);
         PaymentAccountSettings settings = paymentSettings.current();
-        if (!settings.configured())
+        if (invoice.status() == InvoiceStatus.PENDING && !settings.configured())
             throw SystemException.serviceUnavailable(
                     "Payment gateway is not configured", "PAYMENT_UNAVAILABLE");
         BigDecimal total = invoice.amount();

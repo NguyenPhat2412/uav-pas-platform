@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
 vi.mock('@/providers/AuthContext', () => import('../_setup/auth-mock'));
 vi.mock('@/providers/ToastContext', () => import('../_setup/toast-mock'));
 vi.mock('@/hooks/useCustomerBilling', () => ({
+    isBankTransferUnconfiguredError: (err: unknown) =>
+        Boolean(err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'PAYMENT_UNAVAILABLE'),
     useBankTransferInstructions: () => h.instructions,
     useInvoiceRecord: () => h.record,
     useBillingRealtime: () => ({wsConnected: h.wsConnected}),
@@ -74,6 +76,18 @@ describe('InvoicePaymentScreen', () => {
         renderWithProviders(<InvoicePaymentScreen/>);
         for (const button of screen.getAllByRole('button')) fireEvent.click(button);
         await waitFor(() => expect(toast.show).toHaveBeenCalled());
+    });
+
+    test('unconfigured bank transfer shows graceful notice with invoice summary and support action', () => {
+        h.instructions = q(undefined, {
+            isError: true,
+            isSuccess: false,
+            error: Object.assign(new Error('Payment gateway is not configured'), {status: 503, code: 'PAYMENT_UNAVAILABLE'}),
+        });
+        renderWithProviders(<InvoicePaymentScreen/>);
+        expect(screen.getByText(/INV-0031/)).toBeTruthy();
+        for (const button of screen.getAllByRole('button')) fireEvent.click(button);
+        expect(router.push).toHaveBeenCalledWith('/customer/support');
     });
 
     test('a failed status check surfaces the error', async () => {
