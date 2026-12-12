@@ -180,6 +180,39 @@ function requireCurrent(generation: number) {
     if (generation !== sessionGeneration) throw new DOMException('Session changed', 'AbortError');
 }
 
+function readAllCookies(name: string): string[] {
+    if (typeof document === 'undefined' || !document.cookie) return [];
+    const results: string[] = [];
+    const prefix = `${name}=`;
+    for (const part of document.cookie.split(';')) {
+        const trimmed = part.trim();
+        if (trimmed.startsWith(prefix)) {
+            results.push(decodeURIComponent(trimmed.slice(prefix.length)));
+        }
+    }
+    return results;
+}
+
+function clearHostOnlyCookie(name: string) {
+    if (typeof document === 'undefined') return;
+    if (typeof Document !== 'undefined' && !(document instanceof Document)) return;
+    try {
+        document.cookie = `${name}=; Path=/; Max-Age=0`;
+    } catch {
+        // Ignore read-only document.cookie environments.
+    }
+}
+
+function readCsrfCookie(): string | null {
+    const all = readAllCookies('XSRF-TOKEN');
+    if (all.length > 1) {
+        clearHostOnlyCookie('XSRF-TOKEN');
+        const remaining = readAllCookies('XSRF-TOKEN');
+        return remaining[remaining.length - 1] ?? all[all.length - 1] ?? null;
+    }
+    return all[0] ?? null;
+}
+
 function readCookie(name: string) {
     if (typeof document === 'undefined') return null;
     const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
@@ -270,7 +303,7 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
     const isMutating = !['GET', 'HEAD', 'OPTIONS'].includes(method);
     const callerProvidedCsrf = options.headers !== undefined && new Headers(options.headers).has('x-xsrf-token');
     if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf) {
-        const csrf = readCookie('XSRF-TOKEN');
+        const csrf = readCsrfCookie();
         if (csrf) headers.set('x-xsrf-token', csrf);
     }
     let response: Response;
@@ -297,7 +330,7 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         const retryHeaders = new Headers(headers);
         if (accessToken) retryHeaders.set('authorization', `Bearer ${accessToken}`);
         if (typeof document !== 'undefined' && isMutating && !callerProvidedCsrf) {
-            const freshCsrf = readCookie('XSRF-TOKEN');
+            const freshCsrf = readCsrfCookie();
             if (freshCsrf) retryHeaders.set('x-xsrf-token', freshCsrf);
         }
         response = await fetch(url, {credentials: 'include', ...options, headers: retryHeaders});
@@ -319,7 +352,14 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
             }
         }
         if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf && response.status === 403 && detail.code === 'CSRF_INVALID') {
-            const freshCsrf = readCookie('XSRF-TOKEN');
+            clearHostOnlyCookie('XSRF-TOKEN');
+            let freshCsrf = response.headers?.get('x-xsrf-token')?.trim() || readCsrfCookie();
+            if (!freshCsrf || freshCsrf === headers.get('x-xsrf-token')) {
+                try {
+                    const boot = await fetch(`${baseUrl}/api/v1/public/site-info`, {method: 'GET', credentials: 'include'});
+                    freshCsrf = boot.headers?.get('x-xsrf-token')?.trim() || readCsrfCookie();
+                } catch { /* Keep CSRF bootstrap best-effort. */ }
+            }
             if (freshCsrf && freshCsrf !== headers.get('x-xsrf-token')) {
                 const csrfRetryHeaders = new Headers(headers);
                 csrfRetryHeaders.set('x-xsrf-token', freshCsrf);

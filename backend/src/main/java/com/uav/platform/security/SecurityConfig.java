@@ -59,12 +59,19 @@ public class SecurityConfig {
     @Bean
     @SuppressWarnings({"java:S3330", "java:S4502"})
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http, @Value("${app.cookie.domain:}") String cookieDomain)
+            HttpSecurity http,
+            @Value("${app.cookie.domain:}") String cookieDomain,
+            @Value("${app.cookie.secure:false}") boolean cookieSecure,
+            @Value("${app.cookie.same-site:Lax}") String cookieSameSite)
             throws Exception {
         CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepository.setCookieCustomizer(
                 builder -> {
                     builder.path("/");
+                    builder.secure(cookieSecure);
+                    if (StringUtils.hasText(cookieSameSite)) {
+                        builder.sameSite(cookieSameSite.trim());
+                    }
                     if (StringUtils.hasText(cookieDomain)) {
                         builder.domain(cookieDomain.trim());
                     }
@@ -157,13 +164,23 @@ public class SecurityConfig {
                                                                         .SC_UNAUTHORIZED))
                                         .accessDeniedHandler(
                                                 (request, response, exception) -> {
-                                                    String code =
-                                                            exception instanceof CsrfException
-                                                                    ? "CSRF_INVALID"
-                                                                    : "ACCESS_DENIED";
+                                                    boolean isCsrf =
+                                                            exception instanceof CsrfException;
+                                                    if (isCsrf) {
+                                                        var fresh =
+                                                                csrfRepository.generateToken(
+                                                                        request);
+                                                        csrfRepository.saveToken(
+                                                                fresh, request, response);
+                                                        response.setHeader(
+                                                                fresh.getHeaderName(),
+                                                                fresh.getToken());
+                                                    }
                                                     writeForbiddenJson(
                                                             response,
-                                                            code,
+                                                            isCsrf
+                                                                    ? "CSRF_INVALID"
+                                                                    : "ACCESS_DENIED",
                                                             request.getRequestURI());
                                                 }))
                 .authorizeHttpRequests(
