@@ -30,13 +30,8 @@ export function CustomerMissionRfqBids({
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="m-0 flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
                     <Gavel size={15} className="text-primary" aria-hidden="true"/>
-                    Phương án điều phối từ Đối tác đã xác minh ({bids.length})
+                    Phương án điều phối ({bids.length})
                 </h2>
-                {isRfq && (
-                    <span className="text-xs text-slate-500">
-                        UAV PAS điều phối đội bay đã xác minh và ghi nhận ký quỹ minh hoạ cho đơn của bạn.
-                    </span>
-                )}
             </div>
 
             {Boolean(acceptError) && (
@@ -69,8 +64,8 @@ export function CustomerMissionRfqBids({
                                         Đối tác đã xác minh #{idx + 1}
                                     </span>
                                     <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-                                        <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">
-                                            <Star size={11} className="fill-amber-400 text-amber-500" aria-hidden="true"/>
+                                        <span className="inline-flex items-center gap-0.5 font-bold text-slate-800">
+                                            <Star size={11} className="fill-primary text-primary" aria-hidden="true"/>
                                             {Number(bid.providerRatingAvg || 0).toFixed(1)}
                                         </span>
                                         <span>· {bid.providerCompletedMissionsCount} chuyến hoàn tất</span>
@@ -80,7 +75,6 @@ export function CustomerMissionRfqBids({
                                     <strong className="block text-sm font-black text-primary">
                                         {formatVndCompact(bid.proposedPriceVnd)}
                                     </strong>
-                                    <span className="block text-[11px] text-slate-500">minh hoạ</span>
                                     {bid.estimatedDeliveryHours != null && (
                                         <span className="text-xs text-slate-500">
                                             Bàn giao: {bid.estimatedDeliveryHours}h

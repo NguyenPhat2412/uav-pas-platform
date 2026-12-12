@@ -2,7 +2,7 @@
 
 import React, {useState} from 'react';
 import {Bell, Lock} from 'lucide-react';
-import {Badge, Button, Card, Switch} from '@/components/ui';
+import {Alert, Badge, Button, Card, Switch} from '@/components/ui';
 import {
     useUserNotificationPreferenceActions,
     useUserNotificationPreferences,
@@ -14,6 +14,8 @@ import {
 import type {UserNotificationModulePreference} from '@/types/notification.types';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
+
+const INTERNAL_ONLY_MODULES = new Set<string>(['STORAGE', 'MAINTENANCE']);
 
 function readDesktopPermission(): 'granted' | 'denied' | 'default' | 'unsupported' {
     if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
@@ -45,14 +47,16 @@ export function UserNotificationPreferencesCard() {
             },
             {
                 onSuccess: () => toast.success(t('notificationCenter.savedPref')),
+                onError: (err) =>
+                    toast.error(err instanceof Error ? err.message : t('notificationsShared.loadError')),
             },
         );
     };
 
-    const rows = query.data ?? [];
+    const rows = (query.data ?? []).filter(row => !INTERNAL_ONLY_MODULES.has(row.moduleCode));
 
     return (
-        <Card variant="machined" className="p-4">
+        <Card id="notifications" variant="machined" className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
@@ -73,9 +77,34 @@ export function UserNotificationPreferencesCard() {
                         {t('notificationCenter.desktopEnableBtn')}
                     </Button>
                 )}
+                {desktopPerm === 'granted' && (
+                    <Badge variant="outline" size="sm">
+                        {t('notificationCenter.desktopGranted')}
+                    </Badge>
+                )}
+                {desktopPerm === 'denied' && (
+                    <Badge variant="error" size="sm">
+                        {t('notificationCenter.desktopDenied')}
+                    </Badge>
+                )}
             </div>
 
-            {rows.length > 0 && (
+            {query.isPending ? (
+                <div role="status" aria-busy="true" className="mt-3 space-y-2">
+                    {[0, 1, 2].map(i => (
+                        <div key={i} className="h-11 animate-pulse rounded-control bg-slate-100"/>
+                    ))}
+                </div>
+            ) : query.isError ? (
+                <Alert variant="error" className="mt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span>{t('notificationsShared.loadError')}</span>
+                        <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>
+                            {t('common.retry')}
+                        </Button>
+                    </div>
+                </Alert>
+            ) : rows.length > 0 ? (
                 <div className="mt-3 divide-y divide-border rounded-panel border border-border bg-card">
                     {rows.map(row => {
                         const copy = pickLocalizedModuleCopy(row, locale);
@@ -106,7 +135,7 @@ export function UserNotificationPreferencesCard() {
                         );
                     })}
                 </div>
-            )}
+            ) : null}
         </Card>
     );
 }

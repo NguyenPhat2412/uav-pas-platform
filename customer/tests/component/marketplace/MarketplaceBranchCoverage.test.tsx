@@ -278,7 +278,7 @@ describe('ProviderDocumentsSection branch coverage', () => {
             expect(onError).toHaveBeenCalledWith(expect.stringContaining('Vui lòng chọn tải tệp'));
 
             // File input: click trigger button, bad mime type, oversized >25MB, upload error, image upload, replace with pdf (discards previous!), clear, re-upload & submit success
-            fireEvent.click(screen.getByText('Tải ảnh / PDF hồ sơ'));
+            fireEvent.click(screen.getByText('Tải ảnh / PDF'));
             const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
 
             fireEvent.change(fileInput, {target: {files: [new File(['x'], 'bad.exe', {type: 'application/octet-stream'})]}});
@@ -537,7 +537,7 @@ describe('PublicMarketplaceCatalog, CustomerShopCatalogView & CustomerMissionMar
         // 3. PENDING invoice -> VietQR button opens & closes dialog + requireEscrowBeforeStart notice
         mm.invoices.data = {content: [{id: 50, missionId: 11, code: 'INV-50', amount: 1_000_000, status: 'PENDING', escrowStatus: 'UNFUNDED'}]};
         const r2 = render(<CustomerMissionMarketplaceCard mission={{id: 11, status: 'PENDING_CONFIRMATION', listingId: 1} as never} isOwner />);
-        expect(screen.getByText(/Cấu hình an toàn giao dịch/)).toBeTruthy();
+        expect(screen.getByText(/thanh toán ký quỹ/i)).toBeTruthy();
         fireEvent.click(screen.getByText(/Quét VietQR/));
         expect(screen.getByTestId('escrow-bank-dialog')).toBeTruthy();
         fireEvent.click(screen.getByTestId('escrow-bank-close'));

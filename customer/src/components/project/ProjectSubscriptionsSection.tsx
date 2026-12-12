@@ -111,7 +111,7 @@ export function ProjectSubscriptionsSection({projectId}: { projectId: number }) 
                                             </span>
                                             {sub.estimatedTotalVnd != null && (
                                                 <span className="font-bold whitespace-nowrap text-primary">
-                                                    {formatVndCompact(sub.estimatedTotalVnd)} · {t('marketplaceShop.illustrative')}
+                                                    {formatVndCompact(sub.estimatedTotalVnd)}
                                                 </span>
                                             )}
                                         </div>

@@ -64,13 +64,10 @@ export default function ProviderFleetView() {
     };
 
     return (
-        <ProviderStudioShell
-            title="Đội bay UAV & Thiết bị chuyên dụng của Đối tác"
-            subtitle="Khai báo máy bay UAV và cảm biến thuộc sở hữu của bạn để phân công khi nhận đơn điều phối."
-        >
+        <ProviderStudioShell title="Đội bay UAV & Thiết bị chuyên dụng của Đối tác">
             {!profileQuery.isLoading && !profile ? (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center" role="status">
-                    <p className="m-0 text-sm font-bold text-slate-900">Vui lòng khởi tạo Hồ sơ Đối tác trước khi khai báo đội bay.</p>
+                <div className="rounded-panel border border-border bg-surface-container-low p-6 text-center" role="status">
+                    <p className="m-0 text-sm font-bold text-slate-900">Chưa khởi tạo Hồ sơ Đối tác</p>
                     <Link href="/customer/provider/onboarding" className="mt-3 inline-flex h-9 items-center justify-center rounded-control bg-primary px-4 text-xs font-bold text-primary-foreground">
                         Đăng ký Đối tác →
                     </Link>
@@ -130,7 +127,7 @@ export default function ProviderFleetView() {
 
                         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
                             <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
-                                <Cpu size={18} className="text-uav-blue" aria-hidden="true"/>
+                                <Cpu size={18} className="text-slate-700" aria-hidden="true"/>
                                 Cảm biến, Payload & Phụ kiện ({equipment.length})
                             </h2>
 

@@ -85,9 +85,9 @@ export function CustomerNavSidebar({
         requiredPlan && isRouteLocked(requiredPlan) ? (
             <span
                 title={t('planGate.crownLabel', {plan: requiredPlan})}
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-800"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-primary/25 bg-uav-red-light px-1.5 py-0.5 text-[10px] font-bold leading-none text-primary"
             >
-                <Crown size={11} className="fill-amber-400 text-amber-600" aria-hidden="true"/>
+                <Crown size={11} className="text-primary" aria-hidden="true"/>
                 <span>{requiredPlan === 'ENTERPRISE' ? 'ENT' : 'PRO'}</span>
             </span>
         ) : null;

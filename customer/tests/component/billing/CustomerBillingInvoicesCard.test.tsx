@@ -89,14 +89,10 @@ describe('CustomerBillingInvoicesCard', () => {
             />,
         );
 
-        expect(screen.getByText('payment.realtimeBadge')).toBeTruthy();
         expect(screen.getByText(/billing@uav\.vn/)).toBeTruthy();
 
         fireEvent.click(screen.getByRole('button', {name: 'billingPage.viewPayment'}));
         expect(onPay).toHaveBeenCalledWith(pendingInv);
-
-        fireEvent.click(screen.getByRole('button', {name: 'payment.contactAdminReconcile'}));
-        expect(openSupportMock).toHaveBeenCalledWith(expect.objectContaining({topic: 'PRICING_PLAN'}));
 
         const emailButtons = screen.getAllByRole('button', {name: /billingPage\.sendEmailAria/});
         fireEvent.click(emailButtons[0]);
@@ -105,5 +101,22 @@ describe('CustomerBillingInvoicesCard', () => {
         const pdfButtons = screen.getAllByRole('button', {name: /billingPage\.downloadPdfAria/});
         fireEvent.click(pdfButtons[1]);
         expect(onDownload).toHaveBeenCalledWith(11, 'INV-2026-011');
+
+        cleanup();
+        render(
+            <CustomerBillingInvoicesCard
+                testId="inv-card-unconfigured"
+                invoices={[pendingInv]}
+                isLoading={false}
+                hasError={false}
+                transferEnabled={false}
+                awaitingTransferHint="hint"
+                downloadingInvoiceId={null}
+                onPay={onPay}
+                onDownloadReceipt={onDownload}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', {name: 'payment.contactAdminReconcile'}));
+        expect(openSupportMock).toHaveBeenCalledWith(expect.objectContaining({topic: 'PRICING_PLAN'}));
     });
 });

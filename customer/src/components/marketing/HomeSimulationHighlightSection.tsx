@@ -83,9 +83,6 @@ export function HomeSimulationHighlightSection() {
                                         {t('marketplaceShop.trackingPlannedRoute')}
                                     </span>
                                 </span>
-                                <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
-                                    {t('marketplaceShop.illustrative')}
-                                </span>
                             </div>
                         </div>
                     </div>

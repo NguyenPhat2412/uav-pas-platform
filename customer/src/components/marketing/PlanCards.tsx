@@ -110,9 +110,6 @@ export function PlanCards({detailed = false}: { detailed?: boolean }) {
                                     <p className={`m-0 text-3xl font-black tracking-tight ${featured ? 'text-primary' : 'text-foreground'}`}>
                                         {plan.monthlyVnd}
                                     </p>
-                                    <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                        {t('marketplaceShop.illustrative')}
-                                    </span>
                                 </div>
                                 <p className="m-0 mt-1 text-xs text-slate-500">{t('publicSite.pricing.monthlySuffix')}</p>
                                 <dl className="m-0 mt-3 grid grid-cols-2 gap-2 text-xs tabular-nums">

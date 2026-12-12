@@ -58,14 +58,14 @@ export function PlanUpgradeGate({
 
     return (
         <section className="mx-auto my-6 w-full max-w-2xl px-4 sm:px-6" aria-labelledby="plan-upgrade-gate-title">
-            <div className="overflow-hidden rounded-panel border border-amber-200 bg-white shadow-sm">
-                <div className="flex items-center gap-3 border-b border-amber-100 bg-amber-50/70 px-5 py-4">
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-panel bg-amber-100 text-amber-700 ring-1 ring-amber-300">
-                        <Crown size={22} className="fill-amber-400 text-amber-700" aria-hidden="true"/>
+            <div className="overflow-hidden rounded-panel border border-border bg-white shadow-sm">
+                <div className="flex items-center gap-3 border-b border-border bg-slate-50 px-5 py-4">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-panel bg-uav-red-light text-primary ring-1 ring-primary/20">
+                        <Crown size={22} className="text-primary" aria-hidden="true"/>
                     </span>
                     <div className="min-w-0">
-                        <span className="inline-flex items-center gap-1 rounded-badge border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-                            <Crown size={11} className="fill-amber-400 text-amber-700" aria-hidden="true"/>
+                        <span className="inline-flex items-center gap-1 rounded-badge border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[11px] font-bold text-primary">
+                            <Crown size={11} className="text-primary" aria-hidden="true"/>
                             {t('planGate.crownLabel', {plan: requiredPlan})}
                         </span>
                         <h2 id="plan-upgrade-gate-title" className="m-0 mt-1 text-lg font-bold text-slate-900">
@@ -78,7 +78,7 @@ export function PlanUpgradeGate({
                     <ul className="m-0 list-none space-y-2 rounded-panel border border-slate-100 bg-slate-50/70 p-3.5">
                         {benefits.map(item => (
                             <li key={item} className="flex items-start gap-2 text-xs font-medium text-slate-700 sm:text-sm">
-                                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true"/>
+                                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
                                 <span>{item}</span>
                             </li>
                         ))}
@@ -87,9 +87,9 @@ export function PlanUpgradeGate({
                     <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         <Link
                             href={`/customer/billing?plan=${requiredPlan}`}
-                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control bg-amber-500 px-4 text-xs font-bold text-slate-950 transition-colors hover:bg-amber-400 sm:text-sm"
+                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control bg-primary px-4 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover sm:text-sm"
                         >
-                            <Crown size={15} className="fill-amber-200 text-slate-950" aria-hidden="true"/>
+                            <Crown size={15} className="text-primary-foreground" aria-hidden="true"/>
                             {t('planGate.upgradeCta', {plan: requiredPlan})}
                         </Link>
                         <Link

@@ -28,9 +28,9 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                         className={cn(
                             'flex min-w-0 flex-col rounded-none border-0 border-t-4 text-card-foreground',
                             highlighted
-                                ? 'border-t-amber-500 bg-amber-50/40 ring-1 ring-inset ring-amber-300'
+                                ? 'border-t-primary bg-uav-red-light/30 ring-1 ring-inset ring-primary/25'
                                 : current
-                                    ? 'border-t-primary bg-uav-red-light/20'
+                                    ? 'border-t-slate-900 bg-slate-50/70'
                                     : 'border-t-transparent bg-white',
                         )}
                     >
@@ -47,9 +47,9 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                 <div className="flex flex-col items-end gap-1.5">
                                     {highlighted && (
                                         <Badge
-                                            variant="warning"
-                                            icon={<Crown size={13} className="fill-amber-400 text-amber-700" aria-hidden="true"/>}
-                                            className="border border-amber-300 bg-amber-100 text-amber-900 normal-case tracking-normal"
+                                            variant="primary"
+                                            icon={<Crown size={13} className="text-primary" aria-hidden="true"/>}
+                                            className="border border-primary/25 bg-uav-red-light text-primary normal-case tracking-normal"
                                         >
                                             {t('planGate.unlockBadge', {plan: plan.code})}
                                         </Badge>
@@ -67,7 +67,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                         <Badge
                                             variant="secondary"
                                             icon={<BadgeCheck size={13} aria-hidden="true"/>}
-                                            className="border border-blue-200 bg-uav-blue-light text-uav-blue normal-case tracking-normal"
+                                            className="border border-slate-900 bg-slate-900 text-white normal-case tracking-normal"
                                         >
                                             {t('planCard.current')}
                                         </Badge>
@@ -92,7 +92,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                     {formatCurrency(plan.price)}
                                 </strong>
                                 <span className="whitespace-nowrap text-xs text-slate-500">
-                                    / {displayLabel(plan.billingCycle)} · {t('marketplaceShop.illustrative')}
+                                    / {displayLabel(plan.billingCycle)}
                                 </span>
                             </div>
                             <dl className="mt-auto mb-0 grid gap-3.5 border-t border-border pt-4">
@@ -137,7 +137,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                     onClick={() => onSelect(plan)}
                                     className={cn(
                                         'w-full',
-                                        current && 'border border-blue-200 bg-uav-blue-light text-uav-blue hover:bg-uav-blue-light',
+                                        current && 'border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-100',
                                     )}
                                 >
                                     {current ? t('planCard.current') : t('plans.subscribe')}

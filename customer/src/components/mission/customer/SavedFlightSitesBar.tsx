@@ -8,7 +8,6 @@ import {
     Button,
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
     ConfirmDialog,
@@ -102,15 +101,10 @@ export function SavedFlightSitesBar({form, onApply}: SavedFlightSitesBarProps) {
             className="col-span-full bg-slate-50/70"
         >
             <CardHeader className="flex-row flex-wrap items-start justify-between gap-3 space-y-0 px-4 py-3.5">
-                <div className="min-w-0">
-                    <CardTitle className="m-0 inline-flex items-center gap-2 text-sm font-bold text-foreground">
-                        <Bookmark size={16} className="text-primary" aria-hidden="true" />
-                        {t('capabilities.flightSites.title')}
-                    </CardTitle>
-                    <CardDescription className="m-0 mt-1 text-xs text-muted">
-                        {t('capabilities.flightSites.subtitle')}
-                    </CardDescription>
-                </div>
+                <CardTitle className="m-0 inline-flex items-center gap-2 text-sm font-bold text-foreground">
+                    <Bookmark size={16} className="text-primary" aria-hidden="true" />
+                    {t('capabilities.flightSites.title')}
+                </CardTitle>
                 <Button
                     type="button"
                     size="sm"

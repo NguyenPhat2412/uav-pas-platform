@@ -38,17 +38,11 @@ export function ListingBookingCalculator({listing}: { listing: MarketplaceListin
             <div className="uav-bezel sticky top-20">
                 <div className="uav-bezel-core space-y-4 p-6">
                     <div>
-                        <span className="text-xs font-semibold text-muted">
-                            {t('marketplaceShop.illustrativePriceNote')}
-                        </span>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5 tabular-nums">
+                        <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
                             <span className="text-2xl font-bold text-primary">
                                 {formatVndCompact(listing.basePriceVnd)}
                             </span>
                             <span className="text-xs font-medium text-muted">/ {unitText}</span>
-                            <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                {t('marketplaceShop.illustrative')}
-                            </span>
                         </div>
                     </div>
 
@@ -120,7 +114,7 @@ export function ListingBookingCalculator({listing}: { listing: MarketplaceListin
                         )}
                         {listing.deliverySlaHours != null && (
                             <div className="flex items-center gap-2">
-                                <Clock3 size={14} className="shrink-0 text-uav-blue" aria-hidden="true"/>
+                                <Clock3 size={14} className="shrink-0 text-slate-600" aria-hidden="true"/>
                                 <span>{t('marketplaceShop.pubDeliveryHours', {hours: listing.deliverySlaHours})}</span>
                             </div>
                         )}
@@ -176,10 +170,6 @@ export function ListingBookingCalculator({listing}: { listing: MarketplaceListin
                             {t('marketplaceShop.pubOpenRfqLink')}
                         </Link>
                     )}
-
-                    <p className="m-0 rounded-panel border border-slate-200 bg-surface-container-low p-3 text-xs leading-relaxed text-on-surface tabular-nums">
-                        {t('marketplaceShop.pubEscrowNote', {days: invoiceDueDays})}
-                    </p>
                 </div>
             </div>
         </aside>

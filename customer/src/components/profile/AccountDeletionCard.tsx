@@ -16,7 +16,7 @@ import {
     type AccountDeletionDraft,
     type AccountDeletionFieldErrors,
 } from '@/forms/profile-form';
-import {Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FormField, Input, Textarea} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input, Textarea} from '@/components/ui';
 import {cn} from '@/lib/utils';
 
 export function AccountDeletionCard() {
@@ -94,7 +94,6 @@ export function AccountDeletionCard() {
                 </CardHeader>
 
                 <CardContent className="space-y-3.5">
-                    <CardDescription className="m-0 text-xs text-slate-500">{t('accountDeletion.subtitle')}</CardDescription>
                     {policyQuery.isPending ? (
                         <p role="status" className="m-0 text-xs text-slate-500">{t('accountDeletion.loading')}</p>
                     ) : policyQuery.isError ? (
@@ -156,7 +155,7 @@ export function AccountDeletionCard() {
                         </div>
 
                         {policy.noticeMessage && (
-                            <p className="mb-4 rounded-control border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">{policy.noticeMessage}</p>
+                            <p className="mb-4 rounded-control border border-border bg-slate-50 px-3 py-2 text-xs text-slate-700">{policy.noticeMessage}</p>
                         )}
 
                         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">

@@ -119,7 +119,7 @@ function Profile() {
                 <Panel title={t('profile.personalInfo')} className="h-full border-0" action={!draft && profile ?
                     <Button variant="secondary" onClick={() => edit(profile)}>{t('profile.edit')}</Button> : undefined}>
                 {success && (
-                    <div className="bg-uav-blue-light text-uav-blue rounded-panel px-3.5 py-3 mb-5 text-sm font-medium border border-blue-200" role="status">
+                    <div className="bg-slate-900 text-white rounded-panel px-3.5 py-3 mb-5 text-sm font-medium" role="status">
                         {success}
                     </div>
                 )}
@@ -145,7 +145,7 @@ function Profile() {
                             </div>
                         )}
                         {profile && profile.revision !== draft.revision && !failure && (
-                            <p className="px-3.5 py-3 mb-4 rounded-panel bg-amber-50 text-amber-800 text-[13px]" role="status">
+                            <p className="px-3.5 py-3 mb-4 rounded-panel border border-border bg-slate-50 text-slate-800 text-[13px]" role="status">
                                 {t('profile.newerVersion')}
                             </p>
                         )}
@@ -158,7 +158,7 @@ function Profile() {
                                     autoComplete="name"
                                     value={draft.fields.fullName}
                                     aria-invalid={!!errors.fullName}
-                                    aria-describedby={errors.fullName ? 'profile-name-error' : 'profile-name-hint'}
+                                    aria-describedby={errors.fullName ? 'profile-name-error' : undefined}
                                     onChange={e => setDraft({
                                         ...draft,
                                         fields: {
@@ -170,9 +170,6 @@ function Profile() {
                                         errors.fullName ? 'border-danger' : 'border-border-input'
                                     }`}
                                 />
-                                <p className="mt-1.5 mb-0 text-sm text-slate-500 font-normal" id="profile-name-hint">
-                                    {t('profile.nameHint')}
-                                </p>
                                 {errors.fullName && (
                                     <p className="mt-1.5 mb-0 text-sm text-danger font-normal leading-normal" id="profile-name-error">
                                         {errors.fullName}
@@ -188,15 +185,12 @@ function Profile() {
                                     required
                                     value={draft.fields.phoneNumber}
                                     aria-invalid={!!errors.phoneNumber}
-                                    aria-describedby={errors.phoneNumber ? 'profile-phone-error' : 'profile-phone-hint'}
+                                    aria-describedby={errors.phoneNumber ? 'profile-phone-error' : undefined}
                                     onChange={e => setDraft({
                                         ...draft,
                                         fields: {...draft.fields, phoneNumber: e.target.value}
                                     })}
                                 />
-                                <p className="mt-1.5 mb-0 text-sm text-slate-500 font-normal" id="profile-phone-hint">
-                                    {t('profile.phoneHint')}
-                                </p>
                                 {errors.phoneNumber && (
                                     <p className="mt-1.5 mb-0 text-sm text-danger font-normal leading-normal" id="profile-phone-error">
                                         {errors.phoneNumber}
@@ -253,7 +247,6 @@ function Profile() {
                             <dd className="mt-1 mb-0 font-semibold text-card-foreground break-words">{displayLabel(user?.status)}</dd>
                         </div>
                     </dl>
-                    <p className="mt-6 mb-0 text-sm text-slate-500">{t('profile.readonlyNote')}</p>
                 </Panel>
             </div>
             <EnterpriseProfilePanel/>

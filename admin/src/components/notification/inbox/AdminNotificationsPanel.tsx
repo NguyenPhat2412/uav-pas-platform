@@ -26,10 +26,10 @@ const PAGE_SIZE = 20;
 
 const typeTone: Record<NotificationType, string> = {
     MISSION_ASSIGNED: 'bg-slate-100 text-slate-800 ring-slate-300',
-    MISSION_STATUS_CHANGED: 'bg-sky-50 text-sky-700 ring-sky-200',
-    SAR_TARGET_FOUND: 'bg-red-50 text-red-700 ring-red-200',
-    QUOTA_WARNING: 'bg-amber-50 text-amber-800 ring-amber-200',
-    PAYMENT: 'bg-uav-blue-light text-uav-blue ring-blue-200',
+    MISSION_STATUS_CHANGED: 'bg-slate-100 text-slate-800 ring-slate-200',
+    SAR_TARGET_FOUND: 'bg-uav-red-light text-primary ring-primary/25',
+    QUOTA_WARNING: 'bg-uav-red-light text-primary ring-primary/25',
+    PAYMENT: 'bg-slate-900 text-white ring-slate-900',
     SYSTEM: 'bg-slate-100 text-slate-700 ring-slate-200',
 };
 
@@ -157,7 +157,6 @@ export function AdminNotificationsPanel() {
                 </div>}
             </>}</QueryState>
         </section>
-        <p className="text-xs text-slate-500">{t('admin.notifications.filterHint')}</p>
 
         {composing && <SendDialog onClose={() => setComposing(false)} onSent={name => {
             setComposing(false);

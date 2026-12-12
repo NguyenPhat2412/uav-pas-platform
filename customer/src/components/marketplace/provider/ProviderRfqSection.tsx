@@ -47,8 +47,8 @@ export function ProviderRfqSection({
     return (
         <div className="space-y-6">
             {!rfqEnabled && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900" role="status">
-                    Chế độ đề xuất mở hiện đang tạm đóng theo cấu hình điều phối tập trung của UAV PAS.
+                <div className="rounded-panel border border-border bg-surface-container-low px-4 py-3 text-xs text-slate-700" role="status">
+                    Chế độ đề xuất mở đang tạm đóng.
                 </div>
             )}
             {rfqs.length === 0 ? (

@@ -7,7 +7,6 @@ import {
     Button,
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
     FormField,
@@ -197,14 +196,9 @@ export function MissionHandoverReviewCard({
     return (
         <Card role="region" aria-labelledby="handover-review-title" className="min-w-0">
             <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 bg-slate-50/70 px-4 py-3 md:px-5">
-                <div>
-                    <CardTitle id="handover-review-title" className="m-0 text-sm font-bold text-slate-800">
-                        {t('capabilities.review.title')}
-                    </CardTitle>
-                    <CardDescription className="m-0 mt-0.5 text-xs text-muted">
-                        {t('capabilities.review.subtitle')}
-                    </CardDescription>
-                </div>
+                <CardTitle id="handover-review-title" className="m-0 text-sm font-bold text-slate-800">
+                    {t('capabilities.review.title')}
+                </CardTitle>
                 <StatusBadge
                     status={isReviewedAccepted ? 'APPROVED' : 'PENDING'}
                     label={

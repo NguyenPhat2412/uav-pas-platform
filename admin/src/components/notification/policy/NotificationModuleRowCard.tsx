@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Lock, Send} from 'lucide-react';
 import {Badge, Button, Card, FormField, Input, Select, Switch} from '@/components/ui';
 import {
@@ -40,6 +40,10 @@ export function NotificationModuleRowCard({
     const copy = pickLocalizedModuleCopy(policy, locale);
     const [cooldownDraft, setCooldownDraft] = useState(String(policy.cooldownSeconds ?? 0));
 
+    useEffect(() => {
+        setCooldownDraft(String(policy.cooldownSeconds ?? 0));
+    }, [policy.cooldownSeconds]);
+
     const applyPatch = (patch: Partial<UpdateNotificationModulePolicyInput>) => {
         onUpdate(policy.moduleCode, toUpdateModulePolicyPayload(policy, patch));
     };
@@ -75,9 +79,6 @@ export function NotificationModuleRowCard({
                                 </Badge>
                             )}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-muted">
-                            {copy.description}
-                        </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">

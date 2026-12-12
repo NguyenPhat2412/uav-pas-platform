@@ -32,7 +32,7 @@ export function CustomerBillingInvoicesCard({
     isLoading,
     hasError,
     transferEnabled,
-    wsConnected = false,
+    wsConnected: _wsConnected = false,
     awaitingTransferHint,
     downloadingInvoiceId,
     sendingEmailInvoiceId = null,
@@ -58,12 +58,6 @@ export function CustomerBillingInvoicesCard({
                     {t('billingPage.invoiceHistory')}
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                    {wsConnected && (
-                        <span className="inline-flex items-center gap-1.5 rounded-badge border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                            <span className="h-2 w-2 rounded-full bg-uav-blue" aria-hidden="true" />
-                            <span>{t('payment.realtimeBadge')}</span>
-                        </span>
-                    )}
                     <Badge variant="outline" className="shrink-0 whitespace-nowrap font-semibold normal-case tracking-normal text-slate-500">
                         {t('billingPage.recordCount', {count: invoices.length})}
                     </Badge>
@@ -98,9 +92,6 @@ export function CustomerBillingInvoicesCard({
                                 <td className="whitespace-nowrap px-4 py-4 align-middle text-xs tabular-nums text-slate-500 sm:px-5">{formatDate(inv.dueDate)}</td>
                                 <td className="whitespace-nowrap px-4 py-4 align-middle font-extrabold tabular-nums text-slate-900 sm:px-5">
                                     <span>{formatCurrency(inv.amount)}</span>
-                                    <span className="ml-1 text-xs font-medium text-slate-500">
-                                        · {t('marketplaceShop.illustrative')}
-                                    </span>
                                 </td>
                                 <td className="whitespace-nowrap px-4 py-4 align-middle text-xs text-slate-700 sm:px-5">
                                     <StatusBadge
@@ -110,7 +101,7 @@ export function CustomerBillingInvoicesCard({
                                     />
                                     {inv.lastEmailedTo && (
                                         <span className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
-                                            <Mail size={11} className="shrink-0 text-uav-blue" aria-hidden="true" />
+                                            <Mail size={11} className="shrink-0 text-slate-500" aria-hidden="true" />
                                             <span>{t('billingPage.emailedTo', {email: inv.lastEmailedTo})}</span>
                                         </span>
                                     )}
@@ -118,50 +109,27 @@ export function CustomerBillingInvoicesCard({
                                 <td className="min-w-[240px] px-4 py-4 text-right align-middle sm:px-5">
                                     <div className="flex flex-wrap items-center justify-end gap-2">
                                         {inv.status === 'PENDING' && transferEnabled ? (
-                                            <>
-                                                <Button
-                                                    type="button"
-                                                    variant="primary"
-                                                    size="sm"
-                                                    onClick={() => onPay(inv)}
-                                                    className="min-h-8 px-3.5 py-1.5 text-xs"
-                                                >
-                                                    {t('billingPage.viewPayment')}
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    leftIcon={<MessageCircleMore size={13} aria-hidden="true" />}
-                                                    onClick={() => handleContactAdmin(inv)}
-                                                    className="min-h-8 px-2.5 py-1.5 text-xs"
-                                                >
-                                                    {t('payment.contactAdminReconcile')}
-                                                </Button>
-                                            </>
+                                            <Button
+                                                type="button"
+                                                variant="primary"
+                                                size="sm"
+                                                onClick={() => onPay(inv)}
+                                                className="min-h-8 px-3.5 py-1.5 text-xs"
+                                            >
+                                                {t('billingPage.viewPayment')}
+                                            </Button>
                                         ) : inv.status === 'PENDING' ? (
-                                            <>
-                                                <Button
-                                                    type="button"
-                                                    variant="primary"
-                                                    size="sm"
-                                                    leftIcon={<MessageCircleMore size={13} aria-hidden="true" />}
-                                                    onClick={() => handleContactAdmin(inv)}
-                                                    title={awaitingTransferHint}
-                                                    className="min-h-8 px-3 py-1.5 text-xs"
-                                                >
-                                                    {t('payment.contactAdminReconcile')}
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => onPay(inv)}
-                                                    className="min-h-8 px-2.5 py-1.5 text-xs"
-                                                >
-                                                    {t('billingPage.viewPayment')}
-                                                </Button>
-                                            </>
+                                            <Button
+                                                type="button"
+                                                variant="primary"
+                                                size="sm"
+                                                leftIcon={<MessageCircleMore size={13} aria-hidden="true" />}
+                                                onClick={() => handleContactAdmin(inv)}
+                                                title={awaitingTransferHint}
+                                                className="min-h-8 px-3 py-1.5 text-xs"
+                                            >
+                                                {t('payment.contactAdminReconcile')}
+                                            </Button>
                                         ) : (
                                             <span className="whitespace-nowrap text-xs tabular-nums text-slate-400">{formatDate(inv.paidAt)}</span>
                                         )}

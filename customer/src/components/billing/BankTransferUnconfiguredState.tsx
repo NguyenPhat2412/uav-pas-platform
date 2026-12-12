@@ -1,8 +1,9 @@
 'use client';
 
-import {Landmark, MessageCircleMore} from 'lucide-react';
+import {Landmark, MessageCircleMore, Settings} from 'lucide-react';
 import {Badge, Button} from '@/components/ui';
 import {openPublicSupportWidget} from '@/hooks/usePublicSupport';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {Invoice} from '@/types/customer';
 import {buildInvoiceSupportPrompt} from '@/utils/invoice-print';
@@ -19,6 +20,8 @@ export function BankTransferUnconfiguredState({
     onClose,
 }: BankTransferUnconfiguredStateProps) {
     const {t, formatCurrency} = useI18n();
+    const {user} = useAuth();
+    const isAdmin = user?.role === 'ROLE_ADMIN';
     const invoiceCode = invoice?.code ?? `#${invoiceId}`;
     const formattedAmount = invoice ? formatCurrency(invoice.amount) : 'theo hóa đơn';
 
@@ -34,11 +37,11 @@ export function BankTransferUnconfiguredState({
     return (
         <div className="flex flex-col items-start gap-4 p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-uav-red-light text-primary ring-1 ring-primary/20">
                     <Landmark size={20} aria-hidden="true" />
                 </span>
                 <div>
-                    <Badge variant="outline" className="border-amber-300 bg-amber-50 font-semibold text-amber-800 normal-case tracking-normal">
+                    <Badge variant="outline" className="border-slate-300 bg-slate-50 font-semibold text-slate-800 normal-case tracking-normal">
                         {invoiceCode}
                     </Badge>
                 </div>
@@ -49,14 +52,9 @@ export function BankTransferUnconfiguredState({
                 )}
             </div>
 
-            <div className="space-y-1.5">
-                <h3 className="m-0 text-base font-bold text-slate-900">
-                    {t('payment.notConfiguredTitle')}
-                </h3>
-                <p className="m-0 max-w-xl text-xs leading-relaxed text-slate-600">
-                    {t('payment.notConfiguredDesc')}
-                </p>
-            </div>
+            <h3 className="m-0 text-base font-bold text-slate-900">
+                {t('payment.notConfiguredTitle')}
+            </h3>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Button
@@ -68,6 +66,15 @@ export function BankTransferUnconfiguredState({
                 >
                     {t('payment.contactAdminReconcile')}
                 </Button>
+                {isAdmin && (
+                    <a
+                        href="/admin/billing"
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-control border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    >
+                        <Settings size={14} aria-hidden="true" />
+                        Cấu hình VietQR
+                    </a>
+                )}
                 <Button type="button" variant="outline" size="sm" onClick={onClose}>
                     {t('payment.close')}
                 </Button>

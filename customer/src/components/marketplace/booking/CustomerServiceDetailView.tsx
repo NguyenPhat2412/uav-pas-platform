@@ -195,12 +195,9 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                                     {formatVndCompact(listing.basePriceVnd)}
                                 </span>
                                 <span className="text-xs font-medium text-slate-500">/ {unitLabel}</span>
-                                <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                    {t('marketplaceShop.illustrative')}
-                                </span>
                             </div>
-                            <span className="inline-flex items-center gap-1 rounded-badge bg-amber-50 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-amber-700">
-                                <Star size={13} className="fill-amber-400 text-amber-500" aria-hidden="true"/>
+                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-slate-800">
+                                <Star size={13} className="fill-primary text-primary" aria-hidden="true"/>
                                 {reviews.length > 0
                                     ? `${badge.ratingAvg.toFixed(1)} (${reviews.length})`
                                     : badge.reviewCount > 0

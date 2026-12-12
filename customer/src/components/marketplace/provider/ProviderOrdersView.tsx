@@ -81,13 +81,10 @@ export default function ProviderOrdersView() {
     };
 
     return (
-        <ProviderStudioShell
-            title="Đơn điều phối từ nền tảng UAV PAS"
-            subtitle="Xác nhận đơn được giao, phân công kỹ sư & UAV, thực hiện bay mô phỏng và bàn giao dữ liệu."
-        >
+        <ProviderStudioShell title="Đơn điều phối từ nền tảng UAV PAS">
             {!profileQuery.isLoading && !profile ? (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center" role="status">
-                    <p className="m-0 text-sm font-bold text-slate-900">Hãy hoàn tất Hồ sơ Đối tác để nhận đơn hàng trên sàn.</p>
+                <div className="rounded-panel border border-border bg-surface-container-low p-6 text-center" role="status">
+                    <p className="m-0 text-sm font-bold text-slate-900">Chưa khởi tạo Hồ sơ Đối tác</p>
                     <Link
                         href="/customer/provider/onboarding"
                         className="mt-3 inline-flex h-9 items-center justify-center rounded-control bg-primary px-4 text-xs font-bold text-primary-foreground"

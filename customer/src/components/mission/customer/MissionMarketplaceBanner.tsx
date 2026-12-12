@@ -31,6 +31,9 @@ export function MissionMarketplaceBanner({
     invoiceDueDays,
     requireEscrowBeforeStart,
 }: MissionMarketplaceBannerProps) {
+    void invoiceDueDays;
+    void requireEscrowBeforeStart;
+
     if (activeListing) {
         return (
             <div className="uav-bezel col-span-full">
@@ -42,11 +45,8 @@ export function MissionMarketplaceBanner({
                             </span>
                             <h3 className="m-0 text-base font-semibold text-on-surface">{activeListing.title}</h3>
                             <p className="m-0 text-xs text-muted tabular-nums">
-                                Đối tác đã xác minh · Khu vực {activeListing.province} · Đơn giá minh hoạ:{' '}
+                                {activeListing.province} ·{' '}
                                 <strong className="text-on-surface">{formatVndCompact(activeListing.basePriceVnd)} / {pricingUnitLabel(activeListing.pricingModel)}</strong>
-                            </p>
-                            <p className="m-0 text-xs text-muted tabular-nums">
-                                Bảo vệ Ký quỹ VietQR (hạn thanh toán {invoiceDueDays} ngày){requireEscrowBeforeStart ? ' · Yêu cầu nạp Ký quỹ trước khi đối tác xuất phát bay' : ' · Chỉ giải ngân cho đối tác sau khi bạn nghiệm thu kết quả'}.
                             </p>
                         </div>
                         <label className="grid gap-1 text-xs font-semibold text-on-surface tabular-nums">
@@ -60,7 +60,7 @@ export function MissionMarketplaceBanner({
                                 className="h-10 w-36 rounded-control border border-border-input bg-card px-3 text-sm font-bold text-on-surface tabular-nums"
                             />
                             <span className="text-xs font-semibold text-on-surface">
-                                Tạm tính minh hoạ: {formatVndCompact(estimatedSubtotal)}
+                                Tạm tính: {formatVndCompact(estimatedSubtotal)}
                             </span>
                         </label>
                     </div>

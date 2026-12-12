@@ -3,7 +3,7 @@
 import React, {useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft, Bell, BellRing, Lock, MonitorSmartphone, Radio} from 'lucide-react';
-import {Button, Card, KpiCard} from '@/components/ui';
+import {Button, KpiCard} from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {
     useNotificationModuleActions,
@@ -47,14 +47,9 @@ export function NotificationModulesAdminPanel() {
     return (
         <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 className="text-base font-bold text-on-surface">
-                        {t('notificationCenter.adminTitle')}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-muted">
-                        {t('notificationCenter.adminSubtitle')}
-                    </p>
-                </div>
+                <h2 className="m-0 text-base font-bold text-on-surface">
+                    {t('notificationCenter.adminTitle')}
+                </h2>
 
                 <div className="flex flex-wrap items-center gap-2">
                     {desktopPerm === 'default' && (
@@ -100,26 +95,6 @@ export function NotificationModulesAdminPanel() {
                     icon={<MonitorSmartphone size={18}/>}
                 />
             </div>
-
-            <Card variant="machined" className="p-3.5">
-                <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                        <MonitorSmartphone size={16} className="text-slate-700"/>
-                        <span className="text-xs font-semibold text-on-surface">
-                            {t('notificationCenter.desktopTitle')}:{' '}
-                            <span className="font-normal text-muted">
-                                {desktopPerm === 'granted'
-                                    ? t('notificationCenter.desktopGranted')
-                                    : desktopPerm === 'denied'
-                                      ? t('notificationCenter.desktopDenied')
-                                      : desktopPerm === 'default'
-                                        ? t('notificationCenter.desktopDefault')
-                                        : t('notificationCenter.desktopUnsupported')}
-                            </span>
-                        </span>
-                    </div>
-                </div>
-            </Card>
 
             <QueryState query={query}>
                 <div className="space-y-3">

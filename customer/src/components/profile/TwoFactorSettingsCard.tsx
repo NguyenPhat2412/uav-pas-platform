@@ -8,7 +8,7 @@ import {toast} from '@/providers/ToastContext';
 import {useDisableTwoFactor, useEnableTwoFactor, useTwoFactorSetup, useTwoFactorStatus} from '@/hooks/useProfile';
 import {canSubmitDisableTwoFactor, toEnableTwoFactorPayload} from '@/forms/auth-form';
 import type {TwoFactorMethod, TwoFactorSetupResponse} from '@/types/auth.types';
-import {Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FormField, Input} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input} from '@/components/ui';
 import {cn} from '@/lib/utils';
 import {TwoFactorSetupWizard} from '@/components/profile/TwoFactorSetupWizard';
 
@@ -83,7 +83,7 @@ export function TwoFactorSettingsCard() {
             title: 'Google Authenticator (TOTP)',
             subtitle: 'Mã đổi mỗi 30 giây trên điện thoại',
             icon: Smartphone,
-            iconClass: 'text-uav-blue',
+            iconClass: 'text-slate-700',
         },
     ];
 
@@ -98,8 +98,8 @@ export function TwoFactorSettingsCard() {
                 </div>
                 {status && (
                     <Badge
-                        variant={status.enabled ? 'secondary' : 'default'}
-                        className={cn('font-mono', status.enabled && 'border border-uav-blue/25 bg-uav-blue-light text-uav-blue')}
+                        variant={status.enabled ? 'primary' : 'default'}
+                        className={cn('font-mono', status.enabled && 'border border-slate-900 bg-slate-900 text-white')}
                     >
                         {status.enabled ? `ĐANG BẬT · ${status.method}` : 'CHƯA BẬT'}
                     </Badge>
@@ -118,10 +118,6 @@ export function TwoFactorSettingsCard() {
                     </div>
                 ) : (
                     <>
-                        <CardDescription className="m-0 text-xs text-slate-500">
-                            Mã 6 chữ số qua email hoặc ứng dụng khi đăng nhập.
-                        </CardDescription>
-
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {methodOptions.map(({method, title, subtitle, icon: Icon, iconClass}) => (
                                 <Button

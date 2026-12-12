@@ -48,10 +48,10 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
 
     const badgeTone =
         escrowStatus === 'RELEASED' ? 'bg-slate-900 text-white'
-        : escrowStatus === 'HELD' ? 'bg-sky-100 text-sky-800'
-        : escrowStatus === 'DISPUTED' ? 'bg-amber-100 text-amber-900'
+        : escrowStatus === 'HELD' ? 'bg-slate-100 text-slate-800 ring-1 ring-slate-200'
+        : escrowStatus === 'DISPUTED' ? 'bg-uav-red-light text-primary ring-1 ring-primary/25'
         : escrowStatus === 'REFUNDED' ? 'bg-rose-100 text-danger'
-        : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200';
+        : 'bg-slate-100 text-slate-700 ring-1 ring-slate-200';
 
     return (
         <section className="border-b border-border bg-slate-50/70 px-4 py-4 md:px-5" aria-label="Thông tin giao dịch Sàn UAV">
@@ -84,7 +84,7 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                     {(missionInvoice || mission.quotedSubtotalVnd != null) && (
                         <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-right">
                             <span className="block text-xs font-bold uppercase text-slate-400">
-                                {missionInvoice ? `Hóa đơn ${missionInvoice.code} · minh hoạ` : 'Tạm tính · minh hoạ'}
+                                {missionInvoice ? `Hóa đơn ${missionInvoice.code}` : 'Tạm tính'}
                             </span>
                             <strong className="text-sm font-black text-primary">
                                 {formatVndCompact(missionInvoice ? missionInvoice.amount : mission.quotedSubtotalVnd)}
@@ -132,21 +132,21 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
             )}
 
             {mission.status === 'DRAFT' && !missionInvoice && (
-                <p className="m-0 mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2 text-xs text-amber-900">
-                    Nhấn <strong>Gửi xác nhận</strong> nhiệm vụ để hệ thống phát hành hóa đơn Ký quỹ VietQR tự động (hạn thanh toán {siteInfo.invoiceDueDays} ngày).
+                <p className="m-0 mt-3 rounded-panel border border-border bg-white px-3.5 py-2 text-xs text-slate-700">
+                    Nhấn <strong>Gửi xác nhận</strong> để phát hành hóa đơn (hạn {siteInfo.invoiceDueDays} ngày).
                 </p>
             )}
 
             {siteInfo.requireEscrowBeforeStart && canPayNow && (
-                <p className="m-0 mt-3 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-900">
-                    Cấu hình an toàn giao dịch đang bật: Vui lòng nạp Ký quỹ VietQR để đối tác được phép xuất phát bay tại hiện trường.
+                <p className="m-0 mt-3 rounded-panel border border-border bg-white px-3.5 py-2 text-xs font-semibold text-slate-800">
+                    Vui lòng thanh toán ký quỹ trước khi đối tác xuất phát bay.
                 </p>
             )}
 
             {escrowStatus === 'DISPUTED' && (
-                <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950" role="status">
-                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true"/>
-                    <span><strong>Đang khóa Ký quỹ bảo vệ khách hàng:</strong> Khoản tiền {formatVndCompact(missionInvoice?.amount)} vẫn được giữ an toàn trên sàn do bạn chưa tích chọn chấp nhận kết quả bàn giao.</span>
+                <div className="mt-3 flex items-start gap-2 rounded-panel border border-primary/25 bg-uav-red-light/60 px-3.5 py-2.5 text-xs text-slate-900" role="status">
+                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
+                    <span><strong>Đang khóa ký quỹ:</strong> {formatVndCompact(missionInvoice?.amount)} đang chờ xác nhận nghiệm thu.</span>
                 </div>
             )}
 

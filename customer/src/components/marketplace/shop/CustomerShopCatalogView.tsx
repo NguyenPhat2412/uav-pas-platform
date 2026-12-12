@@ -241,10 +241,6 @@ export function CustomerShopCatalogView() {
                     </Button>
                 </nav>
             )}
-
-            <p className="m-0 pt-2 text-center text-xs text-slate-500">
-                {t('marketplaceShop.illustrativeFooterNote')}
-            </p>
         </div>
     );
 }

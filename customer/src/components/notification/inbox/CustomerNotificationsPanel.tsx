@@ -2,7 +2,7 @@
 
 import React, {useState} from 'react';
 import Link from 'next/link';
-import {AlertCircle, Bell, CheckCheck, CheckCircle2, Clock, Filter, Info, ShieldAlert} from 'lucide-react';
+import {AlertCircle, Bell, CheckCheck, CheckCircle2, Clock, Info, ShieldAlert, SlidersHorizontal} from 'lucide-react';
 import {PageGuard} from "@/components/customer/CustomerLayout";
 import {Button, Panel} from "@/components/customer/CustomerUi";
 import {PageSkeleton} from "@/components/ui";
@@ -22,11 +22,11 @@ export default function CustomerNotificationsPage() {
             case 'ALERT':
                 return {className: 'bg-rose-50 border-rose-200 text-primary', label: t('notificationsPage.urgent')};
             case 'WARNING':
-                return {className: 'bg-amber-50 border-amber-200 text-amber-700', label: t('notificationsPage.warning')};
+                return {className: 'bg-slate-100 border-slate-300 text-slate-800', label: t('notificationsPage.warning')};
             case 'SUCCESS':
-                return {className: 'bg-uav-blue-light border-blue-200 text-uav-blue', label: t('notificationsPage.done')};
+                return {className: 'bg-slate-900 border-slate-900 text-white', label: t('notificationsPage.done')};
             default:
-                return {className: 'bg-slate-100 border-slate-300 text-slate-700', label: t('notificationsPage.system')};
+                return {className: 'bg-slate-100 border-slate-200 text-slate-700', label: t('notificationsPage.system')};
         }
     };
 
@@ -49,10 +49,7 @@ export default function CustomerNotificationsPage() {
                 title={t('notificationsPage.recent')}
                 className="flex-1 border-0 [&>div]:p-0"
                 action={
-                    <div className="flex flex-wrap items-center gap-3">
-                        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500">
-                            <Filter size={13}/> {t('notificationsPage.clickHint')}
-                        </span>
+                    <div className="flex flex-wrap items-center gap-2.5">
                         <FilterSelect label={t('notificationsPage.filter')} value={filter} onChange={setFilter}
                                       options={[
                                           {value: 'ALL', label: t('notificationsPage.all', {count: notifications.length})},
@@ -65,6 +62,13 @@ export default function CustomerNotificationsPage() {
                                 </span>
                             </Button>
                         )}
+                        <Link
+                            href="/customer/profile#notifications"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-border bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
+                        >
+                            <SlidersHorizontal size={14} aria-hidden="true"/>
+                            {t('notificationCenter.prefsExpand')}
+                        </Link>
                     </div>
                 }
             >

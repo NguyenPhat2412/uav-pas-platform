@@ -107,7 +107,6 @@ export default function NotificationsPage() {
                                 <td colSpan={5} className="px-4 py-12 text-center">
                                     <Bell size={30} className="mx-auto mb-2 text-slate-300" aria-hidden="true"/>
                                     <p className="m-0 font-bold text-slate-600">{t('opsMissions.notifications.emptyTitle')}</p>
-                                    <p className="m-0 mt-1 text-xs text-slate-400">{t('opsMissions.notifications.emptyHint')}</p>
                                 </td>
                             </tr>
                         ) : (

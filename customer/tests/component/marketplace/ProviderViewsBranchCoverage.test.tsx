@@ -177,7 +177,7 @@ describe('Provider views branch coverage', () => {
         // No profile
         pm.profileQuery.data = null;
         const r0 = render(<ProviderListingsView />);
-        expect(screen.getByText(/chưa khởi tạo Hồ sơ/)).toBeTruthy();
+        expect(screen.getByText(/chưa khởi tạo Hồ sơ/i)).toBeTruthy();
         r0.unmount();
 
         // Empty listings + create flow (empty title, bad cover, create error, create success, close)
@@ -273,7 +273,7 @@ describe('Provider views branch coverage', () => {
         // No profile
         pm.profileQuery.data = null;
         const r0 = render(<ProviderOrdersView />);
-        expect(screen.getByText(/hoàn tất Hồ sơ Đối tác/)).toBeTruthy();
+        expect(screen.getByText(/Chưa khởi tạo Hồ sơ Đối tác/i)).toBeTruthy();
         r0.unmount();
 
         // Empty orders

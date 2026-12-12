@@ -89,18 +89,12 @@ export default function ProviderListingsView() {
     };
 
     return (
-        <ProviderStudioShell
-            title="Quản lý Tin đăng Dịch vụ & Cho thuê Thiết bị"
-            subtitle="Đưa dịch vụ bay khảo sát, thuê UAV kèm phi công hoặc cho thuê thiết bị rời lên Sàn UAV PAS."
-        >
+        <ProviderStudioShell title="Quản lý Tin đăng Dịch vụ & Cho thuê Thiết bị">
             {!profileQuery.isLoading && !profile ? (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center" role="status">
-                    <h2 className="m-0 text-base font-extrabold text-slate-900">Bạn chưa khởi tạo Hồ sơ Đối tác</h2>
-                    <p className="m-0 mt-1 text-xs text-slate-600">
-                        Vui lòng hoàn tất đăng ký thông tin đối tác & tài khoản nhận thanh toán trước khi đăng dịch vụ.
-                    </p>
+                <div className="rounded-panel border border-border bg-surface-container-low p-6 text-center" role="status">
+                    <h2 className="m-0 text-base font-extrabold text-slate-900">Chưa khởi tạo Hồ sơ Đối tác</h2>
                     <Link href="/customer/provider/onboarding" className="mt-4 inline-flex h-10 items-center justify-center rounded-control bg-primary px-5 text-xs font-bold text-primary-foreground">
-                        Đi tới Đăng ký Đối tác →
+                        Đăng ký Đối tác →
                     </Link>
                 </div>
             ) : (
@@ -148,7 +142,7 @@ export default function ProviderListingsView() {
                                             <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
                                                 {listingTypeLabel(item.listingType)}
                                             </span>
-                                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${item.moderationStatus === 'PUBLISHED' ? 'bg-slate-900 text-white' : item.moderationStatus === 'PENDING_REVIEW' ? 'bg-amber-100 text-amber-800' : item.moderationStatus === 'REJECTED' ? 'bg-rose-100 text-danger' : 'bg-slate-100 text-slate-700'}`}>
+                                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${item.moderationStatus === 'PUBLISHED' ? 'bg-slate-900 text-white' : item.moderationStatus === 'PENDING_REVIEW' ? 'bg-slate-200 text-slate-800' : item.moderationStatus === 'REJECTED' ? 'bg-rose-100 text-danger' : 'bg-slate-100 text-slate-700'}`}>
                                                 {moderationStatusLabel(item.moderationStatus)}
                                             </span>
                                         </div>
@@ -157,7 +151,7 @@ export default function ProviderListingsView() {
                                             {item.province} · Bán kính {item.serviceRadiusKm} km · Đã đặt {item.bookingCount} lần
                                         </p>
                                         {item.moderationNote && (
-                                            <p className="m-0 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900">Ghi chú kiểm duyệt: {item.moderationNote}</p>
+                                            <p className="m-0 rounded-control bg-slate-100 px-3 py-1.5 text-xs text-slate-700">Ghi chú kiểm duyệt: {item.moderationNote}</p>
                                         )}
                                     </div>
 

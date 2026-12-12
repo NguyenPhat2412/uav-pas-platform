@@ -191,8 +191,8 @@ export function PageGuard({children, permission = 'MISSION_VIEW'}: {
                 <PageSkeleton label={t('common.checkingPermissions')}/>
             ) : permission && !can(permission) ? (
                 <div className="m-auto w-full max-w-lg p-6">
-                    <div className="flex flex-col items-center justify-center gap-2 rounded-panel border border-amber-200 bg-amber-50/60 p-8 text-center text-slate-700" role="status" data-permission={permission}>
-                        <ShieldAlert size={24} className="text-warning"/>
+                    <div className="flex flex-col items-center justify-center gap-2 rounded-panel border border-border bg-slate-50 p-8 text-center text-slate-700" role="status" data-permission={permission}>
+                        <ShieldAlert size={24} className="text-primary"/>
                         <h3 className="text-base font-bold text-slate-900">{t('errorPage.forbiddenTitle')}</h3>
                         <p className="max-w-md text-sm text-slate-600">{t('common.permissionDenied')}</p>
                         {pathname !== '/customer/dashboard' && (

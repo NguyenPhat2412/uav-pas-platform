@@ -10,7 +10,6 @@ import {
     Button,
     Card,
     CardContent,
-    CardDescription,
     CardFooter,
     CardHeader,
     CardTitle,
@@ -126,12 +125,9 @@ export default function CustomerBillingPage() {
                                         {t('billingPage.cycleEnds', {date: formatDate(quota.cycleEnd)})}
                                     </span>
                                 </div>
-                                <CardTitle className="mt-1 mb-1.5 text-xl font-extrabold leading-snug text-slate-900">
+                                <CardTitle className="mt-1 mb-0 text-xl font-extrabold leading-snug text-slate-900">
                                     {planName(quota.planName)}
                                 </CardTitle>
-                                <CardDescription className="m-0 text-xs leading-relaxed text-slate-500">
-                                    {t('billingPage.planDescription')}
-                                </CardDescription>
                             </CardHeader>
 
                             <CardFooter className="mx-5 mt-4 border-t border-slate-200 px-0 pt-3 pb-5 text-xs text-slate-500">
@@ -142,7 +138,7 @@ export default function CustomerBillingPage() {
                             </CardFooter>
                         </Card>
 
-                        <Card className="flex min-h-[200px] flex-col justify-between rounded-none border-0 border-t-2 border-t-uav-blue bg-white">
+                        <Card className="flex min-h-[200px] flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-900 bg-white">
                             <CardContent className="p-5 pb-0">
                                 <div className="mb-2 flex items-center justify-between">
                                     <span className="text-[11px] font-bold text-slate-500">{t('billingPage.hoursUsed')}</span>
@@ -170,7 +166,7 @@ export default function CustomerBillingPage() {
                             </CardFooter>
                         </Card>
 
-                        <Card className="flex min-h-[200px] flex-col justify-between rounded-none border-0 border-t-2 border-t-amber-500 bg-white">
+                        <Card className="flex min-h-[200px] flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-300 bg-white">
                             <CardContent className="p-5 pb-0">
                                 <span className="mb-3 block text-[11px] font-bold text-slate-500">{t('billingPage.features')}</span>
                                 <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-xs">
@@ -178,7 +174,14 @@ export default function CustomerBillingPage() {
                                         <span className="flex items-center gap-1.5 text-slate-700">
                                             <Radar size={15} aria-hidden="true" /> {t('billingPage.sarAi')}
                                         </span>
-                                        <Badge variant="secondary" className="border border-blue-200 bg-uav-blue-light px-2.5 py-1 text-uav-blue normal-case tracking-normal">
+                                        <Badge
+                                            variant="secondary"
+                                            className={
+                                                currentPlan?.allowSarAi
+                                                    ? 'border border-primary/25 bg-uav-red-light px-2.5 py-1 text-primary normal-case tracking-normal'
+                                                    : 'border border-slate-200 bg-slate-100 px-2.5 py-1 text-slate-600 normal-case tracking-normal'
+                                            }
+                                        >
                                             {currentPlan ? t(currentPlan.allowSarAi ? 'billingPage.yes' : 'billingPage.no') : '—'}
                                         </Badge>
                                     </li>
@@ -216,8 +219,8 @@ export default function CustomerBillingPage() {
                             {t('billingPage.plans')}
                         </CardTitle>
                         {requestedPlan && (
-                            <span className="inline-flex items-center gap-1 rounded-badge border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900">
-                                <Crown size={13} className="fill-amber-400 text-amber-600" aria-hidden="true"/>
+                            <span className="inline-flex items-center gap-1 rounded-badge border border-primary/25 bg-uav-red-light px-2.5 py-1 text-xs font-bold text-primary">
+                                <Crown size={13} className="text-primary" aria-hidden="true"/>
                                 {t('planGate.unlockBadge', {plan: requestedPlan})}
                             </span>
                         )}

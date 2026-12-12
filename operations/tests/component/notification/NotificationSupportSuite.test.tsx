@@ -323,7 +323,8 @@ describe('NotificationSupportSuite', () => {
         vi.stubGlobal('Notification', undefined);
         delete (window as unknown as Record<string, unknown>).Notification;
         render(<UserNotificationPreferencesCard/>);
-        expect(screen.getByText('notificationCenter.desktopUnsupported')).toBeTruthy();
+        expect(screen.getByText('notificationCenter.prefsTitle')).toBeTruthy();
+        expect(screen.queryByRole('button', {name: 'notificationCenter.desktopEnableBtn'})).toBeNull();
     });
 
     it('exercises OperationsSupportQuickDock and SupportMessageStatusRow across thread list, chat, quick replies, typing, and sending', async () => {

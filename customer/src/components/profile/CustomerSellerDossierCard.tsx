@@ -28,7 +28,7 @@ export function CustomerSellerDossierCard() {
             );
         }
         if (provider.verificationStatus === 'PENDING_REVIEW') {
-            return <Badge variant="warning">{t('publicSite.profileHub.sellerStatusPending')}</Badge>;
+            return <Badge variant="secondary">{t('publicSite.profileHub.sellerStatusPending')}</Badge>;
         }
         if (provider.verificationStatus === 'REJECTED' || provider.verificationStatus === 'SUSPENDED') {
             return (
@@ -49,12 +49,8 @@ export function CustomerSellerDossierCard() {
                 </CardTitle>
                 {!isPending && statusBadge()}
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-between gap-5 p-4 sm:p-5">
+            <CardContent className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
                 <div className="space-y-4">
-                    <p className="m-0 text-sm leading-relaxed text-slate-600">
-                        {t('publicSite.profileHub.sellerCardDesc')}
-                    </p>
-
                     {isPending ? (
                         <div className="grid animate-pulse grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="h-14 rounded-control bg-slate-100"/>
@@ -95,11 +91,7 @@ export function CustomerSellerDossierCard() {
                                 </div>
                             )}
                         </dl>
-                    ) : (
-                        <div className="rounded-panel border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-700">
-                            Nộp giấy chứng nhận đăng ký doanh nghiệp/CCCD, chứng chỉ điều khiển UAV, hồ sơ mã số thuế và xác nhận Phụ lục Biểu phí đối soát để niêm yết dịch vụ trên nền tảng.
-                        </div>
-                    )}
+                    ) : null}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
