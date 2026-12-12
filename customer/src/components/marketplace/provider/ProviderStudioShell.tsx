@@ -21,7 +21,7 @@ const STUDIO_TABS = [
     {href: '/customer/provider/listings', label: 'Dịch vụ niêm yết', icon: Package},
     {href: '/customer/provider/fleet', label: 'Đội bay & Thiết bị', icon: Plane},
     {href: '/customer/provider/orders', label: 'Đơn điều phối', icon: FileSpreadsheet},
-    {href: '/customer/provider/wallet', label: 'Ví đối soát minh hoạ', icon: Wallet},
+    {href: '/customer/provider/wallet', label: 'Ví doanh thu', icon: Wallet},
 ] as const;
 
 export function ProviderStudioShell({
@@ -38,22 +38,22 @@ export function ProviderStudioShell({
 
     return (
         <PageGuard permission={null}>
-            <div className="flex flex-1 flex-col bg-slate-50/40">
-                <header className="border-b border-slate-200 bg-white px-4 pt-4 sm:px-6">
+            <div className="flex flex-1 flex-col bg-background">
+                <header className="border-b border-border bg-card px-4 pt-4 sm:px-6">
                     <div className="flex flex-wrap items-start justify-between gap-3 pb-3">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-extrabold text-primary">
+                                <span className="inline-flex items-center gap-1 rounded-badge bg-uav-red-light px-2.5 py-0.5 text-[11px] font-bold text-primary">
                                     <ShieldCheck size={13} aria-hidden="true"/>
-                                    Kênh Đối tác Cung cấp UAV (Seller Studio)
+                                    Kênh Đối tác UAV
                                 </span>
                                 {profile && (
                                     <span
-                                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                        className={`rounded-badge px-2.5 py-0.5 text-[11px] font-bold ${
                                             profile.verificationStatus === 'VERIFIED'
                                                 ? 'bg-slate-900 text-white'
                                                 : profile.verificationStatus === 'PENDING_REVIEW'
-                                                  ? 'bg-amber-100 text-amber-800'
+                                                  ? 'bg-uav-red-light text-primary'
                                                   : profile.verificationStatus === 'REJECTED'
                                                     ? 'bg-rose-100 text-danger'
                                                     : 'bg-slate-100 text-slate-700'
@@ -63,7 +63,7 @@ export function ProviderStudioShell({
                                     </span>
                                 )}
                             </div>
-                            <h1 className="m-0 mt-1.5 text-xl font-black text-slate-900 sm:text-2xl">{title}</h1>
+                            <h1 className="m-0 mt-1.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">{title}</h1>
                         </div>
 
                         {profile?.slug && profile.verificationStatus === 'VERIFIED' && (

@@ -222,33 +222,23 @@ export function ProviderDocumentsSection({
     };
 
     return (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                    <h2 className="m-0 text-base font-extrabold text-slate-900">
-                        3. Bộ Hồ sơ Pháp lý, Phép bay & Phụ lục Đối soát
-                    </h2>
-                    <p className="m-0 mt-0.5 text-xs text-slate-500">
-                        Danh mục giấy tờ tự động điều chỉnh theo loại hình{' '}
-                        <strong className="text-slate-700">
-                            {providerType === 'COMPANY' ? 'Doanh nghiệp / Pháp nhân' : 'Phi công / Chuyên gia cá nhân'}
-                        </strong>
-                        . Nhấn chọn một mục còn thiếu để điền nhanh biểu mẫu tải lên.
-                    </p>
-                </div>
+        <section className="space-y-4 rounded-panel border border-border bg-card p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="m-0 text-sm font-bold text-slate-900">
+                    3. Giấy tờ pháp lý & Chứng chỉ bay
+                </h2>
                 <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
+                    className={`rounded-badge px-2.5 py-0.5 text-xs font-bold tabular-nums ${
                         reqStats.uploaded >= reqStats.total
                             ? 'bg-slate-900 text-white'
-                            : 'bg-amber-50 text-amber-800'
+                            : 'bg-uav-red-light text-primary'
                     }`}
                 >
-                    Đã nộp {reqStats.uploaded}/{reqStats.total} mục bắt buộc
+                    Đã nộp {reqStats.uploaded}/{reqStats.total}
                 </span>
             </div>
 
-            {/* Mandatory Document Checklist */}
-            <div className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 rounded-panel border border-border bg-background/70 p-3 sm:grid-cols-2">
                 {visibleRules.map(rule => {
                     const level = providerType === 'COMPANY' ? rule.company : rule.individual;
                     const isRequired = level === 'REQUIRED';
@@ -259,19 +249,19 @@ export function ProviderDocumentsSection({
                     const rejectedNote = matched.find(d => d.status === 'REJECTED' && d.reviewerNote)?.reviewerNote;
 
                     const statusBadge = hasApproved ? (
-                        <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white">
+                        <span className="rounded-badge bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white">
                             Hợp lệ
                         </span>
                     ) : hasRejected ? (
-                        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-danger">
+                        <span className="rounded-badge bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-danger">
                             Cần bổ sung
                         </span>
                     ) : latest ? (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                        <span className="rounded-badge bg-uav-red-light px-2 py-0.5 text-[11px] font-bold text-primary">
                             Chờ thẩm định
                         </span>
                     ) : (
-                        <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                        <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
                             Chưa nộp
                         </span>
                     );
@@ -279,12 +269,12 @@ export function ProviderDocumentsSection({
                     return (
                         <div
                             key={rule.code}
-                            className={`flex flex-col justify-between gap-2 rounded-xl border bg-white p-3 text-xs ${
+                            className={`flex flex-col justify-between gap-2 rounded-control border bg-card p-3 text-xs ${
                                 hasRejected
                                     ? 'border-rose-300'
                                     : !latest && isRequired
-                                      ? 'border-amber-200'
-                                      : 'border-slate-200'
+                                      ? 'border-primary/25'
+                                      : 'border-border'
                             }`}
                         >
                             <div className="flex items-start justify-between gap-2">
@@ -294,24 +284,24 @@ export function ProviderDocumentsSection({
                                     ) : hasRejected ? (
                                         <AlertCircle size={15} className="mt-0.5 shrink-0 text-danger" aria-hidden="true"/>
                                     ) : latest ? (
-                                        <Clock size={15} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true"/>
+                                        <Clock size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
                                     ) : (
                                         <CircleDashed
                                             size={15}
-                                            className={`mt-0.5 shrink-0 ${isRequired ? 'text-amber-600' : 'text-slate-400'}`}
+                                            className={`mt-0.5 shrink-0 ${isRequired ? 'text-primary' : 'text-slate-400'}`}
                                             aria-hidden="true"
                                         />
                                     )}
                                     <div className="min-w-0">
-                                        <div className="font-bold text-slate-900 leading-snug">
+                                        <div className="font-semibold text-slate-900 leading-snug">
                                             {labelForType(rule.code)}
                                         </div>
                                         <span
-                                            className={`mt-0.5 inline-block text-[10px] font-bold ${
-                                                isRequired ? 'text-rose-700' : 'text-slate-500'
+                                            className={`mt-0.5 inline-block text-[10px] font-semibold ${
+                                                isRequired ? 'text-primary' : 'text-slate-500'
                                             }`}
                                         >
-                                            {isRequired ? 'Bắt buộc' : 'Theo vùng bay / nhiệm vụ'}
+                                            {isRequired ? 'Bắt buộc' : 'Tuỳ chọn'}
                                         </span>
                                     </div>
                                 </div>
@@ -414,9 +404,7 @@ export function ProviderDocumentsSection({
                                 )}
                                 <div className="min-w-0 text-xs">
                                     <strong className="block truncate text-slate-900">{uploadedFile.name}</strong>
-                                    <span className="text-[11px] text-slate-500">
-                                        Đã lưu bảo mật trên kho R2/MinIO · #{uploadedFile.mediaId}
-                                    </span>
+                                    <span className="text-[11px] text-slate-500">Đã tải lên</span>
                                 </div>
                                 <button
                                     type="button"
@@ -440,10 +428,10 @@ export function ProviderDocumentsSection({
                                     ) : (
                                         <ImageIcon size={14} aria-hidden="true"/>
                                     )}
-                                    {uploadingFile ? 'Đang tải lên kho R2/MinIO...' : 'Tải ảnh / PDF hồ sơ'}
+                                    {uploadingFile ? 'Đang tải lên...' : 'Tải ảnh / PDF'}
                                 </button>
                                 <span className="text-[11px] text-slate-500">
-                                    Hỗ trợ JPG, PNG, WebP, PDF (tối đa 25 MB) · Lưu riêng tư, chỉ Admin thẩm định mới mở được.
+                                    JPG, PNG, WebP, PDF · tối đa 25 MB
                                 </span>
                             </div>
                         )}
@@ -478,7 +466,7 @@ export function ProviderDocumentsSection({
                                 ? 'bg-slate-900 text-white'
                                 : doc.status === 'REJECTED'
                                   ? 'bg-rose-100 text-danger'
-                                  : 'bg-amber-100 text-amber-800';
+                                  : 'bg-uav-red-light text-primary';
                         return (
                             <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
                                 <div className="flex items-center gap-2.5">
@@ -518,11 +506,6 @@ export function ProviderDocumentsSection({
                                                 ({labelForType(doc.documentType)}
                                                 {doc.documentNumber ? ` · Số: ${doc.documentNumber}` : ''})
                                             </span>
-                                            {doc.mediaAssetId && (
-                                                <span className="ml-1.5 rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                                                    R2/MinIO
-                                                </span>
-                                            )}
                                         </div>
                                         {doc.reviewerNote && (
                                             <p className="m-0 mt-0.5 text-rose-700">Ghi chú thẩm định: {doc.reviewerNote}</p>
@@ -530,7 +513,7 @@ export function ProviderDocumentsSection({
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${statusClass}`}>
+                                    <span className={`rounded-badge px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${statusClass}`}>
                                         {statusLabel}
                                     </span>
                                     <button
