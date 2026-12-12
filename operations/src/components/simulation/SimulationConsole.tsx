@@ -54,7 +54,7 @@ function errorText(error: unknown, fallback: string) {
 export function SimulationConsole({initialMissionId}: { initialMissionId?: number } = {}) {
     const {t, formatNumber, formatDate} = useI18n();
     const {can, permissionsReady, isAuthenticated} = useAuth();
-    const canFly = can('UAV_UPDATE') || can('MISSION_UPDATE') || can('UAV_VIEW');
+    const canFly = can('UAV_UPDATE');
     const canViewMissions = permissionsReady && (can('MISSION_VIEW') || can('MISSION_VIEW_ALL'));
 
     const uavs = useUavs(0);

@@ -93,7 +93,7 @@ describe('AdminQuickActionsScreen & tab cards', () => {
     });
 
     test('forbidden when user has no admin permissions', () => {
-        authState.denied = new Set(['MARKETPLACE_MODERATE', 'PAYOUT_APPROVE', 'USER_MANAGE', 'SETTINGS_UPDATE', 'SETTINGS_VIEW', 'USER_VIEW', 'DASHBOARD_VIEW']);
+        authState.denied = new Set(['MARKETPLACE_MODERATE', 'PAYOUT_APPROVE', 'PAYOUT_MANAGE', 'USER_MANAGE', 'SETTINGS_UPDATE', 'SETTINGS_VIEW', 'USER_VIEW', 'DASHBOARD_VIEW']);
         renderWithProviders(<AdminQuickActionsScreen/>);
         expect(screen.queryByRole('textbox')).toBeNull();
     });

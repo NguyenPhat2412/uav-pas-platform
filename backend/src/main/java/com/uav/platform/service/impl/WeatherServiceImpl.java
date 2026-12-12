@@ -40,8 +40,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.net.URI;
@@ -136,6 +138,9 @@ public class WeatherServiceImpl implements WeatherService {
 
     private final Clock clock;
     private final boolean remoteEnabled;
+
+    @Autowired(required = false)
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     public WeatherServiceImpl(
@@ -417,8 +422,18 @@ public class WeatherServiceImpl implements WeatherService {
             row.setPayloadJson(payload);
             row.setKpIndex(kp);
             row.setFetchedAt(fetchedAt);
-            cache.save(row);
-            cache.deleteByFetchedAtBefore(fetchedAt.minus(CACHE_RETENTION));
+            LocalDateTime cutoff = fetchedAt.minus(CACHE_RETENTION);
+            Runnable persist =
+                    () -> {
+                        cache.save(row);
+                        cache.deleteByFetchedAtBefore(cutoff);
+                    };
+            if (transactionManager != null) {
+                new TransactionTemplate(transactionManager)
+                        .executeWithoutResult(tx -> persist.run());
+            } else {
+                persist.run();
+            }
         } catch (RuntimeException ex) {
             // A concurrent request may have cached the same cell first; the fresh data still
             // answers.
@@ -456,12 +471,16 @@ public class WeatherServiceImpl implements WeatherService {
     private void evictStaleSeries(int ttlMinutes) {
         LocalDateTime cutoff = LocalDateTime.now(clock).minusMinutes(ttlMinutes);
         seriesCache.entrySet().removeIf(entry -> !entry.getValue().fetchedAt().isAfter(cutoff));
-        if (seriesCache.size() < MAX_SERIES_CELLS) return;
-        seriesCache.entrySet().stream()
-                .min(
-                        Map.Entry.comparingByValue(
-                                Comparator.comparing(CachedWeatherSeries::fetchedAt)))
-                .ifPresent(oldest -> seriesCache.remove(oldest.getKey()));
+        if (seriesCache.size() >= MAX_SERIES_CELLS) {
+            seriesCache.entrySet().stream()
+                    .min(
+                            Map.Entry.comparingByValue(
+                                    Comparator.comparing(CachedWeatherSeries::fetchedAt)))
+                    .ifPresent(oldest -> seriesCache.remove(oldest.getKey()));
+        }
+        if (cellLocks.size() > MAX_SERIES_CELLS) {
+            cellLocks.keySet().removeIf(k -> !seriesCache.containsKey(k));
+        }
     }
 
     /** {@code hour} and the following hours (up to 25); empty when the hour is outside the series. */

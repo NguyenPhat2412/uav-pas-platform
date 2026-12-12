@@ -35,7 +35,7 @@ export function useAdminMarketplaceListings(status: ListingModerationStatus | ''
 
 export function useAdminMarketplacePayouts(status: PayoutStatus | '' = 'PENDING') {
     const {user, can, permissionsReady} = useAuth();
-    const canPayout = can('PAYOUT_APPROVE') || can('MARKETPLACE_MODERATE') || can('USER_MANAGE');
+    const canPayout = can('PAYOUT_MANAGE') || can('USER_MANAGE');
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'admin-marketplace', 'payouts', status || 'ALL'),
         queryFn: ({signal}) => mobileMarketplaceApi.adminPayouts(status, signal),
@@ -45,7 +45,7 @@ export function useAdminMarketplacePayouts(status: PayoutStatus | '' = 'PENDING'
 
 export function useAdminPlatformSettings() {
     const {user, can, permissionsReady} = useAuth();
-    const canSettings = can('SETTINGS_UPDATE') || can('SETTINGS_VIEW') || can('USER_MANAGE');
+    const canSettings = can('USER_MANAGE');
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'admin-marketplace', 'settings'),
         queryFn: ({signal}) => mobileSettingsService.listSettings(signal),

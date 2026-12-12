@@ -1,5 +1,5 @@
-import React, {useMemo, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useEffect, useMemo, useState} from 'react';
+import {BackHandler, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {Inbox, Radio, Zap} from 'lucide-react-native';
 import {AppForbiddenView} from '@/components/shared/AppStatusViews';
@@ -65,6 +65,15 @@ export function AdminSupportInboxScreen() {
             setDismissedDeepLinkId(deepLinkedId);
         }
     };
+
+    useEffect(() => {
+        if (selectedThreadId === null) return;
+        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+            setSelectedThreadId(null);
+            return true;
+        });
+        return () => sub.remove();
+    }, [selectedThreadId]);
 
     const {wsConnected, visitorTypingByThread} = useAdminSupportRealtime(canManage, deletedId => {
         if (selectedThreadId === deletedId) {

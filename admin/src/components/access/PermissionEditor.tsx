@@ -75,9 +75,13 @@ function Matrix({permissions, template, target, values}: {
     useUnsavedChanges(dirty);
     const save = async () => {
         if (!(await confirmDialog(target ? t('admin.access.saveConfirmUser', {count: changes.length, name: target.username}) : t('admin.access.saveConfirmTemplate', {count: changes.length, name: template?.name ?? ''})))) return;
-        await mutation.mutateAsync(changes);
-        setDraft({});
-        await invalidate();
+        try {
+            await mutation.mutateAsync(changes);
+            setDraft({});
+            await invalidate();
+        } catch {
+            // Error state is surfaced via mutation.error / toast handler.
+        }
         // The result stays visible while the server-backed queries refresh.
     };
     const result = mutation.data;

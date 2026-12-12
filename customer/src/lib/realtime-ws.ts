@@ -308,6 +308,17 @@ export function createRealtimeWsManager(env: RealtimeManagerEnv = {}) {
             ) {
                 return;
             }
+            const signedOut =
+                nextUserId === null &&
+                (prevUserId !== null ||
+                    (typeof window !== 'undefined' && window.localStorage?.getItem('uav_signed_out') === '1'));
+            if (signedOut && visitorTokenRefs.size === 0) {
+                clearReconnect();
+                reconnectAttempt = 0;
+                closeCurrentSocket();
+                setStatus('disconnected');
+                return;
+            }
         }
         reconnectNow();
     };

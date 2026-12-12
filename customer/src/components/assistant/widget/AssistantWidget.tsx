@@ -12,6 +12,7 @@ import {AssistantWidgetHeader} from '@/components/assistant/widget/AssistantWidg
 import {AssistantWidgetMessageList} from '@/components/assistant/widget/AssistantWidgetMessageList';
 import {AssistantWidgetComposer, readMediaAttachments} from '@/components/assistant/widget/AssistantWidgetComposer';
 import {OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {OPEN_SUPPORT_WIDGET_EVENT} from '@/hooks/usePublicSupport';
 import {MAX_ATTACHMENTS} from '@/utils/attachments';
 import {cn} from '@/lib/utils';
 
@@ -95,8 +96,13 @@ export function AssistantWidget({
 
     useEffect(() => {
         const onOpen = () => setOpen(true);
+        const onOpenSupport = () => setOpen(false);
         window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
-        return () => window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
+        window.addEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+        return () => {
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
+            window.removeEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+        };
     }, []);
 
     useEffect(() => {

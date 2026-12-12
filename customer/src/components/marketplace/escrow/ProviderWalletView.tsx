@@ -18,13 +18,13 @@ export default function ProviderWalletView() {
     const requestPayout = useRequestPayout();
     const {minPayoutVnd, maxPayoutVnd} = useSiteInfo();
 
-    const [amountVnd, setAmountVnd] = useState<string>('');
+    const [amountVnd, setAmountVnd] = useState<string | null>(null);
     const [providerNote, setProviderNote] = useState('');
     const [msg, setMsg] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
 
     const wallet = walletQuery.data;
-    const effectiveAmountInput = amountVnd === '' ? String(minPayoutVnd) : amountVnd;
+    const effectiveAmountInput = amountVnd ?? String(minPayoutVnd);
 
     const handleWithdraw = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -66,7 +66,21 @@ export default function ProviderWalletView() {
 
     return (
         <ProviderStudioShell title="Sổ cái Đối soát & Giải ngân">
-            {!profileQuery.isLoading && !profile ? (
+            {profileQuery.isError || walletQuery.isError ? (
+                <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                    <span>{extractActionableError(walletQuery.error ?? profileQuery.error, 'Không thể tải dữ liệu ví đối soát.')}</span>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                            void profileQuery.refetch();
+                            void walletQuery.refetch();
+                        }}
+                    >
+                        Thử lại
+                    </Button>
+                </div>
+            ) : !profileQuery.isLoading && !profile ? (
                 <div className="rounded-panel border border-border bg-surface-container-low p-6 text-center" role="status">
                     <p className="m-0 text-sm font-semibold text-on-surface">Chưa khởi tạo Hồ sơ Đối tác</p>
                     <Link href="/customer/provider/onboarding" className="mt-3 inline-flex min-h-9 items-center justify-center rounded-control bg-primary px-4 text-xs font-semibold whitespace-nowrap text-primary-foreground">

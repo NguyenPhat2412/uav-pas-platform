@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {Briefcase, Radar, ShieldCheck} from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {availablePortalsForRole, type Portal} from '@/utils/portal';
 import {cn} from '@/lib/utils';
 
@@ -51,20 +52,35 @@ export function PortalSwitcher({currentPortal, variant = 'header'}: { currentPor
                 const {labelKey, href, Icon} = PORTAL_META[portal];
                 const label = t(labelKey);
                 const active = portal === currentPortal;
+                const linkClass = cn(
+                    'inline-flex items-center justify-center rounded-control transition-colors',
+                    inDrawer ? 'h-8 flex-1' : 'h-7 w-7',
+                    active
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900',
+                );
+                if (!active) {
+                    return (
+                        <a
+                            key={portal}
+                            href={resolvePortalHref(href)}
+                            aria-label={label}
+                            title={label}
+                            className={linkClass}
+                        >
+                            <Icon size={inDrawer ? 16 : 14} aria-hidden="true" />
+                            <span className="sr-only">{label}</span>
+                        </a>
+                    );
+                }
                 return (
                     <Link
                         key={portal}
                         href={href}
-                        aria-current={active ? 'page' : undefined}
+                        aria-current="page"
                         aria-label={label}
                         title={label}
-                        className={cn(
-                            'inline-flex items-center justify-center rounded-control transition-colors',
-                            inDrawer ? 'h-8 flex-1' : 'h-7 w-7',
-                            active
-                                ? 'bg-white text-slate-900 shadow-2xs'
-                                : 'text-slate-600 hover:bg-white hover:text-slate-900',
-                        )}
+                        className={linkClass}
                     >
                         <Icon size={inDrawer ? 16 : 14} aria-hidden="true" />
                         <span className="sr-only">{label}</span>

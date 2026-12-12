@@ -29,8 +29,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.util.HtmlUtils;
 
 import java.net.URI;
@@ -83,6 +85,9 @@ public class NotificationDeliveryOperations {
 
     @Autowired(required = false)
     private ObjectProvider<InvoiceMailService> invoiceMailServiceProvider;
+
+    @Autowired(required = false)
+    private PlatformTransactionManager transactionManager;
 
     private Executor executor;
     private HttpClient httpClient;
@@ -343,10 +348,15 @@ public class NotificationDeliveryOperations {
     }
 
     private void deactivateToken(PushDeviceToken token) {
-        if (token == null || !token.isActive()) return;
+        if (token == null || !token.isActive() || pushTokenDao == null) return;
         token.setActive(false);
         token.setLastSeenAt(LocalDateTime.now());
-        pushTokenDao.save(token);
+        if (transactionManager != null) {
+            new TransactionTemplate(transactionManager)
+                    .executeWithoutResult(tx -> pushTokenDao.save(token));
+        } else {
+            pushTokenDao.save(token);
+        }
     }
 
     void dispatchOperationalEmail(NotificationDeliveryPayload payload) throws Exception {

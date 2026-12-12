@@ -23,6 +23,7 @@ vi.mock('@/api/auth.api', () => ({
 vi.mock('@/api/notifications.api', () => ({notificationsService: {unregisterPushEndpoint: vi.fn(async () => undefined)}}));
 vi.mock('@/lib/api/session', () => ({
     restoreSession: vi.fn(async () => s.hasSession),
+    onSessionTokenChanged: vi.fn(() => () => undefined),
     onSessionEnded: (listener: (reason: string) => void) => {
         s.ended = listener;
         return () => { s.ended = null; };

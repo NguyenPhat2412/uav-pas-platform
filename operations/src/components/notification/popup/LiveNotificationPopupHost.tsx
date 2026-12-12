@@ -83,6 +83,7 @@ export function LiveNotificationPopupHost({
     const router = useRouter();
     const {t} = useI18n();
     const {markOne} = useNotificationReadActions();
+    const markOneRead = markOne.mutate;
     const [cards, setCards] = useState<ActivePopupCard[]>([]);
     const seenIdsRef = useRef<Set<number>>(new Set());
     const timersRef = useRef<Map<string, TimerState>>(new Map());
@@ -141,7 +142,7 @@ export function LiveNotificationPopupHost({
                 });
                 osNotif.onclick = () => {
                     window.focus();
-                    if (item.id) markOne.mutate(item.id);
+                    if (item.id) markOneRead(item.id);
                     router.push(href);
                     osNotif.close();
                 };
@@ -149,7 +150,7 @@ export function LiveNotificationPopupHost({
                 // Ignore browser environments without Notification constructor support.
             }
         },
-        [markOne, router],
+        [markOneRead, router],
     );
 
     const handleIncoming = useCallback(

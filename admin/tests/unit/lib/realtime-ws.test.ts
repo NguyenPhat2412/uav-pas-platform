@@ -170,10 +170,10 @@ describe('lib/realtime-ws', () => {
             expect(ws2.closed).toBe(false);
             expect(FakeWebSocket.instances).toHaveLength(2);
 
-            // Signing out (detail=null) resets connection
+            // Signing out (detail=null) closes connection without triggering an unauthenticated reconnect storm
             fakeWindow.dispatchEvent(new CustomEvent('uav:session', {detail: null}));
             expect(ws2.closed).toBe(true);
-            expect(FakeWebSocket.instances).toHaveLength(3);
+            expect(FakeWebSocket.instances).toHaveLength(2);
         } finally {
             unsub();
         }

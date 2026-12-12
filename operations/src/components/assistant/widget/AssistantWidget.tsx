@@ -95,9 +95,9 @@ export function AssistantWidget({
     }, [open]);
 
     useEffect(() => {
-        const onToggleEvent = () => setOpen((prev) => !prev);
-        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onToggleEvent);
-        return () => window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onToggleEvent);
+        const onOpenAssistant = () => setOpen(true);
+        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        return () => window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
     }, []);
 
     useEffect(() => {

@@ -244,6 +244,24 @@ public class HybridObjectStorageServiceImpl implements ObjectStorageService {
 
     @Override
     public byte[] readHeader(String objectKey) {
+        byte[] raw = readRawHeader(objectKey);
+        if (documentEncryption.isEncrypted(raw)) {
+            ObjectStream decrypted = openStream(objectKey, null);
+            if (decrypted != null && decrypted.body() != null) {
+                try (InputStream in = decrypted.body()) {
+                    return in.readNBytes(64);
+                } catch (IOException ex) {
+                    throw new SystemException(
+                            "Failed to read decrypted document header",
+                            HttpStatus.INTERNAL_SERVER_ERROR,
+                            "DOCUMENT_STREAM_DECRYPT_FAILED");
+                }
+            }
+        }
+        return raw;
+    }
+
+    private byte[] readRawHeader(String objectKey) {
         Optional<StorageDriveObject> mapped = driveObjects.findByObjectKey(objectKey);
         if (mapped.isPresent()) {
             StorageDriveObject obj = mapped.get();
@@ -253,38 +271,58 @@ public class HybridObjectStorageServiceImpl implements ObjectStorageService {
         return r2Delegate.readHeader(objectKey);
     }
 
-    @Override
-    public ObjectStream openStream(String objectKey, String range) {
+    private ObjectStream openRawStream(String objectKey, String range) {
         Optional<StorageDriveObject> mapped = driveObjects.findByObjectKey(objectKey);
-        ObjectStream stream;
         if (mapped.isPresent()) {
             StorageDriveObject obj = mapped.get();
-            stream =
-                    driveClient.openStream(
-                            obj.getNode(), obj.getDriveFileId(), obj.getContentType(), range);
-        } else {
-            stream = r2Delegate.openStream(objectKey, range);
+            return driveClient.openStream(
+                    obj.getNode(), obj.getDriveFileId(), obj.getContentType(), range);
         }
-        return maybeDecryptStream(stream);
+        return r2Delegate.openStream(objectKey, range);
     }
 
-    private ObjectStream maybeDecryptStream(ObjectStream stream) {
+    @Override
+    public ObjectStream openStream(String objectKey, String range) {
+        ObjectStream stream = openRawStream(objectKey, range);
+        return maybeDecryptStream(objectKey, range, stream);
+    }
+
+    private ObjectStream maybeDecryptStream(String objectKey, String range, ObjectStream stream) {
         if (stream == null || stream.body() == null) {
             return stream;
         }
         if (!documentEncryption.shouldEncryptContentType(stream.contentType())) {
             return stream;
         }
+        boolean hasRange = range != null && !range.isBlank();
         try (InputStream rawIn = stream.body()) {
             byte[] raw = rawIn.readAllBytes();
-            byte[] plain =
-                    documentEncryption.isEncrypted(raw)
-                            ? documentEncryption.decryptDocument(raw)
-                            : raw;
+            if (documentEncryption.isEncrypted(raw)) {
+                byte[] plain;
+                if (hasRange) {
+                    try {
+                        plain = documentEncryption.decryptDocument(raw);
+                    } catch (SystemException truncatedEx) {
+                        return decryptFullAndSlice(objectKey, range, stream);
+                    }
+                    return slicePlaintext(plain, range, stream);
+                }
+                plain = documentEncryption.decryptDocument(raw);
+                return new ObjectStream(
+                        new ByteArrayInputStream(plain),
+                        stream.contentType(),
+                        plain.length,
+                        stream.contentRange(),
+                        stream.acceptRanges(),
+                        stream.eTag());
+            }
+            if (hasRange && documentEncryption.isEncrypted(readRawHeader(objectKey))) {
+                return decryptFullAndSlice(objectKey, range, stream);
+            }
             return new ObjectStream(
-                    new ByteArrayInputStream(plain),
+                    new ByteArrayInputStream(raw),
                     stream.contentType(),
-                    plain.length,
+                    raw.length,
                     stream.contentRange(),
                     stream.acceptRanges(),
                     stream.eTag());
@@ -293,6 +331,86 @@ public class HybridObjectStorageServiceImpl implements ObjectStorageService {
                     "Failed to decrypt stored document stream",
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "DOCUMENT_STREAM_DECRYPT_FAILED");
+        }
+    }
+
+    private ObjectStream decryptFullAndSlice(String objectKey, String range, ObjectStream fallback)
+            throws IOException {
+        ObjectStream full = openRawStream(objectKey, null);
+        if (full == null || full.body() == null) {
+            return fallback;
+        }
+        try (InputStream fullIn = full.body()) {
+            byte[] fullRaw = fullIn.readAllBytes();
+            byte[] plain =
+                    documentEncryption.isEncrypted(fullRaw)
+                            ? documentEncryption.decryptDocument(fullRaw)
+                            : fullRaw;
+            return slicePlaintext(plain, range, full);
+        }
+    }
+
+    private static ObjectStream slicePlaintext(byte[] plain, String range, ObjectStream source) {
+        if (plain.length == 0 || range == null || !range.startsWith("bytes=")) {
+            return new ObjectStream(
+                    new ByteArrayInputStream(plain),
+                    source.contentType(),
+                    plain.length,
+                    null,
+                    "bytes",
+                    source.eTag());
+        }
+        String spec = range.substring("bytes=".length()).trim();
+        int comma = spec.indexOf(',');
+        if (comma >= 0) spec = spec.substring(0, comma).trim();
+        int dash = spec.indexOf('-');
+        if (dash < 0) {
+            return new ObjectStream(
+                    new ByteArrayInputStream(plain),
+                    source.contentType(),
+                    plain.length,
+                    null,
+                    "bytes",
+                    source.eTag());
+        }
+        try {
+            String startStr = spec.substring(0, dash).trim();
+            String endStr = spec.substring(dash + 1).trim();
+            int start;
+            int end;
+            if (startStr.isEmpty()) {
+                int suffix = Integer.parseInt(endStr);
+                start = Math.max(0, plain.length - suffix);
+                end = plain.length - 1;
+            } else {
+                start = Integer.parseInt(startStr);
+                end = endStr.isEmpty() ? plain.length - 1 : Math.min(plain.length - 1, Integer.parseInt(endStr));
+            }
+            if (start < 0 || start >= plain.length || end < start) {
+                return new ObjectStream(
+                        new ByteArrayInputStream(plain),
+                        source.contentType(),
+                        plain.length,
+                        null,
+                        "bytes",
+                        source.eTag());
+            }
+            int len = end - start + 1;
+            return new ObjectStream(
+                    new ByteArrayInputStream(plain, start, len),
+                    source.contentType(),
+                    len,
+                    "bytes " + start + "-" + end + "/" + plain.length,
+                    "bytes",
+                    source.eTag());
+        } catch (NumberFormatException ex) {
+            return new ObjectStream(
+                    new ByteArrayInputStream(plain),
+                    source.contentType(),
+                    plain.length,
+                    null,
+                    "bytes",
+                    source.eTag());
         }
     }
 

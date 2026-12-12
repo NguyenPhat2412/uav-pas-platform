@@ -19,6 +19,9 @@ public final class AesGcmCipher {
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
     public static final String TEXT_PREFIX = "AES256GCM::v1::";
     public static final byte[] BINARY_MAGIC = new byte[] {'U', 'A', 'V', 'A', 'E', 'S', '0', '1'};
+    /** Overhead added by {@link #encryptBytes(byte[])}: magic (8) + IV (12) + GCM tag (16) = 36 bytes. */
+    public static final int BINARY_ENVELOPE_OVERHEAD =
+            BINARY_MAGIC.length + AES_GCM_IV_BYTES + (AES_GCM_TAG_BITS / 8);
 
     private final SecretKeySpec key;
 

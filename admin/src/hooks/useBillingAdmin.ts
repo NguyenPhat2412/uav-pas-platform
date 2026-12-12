@@ -65,7 +65,10 @@ export function useUpdatePaymentGatewayConfig(
         onSuccess: afterSuccess(options, updated => {
             client.setQueryData(billingKeys.paymentGateway(user?.id), updated);
             void client.invalidateQueries({queryKey: billingKeys.admin(user?.id)});
-            void client.invalidateQueries({predicate: q => q.queryKey.includes('settings')});
+            void client.invalidateQueries({
+                predicate: q =>
+                    q.queryKey.includes('settings') || q.queryKey.includes('platform-settings'),
+            });
         }),
     });
 }

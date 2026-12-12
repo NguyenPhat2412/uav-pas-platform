@@ -17,7 +17,7 @@ import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {colors, radius, spacing} from '@/styles/tokens';
 
-const CUSTOMER_MODULES = new Set(['MISSION', 'MARKETPLACE', 'BILLING', 'SUPPORT', 'SYSTEM']);
+const INTERNAL_ONLY_MODULES = new Set(['STORAGE', 'MAINTENANCE']);
 
 /**
  * Clean iOS 26 Liquid Glass notification settings card:
@@ -25,16 +25,16 @@ const CUSTOMER_MODULES = new Set(['MISSION', 'MARKETPLACE', 'BILLING', 'SUPPORT'
  */
 export function NotificationModulePrefsCard() {
     const {t, locale} = useI18n();
-    const {user} = useAuth();
+    const {activePortal, user} = useAuth();
     const toast = useToast();
     const query = useUserNotificationPreferences();
     const {updatePreference} = useUserNotificationPreferenceActions();
 
     const allRows = query.data ?? [];
-    const isOpsOrAdmin = canUsePortal(user?.role, 'operations');
-    const filtered = isOpsOrAdmin
+    const showInternal = activePortal === 'operations' && canUsePortal(user?.role, 'operations');
+    const filtered = showInternal
         ? allRows
-        : allRows.filter(row => CUSTOMER_MODULES.has(row.moduleCode.toUpperCase()));
+        : allRows.filter(row => !INTERNAL_ONLY_MODULES.has(row.moduleCode.toUpperCase()));
     const rows = filtered.length > 0 ? filtered : allRows;
 
     const toggleRow = (row: UserNotificationModulePreference, enabled: boolean) => {
@@ -45,6 +45,11 @@ export function NotificationModulePrefsCard() {
             },
             {
                 onSuccess: () => toast.show(t('notificationCenter.savedPref'), 'success'),
+                onError: err =>
+                    toast.show(
+                        err instanceof Error ? err.message : t('notificationsShared.loadError'),
+                        'error',
+                    ),
             },
         );
     };

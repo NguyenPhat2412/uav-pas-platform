@@ -290,6 +290,7 @@ public class SarServiceImpl implements SarService {
     public RescueDispatchResponse requestReturnToHome(
             Long missionId, Authentication authentication) {
         Mission mission = requiredMission(missionId, authentication);
+        requireMissionOpen(mission);
         if (mission.getUav() == null) throw SystemException.badRequest("SAR_NO_UAV_ASSIGNED");
         Map<String, Object> data = new HashMap<>();
         data.put("missionId", mission.getId());
@@ -505,10 +506,16 @@ public class SarServiceImpl implements SarService {
     @Override
     public RescueDispatchResponse dispatchRescueCoordinates(
             Long missionId, RescueDispatchRequest request, Authentication authentication) {
-        requiredMission(missionId, authentication);
+        Mission mission = requiredMission(missionId, authentication);
+        requireMissionOpen(mission);
         sarDao.findByMissionId(missionId)
                 .ifPresent(
                         sar -> {
+                            if (sar.getSarStatus() == SarStatus.RESCUED) {
+                                throw SystemException.conflict(
+                                        "Nhiệm vụ SAR đã hoàn tất cứu nạn, không thể quay lại trạng thái phát hiện mục tiêu.",
+                                        "SAR_ALREADY_RESCUED");
+                            }
                             sar.setSarStatus(SarStatus.TARGET_LOCATED);
                             sarDao.save(sar);
                         });
@@ -531,36 +538,36 @@ public class SarServiceImpl implements SarService {
             missionDao
                     .findById(missionId)
                     .ifPresent(
-                            mission -> {
-                                if (mission.getCustomer() != null
-                                        && mission.getCustomer().getId() != null) {
-                                    String title = "SAR Target Located - Mission " + mission.getCode();
+                            targetMission -> {
+                                if (targetMission.getCustomer() != null
+                                        && targetMission.getCustomer().getId() != null) {
+                                    String title = "SAR Target Located - Mission " + targetMission.getCode();
                                     String content =
                                             "Tọa độ cứu hộ đã được ghi nhận nội bộ, chưa xác nhận giao tới cơ quan cứu hộ: "
                                                     + eventData.getOrDefault(
                                                             "coordinates", "Chưa cung cấp");
                                     if (notificationEvents != null) {
                                         notificationEvents.notifyUser(
-                                                mission.getCustomer().getId(),
+                                                targetMission.getCustomer().getId(),
                                                 title,
                                                 content,
                                                 NotificationType.SAR_TARGET_FOUND,
                                                 "MISSION",
-                                                mission.getId());
+                                                targetMission.getId());
                                     } else {
                                         try {
                                             notificationService.sendNotification(
                                                     new CreateNotificationRequest(
-                                                            mission.getCustomer().getId(),
+                                                            targetMission.getCustomer().getId(),
                                                             title,
                                                             content,
                                                             NotificationType.SAR_TARGET_FOUND,
                                                             "MISSION",
-                                                            mission.getId()));
+                                                            targetMission.getId()));
                                         } catch (RuntimeException ex) {
                                             log.warn(
                                                     "Skipped optional notification dispatch for missionId={}: {}",
-                                                    mission.getId(),
+                                                    targetMission.getId(),
                                                     ex.getMessage());
                                         }
                                     }

@@ -74,9 +74,11 @@ function Bubble({
 }
 
 /** The chat sheet: starter questions, the thread, answer mode and the composer above the keyboard. */
-export function AssistantScreen() {
+export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | 'OPERATIONS' } = {}) {
     const {t} = useI18n();
     const {user} = useAuth();
+    const isOperationsStaff =
+        portal === 'OPERATIONS' || user?.role === 'ROLE_OPERATOR' || user?.role === 'ROLE_COMMANDER';
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const info = useAssistantInfo();
@@ -167,11 +169,9 @@ export function AssistantScreen() {
         );
     }
 
-    return (
-        <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
-            {header}
-            <MobilePlanUpgradeGate requiredPlan="PRO" featureKey="featureAssistant" requiresSarAi>
-                <AppBackground/>
+    const body = (
+        <>
+            <AppBackground/>
             <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" directionalLockEnabled alwaysBounceHorizontal={false} showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled"
                         onContentSizeChange={() => scroll.current?.scrollToEnd({animated: true})}>
@@ -223,7 +223,17 @@ export function AssistantScreen() {
                     </Pressable>
                 </View>
             </View>
-            </MobilePlanUpgradeGate>
+        </>
+    );
+
+    return (
+        <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
+            {header}
+            {isOperationsStaff ? body : (
+                <MobilePlanUpgradeGate requiredPlan="PRO" featureKey="featureAssistant" requiresSarAi>
+                    {body}
+                </MobilePlanUpgradeGate>
+            )}
         </KeyboardAvoidingView>
     );
 }

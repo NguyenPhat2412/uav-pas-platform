@@ -13,6 +13,7 @@ import com.uav.platform.service.MarketplaceCatalogService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,6 +41,7 @@ public class MarketplacePublicController {
             @RequestParam(required = false) String province,
             @RequestParam(required = false) BigDecimal maxPriceVnd,
             @RequestParam(required = false) Long categoryServiceId,
+            @RequestParam(required = false) String sortBy,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size) {
         String effectiveKeyword = (q != null && !q.isBlank()) ? q : keyword;
@@ -53,7 +55,26 @@ public class MarketplacePublicController {
                         province,
                         maxPriceVnd,
                         categoryServiceId,
-                        PageRequest.of(Math.max(0, page), Math.min(Math.max(size, 1), 50))));
+                        PageRequest.of(
+                                Math.max(0, page),
+                                Math.min(Math.max(size, 1), 50),
+                                resolveListingSort(sortBy))));
+    }
+
+    private static Sort resolveListingSort(String sortBy) {
+        if (sortBy == null || sortBy.isBlank()) {
+            return Sort.unsorted();
+        }
+        return switch (sortBy.trim().toLowerCase()) {
+            case "price_asc" -> Sort.by(Sort.Order.asc("basePriceVnd"), Sort.Order.desc("id"));
+            case "price_desc" -> Sort.by(Sort.Order.desc("basePriceVnd"), Sort.Order.desc("id"));
+            case "rating" ->
+                    Sort.by(
+                            Sort.Order.desc("ratingAvg"),
+                            Sort.Order.desc("bookingCount"),
+                            Sort.Order.desc("id"));
+            default -> Sort.unsorted();
+        };
     }
 
     @GetMapping(ApiRoutes.Marketplace.PUBLIC_LISTING_BY_SLUG)

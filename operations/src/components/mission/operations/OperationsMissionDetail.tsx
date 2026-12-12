@@ -121,6 +121,16 @@ function MissionDetail({id}: {id: string}) {
         mutationError.current.scrollIntoView({block: 'center', behavior: 'instant'});
     }, [error, busy, uploading]);
 
+    const validMissionId = Number.isSafeInteger(missionId) && missionId > 0;
+
+    if (!validMissionId) {
+        return (
+            <div className="flex min-h-screen items-center justify-center p-6">
+                <p role="alert" className="text-danger">{t('opsMissions.detail.errors.loadFailed')}</p>
+            </div>
+        );
+    }
+
     if (isLoading || !isAuthenticated || !permissionsReady || !mission || mission.id !== missionId) {
         return (
             <div className="flex min-h-screen items-center justify-center">

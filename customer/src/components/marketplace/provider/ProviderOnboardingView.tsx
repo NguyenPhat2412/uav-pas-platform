@@ -20,6 +20,13 @@ export default function ProviderOnboardingView() {
         <ProviderStudioShell title="Hồ sơ Đối tác & KYC">
             {profileQuery.isLoading ? (
                 <div className="h-64 animate-pulse rounded-panel bg-slate-200/70" role="status" aria-label="Đang tải hồ sơ đối tác"/>
+            ) : profileQuery.isError ? (
+                <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                    <span>{extractActionableError(profileQuery.error, 'Không thể tải hồ sơ đối tác.')}</span>
+                    <Button type="button" variant="secondary" onClick={() => void profileQuery.refetch()}>
+                        Thử lại
+                    </Button>
+                </div>
             ) : (
                 <OnboardingContent key={profileQuery.data?.id ?? 'new'} profile={profileQuery.data ?? null}/>
             )}

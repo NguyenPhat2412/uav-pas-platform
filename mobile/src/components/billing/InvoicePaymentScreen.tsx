@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, Pressable, Share, StyleSheet, View} from 'react-native';
+import {Alert, Platform, Pressable, Share, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
@@ -60,8 +60,17 @@ export function InvoicePaymentScreen() {
 
     const shareReceipt = async (targetInvoiceId: number, code: string) => {
         try {
-            const dataUri = await downloadReceipt.mutateAsync(targetInvoiceId);
             const shareTitle = t('mobile.billing.receiptShareTitle', {code});
+            if (Platform.OS === 'android') {
+                const res = await sendEmail.mutateAsync(targetInvoiceId);
+                setSentRecipient(res.recipientEmail);
+                toast.show(
+                    t('mobile.billing.emailSentToast', {invoiceCode: res.invoiceCode, recipientEmail: res.recipientEmail}),
+                    'success',
+                );
+                return;
+            }
+            const dataUri = await downloadReceipt.mutateAsync(targetInvoiceId);
             await Share.share({title: shareTitle, url: dataUri, message: shareTitle});
         } catch (error) {
             toast.show(signInErrorText(error, t), 'error');
@@ -151,11 +160,25 @@ export function InvoicePaymentScreen() {
     const closed = !paid && !open;
     const overdue = open && data.dueDate != null && new Date(data.dueDate).getTime() < openedAt;
 
-    // The share sheet offers "Save Image", and a banking app can then scan the QR from the photo library.
-    const saveQr = () => qrRef.current?.toDataURL(base64 => {
-        const title = t('mobile.billing.qrShareTitle', {code: data.invoiceCode});
-        void Share.share({title, url: `data:image/png;base64,${base64}`}).catch(() => undefined);
-    });
+    // The share sheet offers "Save Image" on iOS; Android Share API ignores data: URLs so share structured transfer details + copy code.
+    const saveQr = () => {
+        if (Platform.OS === 'android') {
+            const summary = [
+                `${t('payment.invoice')}: ${data.invoiceCode}`,
+                `${t('mobile.billing.bank')}: ${data.bankName}`,
+                `${t('mobile.billing.accountNumber')}: ${data.accountNumber}`,
+                `${t('mobile.billing.accountName')}: ${data.accountName}`,
+                `${t('billingPage.amount')}: ${formatCurrency(data.total)}`,
+                `${t('mobile.billing.content')}: ${data.transferContent}`,
+            ].join('\n');
+            void Share.share({title: t('mobile.billing.qrShareTitle', {code: data.invoiceCode}), message: summary}).catch(() => undefined);
+            return;
+        }
+        qrRef.current?.toDataURL(base64 => {
+            const title = t('mobile.billing.qrShareTitle', {code: data.invoiceCode});
+            void Share.share({title, url: `data:image/png;base64,${base64}`}).catch(() => undefined);
+        });
+    };
 
     const confirmCancel = () => Alert.alert(t('mobile.billing.cancelInvoice'), t('mobile.billing.cancelQuestion', {code: data.invoiceCode}), [
         {text: t('common.cancel'), style: 'cancel'},

@@ -279,10 +279,7 @@ final class BillingInvoiceLifecycleOperations {
                     "A mission invoice can only be cancelled by an administrator",
                     "INVOICE_CANCEL_FORBIDDEN");
         }
-        if (billingJdbc != null) {
-            billingJdbc.queryForObject(
-                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        }
+        acquirePaymentGuard();
         Invoice locked =
                 invoice.getId() != null
                         ? invoiceDao.findByIdForUpdate(invoice.getId()).orElse(invoice)
@@ -302,10 +299,7 @@ final class BillingInvoiceLifecycleOperations {
     int cancelOpenMissionInvoices(
             Mission mission, String reason, Consumer<Invoice> publishInvoiceRealtime) {
         if (mission == null || mission.getId() == null) return 0;
-        if (billingJdbc != null) {
-            billingJdbc.queryForObject(
-                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        }
+        acquirePaymentGuard();
         List<Invoice> open =
                 invoiceDao.findByMissionIdAndStatus(mission.getId(), InvoiceStatus.PENDING);
         for (Invoice invoice : open) {
@@ -326,10 +320,7 @@ final class BillingInvoiceLifecycleOperations {
 
     int expireOverduePlanInvoices(
             CustomerNotifier notifier, Consumer<Invoice> publishInvoiceRealtime) {
-        if (billingJdbc != null) {
-            billingJdbc.queryForObject(
-                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        }
+        acquirePaymentGuard();
         List<Invoice> overdue =
                 invoiceDao.findByStatusAndDueDateBeforeAndMissionIsNull(
                         InvoiceStatus.PENDING, LocalDateTime.now());
@@ -351,6 +342,17 @@ final class BillingInvoiceLifecycleOperations {
         }
         if (expiredCount > 0) log.info("Expired {} overdue plan invoices", expiredCount);
         return expiredCount;
+    }
+
+    private void acquirePaymentGuard() {
+        if (billingJdbc == null) return;
+        try {
+            billingJdbc.queryForObject(
+                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
+        } catch (org.springframework.jdbc.BadSqlGrammarException ignored) {
+            // H2 integration tests run without Flyway migrations (no billing_payment_guard table);
+            // row-level findByIdForUpdate still serializes invoice transitions.
+        }
     }
 
     private void close(

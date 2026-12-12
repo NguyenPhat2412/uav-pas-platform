@@ -151,6 +151,7 @@ class OperationsRealtimeClient {
         const detail = event && 'detail' in event
             ? (event as CustomEvent<{ user?: { id?: number | null } | null } | null | undefined>).detail
             : undefined;
+        let signedOut = false;
         if (detail !== undefined) {
             const nextUserId = detail === null
                 ? null
@@ -159,6 +160,10 @@ class OperationsRealtimeClient {
                     : this.connectedUserId;
             const prevUserId = this.knownUserId !== undefined ? this.knownUserId : this.connectedUserId;
             this.knownUserId = nextUserId;
+            signedOut =
+                nextUserId === null &&
+                (prevUserId !== null ||
+                    (typeof window !== 'undefined' && window.localStorage?.getItem('uav_signed_out') === '1'));
             if (
                 nextUserId !== null &&
                 prevUserId === nextUserId &&
@@ -178,6 +183,7 @@ class OperationsRealtimeClient {
         }
         this.stopHeartbeat();
         this.setConnected(false);
+        if (signedOut) return;
         this.ensureConnected();
     };
 

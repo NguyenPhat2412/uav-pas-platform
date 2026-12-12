@@ -31,6 +31,9 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
     @org.springframework.beans.factory.annotation.Autowired
     private com.uav.platform.service.FinancialOutboxService financialEvents;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.uav.platform.service.MarketplaceEscrowService escrowService;
+
     private final IMissionBillingJobDao jobs;
     private final IInvoiceDao invoices;
     private final IMissionDao missions;
@@ -77,6 +80,18 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                         : amount(hours);
         jobs.save(new MissionBillingJob(mission, hours, plannedAmount));
         mission.setBillingStatus("PENDING");
+    }
+
+    private static BigDecimal parseFeeRate(String raw) {
+        try {
+            BigDecimal parsed = new BigDecimal(raw.trim());
+            if (parsed.compareTo(BigDecimal.ZERO) >= 0 && parsed.compareTo(BigDecimal.ONE) <= 0) {
+                return parsed;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall through to default rate.
+        }
+        return new BigDecimal("0.10");
     }
 
     private BigDecimal amount(double hours) {
@@ -137,6 +152,27 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                                                 + job.getPlannedHours()
                                                 + " giờ dự kiến theo lịch: "
                                                 + mission.getCode());
+                        if (mission.getProvider() != null) {
+                            BigDecimal rate =
+                                    escrowService != null
+                                            ? escrowService.effectivePlatformFeeRate(
+                                                    mission.getProvider().getId())
+                                            : parseFeeRate(
+                                                    config.valueOrDefault(
+                                                            "marketplace.platform_fee_rate",
+                                                            "0.10"));
+                            BigDecimal fee =
+                                    charge.multiply(rate)
+                                            .setScale(0, java.math.RoundingMode.HALF_UP);
+                            BigDecimal net = charge.subtract(fee);
+                            invoice.setProvider(mission.getProvider());
+                            invoice.setEscrowStatus(com.uav.platform.enums.EscrowStatus.UNFUNDED);
+                            invoice.setPlatformFeeRate(rate);
+                            invoice.setPlatformFeeVnd(fee);
+                            invoice.setProviderNetVnd(net);
+                        } else {
+                            invoice.setEscrowStatus(com.uav.platform.enums.EscrowStatus.NONE);
+                        }
                         invoices.saveAndFlush(invoice);
                         financialEvents.recordInvoiceIssued(invoice);
                         job.setAmount(charge);

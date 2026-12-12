@@ -196,7 +196,12 @@ final class MissionDraftAndSubmissionOperations {
             throw SystemException.conflict("MISSION_DRAFT_STALE");
         }
         MissionInputOperations.checkSchedule(request.startTime(), request.expectedEndTime());
-        if (mission.getStatus() == MissionStatus.DRAFT) {
+        boolean marketplaceOrRfq =
+                mission.getListing() != null
+                        || mission.getProvider() != null
+                        || mission.getProviderResponseStatus()
+                                == com.uav.platform.enums.ProviderOrderStatus.OPEN_RFQ;
+        if (mission.getStatus() == MissionStatus.DRAFT && !marketplaceOrRfq) {
             checkQuota(
                     mission.getCustomer(),
                     request.startTime(),

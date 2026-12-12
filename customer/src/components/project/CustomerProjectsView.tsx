@@ -102,7 +102,7 @@ function CustomerProjectsView() {
                         {t('common.retry')}
                     </Button>
                 </Alert>
-            ) : projects.length === 0 ? (
+            ) : projects.length === 0 && !search.trim() ? (
                 <div className="rounded-panel border border-slate-200 bg-card">
                     <IllustratedEmptyState
                         imageSrc="/images/process/step-02-gis-planning.webp"
@@ -135,6 +135,14 @@ function CustomerProjectsView() {
                                 className="h-10 w-full rounded-control border border-slate-200 bg-card pr-3 pl-9 text-xs text-slate-900 outline-none focus:border-primary"
                             />
                         </label>
+                        {projects.length === 0 ? (
+                            <div role="status" className="space-y-2 rounded-panel border border-slate-200 bg-card p-4 text-center">
+                                <p className="m-0 text-xs text-slate-600">{t('publicSite.catalog.emptyFiltered')}</p>
+                                <Button type="button" size="sm" variant="outline" onClick={() => { setSearch(''); setPage(0); }}>
+                                    {t('publicSite.catalog.resetFilters')}
+                                </Button>
+                            </div>
+                        ) : null}
                         <div className="grid gap-2">
                             {projects.map(proj => {
                                 const selected = activeProject?.id === proj.id;

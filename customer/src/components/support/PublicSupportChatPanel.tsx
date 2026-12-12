@@ -98,7 +98,7 @@ export function PublicSupportChatPanel({
             className={cn(
                 'fixed right-5 z-50 flex w-[min(390px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                 isPortal
-                    ? 'bottom-40 max-h-[min(560px,calc(100dvh-11rem))]'
+                    ? 'bottom-20 max-h-[min(600px,calc(100dvh-6.5rem))]'
                     : 'bottom-24 max-h-[min(600px,calc(100dvh-7.5rem))]',
             )}
         >

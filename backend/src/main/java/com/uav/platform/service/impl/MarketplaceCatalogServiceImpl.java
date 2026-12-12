@@ -60,15 +60,19 @@ public class MarketplaceCatalogServiceImpl implements MarketplaceCatalogService 
                         listingProvince(province),
                         listingMaxPrice(maxPriceVnd),
                         listingCategoryService(categoryServiceId));
+        Sort effectiveSort =
+                pageable.getSort().isSorted()
+                        ? pageable.getSort()
+                        : Sort.by(
+                                Sort.Order.desc("featured"),
+                                Sort.Order.desc("ratingAvg"),
+                                Sort.Order.desc("bookingCount"),
+                                Sort.Order.desc("id"));
         Pageable sorted =
                 PageRequest.of(
                         Math.max(0, pageable.getPageNumber()),
                         Math.min(Math.max(pageable.getPageSize(), 1), 50),
-                        Sort.by(
-                                Sort.Order.desc("featured"),
-                                Sort.Order.desc("ratingAvg"),
-                                Sort.Order.desc("bookingCount"),
-                                Sort.Order.desc("id")));
+                        effectiveSort);
         return PageResponse.from(listings.findAll(spec, sorted), mapper::toPublicListingResponse);
     }
 

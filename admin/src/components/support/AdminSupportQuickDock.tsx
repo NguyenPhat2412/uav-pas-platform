@@ -2,36 +2,28 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
 import {useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent} from 'react';
 import {ArrowLeft, ArrowUpRight, MessagesSquare, Send, X, Zap} from 'lucide-react';
-import {OPEN_ADMIN_SUPPORT_DOCK_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {OPEN_ADMIN_SUPPORT_DOCK_EVENT, OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
 import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatusRow';
 import {sanitizeEntityName} from '@/forms/admin-marketplace-form';
 import {
-    personalizeQuickReply,
-    useAdminSupportRealtime,
-    useReplySupportThread,
-    useSupportQuickReplies,
-    useSupportSummary,
-    useSupportThreadDetail,
-    useSupportThreads,
+    personalizeQuickReply, useAdminSupportRealtime, useReplySupportThread,
+    useSupportQuickReplies, useSupportSummary, useSupportThreadDetail, useSupportThreads,
 } from '@/hooks/useAdminSupport';
 import {useSupportOutbox} from '@/hooks/useSupportOutbox';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {toast} from '@/providers/ToastContext';
 import {mergeMessagesWithOutbox, resolveSupportMessageReceipt} from '@/utils/message-status';
-import {
-    formatSupportSource,
-    formatSupportTime,
-    formatSupportTopic,
-    prioritizeQuickReplies,
-    SUPPORT_STATUS_META,
-} from '@/utils/support-format';
+import {formatSupportSource, formatSupportTime, formatSupportTopic, prioritizeQuickReplies, SUPPORT_STATUS_META} from '@/utils/support-format';
 
 export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: boolean } = {}) {
+    const pathname = usePathname();
     const {user, isAuthenticated, permissionsReady, can} = useAuth();
     const allowed = isAuthenticated && permissionsReady && can('SUPPORT_MANAGE');
+    const onSupportPage = pathname === '/admin/support' || pathname?.startsWith('/admin/support/');
 
     const [open, setOpen] = useState(false);
     const [activeThreadId, setActiveThreadId] = useState<number | null>(null);
@@ -39,7 +31,7 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
     const listRef = useRef<HTMLDivElement>(null);
     const stopTypingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const {wsConnected, typingByThread, notifyAdminTyping} = useAdminSupportRealtime(allowed);
+    const {wsConnected, typingByThread, notifyAdminTyping} = useAdminSupportRealtime(allowed && !onSupportPage);
     const summaryQuery = useSupportSummary(allowed);
     const threadsQuery = useSupportThreads({size: 12}, allowed && open);
     const detailQuery = useSupportThreadDetail(open ? activeThreadId : null);
@@ -72,9 +64,14 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
     }, [activeThreadId, messages.length, activeVisitorTyping]);
 
     useEffect(() => {
-        const onToggleEvent = () => setOpen(prev => !prev);
-        window.addEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onToggleEvent);
-        return () => window.removeEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onToggleEvent);
+        const onOpenDock = () => setOpen(true);
+        const onOpenAssistant = () => setOpen(false);
+        window.addEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onOpenDock);
+        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        return () => {
+            window.removeEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onOpenDock);
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        };
     }, []);
 
     useEffect(() => () => {

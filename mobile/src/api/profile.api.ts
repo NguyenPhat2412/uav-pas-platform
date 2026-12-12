@@ -1,4 +1,4 @@
-import {apiClient, API_ROUTES, uploadToSignedUrl} from '@/lib/api/client';
+import {apiClient, API_ROUTES, readLocalBlob, uploadToSignedUrl} from '@/lib/api/client';
 import {profilePayload} from '@/shared/forms/profile-form';
 import type {
     BillingProfile,
@@ -19,10 +19,12 @@ export interface AvatarFile {
 /** Same flow as the web avatarService: a signed URL, the PUT straight to storage, then the backend makes it the avatar. */
 export const avatarService = {
     upload: async (file: AvatarFile) => {
+        const preBlob = file.size > 0 ? null : await readLocalBlob(file.uri);
+        const exactSize = preBlob && preBlob.size > 0 ? preBlob.size : file.size;
         const signed = await apiClient.post<SignedAvatarUpload>(API_ROUTES.users.avatarUploadUrl, {
-            originalName: file.name, contentType: file.contentType, size: file.size,
+            originalName: file.name, contentType: file.contentType, size: exactSize,
         });
-        await uploadToSignedUrl(signed.url, file.uri, file.contentType);
+        await uploadToSignedUrl(signed.url, preBlob ?? file.uri, file.contentType);
         return apiClient.put<{ avatarUrl: string | null }>(API_ROUTES.users.avatar, {mediaId: signed.mediaId});
     },
     remove: () => apiClient.delete<void>(API_ROUTES.users.avatar),

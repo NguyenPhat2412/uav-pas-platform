@@ -72,8 +72,12 @@ function invalidateOperationsNotificationDomain(
         invalidateMarketplace = true;
         invalidateMissions = true;
         features.add('dashboard');
+    } else if (mod === 'BILLING' || ['INVOICE', 'BILLING', 'QUOTA', 'PAYMENT'].includes(ref)) {
+        features.add('billing-quota');
+        features.add('dashboard');
     } else if (mod === 'SUPPORT' || ref === 'SUPPORT') {
         features.add('admin-support');
+        void client.invalidateQueries({queryKey: ['ops-support']});
     } else {
         features.add('dashboard');
         features.add('profile');
@@ -101,6 +105,12 @@ export function useRealtimeNotificationFeed(
         if (userId == null) return;
         const feature = queryKeys.feature(userId, 'notifications');
         const onFrame = (frame: OperationsRealtimeFrame) => {
+            if (frame.type === 'ORDER_UPDATED') {
+                void client.invalidateQueries({queryKey: ['missions']});
+                void client.invalidateQueries({queryKey: ['marketplace']});
+                void client.invalidateQueries({queryKey: queryKeys.feature(userId, 'dashboard')});
+                return;
+            }
             if (frame.type === 'NOTIFICATION_UNREAD_SYNC') {
                 client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount ?? 0});
                 void client.invalidateQueries({queryKey: [...feature, 'recent']});

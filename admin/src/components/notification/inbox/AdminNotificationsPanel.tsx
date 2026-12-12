@@ -136,7 +136,7 @@ export function AdminNotificationsPanel() {
                                         {typeLabel(n.type)}</span>
                                 </td>
                                 <td className="px-4 py-3 text-slate-600">{n.referenceType ? (href ?
-                                    <Link href={href} className="font-semibold text-primary hover:underline">{n.referenceType} #{n.referenceId}</Link> :
+                                    <Link href={href} className="font-semibold text-primary hover:underline">{n.referenceId != null ? `${n.referenceType} #${n.referenceId}` : n.referenceType}</Link> :
                                     `${n.referenceType}${n.referenceId ? ` #${n.referenceId}` : ''}`) : '—'}</td>
                                 <td className="whitespace-nowrap px-4 py-3 text-slate-500">
                                     <time dateTime={n.createdAt}>{formatDate(n.createdAt, {dateStyle: 'short', timeStyle: 'short'})}</time>

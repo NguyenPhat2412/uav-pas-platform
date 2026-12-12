@@ -258,8 +258,15 @@ public class TrainingCourseAdminServiceImpl implements TrainingCourseAdminServic
             log.warn("Cannot read training asset {}: {}", asset.getObjectKey(), ex.getMessage());
             throw storageUnavailable();
         }
+        long expectedEncryptedSize =
+                asset.getSizeBytes()
+                        + com.uav.platform.common.util.AesGcmCipher.BINARY_ENVELOPE_OVERHEAD;
+        boolean sizeMatches =
+                metadata != null
+                        && (metadata.size() == asset.getSizeBytes()
+                                || metadata.size() == expectedEncryptedSize);
         if (metadata == null
-                || metadata.size() != asset.getSizeBytes()
+                || !sizeMatches
                 || !TrainingAssetPolicy.baseType(metadata.contentType())
                         .equals(asset.getContentType())) throw mismatch(asset);
         try {

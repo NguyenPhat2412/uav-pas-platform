@@ -66,7 +66,10 @@ export function AdminMarketplacePayouts() {
     const statusTabs: { value: PayoutStatus | ''; label: string; icon: React.ReactNode }[] = [
         {
             value: '',
-            label: t('adminCommerce.marketplace.payouts.allStatuses', {count: query.data?.totalElements ?? 0}),
+            label:
+                status === '' && query.data?.totalElements != null
+                    ? t('adminCommerce.marketplace.payouts.allStatuses', {count: query.data.totalElements})
+                    : t('common.all'),
             icon: <Layers size={14} aria-hidden="true"/>,
         },
         {value: 'PENDING', label: t('adminCommerce.marketplace.payouts.statusPending'), icon: <Clock size={14} aria-hidden="true"/>},

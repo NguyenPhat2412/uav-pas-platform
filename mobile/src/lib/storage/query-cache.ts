@@ -2,7 +2,7 @@ import {dehydrate, hydrate, type DehydratedState, type Query, type QueryClient} 
 import {readSavedQueryCache, saveQueryCache} from '@/lib/storage/preferences';
 
 // Cached screens open instantly on the next launch; private or fast-moving data (chat, money, permissions) is never written.
-const SKIP_FEATURES = new Set(['support', 'admin-support', 'billing', 'invoices', 'payments', 'permissions', 'assistant']);
+const SKIP_FEATURES = new Set(['support', 'admin-support', 'billing', 'billing-admin', 'invoices', 'payments', 'permissions', 'assistant']);
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const SAVE_DELAY_MS = 2000;
 
@@ -13,8 +13,10 @@ export function shouldPersistQuery(query: Pick<Query, 'queryKey' | 'state'>, use
     if (scope === 'marketplace' && (owner === 'public-listings' || owner === 'public-listing')) {
         return true;
     }
-    return scope === 'session' && owner === userId && typeof feature === 'string'
-        && !SKIP_FEATURES.has(feature);
+    const hasSkippedSegment = (query.queryKey as unknown[]).some(
+        part => typeof part === 'string' && SKIP_FEATURES.has(part),
+    );
+    return scope === 'session' && owner === userId && typeof feature === 'string' && !hasSkippedSegment;
 }
 
 export async function restoreQueryCache(client: QueryClient, userId: number): Promise<void> {

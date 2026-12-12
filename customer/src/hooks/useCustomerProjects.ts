@@ -99,6 +99,8 @@ export function useOrderRealtimeSync(
             if (frame.type !== 'ORDER_UPDATED') return;
             const customerKey = queryKeys.feature(userId, 'customer');
             void client.invalidateQueries({queryKey: [...customerKey, 'missions']});
+            void client.invalidateQueries({queryKey: [...customerKey, 'analytics']});
+            void client.invalidateQueries({queryKey: ['marketplace']});
             void client.invalidateQueries({queryKey: projectKeys.orderSummary(userId)});
             void client.invalidateQueries({queryKey: projectKeys.all(userId)});
             if (!targetMissionId || frame.missionId === targetMissionId) {

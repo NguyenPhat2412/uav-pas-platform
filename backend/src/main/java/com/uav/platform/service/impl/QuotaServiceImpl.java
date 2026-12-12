@@ -258,6 +258,12 @@ public class QuotaServiceImpl implements QuotaService {
         double total = 0.0;
         for (Mission m : missionDao.findByCustomerIdAndStatusNotIn(userId, CLOSED_MISSIONS)) {
             if (excludeMissionId != null && excludeMissionId.equals(m.getId())) continue;
+            if (m.getListing() != null
+                    || m.getProvider() != null
+                    || m.getProviderResponseStatus()
+                            == com.uav.platform.enums.ProviderOrderStatus.OPEN_RFQ) {
+                continue;
+            }
             total += FlightHoursOperations.plannedHours(m.getStartTime(), m.getExpectedEndTime());
         }
         return total;

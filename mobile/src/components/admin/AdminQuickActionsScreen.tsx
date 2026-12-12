@@ -54,8 +54,8 @@ export function AdminQuickActionsScreen() {
     const {user: currentUser, can} = useAuth();
     const toast = useToast();
 
-    const canMarketplace = can('MARKETPLACE_MODERATE') || can('PAYOUT_APPROVE') || can('USER_MANAGE');
-    const canSettings = can('SETTINGS_UPDATE') || can('SETTINGS_VIEW') || can('USER_MANAGE');
+    const canMarketplace = can('MARKETPLACE_MODERATE') || can('PAYOUT_MANAGE') || can('USER_MANAGE');
+    const canSettings = can('USER_MANAGE');
     const canUsers = can('USER_VIEW') || can('USER_MANAGE');
     const canAirspace = can('USER_MANAGE');
     const canBilling = can('USER_MANAGE');

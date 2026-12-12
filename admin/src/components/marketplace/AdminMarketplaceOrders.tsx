@@ -50,11 +50,18 @@ export function AdminMarketplaceOrders() {
     const {wsConnected} = useAdminMarketplaceRealtime();
     const searchParams = useSearchParams();
 
+    const urlProjectId = (searchParams.get('projectId') ?? '').replace(/\D/g, '');
     const [status, setStatus] = useState<string>('');
-    const [projectId, setProjectId] = useState<string>(() => searchParams.get('projectId') ?? '');
+    const [projectId, setProjectId] = useState<string>(() => urlProjectId);
+    const [syncedUrlProjectId, setSyncedUrlProjectId] = useState<string>(urlProjectId);
     const [providerId, setProviderId] = useState('');
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(0);
+    if (urlProjectId !== syncedUrlProjectId) {
+        setSyncedUrlProjectId(urlProjectId);
+        setProjectId(urlProjectId);
+        setPage(0);
+    }
     const [selectedOrder, setSelectedOrder] = useState<AdminMarketplaceOrder | null>(null);
 
     const providersQuery = useAdminProviders('VERIFIED', '', 0);
@@ -70,10 +77,10 @@ export function AdminMarketplaceOrders() {
 
     const rawOrders = query.data?.content ?? [];
     const orders = rawOrders.filter(order => {
-        if (projectId.trim() && order.projectId != null && String(order.projectId) !== projectId.trim()) {
+        if (projectId.trim() && (order.projectId == null || String(order.projectId) !== projectId.trim())) {
             return false;
         }
-        if (providerId.trim() && order.providerId != null && String(order.providerId) !== providerId.trim()) {
+        if (providerId.trim() && (order.providerId == null || String(order.providerId) !== providerId.trim())) {
             return false;
         }
         return true;
@@ -147,7 +154,7 @@ export function AdminMarketplaceOrders() {
                             aria-label={t('adminCommerce.marketplace.orders.projectFilter')}
                             value={projectId}
                             onChange={e => {
-                                setProjectId(e.target.value);
+                                setProjectId(e.target.value.replace(/\D/g, ''));
                                 setPage(0);
                             }}
                             placeholder={t('adminCommerce.marketplace.orders.projectPlaceholder')}

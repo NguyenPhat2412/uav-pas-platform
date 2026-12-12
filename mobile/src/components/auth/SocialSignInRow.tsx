@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View} from 'react-native';
 import {AppText} from '@/components/ui';
 import {AppleSignInButton} from '@/components/auth/AppleSignInButton';
 import {GoogleSignInButton} from '@/components/auth/GoogleSignInButton';
@@ -21,7 +21,7 @@ export function SocialSignInRow({mode = 'signin'}: SocialSignInRowProps) {
         <View style={styles.wrap}>
             <View style={styles.row}>
                 <GoogleSignInButton mode={mode}/>
-                <AppleSignInButton mode={mode}/>
+                {Platform.OS !== 'android' && <AppleSignInButton mode={mode}/>}
             </View>
             <View style={styles.divider} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <View style={styles.line}/>

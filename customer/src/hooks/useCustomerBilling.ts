@@ -58,8 +58,8 @@ export function useCustomerBillingRealtime(enabled = true) {
                 (prev) => (prev ? {...prev, status: frame.status} : prev),
             );
 
-            client.setQueryData<PageResponse<Invoice> | undefined>(
-                billingKeys.customer(userId, 'invoices'),
+            client.setQueriesData<PageResponse<Invoice> | undefined>(
+                {queryKey: billingKeys.customer(userId, 'invoices')},
                 (prev) => {
                     if (!prev) return prev;
                     return {
@@ -226,8 +226,8 @@ export function useSendInvoiceEmail(options?: MutationOptions<InvoiceEmailDispat
         ...options,
         mutationFn: (id: number) => customerBillingService.sendInvoiceEmail(id),
         onSuccess: afterSuccess(options, (result) => {
-            client.setQueryData<PageResponse<Invoice> | undefined>(
-                billingKeys.customer(user?.id, 'invoices'),
+            client.setQueriesData<PageResponse<Invoice> | undefined>(
+                {queryKey: billingKeys.customer(user?.id, 'invoices')},
                 (prev) =>
                     prev
                         ? {
