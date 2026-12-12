@@ -504,6 +504,12 @@ thead th {
     white-space: nowrap;
 }
 
+/* Trap Leaflet internal panes (z-index 400–1000) inside their own stacking context so maps never cover the sidebar, flyout, or sticky header. */
+.leaflet-container {
+    isolation: isolate;
+    z-index: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

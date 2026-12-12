@@ -117,8 +117,8 @@ export function CustomerNavSidebar({
                 ref={rail}
                 id="customer-navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-[60] flex flex-col border-r border-border bg-card px-2.5 py-2.5 transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[60px]' : 'w-[min(280px,85vw)] lg:w-[220px]',
+                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col border-r border-border bg-card py-2.5 transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
+                    railCollapsed ? 'w-[64px] px-1.5' : 'w-[min(280px,85vw)] px-2.5 lg:w-[220px]',
                     open ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
                 )}
             >
@@ -170,7 +170,7 @@ export function CustomerNavSidebar({
                     <HeaderSearch variant="drawer" items={searchItems}/>
                     <LanguageSwitcher variant="compact" className="sm:hidden"/>
                 </div>
-                <nav ref={navList} aria-label={t('shell.customerSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-0.5' : 'gap-0.5')}>
+                <nav ref={navList} aria-label={t('shell.customerSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-1.5' : 'gap-0.5')}>
                     {CUSTOMER_SIDEBAR_GROUPS.map(group => {
                         const items = visibleNav.filter(item => item.group === group);
                         if (!items.length) return null;
