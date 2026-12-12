@@ -1,8 +1,8 @@
 import React, {useState} from 'react';
-import {Platform, StyleSheet, View} from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import {StyleSheet, View} from 'react-native';
 import {CheckCircle2, ExternalLink, FileCheck2, ImagePlus, Pencil, Save, XCircle} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, ChipGroup, FieldLabel, SectionTitle, TextField} from '@/components/ui';
+import {CrossPlatformDateTimePicker} from '@/components/ui/CrossPlatformDateTimePicker';
 import {fromLocalIso, toLocalIso} from '@/forms/mission-draft';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -65,15 +65,10 @@ function PermitDatePickerRow({
     return (
         <View style={styles.dateRow}>
             <FieldLabel label={label} required/>
-            <DateTimePicker
+            <CrossPlatformDateTimePicker
+                label={label}
                 value={date}
-                mode="datetime"
-                display={Platform.OS === 'ios' ? 'compact' : 'default'}
-                minuteInterval={5}
-                accentColor={colors.primary}
-                onChange={(_event, selected) => {
-                    if (selected) onChange(toLocalIso(selected));
-                }}
+                onChange={selected => onChange(toLocalIso(selected))}
             />
         </View>
     );

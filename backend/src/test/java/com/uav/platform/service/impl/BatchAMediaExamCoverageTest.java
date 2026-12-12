@@ -455,11 +455,10 @@ class BatchAMediaExamCoverageTest {
                 .isInstanceOf(AccessDeniedException.class);
         provider.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
 
-        // PROVIDER_DOCUMENT read: owner ok, moderator via MARKETPLACE_MODERATE / MEDIA_VIEW /
-        // MEDIA_DELETE ok, stranger denied
+        // PROVIDER_DOCUMENT read: owner ok, moderator via MARKETPLACE_MODERATE / MEDIA_DELETE ok,
+        // stranger (even with customer MEDIA_VIEW) denied
         service.requireLink("PROVIDER_DOCUMENT", "5", "owner", false);
         when(permissions.has(any(), eq("MARKETPLACE_MODERATE"))).thenReturn(false);
-        when(permissions.has(any(), eq("MEDIA_VIEW"))).thenReturn(false);
         when(permissions.has(any(), eq("MEDIA_DELETE"))).thenReturn(false);
         assertThatThrownBy(() -> service.requireLink("PROVIDER_DOCUMENT", "5", "stranger", false))
                 .isInstanceOf(AccessDeniedException.class);
@@ -467,9 +466,6 @@ class BatchAMediaExamCoverageTest {
         when(permissions.has(any(), eq("MARKETPLACE_MODERATE"))).thenReturn(true);
         service.requireLink("PROVIDER_DOCUMENT", "5", "mod", false);
         when(permissions.has(any(), eq("MARKETPLACE_MODERATE"))).thenReturn(false);
-        when(permissions.has(any(), eq("MEDIA_VIEW"))).thenReturn(true);
-        service.requireLink("PROVIDER_DOCUMENT", "5", "viewer", false);
-        when(permissions.has(any(), eq("MEDIA_VIEW"))).thenReturn(false);
         when(permissions.has(any(), eq("MEDIA_DELETE"))).thenReturn(true);
         service.requireLink("PROVIDER_DOCUMENT", "5", "admin", false);
 
@@ -545,7 +541,7 @@ class BatchAMediaExamCoverageTest {
         kycAsset.setLinkedEntityId("5");
         kycAsset.setUploadedBy("owner");
         when(permissions.has(any(), eq("MEDIA_DELETE"))).thenReturn(false);
-        when(permissions.has(any(), eq("MEDIA_VIEW"))).thenReturn(true);
+        when(permissions.has(any(), eq("MARKETPLACE_MODERATE"))).thenReturn(true);
         service.requireFile(kycAsset, "mod", false);
 
         // Non-uploader cannot write to STATION asset without MEDIA_DELETE

@@ -1,7 +1,8 @@
 import React, {useMemo, useState} from 'react';
 import {Alert, Image, Pressable, StyleSheet, View} from 'react-native';
 import {Stack, useLocalSearchParams, useRouter} from 'expo-router';
-import MapView, {Polygon} from 'react-native-maps';
+import {Polygon} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {
     CalendarClock, ChevronRight, Compass, Edit3, Layers, MapPin, Pause, Play, Plus, Radar, Trash2, XCircle,
 } from 'lucide-react-native';
@@ -143,7 +144,7 @@ export function ProjectDetailScreen() {
             <Card style={styles.heroCard}>
                 {polygon.length >= 3 ? (
                     <View style={styles.mapFrame}>
-                        <MapView
+                        <SafeMapView
                             style={StyleSheet.absoluteFill}
                             pointerEvents="none"
                             scrollEnabled={false}
@@ -160,7 +161,7 @@ export function ProjectDetailScreen() {
                                 fillColor={airspaceMapTone.CORRIDOR.fill}
                                 strokeWidth={2.5}
                             />
-                        </MapView>
+                        </SafeMapView>
                         <View style={styles.zonePill}>
                             <Radar size={12} color={colors.white}/>
                             <AppText variant="caption" style={styles.zonePillText}>

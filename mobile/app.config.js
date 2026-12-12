@@ -39,9 +39,24 @@ function withProductionPush(config) {
     };
 }
 
+function withAndroidGoogleMaps(config) {
+    const apiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY?.trim();
+    if (!apiKey) return config;
+    return {
+        ...config,
+        android: {
+            ...config.android,
+            config: {
+                ...config.android?.config,
+                googleMaps: {apiKey},
+            },
+        },
+    };
+}
+
 module.exports = ({config: base}) => {
     const appleAware = process.env.EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED === 'false' ? withoutAppleSignIn(base) : base;
-    const config = withProductionPush(appleAware);
+    const config = withAndroidGoogleMaps(withProductionPush(appleAware));
     const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
     if (!iosClientId) return config;
     if (!iosClientId.endsWith(IOS_CLIENT_SUFFIX))

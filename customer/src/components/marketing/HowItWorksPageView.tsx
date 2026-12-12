@@ -75,7 +75,7 @@ export function HowItWorksPageView() {
                 </div>
             </section>
 
-            <HomeSimulationHighlightSection/>
+            <HomeSimulationHighlightSection hideCta/>
 
             <section className="py-10 sm:py-14">
                 <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">

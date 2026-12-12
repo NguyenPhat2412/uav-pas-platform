@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Alert, Pressable, StyleSheet, View} from 'react-native';
-import MapView, {Circle, Marker, Polygon, type MapPressEvent} from 'react-native-maps';
+import {Circle, Marker, Polygon, type MapPressEvent} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {BookmarkPlus, LocateFixed, MapPinned, Save, Trash2} from 'lucide-react-native';
 import {AppText, Button, Card, ScaledText, SectionTitle, TextField} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
@@ -192,7 +193,7 @@ export function MissionFlightPlanSection({
                     {hasPreservedArea ? t('mobile.missions.preservedGeometry') : t('mobile.missions.tapMap')}
                 </AppText>
                 <View style={styles.map}>
-                    <MapView
+                    <SafeMapView
                         style={StyleSheet.absoluteFill}
                         region={{...center, latitudeDelta: point || hasPreservedArea ? 0.02 : 0.08, longitudeDelta: point || hasPreservedArea ? 0.02 : 0.08}}
                         onPress={(event: MapPressEvent) => onSelectPoint(event.nativeEvent.coordinate.latitude, event.nativeEvent.coordinate.longitude)}>
@@ -214,7 +215,7 @@ export function MissionFlightPlanSection({
                             />
                         )}
                         {point && <Marker coordinate={point} pinColor={colors.primary}/>}
-                    </MapView>
+                    </SafeMapView>
                 </View>
                 <Button label={t('weather.workspace.myLocation')} icon={LocateFixed} tone="secondary" loading={locating} onPress={() => void onLocateCurrent()}/>
                 {errors.latitude || errors.longitude ? <AppText variant="caption" style={styles.error}>{errors.latitude ?? errors.longitude}</AppText> : null}

@@ -5,6 +5,7 @@ import {queryKeys} from '@/shared/lib/query';
 import {canUsePortal} from '@/shared/utils/portal';
 import type {AuthResponse, UserResponse} from '@/shared/types/auth.types';
 import {authService, permissionService, type AppleLoginPayload} from '@/api/auth.api';
+import {resetSupportSession} from '@/hooks/usePublicSupportMobile';
 import {notificationsService} from '@/api/notifications.api';
 import {ApiError} from '@/lib/api/client';
 import {onSessionEnded, restoreSession, sessionStore} from '@/lib/api/session';
@@ -174,6 +175,7 @@ export function AuthProvider({children}: { children: ReactNode }) {
             ]);
         }
         // Leave locally first: a failed network call must not keep private data on screen.
+        await resetSupportSession();
         await sessionStore.clear('signed-out');
         endSession();
         if (refreshToken) await authService.logout(refreshToken).catch(() => undefined);

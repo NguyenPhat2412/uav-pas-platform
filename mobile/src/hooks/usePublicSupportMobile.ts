@@ -30,6 +30,14 @@ function publishVisitorToken(next: string | null) {
     tokenListeners.forEach(listener => listener(next));
 }
 
+export async function resetSupportSession(): Promise<void> {
+    cachedVisitorToken = null;
+    hydratedCache = true;
+    tokenListeners.forEach(listener => listener(null));
+    realtimeWs.setVisitorToken(null);
+    await clearSupportVisitorToken().catch(() => undefined);
+}
+
 export function usePublicSiteInfo() {
     return useQuery({
         queryKey: supportKeys.siteInfo(),

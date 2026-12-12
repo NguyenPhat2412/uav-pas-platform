@@ -276,7 +276,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     public MarketplaceListingResponse createListing(
             MarketplaceListingUpsertRequest request, String username) {
         MarketplaceListingResponse saved =
-                catalogAndFleetWorkflow().createListing(requireMyProfile(username), request);
+                catalogAndFleetWorkflow().createListing(requireOwnedProfile(username), request);
         if (saved.moderationStatus() == com.uav.platform.enums.ListingModerationStatus.PENDING_REVIEW) {
             notifyAdmins(
                     username,
@@ -294,7 +294,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             Long listingId, MarketplaceListingUpsertRequest request, String username) {
         MarketplaceListingResponse saved =
                 catalogAndFleetWorkflow()
-                        .updateListing(requireMyProfile(username), listingId, request);
+                        .updateListing(requireOwnedProfile(username), listingId, request);
         if (Boolean.TRUE.equals(request.submitForReview())
                 && saved.moderationStatus()
                         == com.uav.platform.enums.ListingModerationStatus.PENDING_REVIEW) {
@@ -311,7 +311,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
 
     @Override
     public MarketplaceListingResponse toggleListingPause(Long listingId, String username) {
-        return catalogAndFleetWorkflow().toggleListingPause(requireMyProfile(username), listingId);
+        return catalogAndFleetWorkflow().toggleListingPause(requireOwnedProfile(username), listingId);
     }
 
     @Override
@@ -323,14 +323,14 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     public ProviderUavResponse registerProviderUav(
             ProviderUavCreateRequest request, String username) {
-        return catalogAndFleetWorkflow().registerProviderUav(requireMyProfile(username), request);
+        return catalogAndFleetWorkflow().registerProviderUav(requireOwnedProfile(username), request);
     }
 
     @Override
     public ProviderEquipmentResponse registerProviderEquipment(
             ProviderEquipmentCreateRequest request, String username) {
         return catalogAndFleetWorkflow()
-                .registerProviderEquipment(requireMyProfile(username), request);
+                .registerProviderEquipment(requireOwnedProfile(username), request);
     }
 
     @Override
@@ -385,7 +385,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             Long missionId, MissionBidCreateRequest request, String username) {
         return rfqBiddingWorkflow()
                 .submitRfqBid(
-                        requireVerifiedProfile(username), missionId, request, this::notifyUser);
+                        requireOwnedVerifiedProfile(username), missionId, request, this::notifyUser);
     }
 
     @Override
@@ -411,14 +411,14 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     @Transactional(readOnly = true)
     public ProviderWalletResponse getMyWallet(String username) {
-        return onboardingAndWalletWorkflow().getMyWallet(requireMyProfile(username));
+        return onboardingAndWalletWorkflow().getMyWallet(requireOwnedProfile(username));
     }
 
     @Override
     public ProviderPayoutResponse requestPayout(PayoutCreateRequest request, String username) {
         ProviderPayoutResponse saved =
                 onboardingAndWalletWorkflow()
-                        .requestPayout(requireVerifiedProfile(username), request);
+                        .requestPayout(requireOwnedVerifiedProfile(username), request);
         notifyAdmins(
                 username,
                 "Yêu cầu rút tiền đối tác mới",

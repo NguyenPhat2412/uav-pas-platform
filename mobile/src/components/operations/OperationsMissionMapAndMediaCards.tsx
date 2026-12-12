@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
-import MapView, {Circle, Marker, Polygon} from 'react-native-maps';
+import {Circle, Marker, Polygon} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {Camera, Download, ExternalLink, FileText, ImagePlus} from 'lucide-react-native';
 import {AppText, Button, Card, ChipGroup, EmptyState, LoadingState, SectionTitle} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
@@ -57,7 +58,7 @@ export function OperationsMissionMapCard({
                 }
             />
             <View style={styles.mapFrame}>
-                <MapView
+                <SafeMapView
                     style={StyleSheet.absoluteFill}
                     initialRegion={{
                         latitude: mapCenter.latitude,
@@ -131,7 +132,7 @@ export function OperationsMissionMapCard({
                             pinColor={sarMapTone.uavPin}
                         />
                     )}
-                </MapView>
+                </SafeMapView>
             </View>
             <AppText variant="caption">{t('mobile.ops.map.legend')}</AppText>
         </Card>

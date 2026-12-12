@@ -62,7 +62,9 @@ test('push registration, forceFail & operations portal routes are wired end to e
     assert.match(useNotificationsSource, /PUSH_PERMISSION_DENIED/);
 
     const permitCardSource = readFileSync(new URL('../../src/components/mission/MissionPermitCard.tsx', import.meta.url), 'utf8');
-    assert.match(permitCardSource, /@react-native-community\/datetimepicker/);
+    assert.match(permitCardSource, /CrossPlatformDateTimePicker/);
+    const pickerSource = readFileSync(new URL('../../src/components/ui/CrossPlatformDateTimePicker.tsx', import.meta.url), 'utf8');
+    assert.match(pickerSource, /@react-native-community\/datetimepicker/);
     assert.doesNotMatch(permitCardSource, /YYYY-MM-DDTHH:mm/);
     assert.match(permitCardSource, /onUploadScan/);
     assert.match(permitCardSource, /onOpenScan/);

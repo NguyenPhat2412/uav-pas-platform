@@ -110,7 +110,6 @@ public class MediaAccessServiceImpl implements MediaAccessService {
                 } else {
                     boolean canModerate =
                             permissions.has(auth, "MARKETPLACE_MODERATE")
-                                    || permissions.has(auth, "MEDIA_VIEW")
                                     || permissions.has(auth, "MEDIA_DELETE");
                     if (!isOwner && !canModerate) throw denied();
                 }

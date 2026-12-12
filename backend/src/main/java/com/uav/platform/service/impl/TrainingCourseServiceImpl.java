@@ -366,9 +366,8 @@ public class TrainingCourseServiceImpl implements TrainingCourseService {
             Authentication authentication) {
         boolean validSignature = mediaUrls.verifySignature("GET", assetId, exp, sig);
         AppUser user = resolveUser(authentication);
-        boolean authenticated =
-                (authentication != null && authentication.isAuthenticated()) || user != null;
-        if (!validSignature && !authenticated) {
+        boolean authorizedManager = canManage(user, authentication);
+        if (!validSignature && !authorizedManager) {
             throw SystemException.forbidden(
                     "Liên kết tệp đào tạo không hợp lệ hoặc đã hết hạn.",
                     "TRAINING_ASSET_FORBIDDEN");

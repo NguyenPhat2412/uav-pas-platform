@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
 import {Alert, Linking, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import MapView, {Marker} from 'react-native-maps';
+import {Marker} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
 import {AlertTriangle, Camera, CalendarClock, Copy, Download, FileText, ImagePlus, MapPin, Navigation, Pencil, Send, XCircle} from 'lucide-react-native';
@@ -241,10 +242,10 @@ export function MissionDetailScreen() {
                 </View>
                 {hasPoint && (
                     <Pressable onPress={openMaps} accessibilityRole="button" accessibilityLabel={t('mobile.missions.openMaps')} style={styles.map}>
-                        <MapView style={StyleSheet.absoluteFill} pointerEvents="none" scrollEnabled={false} zoomEnabled={false}
+                        <SafeMapView style={StyleSheet.absoluteFill} pointerEvents="none" scrollEnabled={false} zoomEnabled={false}
                                  initialRegion={{latitude: mission.latitude!, longitude: mission.longitude!, latitudeDelta: 0.02, longitudeDelta: 0.02}}>
                             <Marker coordinate={{latitude: mission.latitude!, longitude: mission.longitude!}} pinColor={colors.primary}/>
-                        </MapView>
+                        </SafeMapView>
                     </Pressable>
                 )}
                 {mission.description ? <AppText variant="small">{mission.description}</AppText> : null}

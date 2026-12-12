@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {ArrowRight, Battery, Clock3, Gauge, Radio} from 'lucide-react';
 import {useI18n} from '@/providers/I18nContext';
 
-export function HomeSimulationHighlightSection() {
+export function HomeSimulationHighlightSection({hideCta = false}: { hideCta?: boolean } = {}) {
     const {t} = useI18n();
 
     const metrics = [
@@ -20,10 +20,10 @@ export function HomeSimulationHighlightSection() {
             className="border-b border-slate-200 bg-white py-9 sm:py-11"
         >
             <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-background p-5 sm:p-7 lg:grid-cols-12 lg:gap-8">
+                <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-7 lg:grid-cols-12 lg:gap-8">
                     {/* Lightweight SVG Grid-Sweep Flight Path Illustration */}
                     <div className="lg:col-span-6">
-                        <div className="relative overflow-hidden rounded-panel border border-slate-200 bg-white p-3">
+                        <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-3">
                             <svg
                                 viewBox="0 0 480 260"
                                 className="h-auto w-full"
@@ -96,29 +96,31 @@ export function HomeSimulationHighlightSection() {
                             {t('publicSite.homeRedesign.simTitle')}
                         </h2>
 
-                        <dl className="m-0 grid grid-cols-2 gap-2.5 tabular-nums sm:grid-cols-4">
+                        <dl className="m-0 grid grid-cols-2 gap-3 tabular-nums">
                             {metrics.map(({icon: Icon, label, value, accent}) => (
-                                <div key={label} className="rounded-control border border-slate-200 bg-white p-3">
-                                    <dt className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                                        <Icon size={13} className={accent ? 'shrink-0 text-primary' : 'shrink-0 text-slate-600'} aria-hidden="true"/>
+                                <div key={label} className="rounded-xl border border-slate-200 bg-white p-3.5">
+                                    <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                                        <Icon size={14} className={accent ? 'shrink-0 text-primary' : 'shrink-0 text-slate-600'} aria-hidden="true"/>
                                         <span className="truncate">{label}</span>
                                     </dt>
-                                    <dd className={`m-0 mt-1 text-sm font-extrabold ${accent ? 'text-primary' : 'text-slate-900'}`}>
+                                    <dd className={`m-0 mt-1.5 text-base font-extrabold ${accent ? 'text-primary' : 'text-slate-900'}`}>
                                         {value}
                                     </dd>
                                 </div>
                             ))}
                         </dl>
 
-                        <div className="pt-1">
-                            <Link
-                                href="/how-it-works"
-                                className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-primary px-4 text-xs font-bold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
-                            >
-                                <span>{t('publicSite.homeRedesign.simCta')}</span>
-                                <ArrowRight size={14} aria-hidden="true"/>
-                            </Link>
-                        </div>
+                        {!hideCta && (
+                            <div className="pt-1">
+                                <Link
+                                    href="/how-it-works"
+                                    className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-primary px-4 text-xs font-bold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
+                                >
+                                    <span>{t('publicSite.homeRedesign.simCta')}</span>
+                                    <ArrowRight size={14} aria-hidden="true"/>
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

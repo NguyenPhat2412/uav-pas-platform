@@ -1,7 +1,8 @@
 import React, {useMemo, useState} from 'react';
 import {Alert, Linking, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import MapView, {Circle, Marker, Polygon} from 'react-native-maps';
+import {Circle, Marker, Polygon} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {ExternalLink, Home, Send} from 'lucide-react-native';
 import {AppText, Button, Card, ErrorState, LoadingState, Screen, SectionTitle, TextField} from '@/components/ui';
 import {SarDetectionsCard, SarMissionHeaderCard, SarTelemetryHudCard} from '@/components/sar/SarCockpitPanels';
@@ -156,7 +157,7 @@ export function SarCockpitScreen() {
                         }
                     />
                     <View style={styles.mapFrame}>
-                        <MapView
+                        <SafeMapView
                             style={StyleSheet.absoluteFill}
                             initialRegion={{
                                 latitude: mapCenter.latitude,
@@ -213,7 +214,7 @@ export function SarCockpitScreen() {
                                     />
                                 ) : null,
                             )}
-                        </MapView>
+                        </SafeMapView>
                     </View>
                     <AppText variant="caption">{t('mobile.ops.sar.mapLegend')}</AppText>
                 </Card>

@@ -1,6 +1,7 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import MapView, {Marker, Polygon} from 'react-native-maps';
+import {Marker, Polygon} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {LocateFixed, RotateCcw} from 'lucide-react-native';
 import {AppText, Badge, Button, FieldLabel} from '@/components/ui';
 import {useDeviceLocation} from '@/hooks/useDeviceLocation';
@@ -76,7 +77,7 @@ export function ProjectZoneMapField({
             <AppText variant="caption">{t('mobile.overnight.drawAreaHint')}</AppText>
 
             <View style={styles.mapFrame}>
-                <MapView
+                <SafeMapView
                     style={styles.map}
                     initialRegion={{
                         latitude: center.latitude,
@@ -103,7 +104,7 @@ export function ProjectZoneMapField({
                             pinColor={colors.primary}
                         />
                     ))}
-                </MapView>
+                </SafeMapView>
             </View>
 
             <View style={styles.btnRow}>

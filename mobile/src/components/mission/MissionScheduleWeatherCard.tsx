@@ -1,8 +1,8 @@
 import React from 'react';
-import {Platform, Pressable, StyleSheet, View} from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {CloudSun} from 'lucide-react-native';
 import {AppText, Card, FieldLabel, ScaledText} from '@/components/ui';
+import {CrossPlatformDateTimePicker} from '@/components/ui/CrossPlatformDateTimePicker';
 import {fromLocalIso} from '@/forms/mission-draft';
 import {useI18n} from '@/providers/I18nContext';
 import {colors, font, radius, spacing} from '@/styles/tokens';
@@ -29,14 +29,7 @@ function DateField({
             <View style={styles.dateRow}>
                 <FieldLabel label={label} required/>
                 <View style={styles.pickerAlign}>
-                    <DateTimePicker
-                        value={date}
-                        mode="datetime"
-                        display={Platform.OS === 'ios' ? 'compact' : 'default'}
-                        minuteInterval={5}
-                        accentColor={colors.primary}
-                        onChange={(_event, next) => next && onChange(next)}
-                    />
+                    <CrossPlatformDateTimePicker label={label} value={date} onChange={onChange}/>
                 </View>
             </View>
             {error ? <AppText variant="caption" style={styles.error}>{error}</AppText> : null}

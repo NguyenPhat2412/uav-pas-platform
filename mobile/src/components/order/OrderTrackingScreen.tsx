@@ -1,7 +1,8 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import MapView, {Marker, Polyline} from 'react-native-maps';
+import {Marker, Polyline, type default as MapView} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {
     BatteryCharging, CalendarCheck2, CheckCircle2, Clock3, Gauge,
     Hourglass, Navigation2, PackageCheck, Plane, Star, Wifi, type LucideIcon,
@@ -155,7 +156,7 @@ export function OrderTrackingScreen() {
 
                 {hasCoords ? (
                     <View style={styles.mapFrame}>
-                        <MapView
+                        <SafeMapView
                             ref={mapRef}
                             style={styles.map}
                             initialRegion={computeFitRegion(fitPoints, uavLat, uavLng)}
@@ -193,7 +194,7 @@ export function OrderTrackingScreen() {
                                     </View>
                                 </View>
                             </Marker>
-                        </MapView>
+                        </SafeMapView>
                     </View>
                 ) : null}
             </Card>

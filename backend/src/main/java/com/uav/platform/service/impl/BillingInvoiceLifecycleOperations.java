@@ -279,28 +279,43 @@ final class BillingInvoiceLifecycleOperations {
                     "A mission invoice can only be cancelled by an administrator",
                     "INVOICE_CANCEL_FORBIDDEN");
         }
-        billingJdbc.queryForObject(
-                "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        if (invoice.getStatus() != InvoiceStatus.PENDING) {
+        if (billingJdbc != null) {
+            billingJdbc.queryForObject(
+                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
+        }
+        Invoice locked =
+                invoice.getId() != null
+                        ? invoiceDao.findByIdForUpdate(invoice.getId()).orElse(invoice)
+                        : invoice;
+        if (locked.getStatus() != InvoiceStatus.PENDING) {
             throw SystemException.conflict("Invoice is not pending payment", "INVOICE_NOT_PENDING");
         }
         String note = BillingPaymentOperations.validateCancelReason(reason);
         close(
-                invoice,
+                locked,
                 InvoiceStatus.CANCELLED,
                 (admin ? "[Admin hủy] " : "[Khách hủy] ") + (note == null ? "" : note),
                 publishInvoiceRealtime);
-        return billingMapper.toInvoiceResponse(invoice);
+        return billingMapper.toInvoiceResponse(locked);
     }
 
     int cancelOpenMissionInvoices(
             Mission mission, String reason, Consumer<Invoice> publishInvoiceRealtime) {
         if (mission == null || mission.getId() == null) return 0;
+        if (billingJdbc != null) {
+            billingJdbc.queryForObject(
+                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
+        }
         List<Invoice> open =
                 invoiceDao.findByMissionIdAndStatus(mission.getId(), InvoiceStatus.PENDING);
         for (Invoice invoice : open) {
+            Invoice locked =
+                    invoice.getId() != null
+                            ? invoiceDao.findByIdForUpdate(invoice.getId()).orElse(invoice)
+                            : invoice;
+            if (locked.getStatus() != InvoiceStatus.PENDING) continue;
             close(
-                    invoice,
+                    locked,
                     InvoiceStatus.CANCELLED,
                     "[Hủy tự động] " + reason,
                     publishInvoiceRealtime);
@@ -311,20 +326,31 @@ final class BillingInvoiceLifecycleOperations {
 
     int expireOverduePlanInvoices(
             CustomerNotifier notifier, Consumer<Invoice> publishInvoiceRealtime) {
+        if (billingJdbc != null) {
+            billingJdbc.queryForObject(
+                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
+        }
         List<Invoice> overdue =
                 invoiceDao.findByStatusAndDueDateBeforeAndMissionIsNull(
                         InvoiceStatus.PENDING, LocalDateTime.now());
+        int expiredCount = 0;
         for (Invoice invoice : overdue) {
-            close(invoice, InvoiceStatus.EXPIRED, "[Hết hạn thanh toán]", publishInvoiceRealtime);
+            Invoice locked =
+                    invoice.getId() != null
+                            ? invoiceDao.findByIdForUpdate(invoice.getId()).orElse(invoice)
+                            : invoice;
+            if (locked.getStatus() != InvoiceStatus.PENDING) continue;
+            close(locked, InvoiceStatus.EXPIRED, "[Hết hạn thanh toán]", publishInvoiceRealtime);
+            expiredCount++;
             notifier.notify(
-                    invoice,
+                    locked,
                     "Hóa đơn đã hết hạn",
                     "Hóa đơn "
-                            + invoice.getCode()
+                            + locked.getCode()
                             + " đã quá hạn và được đóng. Hãy chọn lại gói nếu cần.");
         }
-        if (!overdue.isEmpty()) log.info("Expired {} overdue plan invoices", overdue.size());
-        return overdue.size();
+        if (expiredCount > 0) log.info("Expired {} overdue plan invoices", expiredCount);
+        return expiredCount;
     }
 
     private void close(

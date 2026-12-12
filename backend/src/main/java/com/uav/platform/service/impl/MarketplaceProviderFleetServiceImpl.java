@@ -342,7 +342,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
 
     @Override
     public ProviderPilotResponse createPilot(ProviderPilotUpsertRequest request, String username) {
-        ProviderProfile provider = requireMyProfile(username);
+        ProviderProfile provider = requireVerifiedProfile(username);
         Long requestedUserId =
                 request.pilotUserId() != null ? request.pilotUserId() : request.userId();
         AppUser pilotUser = resolveOrCreatePilotUser(provider, requestedUserId, request);
@@ -578,14 +578,19 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
 
     private AppUser resolveOrCreatePilotUser(
             ProviderProfile provider, Long requestedUserId, ProviderPilotUpsertRequest request) {
+        Long ownerId = provider.getUser() != null ? provider.getUser().getId() : null;
         if (requestedUserId != null) {
-            return users.findById(requestedUserId)
-                    .orElseThrow(() -> SystemException.notFound("PILOT_USER_NOT_FOUND"));
+            AppUser existing =
+                    users.findById(requestedUserId)
+                            .orElseThrow(() -> SystemException.notFound("PILOT_USER_NOT_FOUND"));
+            requireLinkablePilotUser(existing, ownerId);
+            return existing;
         }
         String email = trimOrNull(request.email());
         if (email != null) {
             Optional<AppUser> existing = users.findByEmail(email);
             if (existing.isPresent()) {
+                requireLinkablePilotUser(existing.get(), ownerId);
                 return existing.get();
             }
         }
@@ -597,10 +602,22 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         created.setFullName(request.fullName().trim());
         created.setPhoneNumber(trimOrNull(request.phone()));
         created.setPasswordHash(passwordEncoder.encode(SecureTokens.base64Url(18)));
-        created.setRole(UserRole.ROLE_OPERATOR);
+        created.setRole(UserRole.ROLE_PILOT);
         created.setStatus(UserStatus.ACTIVE);
-        created.setEmailVerified(true);
+        created.setEmailVerified(false);
         return users.save(created);
+    }
+
+    private static void requireLinkablePilotUser(AppUser candidate, Long ownerId) {
+        if (ownerId != null && Objects.equals(candidate.getId(), ownerId)) {
+            return;
+        }
+        UserRole role = candidate.getRole();
+        if (role == UserRole.ROLE_ADMIN || role == UserRole.ROLE_COMMANDER) {
+            throw SystemException.forbidden(
+                    "Không thể gắn tài khoản quản trị hoặc chỉ huy làm phi công đội bay.",
+                    "PILOT_USER_FORBIDDEN");
+        }
     }
 
     private long countCompletedForPilot(ProviderPilot pilot) {

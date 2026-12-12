@@ -26,7 +26,7 @@ export function ScrollToTopButton() {
             onClick={scrollToTop}
             aria-label="Cuộn lên đầu trang"
             title="Lên đầu trang"
-            className={`fixed bottom-[9.5rem] right-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-1 ring-white/25 transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+            className={`fixed bottom-[5.25rem] right-5 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-md backdrop-blur-xs transition-[opacity,transform,background-color,color,border-color] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 sm:right-6 ${
                 visible
                     ? 'translate-y-0 opacity-100 pointer-events-auto hover:-translate-y-0.5'
                     : 'translate-y-3 opacity-0 pointer-events-none'
