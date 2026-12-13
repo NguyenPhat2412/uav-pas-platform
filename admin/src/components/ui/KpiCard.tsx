@@ -3,10 +3,10 @@ import type {Tone} from '@/types';
 import {cn} from '@/lib/utils';
 
 const iconTones: Record<Tone, string> = {
-    blue: 'bg-slate-100 text-slate-700 border-border',
-    red: 'bg-primary/10 text-primary border-primary/20',
-    amber: 'bg-amber-50 text-warning border-amber-200',
-    slate: 'bg-slate-100 text-slate-700 border-border',
+    blue: 'bg-slate-100 text-slate-700',
+    red: 'bg-primary/10 text-primary',
+    amber: 'bg-amber-50 text-warning',
+    slate: 'bg-slate-100 text-slate-700',
 };
 
 /**
@@ -21,7 +21,7 @@ export function KpiCard({label, value, meta, icon, tone = 'slate'}: {
 }) {
     return (
         <article className="flex items-start gap-[0.75rem] rounded-panel border border-border bg-card p-[1rem]">
-            {icon && <div className={cn('flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-control border', iconTones[tone])}>
+            {icon && <div className={cn('flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-control', iconTones[tone])}>
                 {icon}
             </div>}
             <div className="min-w-0 flex-1">

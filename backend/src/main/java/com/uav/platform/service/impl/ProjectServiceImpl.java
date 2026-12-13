@@ -43,6 +43,7 @@ import com.uav.platform.enums.SubscriptionScheduleType;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.ProjectMapper;
 import com.uav.platform.service.AuditLogService;
+import com.uav.platform.service.MarketplaceEscrowService;
 import com.uav.platform.service.MissionLifecycleService;
 import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.ProjectService;
@@ -84,6 +85,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Autowired(required = false)
     private RealtimeEventBroadcaster realtime;
+
+    @Autowired(required = false)
+    private MarketplaceEscrowService escrowService;
 
     @Override
     @Transactional(readOnly = true)
@@ -348,6 +352,9 @@ public class ProjectServiceImpl implements ProjectService {
         firstMission.setStatus(MissionStatus.PENDING_CONFIRMATION);
         firstMission.setProviderResponseStatus(ProviderOrderStatus.PENDING_DISPATCH);
         Mission savedMission = missions.save(firstMission);
+        if (escrowService != null) {
+            escrowService.issueOrSyncEscrowInvoiceForMission(savedMission.getId());
+        }
 
         missionEvents.save(
                 new MissionEvent(

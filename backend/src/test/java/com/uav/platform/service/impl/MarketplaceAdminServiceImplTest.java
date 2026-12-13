@@ -257,6 +257,23 @@ class MarketplaceAdminServiceImplTest {
                         eq(13L));
 
         p.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
+        p.setVerifiedAt(java.time.LocalDateTime.now());
+        p.setVerifiedBy("admin");
+        MarketplaceListing live = new MarketplaceListing();
+        live.setId(501L);
+        live.setModerationStatus(ListingModerationStatus.PUBLISHED);
+        when(listings.findByProviderIdOrderByCreatedAtDesc(13L)).thenReturn(List.of(live));
+        service.moderateProvider(
+                13L,
+                new ProviderModerationRequest(
+                        ProviderVerificationStatus.REJECTED, "Thiếu CCCD bắt buộc.", null),
+                "admin");
+        assertEquals(ProviderVerificationStatus.REJECTED, p.getVerificationStatus());
+        assertNull(p.getVerifiedAt());
+        assertNull(p.getVerifiedBy());
+        assertEquals(ListingModerationStatus.PAUSED, live.getModerationStatus());
+
+        p.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
         service.moderateProvider(
                 13L,
                 new ProviderModerationRequest(
@@ -271,6 +288,38 @@ class MarketplaceAdminServiceImplTest {
                         any(),
                         eq("PROVIDER"),
                         eq(13L));
+    }
+
+    @Test
+    void rejectingRequiredDocumentDemotesVerifiedProviderAndPausesListings() {
+        ProviderProfile p = verifiableProvider(22L, ProviderVerificationStatus.VERIFIED);
+        p.setVerifiedAt(java.time.LocalDateTime.now());
+        p.setVerifiedBy("admin");
+        List<ProviderDocument> docs = approvedRequiredDocs(p);
+        ProviderDocument target = docs.get(0);
+        MarketplaceListing live = new MarketplaceListing();
+        live.setId(502L);
+        live.setModerationStatus(ListingModerationStatus.PUBLISHED);
+
+        when(providers.findById(22L)).thenReturn(Optional.of(p));
+        when(documents.findByIdAndProviderId(target.getId(), 22L)).thenReturn(Optional.of(target));
+        when(documents.save(any(ProviderDocument.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(documents.findByProviderIdOrderByCreatedAtDesc(22L)).thenReturn(docs);
+        when(providers.save(any(ProviderProfile.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(listings.findByProviderIdOrderByCreatedAtDesc(22L)).thenReturn(List.of(live));
+
+        service.moderateProviderDocument(
+                22L,
+                target.getId(),
+                new ProviderDocumentModerationRequest(
+                        ProviderDocumentStatus.REJECTED, "CCCD bị mờ, vui lòng nộp lại"),
+                "admin");
+
+        assertEquals(ProviderVerificationStatus.REJECTED, p.getVerificationStatus());
+        assertNull(p.getVerifiedAt());
+        assertNull(p.getVerifiedBy());
+        assertEquals("CCCD bị mờ, vui lòng nộp lại", p.getReviewNote());
+        assertEquals(ListingModerationStatus.PAUSED, live.getModerationStatus());
     }
 
     @Test
@@ -392,32 +441,18 @@ class MarketplaceAdminServiceImplTest {
                                         "admin"));
         assertEquals("INVALID_PROVIDER_TRANSITION", rejectedToSuspended.getCode());
 
-        // Admin moderating their own provider profile / documents.
-        SystemException self =
-                assertThrows(
-                        SystemException.class,
-                        () ->
-                                service.moderateProvider(
-                                        17L,
-                                        new ProviderModerationRequest(
-                                                ProviderVerificationStatus.VERIFIED, null, null),
-                                        "provider_17"));
-        assertEquals("SELF_MODERATION_FORBIDDEN", self.getCode());
-        assertEquals(403, self.getStatus().value());
-
-        when(documents.findByIdAndProviderId(170L, 17L))
-                .thenReturn(Optional.of(doc(170L, draft, ProviderDocumentStatus.PENDING)));
-        SystemException selfDoc =
-                assertThrows(
-                        SystemException.class,
-                        () ->
-                                service.moderateProviderDocument(
-                                        17L,
-                                        170L,
-                                        new ProviderDocumentModerationRequest(
-                                                ProviderDocumentStatus.APPROVED, null),
-                                        "provider_17"));
-        assertEquals("SELF_MODERATION_FORBIDDEN", selfDoc.getCode());
+        // Admin can also moderate their own provider profile / documents.
+        ProviderDocument ownDoc = doc(170L, draft, ProviderDocumentStatus.PENDING);
+        when(documents.findByIdAndProviderId(170L, 17L)).thenReturn(Optional.of(ownDoc));
+        when(documents.save(any(ProviderDocument.class))).thenAnswer(inv -> inv.getArgument(0));
+        var selfDoc =
+                service.moderateProviderDocument(
+                        17L,
+                        170L,
+                        new ProviderDocumentModerationRequest(
+                                ProviderDocumentStatus.APPROVED, null),
+                        "provider_17");
+        assertEquals(ProviderDocumentStatus.APPROVED, selfDoc.status());
         verify(providers, never()).save(any());
     }
 
@@ -750,24 +785,14 @@ class MarketplaceAdminServiceImplTest {
                                         "admin"));
         assertEquals("INVALID_LISTING_TRANSITION", backToPending.getCode());
 
-        SystemException self =
-                assertThrows(
-                        SystemException.class,
-                        () ->
-                                service.moderateListing(
-                                        302L,
-                                        new ListingModerationRequest(
-                                                ListingModerationStatus.PAUSED, null, null),
-                                        "provider_18"));
-        assertEquals("SELF_MODERATION_FORBIDDEN", self.getCode());
-
-        var paused =
+        // Admin can also moderate their own listing.
+        var selfPaused =
                 service.moderateListing(
                         302L,
                         new ListingModerationRequest(
                                 ListingModerationStatus.PAUSED, "Ảnh bìa sai", null),
-                        "admin");
-        assertEquals(ListingModerationStatus.PAUSED, paused.moderationStatus());
+                        "provider_18");
+        assertEquals(ListingModerationStatus.PAUSED, selfPaused.moderationStatus());
         verify(events)
                 .notifyUser(
                         eq(1018L),

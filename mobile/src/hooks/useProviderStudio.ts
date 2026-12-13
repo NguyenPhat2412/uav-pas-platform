@@ -37,6 +37,7 @@ export function useMyProviderProfile() {
         queryKey: queryKeys.of(user?.id, 'marketplace', 'my-profile'),
         queryFn: ({signal}) => mobileMarketplaceApi.getMyProfile(signal),
         enabled: Boolean(user),
+        refetchOnMount: 'always',
     });
 }
 

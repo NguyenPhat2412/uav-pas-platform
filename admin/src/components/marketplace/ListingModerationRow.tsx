@@ -43,7 +43,7 @@ export function ListingModerationActions({
         : 'adminCommerce.marketplace.listings.publishBtn');
     const pauseLabel = t('adminCommerce.marketplace.listings.pauseBtn');
     const rejectLabel = t('adminCommerce.marketplace.listings.rejectBtn');
-    const iconCls = compact ? 'h-8 w-8 shrink-0 px-0' : 'whitespace-nowrap';
+    const iconCls = compact ? 'relative h-8 w-8 shrink-0 px-0' : 'whitespace-nowrap';
 
     return (
         <div className="grid justify-items-end gap-1.5">
@@ -52,13 +52,13 @@ export function ListingModerationActions({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant={compact ? 'ghost' : 'outline'}
                         disabled={isPending || !featuredChanged}
                         leftIcon={compact ? undefined : <Sparkles size={14} aria-hidden="true"/>}
                         aria-label={featuredLabel}
                         title={featuredLabel}
                         onClick={() => onModerate('PUBLISHED')}
-                        className={iconCls}
+                        className={compact ? 'relative h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground' : iconCls}
                     >
                         {compact ? <><Sparkles size={14} aria-hidden="true"/><span className="sr-only">{featuredLabel}</span></> : featuredLabel}
                     </Button>
@@ -81,13 +81,13 @@ export function ListingModerationActions({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant={compact ? 'ghost' : 'outline'}
                         disabled={isPending}
                         leftIcon={compact ? undefined : <PauseCircle size={14} aria-hidden="true"/>}
                         aria-label={pauseLabel}
                         title={pauseLabel}
                         onClick={() => onModerate('PAUSED')}
-                        className={iconCls}
+                        className={compact ? 'relative h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground' : iconCls}
                     >
                         {compact ? <><PauseCircle size={14} aria-hidden="true"/><span className="sr-only">{pauseLabel}</span></> : pauseLabel}
                     </Button>
@@ -203,11 +203,11 @@ export function ListingModerationRow({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         aria-label={inspectLabel}
                         title={inspectLabel}
                         onClick={onInspect}
-                        className="h-8 w-8 shrink-0 px-0"
+                        className="relative h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <Eye size={14} aria-hidden="true"/>
                         <span className="sr-only">{inspectLabel}</span>

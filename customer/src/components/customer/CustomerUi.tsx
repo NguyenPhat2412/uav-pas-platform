@@ -17,6 +17,7 @@ import {cn} from '@/lib/utils';
 const variantMap = {
     primary: 'primary',
     secondary: 'outline',
+    ghost: 'ghost',
     danger: 'danger',
 } as const;
 
@@ -25,7 +26,7 @@ export function Button({
     className = '',
     ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
-    variant?: 'primary' | 'secondary' | 'danger';
+    variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
 }) {
     return (
         <UiButton

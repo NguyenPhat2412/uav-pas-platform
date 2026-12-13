@@ -2,6 +2,7 @@
 import {MEDIA_ACCEPT, mediaUploadPolicy, mediaUploadRetention} from "@/utils/media-policy";
 import {displayLabel} from "@/lib/presentation";
 import {useState} from 'react';
+import {Search} from 'lucide-react';
 import {Badge, Button, Input, OptionalMark, RequiredMark} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {useMediaMutations} from '@/hooks/useMedia';
@@ -95,14 +96,31 @@ export function MediaPanel() {
             </form>}
         <ErrorNotice error={upload.error || confirm.error || open.error}/>
         <QueryState query={query}>
-            <div className="flex flex-wrap items-end gap-3 bg-transparent pb-1"><Input label={t('opsAssets.media.search')} optional={false} aria-label={t('opsAssets.media.search')} placeholder={t('opsAssets.media.searchPlaceholder')}
-                                                      value={search} onChange={event => setSearch(event.target.value)}/><select
-                aria-label={t('opsAssets.media.typeFilter')} className={selectClass} value={typeFilter}
-                onChange={event => setTypeFilter(event.target.value)}>
-                <option value="">{t('opsAssets.media.allTypes')}</option>
-                {[...new Set((query.data || []).map(asset => asset.type))].map(type => <option key={type}
-                                                                                               value={type}>{displayLabel(type)}</option>)}
-            </select></div>
+            <div className="flex flex-wrap items-end gap-3 bg-transparent pb-1">
+                <div className="w-full max-w-sm">
+                    <Input
+                        type="search"
+                        label={t('opsAssets.media.search')}
+                        optional={false}
+                        aria-label={t('opsAssets.media.search')}
+                        placeholder={t('opsAssets.media.searchPlaceholder')}
+                        leftIcon={<Search size={15} aria-hidden="true"/>}
+                        className="h-9 border-0 bg-slate-900/[0.04] hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
+                        value={search}
+                        onChange={event => setSearch(event.target.value)}
+                    />
+                </div>
+                <select
+                    aria-label={t('opsAssets.media.typeFilter')}
+                    className={selectClass}
+                    value={typeFilter}
+                    onChange={event => setTypeFilter(event.target.value)}
+                >
+                    <option value="">{t('opsAssets.media.allTypes')}</option>
+                    {[...new Set((query.data || []).map(asset => asset.type))].map(type => <option key={type}
+                                                                                                   value={type}>{displayLabel(type)}</option>)}
+                </select>
+            </div>
             <DataTable headers={[t('opsAssets.media.col.name'), t('opsAssets.media.col.typeSize'), t('opsAssets.media.col.status'), t('opsAssets.media.col.uploadedBy'), t('opsAssets.media.col.actions')]}
                        rows={(query.data || []).filter(asset => (!typeFilter || asset.type === typeFilter) && (!search || asset.originalName.toLowerCase().includes(search.toLowerCase()))).map(asset => [asset.originalName, asset.contentType + ' · ' + asset.size + ' B',
                            <Badge key={asset.id}

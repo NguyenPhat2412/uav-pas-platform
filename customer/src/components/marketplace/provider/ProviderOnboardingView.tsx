@@ -15,7 +15,7 @@ import {kycReadiness} from '@/forms/provider-kyc';
 import type {ProviderOnboardingInput, ProviderProfile, ProviderType} from '@/types/marketplace.types';
 
 const INPUT_CLASS =
-    'h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary';
+    'h-9 w-full rounded-control border border-border-input bg-card px-3 text-[0.8125rem] font-normal text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 export default function ProviderOnboardingView() {
     const profileQuery = useMyProviderProfile();
@@ -101,21 +101,21 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
     const stepDone = [Boolean(profile), readiness.missing.length === 0, awaitingReview || status === 'VERIFIED'];
 
     return (
-        <div className="mx-auto max-w-5xl space-y-5">
+        <div className="mx-auto flex max-w-4xl flex-col gap-4">
             <ProviderKycReadinessCard profile={profile} providerType={form.providerType} platformFeeRate={platformFeeRate}/>
 
             <nav aria-label="Các bước đăng ký đối tác">
                 <ol className="m-0 flex list-none items-center gap-1.5 rounded-panel border border-border bg-card p-2 sm:gap-2">
-                    {STEPS.map((item, idx) => {
+                    {STEPS.flatMap((item, idx) => {
                         const active = step === item.id;
-                        return (
-                            <li key={item.id} className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+                        const nodes = [
+                            <li key={item.id} className="flex min-w-0 flex-1">
                                 <button
                                     type="button"
                                     aria-current={active ? 'step' : undefined}
                                     disabled={item.id > 1 && !profile}
                                     onClick={() => goTo(item.id)}
-                                    className={`flex min-h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control px-2 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                    className={`flex min-h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 py-1.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:gap-2 sm:text-xs ${
                                         active
                                             ? 'bg-primary text-white'
                                             : stepDone[idx]
@@ -132,11 +132,16 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                                     </span>
                                     <span className="truncate leading-tight">{item.label}</span>
                                 </button>
-                                {idx < STEPS.length - 1 && (
-                                    <ArrowRight size={14} aria-hidden="true" className={`shrink-0 ${stepDone[idx] ? 'text-primary' : 'text-slate-300'}`}/>
-                                )}
-                            </li>
-                        );
+                            </li>,
+                        ];
+                        if (idx < STEPS.length - 1) {
+                            nodes.push(
+                                <li key={`sep-${item.id}`} aria-hidden="true" className="hidden shrink-0 items-center sm:flex">
+                                    <ArrowRight size={14} className={stepDone[idx] ? 'text-primary' : 'text-slate-300'}/>
+                                </li>,
+                            );
+                        }
+                        return nodes;
                     })}
                 </ol>
             </nav>
@@ -155,7 +160,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
             {step === 1 && (
                 <form
                     onSubmit={e => { e.preventDefault(); void saveProfile(false, 2); }}
-                    className="space-y-5 rounded-panel border border-border bg-card p-5 sm:p-6"
+                    className="flex flex-col gap-4 rounded-panel border border-border bg-card p-4 sm:p-5"
                 >
                     <h2 className="m-0 text-sm font-bold text-slate-900">Thông tin đơn vị & khu vực</h2>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -191,13 +196,13 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                             <span>Bán kính phục vụ (km)<OptionalMark/></span>
                             <input type="number" min={5} max={2000} className={INPUT_CLASS} value={form.serviceRadiusKm ?? defaultServiceRadiusKm} onChange={e => setForm(s => ({...s, serviceRadiusKm: Number(e.target.value)}))}/>
                         </label>
-                        <label className="grid gap-1.5 text-xs font-semibold text-slate-700 sm:col-span-2">
+                        <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                             <span>Số điện thoại liên hệ<OptionalMark/></span>
-                            <input className={INPUT_CLASS} value={form.contactPhone ?? ''} onChange={e => setForm(s => ({...s, contactPhone: e.target.value}))} placeholder="09xx xxx xxx"/>
+                            <input type="tel" className={INPUT_CLASS} value={form.contactPhone ?? ''} onChange={e => setForm(s => ({...s, contactPhone: e.target.value}))} placeholder="09xx xxx xxx"/>
                         </label>
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700 sm:col-span-2">
                             <span>Giới thiệu ngắn<OptionalMark/></span>
-                            <textarea rows={2} className="w-full rounded-control border border-slate-300 bg-white p-3 text-xs font-medium text-slate-900 outline-none focus:border-primary" value={form.bio ?? ''} onChange={e => setForm(s => ({...s, bio: e.target.value}))} placeholder="Thiết bị, kinh nghiệm bay..."/>
+                            <textarea rows={3} className="w-full rounded-control border border-border-input bg-card px-3 py-2 text-[0.8125rem] font-normal text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20" value={form.bio ?? ''} onChange={e => setForm(s => ({...s, bio: e.target.value}))} placeholder="Thiết bị, kinh nghiệm bay..."/>
                         </label>
                     </div>
 
@@ -253,7 +258,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
             )}
 
             {step === 3 && (
-                <section className="space-y-5 rounded-panel border border-border bg-card p-5 sm:p-6">
+                <section className="flex flex-col gap-5 rounded-panel border border-border bg-card p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="m-0 text-sm font-bold text-slate-900">Xem lại hồ sơ</h2>
                         <button
@@ -261,7 +266,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                             onClick={() => goTo(1)}
                             aria-label="Sửa thông tin"
                             title="Sửa thông tin"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 bg-white text-slate-600 transition-colors hover:border-primary hover:text-primary"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-primary"
                         >
                             <Pencil size={14} aria-hidden="true"/>
                         </button>
@@ -284,7 +289,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                         ))}
                     </dl>
 
-                    <div className="space-y-2 rounded-control border border-border bg-background/70 p-3.5 text-xs">
+                    <div className="flex flex-col gap-2 rounded-control bg-slate-900/[0.03] p-3.5 text-xs">
                         <div className="flex items-center justify-between gap-2">
                             <strong className="text-slate-900">Giấy tờ bắt buộc</strong>
                             <span className="font-bold tabular-nums text-slate-900">{readiness.done}/{readiness.total}</span>
@@ -322,7 +327,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                                 </p>
                             </div>
                         </div>
-                    ) : status === 'VERIFIED' ? (
+                    ) : status === 'VERIFIED' && readiness.canSubmit && !(profile?.documents ?? []).some(d => (d.status || '').toUpperCase() === 'PENDING') ? (
                         <p className="m-0 rounded-control border border-slate-300 bg-slate-100 p-4 text-xs font-semibold text-slate-900" role="status">
                             Hồ sơ đã được xác minh. Bạn có thể đăng dịch vụ và nhận đơn.
                         </p>
@@ -332,7 +337,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                         <Button type="button" variant="secondary" onClick={() => goTo(2)}>
                             Quay lại
                         </Button>
-                        {!awaitingReview && status !== 'VERIFIED' && (
+                        {!awaitingReview && !(status === 'VERIFIED' && readiness.canSubmit && !(profile?.documents ?? []).some(d => (d.status || '').toUpperCase() === 'PENDING')) && (
                             <Button
                                 type="button"
                                 disabled={!readiness.canSubmit || upsertProfile.isPending}

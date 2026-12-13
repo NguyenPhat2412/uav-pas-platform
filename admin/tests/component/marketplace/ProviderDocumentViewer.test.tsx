@@ -13,6 +13,21 @@ vi.mock('@/providers/I18nContext', () => ({
             params ? `${key}:${Object.values(params).join(',')}` : key,
     }),
 }));
+vi.mock('@/components/training/player/training-pdf-helpers', () => ({
+    MAX_CANVAS_PIXELS: 16_000_000,
+    loadPdfjs: async () => ({
+        getDocument: () => ({
+            destroy: async () => undefined,
+            promise: Promise.resolve({
+                numPages: 1,
+                getPage: async () => ({
+                    getViewport: ({scale = 1}: { scale?: number }) => ({width: 600 * scale, height: 800 * scale}),
+                    render: () => ({promise: Promise.resolve(), cancel: () => undefined}),
+                }),
+            }),
+        }),
+    }),
+}));
 
 const V = 'adminCommerce.marketplace.providers.viewer.';
 const DOCS = [
@@ -86,12 +101,13 @@ describe('ProviderDocumentViewer', () => {
         expect(onIndexChange).toHaveBeenCalledWith(1);
     });
 
-    it('renders a PDF in an iframe, downloads with the original file name, and revokes the blob URL on close', async () => {
+    it('renders a PDF onto canvas via pdf.js (no blocked iframe), downloads with the original file name, and revokes the blob URL on close', async () => {
         const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
         const {unmount} = renderViewer(1);
-        await waitFor(() => expect(document.querySelector('iframe')?.getAttribute('src')).toBe('blob:doc-1'));
+        await waitFor(() => expect(document.querySelector('canvas')).toBeTruthy());
+        expect(document.querySelector('iframe')).toBeNull();
         expect(screen.queryByRole('img')).toBeNull();
-        expect(screen.queryByRole('button', {name: `${V}rotate`})).toBeNull();
+        expect(screen.getByRole('button', {name: `${V}rotate`})).toBeTruthy();
 
         fireEvent.click(screen.getByRole('button', {name: `${V}download`}));
         const anchor = click.mock.contexts[0] as HTMLAnchorElement;
@@ -108,7 +124,7 @@ describe('ProviderDocumentViewer', () => {
         await screen.findByRole('img', {name: 'CCCD'});
         rerender(<ProviderDocumentViewer providerId={7} documents={DOCS} index={1} onIndexChange={vi.fn()} onClose={vi.fn()}/>);
         expect(revokeObjectURL).toHaveBeenCalledWith('blob:doc-1');
-        await waitFor(() => expect(document.querySelector('iframe')).toBeTruthy());
+        await waitFor(() => expect(document.querySelector('canvas')).toBeTruthy());
     });
 
     it('falls back to the https original link when the file is not stored (404)', async () => {

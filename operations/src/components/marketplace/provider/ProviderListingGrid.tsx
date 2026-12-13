@@ -62,9 +62,15 @@ export function ProviderListingGrid({
                                     </span>
                                 </div>
 
-                                <h3 className="m-0 line-clamp-2 text-base font-semibold text-slate-900">
+                                <h3 className="m-0 line-clamp-2 text-base font-semibold text-foreground">
                                     {sanitizeMarketplaceText(item.title)}
                                 </h3>
+
+                                {item.summary && (
+                                    <p className="m-0 line-clamp-2 text-xs leading-relaxed text-muted">
+                                        {sanitizeMarketplaceText(item.summary)}
+                                    </p>
+                                )}
 
                                 <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
                                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -82,8 +88,14 @@ export function ProviderListingGrid({
                                     </span>
                                 </div>
 
+                                {item.equipmentSpecs && (
+                                    <p className="m-0 truncate text-[11px] text-muted">
+                                        Thiết bị: <span className="font-medium text-foreground">{sanitizeMarketplaceText(item.equipmentSpecs)}</span>
+                                    </p>
+                                )}
+
                                 {item.moderationNote && (
-                                    <p className="m-0 rounded-panel bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                                    <p className="m-0 rounded-control bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
                                         {t('opsMarketplace.listings.actions.moderationNote', {
                                             note: item.moderationNote,
                                         })}
@@ -91,24 +103,29 @@ export function ProviderListingGrid({
                                 )}
                             </div>
 
-                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                    <strong className="text-base font-bold text-primary tabular-nums">
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
+                                <div className="flex flex-wrap items-baseline gap-1.5">
+                                    <strong className="text-base font-semibold text-primary tabular-nums">
                                         {formatVndCompact(item.basePriceVnd)}
                                     </strong>
-                                    <span className="text-xs text-slate-500">
+                                    <span className="text-xs text-muted">
                                         / {t(`opsMarketplace.listings.pricing.${item.pricingModel}`)}
                                     </span>
+                                    {Number(item.securityDepositVnd) > 0 && (
+                                        <span className="text-[11px] text-muted tabular-nums">
+                                            · Cọc {formatVndCompact(item.securityDepositVnd)}
+                                        </span>
+                                    )}
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1">
                                     <button
                                         type="button"
                                         disabled={disabled}
                                         onClick={() => onEdit(item)}
                                         aria-label={t('opsMarketplace.listings.actions.edit')}
                                         title={t('opsMarketplace.listings.actions.edit')}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <Edit3 size={14} aria-hidden="true"/>
                                     </button>
@@ -119,7 +136,7 @@ export function ProviderListingGrid({
                                             onClick={() => onTogglePause(item.id)}
                                             aria-label={item.moderationStatus === 'PUBLISHED' ? t('opsMarketplace.listings.actions.pause') : t('opsMarketplace.listings.actions.resume')}
                                             title={item.moderationStatus === 'PUBLISHED' ? t('opsMarketplace.listings.actions.pause') : t('opsMarketplace.listings.actions.resume')}
-                                            className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {item.moderationStatus === 'PUBLISHED' ? (
                                                 <PauseCircle size={14} aria-hidden="true"/>
@@ -132,7 +149,7 @@ export function ProviderListingGrid({
                                         type="button"
                                         disabled={disabled}
                                         onClick={() => onDelete(item.id)}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-400 transition-colors hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                                         aria-label={t('opsMarketplace.listings.actions.delete')}
                                         title={t('opsMarketplace.listings.actions.delete')}
                                     >

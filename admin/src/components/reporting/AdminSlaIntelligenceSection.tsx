@@ -3,10 +3,6 @@
 import React, {useCallback, useState} from 'react';
 import {CheckCircle2, Clock, ShieldCheck, Star} from 'lucide-react';
 import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
     KpiCard,
     MetricStrip,
 } from '@/components/ui';
@@ -71,73 +67,69 @@ export function AdminSlaIntelligenceSection() {
     }
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="text-base font-bold text-slate-900">
-                    {t('capabilities.sla.title')}
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-5">
-                <QueryState query={query}>
-                    {query.data && (
-                        <>
-                            <MetricStrip>
-                                <KpiCard
-                                    label={t('capabilities.sla.kpis.confirmTurnaround')}
-                                    value={t('capabilities.sla.kpis.minutesUnit', {
-                                        min: formatNumber(query.data.avgConfirmationMinutes, {
-                                            maximumFractionDigits: 1,
-                                        }),
-                                    })}
-                                    icon={<Clock size={16} aria-hidden="true" />}
-                                    tone="red"
-                                />
-                                <KpiCard
-                                    label={t('capabilities.sla.kpis.onTimeRate')}
-                                    value={`${formatNumber(query.data.onTimeCompletionRate, {maximumFractionDigits: 1})}%`}
-                                    icon={<CheckCircle2 size={16} aria-hidden="true" />}
-                                    tone="blue"
-                                />
-                                <KpiCard
-                                    label={t('capabilities.sla.kpis.preflightRate')}
-                                    value={`${formatNumber(query.data.preflightComplianceRate, {maximumFractionDigits: 1})}%`}
-                                    icon={<ShieldCheck size={16} aria-hidden="true" />}
-                                    tone="red"
-                                />
-                                <KpiCard
-                                    label={t('capabilities.sla.kpis.customerRating')}
-                                    value={
-                                        query.data.avgCustomerRating != null
-                                            ? `${formatNumber(query.data.avgCustomerRating, {minimumFractionDigits: 1, maximumFractionDigits: 2})} / 5`
-                                            : '—'
-                                    }
-                                    meta={t('capabilities.sla.kpis.reviewsSub', {
-                                        accepted: query.data.acceptedDeliverablesCount,
-                                        total: query.data.totalReviewsCount,
-                                    })}
-                                    icon={<Star size={16} aria-hidden="true" />}
-                                    tone="amber"
-                                />
-                            </MetricStrip>
-
-                            <SlaLeaderboardAndReviews
-                                operators={query.data.operatorLeaderboard}
-                                reviews={query.data.recentReviews}
+        <section className="space-y-4" aria-labelledby="admin-sla-heading">
+            <h2 id="admin-sla-heading" className="m-0 text-base font-bold text-slate-900">
+                {t('capabilities.sla.title')}
+            </h2>
+            <QueryState query={query}>
+                {query.data && (
+                    <div className="space-y-5">
+                        <MetricStrip>
+                            <KpiCard
+                                label={t('capabilities.sla.kpis.confirmTurnaround')}
+                                value={t('capabilities.sla.kpis.minutesUnit', {
+                                    min: formatNumber(query.data.avgConfirmationMinutes, {
+                                        maximumFractionDigits: 1,
+                                    }),
+                                })}
+                                icon={<Clock size={16} aria-hidden="true" />}
+                                tone="red"
                             />
-
-                            <SlaMaintenanceRiskTable
-                                risks={query.data.fleetMaintenanceRisks}
-                                overdueCount={query.data.overdueUavCount}
-                                dueSoonCount={query.data.dueSoonUavCount}
-                                canManageMaintenance={canManageMaintenance}
-                                creatingUavId={creatingUavId}
-                                feedback={feedback}
-                                onCreatePreventiveOrder={row => void handleCreatePreventiveOrder(row)}
+                            <KpiCard
+                                label={t('capabilities.sla.kpis.onTimeRate')}
+                                value={`${formatNumber(query.data.onTimeCompletionRate, {maximumFractionDigits: 1})}%`}
+                                icon={<CheckCircle2 size={16} aria-hidden="true" />}
+                                tone="blue"
                             />
-                        </>
-                    )}
-                </QueryState>
-            </CardContent>
-        </Card>
+                            <KpiCard
+                                label={t('capabilities.sla.kpis.preflightRate')}
+                                value={`${formatNumber(query.data.preflightComplianceRate, {maximumFractionDigits: 1})}%`}
+                                icon={<ShieldCheck size={16} aria-hidden="true" />}
+                                tone="red"
+                            />
+                            <KpiCard
+                                label={t('capabilities.sla.kpis.customerRating')}
+                                value={
+                                    query.data.avgCustomerRating != null
+                                        ? `${formatNumber(query.data.avgCustomerRating, {minimumFractionDigits: 1, maximumFractionDigits: 2})} / 5`
+                                        : '—'
+                                }
+                                meta={t('capabilities.sla.kpis.reviewsSub', {
+                                    accepted: query.data.acceptedDeliverablesCount,
+                                    total: query.data.totalReviewsCount,
+                                })}
+                                icon={<Star size={16} aria-hidden="true" />}
+                                tone="amber"
+                            />
+                        </MetricStrip>
+
+                        <SlaLeaderboardAndReviews
+                            operators={query.data.operatorLeaderboard}
+                            reviews={query.data.recentReviews}
+                        />
+
+                        <SlaMaintenanceRiskTable
+                            risks={query.data.fleetMaintenanceRisks}
+                            overdueCount={query.data.overdueUavCount}
+                            dueSoonCount={query.data.dueSoonUavCount}
+                            canManageMaintenance={canManageMaintenance}
+                            creatingUavId={creatingUavId}
+                            feedback={feedback}
+                            onCreatePreventiveOrder={row => void handleCreatePreventiveOrder(row)}
+                        />
+                    </div>
+                )}
+            </QueryState>
+        </section>
     );
 }

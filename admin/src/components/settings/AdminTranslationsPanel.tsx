@@ -111,11 +111,11 @@ function TranslationsWorkspace() {
             {/* Toolbar (60% bg-card, 30% slate borders/text, 10% primary CTA) */}
             <Card className="border-slate-200 bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex min-w-[260px] flex-1 flex-wrap items-center gap-2.5">
-                        <label className="relative min-w-[240px] flex-1">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+                        <label className="relative min-w-[220px] max-w-sm flex-1">
                             <span className="sr-only">{t('common.search')}</span>
                             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
-                            <Input
+                            <input
                                 type="search"
                                 value={keyword}
                                 onChange={e => {
@@ -123,23 +123,25 @@ function TranslationsWorkspace() {
                                     setPage(0);
                                 }}
                                 placeholder="Tìm theo khóa (publicSite.hero...) hoặc nội dung VI / EN / JA..."
-                                className="h-10 pl-9 text-xs"
+                                className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-xs text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             />
                         </label>
-                        <Select
-                            aria-label="Nhóm khóa dịch"
-                            value={namespace}
-                            onChange={e => {
-                                setNamespace(e.target.value);
-                                setPage(0);
-                            }}
-                            className="h-10 w-auto min-w-[180px] text-xs font-semibold"
-                        >
-                            <option value="">Tất cả phân vùng ({totalElements})</option>
-                            {namespaces.map(ns => (
-                                <option key={ns} value={ns}>{ns}</option>
-                            ))}
-                        </Select>
+                        <div className="w-full shrink-0 sm:w-56">
+                            <Select
+                                aria-label="Nhóm khóa dịch"
+                                value={namespace}
+                                onChange={e => {
+                                    setNamespace(e.target.value);
+                                    setPage(0);
+                                }}
+                                className="h-9 w-full text-xs font-semibold"
+                            >
+                                <option value="">Tất cả phân vùng ({totalElements})</option>
+                                {namespaces.map(ns => (
+                                    <option key={ns} value={ns}>{ns}</option>
+                                ))}
+                            </Select>
+                        </div>
                     </div>
                     <Button type="button" size="sm" leftIcon={<Plus size={15} aria-hidden="true"/>} onClick={openCreate}>
                         Thêm khóa dịch mới

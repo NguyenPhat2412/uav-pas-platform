@@ -259,7 +259,7 @@
       "sellerStatusVerified": "書類審査済み · サービス掲載可能",
       "sellerStatusPending": "運営による書類審査待ち",
       "sellerStatusDraft": "パートナー書類下書き",
-      "sellerOpenStudio": "法的書類＆ストア管理を開く →",
+      "sellerOpenStudio": "法的書類＆ストア管理を開く",
       "sellerManageListings": "掲載サービス管理",
       "sellerOpenWallet": "精算台帳＆出金申請",
       "adminI18nTitle": "システム多言語管理（i18n API）",

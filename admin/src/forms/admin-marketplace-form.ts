@@ -42,6 +42,34 @@ const ADMIN_CONFLICT_CODES = new Set([
     'NO_UAV_AVAILABLE',
 ]);
 
+const RAW_CODE_RE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:\s*:.*)?$/;
+const TECHNICAL_ERROR_RE =
+    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|org\.|java\.|com\.)/i;
+const ENUM_PAREN_RE = /\s*\((?:VERIFIED|PENDING_REVIEW|REJECTED|SUSPENDED|DRAFT|PUBLISHED|PAUSED|APPROVED|PENDING|IN_FLIGHT|IN_PROGRESS)\)/g;
+
+function isCleanUserError(text: string): boolean {
+    return text.length > 0 && !RAW_CODE_RE.test(text) && !TECHNICAL_ERROR_RE.test(text);
+}
+
+/** Never leak raw developer/network/enum errors into user-facing UI banners or toasts. */
+export function toUserFacingAdminError(err: unknown, fallback: string): string {
+    if (err && typeof err === 'object') {
+        const record = err as { message?: unknown; fields?: unknown };
+        if (record.fields && typeof record.fields === 'object' && !Array.isArray(record.fields)) {
+            const items = Object.values(record.fields as Record<string, unknown>)
+                .filter((v): v is string => typeof v === 'string')
+                .map(v => v.trim().replace(ENUM_PAREN_RE, ''))
+                .filter(isCleanUserError);
+            if (items.length > 0) return items.join(' · ');
+        }
+        if (typeof record.message === 'string') {
+            const cleaned = record.message.trim().replace(ENUM_PAREN_RE, '');
+            if (isCleanUserError(cleaned)) return cleaned;
+        }
+    }
+    return fallback;
+}
+
 export function formatAdminConflictError(
     err: unknown,
     t: (key: string) => string,
@@ -55,8 +83,7 @@ export function formatAdminConflictError(
             if (translated && translated !== key) return translated;
         }
     }
-    if (err instanceof Error && err.message.trim()) return err.message.trim();
-    return t(fallbackKey);
+    return toUserFacingAdminError(err, t(fallbackKey));
 }
 
 /**
@@ -76,7 +103,7 @@ export const PROVIDER_MODERATION_ACTIONS: Record<ProviderVerificationStatus, Pro
     PENDING_REVIEW: ['VERIFIED', 'REJECTED'],
     VERIFIED: ['SUSPENDED', 'REJECTED'],
     SUSPENDED: ['VERIFIED', 'REJECTED'],
-    REJECTED: [],
+    REJECTED: ['VERIFIED', 'REJECTED'],
 };
 
 export type ProviderModerationErrorCode = 'INVALID_FEE_RATE' | 'NOTE_REQUIRED';

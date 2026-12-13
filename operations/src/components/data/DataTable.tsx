@@ -93,11 +93,11 @@ export function DataTable<T extends { id: number }>({
     }, []);
     return (
         <section className="overflow-visible bg-transparent" aria-label={label}>
-            <div className="flex flex-wrap items-center gap-2.5 pb-3">
-                <label className="relative flex min-w-[200px] flex-1 items-center">
-                    <Search size={16} className="pointer-events-none absolute left-3 text-slate-400"/>
+            <div className="flex flex-wrap items-center gap-2 pb-3">
+                <label className="relative flex min-w-[200px] max-w-sm flex-1 items-center">
+                    <Search size={15} className="pointer-events-none absolute left-3 text-slate-400"/>
                     <input
-                        className="h-[2.25rem] w-full rounded-control border border-border-input bg-card pl-[2.25rem] pr-[0.75rem] text-[0.8125rem] text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-ring/20"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pl-9 pr-3 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         aria-label={searchLabel || `${t('console.table.search')} ${label}`}
                         placeholder={`${t('console.table.search')}…`}
                         value={search}
@@ -111,7 +111,7 @@ export function DataTable<T extends { id: number }>({
                     <label key={filter.column} className="inline-flex items-center">
                         <span className="sr-only">{filter.label}</span>
                         <select
-                            className="h-[2.25rem] rounded-control border border-border-input bg-card px-[0.75rem] text-[0.75rem] font-medium text-foreground outline-none focus:border-primary"
+                            className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             aria-label={filter.label}
                             value={String(table.getColumn(filter.column)?.getFilterValue() || '')}
                             onChange={event => {
@@ -126,7 +126,7 @@ export function DataTable<T extends { id: number }>({
                 ))}
                 <button
                     type="button"
-                    className="inline-flex h-[2.25rem] w-[2.25rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground/80 hover:bg-slate-900/[0.04] cursor-pointer"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground cursor-pointer"
                     aria-pressed={density === 'compact'}
                     aria-label={density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
                     title={density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
@@ -136,7 +136,7 @@ export function DataTable<T extends { id: number }>({
                 </button>
                 <details ref={columnsMenuRef} className="relative">
                     <summary
-                        className="inline-flex h-[2.25rem] w-[2.25rem] list-none items-center justify-center rounded-control border border-border-input bg-card text-foreground/80 hover:bg-slate-900/[0.04] cursor-pointer [&::-webkit-details-marker]:hidden"
+                        className="inline-flex h-9 w-9 list-none items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground cursor-pointer [&::-webkit-details-marker]:hidden"
                         aria-label={t('console.table.columns')}
                         title={t('console.table.columns')}
                     >
@@ -159,10 +159,10 @@ export function DataTable<T extends { id: number }>({
                 {actions}
             </div>
             {toolbar}
-            <div className="max-h-[calc(100dvh-280px)] overflow-auto">
+            <div className="max-h-[calc(100dvh-280px)] overflow-auto rounded-panel border border-border bg-card">
                 <table className="w-full border-collapse bg-transparent text-left text-sm">
                     <caption className="sr-only">{label}</caption>
-                    <thead className="sticky top-0 z-10 border-y border-border bg-background text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <thead className="sticky top-0 z-10 border-b border-border bg-[#fafafa] text-xs font-medium text-muted">
                         {table.getHeaderGroups().map(group => (
                             <tr key={group.id}>
                                 {group.headers.map(header => (
@@ -255,12 +255,12 @@ export function DataTable<T extends { id: number }>({
                     </label>
                     <Button
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         disabled={!table.getCanPreviousPage()}
                         aria-label={t('console.table.previous')}
                         title={t('console.table.previous')}
                         onClick={() => table.previousPage()}
-                        className="h-7 w-7 shrink-0 px-0"
+                        className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <ChevronLeft size={14} aria-hidden="true"/>
                     </Button>
@@ -269,12 +269,12 @@ export function DataTable<T extends { id: number }>({
                     </span>
                     <Button
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         disabled={!table.getCanNextPage()}
                         aria-label={t('console.table.next')}
                         title={t('console.table.next')}
                         onClick={() => table.nextPage()}
-                        className="h-7 w-7 shrink-0 px-0"
+                        className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <ChevronRight size={14} aria-hidden="true"/>
                     </Button>

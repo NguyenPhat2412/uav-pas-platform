@@ -31,7 +31,10 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
     if (!hasMarketplaceContext && bids.length === 0) return null;
 
     const missionInvoice = isOwner ? (invoices.data?.content ?? []).find(inv => inv.missionId === mission.id) : undefined;
-    const escrowStatus = missionInvoice?.escrowStatus;
+    const rawEscrowStatus = missionInvoice?.escrowStatus;
+    const escrowStatus = missionInvoice?.status === 'PENDING' && (!rawEscrowStatus || rawEscrowStatus === 'NONE')
+        ? 'UNFUNDED'
+        : rawEscrowStatus;
     const canPayNow = missionInvoice?.status === 'PENDING';
 
     const badgeTone =
@@ -46,10 +49,10 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-extrabold text-slate-800">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
                             <ShieldCheck size={13} aria-hidden="true"/> Giao dịch Sàn UAV & Ký quỹ bảo vệ
                         </span>
-                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                             {providerOrderStatusLabel(mission.providerResponseStatus)}
                         </span>
                         {missionInvoice && (

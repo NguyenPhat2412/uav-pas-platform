@@ -16,7 +16,8 @@ import {
     ZoomOut,
 } from 'lucide-react';
 import {Button, Spinner} from '@/components/ui';
-import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
+import {ProviderDocumentPdfCanvas} from '@/components/marketplace/ProviderDocumentPdfCanvas';
+import {sanitizeMarketplaceText, toUserFacingAdminError} from '@/forms/admin-marketplace-form';
 import {providerDocumentKind} from '@/forms/provider-verification-checklist';
 import {useProviderDocumentFile} from '@/hooks/useAdminMarketplace';
 import {ApiError} from '@/lib/api';
@@ -106,12 +107,25 @@ function ViewerContent({
     const {t} = useI18n();
     const file = useProviderDocumentFile(providerId, doc.id);
     const [fit, setFit] = useState(true);
+    const [pdfZoom, setPdfZoom] = useState(1);
     const [rotation, setRotation] = useState(0);
     const kind = file.status === 'ready'
         ? providerDocumentKind(file.blob.type || doc.contentType, doc.originalFileName)
         : providerDocumentKind(doc.contentType, doc.originalFileName ?? doc.fileUrl);
     const fileName = doc.originalFileName || doc.title || `document-${doc.id}`;
     const originalUrl = safeExternalUrl(doc.fileUrl);
+
+    const openInNewTab = () => {
+        if (file.status !== 'ready') return;
+        if (kind === 'pdf' && file.blob.type !== 'application/pdf') {
+            const pdfBlob = new Blob([file.blob], {type: 'application/pdf'});
+            const url = URL.createObjectURL(pdfBlob);
+            window.open(url, '_blank', 'noopener');
+            window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+            return;
+        }
+        window.open(file.url, '_blank', 'noopener');
+    };
 
     const download = () => {
         if (file.status !== 'ready') return;
@@ -123,7 +137,7 @@ function ViewerContent({
         anchor.remove();
     };
 
-    const iconButton = 'inline-flex h-9 w-9 items-center justify-center rounded-control border border-border text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
+    const iconButton = 'inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-600 hover:bg-slate-900/[0.06] hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
 
     return (
         <div className="flex h-full flex-col">
@@ -158,16 +172,39 @@ function ViewerContent({
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                    {kind === 'image' && file.status === 'ready' && (
+                    {(kind === 'image' || kind === 'pdf') && file.status === 'ready' && (
                         <>
-                            <button
-                                type="button"
-                                aria-label={t(fit ? 'adminCommerce.marketplace.providers.viewer.zoomActual' : 'adminCommerce.marketplace.providers.viewer.zoomFit')}
-                                onClick={() => setFit(v => !v)}
-                                className={iconButton}
-                            >
-                                {fit ? <ZoomIn size={16} aria-hidden="true"/> : <ZoomOut size={16} aria-hidden="true"/>}
-                            </button>
+                            {kind === 'image' ? (
+                                <button
+                                    type="button"
+                                    aria-label={t(fit ? 'adminCommerce.marketplace.providers.viewer.zoomActual' : 'adminCommerce.marketplace.providers.viewer.zoomFit')}
+                                    onClick={() => setFit(v => !v)}
+                                    className={iconButton}
+                                >
+                                    {fit ? <ZoomIn size={16} aria-hidden="true"/> : <ZoomOut size={16} aria-hidden="true"/>}
+                                </button>
+                            ) : (
+                                <>
+                                    <button
+                                        type="button"
+                                        aria-label={t('adminCommerce.marketplace.providers.viewer.zoomFit')}
+                                        disabled={pdfZoom <= 0.6}
+                                        onClick={() => setPdfZoom(z => Math.max(0.6, Math.round((z - 0.2) * 10) / 10))}
+                                        className={iconButton}
+                                    >
+                                        <ZoomOut size={16} aria-hidden="true"/>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label={t('adminCommerce.marketplace.providers.viewer.zoomActual')}
+                                        disabled={pdfZoom >= 2}
+                                        onClick={() => setPdfZoom(z => Math.min(2, Math.round((z + 0.2) * 10) / 10))}
+                                        className={iconButton}
+                                    >
+                                        <ZoomIn size={16} aria-hidden="true"/>
+                                    </button>
+                                </>
+                            )}
                             <button
                                 type="button"
                                 aria-label={t('adminCommerce.marketplace.providers.viewer.rotate')}
@@ -179,17 +216,15 @@ function ViewerContent({
                         </>
                     )}
                     {file.status === 'ready' && kind !== 'other' && (
-                        <Button
+                        <button
                             type="button"
-                            size="sm"
-                            variant="outline"
                             aria-label={t('adminCommerce.marketplace.providers.viewer.openTab')}
                             title={t('adminCommerce.marketplace.providers.viewer.openTab')}
-                            onClick={() => window.open(file.url, '_blank', 'noopener')}
-                            className="h-9 w-9 shrink-0 px-0"
+                            onClick={openInNewTab}
+                            className={iconButton}
                         >
                             <ExternalLink size={15} aria-hidden="true"/>
-                        </Button>
+                        </button>
                     )}
                     {file.status === 'ready' && (
                         <Button
@@ -198,7 +233,7 @@ function ViewerContent({
                             aria-label={t('adminCommerce.marketplace.providers.viewer.download')}
                             title={t('adminCommerce.marketplace.providers.viewer.download')}
                             onClick={download}
-                            className="h-9 w-9 shrink-0 px-0"
+                            className="h-8 w-8 shrink-0 px-0"
                         >
                             <Download size={15} aria-hidden="true"/>
                         </Button>
@@ -233,9 +268,10 @@ function ViewerContent({
                         ) : (
                             <>
                                 <p className="m-0 text-sm text-on-surface">
-                                    {file.error instanceof Error && file.error.message
-                                        ? file.error.message
-                                        : t('adminCommerce.marketplace.providers.viewer.loadError')}
+                                    {toUserFacingAdminError(
+                                        file.error,
+                                        t('adminCommerce.marketplace.providers.viewer.loadError'),
+                                    )}
                                 </p>
                                 <Button type="button" size="sm" variant="outline" onClick={file.retry}>
                                     {t('adminCommerce.marketplace.providers.viewer.retry')}
@@ -257,7 +293,16 @@ function ViewerContent({
                         }`}
                     />
                 ) : kind === 'pdf' ? (
-                    <iframe src={file.url} title={sanitizeMarketplaceText(doc.title)} className="h-full w-full border-0 bg-white"/>
+                    <ProviderDocumentPdfCanvas
+                        blob={file.blob}
+                        title={sanitizeMarketplaceText(doc.title)}
+                        zoom={pdfZoom}
+                        rotation={rotation}
+                        onDownload={download}
+                        loadingLabel={t('adminCommerce.marketplace.providers.viewer.loading')}
+                        downloadLabel={t('adminCommerce.marketplace.providers.viewer.download')}
+                        errorLabel={t('adminCommerce.marketplace.providers.viewer.loadError')}
+                    />
                 ) : (
                     <div className="space-y-2 p-6 text-center">
                         <FileQuestion size={28} className="mx-auto text-muted" aria-hidden="true"/>

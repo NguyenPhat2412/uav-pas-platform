@@ -199,9 +199,10 @@ export function Delta({
         );
     }
     return (
-        <small className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <Icon size={13} aria-hidden="true" />
-            {pct} <span className="font-normal text-primary/70">{label}</span>
+        <small className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] font-semibold text-primary">
+            <Icon size={12} className="shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap tabular-nums">{pct}</span>
+            <span className="whitespace-nowrap font-normal text-primary/70">{label}</span>
         </small>
     );
 }

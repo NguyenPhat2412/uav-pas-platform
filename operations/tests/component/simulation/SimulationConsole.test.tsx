@@ -47,7 +47,12 @@ vi.mock('@/lib/realtime-ws', () => ({
 }));
 
 vi.mock('next/dynamic', () => ({
-    default: () => {
+    default: (loader: () => unknown) => {
+        if (String(loader).includes('UavModelViewer')) {
+            return function MockUavModelViewer() {
+                return <div data-testid="uav-3d-viewer"/>;
+            };
+        }
         function MockSimulationMap({onPick}: { onPick: (p: LatLng) => void }) {
             return (
                 <div data-testid="sim-map">

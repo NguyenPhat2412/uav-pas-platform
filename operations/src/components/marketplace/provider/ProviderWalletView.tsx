@@ -80,7 +80,7 @@ export function ProviderWalletView() {
                     </p>
                     <Link
                         href="/operations/provider/onboarding"
-                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-5 text-xs font-semibold whitespace-nowrap text-white"
+                        className="mt-4 inline-flex h-9 items-center justify-center rounded-control bg-primary px-4 text-xs font-semibold whitespace-nowrap text-white"
                     >
                         {t('opsMarketplace.common.goToOnboarding')}
                     </Link>
@@ -97,19 +97,19 @@ export function ProviderWalletView() {
                     </Button>
                 </div>
             ) : (
-                <div className="w-full space-y-[1rem]">
+                <div className="flex w-full flex-col gap-4">
                     <p className="sr-only">{t('opsMarketplace.wallet.readOnlyNotice')}</p>
 
                     {/* 4 thẻ số dư theo chuẩn KpiCard đồng nhất toàn cổng */}
-                    <div className="grid grid-cols-1 gap-[0.75rem] sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                         {balanceCards.map(card => {
                             const Icon = card.icon;
                             return (
                                 <article
                                     key={card.label}
-                                    className="flex items-start gap-[0.75rem] rounded-panel border border-border bg-card p-[1rem]"
+                                    className="flex items-start gap-3 rounded-panel border border-border bg-card p-4"
                                 >
-                                    <span className="inline-flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-control border border-border bg-slate-100 text-slate-700">
+                                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-slate-100 text-slate-700">
                                         <Icon size={15} aria-hidden="true"/>
                                     </span>
                                     <div className="min-w-0 flex-1">

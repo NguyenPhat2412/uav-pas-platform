@@ -22,7 +22,7 @@ export function ProviderKycReadinessCard({
 
     return (
         <div
-            className={`space-y-2 rounded-panel border p-4 sm:p-5 ${
+            className={`flex flex-col gap-2 rounded-panel border p-4 sm:p-5 ${
                 status === 'REJECTED' || status === 'SUSPENDED' ? 'border-rose-200 bg-rose-50/60' : 'border-border bg-card'
             }`}
         >

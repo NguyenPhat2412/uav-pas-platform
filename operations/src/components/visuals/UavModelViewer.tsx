@@ -346,8 +346,8 @@ export function UavModelViewer({
         setSelectedAirframe(null);
     };
 
-    const iconBtnClass = 'inline-flex h-7 w-7 items-center justify-center rounded-control border border-border bg-transparent text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 cursor-pointer transition-colors';
-    const activeIconBtnClass = 'inline-flex h-7 w-7 items-center justify-center rounded-control border border-primary bg-primary/10 text-primary cursor-pointer transition-colors';
+    const iconBtnClass = 'inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground cursor-pointer transition-colors';
+    const activeIconBtnClass = 'inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors';
     const pillClass = (active: boolean) =>
         `inline-flex h-7 items-center gap-1 rounded-control px-2 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
             active

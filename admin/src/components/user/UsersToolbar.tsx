@@ -127,13 +127,13 @@ export function UsersToolbar({
                         <Button
                             type="button"
                             size="sm"
-                            variant="outline"
+                            variant="ghost"
                             isLoading={exportPending}
                             leftIcon={<Download size={15} aria-hidden="true"/>}
                             aria-label={t('admin.users.export')}
                             title={t('admin.users.export')}
                             onClick={onExportCsv}
-                            className="h-9 w-9 shrink-0 justify-center px-0"
+                            className="h-9 w-9 shrink-0 justify-center border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                         />
                         {canCreate && (
                             <Button type="button" size="sm" leftIcon={<UserPlus size={15}/>} onClick={onOpenCreate}>
@@ -164,12 +164,12 @@ export function UsersToolbar({
                     </Button>
                     <Button
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         disabled={bulkPending}
                         aria-label={t('admin.users.bulk.unlock')}
                         title={t('admin.users.bulk.unlock')}
                         onClick={() => onBulkLock(false)}
-                        className="h-8 w-8 shrink-0 px-0"
+                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <LockOpen size={14} aria-hidden="true"/>
                     </Button>

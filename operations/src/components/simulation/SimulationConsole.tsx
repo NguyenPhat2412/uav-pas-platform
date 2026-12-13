@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowLeft, ExternalLink, PlaneTakeoff, Radio, ScrollText, Wifi} from 'lucide-react';
 import {Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import type {DrawMode} from '@/components/simulation/SimulationMap';
@@ -10,7 +10,6 @@ import {SimulationRunHistoryCard} from '@/components/simulation/SimulationRunHis
 import {type SimulationParams, SimulationSetupCard} from '@/components/simulation/SimulationSetupCard';
 import {SimulationTargetCard} from '@/components/simulation/SimulationTargetCard';
 import {SimulationTelemetryHud} from '@/components/simulation/SimulationTelemetryHud';
-import {UavModelViewer} from '@/components/visuals/UavModelViewer';
 import {useAirspaceZones} from '@/hooks/useAirspace';
 import {useProviderOrders} from '@/hooks/useMarketplace';
 import {useMissions} from '@/hooks/useOperationsMissions';
@@ -23,6 +22,10 @@ import {toast} from '@/providers/ToastContext';
 import type {LatLng, SimCommand, SimEventLevel, SimulationState, SurveyPlan} from '@/types/simulation.types';
 
 const SimulationMap = dynamic(() => import('@/components/simulation/SimulationMap').then(m => m.SimulationMap), {ssr: false});
+const UavModelViewer = dynamic(
+    () => import('@/components/visuals/UavModelViewer').then(m => m.UavModelViewer),
+    {ssr: false, loading: () => <div className="h-[340px] animate-pulse rounded-panel border border-border bg-slate-100/70"/>},
+);
 
 const EVENT_LEVEL_TONE: Record<SimEventLevel, string> = {
     INFO: 'text-slate-600',
@@ -56,6 +59,28 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
     const {can, permissionsReady, isAuthenticated} = useAuth();
     const canFly = can('UAV_UPDATE');
     const canViewMissions = permissionsReady && (can('MISSION_VIEW') || can('MISSION_VIEW_ALL'));
+    const [modelInView, setModelInView] = useState(false);
+    const modelAnchorRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (modelInView) return;
+        const node = modelAnchorRef.current;
+        if (!node || typeof IntersectionObserver === 'undefined') {
+            setModelInView(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            entries => {
+                if (entries.some(e => e.isIntersecting)) {
+                    setModelInView(true);
+                    observer.disconnect();
+                }
+            },
+            {rootMargin: '160px 0px'},
+        );
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [modelInView]);
 
     const uavs = useUavs(0);
     const sims = useSimulations();
@@ -228,7 +253,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                             href="/operations/provider/orders"
                             aria-label={t('opsMarketplace.simulation.backToOrders')}
                             title={t('opsMarketplace.simulation.backToOrders')}
-                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground hover:bg-slate-50"
+                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                         >
                             <ArrowLeft size={14} aria-hidden="true"/>
                         </Link>
@@ -236,7 +261,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                             href={`/operations/missions/${selectedMissionId}`}
                             aria-label={t('opsMarketplace.simulation.orderDetail')}
                             title={t('opsMarketplace.simulation.orderDetail')}
-                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground hover:bg-slate-50"
+                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                         >
                             <ExternalLink size={14} aria-hidden="true"/>
                         </Link>
@@ -307,11 +332,17 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                             onPick={pick}
                         />
                     </div>
-                    <UavModelViewer
-                        serial={selectedUav?.serialNumber ?? active?.uavCode ?? 'UAV-350-GNSS'}
-                        model={selectedUav?.model ?? 'Enterprise GNSS Quadcopter'}
-                        status={active && active.mode !== 'LANDED' ? 'IN_USE' : (selectedUav?.status ?? 'AVAILABLE')}
-                    />
+                    <div ref={modelAnchorRef} className="min-h-[340px]">
+                        {modelInView ? (
+                            <UavModelViewer
+                                serial={selectedUav?.serialNumber ?? active?.uavCode ?? 'UAV-350-GNSS'}
+                                model={selectedUav?.model ?? 'Enterprise GNSS Quadcopter'}
+                                status={active && active.mode !== 'LANDED' ? 'IN_USE' : (selectedUav?.status ?? 'AVAILABLE')}
+                            />
+                        ) : (
+                            <div className="h-[340px] animate-pulse rounded-panel border border-border bg-slate-100/70" aria-hidden="true"/>
+                        )}
+                    </div>
                     {active && (
                         <Card>
                             <CardHeader className="px-4 py-2.5">

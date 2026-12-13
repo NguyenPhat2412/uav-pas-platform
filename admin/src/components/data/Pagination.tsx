@@ -17,13 +17,13 @@ export function Pagination({page, totalPages, total, onChange}: {
             <span className="whitespace-nowrap">{t('opsShared.state.paginationSummary', {total, page: totalPages ? page + 1 : 0, pages: totalPages})}</span>
             <div className="flex items-center gap-1.5">
                 <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     disabled={page === 0}
                     aria-label={t('opsShared.state.previousPage')}
                     title={t('opsShared.state.previousPage')}
                     onClick={() => onChange(page - 1)}
-                    className="h-7 w-7 shrink-0 px-0"
+                    className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                 >
                     <ChevronLeft size={14} aria-hidden="true"/>
                 </Button>
@@ -31,13 +31,13 @@ export function Pagination({page, totalPages, total, onChange}: {
                     {page + 1} / {pages}
                 </span>
                 <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     disabled={page + 1 >= pages}
                     aria-label={t('opsShared.state.nextPage')}
                     title={t('opsShared.state.nextPage')}
                     onClick={() => onChange(page + 1)}
-                    className="h-7 w-7 shrink-0 px-0"
+                    className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                 >
                     <ChevronRight size={14} aria-hidden="true"/>
                 </Button>

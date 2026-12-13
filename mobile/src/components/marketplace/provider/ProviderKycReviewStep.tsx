@@ -35,6 +35,9 @@ export function ProviderKycReviewStep({form, documents, status, submitting, onSu
     const {t} = useI18n();
     const {taxOrIdMissing, missingTypes} = kycSubmitBlockers(form, documents);
     const canSubmit = !taxOrIdMissing && missingTypes.length === 0;
+    const hasPendingReplacement = status === 'VERIFIED' && documents.some(doc => (doc.status || '').toUpperCase() === 'PENDING');
+    const isVerifiedComplete = status === 'VERIFIED' && canSubmit && !hasPendingReplacement;
+    const hideSubmit = status === 'PENDING_REVIEW' || status === 'SUSPENDED' || isVerifiedComplete;
     const notSet = t('mobile.provider.notProvided');
     const summary: [string, string][] = [
         [t('mobile.provider.entityTypeLabel'), form.providerType === 'COMPANY' ? t('mobile.provider.typeCompany') : t('mobile.provider.typeIndividual')],
@@ -72,7 +75,7 @@ export function ProviderKycReviewStep({form, documents, status, submitting, onSu
                     </View>
                 ) : null}
 
-                {status === 'PENDING_REVIEW' || status === 'VERIFIED' || status === 'SUSPENDED' ? (
+                {hideSubmit ? (
                     <View style={styles.nav}>
                         <Pressable
                             onPress={onBack}

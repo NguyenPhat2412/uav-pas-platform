@@ -83,7 +83,7 @@ export function OtpSupportMonitorSection() {
             <div className="space-y-4 p-4">
                 <div className="rounded-control border border-slate-200 bg-slate-50/70 p-3.5">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 w-full max-w-md flex-1">
                             <Input
                                 id="otp-support-email"
                                 label={t('adminInfra.email.otpSupport.emailLabel')}
@@ -157,20 +157,22 @@ export function OtpSupportMonitorSection() {
                             label: t(`adminInfra.email.otpSupport.status.${key}`),
                         }))}
                     />
-                    <div className="min-w-[220px] flex-1">
-                        <Input
+                    <label className="relative min-w-[220px] max-w-sm flex-1">
+                        <span className="sr-only">{t('adminInfra.email.otpSupport.searchPlaceholder')}</span>
+                        <Search size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
+                        <input
                             id="otp-token-search"
+                            type="search"
                             aria-label={t('adminInfra.email.otpSupport.searchPlaceholder')}
                             placeholder={t('adminInfra.email.otpSupport.searchPlaceholder')}
-                            leftIcon={<Search size={14} aria-hidden="true"/>}
                             value={q}
                             onChange={e => {
                                 setQ(e.target.value);
                                 setPage(0);
                             }}
-                            className="h-9 text-xs"
+                            className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-xs text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
-                    </div>
+                    </label>
                 </div>
 
                 <QueryState query={tokensQuery}>
@@ -216,14 +218,14 @@ export function OtpSupportMonitorSection() {
                                                     {token.status === 'ACTIVE' ? (
                                                         <Button
                                                             type="button"
-                                                            variant="outline"
+                                                            variant="ghost"
                                                             size="sm"
                                                             isLoading={invalidateToken.isPending && invalidateToken.variables === token.id}
                                                             leftIcon={<Ban size={13} aria-hidden="true"/>}
                                                             aria-label={t('adminInfra.email.otpSupport.invalidateButton')}
                                                             title={t('adminInfra.email.otpSupport.invalidateButton')}
                                                             onClick={() => invalidateToken.mutate(token.id)}
-                                                            className="h-7 w-7 shrink-0 justify-center px-0 text-danger hover:border-danger"
+                                                            className="h-7 w-7 shrink-0 justify-center border-0 bg-transparent px-0 text-danger hover:bg-rose-50"
                                                         />
                                                     ) : (
                                                         <span className="text-xs text-slate-400">—</span>

@@ -10,6 +10,7 @@ import {
     registerVerifyParams,
     signInErrorText,
 } from '@/forms/sign-in-flow';
+import {extractActionableError} from '@/shared/forms/marketplace-forms';
 
 test('sign-in flow: finished, second factor, email verification and pending approval', () => {
     assert.deepEqual(nextSignInStep({accessToken: 'a', refreshToken: 'r', user: {id: 1}, tokenType: 'Bearer'}), {kind: 'done'});
@@ -28,7 +29,19 @@ test('sign-in flow: codes keep six digits and errors prefer known codes', () => 
     const t = key => ({'customerAuth.errors.INVALID_CREDENTIALS': 'Sai mật khẩu', 'customerAuth.errors.default': 'Có lỗi'})[key] ?? key;
     assert.equal(signInErrorText({code: 'INVALID_CREDENTIALS', message: 'x'}, t), 'Sai mật khẩu');
     assert.equal(signInErrorText({code: 'OTHER', message: 'Từ máy chủ'}, t), 'Từ máy chủ');
+    assert.equal(signInErrorText({message: 'TypeError: Failed to fetch'}, t), 'Có lỗi');
+    assert.equal(signInErrorText({message: 'HTTP 500'}, t), 'Có lỗi');
+    assert.equal(signInErrorText({message: 'DOCUMENT_MEDIA_IN_USE'}, t), 'Có lỗi');
+    assert.equal(signInErrorText({message: 'Hồ sơ đã xác minh (VERIFIED).'}, t), 'Hồ sơ đã xác minh.');
     assert.equal(signInErrorText(null, t), 'Có lỗi');
+
+    assert.equal(extractActionableError(new Error('TypeError: Failed to fetch'), 'Thử lại'), 'Thử lại');
+    assert.equal(extractActionableError(new Error('DOCUMENT_FILE_REQUIRED'), 'Thử lại'), 'Thử lại');
+    assert.equal(
+        extractActionableError(new Error('Tài khoản cần được xác minh (VERIFIED) trước khi đăng tin.'), 'Thử lại'),
+        'Tài khoản cần được xác minh trước khi đăng tin.',
+    );
+    assert.equal(extractActionableError(new Error('Vui lòng nhập lý do từ chối.'), 'Thử lại'), 'Vui lòng nhập lý do từ chối.');
 });
 
 test('apple sign-in: fullName formatting, cancel/503 guards and horizontal social row wiring', () => {

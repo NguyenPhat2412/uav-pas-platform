@@ -182,9 +182,13 @@ export function TrainingAcademyWorkspace({
                 <div className="flex flex-wrap items-center justify-end gap-[0.5rem] bg-card px-[1rem] py-[0.625rem]">
                     <Button
                         type="button"
-                        variant={learnerPreview ? 'secondary' : 'outline'}
+                        variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0"
+                        className={`h-8 w-8 border-0 p-0 ${
+                            learnerPreview
+                                ? 'bg-slate-900/[0.08] text-foreground hover:bg-slate-900/[0.12]'
+                                : 'bg-transparent text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground'
+                        }`}
                         onClick={() => setLearnerPreview(value => !value)}
                         aria-pressed={learnerPreview}
                         aria-label={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}

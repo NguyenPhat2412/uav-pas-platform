@@ -141,12 +141,12 @@ export function TrainingEnrollmentStatsStrip({
                 <div className="relative w-full lg:w-72">
                     <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                        type="text"
+                        type="search"
                         value={searchQuery}
                         onChange={e => onSearchChange(e.target.value)}
                         placeholder="Tìm bài học..."
                         aria-label="Tìm bài học"
-                        className="h-8 pr-8 pl-8 text-xs"
+                        className="h-8 border-0 bg-slate-900/[0.04] pr-8 pl-8 text-xs hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                     {searchQuery && (
                         <Button

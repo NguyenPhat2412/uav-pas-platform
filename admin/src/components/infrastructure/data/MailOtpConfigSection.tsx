@@ -145,24 +145,26 @@ export function MailOtpConfigSection({settings}: { settings: MailOtpSettings }) 
                         </div>
                     </div>
 
-                    <PasswordInput
-                        id="smtp-app-password"
-                        label={t('adminInfra.email.smtp.passwordLabel')}
-                        optional
-                        autoComplete="new-password"
-                        leftIcon={<KeyRound size={15} aria-hidden="true"/>}
-                        placeholder={t('adminInfra.email.smtp.passwordPlaceholder')}
-                        helperText={t('adminInfra.email.smtp.passwordHelper')}
-                        value={draft.smtpPassword}
-                        error={errors.smtpPassword}
-                        onChange={e => setDraft(prev => ({...prev, smtpPassword: e.target.value}))}
-                        className="h-10 font-mono text-xs"
-                    />
+                    <div className="max-w-lg">
+                        <PasswordInput
+                            id="smtp-app-password"
+                            label={t('adminInfra.email.smtp.passwordLabel')}
+                            optional
+                            autoComplete="new-password"
+                            leftIcon={<KeyRound size={15} aria-hidden="true"/>}
+                            placeholder={t('adminInfra.email.smtp.passwordPlaceholder')}
+                            helperText={t('adminInfra.email.smtp.passwordHelper')}
+                            value={draft.smtpPassword}
+                            error={errors.smtpPassword}
+                            onChange={e => setDraft(prev => ({...prev, smtpPassword: e.target.value}))}
+                            className="h-10 font-mono text-xs"
+                        />
+                    </div>
                 </div>
             </Panel>
 
             <Panel id="otp-policy-config" title={t('adminInfra.email.otpPolicy.title')} icon={ShieldCheck}>
-                <div className="space-y-4 p-4">
+                <div className="flex flex-col gap-4 p-5">
                     <p className="m-0 text-xs text-slate-600">{t('adminInfra.email.otpPolicy.subtitle')}</p>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {OTP_NUMERIC_FIELDS.map(({key, id, labelKey, min}) => (

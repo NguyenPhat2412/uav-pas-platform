@@ -70,17 +70,17 @@ export function LanguageSelect<T extends string>({
                 title={current?.label}
                 onClick={() => setOpen(prev => !prev)}
                 className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-control text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary',
-                    iconOnly ? 'w-full justify-center px-0' : 'px-2.5',
+                    'inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-control border-0 bg-transparent text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary',
+                    iconOnly ? 'min-w-9 w-full justify-center px-0' : 'px-2.5',
                     isDark
                         ? cn(
-                              'w-full border-0 bg-transparent text-rose-50 hover:bg-white/12',
+                              'w-full text-rose-50 hover:bg-white/12',
                               !iconOnly && 'justify-between',
                               open && 'bg-white/15 text-white',
                           )
                         : cn(
-                              'border bg-white font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50',
-                              open ? 'border-primary/40 bg-slate-50 text-primary' : 'border-slate-200',
+                              'text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground',
+                              open && 'bg-slate-900/[0.06] text-foreground',
                           ),
                 )}
             >

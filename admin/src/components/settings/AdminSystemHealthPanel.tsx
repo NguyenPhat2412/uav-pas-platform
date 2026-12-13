@@ -1,7 +1,7 @@
 'use client';
 
 import {Activity, AlertTriangle, Archive, CheckCircle2, CircleHelp, Cpu, Database, HardDrive, Lock, Mail, Send, Wallet, XCircle} from 'lucide-react';
-import {Badge, type BadgeProps, Card, CardHeader, CardTitle, KpiCard, MetricStrip} from '@/components/ui';
+import {Badge, type BadgeProps, Card, CardHeader, CardTitle} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {cn} from '@/lib/utils';
@@ -133,21 +133,31 @@ function Body({data, checkedAt}: {
                         {t('admin.health.runtime')}
                     </CardTitle>
                 </CardHeader>
-                <MetricStrip className="border-0">
-                    <KpiCard label={t('admin.health.uptime')} value={uptime} tone="blue"/>
-                    <KpiCard
-                        label={t('admin.health.heap')}
-                        value={`${data.runtime.heapUsedMb} / ${data.runtime.heapMaxMb} MB`}
-                        meta={`${heapPct}%`}
-                        tone={heapPct >= 85 ? 'red' : heapPct >= 70 ? 'amber' : 'blue'}
-                    />
-                    <KpiCard
-                        label={t('admin.health.load')}
-                        value={data.runtime.systemLoad >= 0 ? `${data.runtime.systemLoad} / ${data.runtime.processors} CPU` : '—'}
-                        tone="slate"
-                    />
-                    <KpiCard label={t('admin.health.java')} value={data.runtime.javaVersion} tone="slate"/>
-                </MetricStrip>
+                <div className="grid grid-cols-2 divide-y divide-border/70 border-t border-border/70 tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.uptime')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">{uptime}</strong>
+                    </div>
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.heap')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">
+                            {`${data.runtime.heapUsedMb} / ${data.runtime.heapMaxMb} MB`}
+                        </strong>
+                        <span className={cn('text-xs font-medium', heapPct >= 85 ? 'text-red-600' : heapPct >= 70 ? 'text-amber-700' : 'text-slate-500')}>
+                            {heapPct}%
+                        </span>
+                    </div>
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.load')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">
+                            {data.runtime.systemLoad >= 0 ? `${data.runtime.systemLoad} / ${data.runtime.processors} CPU` : '—'}
+                        </strong>
+                    </div>
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.java')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">{data.runtime.javaVersion}</strong>
+                    </div>
+                </div>
                 <div className="px-4 py-2.5 border-t border-slate-100">
                     <div className="h-1.5 bg-slate-100" aria-hidden="true">
                         <span

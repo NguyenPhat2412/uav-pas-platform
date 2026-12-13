@@ -113,7 +113,18 @@ export function ProviderListingsView() {
     const handleSave = async (submitForReview: boolean) => {
         if (isSaving) return;
         setErrorMsg('');
-        if (!form.title.trim() || !form.province.trim()) return;
+        if (!form.title.trim()) {
+            setErrorMsg('Vui lòng nhập tên dịch vụ trước khi lưu.');
+            return;
+        }
+        if (!form.province.trim()) {
+            setErrorMsg('Vui lòng chọn Tỉnh / Thành phố phục vụ.');
+            return;
+        }
+        if (!Number.isFinite(Number(form.basePriceVnd)) || Number(form.basePriceVnd) < 50000) {
+            setErrorMsg('Đơn giá niêm yết tối thiểu là 50.000 đ.');
+            return;
+        }
         const trimmedCover = form.coverImageUrl?.trim() || undefined;
         if (trimmedCover && !/^https?:\/\//i.test(trimmedCover)) {
             setErrorMsg(t('opsMarketplace.onboarding.actions.errorUrl'));
@@ -192,7 +203,7 @@ export function ProviderListingsView() {
                     </p>
                     <Link
                         href="/operations/provider/onboarding"
-                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-5 text-xs font-semibold whitespace-nowrap text-white"
+                        className="mt-4 inline-flex h-9 items-center justify-center rounded-control bg-primary px-4 text-xs font-semibold whitespace-nowrap text-white"
                     >
                         {t('opsMarketplace.common.goToOnboarding')}
                     </Link>
@@ -209,9 +220,9 @@ export function ProviderListingsView() {
                     </Button>
                 </div>
             ) : (
-                <div className="w-full space-y-[1.25rem]">
+                <div className="flex w-full flex-col gap-5">
                     {/* Khối 1: Mẫu dịch vụ chuẩn (/listings/from-template) */}
-                    <section className="space-y-[0.75rem]">
+                    <section className="flex flex-col gap-3">
                         <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
                             <div className="flex items-center gap-[0.5rem]">
                                 <Sparkles size={16} className="text-muted" aria-hidden="true"/>
@@ -240,10 +251,10 @@ export function ProviderListingsView() {
                                     >
                                         <div className="space-y-[0.375rem]">
                                             <div className="flex items-center justify-between gap-[0.5rem]">
-                                                <span className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border bg-background text-foreground">
+                                                <span className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control bg-slate-100 text-slate-600">
                                                     <Boxes size={15} aria-hidden="true"/>
                                                 </span>
-                                                <span className="rounded-badge border border-border bg-background px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold whitespace-nowrap text-muted">
+                                                <span className="rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-medium whitespace-nowrap text-muted">
                                                     {displayLabel(tpl.code)}
                                                 </span>
                                             </div>

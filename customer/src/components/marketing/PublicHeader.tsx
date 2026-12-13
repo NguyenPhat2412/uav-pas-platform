@@ -148,11 +148,11 @@ export function PublicHeader() {
                         close();
                         void logout();
                     }}
-                    className={`${outline} px-2.5`}
+                    className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                     title={t('common.logout')}
                     aria-label={t('common.logout')}
                 >
-                    <LogOut size={14}/>
+                    <LogOut size={15} aria-hidden="true"/>
                 </button>
             </>
         ) : (
@@ -291,9 +291,9 @@ export function PublicHeader() {
                 <div className="flex shrink-0 items-center gap-2 xl:hidden">
                     {localeToggle}
                     <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
-                        className="menu-button grid size-10 shrink-0 cursor-pointer place-items-center rounded-control border border-slate-200 bg-white p-0 text-foreground hover:bg-slate-50"
+                        className="menu-button grid size-10 shrink-0 cursor-pointer place-items-center rounded-control border-0 bg-transparent p-0 text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground"
                         type="button"
                         aria-expanded={open}
                         aria-controls="public-nav"

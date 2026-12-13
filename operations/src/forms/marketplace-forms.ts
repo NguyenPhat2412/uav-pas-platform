@@ -105,21 +105,37 @@ export function normalizeUavStatusCardKey(status?: string | null): 'READY' | 'FL
     return 'READY';
 }
 
+const RAW_CODE_RE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:\s*:.*)?$/;
+const TECHNICAL_ERROR_RE =
+    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|org\.|java\.|com\.)/i;
+const ENUM_PAREN_RE = /\s*\((?:VERIFIED|PENDING_REVIEW|REJECTED|SUSPENDED|DRAFT|PUBLISHED|PAUSED|APPROVED|PENDING|IN_FLIGHT|IN_PROGRESS)\)/g;
+
+function cleanUserFacingError(raw: string): string | null {
+    const trimmed = raw.trim().replace(ENUM_PAREN_RE, '');
+    if (!trimmed || RAW_CODE_RE.test(trimmed) || TECHNICAL_ERROR_RE.test(trimmed)) return null;
+    return trimmed;
+}
+
 export function extractActionableError(err: unknown, fallback: string): string {
     if (err && typeof err === 'object') {
         const record = err as { message?: unknown; details?: unknown; fields?: unknown };
         if (record.fields && typeof record.fields === 'object' && !Array.isArray(record.fields)) {
             const entries = Object.values(record.fields as Record<string, unknown>)
-                .filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+                .filter((v): v is string => typeof v === 'string')
+                .map(cleanUserFacingError)
+                .filter((v): v is string => Boolean(v));
             if (entries.length > 0) return entries.join(' · ');
         }
         if (record.details && typeof record.details === 'object' && !Array.isArray(record.details)) {
             const entries = Object.values(record.details as Record<string, unknown>)
-                .filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+                .filter((v): v is string => typeof v === 'string')
+                .map(cleanUserFacingError)
+                .filter((v): v is string => Boolean(v));
             if (entries.length > 0) return entries.join(' · ');
         }
-        if (typeof record.message === 'string' && record.message.trim().length > 0) {
-            return record.message.trim();
+        if (typeof record.message === 'string') {
+            const clean = cleanUserFacingError(record.message);
+            if (clean) return clean;
         }
     }
     return fallback;

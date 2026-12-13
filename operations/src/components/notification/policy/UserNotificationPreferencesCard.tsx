@@ -85,7 +85,7 @@ export function UserNotificationPreferencesCard() {
                         title={expanded ? t('notificationCenter.prefsHide') : t('notificationCenter.prefsExpand')}
                         aria-label={expanded ? t('notificationCenter.prefsHide') : t('notificationCenter.prefsExpand')}
                         aria-expanded={expanded}
-                        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
+                        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         {expanded ? <ChevronUp size={15} aria-hidden="true"/> : <SlidersHorizontal size={14} aria-hidden="true"/>}
                     </button>
@@ -110,7 +110,7 @@ export function UserNotificationPreferencesCard() {
                             </div>
                         </Alert>
                     ) : (
-                        <div className="divide-y divide-border rounded-panel border border-border bg-card">
+                        <div className="divide-y divide-border/70">
                             {rows.map(row => {
                                 const copy = pickLocalizedModuleCopy(row, locale);
                                 const disabled = !row.moduleEnabled || row.mandatory || updatePreference.isPending;

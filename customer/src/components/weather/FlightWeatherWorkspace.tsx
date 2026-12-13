@@ -152,10 +152,10 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
                             title={t('weather.workspace.myLocation')}
                             aria-label={t('weather.workspace.myLocation')}
                             className={cn(
-                                'inline-flex h-[2rem] w-[2rem] shrink-0 cursor-pointer items-center justify-center rounded-control border transition-colors disabled:opacity-50',
+                                'inline-flex h-[2rem] w-[2rem] shrink-0 cursor-pointer items-center justify-center rounded-control border-0 transition-colors disabled:opacity-50',
                                 current.label === t('weather.workspace.myLocation')
-                                    ? 'border-foreground bg-slate-900 text-white'
-                                    : 'border-border-input bg-card text-foreground/80 hover:bg-slate-50 hover:text-foreground',
+                                    ? 'bg-slate-900 text-white'
+                                    : 'bg-transparent text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground',
                             )}
                         >
                             <LocateFixed size={15} aria-hidden="true"/>
@@ -165,7 +165,7 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
                     <div className="flex shrink-0 flex-wrap items-center gap-1" role="group" aria-label={t('weather.workspace.day')}>
                         <button type="button" disabled={dayOffset <= WEATHER_MIN_DAY_OFFSET} onClick={() => selectDay(dayOffset - 1)}
                                 aria-label={t('weather.workspace.prevDay')} title={t('weather.workspace.prevDay')}
-                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:opacity-40">
                             <ChevronLeft size={15} aria-hidden="true"/>
                         </button>
                         <button type="button" aria-pressed={dayOffset === 0} className={chip(dayOffset === 0)} onClick={() => selectDay(0, true)}>
@@ -179,7 +179,7 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
                                className="h-8 rounded-control border border-border bg-white px-2 text-xs font-semibold tabular-nums text-slate-700"/>
                         <button type="button" disabled={dayOffset >= WEATHER_MAX_DAY_OFFSET} onClick={() => selectDay(dayOffset + 1)}
                                 aria-label={t('weather.workspace.nextDay')} title={t('weather.workspace.nextDay')}
-                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:opacity-40">
                             <ChevronRight size={15} aria-hidden="true"/>
                         </button>
                     </div>

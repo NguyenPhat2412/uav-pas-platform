@@ -72,7 +72,7 @@ export function AvatarEditor({name, compact = false, variant}: { name: string; c
                         disabled={busy !== null}
                         aria-label={uploadLabel}
                         title={uploadLabel}
-                        className="absolute right-1 bottom-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-slate-100 text-slate-800 shadow-sm transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="absolute right-1 bottom-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-slate-100 text-slate-800 shadow-sm ring-2 ring-white transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <Camera size={16} aria-hidden="true"/>
                     </button>
@@ -83,7 +83,7 @@ export function AvatarEditor({name, compact = false, variant}: { name: string; c
                             aria-label={removeLabel}
                             title={removeLabel}
                             onClick={() => void run('remove', () => avatar.remove.mutateAsync(), 'avatar.removed')}
-                            className="absolute top-1 right-1 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-white/95 text-slate-600 shadow-sm transition-colors hover:bg-red-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
+                            className="absolute top-1 right-1 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-white/95 text-slate-600 shadow-sm ring-2 ring-white transition-colors hover:bg-red-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             <Trash2 size={13} aria-hidden="true"/>
                         </button>
@@ -114,8 +114,8 @@ export function AvatarEditor({name, compact = false, variant}: { name: string; c
                             aria-label={uploadLabel} title={uploadLabel} className="h-8 w-8 p-0">
                         <Camera size={14} aria-hidden="true"/>
                     </Button>
-                    {user?.avatarUrl && <Button type="button" variant="secondary" disabled={busy !== null}
-                                                aria-label={removeLabel} title={removeLabel} className="h-8 w-8 p-0"
+                    {user?.avatarUrl && <Button type="button" variant="ghost" disabled={busy !== null}
+                                                aria-label={removeLabel} title={removeLabel} className="h-8 w-8 border-0 p-0 text-slate-500 hover:bg-rose-50 hover:text-danger"
                                                 onClick={() => void run('remove', () => avatar.remove.mutateAsync(), 'avatar.removed')}>
                         <Trash2 size={14} aria-hidden="true"/>
                     </Button>}

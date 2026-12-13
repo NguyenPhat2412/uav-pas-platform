@@ -125,7 +125,7 @@ function CustomerProjectsView() {
                                     setPage(0);
                                 }}
                                 placeholder={t('common.search')}
-                                className="h-10 w-full rounded-control border border-slate-200 bg-card pr-3 pl-9 text-xs text-slate-900 outline-none focus:border-primary"
+                                className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-xs text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             />
                         </label>
                         {projects.length === 0 ? (
@@ -192,7 +192,7 @@ function CustomerProjectsView() {
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <Button type="button" variant="outline" size="sm" aria-label={t('marketplaceShop.editProjectBtn')} title={t('marketplaceShop.editProjectBtn')} className="h-9 w-9 p-0" onClick={() => { setEditingProject(activeProject); setDialogOpen(true); }}>
+                                        <Button type="button" variant="ghost" size="sm" aria-label={t('marketplaceShop.editProjectBtn')} title={t('marketplaceShop.editProjectBtn')} className="h-9 w-9 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground" onClick={() => { setEditingProject(activeProject); setDialogOpen(true); }}>
                                             <Pencil size={14} aria-hidden="true"/>
                                         </Button>
                                         <Button type="button" variant="danger" size="sm" aria-label={t('marketplaceShop.deleteProjectBtn')} title={t('marketplaceShop.deleteProjectBtn')} className="h-9 w-9 p-0" onClick={() => setConfirmDeleteId(activeProject.id)}>

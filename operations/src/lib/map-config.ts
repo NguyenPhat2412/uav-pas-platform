@@ -113,7 +113,7 @@ function writeMapPrefs(change: MapPrefs) {
 
 export function useMapConfig() {
     const siteInfoQuery = useQuery({
-        queryKey: ['public', 'site-info'],
+        queryKey: ['public-site-info'],
         queryFn: ({signal}) => fetchPublicSiteInfo(signal),
         staleTime: 60_000,
     });

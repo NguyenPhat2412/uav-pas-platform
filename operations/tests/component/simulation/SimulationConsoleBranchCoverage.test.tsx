@@ -14,15 +14,22 @@ vi.mock('next/link', () => ({
 }));
 
 vi.mock('next/dynamic', () => ({
-    default: () => function MockSimMap(props: {
-        onPick: (p: {lat: number; lng: number}) => void;
-        airspaceBadgeLabel?: string;
-    }) {
-        return (
-            <div data-testid="sim-map" data-badge={props.airspaceBadgeLabel ?? ''}>
-                <button type="button" onClick={() => props.onPick({lat: 21.0, lng: 105.8})}>map-pick</button>
-            </div>
-        );
+    default: (loader: () => unknown) => {
+        if (String(loader).includes('UavModelViewer')) {
+            return function MockUavModelViewer() {
+                return <div data-testid="uav-3d-viewer"/>;
+            };
+        }
+        return function MockSimMap(props: {
+            onPick: (p: {lat: number; lng: number}) => void;
+            airspaceBadgeLabel?: string;
+        }) {
+            return (
+                <div data-testid="sim-map" data-badge={props.airspaceBadgeLabel ?? ''}>
+                    <button type="button" onClick={() => props.onPick({lat: 21.0, lng: 105.8})}>map-pick</button>
+                </div>
+            );
+        };
     },
 }));
 

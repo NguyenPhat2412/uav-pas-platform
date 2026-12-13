@@ -141,7 +141,7 @@ describe('AdminMarketplaceProviders & ProviderKycDrawer KYC moderation', () => {
 
         // Bước 2: reject a document inline with a required reason (PATCH with reviewerNote), then open the viewer
         fireEvent.click(within(dialog).getByRole('button', {name: `${P}review.next`}));
-        const docCard = within(dialog).getByText('GPKD 2026').closest('div.rounded-control') as HTMLElement;
+        const docCard = (within(dialog).getByText('GPKD 2026').closest('div.grid')?.parentElement ?? dialog) as HTMLElement;
         fireEvent.click(within(docCard).getByRole('button', {name: 'REJECTED'}));
         fireEvent.change(within(docCard).getByPlaceholderText(`${P}docRejectReasonPlaceholder`), {target: {value: 'Hết hạn'}});
         fireEvent.click(within(docCard).getByRole('button', {name: `${P}docRejectConfirm`}));

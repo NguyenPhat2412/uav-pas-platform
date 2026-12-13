@@ -14,6 +14,19 @@ export function OperatorLogbookSummary() {
     const query = useOperatorLogbook();
     const data = query.data;
 
+    if (query.isPending) {
+        return (
+            <section className="space-y-[0.625rem]" role="status" aria-label={t('capabilities.logbook.title')}>
+                <div className="h-6 w-48 animate-pulse rounded bg-slate-200/70"/>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {[0, 1, 2, 3].map(idx => (
+                        <div key={idx} className="h-[88px] animate-pulse rounded-panel border border-border bg-slate-100/80"/>
+                    ))}
+                </div>
+            </section>
+        );
+    }
+
     if (!data) return null;
 
     return (

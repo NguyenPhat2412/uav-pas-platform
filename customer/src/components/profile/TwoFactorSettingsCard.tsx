@@ -106,7 +106,7 @@ export function TwoFactorSettingsCard() {
                 )}
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-col gap-4">
                 {statusQuery.isPending ? (
                     <div role="status" aria-label={t('common.loading')} className="animate-pulse space-y-3">
                         <span className="sr-only">{t('common.loading')}</span>

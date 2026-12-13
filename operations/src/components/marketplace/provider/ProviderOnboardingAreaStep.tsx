@@ -86,7 +86,7 @@ export function ProviderOnboardingAreaStep({
                     />
                 </label>
 
-                <label className="grid gap-1.5 text-xs font-semibold text-slate-700 sm:col-span-2">
+                <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                     <span>
                         {t('opsMarketplace.onboarding.fields.bankAccountHolder')}
                         <OptionalMark/>

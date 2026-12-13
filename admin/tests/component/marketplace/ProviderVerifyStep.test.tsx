@@ -58,7 +58,7 @@ describe('ProviderVerifyStep', () => {
         expect(onModerate).toHaveBeenCalledWith('REJECTED');
     });
 
-    it('keeps the status action table: SUSPENDED offers unsuspend, VERIFIED offers no verify, REJECTED awaits resubmission', () => {
+    it('keeps the status action table: SUSPENDED offers unsuspend, VERIFIED offers no verify, REJECTED allows verify once docs are approved', () => {
         renderStep('SUSPENDED');
         expect(verifyButton()!.textContent).toContain('unsuspendBtn');
         cleanup();
@@ -68,6 +68,9 @@ describe('ProviderVerifyStep', () => {
         expect(screen.getByRole('button', {name: new RegExp(`${P}suspendBtn`)})).toBeTruthy();
         cleanup();
         renderStep('REJECTED');
+        expect(verifyButton()!.disabled).toBe(false);
+        cleanup();
+        renderStep('DRAFT');
         expect(screen.getByText(`${P}awaitingResubmit`)).toBeTruthy();
         expect(screen.getByText(new RegExp(`${P}review.blockerStatus`))).toBeTruthy();
     });

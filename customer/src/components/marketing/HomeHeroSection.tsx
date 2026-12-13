@@ -53,7 +53,7 @@ export function HomeHeroSection() {
                         onSubmit={onSearch}
                         role="search"
                         aria-label={t('publicSite.homeRedesign.searchAria')}
-                        className="flex flex-col gap-2 rounded-panel border border-slate-200 bg-background p-1.5 sm:flex-row sm:items-center"
+                        className="flex flex-col gap-2 rounded-panel bg-slate-900/[0.04] p-1.5 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15 sm:flex-row sm:items-center"
                     >
                         <label className="relative flex-1">
                             <span className="sr-only">{t('common.search')}</span>
@@ -67,12 +67,12 @@ export function HomeHeroSection() {
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
                                 placeholder={t('publicSite.homeRedesign.searchPlaceholder')}
-                                className="h-11 w-full rounded-control border border-transparent bg-white pr-3 pl-10 text-sm text-slate-900 outline-none focus:border-primary"
+                                className="h-10 w-full rounded-control border-0 bg-transparent pr-3 pl-10 text-sm text-foreground placeholder:text-slate-400 outline-none"
                             />
                         </label>
                         <button
                             type="submit"
-                            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-primary px-5 text-xs font-bold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
+                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-primary px-5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-[0_1px_2px_rgba(171,37,35,0.2)] transition-colors hover:bg-primary-hover"
                         >
                             <Search size={14} aria-hidden="true"/>
                             <span>{t('common.search')}</span>

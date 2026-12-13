@@ -117,8 +117,8 @@ export function AdminProfilePanel() {
                     </CardHeader>
                     <QueryState query={profile}>
                         {profile.data && (
-                            <CardContent className="space-y-4">
-                                <ul className="m-0 list-none space-y-2.5 border-b border-slate-100 pb-4 text-[13px]">
+                            <CardContent className="flex flex-col gap-4">
+                                <ul className="m-0 flex list-none flex-col gap-2.5 border-b border-slate-100 pb-4 text-[13px]">
                                     <li className="flex items-center gap-2.5 text-slate-700">
                                         <AtSign size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
                                         <span className="text-slate-500">{t('admin.profile.username')}:</span>
@@ -184,12 +184,8 @@ export function AdminProfilePanel() {
                 </Card>
 
                 <div className="space-y-5 lg:col-span-7">
-                    <div className="overflow-hidden rounded-panel border border-slate-200 bg-white">
-                        <TwoFactorSettingsCard/>
-                    </div>
-                    <div className="overflow-hidden rounded-panel border border-slate-200 bg-white">
-                        <AccountDeletionCard/>
-                    </div>
+                    <TwoFactorSettingsCard/>
+                    <AccountDeletionCard/>
                 </div>
             </div>
         </div>

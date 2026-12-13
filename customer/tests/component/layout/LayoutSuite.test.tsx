@@ -303,7 +303,7 @@ describe('WorkspaceTabs, HeaderSearch, CollapsedNavFlyout, FoldingNavGroup', () 
 
     it('toggles FoldingNavGroup and persists folded state', () => {
         expect(foldedLinkClass(true)).toContain('font-semibold');
-        expect(foldedLinkClass(false)).toContain('text-white/85');
+        expect(foldedLinkClass(false)).toContain('text-slate-600');
 
         function Harness() {
             const {openGroups, toggleGroup} = useFoldedNavGroups('test_fold_key', 'g2');

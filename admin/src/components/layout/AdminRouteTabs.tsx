@@ -1,9 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import {usePathname} from 'next/navigation';
-import {cn} from '@/lib/utils';
-
 export interface AdminRouteTab {
     href: string;
     label: string;
@@ -74,44 +70,31 @@ const TAB_GROUPS: readonly (readonly AdminRouteTab[])[] = [
     ],
 ];
 
+function normalizePath(pathname: string): string {
+    return pathname.replace(/\/+$/, '') || '/';
+}
+
 function matchGroup(pathname: string): readonly AdminRouteTab[] | null {
-    const clean = pathname.replace(/\/+$/, '') || '/';
+    const clean = normalizePath(pathname);
     return TAB_GROUPS.find(group => group.some(item => item.href === clean)) ?? null;
 }
 
+/** Returns all consolidated sub-routes belonging to the sidebar hub at `href` (empty if standalone). */
+export function getAdminRouteTabsForHref(href: string): readonly AdminRouteTab[] {
+    return matchGroup(href) ?? [];
+}
+
+/** Returns the exact sub-route tab metadata for the active pathname, if it belongs to a tab group. */
+export function findAdminRouteTab(pathname: string): AdminRouteTab | null {
+    const clean = normalizePath(pathname);
+    const group = matchGroup(clean);
+    return group?.find(item => item.href === clean) ?? null;
+}
+
 /**
- * Unified horizontal route tabs rendered automatically for consolidated Admin sidebar hubs,
- * keeping every legacy sub-route reachable without cluttering the sidebar.
+ * Legacy top horizontal tab bar — sub-routes are now integrated directly into the
+ * Admin sidebar & collapsed icon rail flyout for a cleaner page header.
  */
 export function AdminRouteTabs() {
-    const pathname = usePathname() ?? '';
-    const group = matchGroup(pathname);
-    if (!group) return null;
-    const clean = pathname.replace(/\/+$/, '') || '/';
-
-    return (
-        <nav
-            aria-label="Điều hướng phân mục"
-            className="flex items-center gap-1 overflow-x-auto border-b border-border pb-2"
-        >
-            {group.map(item => {
-                const active = item.href === clean;
-                return (
-                    <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-current={active ? 'page' : undefined}
-                        className={cn(
-                            'inline-flex h-8 shrink-0 items-center rounded-control px-3 text-xs font-semibold whitespace-nowrap transition-colors',
-                            active
-                                ? 'bg-primary text-primary-foreground'
-                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                        )}
-                    >
-                        {item.label}
-                    </Link>
-                );
-            })}
-        </nav>
-    );
+    return null;
 }

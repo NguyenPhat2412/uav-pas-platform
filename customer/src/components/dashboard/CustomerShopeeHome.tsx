@@ -77,92 +77,92 @@ function CustomerShopeeHomeBody() {
 
     return (
         <div className="flex flex-1 flex-col gap-4">
-            {/* Signature Shopee Crimson Brand Search Header */}
+            {/* Clean Borderless Search Toolbar */}
             <form
                 onSubmit={handleSearch}
-                className="flex flex-wrap items-center gap-2.5 rounded-panel bg-gradient-to-r from-[#8c1715] via-[#ab2523] to-[#cf352e] p-3.5 shadow-sm"
+                className="flex flex-wrap items-center justify-between gap-2.5"
             >
-                <label className="relative min-w-[200px] flex-1">
+                <label className="relative min-w-[200px] max-w-md flex-1">
                     <span className="sr-only">{t('common.search')}</span>
-                    <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"/>
+                    <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input
                         type="search"
                         value={searchText}
                         onChange={e => setSearchText(e.target.value)}
                         placeholder={t('marketplaceShop.searchPlaceholder')}
-                        className="h-11 w-full rounded-control border border-white/20 bg-white pr-3 pl-10 text-sm text-slate-900 shadow-xs outline-none focus:border-white"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                 </label>
                 <Link
                     href="/customer/services"
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-control bg-slate-950 px-4 text-xs font-bold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-slate-800"
+                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-control bg-primary px-3.5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-[0_1px_2px_rgba(171,37,35,0.2)] transition-colors hover:bg-primary-hover"
                 >
                     {t('marketplaceShop.subscribeForProject')}
                 </Link>
             </form>
 
             {/* 3 Compact Live Icon Widgets: Weather · Active Flights · Projects */}
-            <section className="grid grid-cols-3 gap-2 sm:gap-3">
+            <section className="grid grid-cols-3 gap-3">
                 <Link
                     href="/customer/weather"
-                    className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-slate-200 bg-card p-3 transition-colors hover:border-primary/40 hover:bg-slate-50 sm:p-4"
+                    className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-slate-300 sm:p-4"
                 >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-uav-red-light text-primary">
-                        {flyable ? <PlaneTakeoff size={16} aria-hidden="true"/> : <CloudSun size={16} aria-hidden="true"/>}
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-slate-100 text-slate-700">
+                        {flyable ? <PlaneTakeoff size={15} aria-hidden="true"/> : <CloudSun size={15} aria-hidden="true"/>}
                     </span>
                     {weatherSlot?.isPending ? (
                         <span className="mt-1 h-5 w-16 animate-pulse rounded bg-slate-100"/>
                     ) : (
                         <span className="mt-1 flex flex-wrap items-baseline gap-x-1 gap-y-0.5 tabular-nums">
                             {weatherTemp && (
-                                <strong className="text-lg leading-none font-extrabold text-slate-900 sm:text-xl">
+                                <strong className="text-lg leading-none font-semibold text-foreground sm:text-xl">
                                     {weatherTemp}
                                 </strong>
                             )}
-                            <span className="text-xs leading-tight font-bold text-slate-800 sm:text-sm">
+                            <span className="text-xs leading-tight font-medium text-foreground sm:text-sm">
                                 {weatherStatus}
                             </span>
                         </span>
                     )}
-                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-slate-500 sm:text-xs">
+                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-muted sm:text-xs">
                         {t('marketplaceShop.homeWeather')}
                     </span>
                 </Link>
 
                 <Link
                     href="/customer/missions?group=IN_FLIGHT"
-                    className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-slate-200 bg-card p-3 transition-colors hover:border-primary/40 hover:bg-slate-50 sm:p-4"
+                    className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-slate-300 sm:p-4"
                 >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-uav-red-light text-primary">
-                        <Plane size={16} aria-hidden="true"/>
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+                        <Plane size={15} aria-hidden="true"/>
                     </span>
                     {missionsQuery.isLoading && orderSummaryQuery.isLoading ? (
                         <span className="mt-1 h-5 w-10 animate-pulse rounded bg-slate-100"/>
                     ) : (
-                        <strong className="mt-1 block text-xl leading-none font-extrabold text-primary tabular-nums sm:text-2xl">
+                        <strong className="mt-1 block text-lg leading-none font-semibold text-foreground tabular-nums sm:text-xl">
                             {inFlightCount}
                         </strong>
                     )}
-                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-slate-500 sm:text-xs">
+                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-muted sm:text-xs">
                         {t('marketplaceShop.homeActiveFlights')}
                     </span>
                 </Link>
 
                 <Link
                     href="/customer/projects"
-                    className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-slate-200 bg-card p-3 transition-colors hover:border-primary/40 hover:bg-slate-50 sm:p-4"
+                    className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-slate-300 sm:p-4"
                 >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-uav-red-light text-primary">
-                        <FolderKanban size={16} aria-hidden="true"/>
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-slate-100 text-slate-700">
+                        <FolderKanban size={15} aria-hidden="true"/>
                     </span>
                     {projectsQuery.isLoading ? (
                         <span className="mt-1 h-5 w-10 animate-pulse rounded bg-slate-100"/>
                     ) : (
-                        <strong className="mt-1 block text-xl leading-none font-extrabold text-slate-900 tabular-nums sm:text-2xl">
+                        <strong className="mt-1 block text-lg leading-none font-semibold text-foreground tabular-nums sm:text-xl">
                             {projectCount != null ? projectCount : '—'}
                         </strong>
                     )}
-                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-slate-500 sm:text-xs">
+                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-muted sm:text-xs">
                         {t('marketplaceShop.homeProjects')}
                     </span>
                 </Link>
@@ -175,14 +175,14 @@ function CustomerShopeeHomeBody() {
             <CustomerShopHeroBanner/>
 
             {/* Featured Services Grid (4 States) */}
-            <section className="space-y-3">
+            <section className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2 px-0.5">
-                    <h2 className="m-0 whitespace-nowrap text-base font-semibold text-slate-900">
+                    <h2 className="m-0 whitespace-nowrap text-base font-semibold text-foreground">
                         {t('marketplaceShop.homeFeaturedTitle')}
                     </h2>
                     <Link
                         href="/customer/services"
-                        className="text-xs font-bold whitespace-nowrap text-primary hover:underline"
+                        className="text-xs font-semibold whitespace-nowrap text-primary hover:underline"
                     >
                         {t('dashboard.viewAll')}
                     </Link>

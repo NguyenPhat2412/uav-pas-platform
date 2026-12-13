@@ -3,11 +3,12 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {CheckCircle2, ChevronLeft, ChevronRight, Clock3, Layers, MapPin, Navigation, ShieldCheck, Star} from 'lucide-react';
+import {ChevronLeft, ChevronRight, ShieldCheck, Star} from 'lucide-react';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {localizeOfficialListingTitle, resolveListingPhoto} from '@/components/marketplace/catalog/MarketplaceListingCard';
 import {ServiceCategoryIcon} from '@/components/marketplace/shop/ServiceCategoryIcon';
 import {ProjectSubscriptionWizardDialog} from '@/components/marketplace/booking/ProjectSubscriptionWizardDialog';
+import {ServiceDetailSpecsSection} from '@/components/marketplace/booking/ServiceDetailSpecsSection';
 import {ServiceDetailStickyBar, ServicePlanLockBanner, ServiceTierCrownBadge} from '@/components/marketplace/booking/ServicePlanLockBanner';
 import {Alert, Button} from '@/components/ui';
 import {formatVndCompact, listingTypeLabel, pricingUnitLabel} from '@/forms/marketplace-forms';
@@ -191,60 +192,58 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                         {listing.summary && (
                             <p className="m-0 text-sm leading-relaxed text-slate-600">{sanitizeMarketplaceText(listing.summary)}</p>
                         )}
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 tabular-nums">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-2xl font-bold text-primary">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 tabular-nums">
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                <span className="text-2xl font-semibold text-primary">
                                     {formatVndCompact(listing.basePriceVnd)}
                                 </span>
-                                <span className="text-xs font-medium text-slate-500">/ {unitLabel}</span>
+                                <span className="text-xs font-medium text-muted">/ {unitLabel}</span>
+                                {Number(listing.securityDepositVnd) > 0 && (
+                                    <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                                        Tiền cọc: {formatVndCompact(listing.securityDepositVnd)}
+                                    </span>
+                                )}
                             </div>
-                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-slate-800">
-                                <Star size={13} className="fill-primary text-primary" aria-hidden="true"/>
-                                {reviews.length > 0
-                                    ? `${badge.ratingAvg.toFixed(1)} (${reviews.length})`
-                                    : badge.reviewCount > 0
-                                        ? t('marketplaceShop.providerRatingBadge', {rating: badge.ratingAvg.toFixed(1), count: badge.reviewCount})
-                                        : t('publicSite.catalog.newListing')}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {badge.verified && (
+                                    <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                                        <ShieldCheck size={13} className="text-primary" aria-hidden="true"/>
+                                        UAV PAS · {t('publicSite.catalog.verifiedPartner')}
+                                    </span>
+                                )}
+                                <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-800">
+                                    <Star size={13} className="fill-primary text-primary" aria-hidden="true"/>
+                                    {reviews.length > 0
+                                        ? `${badge.ratingAvg.toFixed(1)} (${reviews.length})`
+                                        : badge.reviewCount > 0
+                                            ? t('marketplaceShop.providerRatingBadge', {rating: badge.ratingAvg.toFixed(1), count: badge.reviewCount})
+                                            : t('publicSite.catalog.newListing')}
+                                </span>
+                            </div>
                         </div>
+
+                        {/* Clear 4-Step Payment & Escrow Protection Strip */}
+                        <ol className="m-0 grid list-none grid-cols-2 gap-2 rounded-control bg-slate-900/[0.03] p-3 sm:grid-cols-4">
+                            {[
+                                'Đặt dịch vụ cho dự án',
+                                'Thanh toán ký quỹ VietQR',
+                                'Bay & bàn giao dữ liệu',
+                                'Nghiệm thu & giải ngân',
+                            ].map((stepText, i) => (
+                                <li key={stepText} className="flex min-w-0 items-center gap-2 text-xs font-medium text-foreground">
+                                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-slate-700 shadow-2xs tabular-nums">
+                                        {i + 1}
+                                    </span>
+                                    <span className="line-clamp-2 leading-tight">{stepText}</span>
+                                </li>
+                            ))}
+                        </ol>
                     </div>
                 </section>
 
                 {isPlanLocked && requiredPlan && <ServicePlanLockBanner requiredPlan={requiredPlan}/>}
 
-                <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                    {[
-                        {icon: MapPin, label: t('marketplaceShop.specProvince'), value: listing.province},
-                        {icon: Navigation, label: t('marketplaceShop.specRadius'), value: `${listing.serviceRadiusKm} km`},
-                        {icon: Clock3, label: t('marketplaceShop.specTurnaround'), value: listing.deliverySlaHours != null ? `${listing.deliverySlaHours}h` : '—'},
-                        {icon: Layers, label: t('marketplaceShop.specMinUnits'), value: `${listing.minBookingUnits || 1} ${unitLabel}`},
-                    ].map(({icon: SpecIcon, label, value}) => (
-                        <div key={label} className="flex items-center gap-2.5 rounded-panel border border-slate-200 bg-card p-3">
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-uav-red-light text-primary">
-                                <SpecIcon size={17} aria-hidden="true"/>
-                            </span>
-                            <div className="min-w-0 tabular-nums">
-                                <span className="block text-xs leading-tight text-slate-500">{label}</span>
-                                <strong className="mt-0.5 block line-clamp-2 text-sm leading-tight font-semibold text-slate-900">{value}</strong>
-                            </div>
-                        </div>
-                    ))}
-                </section>
-
-                {/* "What You Get" Checklist */}
-                <section className="rounded-panel border border-slate-200 bg-card p-4 sm:p-5">
-                    <h2 className="m-0 text-base font-semibold text-slate-900">
-                        {t('marketplaceShop.deliverablesHeading')}
-                    </h2>
-                    <ul className="m-0 mt-3 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2">
-                        {checklist.map(line => (
-                            <li key={line} className="flex items-start gap-2 text-sm text-slate-700">
-                                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
-                                <span>{line}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+                <ServiceDetailSpecsSection listing={listing} unitLabel={unitLabel} checklist={checklist}/>
 
                 {/* Reviews */}
                 <section className="rounded-panel border border-slate-200 bg-card p-4 sm:p-5">

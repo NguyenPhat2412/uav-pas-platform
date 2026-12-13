@@ -13,7 +13,7 @@ import {ListingModerationDrawer} from '@/components/marketplace/ListingModeratio
 import {ListingModerationRow} from '@/components/marketplace/ListingModerationRow';
 import {useAdminListings, useModerateListing} from '@/hooks/useAdminMarketplace';
 import {useDebouncedValue} from '@/hooks/useDebouncedValue';
-import {validateListingModerationInput} from '@/forms/admin-marketplace-form';
+import {toUserFacingAdminError, validateListingModerationInput} from '@/forms/admin-marketplace-form';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
@@ -60,7 +60,7 @@ export function AdminMarketplaceListings() {
                 onError: err =>
                     setRowError({
                         id: item.id,
-                        text: err instanceof Error && err.message ? err.message : t('adminCommerce.marketplace.listings.updateError'),
+                        text: toUserFacingAdminError(err, t('adminCommerce.marketplace.listings.updateError')),
                     }),
             },
         );
@@ -97,7 +97,7 @@ export function AdminMarketplaceListings() {
                                     setPage(0);
                                 }}
                                 placeholder={t('adminCommerce.marketplace.listings.searchPlaceholder')}
-                                className="h-9 w-full rounded-control border border-border bg-transparent pr-3 pl-8 text-xs font-medium text-foreground focus:bg-background"
+                                className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-xs font-medium text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             />
                         </label>
                     </div>
@@ -139,7 +139,7 @@ export function AdminMarketplaceListings() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+                        <div className={`relative max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
                             <table className="w-full min-w-[780px] border-collapse bg-transparent text-left text-[13px]">
                                 <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
                                     <tr>

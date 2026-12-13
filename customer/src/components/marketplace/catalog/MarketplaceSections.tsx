@@ -21,31 +21,25 @@ export function MarketplaceTrustBar() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <article className="uav-bezel">
-                        <div className="uav-bezel-core flex h-full items-center gap-2.5 p-4">
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
-                                <Lock size={17} aria-hidden="true"/>
-                            </span>
-                            <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card1Title')}</h3>
-                        </div>
+                    <article className="flex h-full items-center gap-2.5 rounded-panel border border-border bg-card p-4">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
+                            <Lock size={17} aria-hidden="true"/>
+                        </span>
+                        <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card1Title')}</h3>
                     </article>
 
-                    <article className="uav-bezel">
-                        <div className="uav-bezel-core flex h-full items-center gap-2.5 p-4">
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
-                                <CheckCircle2 size={17} aria-hidden="true"/>
-                            </span>
-                            <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card2Title')}</h3>
-                        </div>
+                    <article className="flex h-full items-center gap-2.5 rounded-panel border border-border bg-card p-4">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-slate-900 text-white">
+                            <CheckCircle2 size={17} aria-hidden="true"/>
+                        </span>
+                        <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card2Title')}</h3>
                     </article>
 
-                    <article className="uav-bezel">
-                        <div className="uav-bezel-core flex h-full items-center gap-2.5 p-4">
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
-                                <ShieldCheck size={17} aria-hidden="true"/>
-                            </span>
-                            <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card3Title')}</h3>
-                        </div>
+                    <article className="flex h-full items-center gap-2.5 rounded-panel border border-border bg-card p-4">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
+                            <ShieldCheck size={17} aria-hidden="true"/>
+                        </span>
+                        <h3 className="m-0 text-sm font-bold text-slate-900">{t('publicSite.trust.card3Title')}</h3>
                     </article>
                 </div>
             </div>
@@ -95,7 +89,7 @@ export function MarketplaceDiptychCta() {
                                 {t('publicSite.diptych.sellerTitle')}
                             </h2>
                         </div>
-                        <div className="relative aspect-[4/3] overflow-hidden rounded-panel border border-slate-200 bg-slate-900 sm:col-span-5">
+                        <div className="relative aspect-[4/3] overflow-hidden rounded-control bg-slate-900 sm:col-span-5">
                             <Image
                                 src={hardwarePhoto.src}
                                 alt={hardwarePhoto.alt}

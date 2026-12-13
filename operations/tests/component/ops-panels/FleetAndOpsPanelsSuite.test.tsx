@@ -249,10 +249,10 @@ describe('FleetAndOpsPanelsSuite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.create'}));
         await waitFor(() => expect(createUavAsync).toHaveBeenCalled());
 
-        // Open detail drawer from UavHealthAnalyticsSection button (contains 3D viewer inside drawer)
+        // Open detail drawer from UavHealthAnalyticsSection button (contains dynamically imported 3D viewer inside drawer)
         fireEvent.click(screen.getAllByRole('button', {name: /Kiểm tra 3D & Hồ sơ/})[0]);
         expect(screen.getByText('opsAssets.uav.detailTitle')).toBeTruthy();
-        expect(screen.getByTestId('uav-3d')).toBeTruthy();
+        expect(await screen.findByTestId('uav-3d')).toBeTruthy();
 
         // Switch tabs: maintenance -> enter maintenance -> submit reason
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.maintenance'}));

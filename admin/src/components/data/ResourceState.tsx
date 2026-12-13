@@ -59,24 +59,24 @@ export function Pagination({page, pages, onPage}: { page: number; pages?: number
         <div className="flex items-center justify-end gap-1.5 border-t border-border/70 py-2.5 text-xs text-muted tabular-nums">
             <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 disabled={page === 0}
                 aria-label={t('opsShared.state.previousPage')}
                 title={t('opsShared.state.previousPage')}
                 onClick={() => onPage(page - 1)}
-                className="h-7 w-7 shrink-0 px-0"
+                className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
             >
                 <ChevronLeft size={14} aria-hidden="true"/>
             </Button>
             <span className="min-w-[3.5rem] text-center font-medium text-foreground">{page + 1} / {pages}</span>
             <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 disabled={page + 1 >= pages}
                 aria-label={t('opsShared.state.nextPage')}
                 title={t('opsShared.state.nextPage')}
                 onClick={() => onPage(page + 1)}
-                className="h-7 w-7 shrink-0 px-0"
+                className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
             >
                 <ChevronRight size={14} aria-hidden="true"/>
             </Button>

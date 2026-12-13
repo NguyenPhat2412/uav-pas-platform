@@ -59,8 +59,8 @@ export function ProviderVerifyStep({
     ];
 
     return (
-        <div className="space-y-[1.25rem]">
-            <section className="space-y-[0.625rem]">
+        <div className="flex flex-col gap-[1.25rem]">
+            <section className="flex flex-col gap-[0.625rem]">
                 <h3 className="m-0 text-[0.875rem] font-semibold text-foreground">
                     {t('adminCommerce.marketplace.providers.review.summaryTitle')}
                 </h3>
@@ -124,15 +124,15 @@ export function ProviderVerifyStep({
             </section>
 
             {canModerate && actions.length === 0 && (
-                <div className="space-y-[0.25rem]">
+                <div className="space-y-[0.5rem]">
                     <p className="m-0 text-[0.75rem] text-muted">{t('adminCommerce.marketplace.providers.awaitingResubmit')}</p>
                     {error && <p role="alert" className="m-0 text-[0.75rem] font-semibold text-[#ab2523]">{error}</p>}
                 </div>
             )}
 
             {canModerate && actions.length > 0 && (
-                <section className="space-y-[1rem] rounded-panel border border-border bg-card p-[1.125rem]">
-                    <div className="space-y-[0.25rem]">
+                <section className="flex flex-col gap-[0.875rem]">
+                    <div className="flex flex-col gap-[0.25rem]">
                         <h3 className="m-0 text-[0.875rem] font-semibold text-foreground">
                             {t('adminCommerce.marketplace.providers.sectionModerate')}
                         </h3>
@@ -141,7 +141,7 @@ export function ProviderVerifyStep({
                         </p>
                     </div>
                     <div className="grid grid-cols-1 gap-[0.875rem] sm:grid-cols-3">
-                        <label className="space-y-[0.375rem] text-[0.75rem] font-semibold text-foreground sm:col-span-2">
+                        <label className="flex flex-col gap-[0.375rem] text-[0.75rem] font-semibold text-foreground sm:col-span-2">
                             <span className="block">
                                 {t('adminCommerce.marketplace.providers.noteLabel')}
                                 <OptionalMark/>
@@ -154,7 +154,7 @@ export function ProviderVerifyStep({
                                 className="w-full rounded-control border border-border-input bg-card px-[0.75rem] py-[0.5rem] text-[0.8125rem] font-normal text-foreground outline-none transition-colors focus:border-[#ab2523] focus:ring-2 focus:ring-[#ab2523]/15"
                             />
                         </label>
-                        <label className="space-y-[0.375rem] text-[0.75rem] font-semibold text-foreground">
+                        <label className="flex flex-col gap-[0.375rem] text-[0.75rem] font-semibold text-foreground">
                             <span className="flex flex-wrap items-center gap-[0.25rem] leading-snug">
                                 {t('adminCommerce.marketplace.providers.feeInputLabel')}
                                 <OptionalMark/>
@@ -171,7 +171,7 @@ export function ProviderVerifyStep({
                             />
                         </label>
                     </div>
-                    <div className="border-t border-border/80 pt-[0.875rem]">
+                    <div>
                         <ProviderModerationActions
                             status={status}
                             rejectLabelKey={'adminCommerce.marketplace.providers.requestRevisionBtn'}

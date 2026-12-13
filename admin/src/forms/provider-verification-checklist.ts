@@ -231,7 +231,7 @@ export interface ProviderVerificationReadiness {
     canVerify: boolean;
 }
 
-/** Mirrors the backend VERIFIED guard: every required type APPROVED, full bank info, from PENDING_REVIEW or SUSPENDED. */
+/** Mirrors the backend VERIFIED guard: every required type APPROVED, full bank info, from PENDING_REVIEW, REJECTED, or SUSPENDED. */
 export function evaluateProviderVerificationReadiness(provider: {
     providerType: 'INDIVIDUAL' | 'COMPANY';
     verificationStatus: ProviderVerificationStatus;
@@ -245,7 +245,10 @@ export function evaluateProviderVerificationReadiness(provider: {
     // Backend counts only APPROVED (VERIFIED is a provider status, not a document one).
     const notApproved = required.filter(item => !item.documents.some(d => (d.status || '').toUpperCase() === 'APPROVED'));
     const bankInfoOk = [provider.bankName, provider.bankAccountNumber, provider.bankAccountHolder].every(v => Boolean(v?.trim()));
-    const statusEligible = provider.verificationStatus === 'PENDING_REVIEW' || provider.verificationStatus === 'SUSPENDED';
+    const statusEligible =
+        provider.verificationStatus === 'PENDING_REVIEW' ||
+        provider.verificationStatus === 'REJECTED' ||
+        provider.verificationStatus === 'SUSPENDED';
     const blockers: ProviderVerifyBlocker[] = [];
     if (notApproved.length > 0) blockers.push('DOCUMENTS');
     if (!bankInfoOk) blockers.push('BANK_INFO');

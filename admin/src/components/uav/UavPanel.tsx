@@ -1,5 +1,6 @@
 'use client';
 import {useMemo, useState} from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {Plus} from 'lucide-react';
 import {Button, Input, StatusBadge} from '@/components/ui';
@@ -9,8 +10,12 @@ import {useCollection} from '@/hooks/useCollection';
 import {DataTable, options} from '@/components/data/DataTable';
 import {Drawer, Metadata, Tabs} from '@/components/data/Drawer';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
-import {UavModelViewer} from '@/components/visuals/UavModelViewer';
 import {UavHealthAnalyticsSection} from '@/components/uav/UavHealthAnalyticsSection';
+
+const UavModelViewer = dynamic(
+    () => import('@/components/visuals/UavModelViewer').then(m => m.UavModelViewer),
+    {ssr: false, loading: () => <div className="h-[320px] animate-pulse rounded-panel bg-slate-100/80"/>},
+);
 import {Pagination} from "@/components/data/ResourceState";
 import {UavLifecyclePanel} from "@/components/uav/UavLifecyclePanel";
 import {
@@ -177,7 +182,7 @@ export function UavPanel() {
                 setSelected(undefined);
                 syncUavUrl(undefined);
             }
-        }} wide><QueryState query={detail}>{detail.data && <div className="space-y-5">
+        }} wide><QueryState query={detail}>{detail.data && <div className="flex flex-col gap-5">
             <Metadata
                 items={[
                     [t('opsAssets.uav.model'), detail.data.model],
@@ -187,7 +192,7 @@ export function UavPanel() {
                     [t('opsAssets.uav.station'), detail.data.stationName || t('opsAssets.uav.unassigned')],
                 ]}
             />
-            <div className="space-y-2.5">
+            <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                     <h3 className="m-0 text-xs font-bold uppercase tracking-wider text-slate-500">{t('opsAssets.uav.visualCheck')}</h3>
                     <Button size="sm" variant="outline" onClick={() => setShow3d(value => !value)}>

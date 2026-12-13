@@ -75,7 +75,7 @@ export function SupportInboxWorkspace() {
                             value={search}
                             onChange={e => { setSearch(e.target.value); setPage(0); }}
                             placeholder="Tìm mã SUP, họ tên, SĐT/email..."
-                            className="h-8 w-full rounded-control border border-slate-200 bg-slate-50/70 pl-8 pr-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
+                            className="h-8 w-full rounded-control border-0 bg-slate-900/[0.04] pl-8 pr-2.5 text-xs text-foreground placeholder:text-slate-400 transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
                     </label>
                     <span
@@ -90,7 +90,7 @@ export function SupportInboxWorkspace() {
                         onClick={() => setDrawerOpen(true)}
                         aria-label="Quản lý mẫu trả lời nhanh"
                         title="Quản lý mẫu trả lời nhanh"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-slate-200 bg-white text-slate-600 transition-colors hover:border-primary hover:text-primary cursor-pointer"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground cursor-pointer"
                     >
                         <Zap size={14} aria-hidden="true"/>
                     </button>

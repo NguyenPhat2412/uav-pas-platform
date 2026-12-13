@@ -116,20 +116,18 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
 
                 <CustomerShopCategoryStrip activeKey={activeCategoryKey} onSelect={handleSelectCategory}/>
 
-                <div className={compactMobile ? 'uav-bezel hidden sm:block' : 'uav-bezel'}>
-                    <div className="uav-bezel-core grid grid-cols-1 gap-2.5 px-4 py-3 text-xs text-slate-800 tabular-nums sm:grid-cols-3">
-                        <div className="flex items-center gap-2">
-                            <Lock size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
-                            <span><strong>{t('publicSite.catalog.escrowPillStrong')}</strong> {t('publicSite.catalog.escrowPillText')}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
-                            <span><strong>{t('publicSite.catalog.kycPillStrong')}</strong> {t('publicSite.catalog.kycPillText')}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <ShieldCheck size={15} className="shrink-0 text-primary" aria-hidden="true"/>
-                            <span><strong>{t('publicSite.catalog.slaPillStrong')}</strong> {t('publicSite.catalog.slaPillText', {days: invoiceDueDays})}</span>
-                        </div>
+                <div className={compactMobile ? 'hidden grid-cols-1 gap-2.5 rounded-panel border border-border/80 bg-slate-50/70 px-4 py-3 text-xs text-slate-800 tabular-nums sm:grid sm:grid-cols-3' : 'grid grid-cols-1 gap-2.5 rounded-panel border border-border/80 bg-slate-50/70 px-4 py-3 text-xs text-slate-800 tabular-nums sm:grid-cols-3'}>
+                    <div className="flex items-center gap-2">
+                        <Lock size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
+                        <span><strong>{t('publicSite.catalog.escrowPillStrong')}</strong> {t('publicSite.catalog.escrowPillText')}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <CheckCircle2 size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
+                        <span><strong>{t('publicSite.catalog.kycPillStrong')}</strong> {t('publicSite.catalog.kycPillText')}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <ShieldCheck size={15} className="shrink-0 text-primary" aria-hidden="true"/>
+                        <span><strong>{t('publicSite.catalog.slaPillStrong')}</strong> {t('publicSite.catalog.slaPillText', {days: invoiceDueDays})}</span>
                     </div>
                 </div>
 
@@ -170,8 +168,8 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
                 </div>
 
                 {query.isLoading ? (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={t('common.loading')}>
-                        {[0, 1, 2, 3].map(idx => (
+                    <div className="grid min-h-[680px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={t('common.loading')}>
+                        {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
                             <div key={idx} className="h-80 animate-pulse rounded-panel border border-slate-200 bg-slate-100/70"/>
                         ))}
                     </div>
@@ -183,12 +181,10 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
                         </button>
                     </div>
                 ) : listings.length === 0 ? (
-                    <div className="uav-bezel" role="status">
-                        <div className="uav-bezel-core p-8 text-center">
-                            <p className="m-0 text-sm font-semibold text-slate-900">
-                                {hasFilters ? t('publicSite.catalog.emptyFiltered') : t('publicSite.catalog.emptyDefault')}
-                            </p>
-                        </div>
+                    <div className="rounded-panel border border-border bg-card p-8 text-center" role="status">
+                        <p className="m-0 text-sm font-semibold text-slate-900">
+                            {hasFilters ? t('publicSite.catalog.emptyFiltered') : t('publicSite.catalog.emptyDefault')}
+                        </p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

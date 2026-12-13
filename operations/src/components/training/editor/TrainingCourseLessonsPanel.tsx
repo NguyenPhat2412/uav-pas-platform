@@ -15,7 +15,7 @@ import {
     Plus,
     X,
 } from 'lucide-react';
-import {Button, Card} from '@/components/ui';
+import {Button} from '@/components/ui';
 import {
     useAdminTrainingLessons,
     useRefreshTrainingCourse,
@@ -120,9 +120,9 @@ export function TrainingCourseAdminPanel({
     const courseSlug = document.slug || document.code;
 
     return (
-        <div className="space-y-4 bg-card p-5">
+        <div className="space-y-5 bg-card p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                <div className="aspect-video w-full shrink-0 overflow-hidden rounded-panel border border-border bg-surface-variant sm:w-44">
+                <div className="aspect-video w-full shrink-0 overflow-hidden rounded-control bg-slate-900/[0.04] sm:w-44">
                     {coverUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={coverUrl} alt="Ảnh bìa khóa học" className="h-full w-full object-cover" />
@@ -161,7 +161,7 @@ export function TrainingCourseAdminPanel({
                             href={adminTrainingPreviewHref(courseSlug, portal, activePreviewLesson?.id ?? null, learnerBasePath)}
                             aria-label="Xem như học viên"
                             title="Xem như học viên"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-border bg-card text-foreground hover:bg-surface-variant"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                         >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
@@ -169,8 +169,8 @@ export function TrainingCourseAdminPanel({
                 </div>
             </div>
 
-            <Card className="overflow-hidden p-0">
-                <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-variant/60 px-4 py-2">
+            <div className="space-y-2 border-t border-border/70 pt-4">
+                <div className="flex items-center justify-between gap-2 pb-1">
                     <h3 className="text-sm font-semibold text-foreground">
                         Bài học{lessonsQuery.data && ` (${lessons.length})`}
                     </h3>
@@ -180,24 +180,24 @@ export function TrainingCourseAdminPanel({
                     </Button>
                 </div>
                 {lessonsQuery.error ? (
-                    <div className="p-4"><ErrorNotice error={lessonsQuery.error} /></div>
+                    <div className="py-2"><ErrorNotice error={lessonsQuery.error} /></div>
                 ) : lessonsQuery.isPending ? (
-                    <div className="space-y-2 p-4">
+                    <div className="space-y-2 py-2">
                         {[0, 1].map(index => <div key={index} className="h-9 animate-pulse rounded-badge bg-surface-variant" />)}
                     </div>
                 ) : lessons.length === 0 ? (
-                    <p className="px-4 py-6 text-center text-xs text-muted-foreground">
+                    <p className="py-6 text-center text-xs text-muted-foreground">
                         Chưa có bài học. Kéo thả video, PDF hoặc ảnh slide vào ô bên dưới, hoặc bấm “Thêm bài học”.
                     </p>
                 ) : (
-                    <ol className="divide-y divide-border">
+                    <ol className="divide-y divide-border/70 border-t border-border/70">
                         {lessons.map((lesson, index) => {
                             const Icon = TRAINING_LESSON_TYPE_ICONS[lesson.type] ?? FileText;
                             const isPreviewed = activePreviewLesson?.id === lesson.id;
                             return (
                                 <li
                                     key={lesson.id}
-                                    className={`flex items-center gap-3 px-4 py-2 ${
+                                    className={`flex items-center gap-3 px-2 py-2 transition-colors ${
                                         isPreviewed
                                             ? 'bg-slate-100/80'
                                             : lesson.active
@@ -279,12 +279,12 @@ export function TrainingCourseAdminPanel({
                         })}
                     </ol>
                 )}
-            </Card>
+            </div>
             {actionError && <ErrorNotice error={actionError} />}
 
             {activePreviewLesson && (
-                <Card className="overflow-hidden p-0">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-variant/60 px-4 py-2.5">
+                <div className="space-y-2 border-t border-border/70 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-0">
                             <p className="truncate text-xs font-semibold text-foreground">
                                 Xem trực tiếp: {activePreviewLesson.title}
@@ -297,12 +297,12 @@ export function TrainingCourseAdminPanel({
                             href={adminTrainingPreviewHref(courseSlug, portal, activePreviewLesson.id, learnerBasePath)}
                             aria-label="Mở toàn trình phát"
                             title="Mở toàn trình phát"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border border-border bg-card text-foreground hover:bg-surface-variant"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                         >
                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                     </div>
-                    <div className={isDarkStage(activePreviewLesson.type) ? 'bg-black' : 'bg-white'}>
+                    <div className={`overflow-hidden rounded-control ${isDarkStage(activePreviewLesson.type) ? 'bg-black' : 'bg-slate-900/[0.02]'}`}>
                         <TrainingPlayerStage
                             lessonId={activePreviewLesson.id}
                             expectedType={activePreviewLesson.type}
@@ -315,7 +315,7 @@ export function TrainingCourseAdminPanel({
                             onSave={() => undefined}
                         />
                     </div>
-                </Card>
+                </div>
             )}
 
             <TrainingBulkLessonUpload

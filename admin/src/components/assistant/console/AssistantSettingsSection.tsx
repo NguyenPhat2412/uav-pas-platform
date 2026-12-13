@@ -110,7 +110,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
 
     return <form noValidate onSubmit={submit} className="border border-slate-200 bg-white">
         <div className="grid grid-cols-1 gap-px bg-slate-200 lg:grid-cols-2">
-            <fieldset className="m-0 space-y-4 border-0 bg-white p-4">
+            <fieldset className="m-0 flex flex-col gap-4 border-0 bg-white p-5">
                 <legend className="sr-only">{t('admin.aiRouter.connection')}</legend>
                 <h3 className="m-0 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-800">
                     <KeyRound size={15} className="text-primary" aria-hidden="true"/>{t('admin.aiRouter.connection')}</h3>
@@ -129,7 +129,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
                     {t('admin.aiRouter.enable')}</label>
             </fieldset>
 
-            <fieldset className="m-0 space-y-4 border-0 bg-white p-4">
+            <fieldset className="m-0 flex flex-col gap-4 border-0 bg-white p-5">
                 <legend className="sr-only">{t('admin.aiRouter.modes')}</legend>
                 <h3 className="m-0 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-800">
                     <SuperheroLogo size={18}/>{t('admin.aiRouter.modes')}</h3>

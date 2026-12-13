@@ -1,37 +1,12 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
 import {fetchPublicSiteInfo} from '@/api/platform-settings.api';
-import type {PublicSiteInfo} from '@/types/platform-settings.types';
 
-// Shared across consumers with a short freshness window so live Admin setting updates propagate on tab focus.
-let cached: PublicSiteInfo | null | undefined;
-let cachedAt = 0;
-let inflight: Promise<PublicSiteInfo | null> | undefined;
-const STALE_MS = 15_000;
+const PUBLIC_SITE_INFO_KEY = ['public-site-info'] as const;
 
 export function refreshSiteInfo() {
-    cached = undefined;
-    cachedAt = 0;
-    inflight = undefined;
-}
-
-function load(force = false) {
-    if (!force && cached !== undefined && Date.now() - cachedAt < STALE_MS) {
-        return Promise.resolve(cached);
-    }
-    inflight ??= fetchPublicSiteInfo()
-        .then(info => {
-            cached = info;
-            cachedAt = Date.now();
-            inflight = undefined;
-            return info;
-        })
-        .catch(() => {
-            inflight = undefined;
-            return cached ?? null;
-        });
-    return inflight;
+    // Kept for backwards compatibility; React Query manages freshness via PUBLIC_SITE_INFO_KEY.
 }
 
 function parseNumberSetting(raw: string | undefined, fallback: number, min?: number, max?: number): number {
@@ -54,26 +29,16 @@ function parseBoolSetting(raw: string | undefined, fallback: boolean): boolean {
 /**
  * Public contact details and dynamic marketplace/billing parameters from admin settings,
  * falling back to build-time env/default values so SSR markup stays stable until the API answers.
+ * Shares the canonical React Query cache key (`public-site-info`) with `usePublicSiteInfo` and `useMapConfig`.
  */
 export function useSiteInfo() {
-    const [info, setInfo] = useState<PublicSiteInfo | null | undefined>(cached);
-    useEffect(() => {
-        let active = true;
-        const sync = (force = false) => {
-            void load(force).then(value => {
-                if (active) setInfo(value);
-            });
-        };
-        sync();
-        const onFocus = () => {
-            if (Date.now() - cachedAt >= STALE_MS) sync(true);
-        };
-        window.addEventListener('focus', onFocus);
-        return () => {
-            active = false;
-            window.removeEventListener('focus', onFocus);
-        };
-    }, []);
+    const query = useQuery({
+        queryKey: PUBLIC_SITE_INFO_KEY,
+        queryFn: ({signal}) => fetchPublicSiteInfo(signal),
+        staleTime: 60_000,
+        retry: 1,
+    });
+    const info = query.data;
     const settings = info?.settings ?? {};
     const envHotline = process.env.NEXT_PUBLIC_DISPATCH_HOTLINE?.trim() || undefined;
     const envZalo = process.env.NEXT_PUBLIC_ZALO_PHONE?.trim() || undefined;
@@ -91,6 +56,6 @@ export function useSiteInfo() {
         rfqEnabled: parseBoolSetting(settings['marketplace.rfq_enabled'], true),
         requireEscrowBeforeStart: parseBoolSetting(settings['marketplace.require_escrow_before_start'], false),
         invoiceDueDays: parseNumberSetting(settings['billing.invoice_due_days'], 7, 1, 90),
-        loaded: info !== undefined,
+        loaded: !query.isPending,
     };
 }

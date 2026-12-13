@@ -91,7 +91,7 @@ export function AuthPasswordRecoveryStep({
 
     if (mode === 'forgot-password') {
         return (
-            <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
+            <form onSubmit={handleForgotSubmit} className="flex flex-col gap-4" noValidate>
                 <h2 id="auth-modal-title" className="m-0 text-lg font-extrabold text-slate-900">
                     Nhận mã OTP đặt lại mật khẩu
                 </h2>
@@ -143,7 +143,7 @@ export function AuthPasswordRecoveryStep({
     }
 
     return (
-        <form onSubmit={handleResetSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleResetSubmit} className="flex flex-col gap-4" noValidate>
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <Badge

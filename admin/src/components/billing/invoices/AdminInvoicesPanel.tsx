@@ -96,11 +96,11 @@ export function AdminInvoicesPanel() {
                             <Radio size={12} className={cn(wsConnected ? 'text-primary' : 'text-slate-400')}/>
                             {wsConnected ? 'Đồng bộ thời gian thực' : 'Đang kết nối lại'}
                         </span>
-                        <Button type="button" variant="outline" size="sm"
+                        <Button type="button" variant="ghost" size="sm"
                                 aria-label="Cấu hình thanh toán"
                                 title="Cấu hình thanh toán"
                                 onClick={() => setConfiguringGateway(true)}
-                                className="h-7 w-7 shrink-0 px-0">
+                                className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground">
                             <Settings2 size={13} aria-hidden="true"/>
                         </Button>
                     </div>
@@ -119,11 +119,11 @@ export function AdminInvoicesPanel() {
                 />
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                     {!gateway && (
-                        <Button type="button" variant="outline" size="sm"
+                        <Button type="button" variant="ghost" size="sm"
                                 aria-label="Cổng thanh toán VietQR"
                                 title="Cổng thanh toán VietQR"
                                 onClick={() => setConfiguringGateway(true)}
-                                className="h-8 w-8 shrink-0 px-0">
+                                className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground">
                             <Landmark size={14} aria-hidden="true"/>
                         </Button>
                     )}
@@ -206,25 +206,25 @@ export function AdminInvoicesPanel() {
                                                     )}
                                                     <Button
                                                         type="button"
-                                                        variant="outline"
+                                                        variant="ghost"
                                                         size="sm"
                                                         isLoading={sendInvoiceEmail.isPending && sendInvoiceEmail.variables === inv.id}
                                                         leftIcon={<Mail size={13} aria-hidden="true"/>}
                                                         onClick={() => sendInvoiceEmail.mutate(inv.id)}
                                                         aria-label={t('admin.invoices.sendEmailAria', {code: inv.code})}
                                                         title={t('admin.invoices.sendEmailAria', {code: inv.code})}
-                                                        className="h-7 w-7 shrink-0 justify-center px-0 text-xs"
+                                                        className="h-7 w-7 shrink-0 justify-center border-0 bg-transparent px-0 text-xs text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                                     />
                                                     <Button
                                                         type="button"
-                                                        variant="outline"
+                                                        variant="ghost"
                                                         size="sm"
                                                         isLoading={downloadReceipt.isPending && downloadReceipt.variables?.id === inv.id}
                                                         leftIcon={<Download size={13} aria-hidden="true"/>}
                                                         onClick={() => downloadReceipt.mutate({id: inv.id, code: inv.code})}
                                                         aria-label={t('admin.invoices.downloadPdfAria', {code: inv.code})}
                                                         title={t('admin.invoices.downloadPdfAria', {code: inv.code})}
-                                                        className="h-7 w-7 shrink-0 justify-center px-0 text-xs"
+                                                        className="h-7 w-7 shrink-0 justify-center border-0 bg-transparent px-0 text-xs text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                                     />
                                                 </div>
                                             </td>

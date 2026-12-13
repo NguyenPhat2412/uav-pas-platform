@@ -61,7 +61,7 @@ export function MapLayerToolbar({
                     onClick={onResetView}
                     title={t('planner.controls.resetView')}
                     aria-label={t('planner.controls.resetView')}
-                    className={cn(control, 'border-slate-200 bg-white px-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900')}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                 >
                     <Compass size={14} aria-hidden="true"/>
                 </button>

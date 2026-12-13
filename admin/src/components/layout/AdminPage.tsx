@@ -4,7 +4,6 @@ import {createContext, useContext, useEffect, useLayoutEffect, useState} from 'r
 import {usePathname, useRouter} from 'next/navigation';
 import {Button} from "@/components/ui";
 import {AppShell} from "@/components/layout/AdminAppShell";
-import {AdminRouteTabs} from "@/components/layout/AdminRouteTabs";
 import {PermissionGate} from "@/components/data/WorkspaceState";
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -117,7 +116,6 @@ export function AdminPage({title, permission, activeResource, children}: {
     }, [setMeta, activeResource, pageTitle]);
     const content = (
         <PermissionGate code={permission}>
-            <AdminRouteTabs/>
             {children}
         </PermissionGate>
     );

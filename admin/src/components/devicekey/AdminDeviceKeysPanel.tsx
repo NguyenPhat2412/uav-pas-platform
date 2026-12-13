@@ -50,7 +50,7 @@ function Modal({title, onClose, children}: { title: string; onClose: () => void;
         <header className="border-b border-border px-5 py-4">
             <h2 id={labelId} className="m-0 text-base font-bold text-slate-900">{title}</h2>
         </header>
-        <div className="space-y-4 px-5 py-4">{children}</div>
+        <div className="flex flex-col gap-4 px-5 py-4">{children}</div>
     </dialog>;
 }
 
@@ -164,21 +164,21 @@ function CreateKeyDialog({uavs, onClose, onCreated}: {
     const fieldErrors = deviceKeyFieldErrors(create.error);
     const input = 'min-h-[40px] w-full rounded-control border border-border-input bg-slate-50 px-2.5 text-sm text-slate-900 focus:border-primary focus:outline-none aria-[invalid=true]:border-danger';
     return <Modal title={t('adminPlatform.deviceKeys.createTitle')} onClose={onClose}>
-        <form noValidate className="space-y-4" onSubmit={event => {
+        <form noValidate className="flex flex-col gap-4" onSubmit={event => {
             event.preventDefault();
             if (create.isPending) return;
             if (canSubmitDeviceKeyCreate(draft)) {
                 create.mutate(toDeviceKeyCreatePayload(draft));
             }
         }}>
-            <label className="block space-y-1 text-sm font-semibold text-slate-800">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-slate-800">
                 <span>{t('adminPlatform.deviceKeys.form.name')}<RequiredMark/></span>
                 <input className={input} aria-required aria-invalid={Boolean(fieldErrors?.name)} value={draft.name} autoFocus
                        onChange={e => setDraft(prev => ({...prev, name: e.target.value}))}
                        placeholder={t('adminPlatform.deviceKeys.form.namePlaceholder')}/>
                 {fieldErrors?.name && <span className="block text-xs text-red-700">{fieldErrors.name}</span>}
             </label>
-            <label className="block space-y-1 text-sm font-semibold text-slate-800">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-slate-800">
                 <span>{t('adminPlatform.deviceKeys.form.uav')}<OptionalMark/></span>
                 <select className={input} aria-invalid={Boolean(fieldErrors?.uavId)} value={draft.uavId}
                         onChange={e => setDraft(prev => ({...prev, uavId: e.target.value}))}>
@@ -188,7 +188,7 @@ function CreateKeyDialog({uavs, onClose, onCreated}: {
                 {fieldErrors?.uavId && <span className="block text-xs text-red-700">{fieldErrors.uavId}</span>}
                 <span className="block text-xs font-normal text-slate-500">{t('adminPlatform.deviceKeys.form.uavHint')}</span>
             </label>
-            <label className="block space-y-1 text-sm font-semibold text-slate-800">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-slate-800">
                 <span>{stripFieldLabelMarker(t('adminPlatform.deviceKeys.form.expiresAt'))}<OptionalMark/></span>
                 <input type="datetime-local" className={input} aria-invalid={Boolean(fieldErrors?.expiresAt)} value={draft.expiresAt}
                        onChange={e => setDraft(prev => ({...prev, expiresAt: e.target.value}))}/>

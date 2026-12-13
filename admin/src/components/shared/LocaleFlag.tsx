@@ -21,6 +21,6 @@ const flags: Record<SupportedLocale, ReactNode> = {
 };
 
 export function LocaleFlag({code}: { code: SupportedLocale }) {
-    return <svg className="h-3.5 w-5 shrink-0 rounded-[2px] ring-1 ring-slate-900/10" viewBox="0 0 30 20" width="20" height="14" aria-hidden="true"
+    return <svg className="h-3.5 w-5 shrink-0 rounded-[2px]" viewBox="0 0 30 20" width="20" height="14" aria-hidden="true"
                 focusable="false">{flags[code]}</svg>;
 }

@@ -152,31 +152,31 @@ export function SupportThreadConversationPane({threadId, quickReplies, visitorTy
 
                         <div className="flex shrink-0 items-center gap-1.5">
                             {thread.status !== 'IN_PROGRESS' && (
-                                <Button size="sm" variant="outline" disabled={statusMutation.isPending}
+                                <Button size="sm" variant="ghost" disabled={statusMutation.isPending}
                                         aria-label="Đang xử lý" title="Đang xử lý"
-                                        className="h-8 w-8 shrink-0 px-0"
+                                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                         onClick={() => void handleStatusChange('IN_PROGRESS')}>
                                     <Clock size={14} aria-hidden="true"/>
                                 </Button>
                             )}
                             {thread.status !== 'RESOLVED' ? (
-                                <Button size="sm" variant="outline" disabled={statusMutation.isPending}
+                                <Button size="sm" variant="ghost" disabled={statusMutation.isPending}
                                         aria-label="Hoàn tất" title="Hoàn tất"
-                                        className="h-8 w-8 shrink-0 px-0"
+                                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                         onClick={() => void handleStatusChange('RESOLVED')}>
                                     <CheckCircle2 size={14} aria-hidden="true"/>
                                 </Button>
                             ) : (
-                                <Button size="sm" variant="outline" disabled={statusMutation.isPending}
+                                <Button size="sm" variant="ghost" disabled={statusMutation.isPending}
                                         aria-label="Mở lại" title="Mở lại"
-                                        className="h-8 w-8 shrink-0 px-0"
+                                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                         onClick={() => void handleStatusChange('OPEN')}>
                                     <RotateCcw size={14} aria-hidden="true"/>
                                 </Button>
                             )}
                             <button type="button" disabled={deleteMutation.isPending} onClick={() => void handleDeleteThread()}
                                     title="Xóa hội thoại" aria-label="Xóa hội thoại"
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-danger disabled:opacity-50 cursor-pointer">
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 hover:bg-rose-50 hover:text-danger disabled:opacity-50 cursor-pointer">
                                 <Trash2 size={14}/>
                             </button>
                         </div>

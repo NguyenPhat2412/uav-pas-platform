@@ -85,7 +85,7 @@ export function AdminNotificationsPanel() {
                 <span className="sr-only">{t('admin.notifications.search')}</span>
                 <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"/>
                 <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('admin.notifications.search')}
-                       className="h-9 w-60 rounded-control border border-border bg-card pl-9 pr-3 text-[13px] focus:border-primary focus:outline-none"/>
+                       className="h-9 w-60 rounded-control border-0 bg-slate-900/[0.04] pl-9 pr-3 text-[13px] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"/>
             </label>
             <FilterSelect<NotificationType | ''> label={t('admin.notifications.type')} value={type} onChange={setType}
                                                  options={[{value: '', label: t('admin.notifications.allTypes')},
@@ -94,7 +94,7 @@ export function AdminNotificationsPanel() {
                 <Link href="/admin/notifications/modules"
                       title={t('notificationCenter.openModulesBtn')}
                       aria-label={t('notificationCenter.openModulesBtn')}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border bg-card text-slate-700 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900">
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors duration-150 hover:bg-slate-900/[0.05] hover:text-foreground">
                     <SlidersHorizontal size={15} aria-hidden="true"/>
                 </Link>
                 <button type="button"
@@ -102,7 +102,7 @@ export function AdminNotificationsPanel() {
                         aria-label={t('admin.notifications.markAll')}
                         disabled={markAll.isPending || !unreadOnPage}
                         onClick={() => markAll.mutate()}
-                        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-card text-slate-700 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">
+                        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors duration-150 hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
                     <CheckCheck size={16} aria-hidden="true"/>
                 </button>
                 {can('USER_MANAGE') && (
@@ -164,7 +164,7 @@ export function AdminNotificationsPanel() {
                                     <button type="button" disabled={markOne.isPending} onClick={() => markOne.mutate(n.id)}
                                             title={t('admin.notifications.markRead')}
                                             aria-label={t('admin.notifications.markRead')}
-                                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-primary/25 bg-uav-red-light text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50">
+                                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:opacity-50">
                                         <Check size={14} aria-hidden="true"/></button>}</td>
                             </tr>;
                         })}</tbody>

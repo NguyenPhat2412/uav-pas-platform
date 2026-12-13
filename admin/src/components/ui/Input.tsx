@@ -15,7 +15,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 {label && (
                     <label
                         htmlFor={fieldId}
-                        className="mb-[0.375rem] block text-[0.75rem] font-semibold text-foreground"
+                        className="mb-1.5 block text-xs font-medium text-foreground"
                     >
                         {stripFieldLabelMarker(label)}
                         <FieldLabelMark

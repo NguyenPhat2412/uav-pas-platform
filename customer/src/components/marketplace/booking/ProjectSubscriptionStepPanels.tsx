@@ -117,7 +117,7 @@ export function ProjectStepPanel({
                             value={newName}
                             onChange={e => onNewNameChange(e.target.value)}
                             placeholder={t('marketplaceShop.projectNamePlaceholder')}
-                            className="h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-primary"
+                            className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-[0.8125rem] font-normal text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-ring/20"
                         />
                     </label>
                     <label className="block space-y-1 text-xs font-semibold text-slate-800">
@@ -136,7 +136,7 @@ export function ProjectStepPanel({
                             value={newNote}
                             onChange={e => onNewNoteChange(e.target.value)}
                             placeholder={t('marketplaceShop.projectNotePlaceholder')}
-                            className="w-full rounded-control border border-slate-300 bg-white p-3 text-sm font-normal text-slate-900 outline-none focus:border-primary"
+                            className="w-full rounded-control border border-border-input bg-card px-3 py-2 text-[0.8125rem] font-normal text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-ring/20"
                         />
                     </label>
                 </div>
@@ -234,10 +234,10 @@ export function ScheduleStepPanel({
                         type="date"
                         value={startDate}
                         onChange={e => onStartDateChange(e.target.value)}
-                        className="h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 tabular-nums outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-[0.8125rem] font-normal text-foreground tabular-nums outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-ring/20"
                     />
                 </label>
-                <label className="block space-y-1 text-xs font-semibold text-slate-800">
+                <label className="block space-y-1 text-xs font-medium text-foreground">
                     <span>{t('marketplaceShop.unitsLabel')} ({unitLabel})<RequiredMark/></span>
                     <input
                         type="number"
@@ -254,24 +254,43 @@ export function ScheduleStepPanel({
                             if (unitsDraft !== null && (unitsDraft.trim() === '' || !Number.isFinite(parsed) || parsed < minUnits)) onUnitsChange(minUnits);
                             setUnitsDraft(null);
                         }}
-                        className="h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-[0.8125rem] font-semibold text-foreground tabular-nums outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-ring/20"
                     />
                 </label>
             </div>
 
-            <dl className="m-0 space-y-2 rounded-panel border border-slate-200 bg-slate-50 p-4 text-xs tabular-nums">
+            <dl className="m-0 flex flex-col gap-2 rounded-control bg-slate-900/[0.03] p-4 text-xs tabular-nums">
                 <div className="flex items-center justify-between gap-2">
-                    <dt className="text-slate-500">{t('marketplaceShop.stepProject')}</dt>
-                    <dd className="m-0 truncate font-semibold text-slate-900">{projectName}</dd>
+                    <dt className="text-muted">{t('marketplaceShop.stepProject')}</dt>
+                    <dd className="m-0 truncate font-semibold text-foreground">{projectName}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                    <dt className="text-slate-500">{t('missionCreate.service')}</dt>
-                    <dd className="m-0 truncate font-semibold text-slate-900">{listing.title}</dd>
+                    <dt className="text-muted">{t('missionCreate.service')}</dt>
+                    <dd className="m-0 truncate font-semibold text-foreground">{listing.title}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
-                    <dt className="font-semibold text-slate-800">{t('marketplaceShop.estimatedTotal')}</dt>
-                    <dd className="m-0 text-[1rem] font-bold text-[#ab2523]">{formatVndCompact(subtotal)}</dd>
+                <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted">Đơn giá × Khối lượng</dt>
+                    <dd className="m-0 font-medium text-foreground">
+                        {formatVndCompact(listing.basePriceVnd)} × {Math.max(units, minUnits)} {unitLabel}
+                    </dd>
                 </div>
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+                    <dt className="font-semibold text-foreground">
+                        Tổng thanh toán ký quỹ (VietQR)
+                    </dt>
+                    <dd className="m-0 text-base font-semibold text-primary">
+                        {formatVndCompact(subtotal)}
+                    </dd>
+                </div>
+                {Number(listing.securityDepositVnd) > 0 && (
+                    <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                        <dt className="text-muted">Tiền cọc thiết bị (thu riêng khi bàn giao)</dt>
+                        <dd className="m-0 font-medium text-slate-700">{formatVndCompact(listing.securityDepositVnd)}</dd>
+                    </div>
+                )}
+                <p className="m-0 pt-1 text-[11px] leading-relaxed text-muted">
+                    Sau khi xác nhận, hệ thống phát hành ngay hóa đơn VietQR ký quỹ — chỉ giải ngân cho đội bay sau khi bạn nghiệm thu kết quả.
+                </p>
             </dl>
         </div>
     );

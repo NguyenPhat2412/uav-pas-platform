@@ -79,11 +79,11 @@ export function PortalSwitcher({
                           : 'h-7 w-7',
                     inSidebar || inDrawer
                         ? active
-                            ? 'bg-primary text-white shadow-2xs'
-                            : 'text-white/85 hover:bg-white/12 hover:text-white'
+                            ? 'bg-primary/10 text-primary shadow-none'
+                            : 'text-slate-500 hover:bg-slate-900/[0.05] hover:text-slate-900'
                         : active
                           ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600 hover:bg-white hover:text-slate-900',
+                          : 'text-slate-500 hover:bg-white/80 hover:text-slate-900',
                 );
                 if (!active) {
                     return (

@@ -85,23 +85,23 @@ export function CustomerShopCatalogView() {
 
     return (
         <div className="flex flex-1 flex-col gap-4">
-            {/* Search & Province Filter Bar */}
-            <div className="grid grid-cols-1 gap-2.5 rounded-panel border border-slate-200 bg-card p-3 sm:grid-cols-12">
-                <label className="relative sm:col-span-6">
+            {/* Borderless Linear Search & Filter Toolbar */}
+            <div className="flex flex-wrap items-center gap-2">
+                <label className="relative min-w-[200px] max-w-md flex-1">
                     <span className="sr-only">{t('common.search')}</span>
-                    <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"/>
+                    <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input
                         type="search"
                         value={searchInput}
                         onChange={e => setSearchInput(e.target.value)}
                         placeholder={t('marketplaceShop.searchPlaceholder')}
-                        className="h-11 w-full rounded-control border border-slate-200 bg-white pr-3 pl-10 text-sm text-slate-900 outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                 </label>
 
-                <label className="relative sm:col-span-3">
+                <label className="relative w-full sm:w-44">
                     <span className="sr-only">{t('publicSite.catalog.provincePlaceholder')}</span>
-                    <MapPin size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
+                    <MapPin size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input
                         type="text"
                         value={province}
@@ -110,13 +110,13 @@ export function CustomerShopCatalogView() {
                             setPage(0);
                         }}
                         placeholder={t('publicSite.catalog.provincePlaceholder')}
-                        className="h-11 w-full rounded-control border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                 </label>
 
-                <label className="relative sm:col-span-3">
+                <label className="relative w-full sm:w-48">
                     <span className="sr-only">{t('publicSite.catalog.sortBy')}</span>
-                    <ArrowUpDown size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
+                    <ArrowUpDown size={13} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <select
                         value={sortBy}
                         aria-label={t('publicSite.catalog.sortBy')}
@@ -124,7 +124,7 @@ export function CustomerShopCatalogView() {
                             setSortBy(e.target.value as ListingSortOption);
                             setPage(0);
                         }}
-                        className="h-11 w-full rounded-control border border-slate-200 bg-white pr-3 pl-8 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     >
                         {sortOptions.map(opt => (
                             <option key={opt.value} value={opt.value}>

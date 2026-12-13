@@ -231,7 +231,7 @@ export function ProviderFleetView() {
                     {showForm && (
                         <form
                             onSubmit={handleSaveUav}
-                            className="space-y-[0.875rem] rounded-panel border border-border bg-card p-[1rem]"
+                            className="flex max-w-4xl flex-col gap-4 rounded-panel border border-border bg-card p-4 sm:p-5"
                         >
                             <h2 className="m-0 text-base font-semibold text-slate-900">
                                 {editingUavId != null

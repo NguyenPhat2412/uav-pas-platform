@@ -13,11 +13,6 @@ import {
     X,
     type LucideIcon,
 } from 'lucide-react';
-import {
-    CollapsedNavFlyoutPortal,
-    CollapsedNavGroupTrigger,
-    useCollapsedNavFlyout,
-} from '@/components/layout/CollapsedNavFlyout';
 import {FoldingNavGroup, foldedLinkClass, useFoldedNavGroups} from '@/components/layout/FoldingNavGroup';
 import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
@@ -65,9 +60,8 @@ export function CustomerNavSidebar({
     const {user} = useAuth();
     const quotaQuery = useMyQuota();
     const counts = useSidebarCounts();
-    const {open, setOpen, railCollapsed, rail, navList} = sidebar;
+    const {open, setOpen, rail, navList} = sidebar;
     const {openGroups, toggleGroup} = useFoldedNavGroups('uav_customer_nav_open_groups', activeNav?.group);
-    const flyout = useCollapsedNavFlyout(railCollapsed);
 
     const isRouteLocked = (requiredPlan?: RequiredPlanTier) => {
         if (!requiredPlan || quotaQuery.isPending) return false;
@@ -114,80 +108,47 @@ export function CustomerNavSidebar({
                 ref={rail}
                 id="customer-navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col bg-[var(--uav-sidebar-bg)] py-[0.625rem] text-white transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[3.75rem] px-[0.375rem]' : 'w-[min(16.5rem,85vw)] px-[0.625rem] lg:w-[14rem]',
-                    open ? 'translate-x-0 shadow-2xl' : 'invisible pointer-events-none -translate-x-full lg:visible lg:pointer-events-auto lg:translate-x-0',
+                    'fixed inset-y-0 left-0 z-[60] flex w-[min(17.5rem,85vw)] shrink-0 flex-col border-r border-border bg-white px-3 py-3 text-foreground transition-transform duration-200 lg:hidden',
+                    open ? 'translate-x-0 shadow-2xl' : 'invisible pointer-events-none -translate-x-full',
                 )}
             >
-                <div className={cn('mb-[0.5rem] flex items-center border-b border-white/10 pb-[0.5rem]', railCollapsed ? 'flex-col justify-center gap-[0.375rem]' : 'justify-between gap-[0.375rem]')}>
+                <div className="mb-2 flex items-center justify-between gap-2 border-b border-border pb-2.5">
                     <Link
                         href="/customer/dashboard"
-                        className={cn('flex min-w-0 items-center gap-[0.5rem] text-white', railCollapsed && 'justify-center')}
+                        className="flex min-w-0 items-center gap-2 text-foreground"
                         onClick={() => setOpen(false)}
                         aria-label="UAV PAS"
-                        title={railCollapsed ? undefined : brandLabel}
-                        {...flyout.tooltipTriggerProps('customer-brand', brandLabel)}
+                        title={brandLabel}
                     >
-                        <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-control bg-white p-[0.125rem] shadow-xs">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={24} height={24} className="h-[1.5rem] w-[1.5rem] object-contain"/>
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-primary/10 p-1">
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={20} height={20} className="h-5 w-5 object-contain"/>
                         </span>
-                        {!railCollapsed && (
-                            <span className="flex flex-col truncate leading-tight">
-                                <strong className="truncate text-[0.8125rem] font-bold text-white">UAV PAS</strong>
-                                <small className="truncate text-[0.6875rem] font-medium text-white/75">{t('shell.customerTitle')}</small>
-                            </span>
-                        )}
+                        <span className="flex flex-col truncate leading-tight">
+                            <strong className="truncate text-[0.8125rem] font-semibold text-foreground">UAV PAS</strong>
+                            <small className="truncate text-[0.6875rem] font-medium text-muted">{t('shell.customerTitle')}</small>
+                        </span>
                     </Link>
                     <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="rail-close inline-flex h-[2rem] w-[2rem] shrink-0 rounded-control border-0 bg-transparent p-0 text-white/85 hover:bg-white/10 lg:hidden"
+                        className="rail-close inline-flex h-8 w-8 shrink-0 rounded-control border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-100 hover:text-foreground"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
                         <X size={15}/>
                     </Button>
                 </div>
-                <div className="mb-[0.5rem] border-b border-white/10 pb-[0.625rem] md:hidden">
-                    <HeaderSearch variant="drawer" tone="dark" items={searchItems}/>
+                <div className="mb-2 border-b border-border pb-2.5 md:hidden">
+                    <HeaderSearch variant="drawer" tone="light" items={searchItems}/>
                 </div>
-                <nav ref={navList} aria-label={t('shell.customerSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-1.5' : 'gap-0.5')}>
+                <nav ref={navList} aria-label={t('shell.customerSection')} className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
                     {CUSTOMER_SIDEBAR_GROUPS.map(group => {
                         const items = visibleNav.filter(item => item.group === group);
                         if (!items.length) return null;
                         const GroupIcon = GROUP_ICONS[group] ?? BellIcon;
                         const groupLabel = t(`nav.groups.${group}`);
                         const groupActive = items.some(item => item.href === activeNav?.href);
-                        if (railCollapsed) {
-                            const groupBadgeTotal = items.reduce((sum, item) => sum + (item.badge ? counts[item.badge] : 0), 0);
-                            return (
-                                <CollapsedNavGroupTrigger
-                                    key={group}
-                                    id={`customer-flyout-${group}`}
-                                    label={groupLabel}
-                                    icon={GroupIcon}
-                                    active={groupActive}
-                                    controller={flyout}
-                                    onNavigate={() => setOpen(false)}
-                                    badge={renderBadge(groupBadgeTotal, true)}
-                                    items={items.map(({href, key, defaultLabel, badge, requiredPlan}) => {
-                                        const translated = t(`nav.${key}`);
-                                        const label = (translated && translated !== `nav.${key}` ? translated : defaultLabel) || key;
-                                        const active = href === activeNav?.href;
-                                        const count = badge ? counts[badge] : 0;
-                                        const accessibleLabel = count ? t(`nav.badges.${badge}`, {label, count}) : label;
-                                        return {
-                                            href,
-                                            label,
-                                            active,
-                                            accessibleLabel,
-                                            badge: renderBadge(count, false) ?? renderCrownBadge(requiredPlan),
-                                        };
-                                    })}
-                                />
-                            );
-                        }
                         return (
                             <FoldingNavGroup
                                 key={group}
@@ -224,11 +185,10 @@ export function CustomerNavSidebar({
                         );
                     })}
                 </nav>
-                <div className="mt-2 shrink-0 space-y-1.5 border-t border-white/10 pt-2">
-                    <PortalSwitcher currentPortal="customer" variant="sidebar" collapsed={railCollapsed}/>
-                    <LanguageSwitcher tone="dark" placement="up" align="left" iconOnly={railCollapsed} className="w-full"/>
+                <div className="mt-2 shrink-0 flex flex-col gap-1.5 border-t border-border pt-2">
+                    <PortalSwitcher currentPortal="customer" variant="drawer"/>
+                    <LanguageSwitcher tone="light" placement="up" align="left" className="w-full"/>
                 </div>
-                <CollapsedNavFlyoutPortal controller={flyout} onNavigate={() => setOpen(false)}/>
             </aside>
             {open && (
                 <Button

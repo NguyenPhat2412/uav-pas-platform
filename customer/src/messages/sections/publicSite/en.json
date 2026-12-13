@@ -259,7 +259,7 @@
       "sellerStatusVerified": "Dossier verified · Eligible to list services",
       "sellerStatusPending": "Awaiting administrator dossier review",
       "sellerStatusDraft": "Partner dossier draft",
-      "sellerOpenStudio": "Open Partner Dossier & Studio →",
+      "sellerOpenStudio": "Open Partner Dossier & Studio",
       "sellerManageListings": "Manage Listed Services",
       "sellerOpenWallet": "Settlement Ledger & Payouts",
       "adminI18nTitle": "System Language Management (i18n API)",

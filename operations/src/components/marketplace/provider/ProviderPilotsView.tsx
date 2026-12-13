@@ -236,7 +236,7 @@ export function ProviderPilotsView() {
                     {showForm && (
                         <form
                             onSubmit={handleSavePilot}
-                            className="space-y-4 rounded-panel border border-slate-200 bg-white p-5"
+                            className="flex max-w-4xl flex-col gap-4 rounded-panel border border-border bg-card p-4 sm:p-5"
                         >
                             <h2 className="m-0 text-base font-semibold text-slate-900">
                                 {editingPilotId != null

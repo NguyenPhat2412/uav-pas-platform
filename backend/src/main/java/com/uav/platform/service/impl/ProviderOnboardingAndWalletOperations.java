@@ -121,15 +121,21 @@ final class ProviderOnboardingAndWalletOperations {
                         systemConfig, "marketplace.default_service_radius_km", 100);
         ProviderVerificationStatus statusBefore = profile.getVerificationStatus();
         MarketplaceProviderOperations.applyProfileFields(profile, request, defaultRadius);
+        List<ProviderDocument> currentDocs =
+                profile.getId() == null
+                        ? List.of()
+                        : documents.findByProviderIdOrderByCreatedAtDesc(profile.getId());
+        if (profile.getVerificationStatus() == ProviderVerificationStatus.VERIFIED
+                && Boolean.TRUE.equals(request.submitForReview())
+                && !MarketplaceProviderOperations.unapprovedRequiredDocuments(profile, currentDocs)
+                        .isEmpty()) {
+            profile.setVerificationStatus(ProviderVerificationStatus.PENDING_REVIEW);
+        }
         if (profile.getVerificationStatus() == ProviderVerificationStatus.PENDING_REVIEW
                 && (statusBefore != ProviderVerificationStatus.PENDING_REVIEW
                         || Boolean.TRUE.equals(request.submitForReview()))) {
             // Same gate as submitForVerification: clients submit KYC through this upsert path.
-            MarketplaceProviderOperations.requireSubmittable(
-                    profile,
-                    profile.getId() == null
-                            ? List.of()
-                            : documents.findByProviderIdOrderByCreatedAtDesc(profile.getId()));
+            MarketplaceProviderOperations.requireSubmittable(profile, currentDocs);
         }
 
         ProviderProfile saved = providers.save(profile);
@@ -157,7 +163,7 @@ final class ProviderOnboardingAndWalletOperations {
         }
         if (provider.getVerificationStatus() == ProviderVerificationStatus.VERIFIED) {
             throw SystemException.conflict(
-                    "Hồ sơ đối tác đã được xác minh (VERIFIED).", "PROVIDER_ALREADY_VERIFIED");
+                    "Hồ sơ đối tác đã được xác minh.", "PROVIDER_ALREADY_VERIFIED");
         }
         List<ProviderDocument> docs =
                 documents.findByProviderIdOrderByCreatedAtDesc(provider.getId());

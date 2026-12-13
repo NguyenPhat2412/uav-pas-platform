@@ -93,7 +93,7 @@ export function AccountDeletionCard() {
                     {policy && <Badge variant={policy.enabled ? 'error' : 'default'}>{badgeLabel}</Badge>}
                 </CardHeader>
 
-                <CardContent className="space-y-3.5">
+                <CardContent className="flex flex-col gap-3.5">
                     {policyQuery.isPending ? (
                         <p role="status" className="m-0 text-xs text-slate-500">{t('accountDeletion.loading')}</p>
                     ) : policyQuery.isError ? (
@@ -112,7 +112,7 @@ export function AccountDeletionCard() {
                             {policy.noticeMessage && <Alert variant="warning"><span className="text-xs">{policy.noticeMessage}</span></Alert>}
                             {!policy.eligible && (
                                 <Alert variant="error">
-                                    <div className="space-y-2 text-xs">
+                                    <div className="flex flex-col gap-2 text-xs">
                                         <p className="m-0">{policy.ineligibleReason || t('accountDeletion.ineligibleFallback')}</p>
                                         {(policy.activeMissionCount > 0 || policy.unpaidInvoiceCount > 0) && (
                                             <div className="flex flex-wrap gap-2">
@@ -155,10 +155,10 @@ export function AccountDeletionCard() {
                         </div>
 
                         {policy.noticeMessage && (
-                            <p className="mb-4 rounded-control border border-border bg-slate-50 px-3 py-2 text-xs text-slate-700">{policy.noticeMessage}</p>
+                            <p className="mb-4 rounded-control bg-slate-900/[0.03] px-3 py-2 text-xs text-slate-700">{policy.noticeMessage}</p>
                         )}
 
-                        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+                        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
                             <FormField id="delete-account-phrase" label={t('accountDeletion.phraseLabel')} required helperText={t('accountDeletion.phraseHint', {phrase: policy.confirmationPhrase})} error={fieldErrors.confirmationPhrase}>
                                 <Input
                                     id="delete-account-phrase"

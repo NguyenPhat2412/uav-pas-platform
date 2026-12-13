@@ -16,7 +16,7 @@ import {ProviderDocumentThumbnail} from '@/components/marketplace/ProviderDocume
 import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
 import {computeProviderDocumentChecklist, providerDocumentKind} from '@/forms/provider-verification-checklist';
 import {useI18n} from '@/providers/I18nContext';
-import type {AdminProviderDocument, AdminProviderProfile} from '@/types/marketplace.types';
+import type {AdminProviderDocument, AdminProviderProfile, ProviderVerificationStatus} from '@/types/marketplace.types';
 
 const CHECKLIST_KEYS = ['identity', 'flight', 'fleet', 'payout'] as const;
 const QUICK_REASON_KEYS = ['missingFlight', 'unclearDoc', 'missingFleet', 'bankMismatch'] as const;
@@ -25,17 +25,25 @@ export function ProviderDocumentReviewList({
     provider,
     canModerate,
     isModeratingDoc = false,
+    isModeratingProvider = false,
+    noteValue = '',
     error,
+    onNoteChange,
     onOpenDoc,
     onModerateDoc,
+    onModerateProvider,
     onAppendReason,
 }: {
     provider: AdminProviderProfile;
     canModerate: boolean;
     isModeratingDoc?: boolean;
+    isModeratingProvider?: boolean;
+    noteValue?: string;
     error?: string;
+    onNoteChange?: (val: string) => void;
     onOpenDoc: (doc: AdminProviderDocument) => void;
     onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED', reviewerNote?: string) => void;
+    onModerateProvider?: (status: ProviderVerificationStatus) => void;
     onAppendReason: (reason: string) => void;
 }) {
     const {t, formatDate} = useI18n();
@@ -86,9 +94,9 @@ export function ProviderDocumentReviewList({
         return (
             <div
                 key={doc.id}
-                className="rounded-control px-[0.875rem] py-[0.625rem] transition-colors hover:bg-slate-50/70"
+                className="px-[0.875rem] py-[0.625rem] transition-colors hover:bg-slate-50/70"
             >
-                <div className="grid grid-cols-1 items-center gap-[0.625rem] sm:grid-cols-[12rem_minmax(0,1fr)_5.5rem_auto]">
+                <div className="grid grid-cols-1 items-center gap-[0.625rem] sm:grid-cols-[10.5rem_minmax(0,1fr)_5.75rem_13.25rem]">
                     <div className="flex min-w-0 items-start gap-[0.5rem]">
                         {showTypeCell ? (
                             <>
@@ -132,8 +140,8 @@ export function ProviderDocumentReviewList({
                             )}
                         </div>
                         {doc.reviewerNote && (
-                            <p className="m-0 mt-[0.25rem] flex items-center gap-[0.25rem] text-[0.75rem] text-amber-800">
-                                <MessageSquareWarning size={12} className="shrink-0" aria-hidden="true"/>
+                            <p className="m-0 mt-[0.25rem] flex items-start gap-[0.25rem] text-[0.75rem] text-amber-800">
+                                <MessageSquareWarning size={12} className="mt-0.5 shrink-0" aria-hidden="true"/>
                                 <span>
                                     {t('adminCommerce.marketplace.providers.docReviewerNote', {
                                         note: doc.reviewerNote,
@@ -194,7 +202,7 @@ export function ProviderDocumentReviewList({
                 </div>
 
                 {showThumbnail && (
-                    <div className="mt-[0.5rem] sm:pl-[12.625rem]">
+                    <div className="mt-[0.5rem] sm:pl-[11.125rem]">
                         <ProviderDocumentThumbnail providerId={provider.id} doc={doc} onOpen={() => onOpenDoc(doc)}/>
                     </div>
                 )}
@@ -239,10 +247,18 @@ export function ProviderDocumentReviewList({
     const visibleItems = summary.items.filter(item => !(item.level === 'NOT_APPLICABLE' && !item.uploaded));
 
     return (
-        <div className="space-y-[1rem]">
-            {error && <p role="alert" className="m-0 text-[0.75rem] font-semibold text-[#ab2523]">{error}</p>}
+        <div className="flex flex-col gap-[1rem]">
+            {error && (
+                <div
+                    role="alert"
+                    className="flex items-start gap-[0.5rem] rounded-control border border-[#ab2523]/25 bg-[#fdf2f2] px-[0.75rem] py-[0.5rem] text-[0.75rem] font-medium text-[#8c1715]"
+                >
+                    <AlertCircle size={14} className="mt-0.5 shrink-0 text-[#ab2523]" aria-hidden="true"/>
+                    <span>{error}</span>
+                </div>
+            )}
 
-            <section className="space-y-[0.625rem]">
+            <section className="flex flex-col gap-[0.625rem]">
                 <div className="flex flex-wrap items-center justify-between gap-[0.5rem]">
                     <h3 className="m-0 flex items-center gap-[0.5rem] text-[0.875rem] font-semibold text-foreground">
                         <FileCheck2 size={15} className="text-[#ab2523]" aria-hidden="true"/>
@@ -273,7 +289,7 @@ export function ProviderDocumentReviewList({
                 </div>
 
                 <div className="overflow-hidden rounded-panel border border-border bg-card">
-                    <div className="hidden grid-cols-[12rem_minmax(0,1fr)_5.5rem_auto] items-center gap-[0.625rem] border-b border-border bg-slate-50/80 px-[0.875rem] py-[0.5rem] text-[0.6875rem] font-semibold text-muted sm:grid">
+                    <div className="hidden grid-cols-[10.5rem_minmax(0,1fr)_5.75rem_13.25rem] items-center gap-[0.625rem] border-b border-border bg-slate-50/80 px-[0.875rem] py-[0.5rem] text-[0.6875rem] font-semibold text-muted sm:grid">
                         <span>Loại giấy tờ</span>
                         <span>Tài liệu & số hiệu</span>
                         <span>Trạng thái</span>
@@ -294,7 +310,7 @@ export function ProviderDocumentReviewList({
                             return (
                                 <div
                                     key={item.requirement.code}
-                                    className={`grid grid-cols-1 items-center gap-[0.625rem] px-[0.875rem] py-[0.625rem] sm:grid-cols-[12rem_minmax(0,1fr)_5.5rem_auto] ${
+                                    className={`grid grid-cols-1 items-center gap-[0.625rem] px-[0.875rem] py-[0.625rem] sm:grid-cols-[10.5rem_minmax(0,1fr)_5.75rem_13.25rem] ${
                                         isRequired ? 'bg-[#fdf2f2]/45' : ''
                                     }`}
                                 >
@@ -365,7 +381,7 @@ export function ProviderDocumentReviewList({
             </section>
 
             {canModerate && (
-                <section className="space-y-[0.625rem] rounded-panel border border-border bg-card p-[0.875rem]">
+                <section className="flex flex-col gap-[0.875rem] pt-[0.25rem]">
                     <div className="flex items-center justify-between gap-[0.5rem]">
                         <h4 className="m-0 flex items-center gap-[0.375rem] text-[0.75rem] font-semibold text-foreground">
                             <ClipboardCheck size={14} className="text-[#ab2523]" aria-hidden="true"/>
@@ -380,7 +396,7 @@ export function ProviderDocumentReviewList({
                             const checked = Boolean(checkedItems[key]);
                             return (
                                 <li key={key}>
-                                    <label className="flex cursor-pointer items-start gap-[0.5rem] rounded-control px-[0.375rem] py-[0.25rem] text-[0.75rem] transition-colors hover:bg-slate-50">
+                                    <label className="flex cursor-pointer items-start gap-[0.5rem] rounded-control px-[0.25rem] py-[0.25rem] text-[0.75rem] transition-colors hover:bg-slate-900/[0.03]">
                                         <input
                                             type="checkbox"
                                             checked={checked}
@@ -397,7 +413,7 @@ export function ProviderDocumentReviewList({
                             );
                         })}
                     </ul>
-                    <div className="space-y-[0.375rem] border-t border-border/80 pt-[0.625rem]">
+                    <div className="flex flex-col gap-[0.375rem]">
                         <p className="m-0 text-[0.6875rem] font-semibold text-muted">
                             {t('adminCommerce.marketplace.providers.quickReasonsLabel')}
                         </p>
@@ -409,7 +425,7 @@ export function ProviderDocumentReviewList({
                                         key={reasonKey}
                                         type="button"
                                         onClick={() => onAppendReason(text)}
-                                        className="cursor-pointer rounded-control border border-border bg-background px-[0.5rem] py-[0.25rem] text-[0.6875rem] font-medium text-foreground transition-colors hover:border-[#ab2523] hover:text-[#ab2523]"
+                                        className="cursor-pointer rounded-control bg-slate-900/[0.04] px-[0.5rem] py-[0.25rem] text-[0.6875rem] font-medium text-foreground transition-colors hover:bg-[#fdf2f2] hover:text-[#ab2523]"
                                     >
                                         + {text}
                                     </button>
@@ -417,6 +433,33 @@ export function ProviderDocumentReviewList({
                             })}
                         </div>
                     </div>
+                    {onNoteChange && (
+                        <div className="flex flex-col gap-[0.5rem]">
+                            <label className="flex flex-col gap-[0.25rem] text-[0.75rem] font-semibold text-foreground">
+                                <span className="block">{t('adminCommerce.marketplace.providers.noteLabel')}</span>
+                                <textarea
+                                    rows={3}
+                                    value={noteValue}
+                                    onChange={e => onNoteChange(e.target.value)}
+                                    placeholder={t('adminCommerce.marketplace.providers.notePlaceholder')}
+                                    className="w-full rounded-control border border-border-input bg-card px-[0.75rem] py-[0.5rem] text-[0.8125rem] font-normal text-foreground outline-none transition-colors focus:border-[#ab2523] focus:ring-2 focus:ring-[#ab2523]/15"
+                                />
+                            </label>
+                            {onModerateProvider && provider.verificationStatus !== 'DRAFT' && (
+                                <div className="flex justify-end">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="danger"
+                                        disabled={isModeratingProvider || !noteValue.trim()}
+                                        onClick={() => onModerateProvider('REJECTED')}
+                                    >
+                                        {t('adminCommerce.marketplace.providers.requestRevisionBtn')}
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </section>
             )}
         </div>

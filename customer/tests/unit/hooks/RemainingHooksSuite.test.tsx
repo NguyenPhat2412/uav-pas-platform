@@ -248,7 +248,9 @@ describe('useSiteInfo', () => {
             },
         });
 
-        const {result} = renderHook(() => useSiteInfo());
+        const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
+        const wrapper = ({children}: {children: ReactNode}) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+        const {result} = renderHook(() => useSiteInfo(), {wrapper});
         await waitFor(() => expect(result.current.loaded).toBe(true));
         expect(result.current.dispatchHotline).toBe('1900-1234');
         expect(result.current.platformFeeRate).toBe(0.15);
@@ -261,24 +263,24 @@ describe('useSiteInfo', () => {
         expect(result.current.requireEscrowBeforeStart).toBe(true);
         expect(result.current.invoiceDueDays).toBe(14);
 
-        // Second hook reuses warm cache
-        const {result: r2} = renderHook(() => useSiteInfo());
+        // Second hook reuses warm React Query cache
+        const {result: r2} = renderHook(() => useSiteInfo(), {wrapper});
         expect(r2.current.loaded).toBe(true);
         expect(mocks.fetchPublicSiteInfo).toHaveBeenCalledTimes(1);
 
-        // Stale focus triggers reload, and catch falls back to cached
-        const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 30_000);
+        // Invalidating cache triggers reload, and catch keeps previous data gracefully
         mocks.fetchPublicSiteInfo.mockRejectedValueOnce(new Error('offline'));
-        act(() => {
-            window.dispatchEvent(new Event('focus'));
+        await act(async () => {
+            await qc.invalidateQueries({queryKey: ['public-site-info']});
         });
-        await waitFor(() => expect(mocks.fetchPublicSiteInfo).toHaveBeenCalledTimes(2));
-        nowSpy.mockRestore();
+        await waitFor(() => expect(mocks.fetchPublicSiteInfo.mock.calls.length).toBeGreaterThanOrEqual(2));
 
         // Unknown boolean value falls back
         refreshSiteInfo();
+        const qc2 = new QueryClient({defaultOptions: {queries: {retry: false}}});
+        const wrapper2 = ({children}: {children: ReactNode}) => <QueryClientProvider client={qc2}>{children}</QueryClientProvider>;
         mocks.fetchPublicSiteInfo.mockResolvedValueOnce({settings: {'marketplace.rfq_enabled': 'maybe'}});
-        const {result: r3} = renderHook(() => useSiteInfo());
+        const {result: r3} = renderHook(() => useSiteInfo(), {wrapper: wrapper2});
         await waitFor(() => expect(r3.current.loaded).toBe(true));
         expect(r3.current.rfqEnabled).toBe(true);
     });

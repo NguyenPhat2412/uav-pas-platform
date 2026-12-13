@@ -275,12 +275,12 @@ export function NotificationModuleRowCard({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         disabled={!policy.enabled || testing}
                         aria-label={t('notificationCenter.testPopupBtn')}
                         title={t('notificationCenter.testPopupBtn')}
                         onClick={() => onTest(policy.moduleCode)}
-                        className="h-8 w-8 shrink-0 px-0"
+                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <Send size={13} aria-hidden="true"/>
                     </Button>

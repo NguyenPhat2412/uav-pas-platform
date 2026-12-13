@@ -33,7 +33,7 @@ type ModQueue = 'PROVIDERS' | 'LISTINGS' | 'PAYOUTS';
 
 export function AdminMarketplaceTabContent() {
     const {t} = useI18n();
-    const {user: currentUser, can} = useAuth();
+    const {can} = useAuth();
     const toast = useToast();
     const canMod = can('MARKETPLACE_MODERATE');
     const canPayout = can('PAYOUT_MANAGE');
@@ -83,7 +83,6 @@ export function AdminMarketplaceTabContent() {
                     providers.map(prov => {
                         const key = `p-${prov.id}`;
                         const note = notes[key] ?? '';
-                        const isSelf = currentUser?.id != null && prov.userId === currentUser.id;
                         const busyRow = mutations.moderateProvider.isPending && mutations.moderateProvider.variables?.id === prov.id;
                         return (
                             <Card key={prov.id}>
@@ -91,9 +90,6 @@ export function AdminMarketplaceTabContent() {
                                 <AppText variant="caption">
                                     {prov.providerType === 'COMPANY' ? t('mobile.provider.typeCompany') : t('mobile.provider.typeIndividual')} · {prov.province} · {prov.taxOrIdNumber ?? '—'}
                                 </AppText>
-                                {isSelf ? (
-                                    <AppText variant="caption" style={styles.danger}>{t('mobile.sync.adminSelfModerationNotice')}</AppText>
-                                ) : null}
                                 <TextField
                                     label={t('missionForm.notes')} optional
                                     placeholder={t('mobile.adminQuick.marketplace.notePlaceholder')}
@@ -105,7 +101,7 @@ export function AdminMarketplaceTabContent() {
                                         size="sm"
                                         icon={CheckCircle2}
                                         style={styles.flex}
-                                        disabled={isSelf || busyRow}
+                                        disabled={busyRow}
                                         loading={busyRow && mutations.moderateProvider.variables?.payload.status === 'VERIFIED'}
                                         label={t('mobile.adminQuick.marketplace.approveBtn')}
                                         onPress={() => mutations.moderateProvider.mutate(
@@ -118,7 +114,7 @@ export function AdminMarketplaceTabContent() {
                                         tone="danger"
                                         icon={XCircle}
                                         style={styles.flex}
-                                        disabled={isSelf || !note.trim() || busyRow}
+                                        disabled={!note.trim() || busyRow}
                                         loading={busyRow && mutations.moderateProvider.variables?.payload.status === 'REJECTED'}
                                         label={t('mobile.adminQuick.marketplace.rejectBtn')}
                                         onPress={() => {

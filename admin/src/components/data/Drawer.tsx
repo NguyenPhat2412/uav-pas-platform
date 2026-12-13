@@ -44,12 +44,12 @@ export function Drawer({title, onClose, children, wide = false}: {
                         type="button"
                         aria-label={t('opsShared.state.close')}
                         onClick={onClose}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-border text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900 cursor-pointer"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 cursor-pointer"
                     >
                         <X size={16}/>
                     </button>
                 </header>
-                <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6 max-h-[calc(100dvh-4rem)]">{children}</div>
+                <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5 sm:p-6 max-h-[calc(100dvh-4rem)] [&>*]:shrink-0">{children}</div>
             </div>
         </dialog>
     );

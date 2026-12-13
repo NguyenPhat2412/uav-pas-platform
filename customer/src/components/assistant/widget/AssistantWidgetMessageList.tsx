@@ -56,6 +56,7 @@ export function AssistantWidgetMessageList({
 }: AssistantWidgetMessageListProps) {
     const {t} = useI18n();
     const faq = FAQ[portal];
+    const showAdminConfigHint = portal === 'ADMIN' && canManageSettings;
 
     return (
         <div
@@ -74,12 +75,12 @@ export function AssistantWidgetMessageList({
                         <div className="min-w-0 flex-1">
                             <p className="m-0 text-xs font-bold text-slate-900">{t('admin.assistant.offTitle')}</p>
                             <p className="m-0 mt-0.5 text-[11px] leading-snug text-slate-500">
-                                {t(canManageSettings ? 'admin.assistant.offBody' : 'admin.assistant.offBodyUser')}
+                                {t(showAdminConfigHint ? 'admin.assistant.offBody' : 'admin.assistant.offBodyUser')}
                             </p>
                         </div>
                     </div>
                     <div className="flex justify-end">
-                        {canManageSettings ? (
+                        {showAdminConfigHint ? (
                             <a
                                 href={resolvePortalHref('/admin/settings#assistant')}
                                 onClick={onClose}

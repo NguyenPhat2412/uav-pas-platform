@@ -48,6 +48,7 @@ export function useMyProviderProfile(enabled = true) {
         queryKey: ['marketplace', 'provider-me'],
         queryFn: () => marketplaceApi.getMyProfile(),
         enabled,
+        refetchOnMount: 'always',
     });
 }
 

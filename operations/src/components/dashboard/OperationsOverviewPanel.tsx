@@ -118,10 +118,10 @@ export default function HomePage() {
                             >
                                 <div className="flex items-center justify-between gap-[0.5rem]">
                                     <span
-                                        className={`inline-flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-control border ${
+                                        className={`inline-flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-control ${
                                             stat.highlight
-                                                ? 'border-primary/20 bg-primary/10 text-primary'
-                                                : 'border-border bg-slate-100 text-slate-700'
+                                                ? 'bg-primary/10 text-primary'
+                                                : 'bg-slate-100 text-slate-700'
                                         }`}
                                     >
                                         <Icon size={16} aria-hidden="true"/>
@@ -148,7 +148,7 @@ export default function HomePage() {
                 {/* Khối tóm tắt trạng thái bay gọn nhẹ + liên kết sang trang chi tiết */}
                 <section className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-border bg-card px-[1rem] py-[0.875rem]">
                     <div className="flex items-center gap-[0.75rem]">
-                        <span className="inline-flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-control border border-border bg-slate-100 text-slate-700">
+                        <span className="inline-flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-control bg-slate-100 text-slate-700">
                             <Crosshair size={16} aria-hidden="true"/>
                         </span>
                         <div>

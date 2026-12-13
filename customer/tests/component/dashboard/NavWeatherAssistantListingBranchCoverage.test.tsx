@@ -217,7 +217,7 @@ describe('CustomerNavSidebar branch coverage', () => {
         expect(setOpen).toHaveBeenCalledWith(false);
         r1.unmount();
 
-        // Collapsed rail -> triggers CollapsedNavGroupTrigger & CollapsedNavFlyoutPortal
+        // Mobile-only drawer (desktop uses horizontal topbar in CustomerLayout)
         render(
             <CustomerNavSidebar
                 sidebar={{
@@ -237,7 +237,7 @@ describe('CustomerNavSidebar branch coverage', () => {
             />,
         );
         expect(screen.queryByLabelText('shell.expandSidebar')).toBeNull();
-        fireEvent.click(screen.getByTestId('flyout-portal-nav'));
+        expect(document.getElementById('customer-navigation')?.className).toContain('lg:hidden');
     });
 });
 

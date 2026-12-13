@@ -41,12 +41,13 @@ describe('evaluateProviderVerificationReadiness (step 3 gate)', () => {
         expect(company).toMatchObject({requiredApproved: 0, requiredTotal: 7});
     });
 
-    it('blocks on blank bank fields and on DRAFT / REJECTED / VERIFIED status', () => {
+    it('blocks on blank bank fields and on DRAFT / VERIFIED status (while allowing REJECTED re-verification)', () => {
         expect(evaluateProviderVerificationReadiness(provider({bankAccountHolder: '  '})).blockers).toEqual(['BANK_INFO']);
         expect(evaluateProviderVerificationReadiness(provider({bankName: null})).bankInfoOk).toBe(false);
-        for (const status of ['DRAFT', 'REJECTED', 'VERIFIED'] as const) {
+        for (const status of ['DRAFT', 'VERIFIED'] as const) {
             expect(evaluateProviderVerificationReadiness(provider({verificationStatus: status})).blockers).toEqual(['STATUS']);
         }
+        expect(evaluateProviderVerificationReadiness(provider({verificationStatus: 'REJECTED'})).canVerify).toBe(true);
         expect(evaluateProviderVerificationReadiness(provider({documents: [], bankName: '', verificationStatus: 'DRAFT'})).blockers)
             .toEqual(['DOCUMENTS', 'BANK_INFO', 'STATUS']);
     });

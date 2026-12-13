@@ -112,12 +112,12 @@ export function MarketplaceListingCard({
         : sanitizeMarketplaceName(item.title);
 
     return (
-        <article className="group flex flex-col justify-between overflow-hidden rounded-panel border border-slate-200 bg-white shadow-2xs transition-shadow duration-200 hover:shadow-md">
+        <article className="group flex flex-col justify-between overflow-hidden rounded-panel border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-[border-color,box-shadow] duration-200 hover:border-slate-300 hover:shadow-[0_8px_24px_-8px_rgba(15,23,42,0.12)]">
             <div>
                 <Link
                     href={detailHref}
                     onClick={() => handleCardClick('image')}
-                    className="relative block aspect-[4/3] w-full overflow-hidden bg-uav-red-light"
+                    className="relative block aspect-[4/3] w-full overflow-hidden bg-slate-100"
                 >
                     {!imgFailed && photo?.src ? (
                         <>
@@ -141,8 +141,8 @@ export function MarketplaceListingCard({
                     )}
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 rounded-badge bg-primary px-2 py-0.5 text-[11px] font-bold text-white shadow-xs">
-                                <CheckCircle2 size={11} aria-hidden="true"/>
+                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-950/75 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                                <CheckCircle2 size={11} className="text-white" aria-hidden="true"/>
                                 <span>Mall</span>
                             </span>
                             {requiredPlan && (

@@ -1,13 +1,11 @@
 'use client';
 
-import {Landmark, MessageCircleMore, Settings} from 'lucide-react';
+import {Landmark, MessageCircleMore} from 'lucide-react';
 import {Badge, Button} from '@/components/ui';
 import {openPublicSupportWidget} from '@/hooks/usePublicSupport';
-import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {Invoice} from '@/types/customer';
 import {buildInvoiceSupportPrompt} from '@/utils/invoice-print';
-import {resolvePortalHref} from '@/utils/auth-entry';
 
 export interface BankTransferUnconfiguredStateProps {
     invoiceId: number;
@@ -21,8 +19,6 @@ export function BankTransferUnconfiguredState({
     onClose,
 }: BankTransferUnconfiguredStateProps) {
     const {t, formatCurrency} = useI18n();
-    const {user} = useAuth();
-    const isAdmin = user?.role === 'ROLE_ADMIN';
     const invoiceCode = invoice?.code ?? `#${invoiceId}`;
     const formattedAmount = invoice ? formatCurrency(invoice.amount) : 'theo hóa đơn';
 
@@ -67,15 +63,6 @@ export function BankTransferUnconfiguredState({
                 >
                     {t('payment.contactAdminReconcile')}
                 </Button>
-                {isAdmin && (
-                    <a
-                        href={resolvePortalHref('/admin/billing/plans')}
-                        className="inline-flex min-h-8 items-center gap-1.5 rounded-control border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                    >
-                        <Settings size={14} aria-hidden="true" />
-                        Cấu hình VietQR
-                    </a>
-                )}
                 <Button type="button" variant="outline" size="sm" onClick={onClose}>
                     {t('payment.close')}
                 </Button>

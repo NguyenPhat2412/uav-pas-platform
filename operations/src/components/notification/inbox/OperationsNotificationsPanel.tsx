@@ -38,16 +38,16 @@ export default function NotificationsPage() {
         <OperationsPage permission={null} activeResource="notifications">
             <div className="space-y-4">
                 <UserNotificationPreferencesCard/>
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-                    <FormField id="ops-notif-search" label={t('opsMissions.notifications.searchLabel')} optional={false} className="min-w-[200px] flex-1">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <FormField id="ops-notif-search" label={t('opsMissions.notifications.searchLabel')} optional={false} className="w-full min-w-[200px] sm:max-w-md flex-1">
                         <Input
                             id="ops-notif-search"
                             type="search"
                             placeholder={t('opsMissions.notifications.searchPlaceholder')}
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
-                            leftIcon={<Search size={16} aria-hidden="true"/>}
-                            className="h-[2.25rem] text-[0.8125rem]"
+                            leftIcon={<Search size={15} aria-hidden="true"/>}
+                            className="h-9 border-0 bg-slate-900/[0.04] text-[0.8125rem] hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
                     </FormField>
                     <FormField id="ops-notif-type" label={t('opsMissions.notifications.col.type')} optional={false} className="w-full sm:w-[13rem] lg:shrink-0">
@@ -69,7 +69,7 @@ export default function NotificationsPage() {
                             disabled={busy || loading}
                             title={markAllLabel}
                             aria-label={markAllLabel}
-                            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-transparent text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-900/[0.04] hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <CheckCheck size={16} aria-hidden="true"/>
                         </button>
@@ -169,7 +169,7 @@ export default function NotificationsPage() {
                                                     onClick={() => markOneRead(item.id)}
                                                     title={t('opsMissions.notifications.markOne')}
                                                     aria-label={t('opsMissions.notifications.markOne')}
-                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-primary/25 bg-uav-red-light text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-uav-red-light/75 text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
                                                 >
                                                     <Check size={14} aria-hidden="true"/>
                                                 </button>

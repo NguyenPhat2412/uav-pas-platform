@@ -74,7 +74,7 @@ export default function CustomerNotificationsPage() {
                                 disabled={busy || loading}
                                 title={markAllLabel}
                                 aria-label={markAllLabel}
-                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <CheckCheck size={16} aria-hidden="true"/>
                             </button>
@@ -83,7 +83,7 @@ export default function CustomerNotificationsPage() {
                             href="/customer/profile#notifications"
                             title={prefsLabel}
                             aria-label={prefsLabel}
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                         >
                             <SlidersHorizontal size={15} aria-hidden="true"/>
                         </Link>
@@ -123,7 +123,7 @@ export default function CustomerNotificationsPage() {
                                 <th className="sticky top-0 z-10 w-[10rem] whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
                                     {t('notificationsPage.colTime')}
                                 </th>
-                                <th className="sticky top-0 z-10 w-[4rem] border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-right text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                <th className="sticky top-0 z-10 w-[5.5rem] whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-right text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
                                     {t('notificationsPage.colStatus')}
                                 </th>
                             </tr>
@@ -187,7 +187,7 @@ export default function CustomerNotificationsPage() {
                                                         event.stopPropagation();
                                                         if (!busy) markOneRead(item.id);
                                                     }}
-                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-primary/25 bg-uav-red-light text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-primary/10 text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
                                                 >
                                                     <Check size={14} aria-hidden="true"/>
                                                 </button>

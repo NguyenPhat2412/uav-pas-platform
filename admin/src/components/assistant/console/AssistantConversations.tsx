@@ -44,9 +44,9 @@ export function AssistantConversations({actions}: { actions?: ReactNode } = {}) 
     return <div className="min-w-0 overflow-hidden bg-transparent">
         <form onSubmit={search} aria-label={t('admin.assistantChats.filters')}
               className="flex flex-wrap items-end gap-2.5 pb-4">
-            <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs font-semibold text-muted">{t('admin.assistantChats.search')}
+            <label className="flex min-w-[220px] max-w-sm flex-1 flex-col gap-1 text-xs font-semibold text-muted">{t('admin.assistantChats.search')}
                 <input type="search" value={draft} onChange={e => setDraft(e.target.value)} placeholder={t('admin.assistantChats.searchPlaceholder')}
-                       className="h-9 rounded-control border border-border-input bg-transparent px-2.5 text-[13px] font-normal text-foreground focus:bg-background"/></label>
+                       className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-[13px] font-normal text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"/></label>
             <FilterSelect<AssistantPortal | ''> label={t('admin.assistantChats.portal')} value={filter.portal}
                                                 onChange={portal => setFilter(f => ({...f, portal, page: 0}))}
                                                 options={(['', ...PORTALS] as const).map(p => ({

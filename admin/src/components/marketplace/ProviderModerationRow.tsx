@@ -37,7 +37,7 @@ export function ProviderModerationActions({
         : 'adminCommerce.marketplace.providers.approveBtn');
     const rejectLabel = t(rejectLabelKey);
     const suspendLabel = t('adminCommerce.marketplace.providers.suspendBtn');
-    const iconCls = compact ? 'h-8 w-8 shrink-0 px-0' : 'whitespace-nowrap';
+    const iconCls = compact ? 'relative h-8 w-8 shrink-0 px-0' : 'whitespace-nowrap';
 
     return (
         <div className="grid justify-items-end gap-1.5">
@@ -60,13 +60,13 @@ export function ProviderModerationActions({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant={compact ? 'ghost' : 'outline'}
                         disabled={isPending}
                         leftIcon={compact ? undefined : <XCircle size={14} aria-hidden="true"/>}
                         aria-label={rejectLabel}
                         title={rejectLabel}
                         onClick={() => onModerate('REJECTED')}
-                        className={iconCls}
+                        className={compact ? 'relative h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground' : iconCls}
                     >
                         {compact ? <><XCircle size={14} aria-hidden="true"/><span className="sr-only">{rejectLabel}</span></> : rejectLabel}
                     </Button>
@@ -198,11 +198,11 @@ export function ProviderModerationRow({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         aria-label={inspectLabel}
                         title={inspectLabel}
                         onClick={onInspect}
-                        className="h-8 w-8 shrink-0 px-0"
+                        className="relative h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <Eye size={14} aria-hidden="true"/>
                         <span className="sr-only">{inspectLabel}</span>

@@ -129,7 +129,7 @@ export function AdminMarketplacePayouts() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+                        <div className={`relative max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
                             <table className="w-full min-w-[880px] border-collapse bg-transparent text-left text-[13px]">
                                 <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
                                     <tr>

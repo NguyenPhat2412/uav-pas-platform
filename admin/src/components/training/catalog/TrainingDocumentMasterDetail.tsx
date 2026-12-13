@@ -1,7 +1,7 @@
 'use client';
 
 import {CheckCircle2, Clock, Edit3, Layers} from 'lucide-react';
-import {Badge, Button, Card} from '@/components/ui';
+import {Badge, Button} from '@/components/ui';
 import type {TrainingDocument, TrainingPortalTier} from '@/types/training.types';
 import {MarkdownSopRenderer} from '@/components/training/player/MarkdownSopRenderer';
 import {TrainingCourseAdminPanel} from '@/components/training/editor/TrainingCourseLessonsPanel';
@@ -160,9 +160,9 @@ export function TrainingDocumentMasterDetail({
                                     {manage ? (
                                         <Button
                                             type="button"
-                                            variant="outline"
+                                            variant="ghost"
                                             size="sm"
-                                            className="h-8 w-8 p-0"
+                                            className="h-8 w-8 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                             aria-label="Sửa tài liệu"
                                             title="Sửa tài liệu"
                                             onClick={() => onEditDocument(activeDocument)}
@@ -214,40 +214,38 @@ export function TrainingDocumentMasterDetail({
 
                         {/* Checklist: learners tick it off; admins see it read-only */}
                         {(activeDocument.checklistSteps ?? []).length > 0 && (
-                            <div className="space-y-3 bg-surface-variant/40 p-5">
+                            <div className="space-y-3 bg-surface-variant/30 p-5">
                                 <h3 className="text-sm font-bold text-foreground">
                                     Checklist
                                     {!manage && ` (${activeDocument.checkedSteps?.length ?? 0}/${activeDocument.checklistSteps.length})`}
                                 </h3>
 
-                                <Card className="overflow-hidden p-0">
-                                    <ol className="divide-y divide-border bg-card">
-                                        {activeDocument.checklistSteps.map((stepText, stepIdx) => {
-                                            const checked = (activeDocument.checkedSteps ?? []).includes(stepIdx);
-                                            return manage ? (
-                                                <li key={stepIdx} className="flex items-start gap-3 px-4 py-3 text-sm text-foreground">
-                                                    <span className="w-5 shrink-0 text-muted-foreground">{stepIdx + 1}.</span>
-                                                    {stepText}
-                                                </li>
-                                            ) : (
-                                                <li key={stepIdx}>
-                                                    <label className="flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-variant/60">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={checked}
-                                                            disabled={isProgressPending}
-                                                            onChange={() => onToggleStep(activeDocument, stepIdx)}
-                                                            className="mt-0.5 h-4 w-4 shrink-0 rounded-badge border-border accent-primary"
-                                                        />
-                                                        <span className={`text-sm ${checked ? 'text-foreground' : 'text-muted'}`}>
-                                                            {stepText}
-                                                        </span>
-                                                    </label>
-                                                </li>
-                                            );
-                                        })}
-                                    </ol>
-                                </Card>
+                                <ol className="divide-y divide-border/70 border-t border-border/70 bg-transparent">
+                                    {activeDocument.checklistSteps.map((stepText, stepIdx) => {
+                                        const checked = (activeDocument.checkedSteps ?? []).includes(stepIdx);
+                                        return manage ? (
+                                            <li key={stepIdx} className="flex items-start gap-3 py-3 text-sm text-foreground">
+                                                <span className="w-5 shrink-0 text-muted-foreground">{stepIdx + 1}.</span>
+                                                {stepText}
+                                            </li>
+                                        ) : (
+                                            <li key={stepIdx}>
+                                                <label className="flex cursor-pointer items-start gap-3 rounded-control px-2 py-3 transition-colors hover:bg-slate-900/[0.03]">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        disabled={isProgressPending}
+                                                        onChange={() => onToggleStep(activeDocument, stepIdx)}
+                                                        className="mt-0.5 h-4 w-4 shrink-0 rounded-badge border-border accent-primary"
+                                                    />
+                                                    <span className={`text-sm ${checked ? 'text-foreground' : 'text-muted'}`}>
+                                                        {stepText}
+                                                    </span>
+                                                </label>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
                             </div>
                         )}
                     </>

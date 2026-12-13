@@ -148,12 +148,12 @@ export function CustomerBillingInvoicesCard({
                                         {onSelectInvoice && (
                                             <Button
                                                 type="button"
-                                                variant="outline"
+                                                variant="ghost"
                                                 size="sm"
                                                 onClick={() => onSelectInvoice(inv)}
                                                 aria-label={inv.code}
                                                 title={t('billingPage.invoiceHistory')}
-                                                className="min-h-8 w-8 p-0"
+                                                className="min-h-8 w-8 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                             >
                                                 <Eye size={14} aria-hidden="true" />
                                             </Button>
@@ -161,26 +161,26 @@ export function CustomerBillingInvoicesCard({
                                         {onSendEmail && (
                                             <Button
                                                 type="button"
-                                                variant="outline"
+                                                variant="ghost"
                                                 size="sm"
                                                 isLoading={sendingEmailInvoiceId === inv.id}
                                                 onClick={() => onSendEmail(inv.id)}
                                                 aria-label={t('billingPage.sendEmailAria', {code: inv.code})}
                                                 title={t('billingPage.sendEmail')}
-                                                className="min-h-8 w-8 p-0"
+                                                className="min-h-8 w-8 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                             >
                                                 <Mail size={14} aria-hidden="true" />
                                             </Button>
                                         )}
                                         <Button
                                             type="button"
-                                            variant="outline"
+                                            variant="ghost"
                                             size="sm"
                                             isLoading={downloadingInvoiceId === inv.id}
                                             onClick={() => onDownloadReceipt(inv.id, inv.code)}
                                             aria-label={t('billingPage.downloadPdfAria', {code: inv.code})}
                                             title={t('billingPage.downloadPdf')}
-                                            className="min-h-8 w-8 p-0"
+                                            className="min-h-8 w-8 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                         >
                                             <Download size={14} aria-hidden="true" />
                                         </Button>

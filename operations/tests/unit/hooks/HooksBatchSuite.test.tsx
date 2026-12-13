@@ -116,7 +116,9 @@ describe('HooksBatchSuite', () => {
             },
         } as never);
 
-        const {result} = renderHook(() => useSiteInfo());
+        const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
+        const wrapper = ({children}: {children: ReactNode}) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+        const {result} = renderHook(() => useSiteInfo(), {wrapper});
         await waitFor(() => expect(result.current.loaded).toBe(true));
         expect(result.current.dispatchHotline).toBe('1900-1234');
         expect(result.current.platformFeeRate).toBe(0.12);
@@ -128,19 +130,17 @@ describe('HooksBatchSuite', () => {
         expect(result.current.invoiceDueDays).toBe(7);
 
         // Cached hit on second hook mount
-        const {result: r2} = renderHook(() => useSiteInfo());
+        const {result: r2} = renderHook(() => useSiteInfo(), {wrapper});
         expect(r2.current.dispatchHotline).toBe('1900-1234');
 
-        // Failure fallback when refreshSiteInfo cleared cache
+        // Failure fallback on fresh query client
         refreshSiteInfo();
-        vi.mocked(fetchPublicSiteInfo).mockRejectedValueOnce(new Error('net'));
-        const {result: r3} = renderHook(() => useSiteInfo());
+        const qc2 = new QueryClient({defaultOptions: {queries: {retryDelay: 0}}});
+        const wrapper2 = ({children}: {children: ReactNode}) => <QueryClientProvider client={qc2}>{children}</QueryClientProvider>;
+        vi.mocked(fetchPublicSiteInfo).mockRejectedValue(new Error('net'));
+        const {result: r3} = renderHook(() => useSiteInfo(), {wrapper: wrapper2});
         await waitFor(() => expect(r3.current.loaded).toBe(true));
         expect(r3.current.rfqEnabled).toBe(false);
-
-        // Focus event triggers stale check
-        vi.mocked(fetchPublicSiteInfo).mockResolvedValue({settings: {}} as never);
-        window.dispatchEvent(new Event('focus'));
     });
 
     it('exercises assistant hooks, query keys, save stale invalidation, chat, and delete', async () => {

@@ -56,16 +56,16 @@ export function AdminHome() {
     const alertItems = (alerts.data?.items ?? []).slice(0, LIST_SIZE);
     const missions = pending.data?.content ?? [];
 
-    return <div className="space-y-4">
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 border-t-2 border-t-primary bg-white p-4">
+    return <div className="flex flex-col gap-5">
+        <section className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-                <h1 className="m-0 text-lg font-extrabold tracking-tight text-primary sm:text-xl">
+                <h1 className="m-0 text-lg font-bold tracking-tight text-foreground sm:text-xl">
                     {t('admin.dashboard.home.question')}
                 </h1>
                 {urgent > 0 && can('DASHBOARD_VIEW') && (
                     <Link
                         href="/admin/alerts"
-                        className="inline-flex items-center gap-2 rounded-badge bg-primary px-3 py-1 text-xs font-bold text-white transition hover:opacity-90"
+                        className="inline-flex items-center gap-2 rounded-badge bg-primary px-3 py-1 text-xs font-semibold text-white transition hover:opacity-90"
                     >
                         <span className="h-2 w-2 rounded-full bg-white animate-pulse" aria-hidden="true"/>
                         {t('admin.dashboard.home.attention', {count: urgent})}
@@ -77,7 +77,7 @@ export function AdminHome() {
 
         <HomeWeatherWidget detailsHref="/admin/weather"/>
 
-        <div className="grid grid-cols-1 gap-px border border-rose-200 bg-rose-200 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {can('MISSION_VIEW_ALL') && <HomeColumn title={t('admin.dashboard.home.pending')} count={pending.data?.totalElements}
                                                     href="/operations/dispatch/missions"
                                                     empty={pending.isPending ? t('admin.dashboard.home.loading') : t('admin.dashboard.home.pendingEmpty')}>
@@ -109,18 +109,18 @@ function HomeColumn({title, count, href, empty, children}: {
         {count !== undefined && <span className="rounded-badge bg-primary px-2 py-0.5 text-[11px] font-bold text-white">{count}</span>}
         {href && <ChevronRight size={14} aria-hidden="true"/>}
     </>;
-    return <section className="min-w-0 bg-white p-4">
-        <h2 className="m-0 mb-2 border-b border-rose-100 pb-2 text-xs font-bold uppercase tracking-wider text-primary">
+    return <section className="min-w-0 min-h-[270px] rounded-panel border border-border bg-card p-4">
+        <h2 className="m-0 mb-2 border-b border-border/70 pb-2 text-xs font-semibold uppercase tracking-wider text-foreground">
             {href ? (
                 href.startsWith('/admin') ? (
-                    <Link href={href} className="inline-flex items-center gap-2 hover:underline">{heading}</Link>
+                    <Link href={href} className="inline-flex items-center gap-2 hover:text-primary">{heading}</Link>
                 ) : (
-                    <a href={resolvePortalHref(href)} className="inline-flex items-center gap-2 hover:underline">{heading}</a>
+                    <a href={resolvePortalHref(href)} className="inline-flex items-center gap-2 hover:text-primary">{heading}</a>
                 )
             ) : <span className="inline-flex items-center gap-2">{heading}</span>}
         </h2>
-        {children.length ? <ul className="m-0 list-none divide-y divide-rose-100 p-0">{children}</ul>
-            : <p className="m-0 py-3 text-xs text-primary/65">{empty}</p>}
+        {children.length ? <ul className="m-0 list-none divide-y divide-border/60 p-0">{children}</ul>
+            : <p className="m-0 py-3 text-xs text-muted">{empty}</p>}
     </section>;
 }
 
@@ -129,8 +129,8 @@ function HomeRow({href, icon, label, meta}: { href: string; icon: ReactNode; lab
     const content = <>
         <span className="shrink-0" aria-hidden="true">{icon}</span>
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        {meta && <span className="shrink-0 text-[11px] text-primary/65">{meta}</span>}
-        <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-rose-300 transition-colors group-hover:text-primary"/>
+        {meta && <span className="shrink-0 text-[11px] text-muted">{meta}</span>}
+        <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-slate-300 transition-colors group-hover:text-primary"/>
     </>;
     return <li>
         {href.startsWith('/admin') ? (

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {ChevronDown, CreditCard, LogOut, Store, UserRound} from 'lucide-react';
+import {ChevronDown, CreditCard, GraduationCap, LogOut, Store, UserRound} from 'lucide-react';
 import {Avatar} from '@/components/shared/Avatar';
 import {Button, Card} from '@/components/ui';
 import {useDropdownMenu} from '@/hooks/useDropdownMenu';
@@ -63,6 +63,9 @@ export function CustomerAccountMenu({name, tone = 'light'}: { name: string; tone
                     </Link>
                     <Link role="menuitem" href="/customer/billing" onClick={close} className={itemClass}>
                         <CreditCard size={16} aria-hidden="true"/>{t('account.billing')}
+                    </Link>
+                    <Link role="menuitem" href="/customer/training" onClick={close} className={itemClass}>
+                        <GraduationCap size={16} aria-hidden="true"/>{t('nav.training') !== 'nav.training' ? t('nav.training') : 'Hướng dẫn sử dụng'}
                     </Link>
                     <Link role="menuitem" href="/customer/provider/listings" onClick={close} className={itemClass}>
                         <Store size={16} aria-hidden="true"/>{t('marketplaceShop.sellerStudioTitle')}

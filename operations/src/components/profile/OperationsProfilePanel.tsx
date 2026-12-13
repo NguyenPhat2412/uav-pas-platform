@@ -124,8 +124,8 @@ function OperationsProfileWorkspace() {
                     </CardHeader>
                     <QueryState query={profile}>
                         {profile.data && (
-                            <CardContent className="space-y-[1rem]">
-                                <ul className="m-0 list-none space-y-[0.5rem] border-b border-border/80 pb-[0.875rem] text-[0.8125rem]">
+                            <CardContent className="flex flex-col gap-[1rem]">
+                                <ul className="m-0 flex list-none flex-col gap-[0.5rem] border-b border-border/80 pb-[0.875rem] text-[0.8125rem]">
                                     <li className="flex items-center gap-2.5 text-slate-700">
                                         <AtSign size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
                                         <span className="text-slate-500">{t('admin.profile.username')}:</span>
@@ -190,10 +190,8 @@ function OperationsProfileWorkspace() {
                     </QueryState>
                 </Card>
 
-                <div className="space-y-[1rem] lg:col-span-7">
-                    <div className="overflow-hidden rounded-panel border border-border bg-card">
-                        <TwoFactorSettingsCard/>
-                    </div>
+                <div className="flex flex-col gap-[1rem] lg:col-span-7">
+                    <TwoFactorSettingsCard/>
 
                     {permissionList.length > 0 && (
                         <Card className="rounded-panel border-border bg-card" aria-labelledby="ops-permissions-title">
@@ -216,9 +214,7 @@ function OperationsProfileWorkspace() {
                         </Card>
                     )}
 
-                    <div className="overflow-hidden rounded-panel border border-border bg-card">
-                        <AccountDeletionCard/>
-                    </div>
+                    <AccountDeletionCard/>
                 </div>
             </div>
         </div>

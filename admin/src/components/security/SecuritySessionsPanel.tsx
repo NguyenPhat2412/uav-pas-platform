@@ -139,17 +139,17 @@ export function SecuritySessionsPanel() {
                                     : '—'}</td>
                                 <td className="px-4 py-3">
                                     <div className="flex flex-wrap justify-end gap-1">
-                                        <Button size="sm" variant="outline" disabled={busy} onClick={() => void onRevoke(s)}
+                                        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void onRevoke(s)}
                                                 aria-label={t('adminSecurity.sessions.actions.revoke')}
                                                 title={self ? `${t('adminSecurity.sessions.actions.revoke')} — ${t('adminSecurity.sessions.selfWarning')}` : t('adminSecurity.sessions.actions.revoke')}
-                                                className="h-8 w-8 shrink-0 px-0">
+                                                className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground">
                                             <LogOut size={14} aria-hidden="true"/>
                                         </Button>
                                         {s.twoFactorEnabled && (
-                                            <Button size="sm" variant="outline" disabled={busy} onClick={() => void onReset2fa(s)}
+                                            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void onReset2fa(s)}
                                                     aria-label={t('adminSecurity.sessions.actions.reset2fa')}
                                                     title={t('adminSecurity.sessions.actions.reset2fa')}
-                                                    className="h-8 w-8 shrink-0 px-0">
+                                                    className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground">
                                                 <ShieldOff size={14} aria-hidden="true"/>
                                             </Button>
                                         )}

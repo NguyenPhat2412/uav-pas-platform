@@ -79,10 +79,10 @@ export function HeaderSearch({items, variant = 'header', tone = 'light', placeho
         <div data-hero-search={inHero ? '' : undefined} className={inHero ? 'relative w-full p-1.5' : inDrawer ? 'relative md:hidden' : isDark ? 'relative hidden w-full max-w-md md:block' : 'relative hidden shrink-0 md:block'}>
             {/* Hero: a white field inside a soft grey frame, as on cloud consoles. */}
             <label className={inHero
-                ? 'flex h-12 w-full items-center gap-3 rounded-[10px] border border-slate-200 bg-white px-4 text-slate-400 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_2px_8px_rgb(0_0_0/0.04)] outline-offset-0 ring-[6px] ring-slate-100 focus-within:border-slate-300 focus-within:ring-slate-200/80'
+                ? 'flex h-11 w-full items-center gap-3 rounded-panel bg-slate-900/[0.04] px-4 text-slate-400 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/20'
                 : isDark
-                  ? `flex h-9 items-center gap-2 rounded-control border border-white/15 bg-white/10 px-3 text-white/85 transition-colors hover:bg-white/15 focus-within:border-white/35 focus-within:bg-white/15 ${inDrawer ? 'w-full' : 'w-full'}`
-                  : `flex h-9 items-center gap-2 rounded-control border border-border-input bg-card px-2.5 text-muted focus-within:outline-2 focus-within:outline-primary ${inDrawer ? 'w-full' : 'w-40 xl:w-56 2xl:w-64'}`}>
+                  ? 'flex h-9 w-full items-center gap-2 rounded-control bg-white/12 px-3 text-white/85 transition-colors hover:bg-white/18 focus-within:bg-white/20'
+                  : `flex h-9 items-center gap-2 rounded-control bg-slate-900/[0.04] px-3 text-muted transition-colors hover:bg-slate-900/[0.06] focus-within:bg-card focus-within:ring-2 focus-within:ring-primary/20 ${inDrawer ? 'w-full' : 'w-44 xl:w-56 2xl:w-64'}`}>
                 <Search size={inHero ? 18 : 15} aria-hidden="true"/>
                 <span className="sr-only">{t('shell.search.label')}</span>
                 <input
@@ -123,10 +123,10 @@ export function HeaderSearch({items, variant = 'header', tone = 'light', placeho
                         }
                     }}
                 />
-                {variant === 'header' && <kbd className={`hidden rounded border px-1.5 py-0.5 text-[10px] font-semibold xl:inline ${isDark ? 'border-white/15 bg-white/10 text-white/85' : 'border-border text-slate-400'}`}>⌘K</kbd>}
+                {variant === 'header' && <kbd className={`hidden rounded px-1.5 py-0.5 text-[10px] font-medium xl:inline ${isDark ? 'bg-white/12 text-white/75' : 'bg-slate-900/[0.06] text-slate-500'}`}>⌘K</kbd>}
                 {inHero && <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
-                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">⌘</kbd>
-                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">K</kbd>
+                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge bg-white px-1.5 text-xs font-medium text-slate-500 shadow-2xs">⌘</kbd>
+                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge bg-white px-1.5 text-xs font-medium text-slate-500 shadow-2xs">K</kbd>
                 </span>}
             </label>
             {showList && !inHero && (

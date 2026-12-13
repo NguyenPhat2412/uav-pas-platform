@@ -1,23 +1,26 @@
 'use client';
 
 import {createContext, useContext, useEffect} from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import {usePathname, useRouter} from 'next/navigation';
 import {Menu, ShieldAlert} from 'lucide-react';
 import {AssistantWidget} from '@/components/assistant/widget/AssistantWidget';
 import {CustomerAccountMenu} from '@/components/customer/CustomerAccountMenu';
 import {CustomerNavSidebar} from '@/components/customer/CustomerNavSidebar';
-import {HeaderSearch} from '@/components/layout/HeaderSearch';
+import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
 import {NotificationBell} from '@/components/notification/inbox/NotificationBell';
 import {PortalErrorView} from '@/components/shared/PortalErrorView';
 import {UnifiedFloatingLauncher} from '@/components/shared/UnifiedFloatingLauncher';
 import {WelcomeBack} from '@/components/shared/WelcomeBack';
 import {PublicSupportWidget} from '@/components/support/PublicSupportWidget';
-import {Alert, Button, PageSkeleton, UavLoader} from '@/components/ui';
+import {Alert, Button, LanguageSwitcher, PageSkeleton, UavLoader} from '@/components/ui';
 import {CUSTOMER_SIDEBAR_ROUTES, resolveSidebarActiveItem} from '@/config/sidebar-routes';
 import {useOwnProfile} from '@/hooks/useProfile';
 import {useOrderRealtimeSync} from '@/hooks/useCustomerProjects';
 import {useSidebarController} from '@/hooks/useSidebarController';
 import {CUSTOMER_RECENT_PAGES_KEY, rememberRecentPage} from '@/lib/recent-pages';
+import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {loginEntryForPage} from '@/utils/auth-entry';
@@ -25,6 +28,7 @@ import {loginEntryForPage} from '@/utils/auth-entry';
 // Cấu hình routes của Sidebar Khách hàng (bao gồm /billing, /notifications, v.v.)
 // được tách riêng và quản lý tập trung tại `@/config/sidebar-routes.ts`.
 const navItems = CUSTOMER_SIDEBAR_ROUTES;
+const TOPBAR_NAV_KEYS = new Set(['dashboard', 'services', 'missions', 'weather']);
 
 export function AppShell({children}: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -46,6 +50,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
 
     const name = profile.data?.fullName || user?.fullName || user?.username || t('common.appTitle');
     const visibleNav = navItems.filter(item => !item.permission || (permissionsReady && can(item.permission)));
+    const topbarNav = visibleNav.filter(item => TOPBAR_NAV_KEYS.has(item.key));
     const activeNav = resolveSidebarActiveItem(visibleNav, pathname);
     const searchItems = visibleNav.map(item => {
         const translated = t(`nav.${item.key}`);
@@ -63,62 +68,91 @@ export function AppShell({children}: { children: React.ReactNode }) {
     }, [activeHref]);
 
     return (
-        <div className="flex min-h-dvh bg-[var(--uav-sidebar-bg)] text-foreground">
+        <div className="flex min-h-dvh flex-col bg-background text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
                 href="#content"
             >
                 {t('common.skipToContent')}
             </a>
+            {/* Mobile-only slide-over drawer; desktop uses the clean horizontal topbar below. */}
             <CustomerNavSidebar
                 sidebar={sidebar}
                 visibleNav={visibleNav}
                 activeNav={activeNav}
                 searchItems={searchItems}
             />
-            <div className="flex min-w-0 flex-1 flex-col bg-[var(--uav-sidebar-bg)]" inert={open}>
-                <header className="sticky top-0 z-30 flex min-h-[3.25rem] items-center justify-between gap-3 bg-[var(--uav-sidebar-bg)] px-3 text-white sm:px-5">
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <Button
-                            ref={menuButton}
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="inline-flex h-8 w-8 border-0 bg-transparent p-0 text-white/85 hover:bg-white/10 lg:hidden"
-                            aria-label={t('shell.openNavigation')}
-                            aria-controls="customer-navigation"
-                            aria-expanded={open}
-                            onClick={() => setOpen(true)}
-                        >
-                            <Menu size={18}/>
-                        </Button>
-                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-white/75">
-                            <span className="hidden xl:inline">UAV PAS</span>
-                            <span className="hidden xl:inline">/</span>
-                            <span className={activeNav ? 'hidden xl:inline' : 'truncate font-semibold text-white'}>{t('shell.customerSection')}</span>
-                            {activeNav && (
-                                <>
-                                    <span className="hidden xl:inline">/</span>
-                                    <strong className="truncate font-semibold text-white">
-                                        {t(`nav.${activeNav.key}`) !== `nav.${activeNav.key}`
-                                            ? t(`nav.${activeNav.key}`)
-                                            : activeNav.defaultLabel}
-                                    </strong>
-                                </>
-                            )}
+            <div className="flex min-w-0 flex-1 flex-col" inert={open}>
+                <header className="sticky top-0 z-30 border-b border-border bg-white/90 backdrop-blur-md">
+                    <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+                        <div className="flex min-w-0 items-center gap-6">
+                            <div className="flex shrink-0 items-center gap-2.5">
+                                <Button
+                                    ref={menuButton}
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="inline-flex h-8 w-8 border-0 bg-transparent p-0 text-slate-600 hover:bg-slate-100 hover:text-foreground lg:hidden"
+                                    aria-label={t('shell.openNavigation')}
+                                    aria-controls="customer-navigation"
+                                    aria-expanded={open}
+                                    onClick={() => setOpen(true)}
+                                >
+                                    <Menu size={18}/>
+                                </Button>
+                                <Link
+                                    href="/customer/dashboard"
+                                    className="flex shrink-0 items-center gap-2 whitespace-nowrap text-foreground"
+                                    aria-label="UAV PAS"
+                                >
+                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-primary/10 p-1">
+                                        <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={20} height={20} className="h-5 w-5 object-contain"/>
+                                    </span>
+                                    <span className="text-[14px] font-semibold tracking-tight text-foreground">UAV PAS</span>
+                                </Link>
+                            </div>
+
+                            <nav aria-label={t('shell.customerSection')} className="hidden items-center gap-1 lg:flex">
+                                {topbarNav.map(item => {
+                                    const translated = t(`nav.${item.key}`);
+                                    const label = (translated && translated !== `nav.${item.key}` ? translated : item.defaultLabel) || item.key;
+                                    const active = item.href === activeNav?.href;
+                                    return (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            aria-current={active ? 'page' : undefined}
+                                            className={cn(
+                                                'relative inline-flex shrink-0 items-center rounded-control px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors',
+                                                active
+                                                    ? 'bg-slate-900/[0.06] font-semibold text-foreground'
+                                                    : 'text-slate-600 hover:bg-slate-900/[0.04] hover:text-foreground',
+                                            )}
+                                        >
+                                            {label}
+                                            {active && (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="absolute inset-x-2.5 -bottom-[11px] h-[2px] rounded-full bg-primary"
+                                                />
+                                            )}
+                                        </Link>
+                                    );
+                                })}
+                            </nav>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                            <PortalSwitcher currentPortal="customer" variant="header"/>
+                            <LanguageSwitcher tone="light" iconOnly/>
+                            <NotificationBell viewAllHref="/customer/notifications" tone="light"/>
+                            <CustomerAccountMenu name={name} tone="light"/>
                         </div>
                     </div>
-                    <div className="hidden min-w-0 flex-1 justify-center md:flex">
-                        <HeaderSearch items={searchItems} tone="dark"/>
-                    </div>
-                    <div className="flex shrink-0 flex-1 items-center justify-end gap-2">
-                        <NotificationBell viewAllHref="/customer/notifications" tone="dark"/>
-                        <CustomerAccountMenu name={name} tone="dark"/>
-                    </div>
                 </header>
-                <div className="flex min-w-0 flex-1 flex-col bg-background lg:mr-[0.5rem] lg:rounded-t-[0.875rem] overflow-x-clip">
+                <div className="flex min-w-0 flex-1 flex-col bg-background overflow-x-clip">
                     <WelcomeBack/>
-                    <main id="content" className="flex w-full flex-1 flex-col bg-white pb-20 outline-none" tabIndex={-1}>
+                    <main id="content" className="mx-auto flex w-full max-w-7xl flex-1 flex-col outline-none" tabIndex={-1}>
                         {children}
                     </main>
                     <PublicSupportWidget mode="portal" hideLauncher/>

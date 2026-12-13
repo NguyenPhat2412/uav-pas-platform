@@ -166,7 +166,6 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 documents
                         .findByIdAndProviderId(documentId, providerId)
                         .orElseThrow(() -> SystemException.notFound("DOCUMENT_NOT_FOUND"));
-        requireNotSelf(provider, adminUsername);
         String cleanNote = trimOrNull(request.reviewerNote());
         if (request.status() == ProviderDocumentStatus.REJECTED && cleanNote == null) {
             throw SystemException.badRequest(
@@ -176,6 +175,22 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
         doc.setStatus(request.status());
         doc.setReviewerNote(truncate(cleanNote, 500));
         ProviderDocument saved = documents.save(doc);
+        if (saved.getStatus() == ProviderDocumentStatus.REJECTED
+                && provider.getVerificationStatus() == ProviderVerificationStatus.VERIFIED) {
+            List<ProviderDocument> allDocs =
+                    documents.findByProviderIdOrderByCreatedAtDesc(providerId);
+            if (!MarketplaceProviderOperations.unapprovedRequiredDocuments(provider, allDocs)
+                    .isEmpty()) {
+                provider.setVerificationStatus(ProviderVerificationStatus.REJECTED);
+                provider.setVerifiedAt(null);
+                provider.setVerifiedBy(null);
+                if (cleanNote != null) {
+                    provider.setReviewNote(truncate(cleanNote, 500));
+                }
+                providers.save(provider);
+                pausePublishedListings(provider.getId());
+            }
+        }
         recordAudit(
                 adminUsername,
                 "PROVIDER_DOCUMENT",
@@ -291,7 +306,6 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 providers
                         .findById(providerId)
                         .orElseThrow(() -> SystemException.notFound("PROVIDER_NOT_FOUND"));
-        requireNotSelf(provider, adminUsername);
         ProviderVerificationStatus from = provider.getVerificationStatus();
         if (!PROVIDER_TRANSITIONS.getOrDefault(from, Set.of()).contains(request.status())) {
             throw SystemException.conflict(
@@ -321,14 +335,11 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 wallet.setProvider(provider);
                 wallets.save(wallet);
             }
-        } else if (request.status() == ProviderVerificationStatus.SUSPENDED) {
-            for (MarketplaceListing l :
-                    listings.findByProviderIdOrderByCreatedAtDesc(provider.getId())) {
-                if (l.getModerationStatus() == ListingModerationStatus.PUBLISHED) {
-                    l.setModerationStatus(ListingModerationStatus.PAUSED);
-                    listings.save(l);
-                }
-            }
+        } else if (request.status() == ProviderVerificationStatus.SUSPENDED
+                || request.status() == ProviderVerificationStatus.REJECTED) {
+            provider.setVerifiedAt(null);
+            provider.setVerifiedBy(null);
+            pausePublishedListings(provider.getId());
         }
         ProviderProfile saved = providers.save(provider);
         recordAudit(
@@ -362,9 +373,6 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
         MarketplaceListing listing =
                 listings.findWithDetailsById(listingId)
                         .orElseThrow(() -> SystemException.notFound("LISTING_NOT_FOUND"));
-        if (listing.getProvider() != null) {
-            requireNotSelf(listing.getProvider(), adminUsername);
-        }
         ListingModerationStatus from = listing.getModerationStatus();
         if (!LISTING_TRANSITIONS.getOrDefault(from, Set.of()).contains(request.status())) {
             throw SystemException.conflict(
@@ -380,7 +388,7 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 && listing.getProvider().getVerificationStatus()
                         != ProviderVerificationStatus.VERIFIED) {
             throw SystemException.conflict(
-                    "Đối tác sở hữu tin đăng chưa được xác minh KYC (VERIFIED). Vui lòng duyệt hồ sơ Đối tác trước.",
+                    "Đối tác sở hữu tin đăng chưa được xác minh hồ sơ. Vui lòng duyệt hồ sơ đối tác trước.",
                     "PROVIDER_NOT_VERIFIED");
         }
         listing.setModerationStatus(request.status());
@@ -639,16 +647,6 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                             ListingModerationStatus.REJECTED,
                                     Set.of(ListingModerationStatus.REJECTED));
 
-    private static void requireNotSelf(ProviderProfile provider, String adminUsername) {
-        if (provider.getUser() != null
-                && adminUsername != null
-                && adminUsername.equalsIgnoreCase(provider.getUser().getUsername())) {
-            throw SystemException.forbidden(
-                    "Không được tự thẩm định hồ sơ hoặc tin đăng của chính mình.",
-                    "SELF_MODERATION_FORBIDDEN");
-        }
-    }
-
     private void requireVerifiable(ProviderProfile provider) {
         List<ProviderDocument> docs =
                 documents.findByProviderIdOrderByCreatedAtDesc(provider.getId());
@@ -699,6 +697,15 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
 
     private static String noteSuffix(String note) {
         return note != null ? " — Ghi chú: " + note : "";
+    }
+
+    private void pausePublishedListings(Long providerId) {
+        for (MarketplaceListing l : listings.findByProviderIdOrderByCreatedAtDesc(providerId)) {
+            if (l.getModerationStatus() == ListingModerationStatus.PUBLISHED) {
+                l.setModerationStatus(ListingModerationStatus.PAUSED);
+                listings.save(l);
+            }
+        }
     }
 
     private void recordAudit(String username, String resource, String resourceId, String detail) {

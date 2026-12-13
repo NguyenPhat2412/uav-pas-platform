@@ -65,15 +65,17 @@ export function AdminFleetMapPanel() {
         </p>
 
         <QueryState query={query}>{query.data && <>
-            <div className="grid gap-px border border-rose-200 bg-rose-200 [&>*]:border-0 lg:grid-cols-[320px_minmax(0,1fr)]">
-                <section className="flex max-h-[560px] flex-col border border-rose-200 bg-white lg:max-h-none lg:h-[max(560px,calc(100dvh-14.5rem))]" aria-label={t('admin.fleetMap.listLabel')}>
-                    <label className="relative block border-b border-rose-100 p-3">
-                        <span className="sr-only">{t('admin.fleetMap.search')}</span>
-                        <Search size={15} className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-primary/60" aria-hidden="true"/>
-                        <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('admin.fleetMap.search')}
-                               className="h-9 w-full border border-rose-200 pl-9 pr-3 text-[13px] focus:border-primary focus:outline-none"/>
-                    </label>
-                    <ul className="m-0 flex-1 list-none divide-y divide-rose-100 overflow-y-auto p-0">
+            <div className="grid gap-3 lg:grid-cols-[320px_minmax(0,1fr)]">
+                <section className="flex max-h-[560px] flex-col rounded-panel border border-border bg-white lg:max-h-none lg:h-[max(560px,calc(100dvh-14.5rem))]" aria-label={t('admin.fleetMap.listLabel')}>
+                    <div className="border-b border-border p-3">
+                        <label className="relative block">
+                            <span className="sr-only">{t('admin.fleetMap.search')}</span>
+                            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"/>
+                            <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('admin.fleetMap.search')}
+                                   className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pl-9 pr-3 text-[13px] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"/>
+                        </label>
+                    </div>
+                    <ul className="m-0 flex-1 list-none divide-y divide-border/70 overflow-y-auto p-0">
                         {visible.length ? [...located, ...unlocated].map(u => <li key={u.id}>
                             <button type="button" onClick={() => setSelectedId(u.id)} aria-pressed={u.id === selectedId}
                                     className={cn('flex w-full items-start gap-3 border-l-[3px] px-3 py-2.5 text-left hover:bg-rose-50/50',
@@ -91,13 +93,13 @@ export function AdminFleetMapPanel() {
                             </button>
                         </li>) : <li className="p-6 text-center text-[13px] text-primary/70">{t('admin.fleetMap.emptyFilter')}</li>}
                     </ul>
-                    <footer className="border-t border-rose-100 px-3 py-2 text-[11.5px] text-primary/75">
+                    <footer className="border-t border-border px-3 py-2 text-[11.5px] text-primary/75">
                         {t('admin.fleetMap.summary', {located: located.length, total: visible.length})}
                     </footer>
                 </section>
-                <section className="relative isolate min-h-[420px] border border-rose-200 bg-white lg:h-[max(560px,calc(100dvh-14.5rem))]">
+                <section className="relative isolate min-h-[420px] rounded-panel border border-border bg-white lg:h-[max(560px,calc(100dvh-14.5rem))]">
                     <FleetMap uavs={visible} stations={query.data.stations} selectedId={selectedId} onSelect={setSelectedId} labels={labels}/>
-                    <ul className="absolute bottom-3 left-3 z-[400] m-0 flex list-none flex-wrap gap-x-3 gap-y-1 border border-rose-200 bg-white/95 px-3 py-2 text-[11px] text-primary">
+                    <ul className="absolute bottom-3 left-3 z-[400] m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-control border border-border bg-white/95 px-3 py-2 text-[11px] text-primary">
                         {uavStatuses.map(s => <li key={s} className="flex items-center gap-1.5">
                             <span className="h-2.5 w-2.5 rounded-full" style={{background: uavStatusColor[s]}} aria-hidden="true"/>{displayLabel(s)}</li>)}
                         <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 border-2 border-primary bg-white" aria-hidden="true"/>
@@ -129,8 +131,8 @@ function UavDetail({uav, where, onClose, formatDate}: {
         [t('admin.fleetMap.field.position'), where],
         [t('admin.fleetMap.field.lastMaintenance'), formatDate(uav.lastMaintenanceAt)],
     ];
-    return <section className="border border-rose-200 bg-white" aria-labelledby="fleet-uav-title">
-        <header className="flex items-center justify-between gap-3 border-b border-rose-100 bg-uav-red-light/50 px-4 py-3">
+    return <section className="rounded-panel border border-border bg-white" aria-labelledby="fleet-uav-title">
+        <header className="flex items-center justify-between gap-3 border-b border-border bg-slate-50/70 px-4 py-3">
             <h2 id="fleet-uav-title" className="text-[15px] font-bold text-primary">{uav.model}</h2>
             <div className="flex items-center gap-2">
                 <Link href="/admin/uavs" className="text-xs font-semibold text-primary hover:underline">{t('admin.fleetMap.editInOperations')}</Link>

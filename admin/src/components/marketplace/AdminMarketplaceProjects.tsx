@@ -143,7 +143,7 @@ export function AdminMarketplaceProjects() {
                         />
                     ) : (
                         <>
-                            <div className="max-h-[calc(100dvh-265px)] overflow-auto">
+                            <div className="relative max-h-[calc(100dvh-265px)] overflow-auto">
                                 <table className="w-full min-w-[780px] border-collapse bg-transparent text-left text-[13px]">
                                     <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
                                         <tr>
@@ -213,18 +213,18 @@ export function AdminMarketplaceProjects() {
                                                                 href={`/admin/marketplace/orders?projectId=${project.id}`}
                                                                 aria-label={t('adminCommerce.marketplace.projects.viewOrdersBtn')}
                                                                 title={t('adminCommerce.marketplace.projects.viewOrdersBtn')}
-                                                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border bg-surface-container-low text-on-surface transition-colors hover:border-slate-400"
+                                                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                                                             >
                                                                 <ClipboardList size={14} aria-hidden="true"/>
                                                             </Link>
                                                             <Button
                                                                 type="button"
                                                                 size="sm"
-                                                                variant="outline"
+                                                                variant="ghost"
                                                                 aria-label={t('adminCommerce.marketplace.projects.inspectBtn')}
                                                                 title={t('adminCommerce.marketplace.projects.inspectBtn')}
                                                                 onClick={() => setSelectedProject(project)}
-                                                                className="h-8 w-8 shrink-0 px-0"
+                                                                className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                                             >
                                                                 <Eye size={14} aria-hidden="true"/>
                                                             </Button>

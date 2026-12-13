@@ -85,17 +85,17 @@ function Missions() {
             />
 
             {/* Search + Project Filter + Book Service CTA */}
-            <div className="flex flex-wrap items-center gap-[0.625rem]">
-                <label className="relative min-w-[12.5rem] flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+                <label className="relative min-w-[12.5rem] max-w-md flex-1">
                     <span className="sr-only">{t('missions.search')}</span>
-                    <Search size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-[0.75rem] -translate-y-1/2 text-slate-400"/>
+                    <Search size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input
                         type="search"
                         aria-label={t('missions.search')}
                         placeholder={t('missions.searchPlaceholder')}
                         value={filters.search}
                         onChange={e => setFilters(missionListFilters(e.target.value, filters.status))}
-                        className="h-[2.125rem] w-full rounded-control border border-border-input bg-card pr-[0.75rem] pl-[2.125rem] text-[0.8125rem] text-foreground outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                 </label>
 
@@ -107,7 +107,7 @@ function Missions() {
                             setProjectId(e.target.value ? Number(e.target.value) : '');
                             setFilters(v => ({...v, page: 0}));
                         }}
-                        className="h-[2.125rem] appearance-none rounded-control border border-border-input bg-card pl-[0.75rem] pr-[2rem] text-[0.75rem] font-semibold text-foreground outline-none focus:border-primary"
+                        className="h-9 appearance-none rounded-control border-0 bg-slate-900/[0.04] pl-3 pr-8 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     >
                         <option value="">{t('marketplaceShop.allProjects')}</option>
                         {projects.map(p => (
@@ -119,13 +119,13 @@ function Missions() {
                 )}
 
                 {filtered && (
-                    <Button variant="secondary" onClick={resetFilters} aria-label={t('missions.clearFilters')} title={t('missions.clearFilters')} className="h-10 w-10 p-0">
+                    <Button variant="ghost" onClick={resetFilters} aria-label={t('missions.clearFilters')} title={t('missions.clearFilters')} className="h-9 w-9 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground">
                         <RotateCcw size={14} aria-hidden="true"/>
                     </Button>
                 )}
 
                 {can('MISSION_CREATE') && (
-                    <Link href="/customer/services" aria-label={t('marketplaceShop.subscribeForProject')} title={t('marketplaceShop.subscribeForProject')} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary-hover">
+                    <Link href="/customer/services" aria-label={t('marketplaceShop.subscribeForProject')} title={t('marketplaceShop.subscribeForProject')} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(171,37,35,0.2)] transition-colors hover:bg-primary-hover">
                         <Plus size={16} aria-hidden="true"/>
                     </Link>
                 )}
@@ -226,11 +226,11 @@ function Missions() {
                                                         </Link>
                                                         {can('MISSION_CREATE') && (
                                                             <Button
-                                                                variant="secondary"
+                                                                variant="ghost"
                                                                 disabled={cloningId !== null}
                                                                 aria-label={cloningId === mission.id ? t('capabilities.clone.cloning') : t('capabilities.clone.action')}
                                                                 title={cloningId === mission.id ? t('capabilities.clone.cloning') : t('capabilities.clone.action')}
-                                                                className="h-8 w-8 p-0"
+                                                                className="h-8 w-8 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                                                 onClick={async () => {
                                                                     setCloningId(mission.id);
                                                                     const cloned = await actions.clone.mutateAsync(mission.id).catch(() => null);

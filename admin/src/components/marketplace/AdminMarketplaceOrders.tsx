@@ -136,7 +136,7 @@ export function AdminMarketplaceOrders() {
                                 value={search}
                                 onChange={e => { setSearch(e.target.value); setPage(0); }}
                                 placeholder={t('adminCommerce.marketplace.orders.searchPlaceholder')}
-                                className="h-9 w-full rounded-control border border-border bg-transparent pr-3 pl-8 text-xs font-medium text-foreground focus:bg-background"
+                                className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-xs font-medium text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             />
                         </label>
                         <input
@@ -146,13 +146,13 @@ export function AdminMarketplaceOrders() {
                             value={projectId}
                             onChange={e => { setProjectId(e.target.value.replace(/\D/g, '')); setPage(0); }}
                             placeholder={t('adminCommerce.marketplace.orders.projectPlaceholder')}
-                            className="h-9 w-full rounded-control border border-border bg-transparent px-3 text-xs font-medium text-foreground tabular-nums focus:bg-background"
+                            className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground placeholder:text-slate-400 tabular-nums outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
                         <select
                             aria-label={t('adminCommerce.marketplace.orders.providerFilter')}
                             value={providerId}
                             onChange={e => { setProviderId(e.target.value); setPage(0); }}
-                            className="h-9 w-full rounded-control border border-border bg-transparent px-3 text-xs font-medium text-foreground"
+                            className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         >
                             <option value="">{t('adminCommerce.marketplace.orders.allProviders')}</option>
                             {verifiedProviders.map(p => (
@@ -179,7 +179,7 @@ export function AdminMarketplaceOrders() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`max-h-[calc(100dvh-290px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+                        <div className={`relative max-h-[calc(100dvh-290px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
                             <table className="w-full min-w-[860px] border-collapse bg-transparent text-left text-[13px]">
                                 <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
                                     <tr>
@@ -261,11 +261,11 @@ export function AdminMarketplaceOrders() {
                                                 <Button
                                                     type="button"
                                                     size="sm"
-                                                    variant="outline"
+                                                    variant="ghost"
                                                     aria-label={t('adminCommerce.marketplace.orders.detailBtn')}
                                                     title={t('adminCommerce.marketplace.orders.detailBtn')}
                                                     onClick={() => setSelectedOrder(order)}
-                                                    className="h-8 w-8 shrink-0 px-0"
+                                                    className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                                 >
                                                     <Eye size={14} aria-hidden="true"/>
                                                 </Button>

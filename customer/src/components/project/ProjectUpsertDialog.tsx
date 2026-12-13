@@ -102,14 +102,14 @@ export function ProjectUpsertDialog({
                     </button>
                 </header>
 
-                <div className="flex-1 space-y-3.5 overflow-y-auto p-4 sm:p-5">
+                <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5 [&>*]:shrink-0">
                     {errorText && (
                         <Alert variant="error" role="alert" className="text-xs">
                             {errorText}
                         </Alert>
                     )}
 
-                    <label className="block space-y-1 text-xs font-semibold text-slate-800">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-800">
                         <span>{t('marketplaceShop.projectName')}<RequiredMark/></span>
                         <input
                             type="text"
@@ -117,11 +117,11 @@ export function ProjectUpsertDialog({
                             value={name}
                             onChange={e => setName(e.target.value)}
                             placeholder={t('marketplaceShop.projectNamePlaceholder')}
-                            className="h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-primary"
+                            className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-[0.8125rem] font-normal text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
                         />
                     </label>
 
-                    <label className="block space-y-1 text-xs font-semibold text-slate-800">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-800">
                         <span>{t('marketplaceShop.projectProvince')}<RequiredMark/></span>
                         <ProvinceSelect
                             required
@@ -131,23 +131,23 @@ export function ProjectUpsertDialog({
                         />
                     </label>
 
-                    <label className="block space-y-1 text-xs font-semibold text-slate-800">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-800">
                         <span>{t('marketplaceShop.projectNote')}<OptionalMark/></span>
                         <textarea
                             rows={2}
                             value={note}
                             onChange={e => setNote(e.target.value)}
                             placeholder={t('marketplaceShop.projectNotePlaceholder')}
-                            className="w-full rounded-control border border-slate-300 bg-white p-3 text-sm font-normal text-slate-900 outline-none focus:border-primary"
+                            className="w-full rounded-control border border-border-input bg-card px-3 py-2 text-[0.8125rem] font-normal text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
                         />
                     </label>
 
-                    <div className="space-y-2 border-t border-slate-100 pt-2">
+                    <div className="flex flex-col gap-2">
                         <button
                             type="button"
                             aria-expanded={showMap}
                             onClick={() => setShowMap(v => !v)}
-                            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-slate-200 bg-slate-50 px-3 text-xs font-semibold whitespace-nowrap text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-1.5 rounded-control bg-slate-900/[0.04] px-3 text-xs font-semibold whitespace-nowrap text-slate-700 hover:bg-slate-900/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             <MapPin size={14} className="text-primary" aria-hidden="true"/>
                             <span>{t('marketplaceShop.stepArea')}</span>
@@ -163,7 +163,7 @@ export function ProjectUpsertDialog({
                     <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
                         {t('common.cancel')}
                     </Button>
-                    <Button type="submit" isLoading={busy} disabled={busy} className="min-h-11 px-5 whitespace-nowrap">
+                    <Button type="submit" size="sm" isLoading={busy} disabled={busy} className="px-4 whitespace-nowrap">
                         {t('common.save')}
                     </Button>
                 </footer>

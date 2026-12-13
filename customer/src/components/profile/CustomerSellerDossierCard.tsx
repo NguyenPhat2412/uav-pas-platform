@@ -109,7 +109,7 @@ export function CustomerSellerDossierCard() {
                                 href="/customer/provider/listings"
                                 aria-label={t('publicSite.profileHub.sellerManageListings')}
                                 title={t('publicSite.profileHub.sellerManageListings')}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-slate-300 bg-white text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                             >
                                 <Package size={15} aria-hidden="true"/>
                             </Link>
@@ -117,7 +117,7 @@ export function CustomerSellerDossierCard() {
                                 href="/customer/provider/wallet"
                                 aria-label={t('publicSite.profileHub.sellerOpenWallet')}
                                 title={t('publicSite.profileHub.sellerOpenWallet')}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-slate-300 bg-white text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                             >
                                 <Wallet size={15} aria-hidden="true"/>
                             </Link>

@@ -14,19 +14,19 @@
     --uav-color-blue-light: #f4f4f5;
     --uav-color-brand: #ab2523;
     --uav-color-surface: #ffffff;
-    --uav-color-canvas: #f8fafc;
-    --uav-color-text: #0f172a;
-    --uav-color-text-secondary: #475569;
-    --uav-color-muted: #64748b;
-    --uav-color-border: #e2e8f0;
-    --uav-color-input-border: #cbd5e1;
-    --uav-sidebar-bg: #8c1715;
-    --uav-sidebar-border: rgba(255, 255, 255, 0.16);
-    --uav-color-danger: #b91c1c;
-    --uav-color-danger-hover: #991b1b;
+    --uav-color-canvas: #fafafa;
+    --uav-color-text: #111827;
+    --uav-color-text-secondary: #52525b;
+    --uav-color-muted: #71717a;
+    --uav-color-border: #eaeaea;
+    --uav-color-input-border: #e2e8f0;
+    --uav-sidebar-bg: #fafafa;
+    --uav-sidebar-border: #eaeaea;
+    --uav-color-danger: #dc2626;
+    --uav-color-danger-hover: #b91c1c;
     --uav-color-danger-light: #fef2f2;
-    --uav-color-success: #3f3f46;
-    --uav-color-success-light: #f4f4f5;
+    --uav-color-success: #15803d;
+    --uav-color-success-light: #f0fdf4;
     --uav-color-warning: #a16207;
     --uav-color-warning-light: #fefce8;
     --uav-font-sans: var(--font-inter), 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -43,8 +43,8 @@
     --card-foreground: var(--uav-color-text);
     --muted: var(--uav-color-text-secondary);
     --muted-foreground: var(--uav-color-muted);
-    --border: #e2e8f0;
-    --input-border: #cbd5e1;
+    --border: #eaeaea;
+    --input-border: #e2e8f0;
     --ring: var(--uav-color-primary);
     --primary: var(--uav-color-primary);
     --primary-hover: var(--uav-color-primary-hover);
@@ -55,12 +55,12 @@
     --danger: #dc2626;
     --danger-hover: #8b0000;
     --danger-foreground: #ffffff;
-    --success: #475569;
-    --warning: #f59e0b;
-    --surface-variant: #f1f3f5;
-    --surface-dim: #f3f4f6;
+    --success: #15803d;
+    --warning: #d97706;
+    --surface-variant: #f4f4f5;
+    --surface-dim: #f4f4f5;
     --surface-container-low: #fafafa;
-    --outline: #9ca3af;
+    --outline: #a1a1aa;
 
     /* Toast Semantic Variables */
     --toast-success-border: #475569;
@@ -144,10 +144,10 @@
 
 /* The signed-in portals use a softer, Apple-like scale. Set on <html> so dialogs portalled to <body> follow it too. */
 :root[data-portal] {
-    --radius-panel: 0.75rem;
+    --radius-panel: 0.625rem;
     --radius-control: 0.5rem;
-    --radius-badge: 0.25rem;
-    --radius-overlay: 1rem;
+    --radius-badge: 0.375rem;
+    --radius-overlay: 0.75rem;
 }
 
 /*
@@ -262,7 +262,7 @@
 :root[data-portal] :is(#workspace, #content) .rounded-panel.border,
 :root[data-portal] :is(#workspace, #content) .rounded-panel[class*="border-"] {
     border-color: var(--border);
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.03);
 }
 
 :root[data-portal] :is(#workspace, #content) .rounded-panel {
@@ -311,6 +311,23 @@
 /* Fields inside a bordered wrapper (search boxes) let the wrapper carry the shape. */
 :root[data-portal] :is(#workspace, #content) label[class~="border"] > input {
     border-radius: 0;
+}
+
+/* Linear-style borderless search inputs across all signed-in portals. */
+:root[data-portal] :is(#workspace, #content, [role="dialog"]) input[type="search"] {
+    border-color: transparent;
+    background-color: rgb(15 23 42 / 0.04);
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+:root[data-portal] :is(#workspace, #content, [role="dialog"]) input[type="search"]:hover {
+    background-color: rgb(15 23 42 / 0.06);
+}
+
+:root[data-portal] :is(#workspace, #content, [role="dialog"]) input[type="search"]:focus {
+    background-color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 0 0 2px rgb(171 37 35 / 0.16);
 }
 
 /* Native selects: regular weight (labels around them are bold) and one consistent chevron. */
@@ -392,9 +409,9 @@
  * weights (bold/extra-bold/black read as semibold), and segmented tabs on a light grey track.
  */
 :root[data-portal] {
-    --uav-color-text: #1f1f1f;
-    --uav-color-text-secondary: #5f5f5f;
-    --uav-color-muted: #7a7a7a;
+    --uav-color-text: #111827;
+    --uav-color-text-secondary: #52525b;
+    --uav-color-muted: #71717a;
 }
 
 :root[data-portal] :is(#workspace, #content, header, aside) :is(.font-bold, .font-extrabold, .font-black) {
@@ -405,20 +422,21 @@
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.125rem;
-    width: auto;
+    width: fit-content;
+    max-width: 100%;
     padding: 0.1875rem;
-    background: #f2f2f2;
+    background: #f4f4f5;
     border: 0;
     border-radius: var(--radius-control);
 }
 
 :root[data-portal] :is(#workspace, #content, [role="dialog"]) [role="tab"] {
     margin: 0;
-    padding: 0.375rem 0.75rem;
+    padding: 0.3125rem 0.6875rem;
     border: 0 !important;
     border-radius: calc(var(--radius-control) - 0.125rem);
     background: transparent;
-    color: #5f5f5f;
+    color: #52525b;
     font-weight: 500;
     transition: background-color 180ms cubic-bezier(0.32, 0.72, 0, 1),
         color 180ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -426,9 +444,9 @@
 }
 
 :root[data-portal] :is(#workspace, #content, [role="dialog"]) [role="tab"][aria-selected="true"] {
-    background: #fff;
-    color: #1f1f1f;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
 }
 
 /*

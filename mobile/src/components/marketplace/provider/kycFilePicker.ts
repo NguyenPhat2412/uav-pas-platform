@@ -8,6 +8,21 @@ export const KYC_MAX_BYTES = 25_000_000;
 
 export type PickedKycFile = {uri: string; fileName: string; mimeType: string; fileSize?: number | null};
 
+function normalizeKycMime(rawMime?: string | null, fileName?: string | null, fromCompatiblePhoto = false): string {
+    const cleaned = (rawMime ?? '').trim().toLowerCase();
+    if (cleaned === 'image/jpg' || cleaned === 'image/pjpeg') return 'image/jpeg';
+    if (fromCompatiblePhoto && (cleaned === 'image/heic' || cleaned === 'image/heif' || cleaned === '')) {
+        return 'image/jpeg';
+    }
+    if (cleaned) return cleaned;
+    const lowerName = (fileName ?? '').toLowerCase();
+    if (lowerName.endsWith('.pdf')) return 'application/pdf';
+    if (lowerName.endsWith('.png')) return 'image/png';
+    if (lowerName.endsWith('.webp')) return 'image/webp';
+    if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) return 'image/jpeg';
+    return '';
+}
+
 function checked(file: PickedKycFile): PickedKycFile {
     if (!KYC_MIME_TYPES.includes(file.mimeType)) throw new Error('Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc tệp PDF.');
     if (file.fileSize != null && file.fileSize > KYC_MAX_BYTES) throw new Error('Tệp vượt quá 25 MB. Vui lòng chọn tệp nhỏ hơn.');
@@ -29,10 +44,11 @@ export async function pickKycPhoto(): Promise<PickedKycFile | null> {
     });
     const asset = result.canceled ? undefined : result.assets?.[0];
     if (!asset) return null;
+    const fileName = (asset.fileName || `kyc-${Date.now()}.jpg`).replace(/\.hei[cf]$/i, '.jpg');
     return checked({
         uri: asset.uri,
-        fileName: (asset.fileName || `kyc-${Date.now()}.jpg`).replace(/\.hei[cf]$/i, '.jpg'),
-        mimeType: asset.mimeType || 'image/jpeg',
+        fileName,
+        mimeType: normalizeKycMime(asset.mimeType, fileName, true),
         fileSize: asset.fileSize,
     });
 }
@@ -43,10 +59,11 @@ export async function pickKycPdf(): Promise<PickedKycFile | null> {
     const result = await DocumentPicker.getDocumentAsync({type: KYC_MIME_TYPES, copyToCacheDirectory: true});
     const asset = result.canceled ? undefined : result.assets?.[0];
     if (!asset) return null;
+    const fileName = asset.name || `kyc-${Date.now()}.pdf`;
     return checked({
         uri: asset.uri,
-        fileName: asset.name || `kyc-${Date.now()}.pdf`,
-        mimeType: asset.mimeType || (/\.pdf$/i.test(asset.name ?? '') ? 'application/pdf' : ''),
+        fileName,
+        mimeType: normalizeKycMime(asset.mimeType, fileName, false),
         fileSize: asset.size,
     });
 }

@@ -124,13 +124,13 @@ export function BankTransferBody({
                         </span>
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
                             isLoading={isChecking}
                             onClick={() => void onCheckNow()}
                             aria-label={t('payment.checkNow')}
                             title={t('payment.checkNow')}
-                            className="h-7 w-7 shrink-0 bg-white p-0"
+                            className="h-7 w-7 shrink-0 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.06] hover:text-foreground"
                         >
                             <RefreshCw size={13} aria-hidden="true" />
                         </Button>

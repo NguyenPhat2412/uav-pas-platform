@@ -33,15 +33,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
         const variants = {
             primary:
-                'bg-primary text-primary-foreground hover:bg-primary-hover',
+                'bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(171,37,35,0.2)] hover:bg-primary-hover',
             secondary:
-                'bg-secondary-container text-on-surface hover:bg-secondary-fixed-dim',
+                'bg-slate-100 text-foreground hover:bg-slate-200/80',
             outline:
-                'bg-transparent border border-border-input text-on-surface hover:bg-slate-900/[0.04] active:bg-slate-900/[0.07]',
+                'bg-white border border-border text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-slate-50 active:bg-slate-100/80',
             ghost:
-                'bg-transparent text-primary hover:bg-surface-container-low',
+                'bg-transparent text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground',
             danger:
-                'bg-danger text-danger-foreground hover:bg-danger-hover',
+                'bg-danger text-danger-foreground shadow-[0_1px_2px_rgba(220,38,38,0.2)] hover:bg-danger-hover',
         };
 
         return (

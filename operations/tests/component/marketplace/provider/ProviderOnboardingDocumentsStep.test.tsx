@@ -92,7 +92,7 @@ describe('ProviderOnboardingDocumentsStep (per-type rows)', () => {
         fireEvent.change(screen.getByLabelText(withLabel('imageInputAria', 'INSURANCE_POLICY')), {
             target: {files: [new File(['x'], 'bh.png', {type: 'image/png'})]},
         });
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('DOCUMENT_FILE_REQUIRED'));
+        await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('opsMarketplace.onboarding.documents.errors.uploadFailed'));
         await waitFor(() => expect(props.onDiscardUpload).toHaveBeenCalledWith(42));
     });
 

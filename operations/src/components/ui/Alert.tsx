@@ -31,7 +31,7 @@ export const Alert: React.FC<AlertProps> = ({
         <div
             role="alert"
             className={cn(
-                'w-full p-4 rounded-panel border border-l-4 flex items-start gap-3 transition-colors',
+                'w-full p-3.5 rounded-control border-0 border-l-4 flex items-start gap-3 transition-colors',
                 variants[variant],
                 className
             )}

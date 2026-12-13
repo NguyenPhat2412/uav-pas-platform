@@ -59,7 +59,7 @@ export function ServicesPageView() {
                 </div>
             </section>
 
-            <Suspense fallback={null}>
+            <Suspense fallback={<section aria-busy="true" className="min-h-[920px] border-b border-slate-200 bg-white py-6 sm:py-12"/>}>
                 <PublicMarketplaceCatalog/>
             </Suspense>
 

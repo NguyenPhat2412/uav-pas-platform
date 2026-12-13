@@ -138,13 +138,16 @@ describe('ProviderOnboardingScreen: 3-step KYC', () => {
             {documentType: 'PILOT_CERTIFICATE', title: LABEL.PILOT_CERTIFICATE, documentNumber: undefined, mediaAssetId: 99},
         );
 
-        // Creating the document fails -> the stored file is discarded, error shown
+        // Creating the document fails with a raw dev code -> stored file is discarded, friendly fallback shown (never raw code)
         vi.mocked(h.mutations.addDocument.mutateAsync).mockRejectedValueOnce(new Error('DOCUMENT_FILE_REQUIRED'));
         vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
             canceled: false, assets: [{uri: 'file:///tmp/ins.jpg', fileName: 'ins.jpg', mimeType: 'image/jpeg'}],
         } as never);
         fireEvent.click(typeRow('INSURANCE_POLICY').getByRole('button', {name: 'Tải ảnh'}));
-        await waitFor(() => expect(toast.show).toHaveBeenCalledWith('DOCUMENT_FILE_REQUIRED', 'error'));
+        await waitFor(() =>
+            expect(toast.show).toHaveBeenCalledWith('Không thể lưu thay đổi. Vui lòng kiểm tra thông tin.', 'error'),
+        );
+        expect(toast.show).not.toHaveBeenCalledWith('DOCUMENT_FILE_REQUIRED', 'error');
         expect(h.mutations.discardDocumentUpload.mutateAsync).toHaveBeenCalledWith(99);
 
         // Client-side checks: permission, type, size -> nothing uploaded

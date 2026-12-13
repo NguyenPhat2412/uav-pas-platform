@@ -72,7 +72,7 @@ export function AvatarEditor({name, variant = 'card'}: { name: string; variant?:
                         title={uploadLabel}
                         onClick={() => input.current?.click()}
                         disabled={busy !== null}
-                        className="absolute right-1 bottom-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-slate-100 text-slate-800 shadow-sm transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="absolute right-1 bottom-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-slate-100 text-slate-800 shadow-sm ring-2 ring-white transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <Camera size={16} aria-hidden="true"/>
                     </button>
@@ -83,7 +83,7 @@ export function AvatarEditor({name, variant = 'card'}: { name: string; variant?:
                             title={removeLabel}
                             disabled={busy !== null}
                             onClick={() => void run('remove', () => avatar.remove.mutateAsync(), 'avatar.removed')}
-                            className="absolute top-1 right-1 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-white/95 text-slate-600 shadow-sm transition-colors hover:bg-red-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
+                            className="absolute top-1 right-1 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-white/95 text-slate-600 shadow-sm ring-2 ring-white transition-colors hover:bg-red-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             <Trash2 size={13} aria-hidden="true"/>
                         </button>
@@ -139,8 +139,8 @@ export function AvatarEditor({name, variant = 'card'}: { name: string; variant?:
                                 <Button
                                     type="button"
                                     size="sm"
-                                    variant="outline"
-                                    className="h-9 w-9 p-0"
+                                    variant="ghost"
+                                    className="h-9 w-9 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                     aria-label={busy === 'remove' ? t('avatar.removing') : t('avatar.remove')}
                                     title={busy === 'remove' ? t('avatar.removing') : t('avatar.remove')}
                                     disabled={busy !== null}

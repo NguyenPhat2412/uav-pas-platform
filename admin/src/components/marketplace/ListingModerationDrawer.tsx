@@ -131,7 +131,7 @@ export function ListingModerationDrawer({
             />
 
             {(listing.equipmentSpecs || listing.deliverablesSummary || listing.description) && (
-                <section className="space-y-2.5 rounded-panel border border-border bg-slate-50/70 p-4 text-xs">
+                <section className="flex flex-col gap-2.5 rounded-panel bg-slate-900/[0.03] p-4 text-xs">
                     {listing.equipmentSpecs && (
                         <div className="flex items-start gap-2">
                             <Wrench size={14} className="mt-0.5 shrink-0 text-muted" aria-hidden="true"/>
@@ -160,41 +160,39 @@ export function ListingModerationDrawer({
                 <p className="m-0 text-xs text-muted">{t('adminCommerce.marketplace.listings.awaitingResubmit')}</p>
             )}
             {canModerate && (LISTING_MODERATION_ACTIONS[listing.moderationStatus]?.length ?? 0) > 0 && (
-                <section className="uav-bezel">
-                    <div className="uav-bezel-core space-y-3 p-4">
-                        <div className="flex flex-wrap items-end gap-3">
-                            <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-on-surface">
-                                <span className="block">
-                                    {t('adminCommerce.marketplace.listings.noteLabel')}
-                                    <OptionalMark/>
-                                </span>
-                                <input
-                                    type="text"
-                                    value={noteValue}
-                                    onChange={e => onNoteChange(e.target.value)}
-                                    placeholder={t('adminCommerce.marketplace.listings.notePlaceholder')}
-                                    className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-normal"
-                                />
-                            </label>
-                            <label className="mb-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-on-surface">
-                                <input
-                                    type="checkbox"
-                                    checked={isFeatured}
-                                    onChange={e => onFeaturedChange(e.target.checked)}
-                                    className="h-4 w-4 accent-primary"
-                                />
-                                <Sparkles size={13} className="text-amber-500" aria-hidden="true"/>
-                                {t('adminCommerce.marketplace.listings.featuredLabel')}
-                            </label>
-                        </div>
-                        <ListingModerationActions
-                            status={listing.moderationStatus}
-                            featuredChanged={isFeatured !== Boolean(listing.featured)}
-                            isPending={isPending}
-                            error={error}
-                            onModerate={onModerate}
-                        />
+                <section className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-end gap-3">
+                        <label className="flex min-w-[200px] flex-1 flex-col gap-1.5 text-xs font-semibold text-on-surface">
+                            <span className="block">
+                                {t('adminCommerce.marketplace.listings.noteLabel')}
+                                <OptionalMark/>
+                            </span>
+                            <input
+                                type="text"
+                                value={noteValue}
+                                onChange={e => onNoteChange(e.target.value)}
+                                placeholder={t('adminCommerce.marketplace.listings.notePlaceholder')}
+                                className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-normal"
+                            />
+                        </label>
+                        <label className="mb-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-on-surface">
+                            <input
+                                type="checkbox"
+                                checked={isFeatured}
+                                onChange={e => onFeaturedChange(e.target.checked)}
+                                className="h-4 w-4 accent-primary"
+                            />
+                            <Sparkles size={13} className="text-amber-500" aria-hidden="true"/>
+                            {t('adminCommerce.marketplace.listings.featuredLabel')}
+                        </label>
                     </div>
+                    <ListingModerationActions
+                        status={listing.moderationStatus}
+                        featuredChanged={isFeatured !== Boolean(listing.featured)}
+                        isPending={isPending}
+                        error={error}
+                        onModerate={onModerate}
+                    />
                 </section>
             )}
         </Drawer>

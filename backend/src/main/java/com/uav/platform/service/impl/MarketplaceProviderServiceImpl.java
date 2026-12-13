@@ -573,7 +573,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
         ProviderProfile profile = requireMyProfile(username);
         if (profile.getVerificationStatus() != ProviderVerificationStatus.VERIFIED) {
             throw SystemException.forbidden(
-                    "Hồ sơ Đối tác cần được Quản trị viên xác minh (VERIFIED) để thực hiện nghiệp vụ này.",
+                    "Hồ sơ đối tác cần được quản trị viên xác minh để thực hiện thao tác này.",
                     "PROVIDER_NOT_VERIFIED");
         }
         return profile;

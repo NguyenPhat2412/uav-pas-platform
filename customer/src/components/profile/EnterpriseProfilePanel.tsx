@@ -65,7 +65,7 @@ export function EnterpriseProfilePanel({hideTwoFactor = false}: { hideTwoFactor?
                                 type="button"
                                 aria-label={t('enterprise.edit')}
                                 title={t('enterprise.edit')}
-                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-slate-600 transition-colors hover:bg-slate-900/[0.05] hover:text-slate-900"
                                 onClick={() => {
                                     setErrors({});
                                     setDraft(billingProfileDraftFromDetail(profile));

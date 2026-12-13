@@ -109,11 +109,11 @@ export function AirspaceOverviewMap({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         onClick={fitAllZones}
                         aria-label={t('airspace.admin.map.fitAll')}
                         title={t('airspace.admin.map.fitAll')}
-                        className="h-8 w-8 shrink-0 bg-white px-0 text-slate-700"
+                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <Maximize2 size={13} aria-hidden="true" />
                     </Button>
@@ -240,12 +240,12 @@ export function AirspaceDraftMap({
                             <Button
                                 type="button"
                                 size="sm"
-                                variant="outline"
+                                variant="ghost"
                                 disabled={polygonPoints.length === 0}
                                 onClick={handleUndoVertex}
                                 aria-label={t('airspace.admin.map.undoVertex')}
                                 title={t('airspace.admin.map.undoVertex')}
-                                className="h-7 w-7 shrink-0 bg-white px-0"
+                                className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                             >
                                 <RotateCcw size={12} aria-hidden="true" />
                             </Button>

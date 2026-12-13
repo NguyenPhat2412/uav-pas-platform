@@ -131,9 +131,9 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
     const brandLabel = `UAV PAS · ${t('shell.operationsTitle')}`;
 
     return (
-        <div className="flex min-h-dvh bg-[var(--uav-sidebar-bg)] text-foreground">
+        <div className="flex min-h-dvh bg-background text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
                 href="#workspace"
             >
                 {t('shell.skipToContent')}
@@ -142,40 +142,40 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                 ref={rail}
                 id="portal-navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col bg-[var(--uav-sidebar-bg)] py-[0.625rem] text-white transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
+                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col border-r border-border bg-[var(--uav-sidebar-bg)] py-[0.625rem] text-foreground transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
                     railCollapsed ? 'w-[3.75rem] px-[0.375rem]' : 'w-[min(16.5rem,85vw)] px-[0.625rem] lg:w-[14rem]',
                     open ? 'translate-x-0 shadow-2xl' : 'invisible pointer-events-none -translate-x-full lg:visible lg:pointer-events-auto lg:translate-x-0',
                 )}
             >
-                <div className={cn('mb-[0.5rem] flex items-center border-b border-white/10 pb-[0.5rem]', railCollapsed ? 'flex-col justify-center gap-[0.375rem]' : 'justify-between gap-[0.375rem]')}>
+                <div className={cn('mb-[0.5rem] flex items-center border-b border-border pb-[0.5rem]', railCollapsed ? 'flex-col justify-center gap-[0.375rem]' : 'justify-between gap-[0.375rem]')}>
                     <Link
                         href="/operations/overview"
-                        className={cn('flex items-center gap-[0.5rem] p-0 min-w-0', railCollapsed && 'justify-center')}
+                        className={cn('flex items-center gap-[0.5rem] p-0 min-w-0 text-foreground', railCollapsed && 'justify-center')}
                         onClick={() => setOpen(false)}
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('ops-brand', brandLabel)}
                     >
-                        <span className="flex items-center justify-center bg-white p-[0.125rem] rounded-control shadow-xs overflow-hidden shrink-0">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={24} height={24} className="w-[1.5rem] h-[1.5rem] object-contain"/>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-control bg-primary/10 p-1 overflow-hidden shrink-0">
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={20} height={20} className="h-5 w-5 object-contain"/>
                         </span>
                         {!railCollapsed && (
                             <span className="flex flex-col leading-tight truncate">
-                                <strong className="text-[0.8125rem] font-bold text-white truncate">UAV PAS</strong>
-                                <small className="text-[0.6875rem] text-white/75 font-medium truncate">{t('shell.operationsTitle')}</small>
+                                <strong className="text-[0.8125rem] font-semibold text-foreground truncate">UAV PAS</strong>
+                                <small className="text-[0.6875rem] text-muted font-medium truncate">{t('shell.operationsTitle')}</small>
                             </span>
                         )}
                     </Link>
                     <button
                         type="button"
-                        className="rail-close lg:hidden inline-flex h-[2rem] w-[2rem] shrink-0 items-center justify-center rounded-control text-white/85 hover:bg-white/10"
+                        className="rail-close lg:hidden inline-flex h-[2rem] w-[2rem] shrink-0 items-center justify-center rounded-control text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
                         <X size={15}/>
                     </button>
                 </div>
-                <div className="mb-[0.5rem] border-b border-white/10 pb-[0.625rem] md:hidden">
-                    <HeaderSearch variant="drawer" tone="dark" items={visibleNav.map(item => ({href: item.href, label: getNavLabel(item), group: t(`operationsNavGroups.${item.group}`)}))}/>
+                <div className="mb-[0.5rem] border-b border-border pb-[0.625rem] md:hidden">
+                    <HeaderSearch variant="drawer" tone="light" items={visibleNav.map(item => ({href: item.href, label: getNavLabel(item), group: t(`operationsNavGroups.${item.group}`)}))}/>
                 </div>
                 <nav ref={navList} aria-label={t('shell.operationsSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-1.5' : 'gap-0.5')}>
                     {navGroups.map(group => {
@@ -223,9 +223,9 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                         );
                     })}
                 </nav>
-                <div className="mt-2 shrink-0 space-y-1.5 border-t border-white/10 pt-2">
+                <div className="mt-2 shrink-0 flex flex-col gap-1.5 border-t border-border pt-2">
                     <PortalSwitcher currentPortal="operations" variant="sidebar" collapsed={railCollapsed}/>
-                    <LanguageSwitcher tone="dark" placement="up" align="left" iconOnly={railCollapsed} className="w-full"/>
+                    <LanguageSwitcher tone="light" placement="up" align="left" iconOnly={railCollapsed} className="w-full"/>
                 </div>
                 <CollapsedNavFlyoutPortal controller={flyout} onNavigate={() => setOpen(false)}/>
             </aside>
@@ -236,42 +236,39 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                     onClick={() => setOpen(false)}
                 />
             )}
-            <div className="flex min-w-0 flex-1 flex-col bg-[var(--uav-sidebar-bg)]" inert={open}>
-                <header className="sticky top-0 z-30 flex min-h-[3.25rem] items-center justify-between gap-3 bg-[var(--uav-sidebar-bg)] px-3 text-white sm:px-5">
+            <div className="flex min-w-0 flex-1 flex-col bg-background" inert={open}>
+                <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-white/90 px-4 text-foreground backdrop-blur-md sm:px-6">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <button
                             ref={menuButton}
                             aria-controls="portal-navigation"
-                            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-control text-white/85 hover:bg-white/10"
+                            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground"
                             aria-label={t('shell.openNavigation')}
                             aria-expanded={open}
                             onClick={() => setOpen(true)}
                         >
                             <Menu size={18}/>
                         </button>
-                        <div className="flex min-w-0 items-center gap-[0.375rem] whitespace-nowrap text-[0.8125rem] text-white/75">
+                        <div className="flex min-w-0 items-center gap-[0.375rem] whitespace-nowrap text-[0.8125rem] text-muted">
                             <span className="hidden xl:inline">UAV PAS</span>
-                            <span className="hidden xl:inline">/</span>
+                            <span className="hidden xl:inline text-slate-300">/</span>
                             <span className="hidden xl:inline">{t('shell.operationsSection')}</span>
                             {activeNav && (
                                 <>
-                                    <span className="hidden xl:inline">/</span>
-                                    <strong className="truncate font-semibold text-white">{getNavLabel(activeNav)}</strong>
+                                    <span className="hidden xl:inline text-slate-300">/</span>
+                                    <strong className="truncate font-semibold text-foreground">{getNavLabel(activeNav)}</strong>
                                 </>
                             )}
                         </div>
                     </div>
-                    <div className="hidden min-w-0 flex-1 justify-center md:flex">
-                        <HeaderSearch tone="dark" items={visibleNav.map(item => ({href: item.href, label: getNavLabel(item), group: t(`operationsNavGroups.${item.group}`)}))}/>
-                    </div>
-                    <div className="flex shrink-0 flex-1 items-center justify-end gap-2">
-                        <NotificationBell tone="dark"/>
-                        <AccountMenu portal="operations" tone="dark"/>
+                    <div className="flex shrink-0 items-center justify-end gap-1.5">
+                        <NotificationBell tone="light"/>
+                        <AccountMenu portal="operations" tone="light"/>
                     </div>
                 </header>
-                <div className="flex min-w-0 flex-1 flex-col bg-background lg:mr-[0.5rem] lg:rounded-t-[0.875rem] overflow-x-clip">
+                <div className="flex min-w-0 flex-1 flex-col bg-background overflow-x-clip">
                     <WelcomeBack/>
-                    <main id="workspace" className="flex w-full flex-1 flex-col bg-white pb-20 outline-none" tabIndex={-1}>
+                    <main id="workspace" className="flex w-full flex-1 flex-col bg-background pb-20 outline-none" tabIndex={-1}>
                         {children}
                     </main>
                     <OperationsSupportQuickDock hideLauncher/>

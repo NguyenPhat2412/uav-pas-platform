@@ -119,14 +119,23 @@ export function ProviderKycDrawer({
             ),
         },
         {
-            label: t('adminCommerce.marketplace.providerStatus.VERIFIED'),
+            label: t('adminCommerce.marketplace.providers.review.step3'),
             value:
-                provider.verifiedBy && provider.verifiedAt
+                provider.verificationStatus === 'VERIFIED' && provider.verifiedBy && provider.verifiedAt
                     ? t('adminCommerce.marketplace.providers.verifiedInfo', {
                           by: provider.verifiedBy,
                           at: formatDate(provider.verifiedAt),
                       })
-                    : t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`),
+                    : (
+                        <span className="space-y-1">
+                            <span className="block">{t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`)}</span>
+                            {provider.reviewNote ? (
+                                <span className="block text-[0.75rem] font-normal text-[#ab2523]">
+                                    {t('adminCommerce.marketplace.providers.reviewNoteCurrent', {note: provider.reviewNote})}
+                                </span>
+                            ) : null}
+                        </span>
+                    ),
         },
     ];
 
@@ -136,12 +145,12 @@ export function ProviderKycDrawer({
             title={t('adminCommerce.marketplace.providers.drawerTitle', {name: sanitizeMarketplaceText(provider.displayName)})}
             onClose={onClose}
         >
-            <div className="space-y-[1.25rem]">
+            <div className="flex flex-col gap-[1.25rem]">
                 <ol
                     aria-label={t('adminCommerce.marketplace.providers.review.stepsAria')}
                     className="m-0 flex flex-col list-none items-stretch gap-[0.5rem] p-0 sm:flex-row sm:items-center"
                 >
-                    {steps.map((s, idx) => {
+                    {steps.flatMap((s, idx) => {
                         const current = s.num === step;
                         const pillCls = current
                             ? 'border-[#ab2523] bg-[#ab2523] text-white shadow-xs'
@@ -153,8 +162,8 @@ export function ProviderKycDrawer({
                             : s.done
                               ? 'bg-[#ab2523] text-white'
                               : 'bg-slate-100 text-muted';
-                        return (
-                            <li key={s.num} className="flex min-w-0 flex-1 items-center gap-[0.5rem]">
+                        const items = [
+                            <li key={s.num} className="flex min-w-0 flex-1">
                                 <button
                                     type="button"
                                     aria-current={current ? 'step' : undefined}
@@ -173,16 +182,21 @@ export function ProviderKycDrawer({
                                         </span>
                                     </span>
                                 </button>
-                                {idx < steps.length - 1 && (
-                                    <ArrowRight size={14} aria-hidden="true" className={`hidden shrink-0 sm:block ${s.done ? 'text-[#ab2523]/60' : 'text-slate-300'}`}/>
-                                )}
-                            </li>
-                        );
+                            </li>,
+                        ];
+                        if (idx < steps.length - 1) {
+                            items.push(
+                                <li key={`sep-${s.num}`} aria-hidden="true" className="hidden shrink-0 items-center sm:flex">
+                                    <ArrowRight size={14} className={s.done ? 'text-[#ab2523]/60' : 'text-slate-300'}/>
+                                </li>,
+                            );
+                        }
+                        return items;
                     })}
                 </ol>
 
                 {step === 1 && (
-                    <section className="space-y-[0.75rem]">
+                    <section className="flex flex-col gap-[0.75rem]">
                         <h3 className="m-0 flex items-center gap-[0.5rem] text-[0.875rem] font-semibold text-foreground">
                             <ShieldCheck size={15} className="text-[#ab2523]" aria-hidden="true"/>
                             {t('adminCommerce.marketplace.providers.sectionProfile')}
@@ -221,9 +235,13 @@ export function ProviderKycDrawer({
                         provider={provider}
                         canModerate={canModerate}
                         isModeratingDoc={isModeratingDoc}
+                        isModeratingProvider={isPending}
+                        noteValue={noteValue}
                         error={error}
+                        onNoteChange={onNoteChange}
                         onOpenDoc={onOpenDoc}
                         onModerateDoc={onModerateDoc}
+                        onModerateProvider={onModerate}
                         onAppendReason={handleAppendReason}
                     />
                 )}

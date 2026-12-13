@@ -54,7 +54,12 @@ export function normalizeCode(input: string): string {
 
 export const RESEND_COOLDOWN_SECONDS = 60;
 
-/** A known error code in the app language (customerAuth.errors.*), else the backend's localized message. */
+const RAW_CODE_RE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:\s*:.*)?$/;
+const TECHNICAL_ERROR_RE =
+    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|org\.|java\.|com\.)/i;
+const ENUM_PAREN_RE = /\s*\((?:VERIFIED|PENDING_REVIEW|REJECTED|SUSPENDED|DRAFT|PUBLISHED|PAUSED|APPROVED|PENDING|IN_FLIGHT|IN_PROGRESS)\)/g;
+
+/** A known error code in the app language (customerAuth.errors.*), else a clean user-facing message (never dev/network errors). */
 export function signInErrorText(error: unknown, t: (key: string) => string): string {
     const {code, message} = (error ?? {}) as { code?: string; message?: string };
     if (code) {
@@ -62,7 +67,11 @@ export function signInErrorText(error: unknown, t: (key: string) => string): str
         const text = t(key);
         if (text !== key) return text;
     }
-    return message && message.trim() ? message : t('customerAuth.errors.default');
+    if (typeof message === 'string') {
+        const cleaned = message.trim().replace(ENUM_PAREN_RE, '');
+        if (cleaned && !RAW_CODE_RE.test(cleaned) && !TECHNICAL_ERROR_RE.test(cleaned)) return cleaned;
+    }
+    return t('customerAuth.errors.default');
 }
 
 /** Joins Apple's first-sign-in givenName and familyName tokens into a clean display name, or undefined when absent. */

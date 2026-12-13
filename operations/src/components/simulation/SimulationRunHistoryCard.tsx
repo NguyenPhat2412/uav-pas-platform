@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import React, {useMemo} from 'react';
 import {History} from 'lucide-react';
-import {Card, CardContent, CardHeader, CardTitle, StatusBadge} from '@/components/ui';
+import {StatusBadge} from '@/components/ui';
 import {DataTable, type TableColumn, type TableFilter} from '@/components/data/DataTable';
 import {EmptyState} from '@/components/data/WorkspaceState';
 import {useI18n} from '@/providers/I18nContext';
@@ -120,26 +120,22 @@ export function SimulationRunHistoryCard({runs, num, formatDate}: SimulationRunH
     ], [t]);
 
     return (
-        <Card>
-            <CardHeader className="px-4 py-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <History size={16} className="text-uav-blue" aria-hidden="true"/>
-                    {t('simulation.history.title')}
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4">
-                {runs.length === 0 ? (
-                    <EmptyState title={t('simulation.history.empty')}/>
-                ) : (
-                    <DataTable
-                        data={runs}
-                        columns={columns}
-                        filters={filters}
-                        label={t('simulation.history.title')}
-                        pageSize={10}
-                    />
-                )}
-            </CardContent>
-        </Card>
+        <section className="space-y-3" aria-labelledby="simulation-run-history-heading">
+            <h3 id="simulation-run-history-heading" className="m-0 flex items-center gap-2 text-sm font-bold text-slate-900">
+                <History size={16} className="text-uav-blue" aria-hidden="true"/>
+                {t('simulation.history.title')}
+            </h3>
+            {runs.length === 0 ? (
+                <EmptyState title={t('simulation.history.empty')}/>
+            ) : (
+                <DataTable
+                    data={runs}
+                    columns={columns}
+                    filters={filters}
+                    label={t('simulation.history.title')}
+                    pageSize={10}
+                />
+            )}
+        </section>
     );
 }

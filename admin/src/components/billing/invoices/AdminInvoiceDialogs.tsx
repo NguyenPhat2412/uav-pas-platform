@@ -169,7 +169,7 @@ export function ConfirmBankTransferDialog({
                     </Button>
                 </header>
 
-                <dl className="m-0 space-y-1.5 rounded-control border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                <dl className="m-0 flex flex-col gap-1.5 rounded-control bg-slate-900/[0.03] p-3.5 text-xs">
                     <div className="flex justify-between gap-2">
                         <dt className="text-slate-500">Mã hóa đơn</dt>
                         <dd className="m-0 font-mono font-bold text-slate-900">{invoice.code}</dd>

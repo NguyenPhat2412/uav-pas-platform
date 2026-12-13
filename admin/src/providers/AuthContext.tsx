@@ -25,7 +25,7 @@ export function AuthProvider({children}: { children: ReactNode }) {
         queryKey: ['session', user?.id ?? 'anonymous', 'permissions'],
         queryFn: ({signal}) => apiClient.get<string[]>(API_ROUTES.permissions.me, {signal}),
         enabled: !!user,
-        staleTime: 0,
+        staleTime: 10_000,
         refetchInterval: 15_000,
         refetchOnWindowFocus: true,
         // One retry absorbs a blip; a background failure after that keeps the last good set (see below).

@@ -35,8 +35,14 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
 
     if (analyticsQuery.isLoading) {
         return (
-            <section className="space-y-3">
-                <div className="h-28 animate-pulse rounded-panel bg-slate-200/60" />
+            <section className="space-y-4 bg-transparent" aria-busy="true">
+                <div className="h-5 w-72 animate-pulse rounded bg-slate-200/70" />
+                <div className="grid grid-cols-2 gap-[0.75rem] sm:grid-cols-4">
+                    {[0, 1, 2, 3].map(idx => (
+                        <div key={idx} className="h-[74px] animate-pulse rounded-panel border border-border bg-slate-100/80" />
+                    ))}
+                </div>
+                <div className="h-[260px] animate-pulse rounded-panel bg-slate-100/70" />
             </section>
         );
     }
@@ -198,8 +204,8 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                     {onSelectUav && (
                                                         <Button
                                                             size="sm"
-                                                            variant="outline"
-                                                            className="h-8 w-8 shrink-0 p-0"
+                                                            variant="ghost"
+                                                            className="h-8 w-8 shrink-0 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                                             aria-label={inspectLabel}
                                                             title={inspectLabel}
                                                             onClick={() => onSelectUav(item.uavId, 'maintenance')}

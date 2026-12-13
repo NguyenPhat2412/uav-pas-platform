@@ -23,7 +23,7 @@ export function FormField({
             {label && (
                 <label
                     htmlFor={id}
-                    className={cn('block text-xs font-semibold text-on-surface', labelClassName)}
+                    className={cn('block text-xs font-medium text-foreground', labelClassName)}
                 >
                     <span>
                         {stripFieldLabelMarker(label)}
@@ -59,7 +59,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                 {label && (
                     <label
                         htmlFor={fieldId}
-                        className="block text-xs font-semibold text-on-surface mb-1.5"
+                        className="mb-1.5 block text-xs font-medium text-foreground"
                     >
                         {stripFieldLabelMarker(label)}
                         <FieldLabelMark
@@ -76,8 +76,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                     aria-invalid={error ? true : undefined}
                     aria-describedby={describedBy}
                     className={cn(
-                        'min-w-0 w-full h-11 pl-3 pr-9 appearance-none rounded-control bg-card text-sm text-on-surface transition-colors duration-150 outline-none focus:outline-2 focus:outline-ring border border-border-input disabled:bg-slate-100 disabled:text-slate-500',
-                        error && 'border-danger focus:outline-danger',
+                        'h-[2.25rem] min-w-0 w-full appearance-none rounded-control border border-border-input bg-card pl-3 pr-8 text-[0.8125rem] text-foreground transition-colors duration-150 outline-none focus:border-primary focus:ring-2 focus:ring-ring/20 disabled:bg-slate-100 disabled:text-slate-500',
+                        error && 'border-danger focus:border-danger focus:ring-danger/20',
                         className
                     )}
                     {...props}
@@ -106,7 +106,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                 {label && (
                     <label
                         htmlFor={fieldId}
-                        className="block text-xs font-semibold text-on-surface mb-1.5"
+                        className="mb-1.5 block text-xs font-medium text-foreground"
                     >
                         {stripFieldLabelMarker(label)}
                         <FieldLabelMark
@@ -124,8 +124,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                     aria-invalid={error ? true : undefined}
                     aria-describedby={describedBy}
                     className={cn(
-                        'min-w-0 w-full px-3.5 py-2.5 rounded-control bg-card text-sm text-on-surface placeholder:text-outline transition-colors duration-150 outline-none focus:outline-2 focus:outline-ring border border-border-input disabled:bg-slate-100 disabled:text-slate-500',
-                        error && 'border-danger focus:outline-danger',
+                        'min-w-0 w-full rounded-control border border-border-input bg-card px-3 py-2 text-[0.8125rem] text-foreground placeholder:text-outline transition-colors duration-150 outline-none focus:border-primary focus:ring-2 focus:ring-ring/20 disabled:bg-slate-100 disabled:text-slate-500',
+                        error && 'border-danger focus:border-danger focus:ring-danger/20',
                         className
                     )}
                     {...props}

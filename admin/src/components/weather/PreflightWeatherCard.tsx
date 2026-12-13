@@ -174,7 +174,7 @@ export function PreflightWeatherCard({assessment, isPending, isError, emptyMessa
                                                             onClick={() => onSelectWindow(win.startTime)}
                                                             title={t('weather.preflight.useWindow')}
                                                             aria-label={t('weather.preflight.useWindow')}
-                                                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control border border-sky-200 bg-sky-50 text-uav-blue transition-colors hover:bg-uav-blue hover:text-white"
+                                                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control border-0 bg-slate-900/[0.04] text-slate-600 transition-colors hover:bg-primary hover:text-white"
                                                         >
                                                             <Check size={13} aria-hidden="true"/>
                                                         </button>

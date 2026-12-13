@@ -151,6 +151,10 @@ export function AssistantWidget({
                 );
             }
             const code = error instanceof ApiError ? (error.code ?? '') : '';
+            if (portal !== 'ADMIN' && (code === 'AI_ROUTER_UNAUTHORIZED' || code === 'AI_ROUTER_NOT_CONFIGURED')) {
+                toast.error(t('admin.assistant.offBodyUser'));
+                return;
+            }
             const key = `admin.assistant.error.${code}`;
             const text = code ? t(key, {code}) : key;
             toast.error(text === key ? t('admin.assistant.failed', {code}) : text);

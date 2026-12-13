@@ -106,7 +106,7 @@ describe('provider moderation actions follow the backend transition whitelist', 
         ['VERIFIED', ['rejectBtn', 'suspendBtn']],
         ['SUSPENDED', ['unsuspendBtn', 'rejectBtn']],
         ['DRAFT', []],
-        ['REJECTED', []],
+        ['REJECTED', ['approveBtn', 'rejectBtn']],
     ] as const)('%s → %j', (status, expected) => {
         renderProvider(status);
         expect(buttonKeys(P)).toEqual(expected);

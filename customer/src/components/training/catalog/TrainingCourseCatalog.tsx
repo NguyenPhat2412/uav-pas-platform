@@ -71,7 +71,7 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
                             onChange={event => setSearch(event.target.value)}
                             placeholder={t('marketplaceShop.trainingSearch')}
                             aria-label={t('marketplaceShop.trainingSearch')}
-                            className="h-9 pr-8 pl-8 text-xs"
+                            className="h-9 border-0 bg-slate-900/[0.04] pr-8 pl-8 text-xs hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
                         {search && (
                             <Button

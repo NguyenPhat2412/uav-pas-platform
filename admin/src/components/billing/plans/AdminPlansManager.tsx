@@ -91,7 +91,7 @@ export function AdminPlansManager() {
                                     onClick={() => setEditing(p)}
                                     title={t('admin.plans.edit', {name: planName(p.name)})}
                                     aria-label={t('admin.plans.edit', {name: planName(p.name)})}
-                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
+                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                                 >
                                     <Pencil size={14} aria-hidden="true"/>
                                 </button>
@@ -159,12 +159,12 @@ function PlanDialog({plan, onClose, onSaved}: { plan: ServicePlan | null; onClos
         } catch {/* Shown below. */
         }
     };
-    const field = 'mt-1 w-full border border-slate-200 px-3 py-2 text-[13px] font-normal focus:border-primary focus:outline-none aria-[invalid=true]:border-danger';
+    const field = 'mt-1 w-full rounded-control border border-border-input bg-card px-3 py-2 text-[13px] font-normal focus:border-primary focus:outline-none aria-[invalid=true]:border-danger';
     const label = 'block text-[13px] font-semibold text-slate-600';
     return <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4" role="presentation"
                 onMouseDown={e => e.target === e.currentTarget && onClose()}>
         <form ref={dialogRef} noValidate role="dialog" aria-modal="true" aria-labelledby="plan-dialog-title" onSubmit={e => void submit(e)}
-              className="flex max-h-[calc(100dvh-32px)] w-full max-w-xl flex-col gap-4 overflow-y-auto bg-white p-6 shadow-2xl">
+              className="flex max-h-[calc(100dvh-32px)] w-full max-w-xl flex-col gap-4 overflow-y-auto rounded-panel bg-white p-6 shadow-2xl">
             <header className="flex items-center justify-between">
                 <h2 id="plan-dialog-title" className="text-lg font-bold">{t(plan ? 'admin.plans.editTitle' : 'admin.plans.addTitle')}</h2>
                 <button type="button" onClick={onClose} aria-label={t('admin.plans.cancel')} className="p-1 text-slate-400 hover:bg-slate-100"><X size={18}/></button>
@@ -200,7 +200,7 @@ function PlanDialog({plan, onClose, onSaved}: { plan: ServicePlan | null; onClos
                 {fieldErrors?.description && <span className="mt-1 block text-xs font-normal text-danger">{fieldErrors.description}</span>}</label>
             {save.error && !fieldErrors && <ErrorNotice error={save.error}/>}
             <footer className="flex justify-end gap-2">
-                <button type="button" onClick={onClose} className="h-9 border border-slate-200 px-4 text-[13px] font-medium text-slate-600 hover:bg-slate-50">
+                <button type="button" onClick={onClose} className="h-9 rounded-control border border-border px-4 text-[13px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer">
                     {t('admin.plans.cancel')}</button>
                 <button type="submit" disabled={save.isPending || !canSubmitServicePlan(draft, Boolean(plan))}
                         className="h-9 bg-primary px-4 text-[13px] font-semibold text-primary-foreground disabled:opacity-50">{t('admin.plans.save')}</button>

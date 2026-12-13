@@ -77,7 +77,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
 
             <div className="grid gap-4 p-4">
                 <div className="grid grid-cols-2 gap-3 tabular-nums sm:grid-cols-4">
-                    <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
+                    <div className="rounded-control bg-slate-50/90 p-3">
                         <span className="text-[11px] font-medium text-slate-500">
                             {isEn ? 'Fleet Average Health' : 'Chỉ số Sức khỏe Trung bình'}
                         </span>
@@ -86,7 +86,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                             <strong className="text-lg font-extrabold text-slate-900">{avgScore}%</strong>
                         </div>
                     </div>
-                    <div className="rounded-panel border border-slate-300/80 bg-slate-100/60 p-3">
+                    <div className="rounded-control bg-slate-100/70 p-3">
                         <span className="text-[11px] font-medium text-slate-700">
                             {isEn ? 'Nominal & Ready' : 'Hoạt động Chuẩn (Nominal)'}
                         </span>
@@ -96,7 +96,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                             <span className="text-xs text-slate-600">UAV</span>
                         </div>
                     </div>
-                    <div className="rounded-panel border border-amber-200/80 bg-amber-50/40 p-3">
+                    <div className="rounded-control bg-amber-50/70 p-3">
                         <span className="text-[11px] font-medium text-amber-800">
                             {isEn ? 'Schedule Service Soon' : 'Sắp đến Hạn Bảo dưỡng'}
                         </span>
@@ -106,7 +106,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                             <span className="text-xs text-amber-700">UAV</span>
                         </div>
                     </div>
-                    <div className="rounded-panel border border-rose-200/80 bg-rose-50/40 p-3">
+                    <div className="rounded-control bg-rose-50/70 p-3">
                         <span className="text-[11px] font-medium text-rose-800">
                             {isEn ? 'Service Required Now' : 'Cần Bảo trì Kỹ thuật'}
                         </span>
@@ -119,7 +119,7 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                 </div>
 
                 {items.length > 0 && (
-                    <div className="max-h-[360px] overflow-auto rounded-panel border border-slate-200">
+                    <div className="max-h-[360px] overflow-auto border-t border-border">
                         <table className="w-full border-collapse text-left text-xs">
                             <thead className="sticky top-0 z-10 bg-slate-50">
                                 <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
@@ -202,11 +202,11 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                     <div className="mt-1.5">
                                                         <Button
                                                             size="sm"
-                                                            variant="outline"
+                                                            variant="ghost"
                                                             aria-label={isEn ? 'Inspect 3D & Log' : 'Kiểm tra 3D & Hồ sơ'}
                                                             title={isEn ? 'Inspect 3D & Log' : 'Kiểm tra 3D & Hồ sơ'}
                                                             onClick={() => onSelectUav(item.uavId, 'overview')}
-                                                            className="h-7 w-7 shrink-0 px-0"
+                                                            className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                                                         >
                                                             <Wrench size={13} aria-hidden="true"/>
                                                         </Button>

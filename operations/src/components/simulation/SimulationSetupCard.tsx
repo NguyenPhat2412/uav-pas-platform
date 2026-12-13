@@ -95,22 +95,22 @@ export function SimulationSetupCard({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         title={t('simulation.undo')}
                         aria-label={t('simulation.undo')}
                         onClick={onUndoPoint}
-                        className="size-8 p-0 text-slate-600"
+                        className="size-8 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <Undo2 size={14}/>
                     </Button>
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         title={t('simulation.clear')}
                         aria-label={t('simulation.clear')}
                         onClick={onClearPoints}
-                        className="size-8 p-0 text-slate-600"
+                        className="size-8 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
                         <Eraser size={14}/>
                     </Button>
