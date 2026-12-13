@@ -94,8 +94,10 @@ public class SimulationServiceImpl implements SimulationService {
 
     private final Map<Long, SimulatedFlightOperations> flights = new ConcurrentHashMap<>();
     private final Map<Long, String> labels = new ConcurrentHashMap<>();
+    private final Map<Long, LocalDateTime> finishedAt = new ConcurrentHashMap<>();
     private final Set<Long> finalizedRuns = ConcurrentHashMap.newKeySet();
     private final Random random = new Random();
+    private static final java.time.Duration FINISHED_RETENTION = java.time.Duration.ofMinutes(5);
 
     @Autowired
     public SimulationServiceImpl(
@@ -242,10 +244,18 @@ public class SimulationServiceImpl implements SimulationService {
         if (waypoints.isEmpty() && (plan != null || mission != null)) {
             waypoints = buildMissionWaypoints(plan, mission, altitude);
         }
-        for (List<Double> p : waypoints)
-            if (Math.abs(p.get(0)) > 90 || Math.abs(p.get(1)) > 180)
+        for (List<Double> p : waypoints) {
+            if (p == null
+                    || p.size() < 2
+                    || p.get(0) == null
+                    || p.get(1) == null
+                    || !Double.isFinite(p.get(0))
+                    || !Double.isFinite(p.get(1))
+                    || Math.abs(p.get(0)) > 90
+                    || Math.abs(p.get(1)) > 180)
                 throw SystemException.badRequest(
                         "Toạ độ điểm bay không hợp lệ.", "SIM_WAYPOINT_INVALID");
+        }
 
         double[] home = home(r, plan, mission, uav, waypoints);
         double farthest = 0;
@@ -345,8 +355,24 @@ public class SimulationServiceImpl implements SimulationService {
             flight.setRunLogId(saved.getId());
         }
 
-        flights.put(uav.getId(), flight);
-        labels.put(uav.getId(), uavLabel);
+        if (org.springframework.transaction.support.TransactionSynchronizationManager
+                .isSynchronizationActive()) {
+            Long uavIdKey = uav.getId();
+            org.springframework.transaction.support.TransactionSynchronizationManager
+                    .registerSynchronization(
+                            new org.springframework.transaction.support.TransactionSynchronization() {
+                                @Override
+                                public void afterCommit() {
+                                    flights.put(uavIdKey, flight);
+                                    labels.put(uavIdKey, uavLabel);
+                                    finishedAt.remove(uavIdKey);
+                                }
+                            });
+        } else {
+            flights.put(uav.getId(), flight);
+            labels.put(uav.getId(), uavLabel);
+            finishedAt.remove(uav.getId());
+        }
         return toResponse(flight);
     }
 
@@ -483,6 +509,14 @@ public class SimulationServiceImpl implements SimulationService {
 
             if (!abortedOnIngestError && flight.finished()) {
                 finalizeRunLog(flight, false, now);
+                LocalDateTime doneAt = finishedAt.computeIfAbsent(flight.uavId(), k -> now);
+                if (doneAt.plus(FINISHED_RETENTION).isBefore(now)) {
+                    flights.remove(flight.uavId(), flight);
+                    labels.remove(flight.uavId());
+                    finishedAt.remove(flight.uavId());
+                    Long runId = flight.withLock(flight::runLogId);
+                    if (runId != null) finalizedRuns.remove(runId);
+                }
             }
         }
     }

@@ -120,7 +120,7 @@ describe('components/sar/SarCockpitPanel', () => {
     it('renders load error alert and empty state with role-aware link', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => json({message: 'SAR offline'}, 500)));
         renderCockpit();
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('opsShared.sar.cockpit.loadError'));
+        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('opsShared.sar.cockpit.loadError'));
 
         cleanup();
         authState.perms = new Set(['MISSION_VIEW']);

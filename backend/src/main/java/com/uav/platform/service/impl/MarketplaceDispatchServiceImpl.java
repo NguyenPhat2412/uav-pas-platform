@@ -8,6 +8,7 @@ import com.uav.platform.dao.IMarketplaceListingDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEventDao;
 import com.uav.platform.dao.IMissionReviewDao;
+import com.uav.platform.dao.IProviderPilotDao;
 import com.uav.platform.dao.IProviderProfileDao;
 import com.uav.platform.dao.IUavDao;
 import com.uav.platform.dao.IUserDao;
@@ -26,18 +27,22 @@ import com.uav.platform.entity.MissionEvent;
 import com.uav.platform.entity.ProviderProfile;
 import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.AuditAction;
+import com.uav.platform.enums.EscrowStatus;
 import com.uav.platform.enums.InvoiceStatus;
 import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.MissionEventType;
 import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.NotificationType;
 import com.uav.platform.enums.ProviderOrderStatus;
+import com.uav.platform.enums.ProviderPilotStatus;
 import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MissionMapper;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MarketplaceDispatchService;
+import com.uav.platform.service.MarketplaceEscrowService;
+import com.uav.platform.service.MissionResourceService;
 import com.uav.platform.service.NotificationService;
 import com.uav.platform.specification.MarketplaceSpecifications;
 import com.uav.platform.specification.MissionSpecifications;
@@ -86,6 +91,15 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
     @Autowired(required = false)
     private RealtimeEventBroadcaster realtime;
 
+    @Autowired(required = false)
+    private MissionResourceService resources;
+
+    @Autowired(required = false)
+    private IProviderPilotDao providerPilots;
+
+    @Autowired(required = false)
+    private MarketplaceEscrowService escrowService;
+
     @Override
     @Transactional(readOnly = true)
     public PageResponse<DispatchQueueItemResponse> listDispatchQueue(Pageable pageable) {
@@ -114,7 +128,9 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
         Mission mission =
                 missions.findByIdForUpdate(missionId)
                         .orElseThrow(() -> SystemException.notFound("MISSION_NOT_FOUND"));
-        if (mission.getStatus() == MissionStatus.IN_PROGRESS
+        if (mission.getStatus() == MissionStatus.DRAFT
+                || mission.getStatus() == MissionStatus.REJECTED
+                || mission.getStatus() == MissionStatus.IN_PROGRESS
                 || mission.getStatus() == MissionStatus.COMPLETED
                 || mission.getStatus() == MissionStatus.CANCELLED
                 || mission.getStatus() == MissionStatus.FAILED) {
@@ -138,6 +154,9 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                     "Không thể giao đơn cho đội bay của chính khách hàng đặt đơn.",
                     "SELF_DISPATCH_FORBIDDEN");
         }
+
+        reconcileInvoicesForProviderChange(mission, provider);
+        releasePreviousAssignment(mission, adminUsername);
 
         MissionStatus previous = mission.getStatus();
         mission.setProvider(provider);
@@ -477,6 +496,99 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                             missionId));
         } catch (RuntimeException ignored) {
             // Best-effort notification.
+        }
+    }
+
+    private void reconcileInvoicesForProviderChange(Mission mission, ProviderProfile nextProvider) {
+        if (mission.getId() == null) {
+            return;
+        }
+        List<Invoice> paidInvoices =
+                invoices.findByMissionIdAndStatus(mission.getId(), InvoiceStatus.PAID);
+        for (Invoice paid : paidInvoices) {
+            if (paid.getEscrowStatus() == EscrowStatus.RELEASED) {
+                throw SystemException.conflict(
+                        "Đơn hàng đã giải ngân ký quỹ, không thể điều phối lại đội bay.",
+                        "ESCROW_ALREADY_RELEASED");
+            }
+            if (paid.getProvider() != null
+                    && !Objects.equals(paid.getProvider().getId(), nextProvider.getId())) {
+                throw SystemException.conflict(
+                        "Đơn hàng đã thanh toán ký quỹ cho đội bay khác. Vui lòng xử lý hoàn/chuyển ký quỹ trước khi đổi đội bay.",
+                        "ORDER_FUNDED_PROVIDER_MISMATCH");
+            }
+            if (paid.getProvider() == null && paid.getEscrowStatus() == EscrowStatus.NONE) {
+                Invoice locked =
+                        invoices.findByIdForUpdate(paid.getId()).orElse(paid);
+                if (locked.getProvider() == null && locked.getEscrowStatus() == EscrowStatus.NONE) {
+                    locked.setProvider(nextProvider);
+                    invoices.save(locked);
+                    if (escrowService != null) {
+                        escrowService.onInvoicePaid(locked.getId());
+                    }
+                }
+            }
+        }
+
+        List<Invoice> pendingInvoices =
+                invoices.findByMissionIdAndStatus(mission.getId(), InvoiceStatus.PENDING);
+        boolean cancelledPending = false;
+        for (Invoice pending : pendingInvoices) {
+            if (pending.getProvider() != null
+                    && Objects.equals(pending.getProvider().getId(), nextProvider.getId())) {
+                continue;
+            }
+            Invoice locked =
+                    invoices.findByIdForUpdate(pending.getId()).orElse(pending);
+            if (locked.getStatus() != InvoiceStatus.PENDING) {
+                continue;
+            }
+            locked.setStatus(InvoiceStatus.CANCELLED);
+            String existingNote = locked.getNotes();
+            String suffix = "[Điều phối lại đội bay] Chuyển sang đội bay " + nextProvider.getDisplayName();
+            String merged =
+                    existingNote == null || existingNote.isBlank()
+                            ? suffix
+                            : existingNote + " | " + suffix;
+            locked.setNotes(merged.length() > 500 ? merged.substring(0, 500) : merged);
+            invoices.save(locked);
+            cancelledPending = true;
+        }
+        if (cancelledPending && paidInvoices.isEmpty()) {
+            mission.setBillingStatus("NOT_REQUESTED");
+        }
+    }
+
+    private void releasePreviousAssignment(Mission mission, String adminUsername) {
+        if (resources != null) {
+            resources.releaseResources(mission, adminUsername);
+        } else if (mission.getUav() != null) {
+            Uav previousUav = mission.getUav();
+            if ((previousUav.getStatus() == UavStatus.ASSIGNED
+                            || previousUav.getStatus() == UavStatus.IN_USE)
+                    && !missions.existsByUavIdAndIdNotAndStatusNotIn(
+                            previousUav.getId(),
+                            mission.getId(),
+                            OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES)) {
+                previousUav.setStatus(UavStatus.AVAILABLE);
+                uavs.save(previousUav);
+            }
+        }
+        if (providerPilots != null
+                && mission.getOperator() != null
+                && mission.getOperator().getId() != null
+                && !missions.existsByOperatorIdAndIdNotAndStatus(
+                        mission.getOperator().getId(),
+                        mission.getId(),
+                        MissionStatus.IN_PROGRESS)) {
+            for (var pilot :
+                    providerPilots.findByPilotUserIdAndDeletedFalse(
+                            mission.getOperator().getId())) {
+                if (pilot.getPilotStatus() == ProviderPilotStatus.IN_FLIGHT) {
+                    pilot.setPilotStatus(ProviderPilotStatus.AVAILABLE);
+                    providerPilots.save(pilot);
+                }
+            }
         }
     }
 

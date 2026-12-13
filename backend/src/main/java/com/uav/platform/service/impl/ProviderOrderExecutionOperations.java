@@ -34,6 +34,9 @@ import com.uav.platform.transport.RealtimeEventBroadcaster;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -241,14 +244,19 @@ final class ProviderOrderExecutionOperations {
                         && SystemConfigurationOperations.boolOrDefault(
                                 systemConfig, "marketplace.simulate_on_start", false);
         if (simulate) {
-            try {
-                simulationService.rehearseMission(saved.getId(), 3.2, 115.0, 2.5, username);
-            } catch (RuntimeException ex) {
-                log.debug(
-                        "Skipping best-effort simulation rehearsal for missionId={}: {}",
-                        saved.getId(),
-                        ex.getMessage());
-            }
+            Long startedMissionId = saved.getId();
+            runBestEffortAfterCommit(
+                    () -> {
+                        try {
+                            simulationService.rehearseMission(
+                                    startedMissionId, 3.2, 115.0, 2.5, username);
+                        } catch (RuntimeException ex) {
+                            log.debug(
+                                    "Skipping best-effort simulation rehearsal for missionId={}: {}",
+                                    startedMissionId,
+                                    ex.getMessage());
+                        }
+                    });
         }
 
         missionEvents.save(
@@ -282,24 +290,34 @@ final class ProviderOrderExecutionOperations {
         MarketplaceProviderOperations.validateCompleteOrder(mission, request);
         if (mission.getUav() != null) {
             Uav uav = mission.getUav();
-            // stop() throws through a @Transactional proxy when nothing runs, which would mark
-            // this transaction rollback-only; only stop a rehearsal that is actually running.
+            // Run stop() after commit so a @Transactional(REQUIRED) exception cannot mark the
+            // completion transaction rollback-only.
             if (simulationService != null
                     && simulationService.list().stream()
                             .anyMatch(s -> uav.getId().equals(s.uavId()))) {
-                try {
-                    simulationService.stop(uav.getId(), username);
-                } catch (RuntimeException ex) {
-                    log.debug(
-                            "Simulation stop ignored for uavId={}: {}",
-                            uav.getId(),
-                            ex.getMessage());
-                }
+                Long uavIdToStop = uav.getId();
+                runBestEffortAfterCommit(
+                        () -> {
+                            try {
+                                simulationService.stop(uavIdToStop, username);
+                            } catch (RuntimeException ex) {
+                                log.debug(
+                                        "Simulation stop ignored for uavId={}: {}",
+                                        uavIdToStop,
+                                        ex.getMessage());
+                            }
+                        });
             }
-            if (uav.getStatus() == UavStatus.IN_USE) {
-                uav.setStatus(UavStatus.AVAILABLE);
-                uavs.save(uav);
-            }
+        }
+        if (resources != null) {
+            resources.releaseResources(mission, username);
+        }
+        if (mission.getUav() != null
+                && mission.getUav().getStatus() == UavStatus.IN_USE
+                && !missions.existsByUavIdAndIdNotAndStatus(
+                        mission.getUav().getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
+            mission.getUav().setStatus(UavStatus.AVAILABLE);
+            uavs.save(mission.getUav());
         }
         updatePilotStatus(mission, ProviderPilotStatus.AVAILABLE);
         MissionStatus previous = mission.getStatus();
@@ -419,6 +437,10 @@ final class ProviderOrderExecutionOperations {
     private Uav lockUavForStart(ProviderProfile provider, Mission mission) {
         if (mission.getUav() != null) {
             Uav uav = resources.lockUav(mission.getUav().getId());
+            if (uav.getStatus() == UavStatus.MAINTENANCE || uav.getStatus() == UavStatus.INACTIVE) {
+                throw SystemException.conflict(
+                        "Thiết bị bay đang bảo trì hoặc ngừng khai thác.", "UAV_NOT_AVAILABLE");
+            }
             if (missions.existsByUavIdAndIdNotAndStatus(
                     uav.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
                 throw SystemException.conflict(
@@ -442,6 +464,20 @@ final class ProviderOrderExecutionOperations {
         }
         throw SystemException.conflict(
                 "Không còn thiết bị bay trống trong khung giờ này.", "NO_UAV_AVAILABLE");
+    }
+
+    private static void runBestEffortAfterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            action.run();
+                        }
+                    });
+        } else {
+            action.run();
+        }
     }
 
     private void updatePilotStatus(Mission mission, ProviderPilotStatus targetStatus) {

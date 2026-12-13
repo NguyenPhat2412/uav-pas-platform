@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
+import {Button} from '@/components/customer/CustomerUi';
 import {handoverNoteFieldId, ProviderDirectOrderCard} from '@/components/marketplace/escrow/ProviderDirectOrderCard';
 import {ProviderRfqSection} from '@/components/marketplace/provider/ProviderRfqSection';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
@@ -95,7 +96,12 @@ export default function ProviderOrdersView() {
 
     return (
         <ProviderStudioShell title="Đơn điều phối từ nền tảng UAV PAS">
-            {!profileQuery.isLoading && !profile ? (
+            {profileQuery.isError ? (
+                <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                    <span>{extractActionableError(profileQuery.error, 'Không thể tải đơn điều phối đối tác.')}</span>
+                    <Button type="button" variant="secondary" onClick={() => void profileQuery.refetch()}>Thử lại</Button>
+                </div>
+            ) : !profileQuery.isLoading && !profile ? (
                 <div className="rounded-panel border border-border bg-surface-container-low p-6 text-center" role="status">
                     <p className="m-0 text-sm font-bold text-slate-900">Chưa khởi tạo Hồ sơ Đối tác</p>
                     <Link

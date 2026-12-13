@@ -182,6 +182,7 @@ final class MissionExecutionLifecycleOperations {
             Authentication authentication,
             BiConsumer<Mission, LocalDateTime> requireStartWindow,
             Consumer<Mission> requireAcceptance,
+            Consumer<Mission> requireEscrowFunded,
             Function<AirspaceCheckRequest, AirspaceCheckResponse> airspaceChecker,
             MissionPermitAndAcceptanceOperations.CustomerNotifier notifier,
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
@@ -193,6 +194,9 @@ final class MissionExecutionLifecycleOperations {
         requireStartWindow.accept(mission, now);
         resources.validatePreflightResources(mission);
         requireAcceptance.accept(mission);
+        if (requireEscrowFunded != null) {
+            requireEscrowFunded.accept(mission);
+        }
         requirePreflightClearance(mission);
         String weatherNote =
                 MissionLifecycleOperations.enforceStartSafetyGates(
@@ -352,7 +356,7 @@ final class MissionExecutionLifecycleOperations {
         return toViewerSafeResponse.apply(mission, authentication);
     }
 
-    private void requirePreflightClearance(Mission mission) {
+    void requirePreflightClearance(Mission mission) {
         IMissionPreflightLogDao repo =
                 preflightLogs == null ? null : preflightLogs.getIfAvailable();
         Optional<MissionPreflightLog> existing =

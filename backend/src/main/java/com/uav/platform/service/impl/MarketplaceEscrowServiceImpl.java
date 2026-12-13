@@ -56,6 +56,9 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
     @Autowired(required = false)
     private com.uav.platform.service.FinancialOutboxService financialEvents;
 
+    @Autowired(required = false)
+    private org.springframework.jdbc.core.JdbcTemplate billingJdbc;
+
     private void notifyProvider(
             ProviderProfile provider, String title, String content, String refType, Long refId) {
         if (provider == null || provider.getUser() == null || provider.getUser().getId() == null)
@@ -326,6 +329,7 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
     @Override
     public void onMissionCancelledOrFailed(Long missionId, String reason) {
         if (missionId == null) return;
+        BillingInvoiceLifecycleOperations.acquirePaymentGuard(billingJdbc);
         Mission mission = missions.findById(missionId).orElse(null);
         String detail = (reason == null || reason.isBlank()) ? "Đơn kết thúc sớm" : reason.trim();
 

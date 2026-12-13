@@ -58,7 +58,8 @@ export function UnifiedFloatingLauncher() {
 
     const handleTriggerClick = () => {
         if (!canSupport) {
-            openAssistant();
+            setMenuOpen(false);
+            window.dispatchEvent(new CustomEvent(OPEN_ASSISTANT_WIDGET_EVENT, {detail: {toggle: true}}));
             return;
         }
         setMenuOpen(prev => !prev);

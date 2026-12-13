@@ -33,7 +33,8 @@ export function PublicSupportStartForm({
     );
 
     return (
-        <form noValidate onSubmit={onCreateSubmit} className="flex-1 space-y-3 overflow-y-auto p-4">
+        <form noValidate onSubmit={onCreateSubmit} className="flex min-h-0 flex-1 flex-col">
+            <div className="flex-1 space-y-3 overflow-y-auto p-3.5 sm:p-4">
             <div className="space-y-1.5">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
                     <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -128,7 +129,7 @@ export function PublicSupportStartForm({
                 </label>
                 <textarea
                     id="support-msg"
-                    rows={3}
+                    rows={2}
                     aria-required
                     value={startDraft.message}
                     className={inputCls}
@@ -136,27 +137,30 @@ export function PublicSupportStartForm({
                     onChange={(e) => onStartDraftChange({message: e.target.value})}
                 />
             </div>
+            </div>
 
-            {errorText && (
-                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-800">
-                    {errorText}
-                </p>
-            )}
-
-            <button
-                type="submit"
-                disabled={!canStart || isCreating}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50"
-            >
-                {isCreating ? (
-                    <>
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Đang kết nối Quản trị viên...</span>
-                    </>
-                ) : (
-                    <span>Bắt đầu trò chuyện trực tuyến →</span>
+            <div className="shrink-0 space-y-2 border-t border-slate-200 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3">
+                {errorText && (
+                    <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-800">
+                        {errorText}
+                    </p>
                 )}
-            </button>
+
+                <button
+                    type="submit"
+                    disabled={!canStart || isCreating}
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50"
+                >
+                    {isCreating ? (
+                        <>
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <span>Đang kết nối Quản trị viên...</span>
+                        </>
+                    ) : (
+                        <span>Bắt đầu trò chuyện trực tuyến →</span>
+                    )}
+                </button>
+            </div>
         </form>
     );
 }

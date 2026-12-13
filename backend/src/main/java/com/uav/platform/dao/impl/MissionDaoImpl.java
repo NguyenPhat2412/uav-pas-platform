@@ -63,7 +63,7 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
     public long countActiveByUserId(Long userId, Collection<MissionStatus> closedStatuses) {
         Long v =
                 hql(
-                                "select count(m) from Mission m where (m.customer.id = :userId or m.operator.id = :userId) and m.status not in :closedStatuses",
+                                "select count(m) from Mission m left join m.operator op left join m.provider pr left join pr.user pru where (m.customer.id = :userId or op.id = :userId or pru.id = :userId) and m.status not in :closedStatuses",
                                 Long.class)
                         .setParameter("userId", userId)
                         .setParameter("closedStatuses", closedStatuses)
@@ -75,7 +75,7 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
     public long countAnyByUserId(Long userId) {
         Long v =
                 hql(
-                                "select count(m) from Mission m where m.customer.id = :userId or m.operator.id = :userId",
+                                "select count(m) from Mission m left join m.operator op left join m.provider pr left join pr.user pru where (m.customer.id = :userId or op.id = :userId or pru.id = :userId)",
                                 Long.class)
                         .setParameter("userId", userId)
                         .getSingleResult();

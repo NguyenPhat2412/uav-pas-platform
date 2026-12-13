@@ -13,13 +13,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -98,6 +102,53 @@ public class RealtimeEventBroadcaster {
         if (sessionId != null) {
             sessions.remove(sessionId);
         }
+    }
+
+    public void disconnectUser(Long userId, String reason) {
+        if (userId == null) {
+            return;
+        }
+        disconnectUsers(Set.of(userId), reason);
+    }
+
+    public void disconnectUsers(Collection<Long> userIds, String reason) {
+        if (userIds == null || userIds.isEmpty()) {
+            return;
+        }
+        Set<Long> targetIds = new HashSet<>();
+        for (Long id : userIds) {
+            if (id != null) {
+                targetIds.add(id);
+            }
+        }
+        if (targetIds.isEmpty()) {
+            return;
+        }
+        String closeReason =
+                (reason == null || reason.isBlank()) ? "session_revoked" : reason.trim();
+        runAfterCommit(
+                () -> {
+                    for (Map.Entry<String, SessionSlot> entry : sessions.entrySet()) {
+                        SessionSlot slot = entry.getValue();
+                        if (slot == null || slot.principal() == null) {
+                            continue;
+                        }
+                        if (targetIds.contains(slot.principal().userId())) {
+                            sessions.remove(entry.getKey(), slot);
+                            try {
+                                if (slot.session.isOpen()) {
+                                    slot.session.close(
+                                            CloseStatus.POLICY_VIOLATION.withReason(closeReason));
+                                }
+                            } catch (Exception ex) {
+                                log.debug(
+                                        "Closed WebSocket session {} after revocation: {}",
+                                        entry.getKey(),
+                                        ex.getMessage());
+                            }
+                        }
+                    }
+                });
     }
 
     public SessionSlot findSlot(String sessionId) {

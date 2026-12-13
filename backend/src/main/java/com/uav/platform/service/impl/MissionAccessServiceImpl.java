@@ -91,7 +91,8 @@ public class MissionAccessServiceImpl implements MissionAccessService {
                         && mission.getCustomer().getUsername().equals(username))
                 || (mission.getOperator() != null
                         && mission.getOperator().getUsername().equals(username))
-                || (mission.getProvider() != null
+                || (mission.getStatus() != com.uav.platform.enums.MissionStatus.DRAFT
+                        && mission.getProvider() != null
                         && mission.getProvider().getUser() != null
                         && mission.getProvider().getUser().getUsername().equals(username));
     }

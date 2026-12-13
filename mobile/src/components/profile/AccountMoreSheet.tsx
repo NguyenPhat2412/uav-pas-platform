@@ -122,7 +122,11 @@ export function AccountMoreSheet() {
     const canAdminQuick =
         isSignedIn &&
         canUsePortal(user?.role, 'operations') &&
-        (can('USER_MANAGE') || can('USER_VIEW') || (can('DASHBOARD_VIEW') && can('MISSION_VIEW_ALL')));
+        (can('USER_MANAGE') ||
+            can('USER_VIEW') ||
+            can('MARKETPLACE_MODERATE') ||
+            can('PAYOUT_MANAGE') ||
+            (can('DASHBOARD_VIEW') && can('MISSION_VIEW_ALL')));
 
     const navigateFromSheet = (path: '/customer/profile' | '/customer/security') => {
         if (router.canDismiss()) router.dismiss();

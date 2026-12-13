@@ -85,6 +85,11 @@ describe('project screens', () => {
         h.subs = q([]);
         renderWithProviders(<ProjectDetailScreen/>);
         pressAll();
+
+        nav.params = {id: 'bad'};
+        h.detail = q(undefined, {isLoading: false, isPending: true, isSuccess: false});
+        renderWithProviders(<ProjectDetailScreen/>);
+        expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
     });
 
     test('list: search, totals and navigation; signed-out and empty', () => {

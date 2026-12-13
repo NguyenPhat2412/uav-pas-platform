@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Marker, Polygon} from 'react-native-maps';
 import {SafeMapView} from '@/components/map/SafeMapView';
@@ -34,8 +34,10 @@ export function ProjectZoneMapField({
     const {t} = useI18n();
     const toast = useToast();
     const location = useDeviceLocation();
+    const [draftPoints, setDraftPoints] = useState<[number, number][]>([]);
     const vertices = geoJsonPolygonToVertices(value);
-    const coords = vertices.map(([latitude, longitude]) => ({latitude, longitude}));
+    const activeVertices = vertices.length > 0 ? vertices : draftPoints;
+    const coords = activeVertices.map(([latitude, longitude]) => ({latitude, longitude}));
 
     const center =
         coords[0] ?? {
@@ -44,11 +46,12 @@ export function ProjectZoneMapField({
         };
 
     const handleTapMap = (latitude: number, longitude: number) => {
-        const next: [number, number][] = [...vertices, [latitude, longitude]];
+        const next: [number, number][] = [...activeVertices, [latitude, longitude]];
         if (next.length >= 3) {
+            setDraftPoints([]);
             onChange(verticesToGeoJsonPolygon(next));
         } else {
-            onChange(circleToGeoJsonPolygon(latitude, longitude, 180));
+            setDraftPoints(next);
         }
     };
 
@@ -58,6 +61,7 @@ export function ProjectZoneMapField({
             toast.show(t('weather.workspace.locateDenied'), 'error');
             return;
         }
+        setDraftPoints([]);
         onChange(circleToGeoJsonPolygon(found.lat, found.lng, 220));
         toast.show(t('mobile.shop.gpsAppliedToast'), 'info');
     };
@@ -123,7 +127,10 @@ export function ProjectZoneMapField({
                         tone="ghost"
                         icon={RotateCcw}
                         label={t('mobile.overnight.clearPolygonBtn')}
-                        onPress={() => onChange('')}
+                        onPress={() => {
+                            setDraftPoints([]);
+                            onChange('');
+                        }}
                     />
                 ) : null}
             </View>

@@ -9,6 +9,7 @@ import {useI18n} from '@/providers/I18nContext';
 import {Alert, Button} from '@/components/ui';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {Pagination} from '@/components/data/Pagination';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useNotificationPage, useNotificationReadActions, useRecipientSearch, useSendNotification} from '@/hooks/useNotifications';
@@ -135,9 +136,11 @@ export function AdminNotificationsPanel() {
                                     <span className={cn('inline-flex rounded-badge px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', typeTone[n.type ?? 'SYSTEM'])}>
                                         {typeLabel(n.type)}</span>
                                 </td>
-                                <td className="px-4 py-3 text-slate-600">{n.referenceType ? (href ?
-                                    <Link href={href} className="font-semibold text-primary hover:underline">{n.referenceId != null ? `${n.referenceType} #${n.referenceId}` : n.referenceType}</Link> :
-                                    `${n.referenceType}${n.referenceId ? ` #${n.referenceId}` : ''}`) : '—'}</td>
+                                <td className="px-4 py-3 text-slate-600">{n.referenceType ? (href ? (
+                                    href.startsWith('/admin')
+                                        ? <Link href={href} className="font-semibold text-primary hover:underline">{n.referenceId != null ? `${n.referenceType} #${n.referenceId}` : n.referenceType}</Link>
+                                        : <a href={resolvePortalHref(href)} className="font-semibold text-primary hover:underline">{n.referenceId != null ? `${n.referenceType} #${n.referenceId}` : n.referenceType}</a>
+                                ) : `${n.referenceType}${n.referenceId ? ` #${n.referenceId}` : ''}`) : '—'}</td>
                                 <td className="whitespace-nowrap px-4 py-3 text-slate-500">
                                     <time dateTime={n.createdAt}>{formatDate(n.createdAt, {dateStyle: 'short', timeStyle: 'short'})}</time>
                                 </td>

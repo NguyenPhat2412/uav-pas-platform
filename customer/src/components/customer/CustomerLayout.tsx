@@ -78,7 +78,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
                 searchItems={searchItems}
             />
             <div className="flex min-w-0 flex-1 flex-col bg-white" inert={open}>
-                <header className="sticky top-0 z-20 flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/95 px-4 backdrop-blur-md sm:px-6">
+                <header className="sticky top-0 z-30 flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/95 px-4 backdrop-blur-md sm:px-6">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <Button
                             ref={menuButton}
@@ -118,7 +118,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
                     </div>
                 </header>
                 <WelcomeBack/>
-                <main id="content" className="flex w-full flex-1 flex-col bg-white outline-none" tabIndex={-1}>
+                <main id="content" className="flex w-full flex-1 flex-col bg-white pb-20 outline-none" tabIndex={-1}>
                     {children}
                 </main>
                 <PublicSupportWidget mode="portal" hideLauncher/>

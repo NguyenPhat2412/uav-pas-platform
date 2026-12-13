@@ -40,7 +40,7 @@ export function OrderStatusBarCard() {
         );
     };
 
-    if (summaryQuery.isPending) {
+    if (summaryQuery.isLoading) {
         return (
             <Card style={styles.card}>
                 <Skeleton width={120} height={16}/>

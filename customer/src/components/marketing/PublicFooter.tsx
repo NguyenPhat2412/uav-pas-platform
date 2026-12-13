@@ -92,7 +92,7 @@ export function PublicFooter() {
                 </div>
             </div>
 
-            <div className="mx-auto mt-10 flex w-full max-w-[1380px] flex-wrap items-center justify-between gap-4 border-t border-border px-5 pt-6 text-xs text-slate-500 sm:px-8 lg:px-12">
+            <div className="mx-auto mt-10 flex w-full max-w-[1380px] flex-wrap items-center justify-between gap-4 border-t border-border px-5 pt-6 pb-16 text-xs text-slate-500 sm:px-8 sm:pr-20 sm:pb-6 lg:px-12 lg:pr-24">
                 <span>{t('publicFooter.copyright', {year})}</span>
                 <div className="flex items-center gap-4">
                     <LanguageSelect

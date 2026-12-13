@@ -91,7 +91,7 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
 
     const dispatchTurn = (clientKey: string, nextMessages: ChatMessage[]) => {
         const cleanHistory = nextMessages.filter(m => m.status !== 'failed');
-        chat.mutate({mode, messages: cleanHistory, conversationId: thread.conversationId}, {
+        chat.mutate({mode, messages: cleanHistory, conversationId: thread.conversationId, portal}, {
             onSuccess: reply => {
                 thread.setConversationId(reply.conversationId);
                 thread.setMessages(items => [
@@ -163,7 +163,7 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
                 <Button
                     icon={MessageCircle}
                     label={t('mobile.shop.liveCoordinatorTitle')}
-                    onPress={() => router.replace('/customer/support')}
+                    onPress={() => router.replace(portal === 'OPERATIONS' ? '/operations/support' : '/customer/support')}
                 />
             </View>
         );

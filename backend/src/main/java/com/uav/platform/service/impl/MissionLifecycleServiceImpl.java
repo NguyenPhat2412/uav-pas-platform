@@ -83,6 +83,9 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     private com.uav.platform.service.MarketplaceEscrowService marketplaceEscrow;
 
     @Autowired(required = false)
+    private com.uav.platform.dao.IInvoiceDao invoiceDao;
+
+    @Autowired(required = false)
     private com.uav.platform.service.SystemConfigService systemConfig;
 
     @Autowired(required = false)
@@ -302,6 +305,7 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                         authentication,
                         this::requireStartWindow,
                         this::requireAcceptance,
+                        this::requireEscrowFundedIfRequired,
                         this::checkAirspace,
                         this::fallbackNotifyCustomer,
                         this::toViewerSafeResponse);
@@ -374,11 +378,31 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         requireStartWindow(mission, now);
         requireAcceptance(mission);
+        executionLifecycleWorkflow().requirePreflightClearance(mission);
         return MissionLifecycleOperations.enforceStartSafetyGates(
                 mission,
                 now,
                 this::checkAirspace,
                 weather == null ? null : weather.getIfAvailable());
+    }
+
+    private void requireEscrowFundedIfRequired(Mission mission) {
+        if (invoiceDao == null
+                || systemConfig == null
+                || mission == null
+                || mission.getId() == null) {
+            return;
+        }
+        if (SystemConfigurationOperations.boolOrDefault(
+                        systemConfig, "marketplace.require_escrow_before_start", false)
+                && mission.getQuotedSubtotalVnd() != null
+                && mission.getQuotedSubtotalVnd().signum() > 0
+                && !invoiceDao.existsByMissionIdAndStatusIn(
+                        mission.getId(), java.util.List.of(InvoiceStatus.PAID))) {
+            throw SystemException.conflict(
+                    "Khách hàng cần hoàn tất nạp tiền tạm giữ (Escrow) trước khi bắt đầu thực hiện đơn hàng.",
+                    "ESCROW_FUNDING_REQUIRED");
+        }
     }
 
     @Override

@@ -1,5 +1,6 @@
 'use client';
 
+import {useState} from 'react';
 import {CheckCircle2, MapPin, Plus} from 'lucide-react';
 import {LocationPicker} from '@/components/mission/customer/LocationPicker';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
@@ -210,6 +211,8 @@ export function ScheduleStepPanel({
     onUnitsChange: (val: number) => void;
 }) {
     const {t} = useI18n();
+    const [unitsDraft, setUnitsDraft] = useState<string | null>(null);
+    const displayUnits = unitsDraft ?? String(units);
     const scheduleLabel = (kind: ProjectScheduleType) => {
         if (kind === 'WEEKLY') return t('marketplaceShop.scheduleWeekly');
         if (kind === 'MONTHLY') return t('marketplaceShop.scheduleMonthly');
@@ -260,8 +263,17 @@ export function ScheduleStepPanel({
                         type="number"
                         min={minUnits}
                         step="0.5"
-                        value={units}
-                        onChange={e => onUnitsChange(Math.max(minUnits, Number(e.target.value) || minUnits))}
+                        value={displayUnits}
+                        onChange={e => {
+                            setUnitsDraft(e.target.value);
+                            const parsed = Number(e.target.value);
+                            if (e.target.value.trim() !== '' && Number.isFinite(parsed) && parsed >= minUnits) onUnitsChange(parsed);
+                        }}
+                        onBlur={() => {
+                            const parsed = Number(unitsDraft);
+                            if (unitsDraft !== null && (unitsDraft.trim() === '' || !Number.isFinite(parsed) || parsed < minUnits)) onUnitsChange(minUnits);
+                            setUnitsDraft(null);
+                        }}
                         className="h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums outline-none focus:border-primary"
                     />
                 </label>

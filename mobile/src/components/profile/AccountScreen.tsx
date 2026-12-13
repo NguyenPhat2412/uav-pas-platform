@@ -136,6 +136,7 @@ export function AccountScreen() {
     if (status !== 'signed-in') {
         return (
             <Screen>
+                <Stack.Screen options={{headerShown: true}}/>
                 <GuestPromptCard
                     icon={UserRound}
                     title={t('mobile.shop.guestAccountTitle')}
@@ -230,11 +231,11 @@ export function AccountScreen() {
                 </BrandGradientBox>
 
                 <View style={styles.bodyColumn}>
-                    <OfflineBanner/>
-
                     <View style={styles.orderOverlap}>
                         <OrderStatusBarCard/>
                     </View>
+
+                    <OfflineBanner/>
 
                     <AccountQuickGrid/>
 

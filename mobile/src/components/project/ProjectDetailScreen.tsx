@@ -94,7 +94,9 @@ export function ProjectDetailScreen() {
         ]);
     };
 
-    if (detail.isPending) {
+    const validProjectId = Number.isSafeInteger(projectId) && projectId > 0;
+
+    if (validProjectId && detail.isLoading) {
         return (
             <Screen>
                 <LoadingState label={t('mobile.overnight.projectsLoading')}/>
@@ -194,7 +196,7 @@ export function ProjectDetailScreen() {
             </Card>
 
             <SectionTitle title={t('mobile.overnight.subscriptionsTitle')}/>
-            {subsQuery.isPending ? (
+            {subsQuery.isLoading ? (
                 <LoadingState/>
             ) : subsQuery.isError ? (
                 <ErrorState
@@ -291,7 +293,7 @@ export function ProjectDetailScreen() {
             )}
 
             <SectionTitle title={t('mobile.overnight.navOrders')}/>
-            {ordersQuery.isPending ? (
+            {ordersQuery.isLoading ? (
                 <LoadingState/>
             ) : orders.length === 0 ? (
                 <EmptyState

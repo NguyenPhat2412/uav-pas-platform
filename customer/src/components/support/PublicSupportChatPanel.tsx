@@ -160,10 +160,10 @@ export function PublicSupportChatPanel({
                         href={zaloUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs transition-colors hover:border-primary/40 hover:text-primary"
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs transition-colors hover:border-primary/40 hover:text-primary"
                     >
-                        <ZaloBrandIcon className="h-3.5 w-3.5" />
-                        <span>Zalo · {zaloDisplay} ↗</span>
+                        <ZaloBrandIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="whitespace-nowrap">Zalo · {zaloDisplay} ↗</span>
                     </a>
                 </div>
             )}

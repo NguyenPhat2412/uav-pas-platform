@@ -81,6 +81,8 @@ export function OperationsAccountScreen() {
     const canAdminQuick =
         can('USER_MANAGE') ||
         can('USER_VIEW') ||
+        can('MARKETPLACE_MODERATE') ||
+        can('PAYOUT_MANAGE') ||
         (can('DASHBOARD_VIEW') && can('MISSION_VIEW_ALL'));
 
     const enterCustomerPortal = async () => {

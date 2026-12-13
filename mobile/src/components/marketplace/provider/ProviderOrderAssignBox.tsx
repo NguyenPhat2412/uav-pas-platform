@@ -37,19 +37,24 @@ export function ProviderOrderAssignBox({
 }) {
     const {t} = useI18n();
     const toast = useToast();
-    const initialPilot =
-        pilots.find(
-            p =>
-                currentPilotUserId != null &&
-                (p.pilotUserId === currentPilotUserId || p.id === currentPilotUserId),
-        )?.id ?? '';
+    const matchedPilot =
+        currentPilotUserId != null
+            ? pilots.find(
+                  p =>
+                      (p.pilotUserId != null && p.pilotUserId === currentPilotUserId) ||
+                      (p.userId != null && p.userId === currentPilotUserId),
+              )
+            : undefined;
+    const initialPilot = matchedPilot ? String(matchedPilot.id) : '';
     const initialUav = currentUavId != null ? String(currentUavId) : String(uavs[0]?.id ?? '');
 
-    const [pilotId, setPilotId] = useState(initialPilot ? String(initialPilot) : '');
-    const [uavId, setUavId] = useState(initialUav);
+    const [pilotOverride, setPilotOverride] = useState<string | null>(null);
+    const [uavOverride, setUavOverride] = useState<string | null>(null);
+    const pilotId = pilotOverride ?? initialPilot;
+    const uavId = uavOverride ?? initialUav;
 
     const dirty =
-        pilotId !== (initialPilot ? String(initialPilot) : '') ||
+        pilotId !== initialPilot ||
         uavId !== initialUav ||
         currentUavId == null;
 
@@ -91,7 +96,7 @@ export function ProviderOrderAssignBox({
                     sheetTitle={t('mobile.overnight.assignPilotLabel')}
                     value={pilotId}
                     options={pilotOptions}
-                    onChange={setPilotId}
+                    onChange={setPilotOverride}
                     showTriggerDescription
                 />
             ) : null}
@@ -102,7 +107,7 @@ export function ProviderOrderAssignBox({
                     sheetTitle={t('mobile.provider.assignUavLabel')}
                     value={uavId || String(uavs[0]?.id ?? '')}
                     options={uavOptions}
-                    onChange={setUavId}
+                    onChange={setUavOverride}
                     showTriggerDescription
                 />
             ) : null}

@@ -268,7 +268,13 @@ class BatchCMarketplaceOrderExamCoverageTest {
         when(access.accessible(22L, auth)).thenReturn(m2);
         when(reviews.findByMissionId(22L)).thenReturn(Optional.empty());
         when(simulationService.list()).thenReturn(List.of(sim1));
-        SimulationStateResponse sim2 = simState(999L, 200L, false, 2.0, 0, 0, null, null, null);
+        SimulationStateResponse foreignSim =
+                simState(999L, 200L, false, 2.0, 0, 0, null, null, null);
+        when(simulationService.state(200L)).thenReturn(foreignSim);
+        OrderTrackingResponse rForeign = svc.getOrderTracking(22L, auth);
+        assertThat(rForeign.activeSimulation()).isFalse();
+
+        SimulationStateResponse sim2 = simState(22L, 200L, false, 2.0, 0, 0, null, null, null);
         when(simulationService.state(200L)).thenReturn(sim2);
 
         OrderTrackingResponse r2 = svc.getOrderTracking(22L, auth);

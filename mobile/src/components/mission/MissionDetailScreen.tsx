@@ -46,7 +46,7 @@ export function MissionDetailScreen() {
     // Read the clock once per mount: render must stay pure, and a pull-to-refresh remounts nothing but refetches.
     const [openedAt] = useState(() => Date.now());
 
-    if (detail.isPending) return <Screen><LoadingState label={t('missionDetail.loading')}/></Screen>;
+    if (detail.isLoading) return <Screen><LoadingState label={t('missionDetail.loading')}/></Screen>;
     if (detail.isError || !mission) {
         return (
             <Screen>
@@ -286,7 +286,7 @@ export function MissionDetailScreen() {
                 />
             )}
 
-            {owned && can('MISSION_MEDIA_VIEW') && (
+            {can('MISSION_MEDIA_VIEW') && (
                 <Card>
                     <SectionTitle title={isDeliveredOrDone ? t('mobile.overnight.handoverFilesTitle') : t('mobile.files.title')}/>
                     {canUpload && (
@@ -295,7 +295,7 @@ export function MissionDetailScreen() {
                             <Button size="sm" label={t('mobile.files.library')} icon={ImagePlus} tone="secondary" loading={upload.isPending} onPress={() => void pick('library')} style={styles.flex}/>
                         </View>
                     )}
-                    {media.isPending ? <LoadingState/>
+                    {media.isLoading ? <LoadingState/>
                         : !media.data?.length ? <EmptyState icon={FileText} message={isDeliveredOrDone ? t('mobile.overnight.noHandoverFiles') : t('mobile.files.empty')}/>
                             : media.data.map(item => (
                                 <Pressable key={item.id} onPress={() => open(item.media.id)} accessibilityRole="button" style={styles.file}>
@@ -310,10 +310,10 @@ export function MissionDetailScreen() {
                 </Card>
             )}
 
-            {owned && can('MISSION_TIMELINE_VIEW') && (
+            {can('MISSION_TIMELINE_VIEW') && (
                 <Card>
                     <SectionTitle title={t('mobile.missions.history')}/>
-                    {timeline.isPending ? <LoadingState/>
+                    {timeline.isLoading ? <LoadingState/>
                         : !timeline.data?.length ? <EmptyState message={t('mobile.missions.noHistory')}/>
                             : [...timeline.data].reverse().map(event => (
                                 <View key={event.id} style={styles.event}>

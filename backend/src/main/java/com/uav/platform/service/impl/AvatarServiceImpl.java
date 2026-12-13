@@ -24,6 +24,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -145,11 +147,25 @@ public class AvatarServiceImpl implements AvatarService {
     }
 
     private void retire(Long mediaId, String username) {
-        try {
-            media.delete(mediaId, username);
-        } catch (RuntimeException ignored) {
-            // A stale picture left in storage is harmless; never fail the avatar change because of
-            // it.
+        Runnable cleanup =
+                () -> {
+                    try {
+                        media.delete(mediaId, username);
+                    } catch (RuntimeException ignored) {
+                        // A stale picture left in storage is harmless; never fail the avatar change
+                        // because of it.
+                    }
+                };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            cleanup.run();
+                        }
+                    });
+        } else {
+            cleanup.run();
         }
     }
 

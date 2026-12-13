@@ -2,24 +2,14 @@
 
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {
-    getSupportErrorMessage,
-    OPEN_SUPPORT_WIDGET_EVENT,
-    PUBLIC_SUPPORT_TOKEN_KEY,
-    readStoredSupportToken,
-    saveStoredSupportToken,
-    SUPPORT_SESSION_EVENT,
-    useCreatePublicSupportThread,
-    usePublicSiteInfo,
-    usePublicSupportSession,
-    useSendPublicSupportMessage,
-    useSupportVisitorPrefill,
+    getSupportErrorMessage, OPEN_SUPPORT_WIDGET_EVENT, PUBLIC_SUPPORT_TOKEN_KEY,
+    readStoredSupportToken, saveStoredSupportToken, SUPPORT_SESSION_EVENT,
+    useCreatePublicSupportThread, usePublicSiteInfo, usePublicSupportSession,
+    useSendPublicSupportMessage, useSupportVisitorPrefill,
 } from '@/hooks/usePublicSupport';
 import type {
-    OpenSupportWidgetDetail,
-    SupportQuickTopicOption,
-    SupportSessionEventDetail,
-    SupportStartDraft,
-    SupportWidgetMode,
+    OpenSupportWidgetDetail, SupportQuickTopicOption, SupportSessionEventDetail,
+    SupportStartDraft, SupportWidgetMode,
 } from '@/types/support.types';
 import {PublicSupportLauncher} from '@/components/support/PublicSupportLauncher';
 import {PublicSupportChatPanel} from '@/components/support/PublicSupportChatPanel';
@@ -160,6 +150,13 @@ export function PublicSupportWidget({
     }, []);
 
     const siteInfo = usePublicSiteInfo();
+
+    useEffect(() => {
+        window.dispatchEvent(new CustomEvent('uav-pas:support-panel-visibility', {detail: {open}}));
+        return () => {
+            window.dispatchEvent(new CustomEvent('uav-pas:support-panel-visibility', {detail: {open: false}}));
+        };
+    }, [open]);
     const sessionQuery = usePublicSupportSession(visitorToken, open, isPortal);
     const createThread = useCreatePublicSupportThread();
     const sendMessage = useSendPublicSupportMessage();

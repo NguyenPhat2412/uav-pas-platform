@@ -32,6 +32,9 @@ import com.uav.platform.service.SystemConfigService;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
@@ -243,13 +246,27 @@ final class ProviderOnboardingAndWalletOperations {
         Long mediaId = doc.getMediaAsset() != null ? doc.getMediaAsset().getId() : null;
         documents.delete(doc);
         if (mediaId != null && mediaService != null) {
-            try {
-                mediaService.delete(mediaId, username);
-            } catch (RuntimeException ex) {
-                log.debug(
-                        "Deferring cleanup for deleted document mediaAssetId={}: {}",
-                        mediaId,
-                        ex.getMessage());
+            Runnable cleanup =
+                    () -> {
+                        try {
+                            mediaService.delete(mediaId, username);
+                        } catch (RuntimeException ex) {
+                            log.debug(
+                                    "Deferring cleanup for deleted document mediaAssetId={}: {}",
+                                    mediaId,
+                                    ex.getMessage());
+                        }
+                    };
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(
+                        new TransactionSynchronization() {
+                            @Override
+                            public void afterCommit() {
+                                cleanup.run();
+                            }
+                        });
+            } else {
+                cleanup.run();
             }
         }
     }

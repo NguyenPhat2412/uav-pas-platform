@@ -105,8 +105,8 @@ class MarketplaceAssignConflictIntegrationTest {
                         new ProviderUavCreateRequest("CF-UAV-02-" + suffix(), "Mavic 3E", "DJI"),
                         fleetOwner.getUsername());
 
-        AppUser pilotUser1 = createUser("cf_pilot1", UserRole.ROLE_OPERATOR);
-        AppUser pilotUser2 = createUser("cf_pilot2", UserRole.ROLE_OPERATOR);
+        AppUser pilotUser1 = createUser("cf_pilot1", UserRole.ROLE_PILOT);
+        AppUser pilotUser2 = createUser("cf_pilot2", UserRole.ROLE_PILOT);
         pilot1 =
                 fleetService.createPilot(
                         new ProviderPilotUpsertRequest(

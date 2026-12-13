@@ -189,6 +189,7 @@ final class MissionDraftAndSubmissionOperations {
             Function<AirspaceCheckRequest, AirspaceCheckResponse> airspaceChecker,
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         Mission mission = access.accessibleForUpdate(id, authentication);
+        requireCustomerOrStaff(mission, authentication, "update draft");
         if (request.expectedVersion() == null || request.expectedVersion() < 0) {
             throw SystemException.badRequest("MISSION_DRAFT_VERSION_REQUIRED");
         }
@@ -275,6 +276,7 @@ final class MissionDraftAndSubmissionOperations {
             Function<AirspaceCheckRequest, AirspaceCheckResponse> airspaceChecker,
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         Mission mission = access.accessibleForUpdate(id, authentication);
+        requireCustomerOrStaff(mission, authentication, "submit");
         MissionStatus old = mission.getStatus();
         if (old == MissionStatus.DRAFT) {
             MissionInputOperations.checkSchedule(
@@ -340,6 +342,7 @@ final class MissionDraftAndSubmissionOperations {
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         String note = MissionLifecycleOperations.validateCancelReason(reason);
         Mission mission = access.accessibleForUpdate(id, authentication);
+        requireCustomerOrStaff(mission, authentication, "cancel");
         cancelMission(mission, note, authentication, authentication.getName(), cancelOpenInvoices);
         return toViewerSafeResponse.apply(mission, authentication);
     }
@@ -491,6 +494,23 @@ final class MissionDraftAndSubmissionOperations {
                     "Skipped best-effort provider notification for missionId={}: {}",
                     mission.getId(),
                     ex.getMessage());
+        }
+    }
+
+    private void requireCustomerOrStaff(
+            Mission mission, Authentication authentication, String action) {
+        boolean isCustomer =
+                mission.getCustomer() != null
+                        && authentication != null
+                        && mission.getCustomer().getUsername().equals(authentication.getName());
+        boolean isStaff =
+                access.hasAuthority(authentication, "MISSION_VIEW_ALL")
+                        || access.hasAuthority(authentication, "MISSION_CONFIRM");
+        if (!isCustomer && !isStaff) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Only mission customer or authorized operations staff can "
+                            + action
+                            + " this mission");
         }
     }
 

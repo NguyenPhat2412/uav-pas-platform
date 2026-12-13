@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import {useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent} from 'react';
 import {ArrowLeft, MessagesSquare, Send, X, Zap} from 'lucide-react';
-import {OPEN_OPS_SUPPORT_DOCK_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {OPEN_ASSISTANT_WIDGET_EVENT, OPEN_OPS_SUPPORT_DOCK_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
 import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatusRow';
 import {sanitizeEntityName} from '@/forms/marketplace-forms';
 import {
@@ -69,9 +69,14 @@ export function OperationsSupportQuickDock({hideLauncher = false}: { hideLaunche
     }, [activeThreadId, messages.length, activeVisitorTyping]);
 
     useEffect(() => {
-        const onToggleEvent = () => setOpen(prev => !prev);
-        window.addEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onToggleEvent);
-        return () => window.removeEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onToggleEvent);
+        const onOpenDock = () => setOpen(true);
+        const onOpenAssistant = () => setOpen(false);
+        window.addEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onOpenDock);
+        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        return () => {
+            window.removeEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onOpenDock);
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        };
     }, []);
 
     useEffect(() => () => {

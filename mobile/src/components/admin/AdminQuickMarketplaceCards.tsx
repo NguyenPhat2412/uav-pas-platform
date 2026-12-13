@@ -18,6 +18,7 @@ import {
     useAdminMarketplacePayouts,
     useAdminMarketplaceProviders,
 } from '@/hooks/useAdminMarketplaceMobile';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
@@ -31,8 +32,11 @@ type ModQueue = 'PROVIDERS' | 'LISTINGS' | 'PAYOUTS';
 
 export function AdminMarketplaceTabContent() {
     const {t} = useI18n();
+    const {can} = useAuth();
     const toast = useToast();
-    const [queue, setQueue] = useState<ModQueue>('PROVIDERS');
+    const canMod = can('MARKETPLACE_MODERATE') || can('USER_MANAGE');
+    const canPayout = can('PAYOUT_MANAGE') || can('USER_MANAGE');
+    const [queue, setQueue] = useState<ModQueue>(canMod ? 'PROVIDERS' : 'PAYOUTS');
     const [notes, setNotes] = useState<Record<string, string>>({});
     const [refs, setRefs] = useState<Record<number, string>>({});
 
@@ -46,25 +50,39 @@ export function AdminMarketplaceTabContent() {
     const payouts = payoutsQuery.data?.content ?? [];
 
     const queueOptions: GlassOption<ModQueue>[] = [
-        {
-            value: 'PROVIDERS',
-            label: t('mobile.adminQuick.marketplace.kycTab'),
-            badge: `${providers.length}`,
-            icon: Building2,
-        },
-        {
-            value: 'LISTINGS',
-            label: t('mobile.adminQuick.marketplace.listingsTab'),
-            badge: `${listings.length}`,
-            icon: Layers,
-        },
-        {
-            value: 'PAYOUTS',
-            label: t('mobile.adminQuick.marketplace.payoutsTab'),
-            badge: `${payouts.length}`,
-            icon: Wallet,
-        },
+        ...(canMod
+            ? [
+                  {
+                      value: 'PROVIDERS' as const,
+                      label: t('mobile.adminQuick.marketplace.kycTab'),
+                      badge: `${providers.length}`,
+                      icon: Building2,
+                  },
+                  {
+                      value: 'LISTINGS' as const,
+                      label: t('mobile.adminQuick.marketplace.listingsTab'),
+                      badge: `${listings.length}`,
+                      icon: Layers,
+                  },
+              ]
+            : []),
+        ...(canPayout
+            ? [
+                  {
+                      value: 'PAYOUTS' as const,
+                      label: t('mobile.adminQuick.marketplace.payoutsTab'),
+                      badge: `${payouts.length}`,
+                      icon: Wallet,
+                  },
+              ]
+            : []),
     ];
+
+    if (queueOptions.length === 0) return null;
+
+    const effectiveQueue: ModQueue = queueOptions.some(option => option.value === queue)
+        ? queue
+        : queueOptions[0].value;
 
     const showErr = (err: unknown) =>
         toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error');
@@ -73,10 +91,10 @@ export function AdminMarketplaceTabContent() {
 
     return (
         <>
-            <GlassSelectCards<ModQueue> columns={1} value={queue} options={queueOptions} onChange={setQueue}/>
+            <GlassSelectCards<ModQueue> columns={1} value={effectiveQueue} options={queueOptions} onChange={setQueue}/>
 
-            {queue === 'PROVIDERS' ? (
-                providersQuery.isPending ? (
+            {effectiveQueue === 'PROVIDERS' ? (
+                providersQuery.isLoading ? (
                     <LoadingState/>
                 ) : providers.length === 0 ? (
                     <EmptyState icon={Building2} message={t('mobile.adminQuick.marketplace.emptyKyc')}/>
@@ -134,8 +152,8 @@ export function AdminMarketplaceTabContent() {
                         );
                     })
                 )
-            ) : queue === 'LISTINGS' ? (
-                listingsQuery.isPending ? (
+            ) : effectiveQueue === 'LISTINGS' ? (
+                listingsQuery.isLoading ? (
                     <LoadingState/>
                 ) : listings.length === 0 ? (
                     <EmptyState icon={Layers} message={t('mobile.adminQuick.marketplace.emptyListings')}/>
@@ -194,7 +212,7 @@ export function AdminMarketplaceTabContent() {
                         );
                     })
                 )
-            ) : payoutsQuery.isPending ? (
+            ) : payoutsQuery.isLoading ? (
                 <LoadingState/>
             ) : payouts.length === 0 ? (
                 <EmptyState icon={Wallet} message={t('mobile.adminQuick.marketplace.emptyPayouts')}/>

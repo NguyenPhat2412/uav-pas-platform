@@ -126,7 +126,55 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                         // Completion also locks mission first, then writes its unique billing job.
                         var mission = missions.findByIdForUpdate(missionId).orElseThrow();
                         var job = jobs.findByIdForUpdate(id).orElseThrow();
-                        if ("ISSUED".equals(job.getStatus())) return;
+                        if ("ISSUED".equals(job.getStatus()) || "FAILED".equals(job.getStatus())) {
+                            return;
+                        }
+                        if (mission.getStatus() == com.uav.platform.enums.MissionStatus.CANCELLED
+                                || mission.getStatus()
+                                        == com.uav.platform.enums.MissionStatus.REJECTED) {
+                            job.setStatus("FAILED");
+                            job.setLastError("MISSION_NOT_BILLABLE");
+                            if (!"REFUND_PENDING".equals(mission.getBillingStatus())) {
+                                mission.setBillingStatus("CANCELLED");
+                            }
+                            return;
+                        }
+                        if (invoices.existsByMissionIdAndStatusIn(
+                                mission.getId(),
+                                java.util.List.of(
+                                        com.uav.platform.enums.InvoiceStatus.PENDING,
+                                        com.uav.platform.enums.InvoiceStatus.PAID))) {
+                            Invoice existingInvoice =
+                                    invoices.findByMissionIdOrderByIdDesc(mission.getId()).stream()
+                                            .filter(
+                                                    inv ->
+                                                            inv.getStatus()
+                                                                            == com.uav.platform
+                                                                                    .enums
+                                                                                    .InvoiceStatus
+                                                                                    .PAID
+                                                                    || inv.getStatus()
+                                                                            == com.uav.platform
+                                                                                    .enums
+                                                                                    .InvoiceStatus
+                                                                                    .PENDING)
+                                            .findFirst()
+                                            .orElse(null);
+                            if (existingInvoice != null) {
+                                job.setInvoice(existingInvoice);
+                                job.setAmount(existingInvoice.getAmount());
+                                mission.setBillingStatus(
+                                        existingInvoice.getStatus()
+                                                        == com.uav.platform.enums.InvoiceStatus.PAID
+                                                ? "PAID"
+                                                : "ISSUED");
+                            } else if (!"PAID".equals(mission.getBillingStatus())) {
+                                mission.setBillingStatus("ISSUED");
+                            }
+                            job.setStatus("ISSUED");
+                            job.setLastError(null);
+                            return;
+                        }
                         var charge =
                                 job.getAmount() != null
                                         ? job.getAmount()
@@ -190,7 +238,9 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                         if (missionId == null) return;
                         var mission = missions.findByIdForUpdate(missionId).orElseThrow();
                         var job = jobs.findByIdForUpdate(id).orElseThrow();
-                        if ("ISSUED".equals(job.getStatus())) return;
+                        if ("ISSUED".equals(job.getStatus()) || "FAILED".equals(job.getStatus())) {
+                            return;
+                        }
                         job.setAttempts(job.getAttempts() + 1);
                         job.setStatus(job.getAttempts() >= MAX_ATTEMPTS ? "FAILED" : "ERROR");
                         job.setLastError(category);

@@ -49,6 +49,7 @@ import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.mapper.MissionMapper;
 import com.uav.platform.service.AuditLogService;
+import com.uav.platform.service.MarketplaceEscrowService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MissionResourceService;
 import com.uav.platform.specification.MissionSpecifications;
@@ -95,6 +96,9 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
 
     @Autowired(required = false)
     private NotificationBroadcastOperations notificationBroadcast;
+
+    @Autowired(required = false)
+    private MarketplaceEscrowService escrowService;
 
     @Override
     @Transactional(readOnly = true)
@@ -481,6 +485,10 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
             throw SystemException.forbidden(
                     "Bạn không có quyền xem đơn hàng thuộc đội bay khác.", "ORDER_ACCESS_DENIED");
         }
+        if (mission.getStatus() == MissionStatus.DRAFT) {
+            throw SystemException.forbidden(
+                    "Đơn hàng ở trạng thái nháp chưa được khách hàng gửi.", "ORDER_ACCESS_DENIED");
+        }
         if (!isFleetOwner(provider, username)
                 && (mission.getOperator() == null
                         || !username.equalsIgnoreCase(mission.getOperator().getUsername()))) {
@@ -508,6 +516,11 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
             throw SystemException.badRequest(
                             "Vui lòng chọn tàu bay UAV phân công cho đơn hàng.", "VALIDATION_ERROR")
                     .at("uavId");
+        }
+        if (mission.getStatus() == MissionStatus.DRAFT) {
+            throw SystemException.conflict(
+                    "Đơn hàng ở trạng thái nháp chưa được khách hàng gửi, không thể phân công.",
+                    "ORDER_NOT_SUBMITTED");
         }
         if (OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES.contains(mission.getStatus())
                 || mission.getStatus() == MissionStatus.IN_PROGRESS) {
@@ -542,6 +555,9 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         }
         mission.setStatus(MissionStatus.READY);
         Mission saved = missions.save(mission);
+        if (escrowService != null) {
+            escrowService.issueOrSyncEscrowInvoiceForMission(saved.getId());
+        }
 
         missionEvents.save(
                 new MissionEvent(
@@ -579,6 +595,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                                             SystemException.forbidden(
                                                     "Kỹ sư không thuộc đội bay của bạn.",
                                                     "PROVIDER_PILOT_MISMATCH"));
+            requirePilotAvailable(pilot);
             if (pilot.getPilotUser() != null) {
                 return pilot.getPilotUser();
             }
@@ -590,6 +607,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                 if (p.getProvider() != null
                         && Objects.equals(p.getProvider().getId(), provider.getId())
                         && p.getPilotUser() != null) {
+                    requirePilotAvailable(p);
                     return p.getPilotUser();
                 }
             }
@@ -597,6 +615,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                     pilots.findByIdAndProviderIdAndDeletedFalse(
                             request.pilotUserId(), provider.getId());
             if (byPilotRowId.isPresent() && byPilotRowId.get().getPilotUser() != null) {
+                requirePilotAvailable(byPilotRowId.get());
                 return byPilotRowId.get().getPilotUser();
             }
             if (provider.getUser() != null
@@ -609,6 +628,16 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         return provider.getUser();
     }
 
+    private static void requirePilotAvailable(ProviderPilot pilot) {
+        if (pilot.getPilotStatus() == ProviderPilotStatus.MAINTENANCE
+                || pilot.getPilotStatus() == ProviderPilotStatus.OFF_DUTY) {
+            throw SystemException.conflict(
+                            "Kỹ sư đang bảo trì hoặc nghỉ phép. Vui lòng chọn kỹ sư khác.",
+                            "PILOT_NOT_AVAILABLE")
+                    .at("pilotId");
+        }
+    }
+
     private AppUser resolveOrCreatePilotUser(
             ProviderProfile provider, Long requestedUserId, ProviderPilotUpsertRequest request) {
         Long ownerId = provider.getUser() != null ? provider.getUser().getId() : null;
@@ -616,16 +645,23 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
             AppUser existing =
                     users.findById(requestedUserId)
                             .orElseThrow(() -> SystemException.notFound("PILOT_USER_NOT_FOUND"));
-            requireLinkablePilotUser(existing, ownerId);
+            requireLinkablePilotUser(existing, ownerId, provider.getId());
             return existing;
         }
         String email = trimOrNull(request.email());
         if (email != null) {
             Optional<AppUser> existing = users.findByEmail(email);
             if (existing.isPresent()) {
-                requireLinkablePilotUser(existing.get(), ownerId);
+                requireLinkablePilotUser(existing.get(), ownerId, provider.getId());
                 return existing.get();
             }
+        }
+        String phone = trimOrNull(request.phone());
+        if (phone != null && users.existsByPhoneNumber(phone)) {
+            throw SystemException.conflict(
+                            "Số điện thoại đã được sử dụng bởi tài khoản khác.",
+                            "PHONE_ALREADY_EXISTS")
+                    .at("phone");
         }
         String generatedUsername = "pilot_" + provider.getId() + "_" + SecureTokens.hex(3);
         String generatedEmail = email != null ? email : generatedUsername + "@fleet.uav.local";
@@ -633,7 +669,7 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         created.setUsername(generatedUsername);
         created.setEmail(generatedEmail);
         created.setFullName(request.fullName().trim());
-        created.setPhoneNumber(trimOrNull(request.phone()));
+        created.setPhoneNumber(phone);
         created.setPasswordHash(passwordEncoder.encode(SecureTokens.base64Url(18)));
         created.setRole(UserRole.ROLE_PILOT);
         created.setStatus(UserStatus.ACTIVE);
@@ -641,15 +677,38 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         return users.save(created);
     }
 
-    private static void requireLinkablePilotUser(AppUser candidate, Long ownerId) {
+    private void requireLinkablePilotUser(AppUser candidate, Long ownerId, Long providerId) {
         if (ownerId != null && Objects.equals(candidate.getId(), ownerId)) {
             return;
         }
         UserRole role = candidate.getRole();
-        if (role == UserRole.ROLE_ADMIN || role == UserRole.ROLE_COMMANDER) {
+        if (role == UserRole.ROLE_ADMIN
+                || role == UserRole.ROLE_COMMANDER
+                || role == UserRole.ROLE_OPERATOR) {
             throw SystemException.forbidden(
-                    "Không thể gắn tài khoản quản trị hoặc chỉ huy làm phi công đội bay.",
+                    "Không thể gắn tài khoản quản trị, chỉ huy hoặc điều hành viên nội bộ làm phi công đội bay.",
                     "PILOT_USER_FORBIDDEN");
+        }
+        boolean belongsToOtherFleet =
+                candidate.getId() != null
+                        && pilots.findByPilotUserIdAndDeletedFalse(candidate.getId()).stream()
+                                .anyMatch(
+                                        p ->
+                                                p.getProvider() != null
+                                                        && !Objects.equals(
+                                                                p.getProvider().getId(),
+                                                                providerId));
+        if (!belongsToOtherFleet && candidate.getUsername() != null) {
+            belongsToOtherFleet =
+                    providers
+                            .findByUserUsername(candidate.getUsername())
+                            .filter(p -> !Objects.equals(p.getId(), providerId))
+                            .isPresent();
+        }
+        if (belongsToOtherFleet) {
+            throw SystemException.conflict(
+                    "Tài khoản kỹ sư này đang thuộc một đội bay khác.",
+                    "PILOT_ALREADY_IN_OTHER_FLEET");
         }
     }
 

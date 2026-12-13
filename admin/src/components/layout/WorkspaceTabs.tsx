@@ -118,7 +118,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
         : t('shell.tabs.all');
 
     return (
-        <div className="relative hidden items-end border-b border-border bg-card/90 pr-2 backdrop-blur-md md:flex">
+        <div className="relative z-10 hidden items-end border-b border-border bg-card/90 pr-2 backdrop-blur-md md:flex">
             <div className="relative min-w-0 flex-1">
                 {edges.left && (
                     <button type="button" onClick={() => scrollBy(-1)} aria-label={t('shell.tabs.scrollLeft')} title={t('shell.tabs.scrollLeft')}

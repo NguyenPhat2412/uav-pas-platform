@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
-import {FlatList, Pressable, RefreshControl, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, Pressable, RefreshControl, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AlertTriangle, Bell, CheckCheck, ChevronRight, Info} from 'lucide-react-native';
 import {AppText, Button, ChipGroup, CONTENT_WIDTH, EmptyState, ErrorState, LoadingState, ScaledText, Screen, styles as ui} from '@/components/ui';
 import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
@@ -23,9 +24,11 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
     const {t, formatDate} = useI18n();
     const {status, user, switchPortal} = useAuth();
     const router = useRouter();
+    const insets = useSafeAreaInsets();
     const {list, unreadCount, markOne, markAll} = useNotifications();
     const [filter, setFilter] = useState<Filter>('all');
     const [pulling, setPulling] = useState(false);
+    const bottomClearance = insets.bottom + (portal === 'customer' && Platform.OS === 'android' ? 88 : spacing.xl);
 
     if (portal === 'customer' && status !== 'signed-in') {
         return (
@@ -126,7 +129,7 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
                             directionalLockEnabled
                             alwaysBounceHorizontal={false}
                             showsHorizontalScrollIndicator={false}
-                            contentContainerStyle={styles.list}
+                            contentContainerStyle={[styles.list, {paddingBottom: bottomClearance}]}
                             ListHeaderComponent={
                                 <ChipGroup value={filter} onChange={setFilter} options={[
                                     {value: 'all', label: t('notificationsPage.all', {count: list.data?.length ?? 0})},

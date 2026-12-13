@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {FlatList, RefreshControl, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, RefreshControl, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Bell, ChevronRight, Compass, Cpu, Crosshair, Radio, Users} from 'lucide-react-native';
@@ -159,7 +159,7 @@ export function SarMissionsScreen() {
                     directionalLockEnabled
                     alwaysBounceHorizontal={false}
                     showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={[styles.list, {paddingBottom: insets.bottom + spacing.xl}]}
+                    contentContainerStyle={[styles.list, {paddingBottom: insets.bottom + (Platform.OS === 'android' ? 140 : 88)}]}
                     ListHeaderComponent={
                         <ChipGroup<SarFilterMode>
                             value={mode}

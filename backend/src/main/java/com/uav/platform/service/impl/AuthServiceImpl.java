@@ -59,6 +59,9 @@ public class AuthServiceImpl implements AuthService {
     private TransactionTemplate transactionTemplate;
 
     @Autowired(required = false)
+    private com.uav.platform.transport.RealtimeEventBroadcaster realtime;
+
+    @Autowired(required = false)
     public void setAuthOtpService(com.uav.platform.service.AuthOtpService authOtpService) {
         this.authOtpService = authOtpService;
     }
@@ -535,6 +538,9 @@ public class AuthServiceImpl implements AuthService {
         }
         if (refreshToken != null && !refreshToken.isBlank() && refreshTokenService != null) {
             refreshTokenService.revokeToken(refreshToken);
+        }
+        if (realtime != null && !owners.isEmpty()) {
+            realtime.disconnectUsers(owners, "logout");
         }
     }
 

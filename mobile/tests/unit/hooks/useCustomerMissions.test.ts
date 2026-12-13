@@ -97,21 +97,28 @@ describe('useCustomerMissions hooks', () => {
         });
     });
 
-    test('useMissionDetail only fetches timeline & media when customer owns the mission', async () => {
-        vi.mocked(customerMissionService.mission).mockResolvedValueOnce({id: 10, customerId: 999} as never);
-        const notOwned = await renderHook(() => useMissionDetail(10));
-        await waitFor(() => expect(notOwned.result.current.detail.isSuccess).toBe(true));
-        expect(customerMissionService.timeline).not.toHaveBeenCalled();
-        expect(customerMissionService.media).not.toHaveBeenCalled();
-
-        vi.mocked(customerMissionService.mission).mockResolvedValueOnce({id: 11, customerId: 101} as never);
+    test('useMissionDetail fetches timeline & media for accessible missions (owned or provider-assigned) when permitted', async () => {
+        vi.mocked(customerMissionService.mission).mockResolvedValueOnce({id: 10, customerId: 999, providerId: 7} as never);
         vi.mocked(customerMissionService.timeline).mockResolvedValue([{id: 1}] as never);
         vi.mocked(customerMissionService.media).mockResolvedValue([{id: 2}] as never);
-        const owned = await renderHook(() => useMissionDetail(11));
+        const providerAssigned = await renderHook(() => useMissionDetail(10));
         await waitFor(() => {
-            expect(owned.result.current.timeline.data).toEqual([{id: 1}]);
-            expect(owned.result.current.media.data).toEqual([{id: 2}]);
+            expect(providerAssigned.result.current.timeline.data).toEqual([{id: 1}]);
+            expect(providerAssigned.result.current.media.data).toEqual([{id: 2}]);
         });
+
+        vi.clearAllMocks();
+        vi.mocked(useAuth).mockReturnValue({
+            user: {id: 101},
+            status: 'signed-in',
+            permissionsReady: true,
+            can: (perm: string) => perm === 'MISSION_VIEW',
+        } as unknown as ReturnType<typeof useAuth>);
+        vi.mocked(customerMissionService.mission).mockResolvedValueOnce({id: 11, customerId: 101} as never);
+        const noMediaPerm = await renderHook(() => useMissionDetail(11));
+        await waitFor(() => expect(noMediaPerm.result.current.detail.isSuccess).toBe(true));
+        expect(customerMissionService.timeline).not.toHaveBeenCalled();
+        expect(customerMissionService.media).not.toHaveBeenCalled();
     });
 
     test('useMissionActions runs all mutations and refreshes on 409 update conflict', async () => {

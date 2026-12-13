@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert, Share, StyleSheet, View} from 'react-native';
+import {Alert, Platform, Share, StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {
     AlertTriangle,
@@ -54,7 +54,7 @@ export function MobileMissionMarketplaceCard({
         mission.quotedSubtotalVnd != null;
 
     const {invoices} = useBilling();
-    const {downloadReceipt} = useBillingActions();
+    const {downloadReceipt, sendEmail} = useBillingActions();
     const bidsQuery = useMissionBids(mission.id, owned && isOpenRfq);
     const acceptBid = useAcceptMissionBid(mission.id);
 
@@ -80,8 +80,19 @@ export function MobileMissionMarketplaceCard({
 
     const shareReceipt = async (invoiceId: number, code: string) => {
         try {
-            const dataUri = await downloadReceipt.mutateAsync(invoiceId);
             const title = t('mobile.billing.receiptShareTitle', {code});
+            if (Platform.OS === 'android') {
+                const res = await sendEmail.mutateAsync(invoiceId);
+                toast.show(
+                    t('mobile.billing.emailSentToast', {
+                        invoiceCode: res.invoiceCode,
+                        recipientEmail: res.recipientEmail,
+                    }),
+                    'success',
+                );
+                return;
+            }
+            const dataUri = await downloadReceipt.mutateAsync(invoiceId);
             await Share.share({title, url: dataUri, message: title});
         } catch (error) {
             toast.show(extractActionableError(error, t('billingPage.loadError')), 'error');
@@ -180,10 +191,10 @@ export function MobileMissionMarketplaceCard({
 
             {mission.quotedSubtotalVnd != null || invoice ? (
                 <View style={styles.amountBox}>
-                    <AppText variant="small">
+                    <AppText variant="small" style={styles.flex}>
                         {t('mobile.marketplace.estimatedEscrow')} · {t('mobile.shop.illustrativePrice')}
                     </AppText>
-                    <AppText variant="title" style={styles.price}>
+                    <AppText variant="title" style={styles.price} numberOfLines={1}>
                         {formatVndCompact(invoice?.amount ?? mission.quotedSubtotalVnd)}
                     </AppText>
                 </View>
@@ -221,7 +232,7 @@ export function MobileMissionMarketplaceCard({
                     tone="secondary"
                     size="sm"
                     icon={Download}
-                    loading={downloadReceipt.isPending}
+                    loading={downloadReceipt.isPending || Boolean(sendEmail?.isPending)}
                     label={t('mobile.billing.shareReceiptPdf')}
                     onPress={() => void shareReceipt(invoice.id, invoice.code)}
                 />
@@ -245,10 +256,10 @@ export function MobileMissionMarketplaceCard({
                         bidsQuery.data.map(bid => (
                             <Card key={bid.id} style={styles.bidCard}>
                                 <View style={styles.bidHeader}>
-                                    <AppText variant="small" style={styles.bold}>
+                                    <AppText variant="small" style={[styles.bold, styles.flex]} numberOfLines={2}>
                                         {bid.providerDisplayName}
                                     </AppText>
-                                    <AppText variant="title" style={styles.price}>
+                                    <AppText variant="title" style={styles.price} numberOfLines={1}>
                                         {formatVndCompact(bid.proposedPriceVnd)}
                                     </AppText>
                                 </View>
@@ -300,12 +311,14 @@ const styles = StyleSheet.create({
     stepBarActive: {backgroundColor: colors.primary},
     stepActiveText: {color: colors.text, fontWeight: '700'},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, flexWrap: 'wrap'},
+    flex: {flex: 1, minWidth: 0},
     bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '700'},
+    price: {color: colors.primary, fontWeight: '700', flexShrink: 0},
     amountBox: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: spacing.sm,
         backgroundColor: colors.surface,
         borderRadius: radius.control,
         padding: spacing.sm,

@@ -37,7 +37,7 @@ export function AdminShellHeader({
     const {t} = useI18n();
 
     return (
-        <header className="flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/90 px-4 sm:px-6 backdrop-blur-md">
+        <header className="relative z-20 flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/90 px-4 sm:px-6 backdrop-blur-md">
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <button
                     ref={menuButton}

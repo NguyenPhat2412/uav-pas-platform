@@ -4,30 +4,14 @@ import React, {useEffect, useRef, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {Clock, Crown, Radar} from 'lucide-react';
 import {UavIcon} from '@/components/shared/UavIcon';
-import {
-    Alert,
-    Badge,
-    Button,
-    Card,
-    CardContent,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-    PageSkeleton,
-    Spinner,
-} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, PageSkeleton, Spinner} from '@/components/ui';
 import {BankTransferDialog} from '@/components/billing/BankTransferDialog';
 import {CustomerBillingInvoicesCard} from '@/components/billing/CustomerBillingInvoicesCard';
 import {ServicePlanCards} from '@/components/billing/ServicePlanCard';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {
-    useBankTransferStatus,
-    useBilling,
-    useCustomerBillingRealtime,
-    useDownloadInvoiceReceipt,
-    useRefreshCustomerBilling,
-    useSendInvoiceEmail,
-    useSubscribePlan,
+    useBankTransferStatus, useBilling, useCustomerBillingRealtime, useDownloadInvoiceReceipt,
+    useRefreshCustomerBilling, useSendInvoiceEmail, useSubscribePlan,
 } from '@/hooks/useCustomerBilling';
 import {displayLabel, planName} from '@/lib/presentation';
 import {confirmDialog} from '@/providers/ConfirmContext';
@@ -40,7 +24,8 @@ import type {Invoice} from '@/types/customer';
 export default function CustomerBillingPage() {
     const searchParams = useSearchParams();
     const requestedPlan = searchParams?.get('plan')?.trim().toUpperCase() || null;
-    const {quota: quotaQuery, invoices: invoicesQuery, plans: plansQuery} = useBilling();
+    const [invoicePage, setInvoicePage] = useState(0);
+    const {quota: quotaQuery, invoices: invoicesQuery, plans: plansQuery} = useBilling(invoicePage);
     const billingRealtime = useCustomerBillingRealtime();
     const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
     const lastNotifiedPaidRef = useRef<string | null>(null);
@@ -279,6 +264,21 @@ export default function CustomerBillingPage() {
                     onDownloadReceipt={(id, code) => downloadReceipt.mutate({id, code})}
                     onSendEmail={(id) => sendInvoiceEmail.mutate(id)}
                 />
+                {(invoicesQuery.data?.totalPages ?? 0) > 1 && (
+                    <div className="flex items-center justify-between rounded-panel border border-border bg-card px-4 py-2.5 text-xs text-slate-600">
+                        <span className="tabular-nums">
+                            {invoicePage + 1} / {invoicesQuery.data?.totalPages}
+                        </span>
+                        <div className="flex items-center gap-2">
+                            <Button type="button" size="sm" variant="outline" disabled={invoicePage <= 0} onClick={() => setInvoicePage(p => Math.max(0, p - 1))}>
+                                ←
+                            </Button>
+                            <Button type="button" size="sm" variant="outline" disabled={invoicePage + 1 >= (invoicesQuery.data?.totalPages ?? 1)} onClick={() => setInvoicePage(p => p + 1)}>
+                                →
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
                 {payingInvoice && (
                     <BankTransferDialog

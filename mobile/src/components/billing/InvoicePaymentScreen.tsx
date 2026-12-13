@@ -99,7 +99,9 @@ export function InvoicePaymentScreen() {
         }
     };
 
-    if (instructions.isPending) return <Screen><LoadingState/></Screen>;
+    const validInvoiceId = Number.isSafeInteger(invoiceId) && invoiceId > 0;
+
+    if (validInvoiceId && instructions.isLoading) return <Screen><LoadingState/></Screen>;
     if (instructions.isError || !data) {
         const unconfigured = isBankTransferUnconfiguredError(instructions.error);
         const fallbackCode = invoiceRecord?.code ?? `#${invoiceId}`;

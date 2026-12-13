@@ -35,8 +35,14 @@ export function SarCockpitPanel() {
     const mission = missions.find(m => m.missionId === chosenId) ?? missions[0] ?? null;
 
     if (missionsQuery.isPending) return <div className="flex min-h-[320px] items-center justify-center"><Spinner label={t('opsShared.sar.cockpit.loading')}/></div>;
-    if (missionsQuery.isError) return <p role="alert" className="m-0 rounded-panel border border-l-4 border-rose-200 border-l-primary bg-uav-red-light p-4 text-sm text-primary">
-        {t('opsShared.sar.cockpit.loadError')}</p>;
+    if (missionsQuery.isError) return (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-l-4 border-rose-200 border-l-primary bg-uav-red-light p-4 text-sm text-primary">
+            <span>{t('opsShared.sar.cockpit.loadError')}</span>
+            <button type="button" onClick={() => void missionsQuery.refetch()} className="rounded-control border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-rose-50 cursor-pointer">
+                {t('common.retry')}
+            </button>
+        </div>
+    );
     if (!mission) {
         const canDispatch = can('MISSION_CONFIRM') || can('MISSION_VIEW_ALL');
         return <div className="rounded-panel border border-border bg-card p-8 text-center">

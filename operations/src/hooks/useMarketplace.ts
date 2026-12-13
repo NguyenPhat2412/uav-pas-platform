@@ -5,6 +5,7 @@ import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack
 import {marketplaceApi} from '@/api/marketplace.api';
 import {missionService} from '@/api/missions.api';
 import {operationsRealtimeClient} from '@/lib/realtime-ws';
+import {displayLabel} from '@/lib/presentation';
 import {toast} from '@/providers/ToastContext';
 import type {Mission} from '@/types/mission.types';
 import type {
@@ -185,7 +186,7 @@ export function useProviderOrders(enabled = true) {
             if (frame.type === 'ORDER_UPDATED') {
                 void qc.invalidateQueries({queryKey: ['marketplace', 'provider-orders']});
                 void qc.invalidateQueries({queryKey: ['missions']});
-                toast.info(`#${frame.missionId} · ${frame.status}`);
+                toast.info(`#${frame.missionId} · ${displayLabel(frame.status)}`);
             }
         });
     }, [enabled, qc]);
@@ -204,6 +205,7 @@ export function useProviderOrderActions() {
         void qc.invalidateQueries({queryKey: ['marketplace', 'provider-fleet']});
         void qc.invalidateQueries({queryKey: ['marketplace', 'provider-pilots']});
         void qc.invalidateQueries({queryKey: ['marketplace', 'provider-wallet']});
+        void qc.invalidateQueries({queryKey: ['missions']});
     };
     const respondToOrder = useMutation({
         mutationFn: ({missionId, payload}: { missionId: number; payload: ProviderOrderActionInput }) =>

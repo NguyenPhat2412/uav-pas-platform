@@ -6,8 +6,10 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.AuthOtpToken;
 import com.uav.platform.service.SessionRevocationService;
 import com.uav.platform.service.SessionTerminationService;
+import com.uav.platform.transport.RealtimeEventBroadcaster;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,9 @@ public class SessionTerminationServiceImpl implements SessionTerminationService 
     private final IRefreshTokenDao refreshTokens;
     private final IAuthOtpTokenDao otpTokens;
     private final ObjectProvider<SessionRevocationService> revocations;
+
+    @Autowired(required = false)
+    private RealtimeEventBroadcaster realtime;
 
     public SessionTerminationServiceImpl(
             IRefreshTokenDao refreshTokens,
@@ -48,6 +53,9 @@ public class SessionTerminationServiceImpl implements SessionTerminationService 
                 pending.forEach(t -> t.setConsumedAt(now));
                 otpTokens.saveAll(pending);
             }
+        }
+        if (realtime != null) {
+            realtime.disconnectUser(user.getId(), "session_terminated");
         }
         return revoked;
     }

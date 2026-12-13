@@ -156,17 +156,22 @@ export function WeatherScreen() {
     return (
         <Screen onRefresh={() => void selected.refetch()} refreshing={selected.isRefetching}>
             <Stack.Screen options={{
-                headerTitle: () => (
-                    <View>
-                        <AppText variant="title" numberOfLines={1}>{t('nav.weather')}</AppText>
-                        <View style={styles.place}>
-                            <MapPin size={12} color={colors.muted}/>
-                            <AppText variant="caption" numberOfLines={1}>
-                                {location.source === 'device' ? t('weather.workspace.myLocation') : t('weather.workspace.presets.home')}
-                            </AppText>
+                headerTitle: ({tintColor}) => {
+                    const onBrand = tintColor === colors.white;
+                    const titleColor = tintColor ?? colors.text;
+                    const subColor = onBrand ? colors.headerSubWhite : colors.muted;
+                    return (
+                        <View>
+                            <AppText variant="title" numberOfLines={1} style={{color: titleColor}}>{t('nav.weather')}</AppText>
+                            <View style={styles.place}>
+                                <MapPin size={12} color={subColor}/>
+                                <AppText variant="caption" numberOfLines={1} style={{color: subColor}}>
+                                    {location.source === 'device' ? t('weather.workspace.myLocation') : t('weather.workspace.presets.home')}
+                                </AppText>
+                            </View>
                         </View>
-                    </View>
-                ),
+                    );
+                },
                 headerRight: () => <HeaderIconButton icon={LocateFixed} label={t('weather.workspace.myLocation')} loading={location.locating}
                                                      onPress={() => void location.locate()}/>,
             }}/>

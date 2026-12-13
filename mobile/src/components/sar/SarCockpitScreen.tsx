@@ -47,7 +47,9 @@ export function SarCockpitScreen() {
         [mission?.searchAreaPolygon],
     );
 
-    if (missionsQuery.isPending) {
+    const validMissionId = Number.isSafeInteger(missionId) && missionId > 0;
+
+    if (validMissionId && missionsQuery.isLoading) {
         return <Screen><LoadingState label={t('mobile.ops.sar.loading')}/></Screen>;
     }
 
@@ -225,7 +227,7 @@ export function SarCockpitScreen() {
             <SarDetectionsCard
                 detectionList={detectionList}
                 selectedDetectionId={selectedDetection?.id ?? null}
-                isPending={detections.isPending}
+                isPending={detections.isLoading}
                 canAct={canAct}
                 verifying={verifyDetection.isPending}
                 onSelectDetection={setSelectedDetectionId}

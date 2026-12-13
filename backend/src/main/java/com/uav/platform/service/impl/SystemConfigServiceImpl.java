@@ -64,6 +64,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Transactional(readOnly = true)
     public List<SystemConfigurationResponse> listAll() {
         return configDao.findAll().stream()
+                .filter(c -> !isProtectedSecretKey(c.getConfigKey()))
                 .sorted(Comparator.comparing(SystemConfiguration::getConfigKey))
                 .map(systemConfigMapper::toResponse)
                 .toList();
@@ -72,6 +73,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Override
     @Transactional(readOnly = true)
     public SystemConfigurationResponse getByKey(String key) {
+        rejectProtectedKey(key);
         return systemConfigMapper.toResponse(find(key));
     }
 
@@ -120,6 +122,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Override
     public SystemConfigurationResponse update(
             String key, UpdateConfigurationRequest request, Authentication auth) {
+        rejectProtectedKey(key);
         SystemConfiguration cfg = find(key);
         String requested = request.configValue();
 
@@ -167,6 +170,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Override
     @Transactional(readOnly = true)
     public List<SystemConfigurationHistoryResponse> history(String key, int limit) {
+        rejectProtectedKey(key);
         find(key);
         if (historyDao == null) return List.of();
         int size = Math.max(1, Math.min(limit, 200));
@@ -182,7 +186,10 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     public PublicSiteInfoResponse publicSiteInfo() {
         Map<String, String> values = new LinkedHashMap<>();
         for (SystemConfiguration c : configDao.findByPublicSettingTrueOrderByConfigKeyAsc()) {
-            if (c.isPublicSetting() && c.getConfigValue() != null && !c.getConfigValue().isBlank())
+            if (c.isPublicSetting()
+                    && !isProtectedSecretKey(c.getConfigKey())
+                    && c.getConfigValue() != null
+                    && !c.getConfigValue().isBlank())
                 values.put(c.getConfigKey(), c.getConfigValue());
         }
         return new PublicSiteInfoResponse(
@@ -191,5 +198,22 @@ public class SystemConfigServiceImpl implements SystemConfigService {
                 values.get("contact.email"),
                 values.get("contact.address"),
                 java.util.Collections.unmodifiableMap(values));
+    }
+
+    static boolean isProtectedSecretKey(String key) {
+        if (key == null) return false;
+        String lower = key.trim().toLowerCase(java.util.Locale.ROOT);
+        return lower.startsWith("storage.google_oauth_")
+                || lower.contains("_secret")
+                || lower.endsWith("_enc")
+                || lower.endsWith(".secret");
+    }
+
+    private static void rejectProtectedKey(String key) {
+        if (isProtectedSecretKey(key)) {
+            throw SystemException.forbidden(
+                    "Khóa cấu hình bảo mật không được phép truy cập qua API cấu hình chung.",
+                    "CONFIG_KEY_PROTECTED");
+        }
     }
 }

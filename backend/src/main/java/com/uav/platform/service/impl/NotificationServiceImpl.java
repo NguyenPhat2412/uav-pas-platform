@@ -146,7 +146,7 @@ public class NotificationServiceImpl implements NotificationService {
                                 user.getId(), request.type(), request.referenceType())
                         : null;
 
-        if (channels != null && (!channels.enabled() || !channels.inApp())) {
+        if (channels != null && !channels.enabled()) {
             return new NotificationResponse(
                     null,
                     user.getId(),
@@ -166,6 +166,48 @@ public class NotificationServiceImpl implements NotificationService {
         NotificationSeverity severity = channels != null ? channels.severity() : fallbackSeverity;
 
         boolean withinCooldown = isWithinCooldown(user.getId(), moduleCode, channels, request);
+
+        if (channels != null && !channels.inApp()) {
+            if (deliveryOperations != null
+                    && !withinCooldown
+                    && (channels.mobilePush() || channels.email())) {
+                Notification ephemeral =
+                        NotificationOperations.create(
+                                user,
+                                request.title(),
+                                request.content(),
+                                request.type(),
+                                moduleCode,
+                                severity,
+                                request.referenceType(),
+                                request.referenceId());
+                deliveryOperations.dispatchAfterCommit(
+                        new NotificationDeliveryPayload(
+                                null,
+                                user.getId(),
+                                user.getEmail(),
+                                user.getFullName(),
+                                ephemeral.getTitle(),
+                                ephemeral.getContent(),
+                                ephemeral.getType(),
+                                ephemeral.getReferenceType(),
+                                ephemeral.getReferenceId(),
+                                channels.mobilePush(),
+                                channels.email()));
+            }
+            return new NotificationResponse(
+                    null,
+                    user.getId(),
+                    request.title(),
+                    request.content(),
+                    request.type() != null ? request.type() : NotificationType.SYSTEM,
+                    moduleCode,
+                    severity,
+                    request.referenceType(),
+                    request.referenceId(),
+                    true,
+                    LocalDateTime.now());
+        }
 
         Notification notif =
                 NotificationOperations.create(

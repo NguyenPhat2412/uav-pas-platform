@@ -99,7 +99,7 @@ describe('AdminQuickActionsScreen & tab cards', () => {
     });
 
     test('users tab: search, lock & unlock users, loading/error/empty', () => {
-        authState.denied = new Set(['MARKETPLACE_MODERATE', 'PAYOUT_APPROVE', 'USER_MANAGE', 'SETTINGS_UPDATE', 'SETTINGS_VIEW', 'DASHBOARD_VIEW']);
+        authState.denied = new Set(['MARKETPLACE_MODERATE', 'PAYOUT_APPROVE', 'PAYOUT_MANAGE', 'USER_MANAGE', 'SETTINGS_UPDATE', 'SETTINGS_VIEW', 'DASHBOARD_VIEW']);
         const r = renderWithProviders(<AdminQuickActionsScreen/>);
         const search = screen.getByRole('textbox');
         fireEvent.change(search, {target: {value: 'cust'}});
@@ -172,6 +172,15 @@ describe('AdminQuickActionsScreen & tab cards', () => {
         renderWithProviders(<AdminMarketplaceTabContent/>);
         fireEvent.click(screen.getAllByRole('radio')[1]);
         fireEvent.click(screen.getAllByRole('radio')[2]);
+    });
+
+    test('AdminMarketplaceTabContent defaults to PAYOUTS and avoids infinite spinner when only PAYOUT_MANAGE is granted', () => {
+        authState.denied = new Set(['MARKETPLACE_MODERATE', 'USER_MANAGE']);
+        h.mpProviders = q(undefined, {isLoading: false, isPending: true, isSuccess: false});
+        h.mpListings = q(undefined, {isLoading: false, isPending: true, isSuccess: false});
+        renderWithProviders(<AdminMarketplaceTabContent/>);
+        expect(screen.getAllByRole('radio')).toHaveLength(1);
+        expect(screen.getByText('PAY-0040')).toBeTruthy();
     });
 
     test('AdminSettingsTabContent: loading, empty, toggle boolean & save decimal', () => {

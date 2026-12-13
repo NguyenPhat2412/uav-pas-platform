@@ -99,10 +99,7 @@ final class SepayWebhookOperations {
 
         String transactionCode = SepayReconciliationOperations.deriveTransactionCode(request);
 
-        if (billingJdbc != null) {
-            billingJdbc.queryForObject(
-                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        }
+        BillingInvoiceLifecycleOperations.acquirePaymentGuard(billingJdbc);
 
         var existing = paymentDao.findByTransactionCode(transactionCode).orElse(null);
         if (existing != null) {
@@ -125,6 +122,9 @@ final class SepayWebhookOperations {
                     "No matching invoice code found in transfer content",
                     null,
                     transactionCode);
+        }
+        if (invoice.getId() != null) {
+            invoice = invoiceDao.findByIdForUpdate(invoice.getId()).orElse(invoice);
         }
 
         String rawSummary = SepayReconciliationOperations.summarizePayload(request);
@@ -197,11 +197,11 @@ final class SepayWebhookOperations {
         if (!permissions.has(auth, "USER_MANAGE")) {
             throw SystemException.forbidden("Permission denied", "PERMISSION_DENIED");
         }
-        billingJdbc.queryForObject(
-                "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
+        BillingInvoiceLifecycleOperations.acquirePaymentGuard(billingJdbc);
         Invoice invoice =
                 invoiceDao
-                        .findById(id)
+                        .findByIdForUpdate(id)
+                        .or(() -> invoiceDao.findById(id))
                         .orElseThrow(() -> SystemException.notFound("Invoice not found"));
         if (invoice.getStatus() != InvoiceStatus.PENDING) {
             throw SystemException.conflict("Invoice is not pending payment");

@@ -292,6 +292,38 @@ describe('Provider studio branch coverage', () => {
         );
         for (const b of screen.getAllByRole('button')) fireEvent.click(b);
         expect(onStart).toHaveBeenCalled();
+
+        // MOB-06: matches only pilotUserId/userId (never p.id) & updates when async queries resolve
+        const onAssignAsync = vi.fn();
+        const asyncBox = renderWithProviders(
+            <ProviderOrderAssignBox
+                uavs={[]}
+                pilots={[]}
+                currentUavId={9}
+                currentPilotUserId={50}
+                assigning={false}
+                starting={false}
+                onAssign={onAssignAsync}
+                onStart={onStart}
+            />,
+        );
+        asyncBox.rerender(
+            <ProviderOrderAssignBox
+                uavs={[{id: 9, serialNumber: 'UAV-009', model: 'Matrice 350'} as never]}
+                pilots={[
+                    {id: 50, pilotUserId: 999, fullName: 'Wrong Match By Row Id'} as never,
+                    {id: 7, pilotUserId: 50, fullName: 'Right Match By User Id'} as never,
+                ]}
+                currentUavId={9}
+                currentPilotUserId={50}
+                assigning={false}
+                starting={false}
+                onAssign={onAssignAsync}
+                onStart={onStart}
+            />,
+        );
+        expect(screen.getByText('Right Match By User Id')).toBeTruthy();
+        expect(screen.queryByText('Wrong Match By Row Id')).toBeNull();
     });
 
     test('ProviderPilotsScreen covers loading, error, empty, form validation, create success/error, statuses, and delete error', () => {

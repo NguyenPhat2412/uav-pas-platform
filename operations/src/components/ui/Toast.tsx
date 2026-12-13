@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import {AlertCircle, AlertTriangle, CheckCircle2, Info, X} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import type {ToastItem, ToastOptions, ToastType, ToastViewportProps} from '@/types/ui';
@@ -9,9 +9,24 @@ import type {ToastItem, ToastOptions, ToastType, ToastViewportProps} from '@/typ
 export type {ToastItem, ToastOptions, ToastType, ToastViewportProps};
 
 export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewportProps) {
+    const hostRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const el = hostRef.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
+        if (!el || typeof el.showPopover !== 'function') return;
+        if (!el.hasAttribute('popover')) el.setAttribute('popover', 'manual');
+        try {
+            if (toasts.length > 0) el.showPopover();
+            else el.hidePopover?.();
+        } catch {
+            // Ignore when popover is already in the target state.
+        }
+    }, [toasts.length]);
+
     return (
         <div
-            className="fixed top-4 left-4 right-4 sm:top-5 sm:left-auto sm:right-5 z-[999999] flex flex-col gap-3 pointer-events-none max-w-[calc(100vw-2rem)] sm:max-w-md w-auto sm:w-96"
+            ref={hostRef}
+            className="fixed inset-auto top-4 left-4 right-4 sm:top-5 sm:left-auto sm:right-5 z-[999999] m-0 border-0 bg-transparent p-0 flex flex-col gap-3 pointer-events-none max-w-[calc(100vw-2rem)] sm:max-w-md w-auto sm:w-96"
             aria-live="polite"
             aria-atomic="true"
         >

@@ -90,7 +90,12 @@ export default function ProviderListingsView() {
 
     return (
         <ProviderStudioShell title="Quản lý Tin đăng Dịch vụ & Cho thuê Thiết bị">
-            {!profileQuery.isLoading && !profile ? (
+            {profileQuery.isError ? (
+                <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                    <span>{extractActionableError(profileQuery.error, 'Không thể tải danh sách tin đăng đối tác.')}</span>
+                    <Button type="button" variant="secondary" onClick={() => void profileQuery.refetch()}>Thử lại</Button>
+                </div>
+            ) : !profileQuery.isLoading && !profile ? (
                 <div className="rounded-panel border border-border bg-surface-container-low p-6 text-center" role="status">
                     <h2 className="m-0 text-base font-extrabold text-slate-900">Chưa khởi tạo Hồ sơ Đối tác</h2>
                     <Link href="/customer/provider/onboarding" className="mt-4 inline-flex h-10 items-center justify-center rounded-control bg-primary px-5 text-xs font-bold text-primary-foreground">

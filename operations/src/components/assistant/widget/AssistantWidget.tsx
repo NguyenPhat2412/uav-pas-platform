@@ -11,7 +11,7 @@ import {AssistantWidgetLauncher, CORNER_KEY, EXPANDED_KEY, isCorner, PANEL_AT, P
 import {AssistantWidgetHeader} from '@/components/assistant/widget/AssistantWidgetHeader';
 import {AssistantWidgetMessageList} from '@/components/assistant/widget/AssistantWidgetMessageList';
 import {AssistantWidgetComposer, readMediaAttachments} from '@/components/assistant/widget/AssistantWidgetComposer';
-import {OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {OPEN_ASSISTANT_WIDGET_EVENT, OPEN_OPS_SUPPORT_DOCK_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
 import {sanitizeEntityName} from '@/forms/marketplace-forms';
 import {MAX_ATTACHMENTS} from '@/utils/attachments';
 import {cn} from '@/lib/utils';
@@ -95,9 +95,17 @@ export function AssistantWidget({
     }, [open]);
 
     useEffect(() => {
-        const onOpenAssistant = () => setOpen(true);
+        const onOpenAssistant = (event: Event) => {
+            const toggle = Boolean((event as CustomEvent<{ toggle?: boolean }>).detail?.toggle);
+            setOpen(prev => (toggle ? !prev : true));
+        };
+        const onOpenSupport = () => setOpen(false);
         window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
-        return () => window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        window.addEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onOpenSupport);
+        return () => {
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+            window.removeEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onOpenSupport);
+        };
     }, []);
 
     useEffect(() => {

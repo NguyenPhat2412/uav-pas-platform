@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {RefreshControl, ScrollView, StyleSheet, View} from 'react-native';
+import {Platform, RefreshControl, ScrollView, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Bell, Cpu, History, Radio, Wrench} from 'lucide-react-native';
@@ -127,7 +127,7 @@ export function FleetMaintenanceScreen() {
                 directionalLockEnabled
                 alwaysBounceHorizontal={false}
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={[styles.content, {paddingBottom: insets.bottom + spacing.xl}]}
+                contentContainerStyle={[styles.content, {paddingBottom: insets.bottom + (Platform.OS === 'android' ? 140 : 88)}]}
                 keyboardShouldPersistTaps="handled"
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} tintColor={colors.primary}/>}>
                 <ChipGroup<FleetTab>

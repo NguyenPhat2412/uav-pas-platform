@@ -136,8 +136,8 @@ class MarketplaceConcurrencyPostgresTest {
                         new ProviderUavCreateRequest("PG-UAV-02", "Mavic 3E", "DJI"),
                         fleetOwner.getUsername());
 
-        AppUser pilotUser1 = saveUser("pl1", UserRole.ROLE_OPERATOR);
-        AppUser pilotUser2 = saveUser("pl2", UserRole.ROLE_OPERATOR);
+        AppUser pilotUser1 = saveUser("pl1", UserRole.ROLE_PILOT);
+        AppUser pilotUser2 = saveUser("pl2", UserRole.ROLE_PILOT);
         pilot1 =
                 fleetService.createPilot(
                         new ProviderPilotUpsertRequest(

@@ -76,6 +76,12 @@ describe('AssistantProvider, AssistantLauncher & AssistantScreen', () => {
         expect(router.replace).toHaveBeenCalledWith('/customer/support');
         rDisabled.unmount();
 
+        router.replace.mockClear();
+        const rOpsDisabled = renderWithProviders(<AssistantProvider><AssistantScreen portal="OPERATIONS"/></AssistantProvider>);
+        fireEvent.click(screen.getByRole('button'));
+        expect(router.replace).toHaveBeenCalledWith('/operations/support');
+        rOpsDisabled.unmount();
+
         h.info = q({
             enabled: true,
             modes: [{mode: 1, label: 'Nhanh'}, {mode: 2, label: 'Chuyên sâu'}],

@@ -222,6 +222,7 @@ final class BillingInvoiceLifecycleOperations {
 
     InvoiceResponse subscribe(
             AppUser user, String planCode, int dueDays, Consumer<Invoice> publishInvoiceRealtime) {
+        acquirePaymentGuard();
         userDao.findByIdForUpdate(user.getId());
         ServicePlan plan =
                 planDao.findByCode(planCode)
@@ -247,12 +248,20 @@ final class BillingInvoiceLifecycleOperations {
                                         && i.getMission() == null
                                         && i.getPlan() != null)
                 .forEach(
-                        i ->
-                                close(
-                                        i,
-                                        InvoiceStatus.CANCELLED,
-                                        "[Đổi sang gói " + plan.getCode() + "]",
-                                        publishInvoiceRealtime));
+                        i -> {
+                            Invoice locked =
+                                    i.getId() != null
+                                            ? invoiceDao.findByIdForUpdate(i.getId()).orElse(i)
+                                            : i;
+                            if (locked.getStatus() != InvoiceStatus.PENDING) {
+                                return;
+                            }
+                            close(
+                                    locked,
+                                    InvoiceStatus.CANCELLED,
+                                    "[Đổi sang gói " + plan.getCode() + "]",
+                                    publishInvoiceRealtime);
+                        });
         if (plan.getPrice() == null || plan.getPrice().signum() <= 0) {
             quotaService.updateQuota(
                     user.getId(),
@@ -345,6 +354,10 @@ final class BillingInvoiceLifecycleOperations {
     }
 
     private void acquirePaymentGuard() {
+        acquirePaymentGuard(billingJdbc);
+    }
+
+    static void acquirePaymentGuard(JdbcTemplate billingJdbc) {
         if (billingJdbc == null) return;
         try {
             billingJdbc.queryForObject(

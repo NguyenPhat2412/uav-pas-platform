@@ -105,15 +105,15 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
                         </a>
                     )}
                     {portal === 'admin' && can('USER_PERMISSION_MANAGE') && (
-                        <Link
+                        <a
                             role="menuitem"
-                            href="/admin/settings"
+                            href={resolvePortalHref('/admin/settings')}
                             onClick={close}
                             className="flex items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                         >
                             <Settings size={16} aria-hidden="true"/>
                             {t('admin.account.settings')}
-                        </Link>
+                        </a>
                     )}
                     <hr className="my-1.5 border-slate-100"/>
                     <button

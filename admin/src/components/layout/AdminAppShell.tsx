@@ -258,7 +258,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                 />
             )}
             <div className="flex min-w-0 flex-1 flex-col" inert={open}>
-                <div className="sticky top-0 z-20">
+                <div className="sticky top-0 z-30">
                     <AdminShellHeader
                         menuButton={menuButton}
                         open={open}

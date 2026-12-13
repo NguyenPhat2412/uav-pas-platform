@@ -249,7 +249,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                 />
             )}
             <div className="flex min-w-0 flex-1 flex-col" inert={open}>
-                <header className="sticky top-0 z-20 flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/90 px-4 sm:px-6 backdrop-blur-md">
+                <header className="sticky top-0 z-30 flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/90 px-4 sm:px-6 backdrop-blur-md">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <button
                             ref={menuButton}

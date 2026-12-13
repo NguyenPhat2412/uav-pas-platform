@@ -103,9 +103,9 @@ class MarketplaceIdorSecurityIntegrationTest {
         AppUser fleetOwnerA = createUser("sec_fleet_a_" + tag, "Chủ Đội A", UserRole.ROLE_PILOT);
         AppUser fleetOwnerB = createUser("sec_fleet_b_" + tag, "Chủ Đội B", UserRole.ROLE_PILOT);
         AppUser pilotB1 =
-                createUser("sec_pilot_b1_" + tag, "Kỹ sư Nội Bộ B1", UserRole.ROLE_OPERATOR);
+                createUser("sec_pilot_b1_" + tag, "Kỹ sư Nội Bộ B1", UserRole.ROLE_PILOT);
         AppUser pilotB2 =
-                createUser("sec_pilot_b2_" + tag, "Kỹ sư Nội Bộ B2", UserRole.ROLE_OPERATOR);
+                createUser("sec_pilot_b2_" + tag, "Kỹ sư Nội Bộ B2", UserRole.ROLE_PILOT);
 
         var authAdmin = authFor(admin);
         var authCustomerA = authFor(customerA);

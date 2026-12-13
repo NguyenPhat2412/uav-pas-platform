@@ -147,8 +147,7 @@ final class BillingPaymentProcessingOperations {
                     "Invalid or missing payment provider signature", "IPN_SIGNATURE_INVALID");
         }
         BillingPaymentOperations.validateIpnSuccessPayload(request);
-        billingJdbc.queryForObject(
-                "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
+        BillingInvoiceLifecycleOperations.acquirePaymentGuard(billingJdbc);
 
         String invoiceCode = request.invoiceCode();
         Invoice invoice = null;
@@ -160,6 +159,9 @@ final class BillingPaymentProcessingOperations {
         }
         if (invoice == null) {
             throw SystemException.notFound("INVOICE_NOT_FOUND");
+        }
+        if (invoice.getId() != null) {
+            invoice = invoiceDao.findByIdForUpdate(invoice.getId()).orElse(invoice);
         }
 
         BillingPaymentOperations.validateIpnInvoiceIdentifiers(invoice, request);

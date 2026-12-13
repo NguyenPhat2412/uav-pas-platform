@@ -7,6 +7,7 @@ import {ChatMessages} from '@/components/assistant/widget/ChatMessages';
 import {SuperheroLogo} from '@/components/assistant/widget/SuperheroLogo';
 import {useI18n} from '@/providers/I18nContext';
 import type {AssistantPortal, ChatMessage} from '@/types/assistant.types';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 
 /** Suggested starter questions per portal; the backend's built-in platform guide answers them. */
@@ -77,13 +78,13 @@ export function AssistantWidgetMessageList({
                         </p>
                     </Alert>
                     {canManageSettings && (
-                        <Link
-                            href="/admin/settings#assistant"
+                        <a
+                            href={resolvePortalHref('/admin/settings#assistant')}
                             onClick={onClose}
                             className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary-hover"
                         >
                             {t('admin.assistant.openSettings')}
-                        </Link>
+                        </a>
                     )}
                 </div>
             ) : !messages.length ? (

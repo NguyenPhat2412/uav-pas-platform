@@ -8,6 +8,7 @@ import {QueryState} from '@/components/data/WorkspaceState';
 import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input, Select, Textarea} from '@/components/ui';
 import {useAdminI18nMutations, useAdminI18nNamespaces, useAdminTranslations} from '@/hooks/useAdminI18n';
 import {useI18n} from '@/providers/I18nContext';
+import {confirmDialog} from '@/providers/ConfirmContext';
 import {toast} from '@/providers/ToastContext';
 import type {UiTranslationRow} from '@/types/i18n.types';
 
@@ -264,8 +265,19 @@ function TranslationsWorkspace() {
                                                             type="button"
                                                             size="sm"
                                                             variant="ghost"
+                                                            disabled={remove.isPending}
                                                             aria-label={`Xóa ${row.translationKey}`}
-                                                            onClick={() => void remove.mutateAsync(row.id!)}
+                                                            onClick={() => {
+                                                                void confirmDialog(`Xóa bản dịch "${row.translationKey}"?`).then(async ok => {
+                                                                    if (!ok) return;
+                                                                    try {
+                                                                        await remove.mutateAsync(row.id!);
+                                                                        toast.success('Đã xóa bản dịch.');
+                                                                    } catch (err) {
+                                                                        toast.error(err instanceof Error ? err.message : 'Không thể xóa bản dịch.');
+                                                                    }
+                                                                });
+                                                            }}
                                                         >
                                                             <Trash2 size={14} className="text-danger"/>
                                                         </Button>

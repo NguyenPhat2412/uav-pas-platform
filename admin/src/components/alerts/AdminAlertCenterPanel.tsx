@@ -7,6 +7,7 @@ import {AdminPage} from '@/components/layout/AdminPage';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {FilterSelect} from '@/components/shared/FilterSelect';
 import {useI18n} from '@/providers/I18nContext';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 import {SEVERITIES, SOURCES, type AlertSeverity, type AlertSource} from '@/types/alerts.types';
 import {useAlertCenter} from '@/hooks/useAlertCenter';
@@ -77,9 +78,15 @@ function AlertCenterContent() {
                                     {alert.since && <span>{t('adminPlatform.alerts.since', {time: formatDate(alert.since, {dateStyle: 'short', timeStyle: 'short'})})}</span>}
                                 </p>
                             </div>
-                            <Link href={alert.href} className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
-                                {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
-                            </Link>
+                            {alert.href.startsWith('/admin') ? (
+                                <Link href={alert.href} className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
+                                    {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
+                                </Link>
+                            ) : (
+                                <a href={resolvePortalHref(alert.href)} className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
+                                    {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
+                                </a>
+                            )}
                         </li>;
                     })}
                 </ul>}

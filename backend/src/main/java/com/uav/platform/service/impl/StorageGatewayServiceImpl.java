@@ -57,9 +57,15 @@ public class StorageGatewayServiceImpl implements StorageGatewayService {
                     "Liên kết tải tệp lên đã hết hạn hoặc chữ ký không hợp lệ.",
                     "STORAGE_UPLOAD_FORBIDDEN");
         }
-        if ("*".equals(ifNoneMatch) && driveObjects.existsByObjectKey(objectKey)) {
+        if (driveObjects.existsByObjectKey(objectKey)) {
             throw SystemException.conflict(
                     "Tệp đã được tải lên trước đó.", "STORAGE_OBJECT_ALREADY_EXISTS");
+        }
+        var existingAsset = mediaAssets.findByObjectKey(objectKey).orElse(null);
+        if (existingAsset != null && (existingAsset.isConfirmed() || existingAsset.isDeleted())) {
+            throw SystemException.conflict(
+                    "Tệp đã được xác nhận hoặc đã xóa, không thể ghi đè.",
+                    "STORAGE_OBJECT_IMMUTABLE");
         }
         StorageDriveNode node =
                 driveNodes

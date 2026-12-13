@@ -103,7 +103,7 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
         AppUser admin = createUser("e2e_admin_" + suffix(), UserRole.ROLE_ADMIN);
         AppUser fleetOwnerA = createUser("e2e_fleet_a_" + suffix(), UserRole.ROLE_PILOT);
         AppUser fleetOwnerB = createUser("e2e_fleet_b_" + suffix(), UserRole.ROLE_PILOT);
-        AppUser pilotB = createUser("e2e_pilot_b_" + suffix(), UserRole.ROLE_OPERATOR);
+        AppUser pilotB = createUser("e2e_pilot_b_" + suffix(), UserRole.ROLE_PILOT);
         AppUser customer = createUser("e2e_buyer_" + suffix(), UserRole.ROLE_PILOT);
         AppUser stranger = createUser("e2e_stranger_" + suffix(), UserRole.ROLE_PILOT);
 

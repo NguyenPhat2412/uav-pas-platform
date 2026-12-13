@@ -10,6 +10,7 @@ import {LanguageSelect} from '@/components/shared/LanguageSelect';
 import {LocaleFlag} from '@/components/shared/LocaleFlag';
 import {customerUrl} from '@/content/marketing/origins';
 import {localeMetaMap, supportedLocales} from '@/i18n/config';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -99,8 +100,8 @@ export function PublicHeader() {
                         aria-label={t('shell.portalSwitcher.ariaLabel')}
                     >
                         {canUsePortal(user.role, 'admin') && (
-                            <Link
-                                href="/admin/dashboard"
+                            <a
+                                href={resolvePortalHref('/admin/dashboard')}
                                 onClick={close}
                                 className="inline-flex size-8 items-center justify-center rounded-badge bg-primary text-white transition-colors hover:bg-primary-hover"
                                 title={t('publicHeader.adminPortal')}
@@ -108,11 +109,11 @@ export function PublicHeader() {
                             >
                                 <ShieldCheck size={16} aria-hidden="true"/>
                                 <span className="sr-only">{t('publicHeader.adminPortal')}</span>
-                            </Link>
+                            </a>
                         )}
                         {canUsePortal(user.role, 'operations') && (
-                            <Link
-                                href="/operations/overview"
+                            <a
+                                href={resolvePortalHref('/operations/overview')}
                                 onClick={close}
                                 className="inline-flex size-8 items-center justify-center rounded-badge text-slate-700 transition-colors hover:bg-white hover:text-slate-900"
                                 title={t('publicHeader.operationsPortal')}
@@ -120,7 +121,7 @@ export function PublicHeader() {
                             >
                                 <Radar size={16} className="text-uav-blue" aria-hidden="true"/>
                                 <span className="sr-only">{t('publicHeader.operationsPortal')}</span>
-                            </Link>
+                            </a>
                         )}
                         <Link
                             href={`${customerUrl}/dashboard`}

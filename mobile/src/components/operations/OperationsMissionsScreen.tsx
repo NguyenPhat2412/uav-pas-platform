@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {FlatList, RefreshControl, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, RefreshControl, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Bell, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, Clock, Cpu, MapPin, Megaphone, ShieldCheck, Star, Store} from 'lucide-react-native';
@@ -181,7 +181,7 @@ export function OperationsMissionsScreen() {
                     directionalLockEnabled
                     alwaysBounceHorizontal={false}
                     showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={[styles.list, {paddingBottom: insets.bottom + spacing.xl}]}
+                    contentContainerStyle={[styles.list, {paddingBottom: insets.bottom + (Platform.OS === 'android' ? 140 : 88)}]}
                     keyboardShouldPersistTaps="handled"
                     ListHeaderComponent={
                         <View style={styles.headerBlock}>

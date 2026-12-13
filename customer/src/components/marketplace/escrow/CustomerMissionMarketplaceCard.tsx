@@ -10,6 +10,7 @@ import {useBankTransferStatus, useBilling, useDownloadInvoiceReceipt} from '@/ho
 import {useAcceptMissionBid, useMissionBids} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {escrowStatusLabel, formatVndCompact, pricingUnitLabel, providerOrderStatusLabel} from '@/forms/marketplace-forms';
+import {toast} from '@/providers/ToastContext';
 import type {Mission} from '@/types/mission.types';
 
 const ESCROW_STEPS = [
@@ -26,7 +27,9 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
     const siteInfo = useSiteInfo();
     const {invoices} = useBilling();
     const transferStatus = useBankTransferStatus();
-    const downloadReceipt = useDownloadInvoiceReceipt();
+    const downloadReceipt = useDownloadInvoiceReceipt({
+        onError: error => toast.error(error instanceof Error ? error.message : 'Không thể tải biên lai PDF.'),
+    });
     const bidsQuery = useMissionBids(mission.id, hasMarketplaceContext);
     const acceptBid = useAcceptMissionBid(mission.id);
     const bids = bidsQuery.data ?? [];

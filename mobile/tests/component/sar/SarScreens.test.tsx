@@ -146,5 +146,10 @@ describe('SAR screens', () => {
             telemetry: q(undefined),
         };
         renderWithProviders(<SarCockpitScreen/>);
+
+        nav.params = {missionId: '0'};
+        h.cockpit = {...h.cockpit, missionsQuery: q(undefined, {isLoading: false, isPending: true, isSuccess: false}), mission: null};
+        renderWithProviders(<SarCockpitScreen/>);
+        expect(screen.getByRole('alert')).toBeTruthy();
     });
 });

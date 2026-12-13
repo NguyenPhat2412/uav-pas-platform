@@ -1,7 +1,7 @@
 import React from 'react';
 import {beforeEach, describe, expect, test, vi} from 'vitest';
 import {fireEvent, screen, waitFor} from '@testing-library/react';
-import {Alert, Share} from 'react-native';
+import {Alert, Platform, Share} from 'react-native';
 import {MissionBookingOptionsCard} from '@/components/mission/MissionBookingOptionsCard';
 import {MobileMissionMarketplaceCard} from '@/components/mission/MobileMissionMarketplaceCard';
 import {SecurityScreen} from '@/components/profile/SecurityScreen';
@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
     acceptBid: {} as Record<string, unknown>,
     invoices: {} as Record<string, unknown>,
     downloadReceipt: {} as Record<string, unknown>,
+    sendEmail: {} as Record<string, unknown>,
     twoFactor: {} as Record<string, unknown>,
     changePassword: {} as Record<string, unknown>,
     deletionPolicy: {} as Record<string, unknown>,
@@ -33,7 +34,7 @@ vi.mock('@/hooks/useMarketplaceCatalog', () => ({
 }));
 vi.mock('@/hooks/useCustomerBilling', () => ({
     useBilling: () => ({invoices: h.invoices}),
-    useBillingActions: () => ({downloadReceipt: h.downloadReceipt}),
+    useBillingActions: () => ({downloadReceipt: h.downloadReceipt, sendEmail: h.sendEmail}),
 }));
 vi.mock('@/hooks/useProfile', () => ({
     useProfile: () => ({twoFactor: h.twoFactor, changePassword: h.changePassword}),
@@ -108,6 +109,7 @@ describe('MobileMissionMarketplaceCard', () => {
     beforeEach(() => {
         h.invoices = q(page([invoice({id: 31, missionId: 42, status: 'PENDING', escrowStatus: 'NONE'})]));
         h.downloadReceipt = m('data:application/pdf;base64,AAA');
+        h.sendEmail = m({invoiceId: 31, invoiceCode: 'INV-0031', recipientEmail: 'khach@example.com', sentAt: '2026-12-01T08:00:00Z'});
         h.bids = q([
             {
                 id: 50, missionId: 42, providerId: 3, providerDisplayName: 'Đội bay Sao Mai',
@@ -144,7 +146,7 @@ describe('MobileMissionMarketplaceCard', () => {
         expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'success');
         rPending.unmount();
 
-        // PAID + RELEASED -> share receipt PDF
+        // PAID + RELEASED -> share receipt PDF (non-Android uses Share.share; Android sends email instead)
         h.invoices = q(page([invoice({id: 31, missionId: 42, status: 'PAID', escrowStatus: 'RELEASED'})]));
         const rPaid = renderWithProviders(
             <MobileMissionMarketplaceCard mission={mission({id: 42, listingId: 11, status: 'COMPLETED'})} owned/>,
@@ -152,6 +154,21 @@ describe('MobileMissionMarketplaceCard', () => {
         fireEvent.click(screen.getByRole('button'));
         await waitFor(() => expect(Share.share).toHaveBeenCalled());
         rPaid.unmount();
+
+        const origOs = Platform.OS;
+        Object.defineProperty(Platform, 'OS', {value: 'android', configurable: true});
+        try {
+            vi.mocked(Share.share).mockClear();
+            const rAndroid = renderWithProviders(
+                <MobileMissionMarketplaceCard mission={mission({id: 42, listingId: 11, status: 'COMPLETED'})} owned/>,
+            );
+            fireEvent.click(screen.getByRole('button'));
+            await waitFor(() => expect((h.sendEmail as {mutateAsync: ReturnType<typeof vi.fn>}).mutateAsync).toHaveBeenCalledWith(31));
+            expect(Share.share).not.toHaveBeenCalled();
+            rAndroid.unmount();
+        } finally {
+            Object.defineProperty(Platform, 'OS', {value: origOs, configurable: true});
+        }
 
         // DISPUTED + non-owned + loading/empty bids
         h.invoices = q(page([invoice({id: 31, missionId: 42, status: 'PAID', escrowStatus: 'DISPUTED'})]));

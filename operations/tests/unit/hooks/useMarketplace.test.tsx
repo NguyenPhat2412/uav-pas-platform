@@ -110,7 +110,7 @@ describe('hooks/useMarketplace', () => {
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: ['marketplace', 'provider-orders']});
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: ['missions']});
         expect(toastInfo).toHaveBeenCalledTimes(1);
-        expect(toastInfo).toHaveBeenCalledWith('#77 · CONFIRMED');
+        expect(toastInfo).toHaveBeenCalledWith('#77 · Đã xác nhận');
 
         unmount();
         expect(wsListeners.size).toBe(0);

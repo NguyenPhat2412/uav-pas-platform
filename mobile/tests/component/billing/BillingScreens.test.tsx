@@ -100,6 +100,13 @@ describe('InvoicePaymentScreen', () => {
         if (check) fireEvent.click(check);
         await waitFor(() => expect(refetch).toHaveBeenCalled());
     });
+
+    test('invalid deep-link invoice id does not spin forever when query is disabled', () => {
+        nav.params = {id: 'invalid'};
+        h.instructions = q(undefined, {isLoading: false, isPending: true, isSuccess: false});
+        renderWithProviders(<InvoicePaymentScreen/>);
+        expect(screen.getByRole('alert')).toBeTruthy();
+    });
 });
 
 describe('BillingScreen', () => {
