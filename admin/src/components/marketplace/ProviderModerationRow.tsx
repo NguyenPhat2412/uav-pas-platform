@@ -2,9 +2,8 @@
 
 import {CheckCircle2, Eye, FileText, MapPin, PauseCircle, Star, XCircle} from 'lucide-react';
 import {Button, OptionalMark} from '@/components/ui';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
 import {resolveVerificationStepNumber} from '@/components/marketplace/ProviderVerificationWorkflowCard';
-import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
+import {PROVIDER_MODERATION_ACTIONS, sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
 import {computeProviderDocumentChecklist} from '@/forms/provider-verification-checklist';
 import {useI18n} from '@/providers/I18nContext';
 import type {
@@ -13,6 +12,74 @@ import type {
     ProviderVerificationStatus,
 } from '@/types/marketplace.types';
 
+/** Only the moves the backend accepts from the provider's verification status, plus the error for it. */
+export function ProviderModerationActions({
+    status,
+    rejectLabelKey,
+    isPending,
+    verifyDisabled = false,
+    error,
+    onModerate,
+}: {
+    status: ProviderVerificationStatus;
+    rejectLabelKey: string;
+    isPending: boolean;
+    /** Set by the KYC drawer while required documents or bank info are missing (backend would 409). */
+    verifyDisabled?: boolean;
+    error?: string;
+    onModerate: (status: ProviderVerificationStatus) => void;
+}) {
+    const {t} = useI18n();
+    const actions = PROVIDER_MODERATION_ACTIONS[status] ?? [];
+    return (
+        <div className="grid justify-items-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                {actions.includes('VERIFIED') && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        disabled={isPending || verifyDisabled}
+                        leftIcon={<CheckCircle2 size={14} aria-hidden="true"/>}
+                        onClick={() => onModerate('VERIFIED')}
+                        className="whitespace-nowrap"
+                    >
+                        {t(status === 'SUSPENDED'
+                            ? 'adminCommerce.marketplace.providers.unsuspendBtn'
+                            : 'adminCommerce.marketplace.providers.approveBtn')}
+                    </Button>
+                )}
+                {actions.includes('REJECTED') && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isPending}
+                        leftIcon={<XCircle size={14} aria-hidden="true"/>}
+                        onClick={() => onModerate('REJECTED')}
+                        className="whitespace-nowrap"
+                    >
+                        {t(rejectLabelKey)}
+                    </Button>
+                )}
+                {actions.includes('SUSPENDED') && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="danger"
+                        disabled={isPending}
+                        leftIcon={<PauseCircle size={14} aria-hidden="true"/>}
+                        onClick={() => onModerate('SUSPENDED')}
+                        className="whitespace-nowrap"
+                    >
+                        {t('adminCommerce.marketplace.providers.suspendBtn')}
+                    </Button>
+                )}
+            </div>
+            {error && <p role="alert" className="m-0 text-xs font-semibold text-danger">{error}</p>}
+        </div>
+    );
+}
+
 export function ProviderModerationRow({
     provider,
     defaultFeePct,
@@ -20,6 +87,7 @@ export function ProviderModerationRow({
     feeValue,
     canModerate,
     isPending,
+    error,
     onNoteChange,
     onFeeChange,
     onInspect,
@@ -32,6 +100,7 @@ export function ProviderModerationRow({
     feeValue: string;
     canModerate: boolean;
     isPending: boolean;
+    error?: string;
     onNoteChange: (val: string) => void;
     onFeeChange: (val: string) => void;
     onInspect: () => void;
@@ -71,9 +140,7 @@ export function ProviderModerationRow({
                             {t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`)}
                         </span>
                         <span className="rounded-badge border border-border bg-card px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted tabular-nums">
-                            {t('adminCommerce.marketplace.providers.stepProgressChip', {
-                                step: resolveVerificationStepNumber(provider.verificationStatus),
-                            })}
+                            {t(`adminCommerce.marketplace.providers.workflowSteps.step${resolveVerificationStepNumber(provider.verificationStatus)}Title`)}
                         </span>
                         <span
                             className={`rounded-badge px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap tabular-nums ${
@@ -116,7 +183,6 @@ export function ProviderModerationRow({
                 <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted tabular-nums whitespace-nowrap">
                         <strong className="text-on-surface">{feeDisplay}</strong>
-                        <IllustrativeTag/>
                     </span>
                     <Button
                         type="button"
@@ -157,7 +223,10 @@ export function ProviderModerationRow({
                 </div>
             )}
 
-            {canModerate && (
+            {canModerate && PROVIDER_MODERATION_ACTIONS[provider.verificationStatus]?.length === 0 && (
+                <p className="m-0 text-xs text-muted">{t('adminCommerce.marketplace.providers.awaitingResubmit')}</p>
+            )}
+            {canModerate && (PROVIDER_MODERATION_ACTIONS[provider.verificationStatus]?.length ?? 0) > 0 && (
                 <div className="uav-bezel">
                     <div className="uav-bezel-core flex flex-wrap items-end justify-between gap-3 p-3.5">
                         <div className="flex flex-1 flex-wrap items-end gap-2.5">
@@ -193,40 +262,13 @@ export function ProviderModerationRow({
                                 />
                             </label>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                type="button"
-                                size="sm"
-                                disabled={isPending}
-                                leftIcon={<CheckCircle2 size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('VERIFIED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.providers.approveBtn')}
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={isPending}
-                                leftIcon={<XCircle size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('REJECTED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.providers.rejectBtn')}
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="danger"
-                                disabled={isPending}
-                                leftIcon={<PauseCircle size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('SUSPENDED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.providers.suspendBtn')}
-                            </Button>
-                        </div>
+                        <ProviderModerationActions
+                            status={provider.verificationStatus}
+                            rejectLabelKey="adminCommerce.marketplace.providers.rejectBtn"
+                            isPending={isPending}
+                            error={error}
+                            onModerate={onModerate}
+                        />
                     </div>
                 </div>
             )}

@@ -411,9 +411,7 @@ public class BillingServiceImpl implements BillingService {
     }
 
     private void notifyCustomer(Invoice invoice, String title, String content) {
-        if (invoice == null
-                || invoice.getUser() == null
-                || invoice.getUser().getId() == null) {
+        if (invoice == null || invoice.getUser() == null || invoice.getUser().getId() == null) {
             return;
         }
         if (notificationEvents != null) {

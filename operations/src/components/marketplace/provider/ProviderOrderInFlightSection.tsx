@@ -7,6 +7,8 @@ import {useI18n} from '@/providers/I18nContext';
 import type {Mission} from '@/types/mission.types';
 import {MEDIA_ACCEPT} from '@/utils/media-policy';
 
+export const handoverNoteFieldId = (missionId: number) => `handover-note-${missionId}`;
+
 const INPUT_CLASS =
     'h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary';
 
@@ -16,6 +18,7 @@ interface ProviderOrderInFlightSectionProps {
     completing: boolean;
     uploadedNames: string[];
     handoverNote: string;
+    handoverNoteError?: string;
     equipmentCondition: string;
     onHandoverNoteChange: (value: string) => void;
     onEquipmentConditionChange: (value: string) => void;
@@ -29,6 +32,7 @@ export function ProviderOrderInFlightSection({
     completing,
     uploadedNames,
     handoverNote,
+    handoverNoteError,
     equipmentCondition,
     onHandoverNoteChange,
     onEquipmentConditionChange,
@@ -36,6 +40,7 @@ export function ProviderOrderInFlightSection({
     onComplete,
 }: ProviderOrderInFlightSectionProps) {
     const {t} = useI18n();
+    const noteErrorId = `handover-note-error-${mission.id}`;
 
     return (
         <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-4">
@@ -91,11 +96,18 @@ export function ProviderOrderInFlightSection({
                         <RequiredMark/>
                     </span>
                     <input
+                        id={handoverNoteFieldId(mission.id)}
                         className={INPUT_CLASS}
                         value={handoverNote}
+                        aria-required
+                        aria-invalid={handoverNoteError ? true : undefined}
+                        aria-describedby={handoverNoteError ? noteErrorId : undefined}
                         onChange={e => onHandoverNoteChange(e.target.value)}
                         placeholder={t('opsMarketplace.orders.card.handoverPlaceholder')}
                     />
+                    {handoverNoteError && (
+                        <span id={noteErrorId} role="alert" className="text-danger">{handoverNoteError}</span>
+                    )}
                 </label>
 
                 <label className="grid gap-1 text-xs font-semibold text-slate-700">

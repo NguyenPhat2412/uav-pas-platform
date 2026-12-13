@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 public record PayoutCreateRequest(
-        @NotNull @DecimalMin(value = "50000", message = "Số tiền rút tối thiểu là 50.000 VNĐ.")
+        // The real minimum is marketplace.min_payout_vnd, enforced (with its message) by the
+        // service.
+        @NotNull @DecimalMin(value = "1", message = "Số tiền rút phải lớn hơn 0.")
                 BigDecimal amountVnd,
         @Size(max = 500) String providerNote) {}

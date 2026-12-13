@@ -333,4 +333,38 @@ describe('UserNotificationPreferencesCard, CustomerNotificationsPanel & Notifica
         fireEvent.mouseDown(document.body);
         expect(screen.queryByText('opsMissions.notifications.bell.empty')).toBeNull();
     });
+
+    it('opens the provider studio when a PROVIDER / PROVIDER_DOCUMENT / LISTING notification is clicked', () => {
+        mocks.push.mockClear();
+        mocks.notifState = {
+            notifications: [
+                {id: 21, type: 'INFO', title: 'Giấy tờ bị từ chối', message: 'CCCD mờ', isRead: false, createdAt: '2026-05-01T10:00:00Z', referenceType: 'PROVIDER_DOCUMENT', referenceId: 3},
+                {id: 22, type: 'INFO', title: 'Hồ sơ đã duyệt', message: 'OK', isRead: true, createdAt: '2026-05-01T10:00:00Z', referenceType: 'PROVIDER', referenceId: 3},
+                {id: 23, type: 'INFO', title: 'Gian hàng đã duyệt', message: 'OK', isRead: true, createdAt: '2026-05-01T10:00:00Z', referenceType: 'LISTING', referenceId: 9},
+                {id: 24, type: 'INFO', title: 'Thông báo chung', message: 'OK', isRead: true, createdAt: '2026-05-01T10:00:00Z'},
+            ] as typeof mocks.notifState.notifications,
+            unreadCount: 1,
+            loading: false,
+            busy: false,
+            error: null,
+            reload: vi.fn(),
+            markAllRead: vi.fn(),
+            markOneRead: vi.fn(),
+        };
+
+        const bell = render(<NotificationBell viewAllHref="/customer/notifications" />);
+        fireEvent.click(screen.getByLabelText('opsMissions.notifications.title'));
+        fireEvent.click(screen.getByText('Giấy tờ bị từ chối'));
+        expect(mocks.notifState.markOneRead).toHaveBeenCalledWith(21);
+        expect(mocks.push).toHaveBeenLastCalledWith('/customer/provider/onboarding');
+        bell.unmount();
+
+        render(<CustomerNotificationsPage />);
+        fireEvent.click(screen.getByText('Hồ sơ đã duyệt'));
+        expect(mocks.push).toHaveBeenLastCalledWith('/customer/provider/onboarding');
+        fireEvent.keyDown(screen.getByText('Gian hàng đã duyệt').closest('[role="button"]')!, {key: 'Enter'});
+        expect(mocks.push).toHaveBeenLastCalledWith('/customer/provider/listings');
+        fireEvent.click(screen.getByText('Thông báo chung'));
+        expect(mocks.push).toHaveBeenCalledTimes(3);
+    });
 });

@@ -49,6 +49,7 @@ public class AiServiceImpl implements AiService {
 
     @Autowired(required = false)
     private NotificationEventOperations notificationEvents;
+
     private final WebhookService webhookService;
     private final com.uav.platform.service.PermissionService permissionService;
     private final SarMapper sarMapper;
@@ -287,9 +288,7 @@ public class AiServiceImpl implements AiService {
                 && mission.getCustomer().getId() != null) {
             String title = "AI detections - Mission " + mission.getCode();
             String content =
-                    detections.size()
-                            + " candidate(s) reported by "
-                            + saved.getProcessingNode();
+                    detections.size() + " candidate(s) reported by " + saved.getProcessingNode();
             if (notificationEvents != null) {
                 notificationEvents.notifyUser(
                         mission.getCustomer().getId(),

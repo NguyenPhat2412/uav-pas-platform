@@ -7,7 +7,6 @@ import com.uav.platform.dto.request.MissionCompletionRequest;
 import com.uav.platform.dto.request.MissionFailureRequest;
 import com.uav.platform.dto.request.MissionForceFailRequest;
 import com.uav.platform.dto.response.AirspaceCheckResponse;
-import com.uav.platform.dto.response.FlightPlanResponse;
 import com.uav.platform.dto.response.MissionResponse;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.entity.MissionPreflightLog;
@@ -144,7 +143,7 @@ final class MissionExecutionLifecycleOperations {
                 mission,
                 authentication,
                 "Mission " + MissionLifecycleOperations.missionLabel(mission),
-                reason == null || reason.isBlank() ? "Mission rejected" : reason,
+                reason == null || reason.isBlank() ? "Nhiệm vụ đã bị từ chối" : reason,
                 "MISSION");
         return toViewerSafeResponse.apply(mission, authentication);
     }
@@ -195,18 +194,12 @@ final class MissionExecutionLifecycleOperations {
         resources.validatePreflightResources(mission);
         requireAcceptance.accept(mission);
         requirePreflightClearance(mission);
-        FlightPlanResponse storedPlan = FlightPlanOperations.read(mission.getFlightPlan());
-        AirspaceCheckResponse airspaceCheck =
-                airspaceChecker.apply(
-                        MissionLifecycleOperations.buildStartAirspaceCheck(
-                                mission, storedPlan, now));
-        boolean airspaceRequiresPermit =
-                (airspaceCheck != null && airspaceCheck.requiresPermit())
-                        || (storedPlan != null && storedPlan.permitSupport());
-        MissionPermitOperations.enforcePreflightPermit(mission, airspaceRequiresPermit, now);
         String weatherNote =
-                MissionLifecycleOperations.assessPreflightWeather(
-                        mission, weather == null ? null : weather.getIfAvailable());
+                MissionLifecycleOperations.enforceStartSafetyGates(
+                        mission,
+                        now,
+                        airspaceChecker,
+                        weather == null ? null : weather.getIfAvailable());
         MissionStatus old = mission.getStatus();
         MissionOperations.transitionTo(mission, MissionStatus.IN_PROGRESS);
         resources.changeUavStatus(
@@ -258,6 +251,7 @@ final class MissionExecutionLifecycleOperations {
         resources.releaseResources(mission, authentication.getName());
         MissionOperations.complete(
                 mission, request.completionNote().trim(), request.equipmentCondition().trim());
+        MissionLifecycleOperations.countCompletedBooking(mission);
         billing.recordCompletion(mission);
         missionEvents.record(
                 mission,

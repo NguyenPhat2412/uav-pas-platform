@@ -89,6 +89,11 @@ export interface CreateListingFromTemplateInput {
     submitForReview?: boolean;
 }
 
+/** Respond body; pilotId (provider pilot, must be AVAILABLE) is omitted when the fleet owner flies it. */
+export interface ProviderOrderRespondInput extends ProviderOrderActionInput {
+    pilotId?: number;
+}
+
 export interface ProviderOrderAssignInput {
     pilotId?: number;
     pilotUserId?: number;
@@ -204,7 +209,7 @@ export const mobileMarketplaceApi = {
 
     listMyOrders: (signal?: AbortSignal) =>
         apiClient.get<Mission[]>(API_ROUTES.marketplace.providerOrders, {signal}),
-    respondToOrder: (missionId: number, payload: ProviderOrderActionInput) =>
+    respondToOrder: (missionId: number, payload: ProviderOrderRespondInput) =>
         apiClient.post<Mission>(API_ROUTES.marketplace.providerOrderRespond(missionId), payload),
     assignOrder: (missionId: number, payload: ProviderOrderAssignInput) =>
         apiClient.post<Mission>(`${PROVIDER_ROOT}/orders/${missionId}/assign`, payload),

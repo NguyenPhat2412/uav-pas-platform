@@ -1,19 +1,19 @@
 import React from 'react';
 import {beforeEach, describe, expect, test, vi} from 'vitest';
-import {fireEvent, screen, waitFor} from '@testing-library/react';
-import {Linking} from 'react-native';
+import {fireEvent, screen, waitFor, within} from '@testing-library/react';
+import {Alert, Linking} from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import {ProviderOnboardingScreen} from '@/components/marketplace/provider/ProviderOnboardingScreen';
-import {ProviderKycDocumentsCard} from '@/components/marketplace/provider/ProviderKycDocumentsCard';
 import {ProviderRfqBiddingList} from '@/components/marketplace/provider/ProviderRfqBiddingList';
 import {renderWithProviders} from '../_setup/render';
-import {loading, mutations, q} from '../_setup/query';
+import {loading, type m, mutations, q} from '../_setup/query';
 import {mission, providerProfile} from '../_setup/fixtures';
 import {toast} from '../_setup/toast-mock';
 
 const h = vi.hoisted(() => ({
     profile: {} as Record<string, unknown>,
-    mutations: {} as Record<string, unknown>,
+    mutations: {} as Record<string, ReturnType<typeof m>>,
 }));
 
 vi.mock('@/providers/ToastContext', () => import('../_setup/toast-mock'));
@@ -23,169 +23,200 @@ vi.mock('@/hooks/useProviderStudio', () => ({
     useProviderStudioMutations: () => h.mutations,
 }));
 
-describe('ProviderOnboardingScreen & ProviderKycDocumentsCard', () => {
+const LABEL = {
+    IDENTITY_CARD: 'CCCD / Hộ chiếu người đại diện pháp luật',
+    PILOT_CERTIFICATE: 'Chứng chỉ điều khiển UAV / Năng định tổ lái',
+    UAV_REGISTRATION: 'Hồ sơ đăng ký tàu bay & Serial thiết bị',
+    INSURANCE_POLICY: 'Chứng nhận bảo hiểm trách nhiệm dân sự bay',
+    PLATFORM_FEE_AGREEMENT: 'Bản xác nhận Phụ lục Biểu phí & Quy chế đối soát dịch vụ',
+} as const;
+type DocType = keyof typeof LABEL;
+const doc = (id: number, documentType: DocType, status: 'PENDING' | 'APPROVED' | 'REJECTED', extra: Record<string, unknown> = {}) =>
+    ({id, documentType, title: LABEL[documentType], status, ...extra});
+const allRequired = (status: 'PENDING' | 'APPROVED' = 'PENDING') =>
+    (Object.keys(LABEL) as DocType[]).map((type, idx) => doc(idx + 1, type, status));
+const typeRow = (type: DocType) => within(screen.getByLabelText(new RegExp(`^${LABEL[type].replace(/[/&()]/g, '.')}: `)));
+
+describe('ProviderOnboardingScreen: 3-step KYC', () => {
     beforeEach(() => {
         h.profile = q(providerProfile({
-            verificationStatus: 'PENDING_REVIEW',
+            providerType: 'INDIVIDUAL',
+            verificationStatus: 'REJECTED',
+            reviewNote: 'Thiếu bảo hiểm',
             documents: [
-                {
-                    id: 1,
-                    documentType: 'PILOT_CERTIFICATE',
-                    title: 'Chứng chỉ bay',
-                    status: 'APPROVED',
-                    mediaAssetId: 88,
-                    downloadUrl: 'https://cdn.example.com/cert.jpg',
-                },
-                {
-                    id: 2,
-                    documentType: 'BUSINESS_LICENSE',
-                    title: 'Giấy phép kinh doanh',
-                    status: 'PENDING',
-                    fileUrl: 'https://cdn.example.com/license.pdf',
-                },
+                doc(1, 'IDENTITY_CARD', 'APPROVED', {mediaAssetId: 88, downloadUrl: 'https://cdn.example.com/cccd.jpg'}),
+                doc(2, 'PILOT_CERTIFICATE', 'REJECTED', {mediaAssetId: 89, reviewerNote: 'Ảnh mờ, chụp lại'}),
             ],
-        }));
+        }) as never);
         h.mutations = mutations({mediaId: 99, url: 'https://cdn.example.com/signed.jpg'});
         toast.show.mockClear();
         vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     });
 
-    test('onboarding: loading, edit fields, save draft and submit KYC', () => {
+    test('step 1: loading, guarded stepper, validation, "Lưu & tiếp tục" saves a draft and opens step 2', () => {
         h.profile = loading();
         renderWithProviders(<ProviderOnboardingScreen/>).unmount();
 
-        h.profile = q(providerProfile({verificationStatus: 'VERIFIED'}));
+        h.profile = q(null);
         renderWithProviders(<ProviderOnboardingScreen/>);
+        expect(screen.getByText(/Hồ sơ nháp/)).toBeTruthy();
+        // No provider record yet: documents/review are locked until the draft is saved.
+        fireEvent.click(screen.getAllByRole('tab')[1]);
+        expect(toast.show).toHaveBeenCalledWith('Hãy lưu thông tin đối tác ở Bước 1 trước.', 'error');
+
+        const saveBtn = screen.getByRole('button', {name: 'Lưu & tiếp tục'});
+        fireEvent.click(saveBtn);
+        expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'error'); // empty display name
+        expect(h.mutations.upsertProfile.mutate).not.toHaveBeenCalled();
+
         const inputs = screen.getAllByRole('textbox');
         inputs.forEach((box, idx) => fireEvent.change(box, {target: {value: idx === 4 ? '100' : 'Giá trị mới'}}));
-        screen.getAllByRole('button').forEach(btn => fireEvent.click(btn));
-        expect(toast.show).toHaveBeenCalled();
-
-        // Empty displayName triggers error toast
-        fireEvent.change(inputs[0], {target: {value: '   '}});
-        screen.getAllByRole('button').forEach(btn => fireEvent.click(btn));
-        expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'error');
+        fireEvent.click(saveBtn);
+        expect(h.mutations.upsertProfile.mutate).toHaveBeenCalledWith(
+            expect.objectContaining({displayName: 'Giá trị mới', submitForReview: false}),
+            expect.anything(),
+        );
+        expect(screen.getByText('Giấy tờ khác (không bắt buộc)')).toBeTruthy();
+        expect(screen.queryByText(/Liên kết bản chụp/)).toBeNull();
+        expect(screen.queryByRole('button', {name: /thêm chứng từ/i})).toBeNull();
     });
 
-    test('KYC card: permission denied, upload photo, discard on cancel/unmount, validation, open & delete doc', async () => {
-        const onUploadAsset = vi.fn(async () => ({mediaId: 501}));
-        const onDiscardUpload = vi.fn(async () => undefined);
-        const onGetDocumentDownloadUrl = vi.fn(async () => ({mediaId: 88, url: 'https://cdn.example.com/fresh.jpg'}));
-        const onAddDocument = vi.fn((_input, onDone: () => void) => onDone());
-        const onDeleteDocument = vi.fn();
+    test('step 2: per-type rows upload and create the document at once; reject, open, delete, optional types', async () => {
+        renderWithProviders(<ProviderOnboardingScreen/>);
+        // Missing documents -> resumes on step 2; banner carries the admin note.
+        expect(screen.getByText('Ghi chú từ admin: Thiếu bảo hiểm')).toBeTruthy();
+        expect(screen.getByText(/Đã nộp 1\/5 giấy tờ bắt buộc/)).toBeTruthy();
+        expect(screen.getAllByRole('button', {name: 'Tải ảnh'})).toHaveLength(3);
+        expect(typeRow('IDENTITY_CARD').queryByRole('button', {name: 'Tải ảnh'})).toBeNull(); // approved
+        expect(typeRow('PILOT_CERTIFICATE').getByRole('button', {name: 'Nộp lại ảnh'})).toBeTruthy();
+        expect(screen.getByText('Lý do từ chối: Ảnh mờ, chụp lại')).toBeTruthy();
+        // "Số hiệu" only on CCCD / giấy phép / đăng ký UAV
+        expect(typeRow('UAV_REGISTRATION').getByLabelText('Số hiệu giấy tờ')).toBeTruthy();
+        expect(typeRow('INSURANCE_POLICY').queryByLabelText('Số hiệu giấy tờ')).toBeNull();
 
-        const docs = [
-            {
-                id: 1,
-                documentType: 'PILOT_CERTIFICATE' as const,
-                title: 'Chứng chỉ bay',
-                status: 'APPROVED' as const,
-                mediaAssetId: 88,
-                downloadUrl: 'https://cdn.example.com/cert.jpg',
-            },
-            {
-                id: 2,
-                documentType: 'BUSINESS_LICENSE' as const,
-                title: 'Hợp đồng',
-                status: 'PENDING' as const,
-                fileUrl: 'https://cdn.example.com/doc.pdf',
-            },
-        ];
+        // Photo upload -> POST documents {type, title = label, number, mediaAssetId}, no fileUrl
+        vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
+            canceled: false,
+            assets: [{uri: 'file:///tmp/uav.heic', fileName: 'uav.heic', mimeType: 'image/jpeg', fileSize: 1234}],
+        } as never);
+        fireEvent.change(typeRow('UAV_REGISTRATION').getByLabelText('Số hiệu giấy tờ'), {target: {value: 'VN-UAV-01'}});
+        fireEvent.click(typeRow('UAV_REGISTRATION').getByRole('button', {name: 'Tải ảnh'}));
+        await waitFor(() => expect(h.mutations.addDocument.mutateAsync).toHaveBeenCalledTimes(1));
+        expect(h.mutations.uploadDocumentAsset.mutateAsync).toHaveBeenCalledWith(
+            expect.objectContaining({fileName: 'uav.jpg', mimeType: 'image/jpeg'}),
+        );
+        const payload = (h.mutations.addDocument.mutateAsync.mock.calls as unknown[][])[0][0] as Record<string, unknown>;
+        expect(payload).toEqual({
+            documentType: 'UAV_REGISTRATION', title: LABEL.UAV_REGISTRATION, documentNumber: 'VN-UAV-01', mediaAssetId: 99,
+        });
+        expect(payload).not.toHaveProperty('fileUrl');
+        expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(
+            expect.objectContaining({preferredAssetRepresentationMode: 'compatible'}),
+        );
+        await waitFor(() => expect(toast.show).toHaveBeenCalledWith(`Đã tải lên: ${LABEL.UAV_REGISTRATION}`, 'success'));
 
-        const rendered = renderWithProviders(
-            <ProviderKycDocumentsCard
-                documents={docs}
-                isAdding={false}
-                onUploadAsset={onUploadAsset}
-                onDiscardUpload={onDiscardUpload}
-                onGetDocumentDownloadUrl={onGetDocumentDownloadUrl}
-                onAddDocument={onAddDocument}
-                onDeleteDocument={onDeleteDocument}
-            />,
+        // PDF resubmission for the rejected type (mime inferred from the name)
+        vi.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+            canceled: false, assets: [{uri: 'file:///tmp/cert.pdf', name: 'cert.pdf', size: 2048}],
+        } as never);
+        fireEvent.click(typeRow('PILOT_CERTIFICATE').getByRole('button', {name: 'Nộp lại PDF'}));
+        await waitFor(() => expect(h.mutations.addDocument.mutateAsync).toHaveBeenCalledTimes(2));
+        expect(h.mutations.uploadDocumentAsset.mutateAsync).toHaveBeenLastCalledWith(
+            expect.objectContaining({mimeType: 'application/pdf', fileName: 'cert.pdf'}),
+        );
+        expect(h.mutations.addDocument.mutateAsync).toHaveBeenLastCalledWith(
+            {documentType: 'PILOT_CERTIFICATE', title: LABEL.PILOT_CERTIFICATE, documentNumber: undefined, mediaAssetId: 99},
         );
 
-        // Validation: missing title
-        const addBtn = screen.getByRole('button', {name: /thêm chứng từ/i});
-        fireEvent.click(addBtn);
-        expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'error');
+        // Creating the document fails -> the stored file is discarded, error shown
+        vi.mocked(h.mutations.addDocument.mutateAsync).mockRejectedValueOnce(new Error('DOCUMENT_FILE_REQUIRED'));
+        vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
+            canceled: false, assets: [{uri: 'file:///tmp/ins.jpg', fileName: 'ins.jpg', mimeType: 'image/jpeg'}],
+        } as never);
+        fireEvent.click(typeRow('INSURANCE_POLICY').getByRole('button', {name: 'Tải ảnh'}));
+        await waitFor(() => expect(toast.show).toHaveBeenCalledWith('DOCUMENT_FILE_REQUIRED', 'error'));
+        expect(h.mutations.discardDocumentUpload.mutateAsync).toHaveBeenCalledWith(99);
 
-        // Validation: non-https url
-        const inputs = screen.getAllByRole('textbox');
-        fireEvent.change(inputs[0], {target: {value: 'Giấy phép bay'}});
-        fireEvent.change(inputs[2], {target: {value: 'http://insecure.test/a.pdf'}});
-        fireEvent.click(addBtn);
-        expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'error');
-
-        // Validation: missing both upload and url
-        fireEvent.change(inputs[2], {target: {value: ''}});
-        fireEvent.click(addBtn);
-        expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'error');
-
-        // Permission denied branch
+        // Client-side checks: permission, type, size -> nothing uploaded
+        const uploads = vi.mocked(h.mutations.uploadDocumentAsset.mutateAsync).mock.calls.length;
         vi.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValueOnce({granted: false} as never);
-        const pickBtn = screen.getByRole('button', {name: /chọn ảnh giấy tờ/i});
-        fireEvent.click(pickBtn);
+        fireEvent.click(typeRow('INSURANCE_POLICY').getByRole('button', {name: 'Tải ảnh'}));
         await waitFor(() => expect(toast.show).toHaveBeenCalledWith(expect.stringContaining('quyền thư viện'), 'error'));
-
-        // Upload photo success
-        vi.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValueOnce({granted: true} as never);
-        vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
-            canceled: false,
-            assets: [{uri: 'file:///tmp/cert.jpg', fileName: 'cert.jpg', mimeType: 'image/jpeg', fileSize: 1234}],
+        vi.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+            canceled: false, assets: [{uri: 'file:///tmp/a.heic', name: 'a.heic', mimeType: 'image/heic', size: 10}],
         } as never);
-        fireEvent.click(pickBtn);
-        await waitFor(() => expect(onUploadAsset).toHaveBeenCalled());
-        await waitFor(() => expect(screen.getByText(/#501/)).toBeTruthy());
-
-        // Cancel uploaded photo triggers discard
-        fireEvent.click(screen.getByRole('button', {name: /huỷ|hủy/i}));
-        expect(onDiscardUpload).toHaveBeenCalledWith(501);
-
-        // Upload again and add document
-        vi.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValueOnce({granted: true} as never);
-        vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
-            canceled: false,
-            assets: [{uri: 'file:///tmp/cert2.jpg', fileName: 'cert2.jpg', mimeType: 'image/jpeg'}],
+        fireEvent.click(typeRow('INSURANCE_POLICY').getByRole('button', {name: 'Chọn tệp PDF'}));
+        await waitFor(() => expect(toast.show).toHaveBeenCalledWith(expect.stringContaining('PDF'), 'error'));
+        vi.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+            canceled: false, assets: [{uri: 'file:///tmp/big.pdf', name: 'big.pdf', mimeType: 'application/pdf', size: 25_000_001}],
         } as never);
-        fireEvent.click(screen.getByRole('button', {name: /chọn ảnh giấy tờ/i}));
-        await waitFor(() => expect(screen.getByText(/#501/)).toBeTruthy());
-        fireEvent.change(screen.getAllByRole('textbox')[0], {target: {value: 'Giấy phép mới'}});
-        fireEvent.change(screen.getAllByRole('textbox')[1], {target: {value: 'GP-99'}});
-        fireEvent.click(addBtn);
-        expect(onAddDocument).toHaveBeenCalled();
+        fireEvent.click(typeRow('INSURANCE_POLICY').getByRole('button', {name: 'Chọn tệp PDF'}));
+        await waitFor(() => expect(toast.show).toHaveBeenCalledWith(expect.stringContaining('25 MB'), 'error'));
+        expect(vi.mocked(h.mutations.uploadDocumentAsset.mutateAsync).mock.calls.length).toBe(uploads);
 
-        // Open documents (signed mediaAssetId and direct fileUrl)
-        fireEvent.click(screen.getByRole('button', {name: 'Chứng chỉ bay'}));
-        fireEvent.click(screen.getByRole('button', {name: 'Hợp đồng'}));
-        await waitFor(() => expect(onGetDocumentDownloadUrl).toHaveBeenCalledWith(1));
-        await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('https://cdn.example.com/fresh.jpg'));
+        // Open: signed URL for stored files
+        fireEvent.click(typeRow('IDENTITY_CARD').getByRole('button', {name: LABEL.IDENTITY_CARD}));
+        await waitFor(() => expect(h.mutations.getDocumentDownloadUrl.mutateAsync).toHaveBeenCalledWith(1));
+        await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('https://cdn.example.com/signed.jpg'));
 
-        // Delete document
-        const delBtns = screen.getAllByRole('button', {name: /xoá|xóa/i});
+        // Delete: approved is locked, the rejected one asks Huỷ / Xoá first
+        const delBtns = screen.getAllByRole('button', {name: /^(xoá|xóa)$/i});
+        expect(delBtns).toHaveLength(1);
+        const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => undefined);
         fireEvent.click(delBtns[0]);
-        expect(onDeleteDocument).toHaveBeenCalledWith(1);
+        expect(h.mutations.deleteDocument.mutate).not.toHaveBeenCalled();
+        const buttons = alertSpy.mock.calls[0][2]!;
+        buttons[buttons.length - 1].onPress?.();
+        expect(h.mutations.deleteDocument.mutate).toHaveBeenCalledWith(2, expect.anything());
 
-        // Upload error branch + unmount cleanup
-        onUploadAsset.mockRejectedValueOnce(new Error('Upload fail'));
-        vi.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValueOnce({granted: true} as never);
-        vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
-            canceled: false,
-            assets: [{uri: 'file:///tmp/fail.jpg'}],
-        } as never);
-        fireEvent.click(screen.getByRole('button', {name: /chọn ảnh giấy tờ/i}));
-        await waitFor(() => expect(toast.show).toHaveBeenCalledWith('Upload fail', 'error'));
+        // Optional types stay collapsed until asked for
+        expect(screen.queryByText('Giấy chứng nhận đăng ký doanh nghiệp / Hộ kinh doanh')).toBeNull();
+        fireEvent.click(screen.getByRole('button', {name: 'Giấy tờ khác (không bắt buộc)'}));
+        expect(screen.getByText('Giấy chứng nhận đăng ký doanh nghiệp / Hộ kinh doanh')).toBeTruthy();
+        expect(screen.getByText('Văn bản chấp thuận khai thác / Phép bay chuyên ngành')).toBeTruthy();
 
-        // Leave an uploaded asset pending and unmount to cover orphan cleanup
-        onUploadAsset.mockResolvedValueOnce({mediaId: 777});
-        vi.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValueOnce({granted: true} as never);
-        vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
-            canceled: false,
-            assets: [{uri: 'file:///tmp/orphan.jpg', fileName: 'orphan.jpg'}],
-        } as never);
-        fireEvent.click(screen.getByRole('button', {name: /chọn ảnh giấy tờ/i}));
-        await waitFor(() => expect(screen.getByText(/#777/)).toBeTruthy());
-        rendered.unmount();
-        expect(onDiscardUpload).toHaveBeenCalledWith(777);
+        // Back / Next
+        fireEvent.click(screen.getByRole('button', {name: 'Tiếp tục'}));
+        expect(screen.getByRole('button', {name: 'Gửi duyệt hồ sơ'})).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', {name: 'Quay lại'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Quay lại'}));
+        expect(screen.getByRole('button', {name: 'Lưu & tiếp tục'})).toBeTruthy();
+    });
+
+    test('step 3: submit is enabled only with MST/CCCD and every required type non-rejected', () => {
+        const submitBtn = () => screen.getByRole('button', {name: 'Gửi duyệt hồ sơ'});
+
+        h.profile = q(providerProfile({providerType: 'INDIVIDUAL', verificationStatus: 'DRAFT', taxOrIdNumber: '', documents: allRequired() as never}));
+        const first = renderWithProviders(<ProviderOnboardingScreen/>);
+        expect(submitBtn().getAttribute('aria-disabled')).toBe('true');
+        expect(screen.getByText(/Mã số thuế \/ số CCCD/)).toBeTruthy();
+        first.unmount();
+
+        const docs = allRequired('APPROVED');
+        docs[4] = doc(5, 'PLATFORM_FEE_AGREEMENT', 'REJECTED');
+        h.profile = q(providerProfile({providerType: 'INDIVIDUAL', verificationStatus: 'DRAFT', documents: docs as never}));
+        const second = renderWithProviders(<ProviderOnboardingScreen/>);
+        fireEvent.click(screen.getAllByRole('tab')[2]);
+        expect(submitBtn().getAttribute('aria-disabled')).toBe('true');
+        expect(screen.getByText(`• ${LABEL.PLATFORM_FEE_AGREEMENT}`)).toBeTruthy();
+        second.unmount();
+
+        h.profile = q(providerProfile({providerType: 'INDIVIDUAL', verificationStatus: 'DRAFT', documents: allRequired() as never}));
+        const third = renderWithProviders(<ProviderOnboardingScreen/>);
+        expect(screen.getByText('Giấy tờ bắt buộc: 5/5')).toBeTruthy();
+        expect(submitBtn().getAttribute('aria-disabled')).not.toBe('true');
+        fireEvent.click(submitBtn());
+        expect(h.mutations.upsertProfile.mutate).toHaveBeenCalledWith(
+            expect.objectContaining({submitForReview: true, taxOrIdNumber: '0101234567'}),
+            expect.anything(),
+        );
+        expect(toast.show).toHaveBeenCalledWith('Đã gửi hồ sơ KYC tới Ban quản trị xét duyệt.', 'success');
+        third.unmount();
+
+        h.profile = q(providerProfile({providerType: 'INDIVIDUAL', verificationStatus: 'PENDING_REVIEW', documents: allRequired() as never}));
+        renderWithProviders(<ProviderOnboardingScreen/>);
+        expect(screen.getByText(/Đang chờ admin duyệt — bạn sẽ nhận thông báo/)).toBeTruthy();
+        expect(screen.queryByRole('button', {name: 'Gửi duyệt hồ sơ'})).toBeNull();
     });
 });
 

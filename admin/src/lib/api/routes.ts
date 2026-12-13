@@ -336,6 +336,8 @@ export const API_ROUTES = {
             `/api/v1/admin/marketplace/providers/${providerId}/documents`,
         moderateProviderDocument: (providerId: string | number, docId: string | number) =>
             `/api/v1/admin/marketplace/providers/${providerId}/documents/${docId}`,
+        providerDocumentFile: (providerId: string | number, docId: string | number) =>
+            `/api/v1/admin/marketplace/providers/${providerId}/documents/${docId}/file`,
         listings: '/api/v1/admin/marketplace/listings',
         moderateListing: (id: string | number) => `/api/v1/admin/marketplace/listings/${id}/moderate`,
         dispatch: '/api/v1/admin/marketplace/dispatch',

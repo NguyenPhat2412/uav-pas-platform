@@ -10,7 +10,6 @@ import {
     Sparkles,
 } from 'lucide-react';
 import {Button} from '@/components/ui';
-import {IllustrativeFooterNote} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {ProviderListingEditorForm} from '@/components/marketplace/provider/ProviderListingEditorForm';
 import {ProviderListingGrid} from '@/components/marketplace/provider/ProviderListingGrid';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
@@ -28,6 +27,7 @@ import {
     sanitizeEntityName,
 } from '@/forms/marketplace-forms';
 import {displayLabel, serviceName} from '@/lib/presentation';
+import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {UavService} from '@/types/mission.types';
 import type {
@@ -301,10 +301,11 @@ export function ProviderListingsView() {
                         listings={listings}
                         onEdit={openEdit}
                         onTogglePause={id => togglePause.mutate(id)}
-                        onDelete={id => deleteListing.mutate(id)}
+                        onDelete={id => void (async () => {
+                            if (await confirmDialog({description: t('opsMarketplace.common.deleteConfirm'), confirmLabel: t('opsMarketplace.common.delete'), cancelLabel: t('opsMarketplace.common.cancel')})) deleteListing.mutate(id);
+                        })()}
                     />
 
-                    <IllustrativeFooterNote/>
                 </div>
             )}
         </ProviderStudioShell>

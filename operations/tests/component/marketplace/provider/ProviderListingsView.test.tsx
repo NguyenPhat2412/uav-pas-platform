@@ -5,6 +5,11 @@ import type {ReactNode} from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ProviderListingsView} from '@/components/marketplace/provider/ProviderListingsView';
 
+// Delete actions ask for confirmation first; auto-accept in tests.
+vi.mock('@/providers/ConfirmContext', async importOriginal => ({
+    ...(await importOriginal<typeof import('@/providers/ConfirmContext')>()),
+    confirmDialog: vi.fn(async () => true),
+}));
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
         t: (key: string, params?: Record<string, string | number>) =>

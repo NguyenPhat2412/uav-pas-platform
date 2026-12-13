@@ -9,7 +9,6 @@ import {
 } from '@/components/billing/invoices/AdminInvoiceDialogs';
 import {Pagination} from '@/components/data/Pagination';
 import {QueryState} from '@/components/data/WorkspaceState';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
 import {FilterSelect} from '@/components/shared/FilterSelect';
 import {Alert, Badge, Button, Card, CardContent, StatusBadge} from '@/components/ui';
 import {
@@ -173,7 +172,6 @@ export function AdminInvoicesPanel() {
                                             </td>
                                             <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
                                                 <span>{formatCurrency(inv.amount)}</span>
-                                                <span className="mt-0.5 block"><IllustrativeTag/></span>
                                             </td>
                                             <td className="px-3 py-2.5">
                                                 <div className="flex flex-wrap items-center gap-1">

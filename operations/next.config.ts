@@ -5,6 +5,7 @@ const customerOrigin = process.env.NEXT_PUBLIC_CUSTOMER_URL || 'http://localhost
 const adminOrigin = process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3300';
 
 const nextConfig: NextConfig = {
+    poweredByHeader: false,
     output: 'standalone',
     // Production shares uav.all1.vn with the other portals (Next multi-zones): a distinct asset prefix keeps this
     // zone's /_next files apart; nginx routes /operations-static/* here. Dev servers keep their own port and no prefix.

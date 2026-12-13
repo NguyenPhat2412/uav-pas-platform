@@ -4,8 +4,6 @@ import {useState} from 'react';
 import {CheckCircle2, Clock, Landmark, Layers, Wallet, XCircle} from 'lucide-react';
 import {Alert, Button, Card, CardContent, CardHeader, CardTitle, OptionalMark, RequiredMark} from '@/components/ui';
 import {
-    IllustrativeFooterNote,
-    IllustrativeTag,
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
     MarketplaceErrorPanel,
@@ -192,7 +190,6 @@ export function AdminMarketplacePayouts() {
                                             <strong className="text-lg font-bold text-primary whitespace-nowrap">
                                                 {formatMarketplaceVnd(Number(po.amountVnd))}
                                             </strong>
-                                            <IllustrativeTag/>
                                         </div>
                                     </div>
 
@@ -267,7 +264,6 @@ export function AdminMarketplacePayouts() {
                     />
                 </CardContent>
             </Card>
-            <IllustrativeFooterNote/>
         </div>
     );
 }

@@ -16,8 +16,6 @@ import {
 } from 'lucide-react';
 import {Button, Card, CardContent, CardHeader, CardTitle, StatusBadge} from '@/components/ui';
 import {
-    IllustrativeFooterNote,
-    IllustrativeTag,
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
     MarketplaceErrorPanel,
@@ -262,7 +260,6 @@ export function AdminMarketplaceOrders() {
                                                 <strong className="text-sm font-bold text-primary whitespace-nowrap">
                                                     {formatMarketplaceVnd(Number(order.quotedSubtotalVnd))}
                                                 </strong>
-                                                <IllustrativeTag/>
                                             </div>
                                         )}
                                         <Button
@@ -288,7 +285,6 @@ export function AdminMarketplaceOrders() {
                     />
                 </CardContent>
             </Card>
-            <IllustrativeFooterNote/>
             {selectedOrder && (
                 <OrderTwoSidedDrawer
                     initialOrder={selectedOrder}

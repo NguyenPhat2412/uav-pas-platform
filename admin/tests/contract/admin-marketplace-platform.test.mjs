@@ -134,6 +134,9 @@ test('Every marketplace component t() lookup resolves in vi/en/ja with matching 
         'src/components/marketplace/AdminMarketplaceProviders.tsx',
         'src/components/marketplace/ProviderModerationRow.tsx',
         'src/components/marketplace/ProviderKycDrawer.tsx',
+        'src/components/marketplace/ProviderVerifyStep.tsx',
+        'src/components/marketplace/ProviderDocumentViewer.tsx',
+        'src/components/marketplace/ProviderDocumentReviewList.tsx',
         'src/components/marketplace/AdminMarketplaceListings.tsx',
         'src/components/marketplace/ListingModerationRow.tsx',
         'src/components/marketplace/ListingModerationDrawer.tsx',
@@ -203,6 +206,7 @@ test('S4 admin shell wires unified floating launcher, 6-tab WorkspaceTabs overfl
         'src/components/marketplace/AdminMarketplaceProviders.tsx',
         'src/components/marketplace/AdminMarketplaceDispatch.tsx',
     ]) {
-        assert.match(read(rel), /<IllustrativeFooterNote\/>/, `${rel} must render IllustrativeFooterNote`);
+        // Production data is real: no demo/illustrative disclaimers next to prices or revenue.
+        assert.doesNotMatch(read(rel), /Illustrative(FooterNote|Tag)/, `${rel} must not render illustrative/demo labels`);
     }
 });

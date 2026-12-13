@@ -1,14 +1,16 @@
 'use client';
 
 import {useState} from 'react';
+import {CheckCircle2, Clock, Pencil} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
 import {OptionalMark, RequiredMark} from '@/components/ui';
-import {ProviderDocumentsSection} from '@/components/marketplace/provider/ProviderDocumentsSection';
+import {documentTypeLabel, ProviderDocumentsSection} from '@/components/marketplace/provider/ProviderDocumentsSection';
 import {ProviderKycReadinessCard} from '@/components/marketplace/provider/ProviderKycReadinessCard';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {useMyProviderProfile, useProviderOnboardingActions} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {extractActionableError, initialOnboardingForm} from '@/forms/marketplace-forms';
+import {kycReadiness} from '@/forms/provider-kyc';
 import type {ProviderOnboardingInput, ProviderProfile, ProviderType} from '@/types/marketplace.types';
 
 const INPUT_CLASS =
@@ -34,6 +36,12 @@ export default function ProviderOnboardingView() {
     );
 }
 
+const STEPS = [
+    {id: 1 as const, label: 'Thông tin đối tác'},
+    {id: 2 as const, label: 'Giấy tờ'},
+    {id: 3 as const, label: 'Xem lại & gửi duyệt'},
+];
+
 function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
     const {defaultServiceRadiusKm, platformFeeRate} = useSiteInfo();
     const {
@@ -47,42 +55,90 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
     const [form, setForm] = useState<ProviderOnboardingInput>(() =>
         initialOnboardingForm(profile, defaultServiceRadiusKm),
     );
+    const status = profile?.verificationStatus ?? 'DRAFT';
+    const readiness = kycReadiness(form.providerType, profile?.documents ?? [], form.taxOrIdNumber);
+    const [step, setStep] = useState<1 | 2 | 3>(() =>
+        !profile ? 1 : status === 'PENDING_REVIEW' || status === 'VERIFIED' || readiness.missing.length === 0 ? 3 : 2,
+    );
     const [savedBanner, setSavedBanner] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
+    const [submitted, setSubmitted] = useState(false);
+    const awaitingReview = submitted || status === 'PENDING_REVIEW';
 
-    const step1Done = Boolean(form.displayName.trim() && form.province.trim());
-    const step2Done = Boolean(form.bankName?.trim() && form.bankAccountNumber?.trim() && form.bankAccountHolder?.trim());
-    const step3Done = Boolean((profile?.documents?.length ?? 0) > 0);
+    const goTo = (next: 1 | 2 | 3) => {
+        setSavedBanner('');
+        setErrorMsg('');
+        setStep(next);
+    };
 
-    const saveProfile = async (submitForReview: boolean) => {
+    const saveProfile = async (submitForReview: boolean, nextStep?: 2) => {
         setSavedBanner('');
         setErrorMsg('');
         if (!form.displayName.trim() || !form.province.trim()) {
             setErrorMsg('Vui lòng nhập đầy đủ Tên thương hiệu và Tỉnh/Thành phố đặt trạm chính.');
+            setStep(1);
+            return;
+        }
+        // Drafts may stay incomplete; review requires the tax / ID number (enforced by the backend too).
+        if (submitForReview && !form.taxOrIdNumber?.trim()) {
+            setErrorMsg('Vui lòng nhập Mã số thuế / CCCD ở Bước 1 trước khi gửi duyệt hồ sơ.');
             return;
         }
         try {
             await upsertProfile.mutateAsync({...form, submitForReview});
-            setSavedBanner(
-                submitForReview
-                    ? 'Đã gửi hồ sơ KYC tới Ban quản trị UAV PAS xét duyệt!'
-                    : 'Đã lưu bản nháp hồ sơ đối tác.',
-            );
+            if (submitForReview) {
+                setSubmitted(true);
+            } else {
+                setSavedBanner('Đã lưu bản nháp hồ sơ đối tác.');
+            }
+            if (nextStep) setStep(nextStep);
         } catch (err) {
             setErrorMsg(extractActionableError(err, 'Không thể lưu hồ sơ đối tác.'));
         }
     };
 
+    const stepDone = [Boolean(profile), readiness.missing.length === 0, awaitingReview || status === 'VERIFIED'];
+
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
-            <ProviderKycReadinessCard
-                profile={profile}
-                providerType={form.providerType}
-                platformFeeRate={platformFeeRate}
-                step1Done={step1Done}
-                step2Done={step2Done}
-                step3Done={step3Done}
-            />
+        <div className="mx-auto max-w-5xl space-y-5">
+            <ProviderKycReadinessCard profile={profile} providerType={form.providerType} platformFeeRate={platformFeeRate}/>
+
+            <nav aria-label="Các bước đăng ký đối tác">
+                <ol className="m-0 grid list-none grid-cols-3 gap-2 rounded-panel border border-border bg-card p-2">
+                    {STEPS.map((item, idx) => {
+                        const active = step === item.id;
+                        return (
+                            <li key={item.id}>
+                                <button
+                                    type="button"
+                                    aria-current={active ? 'step' : undefined}
+                                    disabled={item.id > 1 && !profile}
+                                    onClick={() => goTo(item.id)}
+                                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-control px-2 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                        active
+                                            ? 'bg-primary text-white'
+                                            : stepDone[idx]
+                                              ? 'bg-uav-red-light text-primary'
+                                              : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                                    }`}
+                                >
+                                    <span
+                                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                            active ? 'bg-white/20' : 'bg-white'
+                                        }`}
+                                    >
+                                        {stepDone[idx] && !active ? <CheckCircle2 size={13} aria-hidden="true"/> : item.id}
+                                    </span>
+                                    <span className="leading-tight">
+                                        <span className="hidden sm:inline">Bước {item.id} · </span>
+                                        {item.label}
+                                    </span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </nav>
 
             {savedBanner && (
                 <div className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-bold text-slate-900" role="status">
@@ -95,88 +151,192 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                 </div>
             )}
 
-            <form
-                onSubmit={e => { e.preventDefault(); void saveProfile(true); }}
-                className="space-y-5 rounded-panel border border-border bg-card p-5 sm:p-6"
-            >
-                <h2 className="m-0 text-sm font-bold text-slate-900">1. Thông tin đơn vị & Khu vực</h2>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                        <span>Tên thương hiệu<RequiredMark/></span>
-                        <input required className={INPUT_CLASS} value={form.displayName} onChange={e => setForm(s => ({...s, displayName: e.target.value}))} placeholder="SkySurvey JSC"/>
-                    </label>
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                        <span>Loại hình đối tác<RequiredMark/></span>
-                        <select className={INPUT_CLASS} value={form.providerType} onChange={e => setForm(s => ({...s, providerType: e.target.value as ProviderType}))}>
-                            <option value="COMPANY">Doanh nghiệp</option>
-                            <option value="INDIVIDUAL">Phi công cá nhân</option>
-                        </select>
-                    </label>
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                        <span>Mã số thuế / CCCD<OptionalMark/></span>
-                        <input className={INPUT_CLASS} value={form.taxOrIdNumber ?? ''} onChange={e => setForm(s => ({...s, taxOrIdNumber: e.target.value}))} placeholder="0109xxxxxx"/>
-                    </label>
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                        <span>Số chứng chỉ / Giấy phép bay<OptionalMark/></span>
-                        <input className={INPUT_CLASS} value={form.flightLicenseNumber ?? ''} onChange={e => setForm(s => ({...s, flightLicenseNumber: e.target.value}))} placeholder="VN-UAV-CERT-2026"/>
-                    </label>
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                        <span>Tỉnh / Thành phố chính<RequiredMark/></span>
-                        <input required className={INPUT_CLASS} value={form.province} onChange={e => setForm(s => ({...s, province: e.target.value}))} placeholder="Hà Nội, TP. Hồ Chí Minh..."/>
-                    </label>
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                        <span>Bán kính phục vụ (km)<OptionalMark/></span>
-                        <input type="number" min={5} max={2000} className={INPUT_CLASS} value={form.serviceRadiusKm ?? defaultServiceRadiusKm} onChange={e => setForm(s => ({...s, serviceRadiusKm: Number(e.target.value)}))}/>
-                    </label>
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700 sm:col-span-2">
-                        <span>Số điện thoại liên hệ<OptionalMark/></span>
-                        <input className={INPUT_CLASS} value={form.contactPhone ?? ''} onChange={e => setForm(s => ({...s, contactPhone: e.target.value}))} placeholder="09xx xxx xxx"/>
-                    </label>
-                    <label className="grid gap-1.5 text-xs font-semibold text-slate-700 sm:col-span-2">
-                        <span>Giới thiệu ngắn<OptionalMark/></span>
-                        <textarea rows={2} className="w-full rounded-control border border-slate-300 bg-white p-3 text-xs font-medium text-slate-900 outline-none focus:border-primary" value={form.bio ?? ''} onChange={e => setForm(s => ({...s, bio: e.target.value}))} placeholder="Thiết bị, kinh nghiệm bay..."/>
-                    </label>
-                </div>
-
-                <div className="border-t border-border pt-4">
-                    <h2 className="m-0 text-sm font-bold text-slate-900">2. Tài khoản ngân hàng nhận giải ngân</h2>
-                    <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {step === 1 && (
+                <form
+                    onSubmit={e => { e.preventDefault(); void saveProfile(false, 2); }}
+                    className="space-y-5 rounded-panel border border-border bg-card p-5 sm:p-6"
+                >
+                    <h2 className="m-0 text-sm font-bold text-slate-900">Thông tin đơn vị & khu vực</h2>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                            <span>Ngân hàng<OptionalMark/></span>
-                            <input className={INPUT_CLASS} value={form.bankName ?? ''} onChange={e => setForm(s => ({...s, bankName: e.target.value}))} placeholder="Vietcombank, Techcombank..."/>
+                            <span>Tên thương hiệu<RequiredMark/></span>
+                            <input required className={INPUT_CLASS} value={form.displayName} onChange={e => setForm(s => ({...s, displayName: e.target.value}))} placeholder="SkySurvey JSC"/>
                         </label>
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                            <span>Số tài khoản<OptionalMark/></span>
-                            <input className={INPUT_CLASS} value={form.bankAccountNumber ?? ''} onChange={e => setForm(s => ({...s, bankAccountNumber: e.target.value}))} placeholder="1903xxxxxxxx"/>
+                            <span>Loại hình đối tác<RequiredMark/></span>
+                            <select className={INPUT_CLASS} value={form.providerType} onChange={e => setForm(s => ({...s, providerType: e.target.value as ProviderType}))}>
+                                <option value="COMPANY">Doanh nghiệp</option>
+                                <option value="INDIVIDUAL">Phi công cá nhân</option>
+                            </select>
                         </label>
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                            <span>Chủ tài khoản (IN HOA)<OptionalMark/></span>
-                            <input className={INPUT_CLASS} value={form.bankAccountHolder ?? ''} onChange={e => setForm(s => ({...s, bankAccountHolder: e.target.value}))} placeholder="CONG TY CP SKYSURVEY"/>
+                            <span>Mã số thuế / CCCD<RequiredMark/></span>
+                            <input aria-required className={INPUT_CLASS} value={form.taxOrIdNumber ?? ''} onChange={e => setForm(s => ({...s, taxOrIdNumber: e.target.value}))} placeholder="0109xxxxxx"/>
+                        </label>
+                        <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                            <span>Số chứng chỉ / Giấy phép bay<OptionalMark/></span>
+                            <input className={INPUT_CLASS} value={form.flightLicenseNumber ?? ''} onChange={e => setForm(s => ({...s, flightLicenseNumber: e.target.value}))} placeholder="VN-UAV-CERT-2026"/>
+                        </label>
+                        <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                            <span>Tỉnh / Thành phố chính<RequiredMark/></span>
+                            <input required className={INPUT_CLASS} value={form.province} onChange={e => setForm(s => ({...s, province: e.target.value}))} placeholder="Hà Nội, TP. Hồ Chí Minh..."/>
+                        </label>
+                        <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                            <span>Bán kính phục vụ (km)<OptionalMark/></span>
+                            <input type="number" min={5} max={2000} className={INPUT_CLASS} value={form.serviceRadiusKm ?? defaultServiceRadiusKm} onChange={e => setForm(s => ({...s, serviceRadiusKm: Number(e.target.value)}))}/>
+                        </label>
+                        <label className="grid gap-1.5 text-xs font-semibold text-slate-700 sm:col-span-2">
+                            <span>Số điện thoại liên hệ<OptionalMark/></span>
+                            <input className={INPUT_CLASS} value={form.contactPhone ?? ''} onChange={e => setForm(s => ({...s, contactPhone: e.target.value}))} placeholder="09xx xxx xxx"/>
+                        </label>
+                        <label className="grid gap-1.5 text-xs font-semibold text-slate-700 sm:col-span-2">
+                            <span>Giới thiệu ngắn<OptionalMark/></span>
+                            <textarea rows={2} className="w-full rounded-control border border-slate-300 bg-white p-3 text-xs font-medium text-slate-900 outline-none focus:border-primary" value={form.bio ?? ''} onChange={e => setForm(s => ({...s, bio: e.target.value}))} placeholder="Thiết bị, kinh nghiệm bay..."/>
                         </label>
                     </div>
-                </div>
 
-                <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
-                    <Button type="button" variant="secondary" disabled={upsertProfile.isPending} onClick={() => void saveProfile(false)}>
-                        Lưu bản nháp
-                    </Button>
-                    <Button type="submit" disabled={upsertProfile.isPending}>
-                        {upsertProfile.isPending ? 'Đang gửi...' : 'Lưu & Gửi duyệt KYC'}
-                    </Button>
-                </div>
-            </form>
+                    <div className="border-t border-border pt-4">
+                        <h2 className="m-0 text-sm font-bold text-slate-900">Tài khoản ngân hàng nhận giải ngân</h2>
+                        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                                <span>Ngân hàng<OptionalMark/></span>
+                                <input className={INPUT_CLASS} value={form.bankName ?? ''} onChange={e => setForm(s => ({...s, bankName: e.target.value}))} placeholder="Vietcombank, Techcombank..."/>
+                            </label>
+                            <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                                <span>Số tài khoản<OptionalMark/></span>
+                                <input className={INPUT_CLASS} value={form.bankAccountNumber ?? ''} onChange={e => setForm(s => ({...s, bankAccountNumber: e.target.value}))} placeholder="1903xxxxxxxx"/>
+                            </label>
+                            <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                                <span>Chủ tài khoản (IN HOA)<OptionalMark/></span>
+                                <input className={INPUT_CLASS} value={form.bankAccountHolder ?? ''} onChange={e => setForm(s => ({...s, bankAccountHolder: e.target.value}))} placeholder="CONG TY CP SKYSURVEY"/>
+                            </label>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
+                        <Button type="button" variant="secondary" disabled={upsertProfile.isPending} onClick={() => void saveProfile(false)}>
+                            Lưu bản nháp
+                        </Button>
+                        <Button type="submit" disabled={upsertProfile.isPending}>
+                            {upsertProfile.isPending ? 'Đang lưu...' : 'Lưu & tiếp tục'}
+                        </Button>
+                    </div>
+                </form>
+            )}
 
-            <ProviderDocumentsSection
-                profile={profile}
-                providerType={form.providerType}
-                isAdding={addDocument.isPending}
-                onUploadFile={file => uploadDocumentFile.mutateAsync(file)}
-                onDiscardUpload={mediaId => void discardDocumentUpload.mutateAsync(mediaId).catch(() => undefined)}
-                onGetDocumentDownloadUrl={id => getDocumentDownloadUrl.mutateAsync(id)}
-                onAddDocument={doc => addDocument.mutateAsync(doc)}
-                onDeleteDocument={id => deleteDocument.mutate(id)}
-                onError={setErrorMsg}
-            />
+            {step === 2 && (
+                <>
+                    <ProviderDocumentsSection
+                        profile={profile}
+                        providerType={form.providerType}
+                        onUploadFile={file => uploadDocumentFile.mutateAsync(file)}
+                        onDiscardUpload={mediaId => void discardDocumentUpload.mutateAsync(mediaId).catch(() => undefined)}
+                        onGetDocumentDownloadUrl={id => getDocumentDownloadUrl.mutateAsync(id)}
+                        onAddDocument={doc => addDocument.mutateAsync(doc)}
+                        onDeleteDocument={id => deleteDocument.mutate(id)}
+                        onError={setErrorMsg}
+                    />
+                    <div className="flex flex-wrap justify-between gap-3">
+                        <Button type="button" variant="secondary" onClick={() => goTo(1)}>
+                            Quay lại
+                        </Button>
+                        <Button type="button" onClick={() => goTo(3)}>
+                            Tiếp tục
+                        </Button>
+                    </div>
+                </>
+            )}
+
+            {step === 3 && (
+                <section className="space-y-5 rounded-panel border border-border bg-card p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="m-0 text-sm font-bold text-slate-900">Xem lại hồ sơ</h2>
+                        <button
+                            type="button"
+                            onClick={() => goTo(1)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-primary"
+                        >
+                            <Pencil size={12} aria-hidden="true"/>
+                            Sửa thông tin
+                        </button>
+                    </div>
+                    <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
+                        {[
+                            ['Tên thương hiệu', form.displayName],
+                            ['Loại hình', form.providerType === 'COMPANY' ? 'Doanh nghiệp' : 'Phi công cá nhân'],
+                            ['Mã số thuế / CCCD', form.taxOrIdNumber],
+                            ['Tỉnh / Thành phố chính', form.province],
+                            ['Số điện thoại', form.contactPhone],
+                            ['Ngân hàng nhận giải ngân', [form.bankName, form.bankAccountNumber].filter(Boolean).join(' · ')],
+                        ].map(([label, value]) => (
+                            <div key={label} className="flex justify-between gap-3 border-b border-slate-100 py-1.5">
+                                <dt className="text-slate-500">{label}</dt>
+                                <dd className={`m-0 text-right font-semibold ${value?.trim() ? 'text-slate-900' : 'text-slate-400'}`}>
+                                    {value?.trim() || 'Chưa nhập'}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+
+                    <div className="space-y-2 rounded-control border border-border bg-background/70 p-3.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                            <strong className="text-slate-900">Giấy tờ bắt buộc</strong>
+                            <span className="font-bold tabular-nums text-slate-900">{readiness.done}/{readiness.total}</span>
+                        </div>
+                        {readiness.missing.length === 0 && readiness.taxOk ? (
+                            <p className="m-0 font-semibold text-slate-700">Hồ sơ đã đủ điều kiện gửi duyệt.</p>
+                        ) : (
+                            <>
+                                <p className="m-0 font-semibold text-danger">Còn thiếu:</p>
+                                <ul className="m-0 list-disc space-y-0.5 pl-5 text-slate-700">
+                                    {!readiness.taxOk && <li>Mã số thuế / CCCD (Bước 1)</li>}
+                                    {readiness.missing.map(code => (
+                                        <li key={code}>
+                                            {documentTypeLabel(code)}
+                                            {(profile?.documents ?? []).some(d => d.documentType === code) ? ' (bị từ chối, cần nộp lại)' : ''}
+                                        </li>
+                                    ))}
+                                </ul>
+                                {readiness.missing.length > 0 && (
+                                    <button type="button" onClick={() => goTo(2)} className="text-xs font-bold text-primary hover:underline">
+                                        Bổ sung giấy tờ
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </div>
+
+                    {awaitingReview ? (
+                        <div className="flex items-start gap-3 rounded-control border border-slate-300 bg-slate-100 p-4 text-xs" role="status">
+                            <Clock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
+                            <div>
+                                <strong className="block text-sm text-slate-900">Đang chờ admin duyệt</strong>
+                                <p className="m-0 mt-1 text-slate-600">
+                                    Bạn sẽ nhận thông báo khi giấy tờ được duyệt hoặc cần bổ sung. Trong lúc chờ, bạn vẫn có thể bổ sung giấy tờ ở Bước 2.
+                                </p>
+                            </div>
+                        </div>
+                    ) : status === 'VERIFIED' ? (
+                        <p className="m-0 rounded-control border border-slate-300 bg-slate-100 p-4 text-xs font-semibold text-slate-900" role="status">
+                            Hồ sơ đã được xác minh. Bạn có thể đăng dịch vụ và nhận đơn.
+                        </p>
+                    ) : null}
+
+                    <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-4">
+                        <Button type="button" variant="secondary" onClick={() => goTo(2)}>
+                            Quay lại
+                        </Button>
+                        {!awaitingReview && status !== 'VERIFIED' && (
+                            <Button
+                                type="button"
+                                disabled={!readiness.canSubmit || upsertProfile.isPending}
+                                onClick={() => void saveProfile(true)}
+                            >
+                                {upsertProfile.isPending ? 'Đang gửi...' : 'Gửi duyệt hồ sơ'}
+                            </Button>
+                        )}
+                    </div>
+                </section>
+            )}
         </div>
     );
 }

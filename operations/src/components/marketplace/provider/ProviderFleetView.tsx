@@ -14,7 +14,6 @@ import {
     Wrench,
 } from 'lucide-react';
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
-import {IllustrativeFooterNote} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {
     useMyProviderFleet,
@@ -29,6 +28,7 @@ import {
     sanitizeMarketplaceText,
     UAV_STATUS_CODES,
 } from '@/forms/marketplace-forms';
+import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {
     ProviderUav,
@@ -123,6 +123,7 @@ export function ProviderFleetView() {
     };
 
     const handleDelete = async (id: number) => {
+        if (!(await confirmDialog({description: t('opsMarketplace.common.deleteConfirm'), confirmLabel: t('opsMarketplace.common.delete'), cancelLabel: t('opsMarketplace.common.cancel')}))) return;
         setErrorMsg('');
         try {
             await deleteUav.mutateAsync(id);
@@ -429,7 +430,6 @@ export function ProviderFleetView() {
                         </div>
                     )}
 
-                    <IllustrativeFooterNote/>
                 </div>
             )}
         </ProviderStudioShell>

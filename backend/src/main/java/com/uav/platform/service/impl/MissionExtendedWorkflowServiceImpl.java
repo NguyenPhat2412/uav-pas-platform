@@ -116,6 +116,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
 
     @Autowired(required = false)
     private NotificationEventOperations notificationEvents;
+
     private final IRepairOrderDao repairOrders;
 
     @Autowired(required = false)
@@ -325,14 +326,25 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         boolean isOwner =
                 mission.getCustomer() != null
                         && Objects.equals(mission.getCustomer().getUsername(), actorUsername);
-        if (!isOwner && !access.hasAuthority(authentication, "USER_MANAGE")) {
+        // The review is the customer's sign-off and releases escrow: an admin may only sign off
+        // internal missions that have no customer (and so no escrow), never on a customer's behalf.
+        boolean internalAdminSignOff =
+                mission.getCustomer() == null && access.hasAuthority(authentication, "USER_MANAGE");
+        if (!isOwner && !internalAdminSignOff) {
             throw new AccessDeniedException(
-                    "Only the mission customer or an administrator can sign off deliverables");
+                    "Chỉ khách hàng của nhiệm vụ mới được nghiệm thu và đánh giá.");
         }
         if (mission.getStatus() != MissionStatus.COMPLETED) {
             throw SystemException.conflict(
                     "Chỉ nhiệm vụ đã hoàn thành mới có thể nghiệm thu bàn giao và đánh giá.",
                     "MISSION_REVIEW_REQUIRES_COMPLETED");
+        }
+
+        if (request.deliverablesAccepted() == null) {
+            throw SystemException.badRequest(
+                            "Vui lòng xác nhận nghiệm thu hoặc yêu cầu bổ sung dữ liệu bàn giao.",
+                            "VALIDATION_ERROR")
+                    .at("deliverablesAccepted");
         }
 
         AppUser actor = access.user(actorUsername);
@@ -349,10 +361,15 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         if (review.getCustomer() == null) {
             review.setCustomer(reviewCustomer);
         }
-        boolean accepted = request.deliverablesAccepted() == null || request.deliverablesAccepted();
-        if (!accepted
-                && marketplaceEscrow != null
-                && marketplaceEscrow.hasReleasedEscrow(mission.getId())) {
+        boolean accepted = request.deliverablesAccepted();
+        boolean escrowReleased =
+                marketplaceEscrow != null && marketplaceEscrow.hasReleasedEscrow(mission.getId());
+        if (escrowReleased && review.getId() != null) {
+            throw SystemException.conflict(
+                    "Khoản ký quỹ đã giải ngân cho đối tác nên đánh giá nghiệm thu không thể chỉnh sửa.",
+                    "REVIEW_LOCKED");
+        }
+        if (!accepted && escrowReleased) {
             throw SystemException.conflict(
                     "Khoản tạm giữ (Escrow) đã được giải ngân cho đối tác nên không thể thu hồi xác nhận nghiệm thu.",
                     "ESCROW_ALREADY_RELEASED");
@@ -395,7 +412,11 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                         actor,
                         mission.getStatus(),
                         mission.getStatus(),
-                        "Customer handover rated " + saved.getOverallRating() + "/5",
+                        (saved.isDeliverablesAccepted()
+                                        ? "Khách hàng nghiệm thu, đánh giá "
+                                        : "Khách hàng yêu cầu bổ sung, đánh giá ")
+                                + saved.getOverallRating()
+                                + "/5",
                         null));
         if (audit != null) {
             audit.record(

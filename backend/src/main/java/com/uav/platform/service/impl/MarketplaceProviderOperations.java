@@ -37,10 +37,12 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 final class MarketplaceProviderOperations {
@@ -63,10 +65,40 @@ final class MarketplaceProviderOperations {
                     ProviderDocumentType.PLATFORM_FEE_AGREEMENT,
                     ProviderDocumentType.TAX_SETTLEMENT_DOSSIER);
 
+    private static final java.util.Map<String, String> DOCUMENT_LABELS =
+            java.util.Map.of(
+                    "IDENTITY_CARD", "CCCD/Hộ chiếu",
+                    "BUSINESS_LICENSE", "Giấy phép ĐKKD",
+                    "PILOT_CERTIFICATE", "Chứng chỉ điều khiển UAV",
+                    "UAV_REGISTRATION", "Đăng ký thiết bị bay",
+                    "INSURANCE_POLICY", "Bảo hiểm trách nhiệm",
+                    "FLIGHT_OPERATION_PERMIT", "Giấy phép khai thác bay",
+                    "PLATFORM_FEE_AGREEMENT", "Thoả thuận phí nền tảng",
+                    "TAX_SETTLEMENT_DOSSIER", "Hồ sơ thuế & đối soát");
+
+    /** Vietnamese names for document type codes, for user-facing messages. */
+    static String documentLabels(List<String> codes) {
+        return codes.stream()
+                .map(code -> DOCUMENT_LABELS.getOrDefault(code, code))
+                .collect(Collectors.joining(", "));
+    }
+
+    /** 100000 -> "100.000", the Vietnamese thousands separator used across the UI. */
+    static String formatVnd(BigDecimal amount) {
+        return String.format(
+                        java.util.Locale.ROOT,
+                        "%,d",
+                        amount.setScale(0, RoundingMode.HALF_UP).longValue())
+                .replace(',', '.');
+    }
+
     private MarketplaceProviderOperations() {}
 
     static void applyProfileFields(
             ProviderProfile profile, ProviderOnboardingRequest request, int defaultRadius) {
+        boolean wasVerified =
+                profile.getVerificationStatus() == ProviderVerificationStatus.VERIFIED;
+        List<Object> identityBefore = payoutIdentity(profile);
         profile.setDisplayName(request.displayName().trim());
         profile.setProviderType(request.providerType());
         profile.setTaxOrIdNumber(trimOrNull(request.taxOrIdNumber()));
@@ -79,25 +111,74 @@ final class MarketplaceProviderOperations {
         profile.setBankName(trimOrNull(request.bankName()));
         profile.setBankAccountNumber(trimOrNull(request.bankAccountNumber()));
         profile.setBankAccountHolder(trimOrNull(request.bankAccountHolder()));
-        if (Boolean.TRUE.equals(request.submitForReview())
-                && profile.getVerificationStatus() != ProviderVerificationStatus.VERIFIED) {
+        if (wasVerified) {
+            // Payout/identity changes on a verified profile need admin re-review (blocks payouts
+            // and hides listings until re-verified); other fields stay freely editable.
+            if (!identityBefore.equals(payoutIdentity(profile))) {
+                profile.setVerificationStatus(ProviderVerificationStatus.PENDING_REVIEW);
+            }
+        } else if (Boolean.TRUE.equals(request.submitForReview())) {
             profile.setVerificationStatus(ProviderVerificationStatus.PENDING_REVIEW);
+        }
+    }
+
+    private static List<Object> payoutIdentity(ProviderProfile p) {
+        return Arrays.asList(
+                p.getBankName(),
+                p.getBankAccountNumber(),
+                p.getBankAccountHolder(),
+                p.getProviderType(),
+                p.getTaxOrIdNumber());
+    }
+
+    /** Requirements a profile must meet before it can be (re)sent to admin review. */
+    static void requireSubmittable(ProviderProfile provider, List<ProviderDocument> docs) {
+        if (provider.getTaxOrIdNumber() == null || provider.getTaxOrIdNumber().isBlank()) {
+            throw SystemException.badRequest(
+                            provider.getProviderType() == ProviderType.COMPANY
+                                    ? "Vui lòng nhập mã số thuế (MST) của doanh nghiệp trước khi gửi thẩm định."
+                                    : "Vui lòng nhập số CCCD của cá nhân trước khi gửi thẩm định.",
+                            "TAX_OR_ID_REQUIRED")
+                    .at("taxOrIdNumber");
+        }
+        List<String> missing = missingRequiredDocuments(provider, docs);
+        if (!missing.isEmpty()) {
+            throw SystemException.badRequest(
+                            "Thiếu hồ sơ pháp lý bắt buộc trước khi gửi thẩm định: "
+                                    + documentLabels(missing),
+                            "REQUIRED_DOCUMENTS_MISSING")
+                    .at("documents");
         }
     }
 
     static List<String> missingRequiredDocuments(
             ProviderProfile provider, List<ProviderDocument> docs) {
+        return requiredTypesWithout(
+                provider, docs, d -> d.getStatus() != ProviderDocumentStatus.REJECTED);
+    }
+
+    /** Required document types that have no APPROVED document yet. */
+    static List<String> unapprovedRequiredDocuments(
+            ProviderProfile provider, List<ProviderDocument> docs) {
+        return requiredTypesWithout(
+                provider, docs, d -> d.getStatus() == ProviderDocumentStatus.APPROVED);
+    }
+
+    private static List<String> requiredTypesWithout(
+            ProviderProfile provider,
+            List<ProviderDocument> docs,
+            Predicate<ProviderDocument> counts) {
         List<ProviderDocumentType> requiredTypes =
                 provider.getProviderType() == ProviderType.COMPANY
                         ? COMPANY_REQUIRED_DOCUMENTS
                         : INDIVIDUAL_REQUIRED_DOCUMENTS;
-        Set<ProviderDocumentType> activeUploadedTypes =
+        Set<ProviderDocumentType> presentTypes =
                 docs.stream()
-                        .filter(d -> d.getStatus() != ProviderDocumentStatus.REJECTED)
+                        .filter(counts)
                         .map(ProviderDocument::getDocumentType)
                         .collect(Collectors.toSet());
         return requiredTypes.stream()
-                .filter(t -> !activeUploadedTypes.contains(t))
+                .filter(t -> !presentTypes.contains(t))
                 .map(Enum::name)
                 .toList();
     }
@@ -137,9 +218,30 @@ final class MarketplaceProviderOperations {
         }
         if (mission.getStatus() == MissionStatus.COMPLETED
                 || mission.getStatus() == MissionStatus.CANCELLED
-                || mission.getStatus() == MissionStatus.REJECTED) {
+                || mission.getStatus() == MissionStatus.REJECTED
+                || mission.getStatus() == MissionStatus.FAILED) {
             throw SystemException.conflict(
                     "Đơn hàng đã kết thúc, không thể phản hồi lại.", "ORDER_ALREADY_CLOSED");
+        }
+        if (mission.getStatus() == MissionStatus.DRAFT) {
+            throw SystemException.conflict(
+                    "Khách hàng chưa gửi yêu cầu này, đội bay chưa thể phản hồi.",
+                    "ORDER_NOT_SUBMITTED");
+        }
+        boolean awaitingResponse =
+                mission.getProviderResponseStatus() == ProviderOrderStatus.PENDING_PROVIDER;
+        // An accepted order may still be handed back, but only before the flight starts.
+        boolean declineBeforeFlight =
+                !request.accept()
+                        && mission.getProviderResponseStatus() == ProviderOrderStatus.ACCEPTED
+                        && (mission.getStatus() == MissionStatus.PENDING_CONFIRMATION
+                                || mission.getStatus() == MissionStatus.CONFIRMED
+                                || mission.getStatus() == MissionStatus.RESOURCE_RESERVED
+                                || mission.getStatus() == MissionStatus.READY);
+        if (!awaitingResponse && !declineBeforeFlight) {
+            throw SystemException.conflict(
+                    "Đơn hàng đã được phản hồi trước đó, không thể thay đổi.",
+                    "ORDER_ALREADY_RESPONDED");
         }
     }
 
@@ -172,12 +274,9 @@ final class MarketplaceProviderOperations {
                             "Nhập biên bản kết quả bàn giao cho khách hàng.", "VALIDATION_ERROR")
                     .at("completionNote");
         }
-        if (mission.getStatus() != MissionStatus.IN_PROGRESS
-                && mission.getStatus() != MissionStatus.READY
-                && mission.getStatus() != MissionStatus.CONFIRMED) {
+        if (mission.getStatus() != MissionStatus.IN_PROGRESS) {
             throw SystemException.conflict(
-                    "Trạng thái đơn hiện tại không thể hoàn thành bàn giao.",
-                    "ORDER_CANNOT_COMPLETE");
+                    "Chỉ đơn đang bay mới có thể hoàn thành bàn giao.", "ORDER_CANNOT_COMPLETE");
         }
     }
 
@@ -276,13 +375,14 @@ final class MarketplaceProviderOperations {
                 myPayouts);
     }
 
+    static boolean hasBankInfo(ProviderProfile provider) {
+        return trimOrNull(provider.getBankName()) != null
+                && trimOrNull(provider.getBankAccountNumber()) != null
+                && trimOrNull(provider.getBankAccountHolder()) != null;
+    }
+
     static void requireBankInfo(ProviderProfile provider) {
-        if (provider.getBankName() == null
-                || provider.getBankName().isBlank()
-                || provider.getBankAccountNumber() == null
-                || provider.getBankAccountNumber().isBlank()
-                || provider.getBankAccountHolder() == null
-                || provider.getBankAccountHolder().isBlank()) {
+        if (!hasBankInfo(provider)) {
             throw SystemException.badRequest(
                     "Vui lòng cập nhật đầy đủ thông tin tài khoản ngân hàng trong Hồ sơ Đối tác trước khi rút tiền.",
                     "BANK_INFO_REQUIRED");
@@ -298,14 +398,14 @@ final class MarketplaceProviderOperations {
         if (amount.compareTo(minPayout) < 0) {
             throw SystemException.badRequest(
                             "Số tiền rút tối thiểu theo cấu hình hệ thống là "
-                                    + minPayout.toPlainString()
+                                    + formatVnd(minPayout)
                                     + " VNĐ.",
                             "PAYOUT_BELOW_MINIMUM")
                     .at("amountVnd");
         }
         if (amount.compareTo(maxPayout) > 0) {
             throw SystemException.badRequest(
-                            "Số tiền rút tối đa mỗi lệnh là " + maxPayout.toPlainString() + " VNĐ.",
+                            "Số tiền rút tối đa mỗi lệnh là " + formatVnd(maxPayout) + " VNĐ.",
                             "PAYOUT_EXCEEDS_MAXIMUM")
                     .at("amountVnd");
         }

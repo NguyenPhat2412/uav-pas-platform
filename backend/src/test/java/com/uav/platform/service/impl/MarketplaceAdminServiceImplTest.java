@@ -169,15 +169,19 @@ class MarketplaceAdminServiceImplTest {
     }
 
     @Test
-    void moderateProviderVerifiedApprovesPendingDocsAndInitializesWallet() {
-        ProviderProfile p = provider(11L, ProviderVerificationStatus.PENDING_REVIEW);
-        ProviderDocument pendingDoc = doc(101L, p, ProviderDocumentStatus.PENDING);
-        ProviderDocument alreadyRejected = doc(102L, p, ProviderDocumentStatus.REJECTED);
+    void moderateProviderVerifiedRequiresApprovedDocsAndBankAndInitializesWallet() {
+        ProviderProfile p = verifiableProvider(11L, ProviderVerificationStatus.PENDING_REVIEW);
+        List<ProviderDocument> docs = approvedRequiredDocs(p);
+        ProviderDocument pendingExtra = doc(150L, p, ProviderDocumentStatus.PENDING);
+        java.util.ArrayList<ProviderDocument> all = new java.util.ArrayList<>(docs);
+        all.add(pendingExtra);
+        NotificationEventOperations events = mock(NotificationEventOperations.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                service, "notificationEvents", events);
 
         when(providers.findById(11L)).thenReturn(Optional.of(p));
         when(providers.save(any(ProviderProfile.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(documents.findByProviderIdOrderByCreatedAtDesc(11L))
-                .thenReturn(List.of(pendingDoc, alreadyRejected));
+        when(documents.findByProviderIdOrderByCreatedAtDesc(11L)).thenReturn(all);
         when(wallets.findByProviderId(11L)).thenReturn(Optional.empty());
 
         var res =
@@ -192,9 +196,10 @@ class MarketplaceAdminServiceImplTest {
         assertEquals(ProviderVerificationStatus.VERIFIED, res.verificationStatus());
         assertEquals("admin", res.verifiedBy());
         assertNotNull(res.verifiedAt());
-        assertEquals(ProviderDocumentStatus.APPROVED, pendingDoc.getStatus());
-        assertEquals("Hồ sơ hợp lệ", pendingDoc.getReviewerNote());
-        assertEquals(ProviderDocumentStatus.REJECTED, alreadyRejected.getStatus());
+        // No blanket auto-approval and no copying of the profile note into documents.
+        assertEquals(ProviderDocumentStatus.PENDING, pendingExtra.getStatus());
+        assertNull(pendingExtra.getReviewerNote());
+        verify(documents, never()).save(any(ProviderDocument.class));
         verify(wallets).save(any(ProviderWallet.class));
         verify(audit)
                 .record(
@@ -204,6 +209,216 @@ class MarketplaceAdminServiceImplTest {
                         eq("PROVIDER_PROFILE"),
                         eq("11"),
                         eq("VERIFIED"));
+        verify(events)
+                .notifyUser(
+                        eq(1011L),
+                        eq("Hồ sơ đối tác đã được xác minh"),
+                        eq(
+                                "Tài khoản đối tác đã được kích hoạt và ví đối soát đã mở. Bạn có thể đăng gian hàng dịch vụ và nhận đơn."
+                                        + " — Ghi chú: Hồ sơ hợp lệ"),
+                        any(),
+                        eq("PROVIDER"),
+                        eq(11L));
+
+        // A note/commission-only edit on an already verified provider does not re-announce it.
+        service.moderateProvider(
+                11L,
+                new ProviderModerationRequest(
+                        ProviderVerificationStatus.VERIFIED,
+                        "Hồ sơ hợp lệ",
+                        new BigDecimal("0.07")),
+                "admin");
+        verify(events, times(1))
+                .notifyUser(
+                        any(), eq("Hồ sơ đối tác đã được xác minh"), any(), any(), any(), any());
+    }
+
+    @Test
+    void moderateProviderRejectAndSuspendNotifyProviderWithReason() {
+        ProviderProfile p = provider(13L, ProviderVerificationStatus.PENDING_REVIEW);
+        NotificationEventOperations events = mock(NotificationEventOperations.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                service, "notificationEvents", events);
+        when(providers.findById(13L)).thenReturn(Optional.of(p));
+        when(providers.save(any(ProviderProfile.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.moderateProvider(
+                13L,
+                new ProviderModerationRequest(
+                        ProviderVerificationStatus.REJECTED, "Thiếu ảnh CCCD mặt sau", null),
+                "admin");
+        verify(events)
+                .notifyUser(
+                        eq(1013L),
+                        eq("Hồ sơ đối tác cần bổ sung"),
+                        eq("Lý do: Thiếu ảnh CCCD mặt sau."),
+                        any(),
+                        eq("PROVIDER"),
+                        eq(13L));
+
+        p.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
+        service.moderateProvider(
+                13L,
+                new ProviderModerationRequest(
+                        ProviderVerificationStatus.SUSPENDED, "Vi phạm quy định bay.", null),
+                "admin");
+        verify(events)
+                .notifyUser(
+                        eq(1013L),
+                        eq("Tài khoản đối tác bị tạm khoá"),
+                        eq(
+                                "Lý do: Vi phạm quy định bay. Các gian hàng đang hiển thị đã được tạm ẩn."),
+                        any(),
+                        eq("PROVIDER"),
+                        eq(13L));
+    }
+
+    @Test
+    void moderateProviderDocumentNotifiesProviderWithDocumentLabel() {
+        ProviderProfile p = provider(14L, ProviderVerificationStatus.PENDING_REVIEW);
+        ProviderDocument d = doc(140L, p, ProviderDocumentStatus.PENDING);
+        NotificationEventOperations events = mock(NotificationEventOperations.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                service, "notificationEvents", events);
+        when(providers.findById(14L)).thenReturn(Optional.of(p));
+        when(documents.findByIdAndProviderId(140L, 14L)).thenReturn(Optional.of(d));
+        when(documents.save(any(ProviderDocument.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.moderateProviderDocument(
+                14L,
+                140L,
+                new ProviderDocumentModerationRequest(ProviderDocumentStatus.APPROVED, null),
+                "admin");
+        verify(events)
+                .notifyUser(
+                        eq(1014L),
+                        eq("Giấy tờ đã được duyệt: Chứng chỉ điều khiển UAV"),
+                        eq("\"Chứng chỉ bay UAV\" đã được quản trị viên duyệt."),
+                        any(),
+                        eq("PROVIDER"),
+                        eq(14L));
+
+        service.moderateProviderDocument(
+                14L,
+                140L,
+                new ProviderDocumentModerationRequest(
+                        ProviderDocumentStatus.REJECTED, "Ảnh bị mờ, thiếu số hiệu"),
+                "admin");
+        verify(events)
+                .notifyUser(
+                        eq(1014L),
+                        eq("Giấy tờ cần nộp lại: Chứng chỉ điều khiển UAV"),
+                        eq(
+                                "Lý do: Ảnh bị mờ, thiếu số hiệu. Vui lòng tải lại ảnh hoặc tệp PDF của giấy tờ trong hồ sơ đối tác."),
+                        any(),
+                        eq("PROVIDER"),
+                        eq(14L));
+    }
+
+    @Test
+    void moderateProviderVerifiedRejectsMissingUnapprovedDocsOrBankInfo() {
+        ProviderProfile p = verifiableProvider(16L, ProviderVerificationStatus.PENDING_REVIEW);
+        when(providers.findById(16L)).thenReturn(Optional.of(p));
+        ProviderModerationRequest verify =
+                new ProviderModerationRequest(ProviderVerificationStatus.VERIFIED, null, null);
+
+        when(documents.findByProviderIdOrderByCreatedAtDesc(16L)).thenReturn(List.of());
+        SystemException missing =
+                assertThrows(
+                        SystemException.class,
+                        () -> service.moderateProvider(16L, verify, "admin"));
+        assertEquals("REQUIRED_DOCUMENTS_MISSING", missing.getCode());
+        assertEquals(409, missing.getStatus().value());
+
+        List<ProviderDocument> docs = approvedRequiredDocs(p);
+        docs.get(0).setStatus(ProviderDocumentStatus.PENDING);
+        when(documents.findByProviderIdOrderByCreatedAtDesc(16L)).thenReturn(docs);
+        SystemException unapproved =
+                assertThrows(
+                        SystemException.class,
+                        () -> service.moderateProvider(16L, verify, "admin"));
+        assertEquals("REQUIRED_DOCUMENTS_NOT_APPROVED", unapproved.getCode());
+
+        docs.get(0).setStatus(ProviderDocumentStatus.APPROVED);
+        p.setBankAccountNumber("  ");
+        SystemException bank =
+                assertThrows(
+                        SystemException.class,
+                        () -> service.moderateProvider(16L, verify, "admin"));
+        assertEquals("BANK_INFO_REQUIRED", bank.getCode());
+        assertEquals(409, bank.getStatus().value());
+        assertEquals(ProviderVerificationStatus.PENDING_REVIEW, p.getVerificationStatus());
+        verify(providers, never()).save(any());
+    }
+
+    @Test
+    void moderateProviderEnforcesTransitionWhitelistAndBlocksSelfModeration() {
+        ProviderProfile draft = provider(17L, ProviderVerificationStatus.DRAFT);
+        when(providers.findById(17L)).thenReturn(Optional.of(draft));
+        SystemException fromDraft =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.moderateProvider(
+                                        17L,
+                                        new ProviderModerationRequest(
+                                                ProviderVerificationStatus.VERIFIED, null, null),
+                                        "admin"));
+        assertEquals("INVALID_PROVIDER_TRANSITION", fromDraft.getCode());
+
+        draft.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
+        SystemException toPending =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.moderateProvider(
+                                        17L,
+                                        new ProviderModerationRequest(
+                                                ProviderVerificationStatus.PENDING_REVIEW,
+                                                null,
+                                                null),
+                                        "admin"));
+        assertEquals("INVALID_PROVIDER_TRANSITION", toPending.getCode());
+
+        draft.setVerificationStatus(ProviderVerificationStatus.REJECTED);
+        SystemException rejectedToSuspended =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.moderateProvider(
+                                        17L,
+                                        new ProviderModerationRequest(
+                                                ProviderVerificationStatus.SUSPENDED, null, null),
+                                        "admin"));
+        assertEquals("INVALID_PROVIDER_TRANSITION", rejectedToSuspended.getCode());
+
+        // Admin moderating their own provider profile / documents.
+        SystemException self =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.moderateProvider(
+                                        17L,
+                                        new ProviderModerationRequest(
+                                                ProviderVerificationStatus.VERIFIED, null, null),
+                                        "provider_17"));
+        assertEquals("SELF_MODERATION_FORBIDDEN", self.getCode());
+        assertEquals(403, self.getStatus().value());
+
+        when(documents.findByIdAndProviderId(170L, 17L))
+                .thenReturn(Optional.of(doc(170L, draft, ProviderDocumentStatus.PENDING)));
+        SystemException selfDoc =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.moderateProviderDocument(
+                                        17L,
+                                        170L,
+                                        new ProviderDocumentModerationRequest(
+                                                ProviderDocumentStatus.APPROVED, null),
+                                        "provider_17"));
+        assertEquals("SELF_MODERATION_FORBIDDEN", selfDoc.getCode());
+        verify(providers, never()).save(any());
     }
 
     @Test
@@ -495,6 +710,181 @@ class MarketplaceAdminServiceImplTest {
         assertEquals("PROVIDER_NOT_FOUND", provNotFound.getCode());
     }
 
+    @Test
+    void moderateListingEnforcesTransitionsSelfModerationAndVietnameseLabels() {
+        ProviderProfile p = provider(18L, ProviderVerificationStatus.VERIFIED);
+        MarketplaceListing listing = new MarketplaceListing();
+        listing.setId(302L);
+        listing.setTitle("Phun thuốc");
+        listing.setProvider(p);
+        when(listings.findWithDetailsById(302L)).thenReturn(Optional.of(listing));
+        when(listings.save(any(MarketplaceListing.class))).thenAnswer(inv -> inv.getArgument(0));
+        NotificationEventOperations events = mock(NotificationEventOperations.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                service, "notificationEvents", events);
+
+        for (ListingModerationStatus from :
+                List.of(ListingModerationStatus.DRAFT, ListingModerationStatus.REJECTED)) {
+            listing.setModerationStatus(from);
+            SystemException ex =
+                    assertThrows(
+                            SystemException.class,
+                            () ->
+                                    service.moderateListing(
+                                            302L,
+                                            new ListingModerationRequest(
+                                                    ListingModerationStatus.PUBLISHED, null, null),
+                                            "admin"));
+            assertEquals("INVALID_LISTING_TRANSITION", ex.getCode());
+        }
+
+        listing.setModerationStatus(ListingModerationStatus.PUBLISHED);
+        SystemException backToPending =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.moderateListing(
+                                        302L,
+                                        new ListingModerationRequest(
+                                                ListingModerationStatus.PENDING_REVIEW, null, null),
+                                        "admin"));
+        assertEquals("INVALID_LISTING_TRANSITION", backToPending.getCode());
+
+        SystemException self =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.moderateListing(
+                                        302L,
+                                        new ListingModerationRequest(
+                                                ListingModerationStatus.PAUSED, null, null),
+                                        "provider_18"));
+        assertEquals("SELF_MODERATION_FORBIDDEN", self.getCode());
+
+        var paused =
+                service.moderateListing(
+                        302L,
+                        new ListingModerationRequest(
+                                ListingModerationStatus.PAUSED, "Ảnh bìa sai", null),
+                        "admin");
+        assertEquals(ListingModerationStatus.PAUSED, paused.moderationStatus());
+        verify(events)
+                .notifyUser(
+                        eq(1018L),
+                        eq("Gian hàng tạm ẩn: Phun thuốc"),
+                        eq("Lý do: Ảnh bìa sai. Khách hàng tạm thời không thấy gian hàng này."),
+                        any(),
+                        eq("LISTING"),
+                        eq(302L));
+
+        service.moderateListing(
+                302L,
+                new ListingModerationRequest(ListingModerationStatus.PUBLISHED, null, null),
+                "admin");
+        verify(events)
+                .notifyUser(
+                        eq(1018L),
+                        eq("Gian hàng đã được duyệt và đang hiển thị: Phun thuốc"),
+                        eq("Khách hàng đã có thể tìm thấy và đặt dịch vụ này."),
+                        any(),
+                        eq("LISTING"),
+                        eq(302L));
+
+        service.moderateListing(
+                302L,
+                new ListingModerationRequest(
+                        ListingModerationStatus.REJECTED, "Giá không rõ ràng", null),
+                "admin");
+        verify(events)
+                .notifyUser(
+                        eq(1018L),
+                        eq("Gian hàng bị từ chối: Phun thuốc"),
+                        eq("Lý do: Giá không rõ ràng. Vui lòng chỉnh sửa và gửi duyệt lại."),
+                        any(),
+                        eq("LISTING"),
+                        eq(302L));
+    }
+
+    @Test
+    void streamProviderDocumentFileServesStoredMediaInlineAndAudits() throws Exception {
+        ProviderProfile p = provider(20L, ProviderVerificationStatus.PENDING_REVIEW);
+        ProviderDocument d = doc(200L, p, ProviderDocumentStatus.PENDING);
+        MediaAsset media = new MediaAsset();
+        media.setOriginalName("căn cước.png");
+        media.setObjectKey("provider-documents/20/cccd.png");
+        media.setContentType("image/png");
+        media.setSize(3L);
+        media.setConfirmed(true);
+        d.setMediaAsset(media);
+        when(documents.findByIdAndProviderId(200L, 20L)).thenReturn(Optional.of(d));
+        ObjectStorageService storage = mock(ObjectStorageService.class);
+        byte[] bytes = {1, 2, 3};
+        when(storage.openStream("provider-documents/20/cccd.png", null))
+                .thenReturn(
+                        new com.uav.platform.dto.record.ObjectStream(
+                                new java.io.ByteArrayInputStream(bytes),
+                                "image/png",
+                                3L,
+                                null,
+                                null,
+                                null));
+        @SuppressWarnings("unchecked")
+        ObjectProvider<ObjectStorageService> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(storage);
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                service, "objectStorage", provider);
+
+        var res = service.streamProviderDocumentFile(20L, 200L, "admin");
+        assertEquals("image/png", res.getHeaders().getContentType().toString());
+        assertEquals(
+                "inline; filename=\"can cuoc.png\"; filename*=UTF-8''c%C4%83n%20c%C6%B0%E1%BB%9Bc.png",
+                res.getHeaders().getFirst("Content-Disposition"));
+        assertEquals("nosniff", res.getHeaders().getFirst("X-Content-Type-Options"));
+        assertEquals("private, no-store", res.getHeaders().getCacheControl());
+        assertEquals(3L, res.getHeaders().getContentLength());
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        res.getBody().writeTo(out);
+        assertArrayEquals(bytes, out.toByteArray());
+        verify(audit)
+                .record(
+                        any(),
+                        eq("admin"),
+                        eq(com.uav.platform.enums.AuditAction.DOWNLOAD),
+                        eq("PROVIDER_DOCUMENT"),
+                        eq("200"),
+                        any());
+
+        // Non-whitelisted content types are never rendered inline.
+        media.setContentType("text/html");
+        when(storage.openStream("provider-documents/20/cccd.png", null))
+                .thenReturn(
+                        new com.uav.platform.dto.record.ObjectStream(
+                                new java.io.ByteArrayInputStream(bytes),
+                                null,
+                                -1,
+                                null,
+                                null,
+                                null));
+        var forced = service.streamProviderDocumentFile(20L, 200L, "admin");
+        assertEquals("application/octet-stream", forced.getHeaders().getContentType().toString());
+        assertTrue(forced.getHeaders().getFirst("Content-Disposition").startsWith("attachment"));
+        assertEquals(3L, forced.getHeaders().getContentLength());
+
+        // Legacy link-only documents have nothing stored to stream.
+        d.setMediaAsset(null);
+        SystemException notStored =
+                assertThrows(
+                        SystemException.class,
+                        () -> service.streamProviderDocumentFile(20L, 200L, "admin"));
+        assertEquals("DOCUMENT_FILE_NOT_STORED", notStored.getCode());
+        assertEquals(404, notStored.getStatus().value());
+
+        when(documents.findByIdAndProviderId(200L, 21L)).thenReturn(Optional.empty());
+        assertThrows(
+                SystemException.class,
+                () -> service.streamProviderDocumentFile(21L, 200L, "admin"));
+    }
+
     private static ProviderProfile provider(Long id, ProviderVerificationStatus status) {
         AppUser u = new AppUser();
         u.setId(id + 1000);
@@ -506,6 +896,32 @@ class MarketplaceAdminServiceImplTest {
         p.setDisplayName("Sky Team " + id);
         p.setVerificationStatus(status);
         return p;
+    }
+
+    private static ProviderProfile verifiableProvider(Long id, ProviderVerificationStatus status) {
+        ProviderProfile p = provider(id, status);
+        p.setProviderType(com.uav.platform.enums.ProviderType.INDIVIDUAL);
+        p.setBankName("Vietcombank");
+        p.setBankAccountNumber("0071000123456");
+        p.setBankAccountHolder("NGUYEN VAN A");
+        return p;
+    }
+
+    private static List<ProviderDocument> approvedRequiredDocs(ProviderProfile p) {
+        java.util.ArrayList<ProviderDocument> docs = new java.util.ArrayList<>();
+        long id = p.getId() * 100;
+        for (ProviderDocumentType type :
+                List.of(
+                        ProviderDocumentType.IDENTITY_CARD,
+                        ProviderDocumentType.PILOT_CERTIFICATE,
+                        ProviderDocumentType.UAV_REGISTRATION,
+                        ProviderDocumentType.INSURANCE_POLICY,
+                        ProviderDocumentType.PLATFORM_FEE_AGREEMENT)) {
+            ProviderDocument d = doc(id++, p, ProviderDocumentStatus.APPROVED);
+            d.setDocumentType(type);
+            docs.add(d);
+        }
+        return docs;
     }
 
     private static ProviderDocument doc(Long id, ProviderProfile p, ProviderDocumentStatus status) {

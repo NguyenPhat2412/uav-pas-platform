@@ -948,7 +948,8 @@
       "update": "Update rating",
       "saving": "Saving...",
       "savedToast": "Saved handover sign-off and quality rating.",
-      "emptyOps": "The customer has not submitted a handover review for this mission yet."
+      "emptyOps": "The customer has not submitted a handover review for this mission yet.",
+      "lockedNote": "Escrow released — the review is now locked"
     },
     "smartDispatch": {
       "title": "Smart Auto-Dispatch & Conflict Scoring",

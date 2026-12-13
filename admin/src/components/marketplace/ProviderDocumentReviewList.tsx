@@ -7,14 +7,15 @@ import {
     CircleDashed,
     ClipboardCheck,
     Clock,
-    ExternalLink,
+    Eye,
     FileCheck2,
     FileText,
     MessageSquareWarning,
 } from 'lucide-react';
 import {Button} from '@/components/ui';
+import {ProviderDocumentThumbnail} from '@/components/marketplace/ProviderDocumentViewer';
 import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
-import {computeProviderDocumentChecklist} from '@/forms/provider-verification-checklist';
+import {computeProviderDocumentChecklist, providerDocumentKind} from '@/forms/provider-verification-checklist';
 import {useI18n} from '@/providers/I18nContext';
 import type {AdminProviderDocument, AdminProviderProfile} from '@/types/marketplace.types';
 
@@ -25,6 +26,7 @@ export function ProviderDocumentReviewList({
     provider,
     canModerate,
     isModeratingDoc = false,
+    error,
     onOpenDoc,
     onModerateDoc,
     onAppendReason,
@@ -32,13 +34,16 @@ export function ProviderDocumentReviewList({
     provider: AdminProviderProfile;
     canModerate: boolean;
     isModeratingDoc?: boolean;
+    error?: string;
     onOpenDoc: (doc: AdminProviderDocument) => void;
-    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED') => void;
+    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED', reviewerNote?: string) => void;
     onAppendReason: (reason: string) => void;
 }) {
     const {t, formatDate} = useI18n();
     const docs = provider.documents ?? [];
     const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+    // Inline "Từ chối" form: one document at a time, the reason is required and sent as that document's reviewerNote.
+    const [rejecting, setRejecting] = useState<{id: number; reason: string} | null>(null);
 
     const docTypeLabel = (code: string) => {
         const key = `adminCommerce.marketplace.docType.${code}`;
@@ -56,13 +61,10 @@ export function ProviderDocumentReviewList({
     const checkedCount = CHECKLIST_KEYS.filter(k => checkedItems[k]).length;
 
     const renderDocumentCard = (doc: AdminProviderDocument) => {
-        const resolvedUrl = doc.downloadUrl || doc.fileUrl;
-        const canOpen = Boolean(
-            (resolvedUrl && /^https?:\/\//i.test(resolvedUrl)) || doc.mediaAssetId,
-        );
-        const isImagePreview = Boolean(
-            resolvedUrl && /^https?:\/\/.+\.(?:png|jpe?g|webp)(\?.*)?$/i.test(resolvedUrl),
-        );
+        // Stored files stream from the admin /file endpoint; legacy external links fall back inside the viewer.
+        const canOpen = Boolean(doc.mediaAssetId || doc.fileUrl);
+        const showThumbnail = Boolean(doc.mediaAssetId)
+            && providerDocumentKind(doc.contentType, doc.originalFileName ?? doc.fileUrl) === 'image';
         const isManagedStorage = Boolean(doc.mediaAssetId);
         const upperStatus = (doc.status || 'PENDING').toUpperCase();
         const statusTone =
@@ -124,7 +126,7 @@ export function ProviderDocumentReviewList({
                                 size="sm"
                                 variant="outline"
                                 onClick={() => onOpenDoc(doc)}
-                                rightIcon={<ExternalLink size={12} aria-hidden="true"/>}
+                                leftIcon={<Eye size={12} aria-hidden="true"/>}
                                 className="whitespace-nowrap"
                             >
                                 {t('adminCommerce.marketplace.providers.docDownloadBtn')}
@@ -151,7 +153,7 @@ export function ProviderDocumentReviewList({
                                 size="sm"
                                 variant="outline"
                                 disabled={isModeratingDoc}
-                                onClick={() => onModerateDoc(doc, 'REJECTED')}
+                                onClick={() => setRejecting({id: doc.id, reason: ''})}
                                 className="whitespace-nowrap"
                             >
                                 {docStatusLabel('REJECTED')}
@@ -159,13 +161,41 @@ export function ProviderDocumentReviewList({
                         )}
                     </div>
                 </div>
-                {isImagePreview && resolvedUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                        src={resolvedUrl}
-                        alt={doc.title}
-                        className="max-h-52 w-auto rounded-control border border-border object-contain"
-                    />
+                {showThumbnail && (
+                    <ProviderDocumentThumbnail providerId={provider.id} doc={doc} onOpen={() => onOpenDoc(doc)}/>
+                )}
+                {rejecting?.id === doc.id && onModerateDoc && (
+                    <div className="space-y-2 rounded-control border border-rose-200 bg-rose-50/50 p-2.5">
+                        <label className="block space-y-1 text-xs font-semibold text-on-surface">
+                            <span className="block">{t('adminCommerce.marketplace.providers.docRejectReasonLabel')}</span>
+                            <textarea
+                                rows={2}
+                                required
+                                autoFocus
+                                value={rejecting.reason}
+                                onChange={e => setRejecting({id: doc.id, reason: e.target.value})}
+                                placeholder={t('adminCommerce.marketplace.providers.docRejectReasonPlaceholder')}
+                                className="w-full rounded-control border border-border-input bg-card px-3 py-2 text-xs font-normal"
+                            />
+                        </label>
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                            <Button type="button" size="sm" variant="ghost" onClick={() => setRejecting(null)}>
+                                {t('adminCommerce.marketplace.providers.docRejectCancel')}
+                            </Button>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="danger"
+                                disabled={isModeratingDoc || !rejecting.reason.trim()}
+                                onClick={() => {
+                                    onModerateDoc(doc, 'REJECTED', rejecting.reason.trim());
+                                    setRejecting(null);
+                                }}
+                            >
+                                {t('adminCommerce.marketplace.providers.docRejectConfirm')}
+                            </Button>
+                        </div>
+                    </div>
                 )}
             </div>
         );
@@ -173,6 +203,7 @@ export function ProviderDocumentReviewList({
 
     return (
         <div className="space-y-4">
+            {error && <p role="alert" className="m-0 text-xs font-semibold text-danger">{error}</p>}
             {/* Document Completeness Checklist across all 8 types */}
             <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">

@@ -8,7 +8,6 @@ import {useI18n} from '@/providers/I18nContext';
 import {planName} from '@/lib/presentation';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
 import {Switch} from '@/components/ui/Switch';
 import {cn} from '@/lib/utils';
 import {useAllPlans, usePlanMutations, usePlanStats} from '@/hooks/useBillingAdmin';
@@ -64,7 +63,7 @@ export function AdminPlansManager() {
                             <td className="px-4 py-3"><strong className="block text-slate-900">{planName(p.name)}</strong>
                                 <span className="font-mono text-[11.5px] text-slate-500">{p.code}</span>
                                 {p.description && <span className="mt-0.5 line-clamp-2 block max-w-56 text-xs text-slate-500" title={p.description}>{p.description}</span>}</td>
-                            <td className="px-4 py-3 text-right tabular-nums"><span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><strong className="text-slate-900">{formatCurrency(p.price)}</strong><IllustrativeTag/></span>
+                            <td className="px-4 py-3 text-right tabular-nums"><span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><strong className="text-slate-900">{formatCurrency(p.price)}</strong></span>
                                 <span className="block text-xs whitespace-nowrap text-slate-500">{t(`admin.plans.cycle.${p.billingCycle}`)}</span></td>
                             {/* Hours, UAVs and SAR/AI share one column so the table fits beside the statistics. */}
                             <td className="whitespace-nowrap px-4 py-3 tabular-nums">

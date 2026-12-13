@@ -133,7 +133,6 @@ vi.mock('@/hooks/useMarketplace', () => ({
 
 import {PublicMarketplaceCatalog} from '@/components/marketplace/catalog/PublicMarketplaceCatalog';
 import {PublicListingDetail} from '@/components/marketplace/catalog/PublicListingDetail';
-import {PublicProviderStorefront} from '@/components/marketplace/catalog/PublicProviderStorefront';
 import {MarketplaceTrustBar, MarketplaceDiptychCta} from '@/components/marketplace/catalog/MarketplaceSections';
 import {localizeOfficialListingTitle, resolveListingPhoto} from '@/components/marketplace/catalog/MarketplaceListingCard';
 import {CustomerShopCatalogView} from '@/components/marketplace/shop/CustomerShopCatalogView';
@@ -150,7 +149,7 @@ afterEach(() => {
 });
 
 describe('PublicMarketplaceCatalog, CustomerShopCatalogView, MarketplaceListingCard & MarketplaceSections', () => {
-    it('renders PublicMarketplaceCatalog with filtering, category switching, pagination, and storefront', () => {
+    it('renders PublicMarketplaceCatalog with filtering, category switching, pagination', () => {
         mocks.listingsQuery = {
             isPending: false,
             isLoading: false,
@@ -163,7 +162,6 @@ describe('PublicMarketplaceCatalog, CustomerShopCatalogView, MarketplaceListingC
                 <PublicMarketplaceCatalog mode="public" />
                 <MarketplaceTrustBar />
                 <MarketplaceDiptychCta />
-                <PublicProviderStorefront slug="agri-sky" />
             </div>
         );
 

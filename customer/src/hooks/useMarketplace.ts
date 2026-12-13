@@ -147,6 +147,14 @@ export function useProviderOrders(enabled = true) {
     });
 }
 
+export function useProviderPilots(enabled = true) {
+    return useQuery({
+        queryKey: ['marketplace', 'provider-pilots'],
+        queryFn: () => marketplaceApi.listMyPilots(),
+        enabled,
+    });
+}
+
 export function useOpenRfqMissions(enabled = true) {
     return useQuery({
         queryKey: ['marketplace', 'open-rfq'],

@@ -19,7 +19,7 @@ export function MissionInspectionReportCard({
     onDownloadMedia,
     downloadingMediaId,
 }: MissionInspectionReportCardProps) {
-    const {locale, formatNumber, formatDate} = useI18n();
+    const {t, locale, formatNumber, formatDate} = useI18n();
     const isEn = locale === 'en';
     const reportQuery = useMissionInspectionReport(missionId, missionId > 0);
     const report = reportQuery.data;
@@ -90,7 +90,7 @@ export function MissionInspectionReportCard({
                         </div>
                         <p className="m-0 mt-0.5 text-xs text-muted">
                             {report.locationName ?? report.title} · {sanitizeMarketplaceText(report.uavModel) || 'Enterprise GNSS'} ·{' '}
-                            {isEn ? 'Permit' : 'Giấy phép'}: {report.permitReference ?? report.permitStatus}
+                            {isEn ? 'Permit' : 'Giấy phép'}: {report.permitReference ?? t(`permit.status.${report.permitStatus}`)}
                         </p>
                     </div>
                 </div>

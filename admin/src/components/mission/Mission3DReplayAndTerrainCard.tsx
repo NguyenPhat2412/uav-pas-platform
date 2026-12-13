@@ -134,7 +134,7 @@ export function Mission3DReplayAndTerrainCard({
                     <Compass size={17} className="text-uav-blue" />
                     <div>
                         <h3 id="mission-3d-replay-heading" className="m-0 text-sm font-bold text-foreground">
-                            {isEn ? '3D Flight Attitude HUD & Terrain Elevation Replay' : 'Mô phỏng 3D Góc nghiêng (HUD) & Mặt cắt Địa hình đường bay'}
+                            {isEn ? '3D Flight Attitude HUD & Terrain Elevation Replay' : 'Tái hiện 3D Góc nghiêng (HUD) & Mặt cắt Địa hình đường bay'}
                         </h3>
                         <p className="m-0 text-xs text-muted">
                             {missionCode ? `#${missionCode} · ` : ''}

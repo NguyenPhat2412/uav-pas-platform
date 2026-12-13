@@ -48,6 +48,7 @@ const SAMPLE_PROVIDER = {
     displayName: 'SkyFarm Drone Co',
     province: 'Long An',
     serviceRadiusKm: 40,
+    providerType: 'INDIVIDUAL',
     verificationStatus: 'PENDING_REVIEW',
     taxOrIdNumber: '0312345678',
     flightLicenseNumber: 'FL-2026-01',
@@ -58,15 +59,24 @@ const SAMPLE_PROVIDER = {
     commissionRateOverride: null,
     bio: 'Agricultural spraying fleet',
     documents: [
+        ...['IDENTITY_CARD', 'PILOT_CERTIFICATE', 'UAV_REGISTRATION', 'INSURANCE_POLICY', 'PLATFORM_FEE_AGREEMENT'].map((documentType, i) => ({
+            id: 300 + i,
+            documentType,
+            title: documentType,
+            status: 'APPROVED',
+            mediaAssetId: 900 + i,
+            contentType: 'application/pdf',
+        })),
         {
             id: 201,
-            docType: 'BUSINESS_LICENSE',
+            documentType: 'FLIGHT_OPERATION_PERMIT',
             title: 'GPKD 2026',
             status: 'PENDING',
             fileUrl: 'https://cdn.example.com/gpkd.pdf',
         },
     ],
 };
+const P = 'adminCommerce.marketplace.providers.';
 
 describe('AdminMarketplaceProviders & ProviderKycDrawer KYC moderation', () => {
     let qc: QueryClient;
@@ -124,29 +134,41 @@ describe('AdminMarketplaceProviders & ProviderKycDrawer KYC moderation', () => {
         renderPanel();
         await waitFor(() => expect(screen.getByText('SkyFarm Drone Co')).toBeTruthy());
 
-        // 1. Open KYC drawer
+        // Bước 1: partner details
         fireEvent.click(screen.getByRole('button', {name: /adminCommerce\.marketplace\.providers\.viewDocs/}));
         const dialog = await screen.findByRole('dialog');
         expect(within(dialog).getByText('0312345678')).toBeTruthy();
 
-        // 2. Reject provider without reason triggers validation alert
+        // Bước 2: reject a document inline with a required reason (PATCH with reviewerNote), then open the viewer
+        fireEvent.click(within(dialog).getByRole('button', {name: `${P}review.next`}));
+        const docCard = within(dialog).getByText('GPKD 2026').closest('div.rounded-control') as HTMLElement;
+        fireEvent.click(within(docCard).getByRole('button', {name: 'REJECTED'}));
+        fireEvent.change(within(docCard).getByPlaceholderText(`${P}docRejectReasonPlaceholder`), {target: {value: 'Hết hạn'}});
+        fireEvent.click(within(docCard).getByRole('button', {name: `${P}docRejectConfirm`}));
+        await waitFor(() => expect(requests.some(r =>
+            r.method === 'PATCH' && r.path.endsWith('/providers/101/documents/201')
+            && r.body?.status === 'REJECTED' && r.body?.reviewerNote === 'Hết hạn')).toBe(true));
+        fireEvent.click(within(docCard).getByRole('button', {name: `${P}docDownloadBtn`}));
+        const dialogs = await screen.findAllByRole('dialog');
+        expect(dialogs.length).toBe(2);
+        expect(within(dialogs[1]).getByRole('heading', {name: 'GPKD 2026'})).toBeTruthy();
+        fireEvent.click(within(dialogs[1]).getByRole('button', {name: `${P}viewer.close`}));
+        await waitFor(() => expect(screen.getAllByRole('dialog').length).toBe(1));
+
+        // Bước 3: reject provider without reason triggers validation alert
+        fireEvent.click(within(dialog).getByRole('button', {name: `${P}review.next`}));
         fireEvent.click(within(dialog).getByRole('button', {name: /adminCommerce\.marketplace\.providers\.requestRevisionBtn/}));
         expect(screen.getByRole('alert').textContent).toContain('adminCommerce.marketplace.providers.errNoteRequired');
 
-        // 3. Invalid fee rate (> 50%) triggers fee validation alert
+        // Invalid fee rate (> 50%) triggers fee validation alert
         const feeInput = within(dialog).getByPlaceholderText('adminCommerce.marketplace.providers.feePlaceholder');
         fireEvent.change(feeInput, {target: {value: '85'}});
-        fireEvent.click(within(dialog).getByRole('button', {name: /adminCommerce\.marketplace\.providers\.approveBtn/}));
+        const approveBtn = within(dialog).getByRole('button', {name: /adminCommerce\.marketplace\.providers\.approveBtn/}) as HTMLButtonElement;
+        expect(approveBtn.disabled).toBe(false);
+        fireEvent.click(approveBtn);
         expect(screen.getByRole('alert').textContent).toContain('adminCommerce.marketplace.providers.errInvalidFee');
 
-        // 4. Reject KYC document without note shows note-required alert; with note submits moderation
-        const rejectDocBtn = within(dialog).getAllByRole('button', {name: /reject|từ chối|adminCommerce\.marketplace\.providers\.docReject/i})[0];
-        if (rejectDocBtn) {
-            fireEvent.click(rejectDocBtn);
-            expect(screen.getByRole('alert').textContent).toContain('adminCommerce.marketplace.providers.errNoteRequired');
-        }
-
-        // 5. Enter valid note + valid fee and approve provider
+        // Enter valid note + valid fee and approve provider
         const noteInput = within(dialog).getByPlaceholderText('adminCommerce.marketplace.providers.notePlaceholder');
         fireEvent.change(noteInput, {target: {value: 'All KYC docs verified'}});
         fireEvent.change(feeInput, {target: {value: '12.5'}});

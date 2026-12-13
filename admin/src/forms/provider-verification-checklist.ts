@@ -185,7 +185,8 @@ export function computeProviderDocumentChecklist(
             requirement,
             level,
             documents: matched,
-            uploaded: matched.length > 0,
+            // Matches backend missingRequiredDocuments: REJECTED uploads do not count.
+            uploaded: upperStatuses.some(s => s !== 'REJECTED'),
             hasApproved: upperStatuses.some(s => s === 'APPROVED' || s === 'VERIFIED'),
             hasRejected: upperStatuses.some(s => s === 'REJECTED'),
             hasPending: upperStatuses.some(s => s === 'PENDING'),
@@ -215,4 +216,59 @@ export function computeProviderDocumentChecklist(
         rejectedCount,
         otherDocuments,
     };
+}
+
+export type ProviderVerifyBlocker = 'DOCUMENTS' | 'BANK_INFO' | 'STATUS';
+
+export interface ProviderVerificationReadiness {
+    requiredApproved: number;
+    requiredTotal: number;
+    /** Required types without an APPROVED document, in checklist order. */
+    notApproved: ChecklistItemSummary[];
+    bankInfoOk: boolean;
+    statusEligible: boolean;
+    blockers: ProviderVerifyBlocker[];
+    canVerify: boolean;
+}
+
+/** Mirrors the backend VERIFIED guard: every required type APPROVED, full bank info, from PENDING_REVIEW or SUSPENDED. */
+export function evaluateProviderVerificationReadiness(provider: {
+    providerType: 'INDIVIDUAL' | 'COMPANY';
+    verificationStatus: ProviderVerificationStatus;
+    documents?: AdminProviderDocument[] | null;
+    bankName?: string | null;
+    bankAccountNumber?: string | null;
+    bankAccountHolder?: string | null;
+}): ProviderVerificationReadiness {
+    const required = computeProviderDocumentChecklist(provider.providerType, provider.documents ?? [])
+        .items.filter(item => item.level === 'REQUIRED');
+    // Backend counts only APPROVED (VERIFIED is a provider status, not a document one).
+    const notApproved = required.filter(item => !item.documents.some(d => (d.status || '').toUpperCase() === 'APPROVED'));
+    const bankInfoOk = [provider.bankName, provider.bankAccountNumber, provider.bankAccountHolder].every(v => Boolean(v?.trim()));
+    const statusEligible = provider.verificationStatus === 'PENDING_REVIEW' || provider.verificationStatus === 'SUSPENDED';
+    const blockers: ProviderVerifyBlocker[] = [];
+    if (notApproved.length > 0) blockers.push('DOCUMENTS');
+    if (!bankInfoOk) blockers.push('BANK_INFO');
+    if (!statusEligible) blockers.push('STATUS');
+    return {
+        requiredApproved: required.length - notApproved.length,
+        requiredTotal: required.length,
+        notApproved,
+        bankInfoOk,
+        statusEligible,
+        blockers,
+        canVerify: blockers.length === 0,
+    };
+}
+
+/** Only these render inline: raster images and PDF. Anything else (SVG, HTML…) is download-only, never shown from a blob: URL. */
+export function providerDocumentKind(contentType?: string | null, fileName?: string | null): 'image' | 'pdf' | 'other' {
+    const type = (contentType || '').split(';')[0].trim().toLowerCase();
+    if (type) {
+        if (/^image\/(?:jpeg|png|webp|gif)$/.test(type)) return 'image';
+        return type === 'application/pdf' ? 'pdf' : 'other';
+    }
+    const name = (fileName || '').split(/[?#]/)[0].toLowerCase();
+    if (/\.(?:jpe?g|png|webp|gif)$/.test(name)) return 'image';
+    return name.endsWith('.pdf') ? 'pdf' : 'other';
 }

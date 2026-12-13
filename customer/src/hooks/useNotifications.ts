@@ -55,7 +55,7 @@ function invalidateCustomerNotificationDomain(
         features.add('projects');
         features.add('dashboard');
         invalidateMarketplace = true;
-    } else if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER'].includes(ref)) {
+    } else if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER', 'PROVIDER_DOCUMENT'].includes(ref)) {
         features.add('customer');
         features.add('orders');
         features.add('dashboard');

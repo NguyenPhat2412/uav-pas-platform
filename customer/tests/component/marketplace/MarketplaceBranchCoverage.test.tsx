@@ -21,6 +21,11 @@ const mm = vi.hoisted(() => ({
     siteInfo: {invoiceDueDays: 7, requireEscrowBeforeStart: true},
 }));
 
+// Delete actions ask for confirmation first; auto-accept in tests.
+vi.mock('@/providers/ConfirmContext', async importOriginal => ({
+    ...(await importOriginal<typeof import('@/providers/ConfirmContext')>()),
+    confirmDialog: vi.fn(async () => true),
+}));
 vi.mock('next/link', () => ({
     default: ({href, children, className}: {href: string; children: ReactNode; className?: string}) => (
         <a href={href} className={className}>{children}</a>
@@ -177,152 +182,72 @@ describe('ProviderDocumentsSection branch coverage', () => {
         vi.restoreAllMocks();
     });
 
-    it('covers file validation, upload/replace/discard/error, submit validation, openDocument, retryThumbOnce, delete, and null/empty profiles', async () => {
-        const onUpload = vi.fn();
-        const onDiscard = vi.fn();
+    it('covers legacy link files, open errors, empty signed URLs, thumbnail retry, company rows, and upload phases', async () => {
         const onDownloadUrl = vi.fn();
-        const onAdd = vi.fn();
-        const onDelete = vi.fn();
         const onError = vi.fn();
+        const onDelete = vi.fn();
         const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-        const origCreateObj = URL.createObjectURL;
-        const origRevokeObj = URL.revokeObjectURL;
-        URL.createObjectURL = vi.fn(() => 'blob:preview');
-        URL.revokeObjectURL = vi.fn();
+        let finishUpload: (v: {mediaId: number}) => void = () => undefined;
+        const onUpload = vi.fn(() => new Promise<{mediaId: number}>(resolve => { finishUpload = resolve; }));
+        const onAdd = vi.fn().mockResolvedValue({});
 
-        try {
-            // 1. Null profile
-            const rNull = render(
-                <ProviderDocumentsSection
-                    profile={null}
-                    providerType="INDIVIDUAL"
-                    isAdding={false}
-                    onUploadFile={onUpload}
-                    onGetDocumentDownloadUrl={onDownloadUrl}
-                    onAddDocument={onAdd}
-                    onDeleteDocument={onDelete}
-                    onError={onError}
-                />,
-            );
-            expect(screen.getByText(/Hãy lưu thông tin đối tác/)).toBeTruthy();
-            rNull.unmount();
+        const profile = {
+            id: 1,
+            documents: [
+                {id: 1, documentType: 'PILOT_CERTIFICATE', title: 'Bằng bay', status: 'APPROVED', mediaAssetId: 50, downloadUrl: 'https://cdn.uav.vn/a.png', documentNumber: 'NB-1'},
+                {id: 2, documentType: 'BUSINESS_LICENSE', title: 'GPKD', status: 'REJECTED', reviewerNote: 'Mờ ảnh', mediaAssetId: null, fileUrl: 'https://cdn.uav.vn/gpkd.pdf'},
+                {id: 3, documentType: 'FLIGHT_OPERATION_PERMIT', title: 'Phép bay', status: 'PENDING', mediaAssetId: 51, fileUrl: 'https://cdn.uav.vn/fb.jpg'},
+                {id: 4, documentType: 'INSURANCE_POLICY', title: 'Bảo hiểm', status: 'PENDING', mediaAssetId: null, fileUrl: 'invalid-url'},
+            ],
+        };
 
-            // 2. Populated COMPANY profile with APPROVED, REJECTED (with reviewerNote), and PENDING docs (with & without mediaAssetId, image thumb)
-            const profile = {
-                id: 1,
-                documents: [
-                    {id: 1, documentType: 'PILOT_CERTIFICATE', title: 'Bằng bay', status: 'APPROVED', mediaAssetId: 50, downloadUrl: 'https://cdn.uav.vn/a.png', documentNumber: 'NB-1'},
-                    {id: 2, documentType: 'BUSINESS_LICENSE', title: 'GPKD', status: 'REJECTED', reviewerNote: 'Mờ ảnh', mediaAssetId: null, fileUrl: 'https://cdn.uav.vn/gpkd.pdf'},
-                    {id: 3, documentType: 'FLIGHT_PERMIT', title: 'Phép bay', status: 'PENDING', mediaAssetId: 51, fileUrl: 'https://cdn.uav.vn/fb.jpg'},
-                    {id: 4, documentType: 'OTHER', title: 'Khác', status: 'PENDING', mediaAssetId: null, fileUrl: 'invalid-url'},
-                ],
-            };
+        render(
+            <ProviderDocumentsSection
+                profile={profile as never}
+                providerType="COMPANY"
+                onUploadFile={onUpload}
+                onGetDocumentDownloadUrl={onDownloadUrl}
+                onAddDocument={onAdd}
+                onDeleteDocument={onDelete}
+                onError={onError}
+            />,
+        );
 
-            const {unmount} = render(
-                <ProviderDocumentsSection
-                    profile={profile as never}
-                    providerType="COMPANY"
-                    isAdding={false}
-                    onUploadFile={onUpload}
-                    onDiscardUpload={onDiscard}
-                    onGetDocumentDownloadUrl={onDownloadUrl}
-                    onAddDocument={onAdd}
-                    onDeleteDocument={onDelete}
-                    onError={onError}
-                />,
-            );
+        // Company: 7 required types; PILOT (approved) + INSURANCE (pending) count, BUSINESS_LICENSE was rejected.
+        expect(screen.getByText('Đã nộp 2/7')).toBeTruthy();
+        // A file without a usable link offers no "Xem" button.
+        expect(screen.queryByRole('button', {name: 'Xem Bảo hiểm'})).toBeNull();
 
-            // openDocument: no mediaAssetId -> opens fallbackHref directly
-            fireEvent.click(screen.getByRole('button', {name: /GPKD/}));
-            expect(openSpy).toHaveBeenCalledWith('https://cdn.uav.vn/gpkd.pdf', '_blank', 'noopener,noreferrer');
+        // Legacy link-only file opens its stored https link directly.
+        fireEvent.click(screen.getByRole('button', {name: 'Xem GPKD'}));
+        expect(openSpy).toHaveBeenCalledWith('https://cdn.uav.vn/gpkd.pdf', '_blank', 'noopener,noreferrer');
 
-            // openDocument: with mediaAssetId -> success fresh url (via thumb button), error -> onError, non-http fallback
-            onDownloadUrl.mockResolvedValueOnce({mediaId: 50, url: 'https://cdn.uav.vn/fresh.png'});
-            fireEvent.click(screen.getAllByRole('button', {name: 'Bằng bay'})[0]);
-            await waitFor(() => expect(openSpy).toHaveBeenCalledWith('https://cdn.uav.vn/fresh.png', '_blank', 'noopener,noreferrer'));
+        onDownloadUrl.mockRejectedValueOnce(new Error('link expired'));
+        fireEvent.click(screen.getByRole('button', {name: 'Xem Phép bay'}));
+        await waitFor(() => expect(onError).toHaveBeenCalledWith('link expired'));
 
-            onDownloadUrl.mockRejectedValueOnce(new Error('link expired'));
-            fireEvent.click(screen.getAllByRole('button', {name: /Phép bay/})[0]);
-            await waitFor(() => expect(onError).toHaveBeenCalledWith('link expired'));
+        onDownloadUrl.mockResolvedValueOnce({mediaId: 51, url: ''});
+        fireEvent.click(screen.getByRole('button', {name: 'Xem Phép bay'}));
+        await waitFor(() => expect(openSpy).toHaveBeenCalledWith('https://cdn.uav.vn/fb.jpg', '_blank', 'noopener,noreferrer'));
 
-            onDownloadUrl.mockResolvedValueOnce({mediaId: 51, url: ''});
-            fireEvent.click(screen.getAllByRole('button', {name: /Phép bay/})[1]);
-            await waitFor(() => expect(openSpy).toHaveBeenCalledWith('https://cdn.uav.vn/fb.jpg', '_blank', 'noopener,noreferrer'));
+        const thumb = screen.getByAltText('Phép bay');
+        onDownloadUrl.mockResolvedValueOnce({mediaId: 51, url: 'https://cdn.uav.vn/retried.jpg'});
+        fireEvent.error(thumb);
+        await waitFor(() => expect(onDownloadUrl).toHaveBeenCalledTimes(3));
+        fireEvent.error(thumb); // second failure is ignored
+        expect(onDownloadUrl).toHaveBeenCalledTimes(3);
 
-            // retryThumbOnce on img onError (success then second call skipped via retriedThumbsRef)
-            const thumb = screen.getByAltText('Phép bay');
-            onDownloadUrl.mockResolvedValueOnce({mediaId: 51, url: 'https://cdn.uav.vn/retried.jpg'});
-            fireEvent.error(thumb);
-            await waitFor(() => expect(onDownloadUrl).toHaveBeenCalledTimes(4));
-            fireEvent.error(thumb); // ignored second time
+        fireEvent.click(screen.getByRole('button', {name: 'Xoá GPKD'}));
+        await waitFor(() => expect(onDelete).toHaveBeenCalledWith(2));
 
-            // Click delete on non-approved doc
-            const deleteBtns = screen.getAllByLabelText('Xoá tài liệu');
-            fireEvent.click(deleteBtns[1]);
-            expect(onDelete).toHaveBeenCalledWith(2);
-
-            // Click quick "Chọn tải lên" rule button
-            const quickBtns = screen.getAllByText('Chọn tải lên');
-            fireEvent.click(quickBtns[0]);
-
-            // Form inputs + submit validation errors (invalid url, missing file/url, add failure)
-            fireEvent.change(screen.getByLabelText('Loại tài liệu pháp lý'), {target: {value: 'BUSINESS_LICENSE'}});
-            fireEvent.change(screen.getByLabelText('Tên chứng chỉ hoặc giấy phép'), {target: {value: 'Giấy phép mới'}});
-            fireEvent.change(screen.getByLabelText('Số hiệu hồ sơ'), {target: {value: 'SH-99'}});
-            fireEvent.change(screen.getByLabelText('Liên kết tài liệu minh chứng'), {target: {value: 'ftp://bad'}});
-            fireEvent.click(screen.getByText('Thêm hồ sơ'));
-            expect(onError).toHaveBeenCalledWith(expect.stringContaining('http://'));
-
-            fireEvent.change(screen.getByLabelText('Liên kết tài liệu minh chứng'), {target: {value: ''}});
-            fireEvent.click(screen.getByText('Thêm hồ sơ'));
-            expect(onError).toHaveBeenCalledWith(expect.stringContaining('Vui lòng chọn tải tệp'));
-
-            // File input: click trigger button, bad mime type, oversized >25MB, upload error, image upload, replace with pdf (discards previous!), clear, re-upload & submit success
-            fireEvent.click(screen.getByText('Tải ảnh / PDF'));
-            const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-
-            fireEvent.change(fileInput, {target: {files: [new File(['x'], 'bad.exe', {type: 'application/octet-stream'})]}});
-            expect(onError).toHaveBeenCalledWith(expect.stringContaining('Chỉ chấp nhận'));
-
-            const bigFile = new File(['x'], 'big.pdf', {type: 'application/pdf'});
-            Object.defineProperty(bigFile, 'size', {value: 30_000_000});
-            fireEvent.change(fileInput, {target: {files: [bigFile]}});
-            expect(onError).toHaveBeenCalledWith(expect.stringContaining('vượt quá 25 MB'));
-
-            onUpload.mockRejectedValueOnce(new Error('Upload fail'));
-            fireEvent.change(fileInput, {target: {files: [new File(['x'], 'a.png', {type: 'image/png'})]}});
-            await waitFor(() => expect(onError).toHaveBeenCalledWith('Upload fail'));
-
-            onUpload.mockResolvedValueOnce({mediaId: 700});
-            fireEvent.change(fileInput, {target: {files: [new File(['x'], 'a.png', {type: 'image/png'})]}});
-            await waitFor(() => expect(screen.getByText('a.png')).toBeTruthy());
-
-            // Clear uploaded file discards 700
-            fireEvent.click(screen.getByLabelText('Gỡ tệp đã chọn'));
-            expect(onDiscard).toHaveBeenCalledWith(700);
-
-            // Upload PDF then submit -> fails then succeeds
-            onUpload.mockResolvedValueOnce({mediaId: 701});
-            fireEvent.change(fileInput, {target: {files: [new File(['%PDF'], 'b.pdf', {type: 'application/pdf'})]}});
-            await waitFor(() => expect(screen.getByText('b.pdf')).toBeTruthy());
-
-            onAdd.mockRejectedValueOnce(new Error('Add err')).mockResolvedValueOnce({});
-            fireEvent.click(screen.getByText('Thêm hồ sơ'));
-            await waitFor(() => expect(onError).toHaveBeenCalledWith('Add err'));
-
-            fireEvent.click(screen.getByText('Thêm hồ sơ'));
-            await waitFor(() => expect(onAdd).toHaveBeenCalledTimes(2));
-
-            // Upload one more and unmount to trigger orphan discard cleanup
-            onUpload.mockResolvedValueOnce({mediaId: 702});
-            fireEvent.change(fileInput, {target: {files: [new File(['x'], 'c.png', {type: 'image/png'})]}});
-            await waitFor(() => expect(screen.getByText('c.png')).toBeTruthy());
-            unmount();
-            expect(onDiscard).toHaveBeenCalledWith(702);
-        } finally {
-            URL.createObjectURL = origCreateObj;
-            URL.revokeObjectURL = origRevokeObj;
-        }
+        // Upload progress: phase label while uploading, buttons disabled, then cleared.
+        const label = 'Chứng nhận bảo hiểm trách nhiệm dân sự bay';
+        fireEvent.change(screen.getByLabelText(`Ảnh ${label}`), {target: {files: [new File(['x'], 'bh.webp', {type: 'image/webp'})]}});
+        expect(await screen.findByText('Đang tải tệp lên…')).toBeTruthy();
+        expect((screen.getByRole('button', {name: `Tải ảnh – ${label}`}) as HTMLButtonElement).disabled).toBe(true);
+        finishUpload({mediaId: 900});
+        await waitFor(() => expect(onAdd).toHaveBeenCalledWith({documentType: 'INSURANCE_POLICY', title: label, documentNumber: undefined, mediaAssetId: 900}));
+        await waitFor(() => expect(screen.queryByText('Đang lưu giấy tờ…')).toBeNull());
     });
 });
 

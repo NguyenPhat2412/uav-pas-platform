@@ -213,7 +213,8 @@
         "HEALTH_COMPONENT_DEGRADED": "{component} が不安定です",
         "HEALTH_COMPONENT_UNKNOWN": "{component} の状態が不明です",
         "ALERT_SOURCE_UNAVAILABLE": "アラートの発生元を読み取れません：{source}",
-        "MISSION_WEATHER_HAZARD": "ミッション {code} はまもなくNO-GOの気象で飛行予定です（{reasons}）。80 m の風 {wind} m/s"
+        "MISSION_WEATHER_HAZARD": "ミッション {code} はまもなくNO-GOの気象で飛行予定です（{reasons}）。80 m の風 {wind} m/s",
+        "MISSIONS_OVERDUE": "注文 {code} は「{status}」のまま予定を {hours} 時間超過しています — 確認が必要です"
       }
     }
   }

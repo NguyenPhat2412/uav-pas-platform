@@ -137,6 +137,7 @@ vi.mock('@/lib/map-config', () => ({
 }));
 
 vi.mock('@/utils/map-overlays', () => ({
+    escapeHtml: (text: string) => text,
     renderAirspaceZonesLayer: vi.fn(),
 }));
 

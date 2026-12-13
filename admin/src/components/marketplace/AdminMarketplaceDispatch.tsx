@@ -4,7 +4,6 @@ import {useState} from 'react';
 import {PlaneTakeoff, Radio, RefreshCw} from 'lucide-react';
 import {Alert, Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {
-    IllustrativeFooterNote,
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
     MarketplaceErrorPanel,
@@ -175,7 +174,6 @@ export function AdminMarketplaceDispatch() {
                     />
                 </CardContent>
             </Card>
-            <IllustrativeFooterNote/>
         </div>
     );
 }

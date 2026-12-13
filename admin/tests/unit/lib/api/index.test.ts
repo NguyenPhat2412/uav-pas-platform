@@ -441,7 +441,8 @@ describe('lib/api requests, headers, error localization, and refresh flow', () =
             const sentCsrf = new Headers(init.headers).get('x-xsrf-token');
             if (sentCsrf !== 'fresh-csrf') {
                 fakeDoc.cookie = 'XSRF-TOKEN=fresh-csrf';
-                return Response.json({status: 403, code: 'CSRF_INVALID', message: 'CSRF_INVALID'}, {status: 403});
+                // The backend rotates the token and echoes it in X-XSRF-TOKEN on CSRF_INVALID.
+                return Response.json({status: 403, code: 'CSRF_INVALID', message: 'CSRF_INVALID'}, {status: 403, headers: {'x-xsrf-token': 'fresh-csrf'}});
             }
             return Response.json({ok: true});
         }));

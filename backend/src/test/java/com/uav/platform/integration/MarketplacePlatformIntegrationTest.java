@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.uav.platform.config.ApiRoutes;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMediaAssetDao;
+import com.uav.platform.dao.IMissionDao;
+import com.uav.platform.dao.INotificationDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dto.request.ListingModerationRequest;
 import com.uav.platform.dto.request.MarketplaceListingUpsertRequest;
@@ -52,12 +54,15 @@ import com.uav.platform.service.MarketplaceProviderService;
 import com.uav.platform.service.MissionExtendedWorkflowService;
 import com.uav.platform.service.MissionLifecycleService;
 import com.uav.platform.service.SystemConfigService;
+import com.uav.platform.service.impl.MarketplaceStaleOrderServiceImpl;
+import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
@@ -86,6 +91,10 @@ class MarketplacePlatformIntegrationTest {
     @Autowired MarketplaceEscrowService escrowService;
     @Autowired MissionLifecycleService missionLifecycle;
     @Autowired MissionExtendedWorkflowService extendedWorkflow;
+    @Autowired IMissionDao missions;
+    @Autowired INotificationDao notificationDao;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired MarketplaceStaleOrderServiceImpl staleOrders;
 
     MockMvc mvc;
 
@@ -103,7 +112,10 @@ class MarketplacePlatformIntegrationTest {
 
         // 1. Seller onboarding + KYC submission -> Admin approves
         var profile =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 "SkyMap Survey Vietnam",
                                 ProviderType.COMPANY,
@@ -125,8 +137,12 @@ class MarketplacePlatformIntegrationTest {
                         ProviderDocumentType.PILOT_CERTIFICATE,
                         "Chứng chỉ điều khiển UAV hạng A",
                         "CAAV-889",
-                        "https://example.com/kyc/pilot-cert.pdf",
-                        null),
+                        null,
+                        ProviderKycTestSupport.uploadedDocumentMedia(
+                                providerService,
+                                profile.id(),
+                                seller.getUsername(),
+                                "pilot-cert.pdf")),
                 seller.getUsername());
 
         var verified =
@@ -141,7 +157,10 @@ class MarketplacePlatformIntegrationTest {
 
         // Rival provider setup to verify strict 3P fleet tenant isolation
         var rivalProfile =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 "Rival Drone Team",
                                 ProviderType.INDIVIDUAL,
@@ -430,7 +449,10 @@ class MarketplacePlatformIntegrationTest {
                             .get("marketplace.default_service_radius_km"));
 
             var profile =
-                    providerService.upsertMyProfile(
+                    ProviderKycTestSupport.submitWithApprovedDocuments(
+                            providerService,
+                            adminService,
+                            admin.getUsername(),
                             new ProviderOnboardingRequest(
                                     "AeroGuard Partner " + suffix(),
                                     ProviderType.COMPANY,
@@ -447,7 +469,8 @@ class MarketplacePlatformIntegrationTest {
                             seller.getUsername());
             assertEquals(175, profile.serviceRadiusKm());
 
-            // 2. Security: reject javascript: XSS URL and cross-user MediaAsset IDOR
+            // 2. Security: external links (incl. javascript: URLs) are no longer accepted as the
+            // document source, and cross-user MediaAsset IDOR is rejected
             SystemException xssDocErr =
                     assertThrows(
                             SystemException.class,
@@ -460,7 +483,7 @@ class MarketplacePlatformIntegrationTest {
                                                     "javascript:alert(document.cookie)",
                                                     null),
                                             seller.getUsername()));
-            assertEquals("INVALID_EXTERNAL_URL", xssDocErr.getCode());
+            assertEquals("DOCUMENT_FILE_REQUIRED", xssDocErr.getCode());
 
             MediaAsset foreignMedia = new MediaAsset();
             foreignMedia.setOriginalName("secret.pdf");
@@ -636,7 +659,7 @@ class MarketplacePlatformIntegrationTest {
             Invoice released = invoices.findById(inv1.getId()).orElseThrow();
             assertEquals(EscrowStatus.RELEASED, released.getEscrowStatus());
 
-            // Cannot revoke acceptance once Escrow is RELEASED
+            // Review is locked (no edit, no revoke) once Escrow is RELEASED
             SystemException revokeErr =
                     assertThrows(
                             SystemException.class,
@@ -646,7 +669,7 @@ class MarketplacePlatformIntegrationTest {
                                             new MissionReviewUpsertRequest(
                                                     1, 1, 1, false, "Thử rút lại"),
                                             buyerAuth));
-            assertEquals("ESCROW_ALREADY_RELEASED", revokeErr.getCode());
+            assertEquals("REVIEW_LOCKED", revokeErr.getCode());
 
             // 4. Dynamic min_payout_vnd enforcement
             systemConfig.update(
@@ -757,6 +780,146 @@ class MarketplacePlatformIntegrationTest {
                     new UpdateConfigurationRequest("false", null),
                     adminAuth);
         }
+    }
+
+    @Test
+    void paidOrderNobodyAcceptsIsAutoCancelledWithEscrowRefundAndBookingMustBeInVietnam() {
+        AppUser admin = createUser("mkt_stale_admin_" + suffix(), UserRole.ROLE_ADMIN);
+        AppUser seller = createUser("mkt_stale_seller_" + suffix(), UserRole.ROLE_PILOT);
+        AppUser buyer = createUser("mkt_stale_buyer_" + suffix(), UserRole.ROLE_PILOT);
+        var profile =
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
+                        new ProviderOnboardingRequest(
+                                "Stale Order Team",
+                                ProviderType.INDIVIDUAL,
+                                "079099003344",
+                                "CAAV-STALE",
+                                "Đối tác kiểm thử đơn quá hạn",
+                                "Hà Nội",
+                                100,
+                                "0912000333",
+                                "ACB",
+                                "12345679",
+                                "NGUYEN VAN C",
+                                true),
+                        seller.getUsername());
+        adminService.moderateProvider(
+                profile.id(),
+                new ProviderModerationRequest(
+                        ProviderVerificationStatus.VERIFIED, "OK", new BigDecimal("0.1000")),
+                admin.getUsername());
+        var draft =
+                providerService.createListing(
+                        new MarketplaceListingUpsertRequest(
+                                null,
+                                "Khảo sát nhanh khu dân cư",
+                                "Bay chụp trực giao",
+                                "Gói kiểm thử đơn quá hạn",
+                                ListingType.FLIGHT_SERVICE,
+                                MissionType.DATA_COLLECTION,
+                                PricingModel.PER_HECTARE,
+                                new BigDecimal("500000"),
+                                BigDecimal.ONE,
+                                BigDecimal.ZERO,
+                                "Hà Nội",
+                                100,
+                                "DJI Mavic 3E",
+                                "GeoTIFF",
+                                null,
+                                24,
+                                48,
+                                true),
+                        seller.getUsername());
+        var listing =
+                adminService.moderateListing(
+                        draft.id(),
+                        new ListingModerationRequest(ListingModerationStatus.PUBLISHED, "OK", true),
+                        admin.getUsername());
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+
+        // #75: (0,0) is far outside Vietnam.
+        SystemException outside =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                missionLifecycle.create(
+                                        booking(tomorrow, "0", "0", listing.id()),
+                                        buyer.getUsername()));
+        assertEquals("LOCATION_OUTSIDE_SERVICE_COUNTRY", outside.getCode());
+
+        var order =
+                missionLifecycle.create(
+                        booking(tomorrow, "21.0285", "105.8542", listing.id()),
+                        buyer.getUsername());
+        missionLifecycle.submit(order.id(), authToken(buyer));
+        Invoice escrowInvoice = invoices.findByMissionIdOrderByIdDesc(order.id()).get(0);
+        assertTrue(escrowInvoice.getNotes().contains("hoàn lại cho khách hàng nếu không có"));
+
+        // Customer pays before any provider accepts: escrow is HELD.
+        escrowInvoice.setStatus(InvoiceStatus.PAID);
+        escrowInvoice.setPaidAt(LocalDateTime.now());
+        TestTx.call(() -> invoices.saveAndFlush(escrowInvoice));
+        escrowService.onInvoicePaid(escrowInvoice.getId());
+        assertEquals(
+                EscrowStatus.HELD,
+                invoices.findById(escrowInvoice.getId()).orElseThrow().getEscrowStatus());
+
+        // The flight window passed 30h ago and nobody accepted.
+        LocalDateTime past = LocalDateTime.now().minusHours(30);
+        jdbc.update(
+                "UPDATE missions SET start_time = ?, expected_end_time = ? WHERE id = ?",
+                java.sql.Timestamp.valueOf(past),
+                java.sql.Timestamp.valueOf(past.plusHours(2)),
+                order.id());
+        staleOrders.cancelStaleOrders();
+
+        var cancelled = TestTx.call(() -> missions.findById(order.id()).orElseThrow());
+        assertEquals(MissionStatus.CANCELLED, cancelled.getStatus());
+        assertEquals("REFUND_PENDING", cancelled.getBillingStatus());
+        assertEquals(
+                EscrowStatus.REFUNDED,
+                invoices.findById(escrowInvoice.getId()).orElseThrow().getEscrowStatus());
+        assertEquals(
+                0,
+                BigDecimal.ZERO.compareTo(
+                        providerService.getMyWallet(seller.getUsername()).escrowHeldVnd()));
+        assertTrue(
+                notificationDao
+                        .findByUserIdAndIsReadFalseOrderByCreatedAtDesc(admin.getId())
+                        .stream()
+                        .anyMatch(n -> n.getTitle().startsWith("Cần hoàn tiền thủ công")));
+        assertTrue(
+                notificationDao
+                        .findByUserIdAndIsReadFalseOrderByCreatedAtDesc(buyer.getId())
+                        .stream()
+                        .anyMatch(
+                                n ->
+                                        MarketplaceStaleOrderServiceImpl.AUTO_CANCEL_REASON.equals(
+                                                n.getContent())));
+    }
+
+    private static MissionCreateRequest booking(
+            LocalDate day, String lat, String lng, Long listingId) {
+        return new MissionCreateRequest(
+                MissionType.DATA_COLLECTION,
+                "Khảo sát khu dân cư",
+                null,
+                day,
+                day.atTime(8, 0),
+                day.atTime(10, 0),
+                "Hà Nội",
+                new BigDecimal(lat),
+                new BigDecimal(lng),
+                null,
+                MissionPriority.NORMAL,
+                null,
+                null,
+                listingId,
+                new BigDecimal("2"),
+                false);
     }
 
     private AppUser createUser(String username, UserRole role) {

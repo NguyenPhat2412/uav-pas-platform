@@ -12,6 +12,9 @@ export interface AdminProviderDocument {
     fileUrl?: string | null;
     downloadUrl?: string | null;
     mediaAssetId?: number | null;
+    /** Stored file's MIME type and upload name; null for legacy documents that only link an external fileUrl. */
+    contentType?: string | null;
+    originalFileName?: string | null;
     status: string;
     reviewerNote?: string | null;
     createdAt?: string | null;

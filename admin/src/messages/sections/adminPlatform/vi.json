@@ -213,7 +213,8 @@
         "HEALTH_COMPONENT_DEGRADED": "{component} hoạt động không ổn định",
         "HEALTH_COMPONENT_UNKNOWN": "Không xác định được trạng thái {component}",
         "ALERT_SOURCE_UNAVAILABLE": "Không đọc được nguồn cảnh báo: {source}",
-        "MISSION_WEATHER_HAZARD": "Nhiệm vụ {code} sắp bay vào thời tiết NO-GO ({reasons}), gió 80 m {wind} m/s"
+        "MISSION_WEATHER_HAZARD": "Nhiệm vụ {code} sắp bay vào thời tiết NO-GO ({reasons}), gió 80 m {wind} m/s",
+        "MISSIONS_OVERDUE": "Đơn {code} ở trạng thái \"{status}\" đã trễ {hours} giờ so với lịch — cần kiểm tra"
       }
     }
   }

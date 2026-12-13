@@ -5,6 +5,7 @@ import type {Control, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
 import {MapLayerToolbar} from '@/components/shared/MapLayerToolbar';
 import type {FleetStation, FleetUav} from '@/types/fleet-map.types';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {escapeHtml} from '@/utils/map-overlays';
 
 export const uavStatusColor: Record<string, string> = {
     AVAILABLE: '#3f3f46', ASSIGNED: '#71717a', IN_USE: '#c43a4a', MAINTENANCE: '#a1a1aa', INACTIVE: '#d4d4d8',
@@ -102,7 +103,7 @@ export function FleetMap({uavs, stations, selectedId, onSelect, labels}: {
                 icon: L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
                     html: '<span style="display:block;width:16px;height:16px;background:#fff;border:3px solid #c43a4a;box-shadow:0 1px 3px rgb(0 0 0/.3)"></span>'}),
                 keyboard: false, zIndexOffset: -100,
-            }).bindTooltip(labels.station(s)).addTo(layer.current);
+            }).bindTooltip(escapeHtml(labels.station(s))).addTo(layer.current);
         }
         const seen = new Map<string, number>();
         for (const u of uavs) {
@@ -118,7 +119,7 @@ export function FleetMap({uavs, stations, selectedId, onSelect, labels}: {
                 icon: L.divIcon({className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2],
                     html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:50%;background:${uavStatusColor[u.status] ?? '#94a3b8'};border:3px solid #fff;box-shadow:0 0 0 ${selected ? 3 : 1}px ${selected ? '#0f172a' : 'rgb(0 0 0/.25)'}"></span>`}),
                 zIndexOffset: selected ? 1000 : 0, title: labels.uav(u), alt: labels.uav(u),
-            }).bindTooltip(labels.uav(u)).on('click', () => select.current(u.id)).addTo(layer.current);
+            }).bindTooltip(escapeHtml(labels.uav(u))).on('click', () => select.current(u.id)).addTo(layer.current);
         }
         if (!fitted.current && points.length) {
             fitted.current = true;

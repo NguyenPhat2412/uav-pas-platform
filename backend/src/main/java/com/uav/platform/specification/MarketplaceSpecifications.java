@@ -24,6 +24,18 @@ public final class MarketplaceSpecifications {
         return (root, query, cb) -> cb.isFalse(root.get("deleted"));
     }
 
+    /** Official platform listings (no provider) or listings of currently VERIFIED providers. */
+    public static HibernateSpecification<MarketplaceListing> listingProviderPubliclyVisible() {
+        return (root, query, cb) -> {
+            var provider = root.join("provider", JoinType.LEFT);
+            return cb.or(
+                    cb.isNull(provider.get("id")),
+                    cb.equal(
+                            provider.get("verificationStatus"),
+                            ProviderVerificationStatus.VERIFIED));
+        };
+    }
+
     public static HibernateSpecification<MarketplaceListing> listingModerationStatus(
             ListingModerationStatus status) {
         return (root, query, cb) ->

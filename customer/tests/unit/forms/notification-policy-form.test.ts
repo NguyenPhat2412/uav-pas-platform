@@ -3,6 +3,7 @@ import {
     formatModuleBadgeLabel,
     pickLocalizedModuleCopy,
     popupDurationMs,
+    resolveNotificationClickHref,
     resolveNotificationPortalHref,
     toUpdateModulePolicyPayload,
     toUpdateUserPreferencePayload,
@@ -110,6 +111,17 @@ describe('notification-policy-form', () => {
         expect(resolveNotificationPortalHref('admin', {moduleCode: 'STORAGE', referenceType: 'FILE', referenceId: null})).toBe('/admin/infrastructure/storage');
         expect(resolveNotificationPortalHref('admin', {moduleCode: 'USER', referenceType: 'USER', referenceId: 42})).toBe('/admin/users/42');
         expect(resolveNotificationPortalHref('admin', {moduleCode: 'OTHER', referenceType: null, referenceId: null})).toBe('/admin/notifications');
+
+        // Provider KYC / document / listing events deep-link into the provider studio.
+        expect(resolveNotificationPortalHref('customer', {referenceType: 'PROVIDER_DOCUMENT', referenceId: 4})).toBe('/customer/provider/onboarding');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'PROVIDER', referenceId: 4})).toBe('/operations/provider/onboarding');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'provider_document', referenceId: 4})).toBe('/operations/provider/onboarding');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'LISTING', referenceId: 8})).toBe('/operations/provider/listings');
+        expect(resolveNotificationPortalHref('admin', {referenceType: 'PROVIDER_DOCUMENT', referenceId: 4})).toBe('/admin/marketplace/providers');
+        expect(resolveNotificationClickHref('customer', {referenceType: 'PROVIDER', referenceId: 4})).toBe('/customer/provider/onboarding');
+        expect(resolveNotificationClickHref('customer', {referenceType: 'LISTING', referenceId: 8})).toBe('/customer/provider/listings');
+        expect(resolveNotificationClickHref('customer', {moduleCode: 'MARKETPLACE', referenceType: null})).toBeNull();
+        expect(resolveNotificationClickHref('operations', {referenceType: 'UNKNOWN_REF'})).toBeNull();
 
         expect(formatModuleBadgeLabel('MISSION')).toBe('MISSION');
         expect(formatModuleBadgeLabel(null)).toBe('SYSTEM');

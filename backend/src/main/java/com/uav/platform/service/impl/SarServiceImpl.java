@@ -56,6 +56,7 @@ public class SarServiceImpl implements SarService {
 
     @Autowired(required = false)
     private NotificationEventOperations notificationEvents;
+
     private final WebhookService webhookService;
     private final com.uav.platform.service.PermissionService permissionService;
     private final SarMapper sarMapper;
@@ -541,7 +542,9 @@ public class SarServiceImpl implements SarService {
                             targetMission -> {
                                 if (targetMission.getCustomer() != null
                                         && targetMission.getCustomer().getId() != null) {
-                                    String title = "SAR Target Located - Mission " + targetMission.getCode();
+                                    String title =
+                                            "SAR Target Located - Mission "
+                                                    + targetMission.getCode();
                                     String content =
                                             "Tọa độ cứu hộ đã được ghi nhận nội bộ, chưa xác nhận giao tới cơ quan cứu hộ: "
                                                     + eventData.getOrDefault(

@@ -12,10 +12,91 @@ import {
     XCircle,
 } from 'lucide-react';
 import {Button, OptionalMark} from '@/components/ui';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
-import {formatMarketplaceVnd, sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
+import {
+    formatMarketplaceVnd,
+    LISTING_MODERATION_ACTIONS,
+    sanitizeMarketplaceText,
+} from '@/forms/admin-marketplace-form';
 import {useI18n} from '@/providers/I18nContext';
 import type {AdminMarketplaceListing, ListingModerationStatus} from '@/types/marketplace.types';
+
+/** Only the moves the backend accepts from the listing's status, plus the backend/validation error for it. */
+export function ListingModerationActions({
+    status,
+    featuredChanged,
+    isPending,
+    error,
+    onModerate,
+}: {
+    status: ListingModerationStatus;
+    featuredChanged: boolean;
+    isPending: boolean;
+    error?: string;
+    onModerate: (status: ListingModerationStatus) => void;
+}) {
+    const {t} = useI18n();
+    const actions = LISTING_MODERATION_ACTIONS[status] ?? [];
+    return (
+        <div className="grid justify-items-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                {status === 'PUBLISHED' && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isPending || !featuredChanged}
+                        leftIcon={<Sparkles size={14} aria-hidden="true"/>}
+                        onClick={() => onModerate('PUBLISHED')}
+                        className="whitespace-nowrap"
+                    >
+                        {t('adminCommerce.marketplace.listings.saveFeaturedBtn')}
+                    </Button>
+                )}
+                {actions.includes('PUBLISHED') && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        disabled={isPending}
+                        leftIcon={<CheckCircle2 size={14} aria-hidden="true"/>}
+                        onClick={() => onModerate('PUBLISHED')}
+                        className="whitespace-nowrap"
+                    >
+                        {t(status === 'PAUSED'
+                            ? 'adminCommerce.marketplace.listings.reopenBtn'
+                            : 'adminCommerce.marketplace.listings.publishBtn')}
+                    </Button>
+                )}
+                {actions.includes('PAUSED') && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isPending}
+                        leftIcon={<PauseCircle size={14} aria-hidden="true"/>}
+                        onClick={() => onModerate('PAUSED')}
+                        className="whitespace-nowrap"
+                    >
+                        {t('adminCommerce.marketplace.listings.pauseBtn')}
+                    </Button>
+                )}
+                {actions.includes('REJECTED') && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="danger"
+                        disabled={isPending}
+                        leftIcon={<XCircle size={14} aria-hidden="true"/>}
+                        onClick={() => onModerate('REJECTED')}
+                        className="whitespace-nowrap"
+                    >
+                        {t('adminCommerce.marketplace.listings.rejectBtn')}
+                    </Button>
+                )}
+            </div>
+            {error && <p role="alert" className="m-0 text-xs font-semibold text-danger">{error}</p>}
+        </div>
+    );
+}
 
 export function ListingModerationRow({
     item,
@@ -23,6 +104,7 @@ export function ListingModerationRow({
     isFeatured,
     canModerate,
     isPending,
+    error,
     onNoteChange,
     onFeaturedChange,
     onInspect,
@@ -33,6 +115,7 @@ export function ListingModerationRow({
     isFeatured: boolean;
     canModerate: boolean;
     isPending: boolean;
+    error?: string;
     onNoteChange: (val: string) => void;
     onFeaturedChange: (val: boolean) => void;
     onInspect: () => void;
@@ -101,7 +184,6 @@ export function ListingModerationRow({
                             <strong className="text-base font-bold text-primary whitespace-nowrap">
                                 {formatMarketplaceVnd(Number(item.basePriceVnd))}
                             </strong>
-                            <IllustrativeTag/>
                         </div>
                         <span className="block text-xs text-muted whitespace-nowrap">
                             {t(`adminCommerce.marketplace.pricingModel.${item.pricingModel}`)}
@@ -120,7 +202,10 @@ export function ListingModerationRow({
                 </div>
             </div>
 
-            {canModerate && (
+            {canModerate && LISTING_MODERATION_ACTIONS[item.moderationStatus]?.length === 0 && (
+                <p className="m-0 text-xs text-muted">{t('adminCommerce.marketplace.listings.awaitingResubmit')}</p>
+            )}
+            {canModerate && (LISTING_MODERATION_ACTIONS[item.moderationStatus]?.length ?? 0) > 0 && (
                 <div className="uav-bezel">
                     <div className="uav-bezel-core flex flex-wrap items-end justify-between gap-3 p-3.5">
                         <div className="flex flex-1 flex-wrap items-end gap-3">
@@ -149,40 +234,13 @@ export function ListingModerationRow({
                                 {t('adminCommerce.marketplace.listings.featuredLabel')}
                             </label>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                type="button"
-                                size="sm"
-                                disabled={isPending}
-                                leftIcon={<CheckCircle2 size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('PUBLISHED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.listings.publishBtn')}
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={isPending}
-                                leftIcon={<PauseCircle size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('PAUSED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.listings.pauseBtn')}
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="danger"
-                                disabled={isPending}
-                                leftIcon={<XCircle size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('REJECTED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.listings.rejectBtn')}
-                            </Button>
-                        </div>
+                        <ListingModerationActions
+                            status={item.moderationStatus}
+                            featuredChanged={isFeatured !== Boolean(item.featured)}
+                            isPending={isPending}
+                            error={error}
+                            onModerate={onModerate}
+                        />
                     </div>
                 </div>
             )}

@@ -82,6 +82,10 @@ test('notification deep-linking: routes INVOICE, SAR, MISSION and PERMIT to the 
         {pathname: '/customer/provider/onboarding'},
     );
     assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'provider_document', referenceId: 9}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/onboarding'},
+    );
+    assert.deepEqual(
         resolveNotificationTarget({type: 'SYSTEM', referenceType: 'MAINTENANCE', referenceId: 8}, 'operations', 'ROLE_OPERATOR'),
         {pathname: '/operations/fleet'},
     );

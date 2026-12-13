@@ -16,7 +16,7 @@ import {formatTelemetryNumber} from '@/lib/format';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
 import {useAirspaceZones} from '@/hooks/useAirspace';
-import {renderAirspaceZonesLayer} from '@/utils/map-overlays';
+import {escapeHtml, renderAirspaceZonesLayer} from '@/utils/map-overlays';
 import {Mission3DReplayAndTerrainCard} from '@/components/mission/Mission3DReplayAndTerrainCard';
 
 const LIVE_STATUSES = ['READY', 'IN_FLIGHT', 'IN_PROGRESS'];
@@ -199,7 +199,7 @@ function FlightMap({mission, fix, sim, center}: { mission: Mission; fix: UavTele
             const circle = L.circle(plan.vertices[0], {...area, radius: plan.radiusMeters}).bindTooltip(t('missionMonitor.flightArea')).addTo(group);
             bounds.extend(circle.getBounds());
         } else {
-            L.circleMarker(center, {radius: 7, color: '#fff', weight: 2, fillColor: C.red, fillOpacity: 1}).bindTooltip(mission.locationName).addTo(group);
+            L.circleMarker(center, {radius: 7, color: '#fff', weight: 2, fillColor: C.red, fillOpacity: 1}).bindTooltip(escapeHtml(mission.locationName)).addTo(group);
         }
         if (plan?.takeoffLatitude != null && plan.takeoffLongitude != null) {
             L.marker([plan.takeoffLatitude, plan.takeoffLongitude], {keyboard: false, icon: L.divIcon({className: '', iconSize: [24, 24], iconAnchor: [12, 12],

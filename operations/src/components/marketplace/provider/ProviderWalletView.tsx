@@ -13,10 +13,6 @@ import {
     Wallet,
 } from 'lucide-react';
 import {Button} from '@/components/ui';
-import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {useMyProviderProfile, useMyProviderWallet} from '@/hooks/useMarketplace';
 import {
@@ -130,7 +126,6 @@ export function ProviderWalletView() {
                                             <strong className="text-xl font-bold text-primary tabular-nums">
                                                 {formatVndCompact(card.amount)}
                                             </strong>
-                                            <IllustrativeBadge/>
                                         </div>
                                     </div>
                                 </div>
@@ -197,7 +192,6 @@ export function ProviderWalletView() {
                                                 <strong className="font-bold text-primary whitespace-nowrap">
                                                     {formatVndCompact(tx.netAmountVnd)}
                                                 </strong>
-                                                <IllustrativeBadge/>
                                             </div>
                                         </li>
                                     ))}
@@ -233,7 +227,6 @@ export function ProviderWalletView() {
                                                 <strong className="font-bold text-primary whitespace-nowrap">
                                                     {formatVndCompact(payout.amountVnd)}
                                                 </strong>
-                                                <IllustrativeBadge/>
                                                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-700">
                                                     {t(`opsMarketplace.wallet.payouts.status.${payout.status}`)}
                                                 </span>
@@ -245,7 +238,6 @@ export function ProviderWalletView() {
                         </section>
                     </div>
 
-                    <IllustrativeFooterNote/>
                 </div>
             )}
         </ProviderStudioShell>

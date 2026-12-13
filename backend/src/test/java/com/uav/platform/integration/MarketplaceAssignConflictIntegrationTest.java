@@ -33,6 +33,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -353,7 +354,10 @@ class MarketplaceAssignConflictIntegrationTest {
 
     private ProviderProfileResponse onboardAndVerify(AppUser owner, String name) {
         ProviderProfileResponse created =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 name,
                                 ProviderType.COMPANY,
@@ -387,7 +391,11 @@ class MarketplaceAssignConflictIntegrationTest {
         m.setStatus(status);
         m.setCustomer(customer);
         m.setProvider(fleetProfile);
-        m.setProviderResponseStatus(ProviderOrderStatus.PENDING_PROVIDER);
+        // A CONFIRMED marketplace order is one the provider already accepted (start requires it).
+        boolean accepted = status == MissionStatus.CONFIRMED;
+        m.setOperatorAccepted(accepted);
+        m.setProviderResponseStatus(
+                accepted ? ProviderOrderStatus.ACCEPTED : ProviderOrderStatus.PENDING_PROVIDER);
         m.setRequestedDate(day);
         m.setStartTime(start);
         m.setExpectedEndTime(end);

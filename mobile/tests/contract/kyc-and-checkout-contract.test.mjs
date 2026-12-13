@@ -21,13 +21,25 @@ test('mobile KYC flow: 3-step presigned upload enforces upload-url -> PUT If-Non
     assert.match(marketplaceApi, /discardDocumentUpload:/);
     assert.match(marketplaceApi, /providerDocumentUploadByMediaId\(mediaId\)/);
 
-    const kycCard = read('components/marketplace/provider/ProviderKycDocumentsCard.tsx');
-    assert.match(kycCard, /onUploadAsset\(\{/);
-    assert.match(kycCard, /onDiscardUpload/);
-    assert.match(kycCard, /onGetDocumentDownloadUrl\(doc\.id\)/);
-    assert.doesNotMatch(kycCard, /fileSize\s*>\s*0\s*\?\s*asset\.fileSize\s*:\s*1/);
-    assert.match(kycCard, /mediaId:\s*uploaded\.mediaId/);
-    assert.match(kycCard, /extractActionableError/);
+    const kycRow = read('components/marketplace/provider/ProviderKycTypeRow.tsx');
+    const kycDoc = read('components/marketplace/provider/ProviderKycDocumentRow.tsx');
+    const picker = read('components/marketplace/provider/kycFilePicker.ts');
+    const screen = read('components/marketplace/provider/ProviderOnboardingScreen.tsx');
+    // A file is required by the backend (DOCUMENT_FILE_REQUIRED): upload, then create the document from its mediaId.
+    assert.match(kycRow, /actions\.onUploadAsset\(file\)\)\.mediaId/);
+    assert.match(kycRow, /title:\s*label/);
+    assert.match(kycRow, /mediaAssetId:\s*mediaId/);
+    assert.match(kycRow, /onDiscardUpload\?\.\(mediaId\)/);
+    assert.match(kycRow, /extractActionableError/);
+    for (const source of [kycRow, read('components/marketplace/provider/ProviderKycDocumentsCard.tsx'), screen]) {
+        assert.doesNotMatch(source, /fileUrl|docUrl|https:\/\/\.\.\./, 'KYC upload must not offer a link field');
+    }
+    assert.match(kycDoc, /onGetDocumentDownloadUrl\(doc\.id\)/);
+    assert.match(picker, /Keyboard\.dismiss\(\)/);
+    assert.match(picker, /KYC_MAX_BYTES/);
+    assert.match(picker, /UIImagePickerPreferredAssetRepresentationMode\.Compatible/);
+    assert.doesNotMatch(picker, /fileSize\s*>\s*0\s*\?\s*asset\.fileSize\s*:\s*1/);
+    assert.match(screen, /mutations\.addDocument\.mutateAsync/);
 });
 
 test('mobile checkout & VietQR flow: subscribe, bank transfer instructions, WS reconciliation, and native PDF receipt', () => {

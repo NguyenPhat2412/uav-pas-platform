@@ -1,7 +1,6 @@
 'use client';
 
 import {Boxes, Clock, Edit3, MapPin, PauseCircle, PlayCircle, Trash2} from 'lucide-react';
-import {IllustrativeBadge} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {formatVndCompact, sanitizeMarketplaceText} from '@/forms/marketplace-forms';
 import {useI18n} from '@/providers/I18nContext';
 import type {MarketplaceListing} from '@/types/marketplace.types';
@@ -98,7 +97,6 @@ export function ProviderListingGrid({
                                     <span className="text-xs text-slate-500">
                                         / {t(`opsMarketplace.listings.pricing.${item.pricingModel}`)}
                                     </span>
-                                    <IllustrativeBadge/>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-1.5">

@@ -14,6 +14,7 @@ import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
+import {escapeHtml} from '@/utils/map-overlays';
 
 // Leaflet styles vectors through options, so the theme colours are spelled out here.
 const C = {red: '#c43a4a', blue: '#475569', amber: '#d97706', slate: '#334155', muted: '#94a3b8'};
@@ -120,7 +121,7 @@ export function SarTacticalMap({mission, detections, telemetry, selectedId, onSe
             .bindTooltip(t('opsShared.sar.map.lkp')).addTo(group);
         if (home) {
             L.marker([home.lat, home.lng], {icon: L.divIcon({className: '', iconSize: [24, 24], iconAnchor: [12, 12], html: pin(C.slate, 'H')}), keyboard: false})
-                .bindTooltip(mission.stationName ?? t('opsShared.sar.map.home')).addTo(group);
+                .bindTooltip(escapeHtml(mission.stationName ?? t('opsShared.sar.map.home'))).addTo(group);
             bounds.extend([home.lat, home.lng]);
         }
         if (plan) {
@@ -131,7 +132,7 @@ export function SarTacticalMap({mission, detections, telemetry, selectedId, onSe
             const color = d.verified ? C.blue : isPersonLabel(d.label) ? C.red : C.amber;
             const active = d.id === selectedId;
             L.circleMarker([d.latitude!, d.longitude!], {radius: active ? 10 : 7, color: '#fff', weight: active ? 3 : 2, fillColor: color, fillOpacity: 1})
-                .bindTooltip(`${d.label} · ${Math.round(d.confidence * 100)}%`)
+                .bindTooltip(escapeHtml(`${d.label} · ${Math.round(d.confidence * 100)}%`))
                 .on('click', () => onSelectRef.current(d.id))
                 .addTo(group);
         });
@@ -151,7 +152,7 @@ export function SarTacticalMap({mission, detections, telemetry, selectedId, onSe
             keyboard: false, zIndexOffset: 1000,
             icon: L.divIcon({className: '', iconSize: [28, 28], iconAnchor: [14, 14],
                 html: `<span style="display:flex;width:28px;height:28px;align-items:center;justify-content:center;background:${telemetry.stale ? C.muted : C.blue};color:#fff;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgb(0 0 0/.4);transform:rotate(${telemetry.headingDeg ?? 0}deg);font:700 14px system-ui">&#9650;</span>`}),
-        }).bindTooltip(mission.uavSerialNumber ?? 'UAV').addTo(group);
+        }).bindTooltip(escapeHtml(mission.uavSerialNumber ?? 'UAV')).addTo(group);
     }, [ready, telemetry, mission.uavSerialNumber]);
 
     return <div className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-card">

@@ -167,7 +167,11 @@ public class UserServiceImpl implements UserService {
             notificationBroadcast.notifyAdmins(
                     actor,
                     "Đã khóa tài khoản " + user.getUsername(),
-                    "Quản trị viên " + (actor != null ? actor : "SYSTEM") + " vừa khóa tài khoản người dùng #" + id + ".",
+                    "Quản trị viên "
+                            + (actor != null ? actor : "SYSTEM")
+                            + " vừa khóa tài khoản người dùng #"
+                            + id
+                            + ".",
                     NotificationType.SYSTEM,
                     "USER",
                     id);

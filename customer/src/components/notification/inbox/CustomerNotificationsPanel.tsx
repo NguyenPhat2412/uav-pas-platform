@@ -2,10 +2,12 @@
 
 import React, {useState} from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {AlertCircle, Bell, CheckCheck, CheckCircle2, Clock, Info, ShieldAlert, SlidersHorizontal} from 'lucide-react';
 import {PageGuard} from "@/components/customer/CustomerLayout";
 import {Button, Panel} from "@/components/customer/CustomerUi";
 import {PageSkeleton} from "@/components/ui";
+import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
 import {type NotificationItem, useNotifications} from '@/hooks/useNotifications';
 import {useI18n} from '@/providers/I18nContext';
 import {FilterSelect} from '@/components/shared/FilterSelect';
@@ -14,6 +16,13 @@ export default function CustomerNotificationsPage() {
     const {notifications, unreadCount, loading, busy, error, reload, markAllRead, markOneRead} = useNotifications();
     const [filter, setFilter] = useState<'ALL' | 'UNREAD'>('ALL');
     const {t, formatDate} = useI18n();
+    const router = useRouter();
+
+    const openItem = (item: NotificationItem) => {
+        if (!busy && !item.isRead) markOneRead(item.id);
+        const href = resolveNotificationClickHref('customer', item);
+        if (href) router.push(href);
+    };
 
     const visibleItems = filter === 'UNREAD' ? notifications.filter(n => !n.isRead) : notifications;
 
@@ -98,18 +107,20 @@ export default function CustomerNotificationsPage() {
                             return (
                                 <div
                                     key={item.id}
-                                    role="button" tabIndex={busy ? -1 : 0} aria-disabled={busy || item.isRead}
+                                    role="button" tabIndex={busy ? -1 : 0} aria-disabled={busy || (item.isRead && !resolveNotificationClickHref('customer', item))}
                                     onKeyDown={event => {
-                                        if ((event.key === 'Enter' || event.key === ' ') && !busy && !item.isRead) {
+                                        if (event.key === 'Enter' || event.key === ' ') {
                                             event.preventDefault();
-                                            markOneRead(item.id);
+                                            openItem(item);
                                         }
                                     }}
-                                    onClick={() => !busy && !item.isRead && markOneRead(item.id)}
+                                    onClick={() => openItem(item)}
                                     className={`flex items-start gap-3.5 px-5 py-4 transition-colors duration-150 ${
                                         !item.isRead
                                             ? 'bg-gradient-to-r from-primary/5 to-card cursor-pointer hover:bg-primary/10'
-                                            : 'bg-card cursor-default'
+                                            : resolveNotificationClickHref('customer', item)
+                                              ? 'bg-card cursor-pointer hover:bg-slate-50'
+                                              : 'bg-card cursor-default'
                                     }`}
                                 >
                                     <div

@@ -1,7 +1,6 @@
 'use client';
 
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
-import {IllustrativeBadge} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {LISTING_TYPE_CODES, PRICING_MODEL_CODES} from '@/forms/marketplace-forms';
 import {useI18n} from '@/providers/I18nContext';
 import type {
@@ -50,7 +49,6 @@ export function ProviderListingEditorForm({
                           ? t('opsMarketplace.listings.customCreate')
                           : t('opsMarketplace.listings.actions.edit')}
                 </h2>
-                <IllustrativeBadge/>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

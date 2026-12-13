@@ -9,19 +9,26 @@ import {
     providerOrderStatusLabel,
 } from '@/forms/marketplace-forms';
 import {formatDate} from '@/lib/presentation';
-import type {ProviderUav} from '@/types/marketplace.types';
+import type {ProviderPilot, ProviderUav} from '@/types/marketplace.types';
 import type {Mission} from '@/types/mission.types';
+
+export const handoverNoteFieldId = (missionId: number) => `handover-note-${missionId}`;
 
 export function ProviderDirectOrderCard({
     mission,
     myUavs,
     selectedUavId,
+    availablePilots,
+    selectedPilotId,
+    pilotError,
     handoverNote,
+    handoverNoteError,
     requireEscrowBeforeStart,
     isResponding,
     isStarting,
     isCompleting,
     onSelectUav,
+    onSelectPilot,
     onChangeHandoverNote,
     onRespond,
     onStart,
@@ -30,17 +37,26 @@ export function ProviderDirectOrderCard({
     mission: Mission;
     myUavs: ProviderUav[];
     selectedUavId?: number;
+    /** Provider pilots already filtered to AVAILABLE. */
+    availablePilots: ProviderPilot[];
+    selectedPilotId?: number;
+    pilotError?: string;
     handoverNote: string;
+    handoverNoteError?: string;
     requireEscrowBeforeStart: boolean;
     isResponding: boolean;
     isStarting: boolean;
     isCompleting: boolean;
     onSelectUav: (uavId: number) => void;
+    onSelectPilot: (pilotId: number | undefined) => void;
     onChangeHandoverNote: (note: string) => void;
     onRespond: (accept: boolean) => void;
     onStart: () => void;
     onComplete: () => void;
 }) {
+    const pilotHintId = `pilot-hint-${mission.id}`;
+    const pilotErrorId = `pilot-error-${mission.id}`;
+    const noteErrorId = `handover-note-error-${mission.id}`;
     return (
         <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -95,6 +111,29 @@ export function ProviderDirectOrderCard({
                             ))}
                         </select>
                     </label>
+                    <div className="grid gap-1 text-xs">
+                        <label className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-slate-700">Kỹ sư điều khiển<OptionalMark/></span>
+                            <select
+                                value={selectedPilotId ?? ''}
+                                onChange={e => onSelectPilot(e.target.value ? Number(e.target.value) : undefined)}
+                                aria-invalid={pilotError ? true : undefined}
+                                aria-describedby={pilotError ? `${pilotHintId} ${pilotErrorId}` : pilotHintId}
+                                className="h-9 rounded-control border border-slate-300 bg-white px-2.5 text-xs font-semibold"
+                            >
+                                <option value="">-- Chủ đội bay --</option>
+                                {availablePilots.map(p => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.licenseNumber ? `${p.fullName} · ${p.licenseNumber}` : p.fullName}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <span id={pilotHintId} className="text-slate-500">Để trống: chủ đội bay trực tiếp điều khiển</span>
+                        {pilotError && (
+                            <span id={pilotErrorId} role="alert" className="font-bold text-danger">{pilotError}</span>
+                        )}
+                    </div>
                     <div className="flex items-center gap-2">
                         <Button variant="danger" disabled={isResponding} onClick={() => onRespond(false)}>
                             <XCircle size={14} className="mr-1 inline" aria-hidden="true"/>
@@ -128,14 +167,20 @@ export function ProviderDirectOrderCard({
                     <label className="block text-xs font-bold text-slate-800">
                         Biên bản kết quả bàn giao cho khách hàng<RequiredMark/>
                         <input
+                            id={handoverNoteFieldId(mission.id)}
                             type="text"
                             aria-required
+                            aria-invalid={handoverNoteError ? true : undefined}
+                            aria-describedby={handoverNoteError ? noteErrorId : undefined}
                             value={handoverNote}
                             onChange={e => onChangeHandoverNote(e.target.value)}
                             placeholder="VD: Đã bay quét đủ 50ha, tải lên 420 ảnh GNSS và bình đồ GeoTIFF..."
                             className="mt-1 h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900"
                         />
                     </label>
+                    {handoverNoteError && (
+                        <p id={noteErrorId} role="alert" className="m-0 text-xs font-bold text-danger">{handoverNoteError}</p>
+                    )}
                     <div className="flex justify-end">
                         <Button disabled={isCompleting} onClick={onComplete}>
                             <CheckCircle2 size={14} className="mr-1 inline" aria-hidden="true"/>

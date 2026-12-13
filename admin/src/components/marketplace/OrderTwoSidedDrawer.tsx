@@ -4,7 +4,6 @@ import {useState} from 'react';
 import {Calendar, MapPin, Plane, Store, User, XCircle} from 'lucide-react';
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {Alert, Button, RequiredMark, StatusBadge} from '@/components/ui';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
 import {
     canAdminCancelMarketplaceOrder,
     formatMarketplaceVnd,
@@ -119,7 +118,6 @@ export function OrderTwoSidedDrawer({
                                     <strong className="text-primary">
                                         {formatMarketplaceVnd(Number(order.quotedSubtotalVnd))}
                                     </strong>
-                                    <IllustrativeTag/>
                                 </span>
                             ) : (
                                 '—'

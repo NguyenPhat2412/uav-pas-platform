@@ -9,6 +9,7 @@ import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
 import {FilterSelect} from '@/components/shared/FilterSelect';
 import {Switch} from '@/components/ui/Switch';
+import {serviceName} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 import {useAdminServiceOfferings, useSaveServiceOffering, useToggleServiceOffering} from '@/hooks/useServiceOfferings';
 import {
@@ -62,7 +63,7 @@ export function AdminServicesPanel() {
                     </tr>
                     </thead>
                     <tbody>{rows.map(s => <tr key={s.id} className={cn('border-t border-slate-100 align-top', !s.active && 'bg-slate-50/60 text-slate-500')}>
-                        <td className="px-4 py-3"><strong className="block text-slate-900">{s.name}</strong>
+                        <td className="px-4 py-3"><strong className="block text-slate-900">{serviceName(s)}</strong>
                             <span className="font-mono text-[11.5px] text-slate-500">{s.code}</span></td>
                         <td className="px-4 py-3 text-slate-600">{s.description || '—'}</td>
                         <td className="px-4 py-3 tabular-nums">{t('admin.services.minutes', {count: s.defaultDurationMinutes})}</td>

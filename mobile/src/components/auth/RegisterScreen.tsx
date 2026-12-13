@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View} from 'react-native';
 import {Link, useRouter} from 'expo-router';
 import {UserPlus} from 'lucide-react-native';
 import {Button, KeyboardAnchor, TextField} from '@/components/ui';
@@ -44,7 +44,7 @@ export function RegisterScreen() {
         <AuthLayout title={t('customerAuth.registerHeading')} subtitle={t('customerAuth.registerIntro')}>
             <SocialSignInRow mode="signup"/>
             <TextField label={t('customerAuth.username')} required value={draft.username} onChangeText={set('username')} autoCapitalize="none"
-                       autoCorrect={false} autoComplete="username-new" error={fields.username}/>
+                       autoCorrect={false} keyboardType={Platform.OS === 'ios' ? 'ascii-capable' : 'email-address'} autoComplete="username-new" error={fields.username}/>
             <TextField label={t('auth.email')} required value={draft.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address"
                        autoComplete="email" textContentType="emailAddress" error={fields.email}/>
             <TextField label={t('customerAuth.phone')} required value={draft.phoneNumber} onChangeText={set('phoneNumber')} keyboardType="phone-pad"

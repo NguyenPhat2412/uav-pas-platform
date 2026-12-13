@@ -53,6 +53,7 @@ public class AlertCenterServiceImpl implements AlertCenterService {
     static final Duration WEBHOOK_STUCK = Duration.ofMinutes(30);
     static final Duration KEY_EXPIRY_WINDOW = Duration.ofDays(7);
     static final int MAX_ITEMS = 200;
+    static final String OVERDUE_FLIGHT_ALERT_HOURS_KEY = "marketplace.overdue_flight_alert_hours";
 
     private final JdbcTemplate db;
     private final SystemConfigService settings;
@@ -93,6 +94,7 @@ public class AlertCenterServiceImpl implements AlertCenterService {
         LocalDateTime now = LocalDateTime.now();
         List<AdminAlertResponse> items = new ArrayList<>();
         collect(items, AlertSource.FLEET, () -> fleet(items, now));
+        collect(items, AlertSource.FLEET, () -> overdueMissions(items, now));
         collect(items, AlertSource.MAINTENANCE, () -> maintenance(items));
         collect(items, AlertSource.WEBHOOK, () -> webhooks(items, now));
         collect(items, AlertSource.FINANCE, () -> outbox(items, now));
@@ -266,6 +268,49 @@ public class AlertCenterServiceImpl implements AlertCenterService {
         } catch (RuntimeException ex) {
             return 25;
         }
+    }
+
+    /**
+     * Accepted marketplace orders that never took off (CONFIRMED/READY past start) or never landed
+     * (IN_PROGRESS past expected end) by N hours. Status is left alone; one alert per mission.
+     */
+    private void overdueMissions(List<AdminAlertResponse> items, LocalDateTime now) {
+        int hours =
+                Math.max(
+                        1,
+                        SystemConfigurationOperations.intOrDefault(
+                                settings, OVERDUE_FLIGHT_ALERT_HOURS_KEY, 12));
+        Timestamp cutoff = Timestamp.valueOf(now.minusHours(hours));
+        db.query(
+                "SELECT id, code, status, start_time, expected_end_time FROM missions"
+                        + " WHERE provider_response_status <> 'NOT_APPLICABLE'"
+                        + " AND ((status IN ('CONFIRMED', 'READY') AND start_time < ?)"
+                        + " OR (status = 'IN_PROGRESS' AND expected_end_time < ?))"
+                        + " ORDER BY start_time LIMIT 50",
+                rs -> {
+                    String status = rs.getString("status");
+                    LocalDateTime due =
+                            rs.getTimestamp(
+                                            "IN_PROGRESS".equals(status)
+                                                    ? "expected_end_time"
+                                                    : "start_time")
+                                    .toLocalDateTime();
+                    Map<String, Object> params = new LinkedHashMap<>();
+                    params.put("code", rs.getString("code"));
+                    params.put("status", status);
+                    params.put("hours", Duration.between(due, now).toHours());
+                    items.add(
+                            alert(
+                                    "mission-overdue-" + rs.getLong("id"),
+                                    "MISSIONS_OVERDUE",
+                                    AlertSeverity.WARNING,
+                                    AlertSource.FLEET,
+                                    params,
+                                    "/admin/marketplace/orders",
+                                    due));
+                },
+                cutoff,
+                cutoff);
     }
 
     private void maintenance(List<AdminAlertResponse> items) {

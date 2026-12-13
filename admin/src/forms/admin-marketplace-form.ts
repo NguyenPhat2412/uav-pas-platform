@@ -59,6 +59,26 @@ export function formatAdminConflictError(
     return t(fallbackKey);
 }
 
+/**
+ * Next statuses an admin may set, mirroring the backend whitelist (409 INVALID_*_TRANSITION otherwise).
+ * DRAFT/REJECTED wait for the provider to resubmit. A listing that stays PUBLISHED may be re-sent to toggle featured.
+ */
+export const LISTING_MODERATION_ACTIONS: Record<ListingModerationStatus, ListingModerationStatus[]> = {
+    DRAFT: [],
+    PENDING_REVIEW: ['PUBLISHED', 'REJECTED'],
+    PUBLISHED: ['PAUSED', 'REJECTED'],
+    PAUSED: ['PUBLISHED', 'REJECTED'],
+    REJECTED: [],
+};
+
+export const PROVIDER_MODERATION_ACTIONS: Record<ProviderVerificationStatus, ProviderVerificationStatus[]> = {
+    DRAFT: [],
+    PENDING_REVIEW: ['VERIFIED', 'REJECTED'],
+    VERIFIED: ['SUSPENDED', 'REJECTED'],
+    SUSPENDED: ['VERIFIED', 'REJECTED'],
+    REJECTED: [],
+};
+
 export type ProviderModerationErrorCode = 'INVALID_FEE_RATE' | 'NOTE_REQUIRED';
 export type ListingModerationErrorCode = 'NOTE_REQUIRED';
 export type PayoutProcessErrorCode = 'TRANSFER_REF_REQUIRED' | 'ADMIN_NOTE_REQUIRED';

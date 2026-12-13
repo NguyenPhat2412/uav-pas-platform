@@ -12,6 +12,7 @@ import {
     Screen,
     SectionTitle,
     TextField,
+    useConfirmDestructive,
 } from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {
@@ -42,6 +43,7 @@ export function ProviderPilotsScreen() {
     const pilotsQuery = useMyProviderPilots();
     const fleetQuery = useMyProviderFleet();
     const mutations = useProviderStudioMutations();
+    const confirmDestructive = useConfirmDestructive();
 
     const [showForm, setShowForm] = useState(false);
     const [pullRefreshing, setPullRefreshing] = useState(false);
@@ -68,12 +70,16 @@ export function ProviderPilotsScreen() {
             toast.show(t('mobile.provider.saveError'), 'error');
             return;
         }
+        if (!licenseNumber.trim()) {
+            toast.show('Vui lòng nhập số chứng chỉ điều khiển UAV của kỹ sư.', 'error');
+            return;
+        }
         mutations.createPilot.mutate(
             {
                 fullName: fullName.trim(),
                 phone: phone.trim() || undefined,
                 email: email.trim() || undefined,
-                licenseNumber: licenseNumber.trim() || undefined,
+                licenseNumber: licenseNumber.trim(),
                 specialization: specialization.trim() || undefined,
                 assignedUavId: assignedUavId ? Number(assignedUavId) : undefined,
                 status: 'AVAILABLE',
@@ -143,7 +149,7 @@ export function ProviderPilotsScreen() {
                     />
                     <TextField
                         label={t('mobile.overnight.pilotLicenseLabel')}
-                        optional
+                        required
                         autoCapitalize="characters"
                         value={licenseNumber}
                         onChangeText={setLicenseNumber}
@@ -242,15 +248,17 @@ export function ProviderPilotsScreen() {
                                 }
                                 label={t('mobile.provider.deleteDocBtn')}
                                 onPress={() =>
-                                    mutations.deletePilot.mutate(pilot.id, {
-                                        onSuccess: () =>
-                                            toast.show(t('mobile.overnight.pilotDeletedToast'), 'info'),
-                                        onError: err =>
-                                            toast.show(
-                                                extractActionableError(err, t('mobile.provider.saveError')),
-                                                'error',
-                                            ),
-                                    })
+                                    confirmDestructive(t('mobile.provider.deletePilotConfirmTitle'), cleanEntityName(pilot.fullName), () =>
+                                        mutations.deletePilot.mutate(pilot.id, {
+                                            onSuccess: () =>
+                                                toast.show(t('mobile.overnight.pilotDeletedToast'), 'info'),
+                                            onError: err =>
+                                                toast.show(
+                                                    extractActionableError(err, t('mobile.provider.saveError')),
+                                                    'error',
+                                                ),
+                                        }),
+                                    )
                                 }
                             />
                         </Card>

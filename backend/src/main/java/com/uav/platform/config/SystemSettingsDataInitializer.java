@@ -87,6 +87,38 @@ public class SystemSettingsDataInitializer implements ApplicationRunner {
                 null,
                 "Bắt buộc hoàn tất nạp tạm giữ (Escrow) trước khi đối tác bắt đầu bay");
         seed(
+                "marketplace.simulate_on_start",
+                "false",
+                "MARKETPLACE",
+                SettingValueType.BOOLEAN,
+                null,
+                null,
+                "Chạy bay mô phỏng khi đối tác bắt đầu đơn (chỉ dùng cho demo/kiểm thử)");
+        seed(
+                "marketplace.escrow_auto_release_days",
+                "7",
+                "MARKETPLACE",
+                SettingValueType.INTEGER,
+                BigDecimal.ONE,
+                BigDecimal.valueOf(90L),
+                "Số ngày bảo vệ ký quỹ sau khi hoàn thành trước khi tự động giải ngân cho đối tác");
+        seed(
+                "marketplace.stale_order_cancel_hours",
+                "24",
+                "MARKETPLACE",
+                SettingValueType.INTEGER,
+                BigDecimal.ONE,
+                BigDecimal.valueOf(720L),
+                "Số giờ quá giờ bay dự kiến mà chưa có đội bay xác nhận trước khi tự động huỷ đơn");
+        seed(
+                "marketplace.overdue_flight_alert_hours",
+                "12",
+                "MARKETPLACE",
+                SettingValueType.INTEGER,
+                BigDecimal.ONE,
+                BigDecimal.valueOf(720L),
+                "Số giờ trễ so với lịch bay (chưa bay hoặc chưa kết thúc) trước khi cảnh báo quản trị viên");
+        seed(
                 "billing.invoice_due_days",
                 "7",
                 "BILLING",

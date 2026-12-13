@@ -68,7 +68,7 @@ function invalidateOperationsNotificationDomain(
     } else if (mod === 'AIRSPACE' || ref === 'AIRSPACE') {
         features.add('airspace');
         features.add('fleet-map');
-    } else if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER'].includes(ref)) {
+    } else if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER', 'PROVIDER_DOCUMENT'].includes(ref)) {
         invalidateMarketplace = true;
         invalidateMissions = true;
         features.add('dashboard');

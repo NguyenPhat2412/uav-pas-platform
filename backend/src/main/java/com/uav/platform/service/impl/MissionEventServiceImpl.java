@@ -89,7 +89,12 @@ public class MissionEventServiceImpl implements MissionEventService {
         String content = description == null || description.isBlank() ? type.name() : description;
         if (notificationEvents != null) {
             notificationEvents.notifyUser(
-                    recipient.getId(), title, content, notificationType, "MISSION", mission.getId());
+                    recipient.getId(),
+                    title,
+                    content,
+                    notificationType,
+                    "MISSION",
+                    mission.getId());
             return;
         }
         if (notifications == null) return;

@@ -22,6 +22,7 @@ vi.mock('@/providers/I18nContext', () => ({
             if (key === 'admin.health.component.database') return 'PostgreSQL';
             if (key === 'adminPlatform.alerts.sources.billing') return 'Billing Engine';
             if (key === 'alerts.down') return `${params?.component} via ${params?.source} down`;
+            if (key === 'adminPlatform.alerts.messages.MISSIONS_OVERDUE') return `${params?.code}|${params?.status}|${params?.hours}`;
             return key;
         },
     }),
@@ -207,6 +208,14 @@ describe('UI controller, workspace tabs, browser storage, sidebar & alert messag
                 params: {component: 'database', source: 'billing'},
             } as unknown as PlatformAlert),
         ).toBe('PostgreSQL via Billing Engine down');
+        // MISSIONS_OVERDUE: the raw mission status is shown through the presentation label (vi default)
+        expect(
+            alertMsg.result.current({
+                code: 'MISSIONS_OVERDUE',
+                messageKey: 'adminPlatform.alerts.messages.MISSIONS_OVERDUE',
+                params: {code: 'MSN-1', status: 'IN_PROGRESS', hours: 14},
+            } as unknown as PlatformAlert),
+        ).toBe('MSN-1|Đang thực hiện|14');
         expect(
             alertMsg.result.current({code: 'RAW_CODE', messageKey: 'missing.key', params: {}} as unknown as PlatformAlert),
         ).toBe('RAW_CODE');

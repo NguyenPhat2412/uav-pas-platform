@@ -105,7 +105,7 @@ export function resolveNotificationPortalHref(
         }
         if (ref === 'LISTING') return '/customer/provider/listings';
         if (ref === 'PAYOUT' || ref === 'ESCROW') return '/customer/provider/wallet';
-        if (ref === 'PROVIDER') return '/customer/provider/onboarding';
+        if (ref === 'PROVIDER' || ref === 'PROVIDER_DOCUMENT') return '/customer/provider/onboarding';
         if (ref === 'MARKETPLACE') return '/customer/provider/orders';
         if (ref === 'PERMIT') return id ? `/customer/missions/${id}` : '/customer/missions';
         if (ref === 'AIRSPACE') return '/customer/missions';
@@ -122,7 +122,7 @@ export function resolveNotificationPortalHref(
         if (ref === 'MAINTENANCE' || ref === 'REPAIR') return '/operations/maintenance';
         if (ref === 'LISTING') return '/operations/provider/listings';
         if (ref === 'PAYOUT' || ref === 'ESCROW') return '/operations/provider/wallet';
-        if (ref === 'PROVIDER') return '/operations/provider/onboarding';
+        if (ref === 'PROVIDER' || ref === 'PROVIDER_DOCUMENT') return '/operations/provider/onboarding';
         if (ref === 'MARKETPLACE') return '/operations/provider/orders';
         return '/operations/notifications';
     }
@@ -136,12 +136,22 @@ export function resolveNotificationPortalHref(
         return '/admin/marketplace/orders';
     }
     if (ref === 'LISTING') return '/admin/marketplace/listings';
-    if (ref === 'PROVIDER') return '/admin/marketplace/providers';
+    if (ref === 'PROVIDER' || ref === 'PROVIDER_DOCUMENT') return '/admin/marketplace/providers';
     if (ref === 'AIRSPACE' || ref === 'PERMIT') return '/admin/airspace';
     if (ref === 'MAINTENANCE' || ref === 'REPAIR') return '/admin/uavs';
     if (ref === 'STORAGE' || ref === 'DRIVE' || ref === 'FILE') return '/admin/infrastructure/storage';
     if (ref === 'USER') return id ? `/admin/users/${id}` : '/admin/users';
     return '/admin/notifications';
+}
+
+/** Page a clicked inbox notification opens; null when it carries no reference to deep-link to. */
+export function resolveNotificationClickHref(
+    area: 'customer' | 'operations' | 'admin',
+    item: Pick<RealtimeNotificationPopupPayload, 'moduleCode' | 'referenceType' | 'referenceId'>,
+): string | null {
+    if (!item.referenceType) return null;
+    const href = resolveNotificationPortalHref(area, item);
+    return href === `/${area}/notifications` ? null : href;
 }
 
 export function formatModuleBadgeLabel(code?: NotificationModuleCode | null): string {

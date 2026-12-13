@@ -11,6 +11,11 @@ import type {
 
 const mockUsePathname = vi.fn(() => '/operations/provider/pilots');
 
+// Delete actions ask for confirmation first; auto-accept in tests.
+vi.mock('@/providers/ConfirmContext', async importOriginal => ({
+    ...(await importOriginal<typeof import('@/providers/ConfirmContext')>()),
+    confirmDialog: vi.fn(async () => true),
+}));
 vi.mock('next/navigation', () => ({
     usePathname: () => mockUsePathname(),
     useRouter: () => ({push: vi.fn(), replace: vi.fn()}),
@@ -101,7 +106,6 @@ vi.mock('@/hooks/useMarketplace', () => ({
 
 import {ProviderPilotsView} from '@/components/marketplace/provider/ProviderPilotsView';
 import {ProviderOnboardingView} from '@/components/marketplace/provider/ProviderOnboardingView';
-import {ProviderVerificationStepper} from '@/components/marketplace/provider/ProviderVerificationStepper';
 import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
 
 function makeDoc(overrides: Partial<ProviderDocument> = {}): ProviderDocument {
@@ -358,8 +362,8 @@ describe('ProviderPilotsView & ProviderUavSelectField & ProviderStudioShell', ()
     });
 });
 
-describe('ProviderOnboardingView, DocumentsStep, AreaStep & VerificationStepper', () => {
-    it('renders loading, error, and all verification status cards & stepper states', () => {
+describe('ProviderOnboardingView 3-step wizard (profile -> documents -> review & submit)', () => {
+    it('renders loading, error, and every verification status card', () => {
         mockUsePathname.mockReturnValue('/operations/provider/onboarding');
         mockProfileQuery.isLoading = true;
         const {rerender} = render(<ProviderOnboardingView/>);
@@ -383,187 +387,104 @@ describe('ProviderOnboardingView, DocumentsStep, AreaStep & VerificationStepper'
             rerender(<ProviderOnboardingView/>);
             expect(screen.getAllByText(`opsMarketplace.studio.verification.${status}`).length).toBeGreaterThan(0);
         }
-
-        // Direct stepper check for DRAFT with profileDone=false and requiredDocsDone=true
-        const allCompanyDocs = [
-            'IDENTITY_CARD',
-            'BUSINESS_LICENSE',
-            'PILOT_CERTIFICATE',
-            'UAV_REGISTRATION',
-            'INSURANCE_POLICY',
-            'PLATFORM_FEE_AGREEMENT',
-            'TAX_SETTLEMENT_DOSSIER',
-        ].map((code, idx) => makeDoc({id: idx + 1, documentType: code as ProviderDocument['documentType']}));
-
-        render(
-            <>
-                <ProviderVerificationStepper profile={null} providerType="INDIVIDUAL" profileDone={false}/>
-                <ProviderVerificationStepper
-                    profile={makeProfile({verificationStatus: 'DRAFT', documents: allCompanyDocs})}
-                    providerType="COMPANY"
-                    profileDone={true}
-                />
-            </>,
-        );
-        expect(screen.getAllByText('opsMarketplace.onboarding.progress.title').length).toBeGreaterThan(0);
+        expect(screen.getByRole('navigation', {name: 'opsMarketplace.onboarding.steps.navLabel'})).toBeTruthy();
     });
 
-    it('completes step 1 -> step 2 (documents upload/add/open/retry/delete) -> step 3 (area & submit)', async () => {
+    it('starts a new partner on step 1, saves a draft with area fields, then moves to the per-type document rows', async () => {
         mockUsePathname.mockReturnValue('/operations/provider/onboarding');
-        mockProfileQuery.data = makeProfile({
-            verificationStatus: 'DRAFT',
-            documents: [
-                makeDoc({
-                    id: 1,
-                    documentType: 'PILOT_CERTIFICATE',
-                    title: 'Bằng bay A2',
-                    status: 'APPROVED',
-                    downloadUrl: 'https://cdn.example.com/a2.png',
-                    mediaAssetId: 101,
-                }),
-                makeDoc({
-                    id: 2,
-                    documentType: 'IDENTITY_CARD',
-                    title: 'CCCD mặt trước',
-                    status: 'REJECTED',
-                    reviewerNote: 'Ảnh mờ',
-                    downloadUrl: 'https://cdn.example.com/id.pdf',
-                    fileUrl: 'https://cdn.example.com/id.pdf',
-                    mediaAssetId: null,
-                }),
-                makeDoc({
-                    id: 3,
-                    documentType: 'INSURANCE_POLICY',
-                    title: 'Bảo hiểm không link',
-                    status: 'PENDING',
-                    downloadUrl: null,
-                    fileUrl: null,
-                    mediaAssetId: null,
-                }),
-            ],
-        });
-
+        mockProfileQuery.data = null;
         render(<ProviderOnboardingView/>);
 
-        // Step 1: test empty displayName validation error
+        // Steps 2-3 need a saved profile.
+        expect(screen.getByRole('button', {name: /steps\.documents/}).hasAttribute('disabled')).toBe(true);
+
         const displayNameInput = screen.getByPlaceholderText('opsMarketplace.onboarding.fields.displayNamePlaceholder');
-        fireEvent.change(displayNameInput, {target: {value: '   '}});
         fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.onboarding.actions.saveDraft'}));
         expect(screen.getByRole('alert').textContent).toContain('opsMarketplace.onboarding.actions.errorMissing');
 
-        // Fill valid fields and save+next to step 2
         fireEvent.change(displayNameInput, {target: {value: 'Đội bay Miền Bắc'}});
-        fireEvent.change(screen.getByDisplayValue('opsMarketplace.onboarding.fields.typeCompany'), {
-            target: {value: 'INDIVIDUAL'},
-        });
-        fireEvent.change(screen.getByPlaceholderText('opsMarketplace.onboarding.fields.bioPlaceholder'), {
-            target: {value: 'Kinh nghiệm 5 năm'},
-        });
+        fireEvent.change(screen.getByDisplayValue('opsMarketplace.onboarding.fields.typeCompany'), {target: {value: 'INDIVIDUAL'}});
+        fireEvent.change(screen.getByPlaceholderText('opsMarketplace.onboarding.fields.provincePlaceholder'), {target: {value: 'Đà Nẵng'}});
+        fireEvent.change(screen.getByDisplayValue('50'), {target: {value: '120'}});
         fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.onboarding.actions.saveAndNext'}));
 
-        await waitFor(() => {
-            expect(screen.getByText('opsMarketplace.onboarding.documents.title')).toBeTruthy();
-        });
+        await waitFor(() => expect(screen.getByText('opsMarketplace.onboarding.documents.title')).toBeTruthy());
+        expect(mockOnboardingActions.upsertProfile.mutateAsync).toHaveBeenCalledWith(
+            expect.objectContaining({displayName: 'Đội bay Miền Bắc', province: 'Đà Nẵng', serviceRadiusKm: 120, submitForReview: false}),
+        );
+        // No profile in the query yet -> the rows explain that uploads wait for the saved profile.
+        expect(screen.getByText('opsMarketplace.onboarding.documents.uploadNeedsProfileHint')).toBeTruthy();
+        expect(screen.queryByPlaceholderText('https://...')).toBeNull();
+    });
 
-        // Step 2: checklist "uploadNow" selects document type
-        const uploadNowBtns = screen.getAllByRole('button', {name: /opsMarketplace\.onboarding\.checklist\.uploadNow/});
-        fireEvent.click(uploadNowBtns[0]);
-
-        // Test invalid file upload (text/plain)
-        const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-        const badFile = new File(['abc'], 'notes.txt', {type: 'text/plain'});
-        fireEvent.change(fileInput, {target: {files: [badFile]}});
-        expect(screen.getByRole('alert').textContent).toContain('25 MB');
-
-        // Upload valid image file -> preview shown -> clear -> upload PDF
-        const imgFile = new File(['img-bytes'], 'license.png', {type: 'image/png'});
-        fireEvent.change(fileInput, {target: {files: [imgFile]}});
-        await waitFor(() => {
-            expect(mockOnboardingActions.uploadDocumentFile.mutateAsync).toHaveBeenCalledWith(imgFile);
-            expect(screen.getByText('license.png')).toBeTruthy();
-        });
-
-        // Clear uploaded file (triggers discardDocumentUpload)
-        fireEvent.click(screen.getByRole('button', {name: 'common.close'}));
-        expect(mockOnboardingActions.discardDocumentUpload.mutateAsync).toHaveBeenCalledWith(501);
-
-        // Upload PDF & submit document form
-        mockOnboardingActions.uploadDocumentFile.mutateAsync.mockResolvedValueOnce({mediaId: 502});
-        const pdfFile = new File(['pdf-bytes'], 'policy.pdf', {type: 'application/pdf'});
-        fireEvent.change(fileInput, {target: {files: [pdfFile]}});
-        await waitFor(() => {
-            expect(screen.getByText('policy.pdf')).toBeTruthy();
-        });
-
-        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.onboarding\.documents\.add/}));
-        await waitFor(() => {
-            expect(mockOnboardingActions.addDocument.mutateAsync).toHaveBeenCalledWith(
-                expect.objectContaining({mediaAssetId: 502, title: 'license'}),
-            );
-        });
-
-        // Test URL validation error on document form
-        const titleInput = screen.getByPlaceholderText('opsMarketplace.onboarding.documents.docTitlePlaceholder');
-        const urlInput = screen.getByPlaceholderText('https://...');
-        fireEvent.change(titleInput, {target: {value: 'Tài liệu URL sai'}});
-        fireEvent.change(urlInput, {target: {value: 'ftp://invalid.com/a.pdf'}});
-        fireEvent.submit(titleInput.closest('form')!);
-        await waitFor(() => {
-            expect(screen.getByRole('alert').textContent).toContain('opsMarketplace.onboarding.actions.errorUrl');
-        });
-
-        // Test missing both mediaAssetId and URL error
-        fireEvent.change(urlInput, {target: {value: ''}});
-        fireEvent.submit(titleInput.closest('form')!);
-        await waitFor(() => {
-            expect(screen.getByRole('alert').textContent).toContain('https://');
-        });
-
-        // Open existing documents (mediaAssetId path + fallback URL path) & thumbnail onError retry
-        const thumbImg = screen.getByAltText('Bằng bay A2');
-        fireEvent.error(thumbImg);
-        await waitFor(() => {
-            expect(mockOnboardingActions.getDocumentDownloadUrl.mutateAsync).toHaveBeenCalledWith(1);
-        });
-
-        const a2Buttons = screen.getAllByRole('button', {name: 'Bằng bay A2'});
-        fireEvent.click(a2Buttons[0]);
-        await waitFor(() => {
-            expect(window.open).toHaveBeenCalledWith('https://cdn.example.com/fresh.png', '_blank', 'noopener,noreferrer');
-        });
-        fireEvent.click(a2Buttons[1]);
-
-        fireEvent.click(screen.getByRole('button', {name: 'CCCD mặt trước'}));
-        expect(window.open).toHaveBeenCalledWith('https://cdn.example.com/id.pdf', '_blank', 'noopener,noreferrer');
-
-        // Delete non-approved document
-        const deleteBtns = screen.getAllByRole('button', {name: 'opsMarketplace.common.delete'});
-        expect((deleteBtns[0] as HTMLButtonElement).disabled).toBe(true); // APPROVED is locked
-        fireEvent.click(deleteBtns[1]);
-        expect(mockOnboardingActions.deleteDocument.mutate).toHaveBeenCalledWith(2);
-
-        // Move to Step 3 (Area & payout)
-        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.common.next'}));
-        expect(screen.getByPlaceholderText('opsMarketplace.onboarding.fields.provincePlaceholder')).toBeTruthy();
-
-        const provinceInput = screen.getByPlaceholderText('opsMarketplace.onboarding.fields.provincePlaceholder');
-        fireEvent.change(provinceInput, {target: {value: 'Đà Nẵng'}});
-        const radiusInput = screen.getByDisplayValue('80');
-        fireEvent.change(radiusInput, {target: {value: '120'}});
-
-        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.onboarding.actions.submitReview'}));
-        await waitFor(() => {
-            expect(mockOnboardingActions.upsertProfile.mutateAsync).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    province: 'Đà Nẵng',
-                    serviceRadiusKm: 120,
-                    submitForReview: true,
-                }),
-            );
-        });
-
-        // Back button returns to step 2
-        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.common.back'}));
+    it('uploads from a document row: upload-url flow then document POST with title = type label, no fileUrl', async () => {
+        mockProfileQuery.data = makeProfile({verificationStatus: 'DRAFT', providerType: 'INDIVIDUAL', documents: []});
+        render(<ProviderOnboardingView/>);
         expect(screen.getByText('opsMarketplace.onboarding.documents.title')).toBeTruthy();
+
+        const label = 'opsMarketplace.onboarding.documents.types.UAV_REGISTRATION';
+        const photo = new File(['img'], 'uav.webp', {type: 'image/webp'});
+        fireEvent.change(screen.getByLabelText(`opsMarketplace.onboarding.documents.imageInputAria:${JSON.stringify({label})}`), {
+            target: {files: [photo]},
+        });
+        await waitFor(() => expect(mockOnboardingActions.addDocument.mutateAsync).toHaveBeenCalledTimes(1));
+        expect(mockOnboardingActions.uploadDocumentFile.mutateAsync).toHaveBeenCalledWith(photo);
+        const payload = mockOnboardingActions.addDocument.mutateAsync.mock.calls[0][0];
+        expect(payload).toEqual({documentType: 'UAV_REGISTRATION', title: 'Đăng ký số serial UAV', documentNumber: undefined, mediaAssetId: 501});
+        expect(payload).not.toHaveProperty('fileUrl');
+    });
+
+    it('step 3 lists what is missing and only enables "Gửi duyệt hồ sơ" when the dossier is complete', async () => {
+        const required = ['IDENTITY_CARD', 'PILOT_CERTIFICATE', 'UAV_REGISTRATION', 'INSURANCE_POLICY', 'PLATFORM_FEE_AGREEMENT'];
+        const docs = required.map((code, idx) => makeDoc({id: idx + 1, documentType: code as ProviderDocument['documentType'], status: 'PENDING'}));
+
+        // Rejected CCCD does not count.
+        mockProfileQuery.data = makeProfile({
+            id: 21,
+            verificationStatus: 'REJECTED',
+            providerType: 'INDIVIDUAL',
+            taxOrIdNumber: '001099000123',
+            documents: [...docs.slice(1), makeDoc({id: 9, documentType: 'IDENTITY_CARD', status: 'REJECTED', reviewerNote: 'Ảnh mờ'})],
+        });
+        const r1 = render(<ProviderOnboardingView/>);
+        fireEvent.click(screen.getByRole('button', {name: /steps\.review/}));
+        expect(screen.getByText('opsMarketplace.onboarding.review.missingTitle')).toBeTruthy();
+        expect(screen.getByText(/types\.IDENTITY_CARD.*review\.rejectedSuffix/)).toBeTruthy();
+        expect((screen.getByRole('button', {name: 'opsMarketplace.onboarding.review.submit'}) as HTMLButtonElement).disabled).toBe(true);
+        fireEvent.click(screen.getByText('opsMarketplace.onboarding.review.fixDocs'));
+        expect(screen.getByText('opsMarketplace.onboarding.documents.title')).toBeTruthy();
+        r1.unmount();
+
+        // Complete dossier but no tax ID -> blocked.
+        mockProfileQuery.data = makeProfile({id: 22, verificationStatus: 'DRAFT', providerType: 'INDIVIDUAL', taxOrIdNumber: '', documents: docs});
+        const r2 = render(<ProviderOnboardingView/>);
+        expect(screen.getByText('opsMarketplace.onboarding.review.missingTaxId')).toBeTruthy();
+        expect((screen.getByRole('button', {name: 'opsMarketplace.onboarding.review.submit'}) as HTMLButtonElement).disabled).toBe(true);
+        r2.unmount();
+
+        // Complete -> submit -> awaiting admin review.
+        mockProfileQuery.data = makeProfile({id: 23, verificationStatus: 'DRAFT', providerType: 'INDIVIDUAL', taxOrIdNumber: '001099000123', documents: docs});
+        render(<ProviderOnboardingView/>);
+        expect(screen.getByText('opsMarketplace.onboarding.review.ready')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.onboarding.review.submit'}));
+        await waitFor(() => expect(screen.getByText('opsMarketplace.onboarding.review.awaitingTitle')).toBeTruthy());
+        expect(mockOnboardingActions.upsertProfile.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({submitForReview: true}));
+        expect(screen.getByText('opsMarketplace.onboarding.review.awaitingDesc')).toBeTruthy();
+        expect(screen.queryByRole('button', {name: 'opsMarketplace.onboarding.review.submit'})).toBeNull();
+    });
+
+    it('shows backend submit errors (e.g. REQUIRED_DOCUMENTS_MISSING) in the alert', async () => {
+        const required = ['IDENTITY_CARD', 'PILOT_CERTIFICATE', 'UAV_REGISTRATION', 'INSURANCE_POLICY', 'PLATFORM_FEE_AGREEMENT'];
+        mockProfileQuery.data = makeProfile({
+            id: 24,
+            verificationStatus: 'DRAFT',
+            providerType: 'INDIVIDUAL',
+            taxOrIdNumber: '001',
+            documents: required.map((code, idx) => makeDoc({id: idx + 1, documentType: code as ProviderDocument['documentType']})),
+        });
+        mockOnboardingActions.upsertProfile.mutateAsync.mockRejectedValueOnce(new Error('Thiếu giấy tờ bắt buộc: Bảo hiểm'));
+        render(<ProviderOnboardingView/>);
+        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.onboarding.review.submit'}));
+        await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Thiếu giấy tờ bắt buộc: Bảo hiểm'));
     });
 });

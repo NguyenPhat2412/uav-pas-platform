@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import type {AirspaceZone} from '@/types/airspace.types';
-import {buildAirspaceZoneTooltipHtml, renderAirspaceZonesLayer} from '@/utils/map-overlays';
+import {buildAirspaceZoneTooltipHtml, escapeHtml, renderAirspaceZonesLayer} from '@/utils/map-overlays';
 
 const t = (key: string, params?: Record<string, string | number>) =>
     params ? `${key}:${JSON.stringify(params)}` : key;
@@ -66,5 +66,12 @@ describe('utils/map-overlays', () => {
         expect(circle).toHaveBeenCalledWith([21.0, 105.8], expect.objectContaining({radius: 1500}));
         expect(polygon).toHaveBeenCalledTimes(1);
         expect(addTo).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('escapeHtml', () => {
+    it('neutralises markup in user text passed to Leaflet tooltips', () => {
+        expect(escapeHtml('<img src=x onerror="alert(1)">')).toBe('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+        expect(escapeHtml("Tom & Jerry's")).toBe('Tom &amp; Jerry&#39;s');
     });
 });

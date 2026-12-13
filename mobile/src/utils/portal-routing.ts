@@ -52,7 +52,7 @@ export function resolveNotificationTarget(
 
     if (ref === 'LISTING') return {pathname: '/customer/provider/listings'};
     if (ref === 'PAYOUT' || ref === 'ESCROW') return {pathname: '/customer/provider/wallet'};
-    if (ref === 'PROVIDER') return {pathname: '/customer/provider/onboarding'};
+    if (ref === 'PROVIDER' || ref === 'PROVIDER_DOCUMENT') return {pathname: '/customer/provider/onboarding'};
     if (ref === 'MARKETPLACE') return {pathname: '/customer/provider/orders'};
     if (ref === 'BILLING' || ref === 'QUOTA' || ref === 'PAYMENT') return {pathname: '/customer/billing'};
     if ((ref === 'MAINTENANCE' || ref === 'REPAIR') && staffAllowed) return {pathname: '/operations/fleet'};

@@ -55,7 +55,10 @@ class NotificationEventBusIntegrationTest {
         AppUser recipient = createUser(UserRole.ROLE_PILOT);
         long before =
                 new TransactionTemplate(txManager)
-                        .execute(s -> notificationDao.countByUserIdAndIsReadFalse(recipient.getId()));
+                        .execute(
+                                s ->
+                                        notificationDao.countByUserIdAndIsReadFalse(
+                                                recipient.getId()));
 
         TransactionTemplate tx = new TransactionTemplate(txManager);
         assertThrows(
@@ -75,7 +78,10 @@ class NotificationEventBusIntegrationTest {
 
         long after =
                 new TransactionTemplate(txManager)
-                        .execute(s -> notificationDao.countByUserIdAndIsReadFalse(recipient.getId()));
+                        .execute(
+                                s ->
+                                        notificationDao.countByUserIdAndIsReadFalse(
+                                                recipient.getId()));
         assertEquals(before, after, "Rolled-back business tx must not emit any notification");
     }
 
@@ -147,7 +153,8 @@ class NotificationEventBusIntegrationTest {
                                 s ->
                                         notificationDao
                                                 .findByUserIdOrderByCreatedAtDesc(
-                                                        creatingAdmin.getId(), PageRequest.of(0, 10))
+                                                        creatingAdmin.getId(),
+                                                        PageRequest.of(0, 10))
                                                 .getContent());
         List<Notification> peerAdminInbox =
                 new TransactionTemplate(txManager)

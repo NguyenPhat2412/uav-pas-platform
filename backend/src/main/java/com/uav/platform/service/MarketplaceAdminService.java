@@ -33,6 +33,11 @@ public interface MarketplaceAdminService {
             ProviderDocumentModerationRequest request,
             String adminUsername);
 
+    /** Streams a KYC document's stored file inline for in-app admin preview (audited). */
+    org.springframework.http.ResponseEntity<
+                    org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody>
+            streamProviderDocumentFile(Long providerId, Long documentId, String adminUsername);
+
     PageResponse<MarketplaceListingResponse> listListings(
             ListingModerationStatus status, String keyword, Pageable pageable);
 

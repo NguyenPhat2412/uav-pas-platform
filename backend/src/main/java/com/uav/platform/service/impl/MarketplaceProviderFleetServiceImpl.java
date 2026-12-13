@@ -93,6 +93,9 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
     @Autowired(required = false)
     private RealtimeEventBroadcaster realtime;
 
+    @Autowired(required = false)
+    private NotificationBroadcastOperations notificationBroadcast;
+
     @Override
     @Transactional(readOnly = true)
     public List<ProviderDocumentResponse> listMyDocuments(String username) {
@@ -207,6 +210,16 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                 "MARKETPLACE_LISTING",
                 saved.getId().toString(),
                 "template=" + template.getCode());
+        if (notificationBroadcast != null
+                && saved.getModerationStatus() == ListingModerationStatus.PENDING_REVIEW) {
+            notificationBroadcast.notifyAdmins(
+                    username,
+                    "Gian hàng chờ duyệt: " + saved.getTitle(),
+                    "Gian hàng \"" + saved.getTitle() + "\" vừa được gửi kiểm duyệt.",
+                    com.uav.platform.enums.NotificationType.SYSTEM,
+                    "LISTING",
+                    saved.getId());
+        }
         return mapper.toListingResponse(saved);
     }
 
@@ -221,6 +234,20 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                 || !Objects.equals(listing.getProvider().getId(), provider.getId())) {
             throw SystemException.forbidden(
                     "Chỉ được xoá dịch vụ thuộc đội bay của bạn.", "LISTING_ACCESS_DENIED");
+        }
+        Long id = listing.getId();
+        if (missions.exists(
+                (root, query, cb) ->
+                        cb.and(
+                                cb.equal(root.get("listing").get("id"), id),
+                                cb.not(
+                                        root.get("status")
+                                                .in(
+                                                        OrderStatusGroups
+                                                                .TERMINAL_NON_ACTIVE_STATUSES))))) {
+            throw SystemException.conflict(
+                    "Không thể xoá dịch vụ đang có đơn hàng chưa kết thúc.",
+                    "LISTING_HAS_OPEN_ORDERS");
         }
         listing.setModerationStatus(ListingModerationStatus.PAUSED);
         listing.setDeleted(true);
@@ -389,7 +416,13 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
             pilot.setPhone(trimOrNull(request.phone()));
         }
         if (request.licenseNumber() != null) {
-            pilot.setLicenseNumber(trimOrNull(request.licenseNumber()));
+            if (request.licenseNumber().isBlank()) {
+                throw SystemException.badRequest(
+                                "Số giấy phép/chứng chỉ điều khiển UAV của kỹ sư là bắt buộc.",
+                                "VALIDATION_ERROR")
+                        .at("licenseNumber");
+            }
+            pilot.setLicenseNumber(request.licenseNumber().trim());
         }
         if (request.specialization() != null) {
             pilot.setSpecialization(trimOrNull(request.specialization()));

@@ -44,6 +44,7 @@ public class MarketplaceMapper {
 
     public ProviderDocumentResponse toDocumentResponse(ProviderDocument doc) {
         MediaAsset media = doc.getMediaAsset();
+        boolean storedMedia = media != null && !media.isDeleted() && media.isConfirmed();
         return new ProviderDocumentResponse(
                 doc.getId(),
                 doc.getDocumentType(),
@@ -52,6 +53,8 @@ public class MarketplaceMapper {
                 doc.getFileUrl(),
                 media != null ? media.getId() : null,
                 resolveDocumentDownloadUrl(doc, media),
+                storedMedia ? media.getContentType() : null,
+                storedMedia ? media.getOriginalName() : null,
                 doc.getStatus(),
                 doc.getReviewerNote(),
                 doc.getCreatedAt(),

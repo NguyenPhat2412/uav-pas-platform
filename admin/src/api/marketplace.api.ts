@@ -46,6 +46,8 @@ export const adminMarketplaceApi = {
         payload: { status: 'PENDING' | 'APPROVED' | 'REJECTED'; reviewerNote?: string },
     ) =>
         apiClient.patch(API_ROUTES.adminMarketplace.moderateProviderDocument(providerId, docId), payload),
+    providerDocumentFile: (providerId: number, docId: number, signal?: AbortSignal) =>
+        apiClient.getBlob(API_ROUTES.adminMarketplace.providerDocumentFile(providerId, docId), {signal}),
 
     listListings: (
         params: { status?: ListingModerationStatus | ''; keyword?: string; page?: number; size?: number },

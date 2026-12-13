@@ -35,6 +35,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -118,7 +119,10 @@ class MarketplaceIdorSecurityIntegrationTest {
 
         // Provision Fleet A and Fleet B
         var profileA =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 "Đội Bay Đối Thủ A " + tag,
                                 ProviderType.COMPANY,
@@ -143,7 +147,10 @@ class MarketplaceIdorSecurityIntegrationTest {
                         fleetOwnerA.getUsername());
 
         var profileB =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 secretFleetBName,
                                 ProviderType.COMPANY,
@@ -691,7 +698,8 @@ class MarketplaceIdorSecurityIntegrationTest {
                                 .with(authentication(authCustomerB))
                                 .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"rating\":5,\"comment\":\"Bàn giao tốt\"}"))
+                                .content(
+                                        "{\"rating\":5,\"deliverablesAccepted\":true,\"comment\":\"Bàn giao tốt\"}"))
                 .andExpect(status().isOk());
 
         // =========================================================================

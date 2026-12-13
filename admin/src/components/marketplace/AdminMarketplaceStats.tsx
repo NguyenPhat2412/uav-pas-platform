@@ -17,8 +17,6 @@ import {
 import {BarList, SegmentBar, seriesColors} from '@/components/dashboard/analytics/AdminCharts';
 import {Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {
-    IllustrativeFooterNote,
-    IllustrativeTag,
     MarketplaceErrorPanel,
 } from '@/components/marketplace/MarketplaceShared';
 import {formatMarketplaceVnd} from '@/forms/admin-marketplace-form';
@@ -64,14 +62,14 @@ export function AdminMarketplaceStats() {
 
     const kpis = s
         ? [
-              {key: 'total', label: t('adminCommerce.marketplace.stats.kpiTotalOrders'), value: formatNumber(s.totalOrders), icon: ClipboardList, illustrative: false},
-              {key: 'pendingDispatch', label: t('adminCommerce.marketplace.stats.kpiPendingDispatch'), value: formatNumber(s.pendingDispatchCount), icon: Clock, illustrative: false},
-              {key: 'inFlight', label: t('adminCommerce.marketplace.stats.kpiInFlight'), value: formatNumber(s.inFlightCount), icon: PlaneTakeoff, illustrative: false},
-              {key: 'completed', label: t('adminCommerce.marketplace.stats.kpiCompleted'), value: formatNumber(s.deliveredCount ?? 0), icon: CheckCircle2, illustrative: false},
-              {key: 'providers', label: t('adminCommerce.marketplace.stats.kpiActiveProviders'), value: formatNumber(s.activeProvidersCount), icon: Store, illustrative: false},
-              {key: 'listings', label: t('adminCommerce.marketplace.stats.kpiPublishedListings'), value: formatNumber(s.publishedListingsCount), icon: Boxes, illustrative: false},
-              {key: 'gross', label: t('adminCommerce.marketplace.stats.kpiGrossRevenue'), value: formatMarketplaceVnd(Number(s.illustrativeGrossRevenueVnd ?? 0)), icon: Wallet, illustrative: true},
-              {key: 'fee', label: t('adminCommerce.marketplace.stats.kpiPlatformFee'), value: formatMarketplaceVnd(Number(s.illustrativePlatformFeeVnd ?? 0)), icon: ReceiptText, illustrative: true},
+              {key: 'total', label: t('adminCommerce.marketplace.stats.kpiTotalOrders'), value: formatNumber(s.totalOrders), icon: ClipboardList},
+              {key: 'pendingDispatch', label: t('adminCommerce.marketplace.stats.kpiPendingDispatch'), value: formatNumber(s.pendingDispatchCount), icon: Clock},
+              {key: 'inFlight', label: t('adminCommerce.marketplace.stats.kpiInFlight'), value: formatNumber(s.inFlightCount), icon: PlaneTakeoff},
+              {key: 'completed', label: t('adminCommerce.marketplace.stats.kpiCompleted'), value: formatNumber(s.deliveredCount ?? 0), icon: CheckCircle2},
+              {key: 'providers', label: t('adminCommerce.marketplace.stats.kpiActiveProviders'), value: formatNumber(s.activeProvidersCount), icon: Store},
+              {key: 'listings', label: t('adminCommerce.marketplace.stats.kpiPublishedListings'), value: formatNumber(s.publishedListingsCount), icon: Boxes},
+              {key: 'gross', label: t('adminCommerce.marketplace.stats.kpiGrossRevenue'), value: formatMarketplaceVnd(Number(s.illustrativeGrossRevenueVnd ?? 0)), icon: Wallet},
+              {key: 'fee', label: t('adminCommerce.marketplace.stats.kpiPlatformFee'), value: formatMarketplaceVnd(Number(s.illustrativePlatformFeeVnd ?? 0)), icon: ReceiptText},
           ]
         : [];
 
@@ -188,7 +186,6 @@ export function AdminMarketplaceStats() {
                                         <strong className="text-lg font-bold text-on-surface tabular-nums">
                                             {kpi.value}
                                         </strong>
-                                        {kpi.illustrative && <IllustrativeTag/>}
                                     </div>
                                 </article>
                             );
@@ -233,8 +230,6 @@ export function AdminMarketplaceStats() {
                             </CardContent>
                         </Card>
                     </div>
-
-                    <IllustrativeFooterNote/>
                 </>
             ) : null}
         </div>

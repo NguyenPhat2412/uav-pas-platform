@@ -1,8 +1,9 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
-import {Award, Layers, Package, Plane, Plus, Send, Tag, X} from 'lucide-react-native';
+import {Award, Layers, Package, Plane, Plus, Save, Send, Tag, X} from 'lucide-react-native';
 import {ProviderListingCard} from '@/components/marketplace/provider/ProviderListingCard';
+import {ProviderListingDetailsFields} from '@/components/marketplace/provider/ProviderListingDetailsFields';
 import {ProviderTemplateQuickCard} from '@/components/marketplace/provider/ProviderTemplateQuickCard';
 import {
     Button,
@@ -14,6 +15,7 @@ import {
     Screen,
     SectionTitle,
     TextField,
+    useConfirmDestructive,
 } from '@/components/ui';
 import {GlassSelectCards, GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {
@@ -51,6 +53,7 @@ export function ProviderListingsScreen() {
     const profileQuery = useMyProviderProfile();
     const listingsQuery = useMyProviderListings();
     const mutations = useProviderStudioMutations();
+    const confirmDestructive = useConfirmDestructive();
 
     const [showCreate, setShowCreate] = useState(false);
     const [pullRefreshing, setPullRefreshing] = useState(false);
@@ -117,24 +120,37 @@ export function ProviderListingsScreen() {
         icon: Tag,
     }));
 
-    const submitListing = () => {
+    const submitListing = (submitForReview: boolean) => {
         if (!form.title.trim()) {
             toast.show(t('mobile.provider.listingTitleRequired'), 'error');
             return;
         }
+        const coverImageUrl = form.coverImageUrl?.trim() || undefined;
+        if (coverImageUrl && !/^https:\/\//i.test(coverImageUrl)) {
+            toast.show(t('mobile.provider.coverImageHttpsRequired'), 'error');
+            return;
+        }
+        const savedToast = submitForReview ? null : t('mobile.provider.listingDraftSavedToast');
         const payload: MarketplaceListingUpsertInput = {
             ...form,
             title: form.title.trim(),
             province: form.province.trim() || 'Hà Nội',
-            submitForReview: true,
+            coverImageUrl,
+            submitForReview,
         };
         if (editingId != null) {
             mutations.updateListing.mutate(
                 {id: editingId, payload},
                 {
-                    onSuccess: () => {
+                    onSuccess: saved => {
                         resetForm();
-                        toast.show(t('mobile.provider.listingUpdatedToast'), 'success');
+                        // Visible edits to a PUBLISHED/PAUSED listing send it back to moderation.
+                        toast.show(
+                            saved?.moderationStatus === 'PENDING_REVIEW'
+                                ? t('mobile.provider.listingResubmittedToast')
+                                : (savedToast ?? t('mobile.provider.listingUpdatedToast')),
+                            'success',
+                        );
                     },
                     onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
                 },
@@ -146,7 +162,7 @@ export function ProviderListingsScreen() {
             {
                 onSuccess: () => {
                     resetForm();
-                    toast.show(t('mobile.provider.listingCreatedToast'), 'success');
+                    toast.show(savedToast ?? t('mobile.provider.listingCreatedToast'), 'success');
                 },
                 onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
             },
@@ -269,21 +285,19 @@ export function ProviderListingsScreen() {
                                     onChangeText={val => set('securityDepositVnd', Number(val) || 0)}
                                 />
                             ) : null}
-                            <TextField
-                                label={t('mobile.marketplace.equipmentLabel')} optional
-                                value={form.equipmentSpecs ?? ''}
-                                onChangeText={val => set('equipmentSpecs', val)}
-                            />
-                            <TextField
-                                label={t('mobile.marketplace.deliverablesLabel')} optional
-                                value={form.deliverablesSummary ?? ''}
-                                onChangeText={val => set('deliverablesSummary', val)}
-                            />
+                            <ProviderListingDetailsFields form={form} set={set}/>
                             <Button
                                 icon={Send}
                                 loading={mutations.createListing.isPending || mutations.updateListing.isPending}
                                 label={editingId != null ? t('mobile.provider.saveListingBtn') : t('mobile.provider.publishListingBtn')}
-                                onPress={submitListing}
+                                onPress={() => submitListing(true)}
+                            />
+                            <Button
+                                tone="secondary"
+                                icon={Save}
+                                disabled={mutations.createListing.isPending || mutations.updateListing.isPending}
+                                label={t('mobile.provider.saveDraftBtn')}
+                                onPress={() => submitListing(false)}
                             />
                         </>
                     )}
@@ -315,10 +329,12 @@ export function ProviderListingsScreen() {
                         onEdit={() => startEditing(item)}
                         onTogglePause={() => mutations.toggleListingPause.mutate(item.id)}
                         onDelete={() =>
-                            mutations.deleteListing.mutate(item.id, {
-                                onSuccess: () => toast.show(t('mobile.overnight.listingDeletedToast'), 'info'),
-                                onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
-                            })
+                            confirmDestructive(t('mobile.provider.deleteListingConfirmTitle'), item.title, () =>
+                                mutations.deleteListing.mutate(item.id, {
+                                    onSuccess: () => toast.show(t('mobile.overnight.listingDeletedToast'), 'info'),
+                                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                                }),
+                            )
                         }
                     />
                 ))

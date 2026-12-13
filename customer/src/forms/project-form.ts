@@ -313,8 +313,8 @@ export function formatListingSeoMeta(
     const priceVnd = Number(listing.basePriceVnd || 0);
     const priceSuffix =
         priceVnd > 0
-            ? `${new Intl.NumberFormat('vi-VN').format(Math.round(priceVnd))} ₫ · minh hoạ`
-            : 'Đơn giá minh hoạ';
+            ? `${new Intl.NumberFormat('vi-VN').format(Math.round(priceVnd))} ₫`
+            : 'Liên hệ báo giá';
     const locationPart = listing.province ? ` tại ${listing.province}` : '';
     const baseDesc = rawDesc || `Dịch vụ bay chuyên dụng từ Đối tác đã xác minh UAV PAS${locationPart}.`;
     const combined = `${baseDesc} — ${priceSuffix}`;

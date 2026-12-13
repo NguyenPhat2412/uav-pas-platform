@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {CheckCircle2, CheckSquare, Square, Star} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, FieldLabel, SectionTitle, TextField} from '@/components/ui';
+import {useBilling} from '@/hooks/useCustomerBilling';
 import {useMissionActions, useMissionReview} from '@/hooks/useCustomerMissions';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
@@ -58,8 +59,15 @@ export function CustomerHandoverReviewCard({
     const toast = useToast();
     const query = useMissionReview(missionId, true);
     const actions = useMissionActions();
+    const {invoices} = useBilling();
     const review = query.data;
-    const lockedAccepted = Boolean(review?.reviewed && review.deliverablesAccepted);
+    // shortcut: only the first invoice page is searched (same as MobileMissionMarketplaceCard); paginate if old orders lose the lock.
+    const escrowReleased =
+        invoices.data?.content.find(inv => inv.missionId === missionId)?.escrowStatus === 'RELEASED';
+    // Backend: once escrow is released an existing review is immutable (409 REVIEW_LOCKED) and acceptance cannot be withdrawn.
+    const reviewLocked = escrowReleased && Boolean(review?.reviewed);
+    const lockedAccepted = escrowReleased || Boolean(review?.reviewed && review.deliverablesAccepted);
+    const readOnly = reviewLocked || actions.upsertReview.isPending;
 
     const [overrides, setOverrides] = useState<{
         overall?: number;
@@ -74,7 +82,7 @@ export function CustomerHandoverReviewCard({
         overrides.dataQuality ?? (review?.reviewed ? (review.dataQualityRating ?? review.overallRating ?? 5) : 5);
     const timeliness =
         overrides.timeliness ?? (review?.reviewed ? (review.timelinessRating ?? review.overallRating ?? 5) : 5);
-    const accepted = lockedAccepted ? true : (overrides.accepted ?? (review?.reviewed ? review.deliverablesAccepted : true));
+    const accepted = lockedAccepted || (overrides.accepted ?? (review?.reviewed ? review.deliverablesAccepted === true : true));
     const comment = overrides.comment ?? (review?.reviewed ? (review.comment ?? '') : '');
     const AcceptIcon = accepted ? CheckSquare : Square;
 
@@ -92,7 +100,15 @@ export function CustomerHandoverReviewCard({
             },
             {
                 onSuccess: () => toast.show(t('capabilities.review.savedToast'), 'success'),
-                onError: error => toast.show(missionFormError(error, t), 'error'),
+                onError: error => {
+                    if ((error as { code?: unknown } | null)?.code === 'REVIEW_LOCKED') {
+                        toast.show(t('mobile.escrow.reviewLockedHint'), 'error');
+                        void invoices.refetch();
+                        void query.refetch();
+                        return;
+                    }
+                    toast.show(missionFormError(error, t), 'error');
+                },
             },
         );
     };
@@ -120,19 +136,19 @@ export function CustomerHandoverReviewCard({
             <StarRow
                 label={t('capabilities.review.overallRating')}
                 value={overall}
-                disabled={actions.upsertReview.isPending}
+                disabled={readOnly}
                 onChange={val => setOverrides(prev => ({...prev, overall: val}))}
             />
             <StarRow
                 label={t('capabilities.review.dataQuality')}
                 value={dataQuality}
-                disabled={actions.upsertReview.isPending}
+                disabled={readOnly}
                 onChange={val => setOverrides(prev => ({...prev, dataQuality: val}))}
             />
             <StarRow
                 label={t('capabilities.review.timeliness')}
                 value={timeliness}
-                disabled={actions.upsertReview.isPending}
+                disabled={readOnly}
                 onChange={val => setOverrides(prev => ({...prev, timeliness: val}))}
             />
 
@@ -146,9 +162,11 @@ export function CustomerHandoverReviewCard({
                 <AcceptIcon size={20} color={accepted ? colors.primary : colors.slate}/>
                 <AppText variant="small" style={styles.flex}>{t('capabilities.review.acceptDeliverables')}</AppText>
             </Pressable>
-            {isMarketplace ? (
+            {isMarketplace || reviewLocked ? (
                 <AppText variant="caption">
-                    {lockedAccepted
+                    {reviewLocked
+                        ? t('mobile.escrow.reviewLockedHint')
+                        : lockedAccepted
                         ? t('mobile.escrow.acceptedLockedHint')
                         : accepted
                           ? t('mobile.escrow.acceptReleaseHint')
@@ -161,16 +179,19 @@ export function CustomerHandoverReviewCard({
                 placeholder={t('capabilities.review.commentPlaceholder')}
                 value={comment}
                 onChangeText={val => setOverrides(prev => ({...prev, comment: val}))}
+                editable={!reviewLocked}
                 multiline
                 maxLength={1500}
             />
 
-            <Button
-                label={review?.reviewed ? t('capabilities.review.update') : t('capabilities.review.submit')}
-                icon={CheckCircle2}
-                loading={actions.upsertReview.isPending}
-                onPress={saveReview}
-            />
+            {reviewLocked ? null : (
+                <Button
+                    label={review?.reviewed ? t('capabilities.review.update') : t('capabilities.review.submit')}
+                    icon={CheckCircle2}
+                    loading={actions.upsertReview.isPending}
+                    onPress={saveReview}
+                />
+            )}
         </Card>
     );
 }

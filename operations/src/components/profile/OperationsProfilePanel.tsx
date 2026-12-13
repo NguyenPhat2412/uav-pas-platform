@@ -11,7 +11,7 @@ import {TwoFactorSettingsCard} from '@/components/profile/TwoFactorSettingsCard'
 import {AccountDeletionCard} from '@/components/profile/AccountDeletionCard';
 import {profileError} from '@/forms/profile-form';
 import {useOwnProfile, useUpdateProfile} from '@/hooks/useProfile';
-import {displayLabel} from '@/lib/presentation';
+import {displayLabel, permissionLabel} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -162,7 +162,7 @@ function OperationsProfileWorkspace() {
                             </p>
                             <div className="flex flex-wrap gap-1.5">
                                 {permissionList.map(code => (
-                                    <Badge key={code} variant="outline">{code}</Badge>
+                                    <Badge key={code} variant="outline" title={code}>{permissionLabel(code)}</Badge>
                                 ))}
                             </div>
                         </CardContent>

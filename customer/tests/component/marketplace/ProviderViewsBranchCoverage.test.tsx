@@ -19,6 +19,7 @@ const pm = vi.hoisted(() => ({
     rfqQuery: {data: [] as unknown[]},
     bidsQuery: {data: [] as unknown[]},
     fleetQuery: {data: {uavs: [] as unknown[]}},
+    pilotsQuery: {data: [] as unknown[]},
     respondToOrder: {isPending: false, mutateAsync: vi.fn()},
     startOrder: {isPending: false, mutateAsync: vi.fn()},
     completeOrder: {isPending: false, mutateAsync: vi.fn()},
@@ -62,6 +63,7 @@ vi.mock('@/hooks/useMarketplace', () => ({
     useOpenRfqMissions: () => pm.rfqQuery,
     useMySubmittedBids: () => pm.bidsQuery,
     useMyProviderFleet: () => pm.fleetQuery,
+    useProviderPilots: () => pm.pilotsQuery,
     useProviderOrderActions: () => ({
         respondToOrder: pm.respondToOrder,
         startOrder: pm.startOrder,
@@ -97,6 +99,7 @@ vi.mock('@/components/marketplace/provider/ProviderKycReadinessCard', () => ({
     ProviderKycReadinessCard: () => <div data-testid="kyc-card" />,
 }));
 vi.mock('@/components/marketplace/provider/ProviderDocumentsSection', () => ({
+    documentTypeLabel: (code: string) => `label:${code}`,
     ProviderDocumentsSection: (props: {
         onUploadFile: (f: File) => Promise<unknown>;
         onDiscardUpload?: (id: number) => void;
@@ -109,23 +112,33 @@ vi.mock('@/components/marketplace/provider/ProviderDocumentsSection', () => ({
             <button type="button" data-testid="doc-up" onClick={() => void props.onUploadFile(new File(['a'], 'a.pdf'))}>up</button>
             <button type="button" data-testid="doc-disc" onClick={() => props.onDiscardUpload?.(10)}>disc</button>
             <button type="button" data-testid="doc-url" onClick={() => void props.onGetDocumentDownloadUrl(10)}>url</button>
-            <button type="button" data-testid="doc-add" onClick={() => void props.onAddDocument({title: 'T'})}>add</button>
+            <button type="button" data-testid="doc-add" onClick={() => void props.onAddDocument({title: 'T', mediaAssetId: 10})}>add</button>
             <button type="button" data-testid="doc-del" onClick={() => props.onDeleteDocument(10)}>del</button>
             <button type="button" data-testid="doc-err" onClick={() => props.onError('Doc error')}>err</button>
         </div>
     ),
 }));
 vi.mock('@/components/marketplace/escrow/ProviderDirectOrderCard', () => ({
+    handoverNoteFieldId: (id: number) => `handover-note-${id}`,
     ProviderDirectOrderCard: (props: {
         mission: {id: number};
+        availablePilots: Array<{id: number}>;
+        pilotError?: string;
+        handoverNoteError?: string;
         onSelectUav: (id: number) => void;
+        onSelectPilot: (id: number | undefined) => void;
         onChangeHandoverNote: (v: string) => void;
         onRespond: (accept: boolean) => void;
         onStart: () => void;
         onComplete: () => void;
     }) => (
         <div data-testid={`order-${props.mission.id}`}>
+            <span data-testid="ord-pilots">{props.availablePilots.map(p => p.id).join(',')}</span>
+            <span data-testid="ord-pilot-error">{props.pilotError ?? ''}</span>
+            <span data-testid="ord-note-error">{props.handoverNoteError ?? ''}</span>
             <button type="button" data-testid="ord-uav" onClick={() => props.onSelectUav(9)}>uav</button>
+            <button type="button" data-testid="ord-pilot" onClick={() => props.onSelectPilot(7)}>pilot</button>
+            <button type="button" data-testid="ord-pilot-none" onClick={() => props.onSelectPilot(undefined)}>no pilot</button>
             <button type="button" data-testid="ord-note" onClick={() => props.onChangeHandoverNote('Đã bàn giao')}>note</button>
             <button type="button" data-testid="ord-accept" onClick={() => props.onRespond(true)}>accept</button>
             <button type="button" data-testid="ord-reject" onClick={() => props.onRespond(false)}>reject</button>
@@ -164,6 +177,7 @@ describe('Provider views branch coverage', () => {
         pm.rfqQuery = {data: []};
         pm.bidsQuery = {data: []};
         pm.fleetQuery = {data: {uavs: []}};
+        pm.pilotsQuery = {data: []};
         pm.respondToOrder = {isPending: false, mutateAsync: vi.fn(async () => ({}))};
         pm.startOrder = {isPending: false, mutateAsync: vi.fn(async () => ({}))};
         pm.completeOrder = {isPending: false, mutateAsync: vi.fn(async () => ({}))};
@@ -221,24 +235,24 @@ describe('Provider views branch coverage', () => {
         expect(screen.queryByTestId('listing-form')).toBeNull();
     });
 
-    it('covers ProviderOnboardingView loading, validation, draft/submit save, error, all form inputs, and document callbacks', async () => {
+    it('covers ProviderOnboardingView loading, step 1 validation/draft save, step 2 callbacks, and step 3 gating', async () => {
         // Loading
         pm.profileQuery = {isLoading: true, data: null};
         const rLoad = render(<ProviderOnboardingView />);
         expect(screen.getByLabelText('Đang tải hồ sơ đối tác')).toBeTruthy();
         rLoad.unmount();
 
-        // New profile form
+        // New profile starts on step 1
         pm.profileQuery = {isLoading: false, data: null};
         render(<ProviderOnboardingView />);
-        // Save with empty displayName/province -> validation error
+        expect(screen.getByRole('button', {name: /Thông tin đối tác/}).getAttribute('aria-current')).toBe('step');
+        expect((screen.getByRole('button', {name: /Giấy tờ/}) as HTMLButtonElement).disabled).toBe(true);
         fireEvent.click(screen.getByText('Lưu bản nháp'));
         expect(screen.getByRole('alert').textContent).toContain('Tên thương hiệu');
 
         // Fill all inputs
         fireEvent.change(screen.getByPlaceholderText('SkySurvey JSC'), {target: {value: 'Sky UAV'}});
         fireEvent.change(document.querySelector('select')!, {target: {value: 'INDIVIDUAL'}});
-        fireEvent.change(screen.getByPlaceholderText('0109xxxxxx'), {target: {value: '0123456789'}});
         fireEvent.change(screen.getByPlaceholderText('VN-UAV-CERT-2026'), {target: {value: 'CERT-1'}});
         fireEvent.change(screen.getByPlaceholderText('Hà Nội, TP. Hồ Chí Minh...'), {target: {value: 'Hà Nội'}});
         fireEvent.change(document.querySelector('input[type="number"]')!, {target: {value: '100'}});
@@ -248,25 +262,68 @@ describe('Provider views branch coverage', () => {
         fireEvent.change(screen.getByPlaceholderText('1903xxxxxxxx'), {target: {value: '99998888'}});
         fireEvent.change(screen.getByPlaceholderText('CONG TY CP SKYSURVEY'), {target: {value: 'NGUYEN VAN A'}});
 
-        // Save draft error -> Save draft success -> Submit for review success
+        // Save draft error -> success
         pm.upsertProfile.mutateAsync.mockRejectedValueOnce(new Error('Save KYC fail')).mockResolvedValue({});
         fireEvent.click(screen.getByText('Lưu bản nháp'));
         await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Save KYC fail'));
-
         fireEvent.click(screen.getByText('Lưu bản nháp'));
         await waitFor(() => expect(screen.getByRole('status').textContent).toContain('bản nháp'));
+        expect(pm.upsertProfile.mutateAsync).toHaveBeenLastCalledWith(expect.objectContaining({displayName: 'Sky UAV', submitForReview: false}));
 
-        fireEvent.click(screen.getByText(/Lưu & Gửi duyệt KYC/));
-        await waitFor(() => expect(screen.getByRole('status').textContent).toContain('xét duyệt'));
-
-        // Trigger all ProviderDocumentsSection callbacks
+        // Save & continue -> step 2 with document callbacks wired
+        fireEvent.click(screen.getByText('Lưu & tiếp tục'));
+        await waitFor(() => expect(screen.getByTestId('doc-section')).toBeTruthy());
         fireEvent.click(screen.getByTestId('doc-up'));
         fireEvent.click(screen.getByTestId('doc-disc'));
         fireEvent.click(screen.getByTestId('doc-url'));
         fireEvent.click(screen.getByTestId('doc-add'));
         fireEvent.click(screen.getByTestId('doc-del'));
+        expect(pm.addDocument.mutateAsync).toHaveBeenCalledWith({title: 'T', mediaAssetId: 10});
+        expect(pm.deleteDocument.mutate).toHaveBeenCalledWith(10);
         fireEvent.click(screen.getByTestId('doc-err'));
         expect(screen.getByRole('alert').textContent).toBe('Doc error');
+
+        // Step 3: nothing uploaded and no tax ID -> submit disabled, missing items listed
+        fireEvent.click(screen.getByText('Tiếp tục'));
+        expect(screen.getByText('Mã số thuế / CCCD (Bước 1)')).toBeTruthy();
+        expect(screen.getByText('label:IDENTITY_CARD')).toBeTruthy();
+        expect((screen.getByRole('button', {name: 'Gửi duyệt hồ sơ'}) as HTMLButtonElement).disabled).toBe(true);
+        fireEvent.click(screen.getByText('Bổ sung giấy tờ'));
+        expect(screen.getByTestId('doc-section')).toBeTruthy();
+        fireEvent.click(screen.getByText('Quay lại'));
+        expect(screen.getByPlaceholderText('SkySurvey JSC')).toBeTruthy();
+    });
+
+    it('enables "Gửi duyệt hồ sơ" only when the tax ID is set and every required type has a non-rejected document', async () => {
+        const required = ['IDENTITY_CARD', 'PILOT_CERTIFICATE', 'UAV_REGISTRATION', 'INSURANCE_POLICY', 'PLATFORM_FEE_AGREEMENT'];
+        const docs = required.map((code, i) => ({id: i + 1, documentType: code, title: code, status: i === 0 ? 'APPROVED' : 'PENDING'}));
+        const base = {id: 1, displayName: 'Sky', providerType: 'INDIVIDUAL', province: 'Hà Nội', serviceRadiusKm: 60, verificationStatus: 'DRAFT'};
+
+        // One required type only has a rejected file -> still blocked, flagged for resubmission.
+        pm.profileQuery = {isLoading: false, data: {...base, taxOrIdNumber: '001', documents: [...docs.slice(1), {id: 9, documentType: 'IDENTITY_CARD', title: 'x', status: 'REJECTED'}]}};
+        const r1 = render(<ProviderOnboardingView />);
+        fireEvent.click(screen.getByRole('button', {name: /Xem lại & gửi duyệt/}));
+        expect(screen.getByText(/label:IDENTITY_CARD.*bị từ chối, cần nộp lại/)).toBeTruthy();
+        expect((screen.getByRole('button', {name: 'Gửi duyệt hồ sơ'}) as HTMLButtonElement).disabled).toBe(true);
+        r1.unmount();
+
+        // All docs, no tax ID -> blocked
+        pm.profileQuery = {isLoading: false, data: {...base, taxOrIdNumber: '', documents: docs}};
+        const r2 = render(<ProviderOnboardingView />);
+        expect((screen.getByRole('button', {name: 'Gửi duyệt hồ sơ'}) as HTMLButtonElement).disabled).toBe(true);
+        r2.unmount();
+
+        // Complete dossier opens on step 3 and submits for review
+        pm.profileQuery = {isLoading: false, data: {...base, taxOrIdNumber: '001099000123', documents: docs}};
+        render(<ProviderOnboardingView />);
+        expect(screen.getByText('Hồ sơ đã đủ điều kiện gửi duyệt.')).toBeTruthy();
+        const submit = screen.getByRole('button', {name: 'Gửi duyệt hồ sơ'}) as HTMLButtonElement;
+        expect(submit.disabled).toBe(false);
+        fireEvent.click(submit);
+        await waitFor(() => expect(screen.getByText('Đang chờ admin duyệt')).toBeTruthy());
+        expect(pm.upsertProfile.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({submitForReview: true, taxOrIdNumber: '001099000123'}));
+        expect(screen.getByText(/Bạn sẽ nhận thông báo khi giấy tờ được duyệt hoặc cần bổ sung/)).toBeTruthy();
+        expect(screen.queryByRole('button', {name: 'Gửi duyệt hồ sơ'})).toBeNull();
     });
 
     it('covers ProviderOrdersView (no profile, empty orders, respond accept/reject/error, start error, complete validation/success/error, RFQ tab)', async () => {
@@ -299,12 +356,14 @@ describe('Provider views branch coverage', () => {
         fireEvent.click(screen.getByTestId('ord-start'));
         await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Start err'));
 
-        // Complete without note -> validation error
+        // Complete without note -> inline validation error on the note field, not the page alert
         fireEvent.click(screen.getByTestId('ord-complete'));
-        expect(screen.getByRole('alert').textContent).toContain('biên bản');
+        expect(screen.getByTestId('ord-note-error').textContent).toContain('biên bản');
+        expect(pm.completeOrder.mutateAsync).not.toHaveBeenCalled();
 
         // Fill note -> complete error -> complete success
         fireEvent.click(screen.getByTestId('ord-note'));
+        expect(screen.getByTestId('ord-note-error').textContent).toBe('');
         fireEvent.click(screen.getByTestId('ord-complete'));
         await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Comp err'));
         fireEvent.click(screen.getByTestId('ord-complete'));
@@ -316,6 +375,48 @@ describe('Provider views branch coverage', () => {
         expect(pm.submitBid.mutateAsync).toHaveBeenCalled();
         fireEvent.click(screen.getByRole('tab', {name: /Đơn đặt trực tiếp/}));
         expect(screen.getByTestId('order-50')).toBeTruthy();
+    });
+
+    it('sends the chosen AVAILABLE pilot as pilotId and shows pilot conflicts beside the picker', async () => {
+        pm.profileQuery.data = {id: 1};
+        pm.ordersQuery.data = [{id: 60}];
+        pm.pilotsQuery.data = [
+            {id: 7, fullName: 'An', licenseNumber: 'VN-1', status: 'AVAILABLE'},
+            {id: 8, fullName: 'Bình', status: 'IN_FLIGHT'},
+        ];
+        const conflict = Object.assign(new Error('Conflict'), {
+            code: 'OPERATOR_TIME_CONFLICT',
+            fields: {pilotId: 'Chủ đội bay đã có lịch bay khác trùng khung giờ này.'},
+        });
+        pm.respondToOrder.mutateAsync.mockRejectedValueOnce(conflict).mockResolvedValue({});
+        render(<ProviderOrdersView />);
+
+        expect(screen.getByTestId('ord-pilots').textContent).toBe('7');
+
+        // No pilot picked -> owner flies it: pilotId omitted; conflict lands next to the picker
+        fireEvent.click(screen.getByTestId('ord-accept'));
+        await waitFor(() => expect(screen.getByTestId('ord-pilot-error').textContent).toContain('trùng khung giờ'));
+        expect(pm.respondToOrder.mutateAsync).toHaveBeenLastCalledWith({
+            missionId: 60,
+            payload: expect.objectContaining({accept: true, pilotId: undefined}),
+        });
+        expect(screen.queryByRole('alert')).toBeNull();
+
+        // Picking a pilot clears the error and is sent as pilotId
+        fireEvent.click(screen.getByTestId('ord-pilot'));
+        expect(screen.getByTestId('ord-pilot-error').textContent).toBe('');
+        fireEvent.click(screen.getByTestId('ord-accept'));
+        await waitFor(() => expect(pm.respondToOrder.mutateAsync).toHaveBeenLastCalledWith({
+            missionId: 60,
+            payload: expect.objectContaining({accept: true, pilotId: 7}),
+        }));
+
+        // Declining never sends a pilot
+        fireEvent.click(screen.getByTestId('ord-reject'));
+        await waitFor(() => expect(pm.respondToOrder.mutateAsync).toHaveBeenLastCalledWith({
+            missionId: 60,
+            payload: expect.objectContaining({accept: false, pilotId: undefined}),
+        }));
     });
 
     it('covers ProviderWalletView (no profile, loading, missing bank, min/max/available validation, quick buttons, error & success payout)', async () => {

@@ -35,6 +35,7 @@ import com.uav.platform.entity.ServiceOffering;
 import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.EquipmentStatus;
 import com.uav.platform.enums.EquipmentType;
+import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.ProviderPilotStatus;
 import com.uav.platform.enums.ProviderVerificationStatus;
@@ -508,5 +509,82 @@ class MarketplaceProviderFleetServiceImplTest {
                 mResp,
                 service.assignOrder(
                         500L, new ProviderOrderAssignRequest(null, null, 12L, null), "owner"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void deleteListingRejectsOpenOrdersAndSoftDeletesOtherwise() {
+        ProviderProfile prof = verifiedProvider(1L, "owner");
+        when(providers.findByUserUsername("owner")).thenReturn(Optional.of(prof));
+        MarketplaceListing listing = new MarketplaceListing();
+        listing.setId(70L);
+        listing.setSlug("survey-70");
+        listing.setProvider(prof);
+        listing.setModerationStatus(ListingModerationStatus.PUBLISHED);
+        when(listings.findWithDetailsById(70L)).thenReturn(Optional.of(listing));
+
+        when(missions.exists(any(com.uav.platform.dao.base.HibernateSpecification.class)))
+                .thenReturn(true);
+        SystemException open =
+                assertThrows(SystemException.class, () -> service.deleteListing(70L, "owner"));
+        assertEquals("LISTING_HAS_OPEN_ORDERS", open.getCode());
+        assertFalse(listing.isDeleted());
+        verify(listings, never()).save(any());
+
+        when(missions.exists(any(com.uav.platform.dao.base.HibernateSpecification.class)))
+                .thenReturn(false);
+        service.deleteListing(70L, "owner");
+        assertTrue(listing.isDeleted());
+        assertEquals(ListingModerationStatus.PAUSED, listing.getModerationStatus());
+    }
+
+    @Test
+    void pilotLicenseIsRequiredAndEmailValidated() {
+        try (var factory = jakarta.validation.Validation.buildDefaultValidatorFactory()) {
+            var validator = factory.getValidator();
+            var noLicense =
+                    validator.validate(
+                            new ProviderPilotUpsertRequest(
+                                    null,
+                                    null,
+                                    "Pilot A",
+                                    "not-an-email",
+                                    null,
+                                    " ",
+                                    null,
+                                    null,
+                                    null));
+            assertEquals(
+                    java.util.Set.of("licenseNumber", "email"),
+                    noLicense.stream()
+                            .map(v -> v.getPropertyPath().toString())
+                            .collect(java.util.stream.Collectors.toSet()));
+            assertTrue(
+                    validator
+                            .validate(
+                                    new ProviderPilotUpsertRequest(
+                                            null, null, "Pilot A", null, null, "LIC-1", null, null,
+                                            null))
+                            .isEmpty());
+        }
+
+        ProviderProfile prof = verifiedProvider(1L, "owner");
+        when(providers.findByUserUsername("owner")).thenReturn(Optional.of(prof));
+        ProviderPilot pilot = new ProviderPilot();
+        pilot.setId(301L);
+        pilot.setProvider(prof);
+        pilot.setLicenseNumber("LIC-1");
+        when(pilots.findByIdAndProviderIdAndDeletedFalse(301L, 1L)).thenReturn(Optional.of(pilot));
+        SystemException cleared =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.updatePilot(
+                                        301L,
+                                        new ProviderPilotPatchRequest(
+                                                null, null, null, "  ", null, null, null),
+                                        "owner"));
+        assertEquals("licenseNumber", cleared.getField());
+        assertEquals("LIC-1", pilot.getLicenseNumber());
     }
 }

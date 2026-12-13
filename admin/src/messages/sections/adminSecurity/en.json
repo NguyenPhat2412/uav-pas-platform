@@ -185,6 +185,8 @@
       },
       "names": {
         "app_jwt_secret": "JWT signing key",
+        "app_crypto_aes_secret": "PII encryption key (AES)",
+        "app_storage_signing_secret": "Storage URL signing key",
         "app_billing_ipn_secret": "Payment IPN secret",
         "app_ai_router_secret": "AI router encryption key",
         "app_storage_access_key": "Storage access key",
@@ -224,6 +226,14 @@
           "jwt": {
             "title": "JWT key (APP_JWT_SECRET)",
             "body": "Ends all sessions. Re-enter AI key if APP_AI_ROUTER_SECRET is unset."
+          },
+          "cryptoAes": {
+            "title": "AES key (APP_CRYPTO_AES_SECRET)",
+            "body": "Encrypts personal data (PII) at rest. Do not swap it in place: existing data would become unreadable. Keep the old key for decryption, re-encrypt everything with the new key, then retire the old one."
+          },
+          "storageSigning": {
+            "title": "Storage URL signing key (APP_STORAGE_SIGNING_SECRET)",
+            "body": "Signs media download URLs. Rotating it invalidates every outstanding signed link; users need to reload to get fresh links."
           },
           "billingIpn": {
             "title": "IPN secret (APP_BILLING_IPN_SECRET)",

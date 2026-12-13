@@ -3,6 +3,7 @@ import {
     mobileMarketplaceApi,
     type CreateListingFromTemplateInput,
     type ProviderOrderAssignInput,
+    type ProviderOrderRespondInput,
     type ProviderPilot,
     type ProviderPilotStatus,
     type ProviderPilotUpsertInput,
@@ -17,7 +18,6 @@ import type {
     ProviderDocumentInput,
     ProviderEquipmentCreateInput,
     ProviderOnboardingInput,
-    ProviderOrderActionInput,
     ProviderOrderCompleteInput,
     ProviderUavCreateInput,
 } from '@/shared/types/marketplace.types';
@@ -25,6 +25,7 @@ import type {
 export type {
     CreateListingFromTemplateInput,
     ProviderOrderAssignInput,
+    ProviderOrderRespondInput,
     ProviderPilot,
     ProviderPilotStatus,
     ProviderPilotUpsertInput,
@@ -202,7 +203,7 @@ export function useProviderStudioMutations() {
                 payload,
             }: {
                 missionId: number;
-                payload: ProviderOrderActionInput;
+                payload: ProviderOrderRespondInput;
             }) => mobileMarketplaceApi.respondToOrder(missionId, payload),
             onSettled: refresh,
         }),

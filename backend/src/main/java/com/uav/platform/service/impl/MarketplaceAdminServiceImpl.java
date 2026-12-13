@@ -11,6 +11,7 @@ import com.uav.platform.dao.IProviderWalletDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.IWalletTransactionDao;
 import com.uav.platform.dao.base.HibernateSpecification;
+import com.uav.platform.dto.record.ObjectStream;
 import com.uav.platform.dto.request.ListingModerationRequest;
 import com.uav.platform.dto.request.PayoutProcessRequest;
 import com.uav.platform.dto.request.ProviderDocumentModerationRequest;
@@ -20,6 +21,7 @@ import com.uav.platform.dto.response.ProviderDocumentResponse;
 import com.uav.platform.dto.response.ProviderPayoutResponse;
 import com.uav.platform.dto.response.ProviderProfileResponse;
 import com.uav.platform.entity.MarketplaceListing;
+import com.uav.platform.entity.MediaAsset;
 import com.uav.platform.entity.ProviderDocument;
 import com.uav.platform.entity.ProviderPayout;
 import com.uav.platform.entity.ProviderProfile;
@@ -35,18 +37,28 @@ import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MarketplaceAdminService;
+import com.uav.platform.service.ObjectStorageService;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -71,6 +83,9 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private NotificationEventOperations notificationEvents;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.springframework.beans.factory.ObjectProvider<ObjectStorageService> objectStorage;
+
     private void notifyProvider(
             ProviderProfile provider,
             String title,
@@ -78,9 +93,8 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
             com.uav.platform.enums.NotificationType type,
             String refType,
             Long refId) {
-        if (provider == null
-                || provider.getUser() == null
-                || provider.getUser().getId() == null) return;
+        if (provider == null || provider.getUser() == null || provider.getUser().getId() == null)
+            return;
         if (notificationEvents != null) {
             notificationEvents.notifyUser(
                     provider.getUser().getId(), title, content, type, refType, refId);
@@ -152,6 +166,7 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 documents
                         .findByIdAndProviderId(documentId, providerId)
                         .orElseThrow(() -> SystemException.notFound("DOCUMENT_NOT_FOUND"));
+        requireNotSelf(provider, adminUsername);
         String cleanNote = trimOrNull(request.reviewerNote());
         if (request.status() == ProviderDocumentStatus.REJECTED && cleanNote == null) {
             throw SystemException.badRequest(
@@ -171,20 +186,102 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                         + saved.getDocumentType().name()
                         + ",status="
                         + saved.getStatus().name());
-        String detail =
-                saved.getTitle()
-                        + " ("
-                        + saved.getStatus().name()
-                        + ")"
-                        + (saved.getReviewerNote() != null ? " — " + saved.getReviewerNote() : "");
-        notifyProvider(
-                provider,
-                "Thẩm định hồ sơ pháp lý",
-                detail,
-                com.uav.platform.enums.NotificationType.SYSTEM,
-                "PROVIDER",
-                provider.getId());
+        String label =
+                MarketplaceProviderOperations.documentLabels(
+                        List.of(saved.getDocumentType().name()));
+        if (saved.getStatus() == ProviderDocumentStatus.APPROVED) {
+            notifyProvider(
+                    provider,
+                    "Giấy tờ đã được duyệt: " + label,
+                    "\""
+                            + saved.getTitle()
+                            + "\" đã được quản trị viên duyệt."
+                            + noteSuffix(saved.getReviewerNote()),
+                    com.uav.platform.enums.NotificationType.SYSTEM,
+                    "PROVIDER",
+                    provider.getId());
+        } else if (saved.getStatus() == ProviderDocumentStatus.REJECTED) {
+            notifyProvider(
+                    provider,
+                    "Giấy tờ cần nộp lại: " + label,
+                    reasonOrDefault(saved.getReviewerNote(), "")
+                            + " Vui lòng tải lại ảnh hoặc tệp PDF của giấy tờ trong hồ sơ đối tác.",
+                    com.uav.platform.enums.NotificationType.SYSTEM,
+                    "PROVIDER",
+                    provider.getId());
+        }
         return mapper.toDocumentResponse(saved);
+    }
+
+    @Override
+    public ResponseEntity<StreamingResponseBody> streamProviderDocumentFile(
+            Long providerId, Long documentId, String adminUsername) {
+        ProviderDocument doc =
+                documents
+                        .findByIdAndProviderId(documentId, providerId)
+                        .orElseThrow(() -> SystemException.notFound("DOCUMENT_NOT_FOUND"));
+        MediaAsset media = doc.getMediaAsset();
+        if (media == null
+                || media.isDeleted()
+                || !media.isConfirmed()
+                || !StringUtils.hasText(media.getObjectKey())) {
+            throw SystemException.notFound(
+                    "Giấy tờ này không có tệp lưu trên hệ thống.", "DOCUMENT_FILE_NOT_STORED");
+        }
+        ObjectStorageService storage =
+                objectStorage == null ? null : objectStorage.getIfAvailable();
+        if (storage == null) {
+            throw SystemException.serviceUnavailable(
+                    "Kho lưu trữ tệp chưa sẵn sàng.", "STORAGE_UNAVAILABLE");
+        }
+        audit.record(
+                null,
+                adminUsername,
+                AuditAction.DOWNLOAD,
+                "PROVIDER_DOCUMENT",
+                doc.getId().toString(),
+                media.getObjectKey());
+        ObjectStream stream;
+        try {
+            stream = storage.openStream(media.getObjectKey(), null);
+        } catch (RuntimeException ex) {
+            throw SystemException.serviceUnavailable(
+                    "Không thể đọc tệp giấy tờ từ kho lưu trữ.", "DOCUMENT_FILE_UNAVAILABLE");
+        }
+
+        String contentType =
+                media.getContentType() == null
+                        ? ""
+                        : media.getContentType().trim().toLowerCase(java.util.Locale.ROOT);
+        // Only the KYC whitelist may render inline; anything else is forced to a download.
+        boolean previewable =
+                ProviderDocumentMediaServiceImpl.ALLOWED_KYC_MIME.contains(contentType);
+        String fileName =
+                StringUtils.hasText(media.getOriginalName())
+                        ? media.getOriginalName()
+                        : "document-" + doc.getId();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(
+                previewable
+                        ? org.springframework.http.MediaType.parseMediaType(contentType)
+                        : org.springframework.http.MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDisposition(
+                (previewable ? ContentDisposition.inline() : ContentDisposition.attachment())
+                        .filename(fileName, StandardCharsets.UTF_8)
+                        .build());
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.setCacheControl("private, no-store");
+        long length = stream.contentLength() >= 0 ? stream.contentLength() : media.getSize();
+        if (length >= 0) {
+            headers.setContentLength(length);
+        }
+        StreamingResponseBody body =
+                out -> {
+                    try (ObjectStream s = stream) {
+                        s.body().transferTo(out);
+                    }
+                };
+        return new ResponseEntity<>(body, headers, HttpStatus.OK);
     }
 
     @Override
@@ -194,24 +291,30 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 providers
                         .findById(providerId)
                         .orElseThrow(() -> SystemException.notFound("PROVIDER_NOT_FOUND"));
+        requireNotSelf(provider, adminUsername);
+        ProviderVerificationStatus from = provider.getVerificationStatus();
+        if (!PROVIDER_TRANSITIONS.getOrDefault(from, Set.of()).contains(request.status())) {
+            throw SystemException.conflict(
+                    "Không thể chuyển hồ sơ đối tác từ \""
+                            + providerStatusLabel(from)
+                            + "\" sang \""
+                            + providerStatusLabel(request.status())
+                            + "\".",
+                    "INVALID_PROVIDER_TRANSITION");
+        }
+        if (request.status() == ProviderVerificationStatus.VERIFIED
+                && from != ProviderVerificationStatus.VERIFIED) {
+            requireVerifiable(provider);
+        }
         provider.setVerificationStatus(request.status());
         provider.setReviewNote(trimOrNull(request.reviewNote()));
         if (request.commissionRateOverride() != null) {
             provider.setCommissionRateOverride(request.commissionRateOverride());
         }
         if (request.status() == ProviderVerificationStatus.VERIFIED) {
-            provider.setVerifiedAt(LocalDateTime.now());
-            provider.setVerifiedBy(adminUsername);
-            List<ProviderDocument> docs =
-                    documents.findByProviderIdOrderByCreatedAtDesc(provider.getId());
-            for (ProviderDocument doc : docs) {
-                if (doc.getStatus() == ProviderDocumentStatus.PENDING) {
-                    doc.setStatus(ProviderDocumentStatus.APPROVED);
-                    if (provider.getReviewNote() != null) {
-                        doc.setReviewerNote(truncate(provider.getReviewNote(), 500));
-                    }
-                    documents.save(doc);
-                }
+            if (from != ProviderVerificationStatus.VERIFIED) {
+                provider.setVerifiedAt(LocalDateTime.now());
+                provider.setVerifiedBy(adminUsername);
             }
             if (wallets.findByProviderId(provider.getId()).isEmpty()) {
                 ProviderWallet wallet = new ProviderWallet();
@@ -233,13 +336,7 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 "PROVIDER_PROFILE",
                 saved.getId().toString(),
                 request.status().name());
-        notifyProvider(
-                saved,
-                "Cập nhật hồ sơ Đối tác KYC",
-                "Trạng thái hồ sơ " + saved.getDisplayName() + ": " + request.status().name(),
-                com.uav.platform.enums.NotificationType.SYSTEM,
-                "PROVIDER",
-                saved.getId());
+        notifyProviderStatus(saved, from, request.status());
         return mapper.toProfileResponse(
                 saved, documents.findByProviderIdOrderByCreatedAtDesc(saved.getId()));
     }
@@ -265,6 +362,19 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
         MarketplaceListing listing =
                 listings.findWithDetailsById(listingId)
                         .orElseThrow(() -> SystemException.notFound("LISTING_NOT_FOUND"));
+        if (listing.getProvider() != null) {
+            requireNotSelf(listing.getProvider(), adminUsername);
+        }
+        ListingModerationStatus from = listing.getModerationStatus();
+        if (!LISTING_TRANSITIONS.getOrDefault(from, Set.of()).contains(request.status())) {
+            throw SystemException.conflict(
+                    "Không thể chuyển tin đăng từ \""
+                            + listingStatusLabel(from)
+                            + "\" sang \""
+                            + listingStatusLabel(request.status())
+                            + "\".",
+                    "INVALID_LISTING_TRANSITION");
+        }
         if (request.status() == ListingModerationStatus.PUBLISHED
                 && listing.getProvider() != null
                 && listing.getProvider().getVerificationStatus()
@@ -286,14 +396,92 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 "MARKETPLACE_LISTING",
                 saved.getId().toString(),
                 request.status().name());
+        notifyListingStatus(saved, from, request.status());
+        return mapper.toListingResponse(saved);
+    }
+
+    private void notifyProviderStatus(
+            ProviderProfile provider,
+            ProviderVerificationStatus from,
+            ProviderVerificationStatus to) {
+        String note = provider.getReviewNote();
+        String title;
+        String body;
+        switch (to) {
+            case VERIFIED -> {
+                if (from == ProviderVerificationStatus.VERIFIED)
+                    return; // note/commission edit only
+                title = "Hồ sơ đối tác đã được xác minh";
+                body =
+                        "Tài khoản đối tác đã được kích hoạt và ví đối soát đã mở. Bạn có thể đăng gian hàng dịch vụ và nhận đơn."
+                                + noteSuffix(note);
+            }
+            case REJECTED -> {
+                title = "Hồ sơ đối tác cần bổ sung";
+                body =
+                        reasonOrDefault(note, "Vui lòng cập nhật hồ sơ và gửi lại để thẩm định.")
+                                + (from == ProviderVerificationStatus.VERIFIED
+                                        ? " Các gian hàng tạm ẩn cho đến khi hồ sơ được xác minh lại."
+                                        : "");
+            }
+            case SUSPENDED -> {
+                title = "Tài khoản đối tác bị tạm khoá";
+                body =
+                        reasonOrDefault(note, "Vui lòng liên hệ quản trị viên.")
+                                + " Các gian hàng đang hiển thị đã được tạm ẩn.";
+            }
+            default -> {
+                return;
+            }
+        }
         notifyProvider(
-                saved.getProvider(),
-                "Kiểm duyệt gói dịch vụ: " + saved.getTitle(),
-                "Trạng thái mới: " + request.status().name(),
+                provider,
+                title,
+                body,
+                com.uav.platform.enums.NotificationType.SYSTEM,
+                "PROVIDER",
+                provider.getId());
+    }
+
+    private void notifyListingStatus(
+            MarketplaceListing listing, ListingModerationStatus from, ListingModerationStatus to) {
+        String note = listing.getModerationNote();
+        String title;
+        String body;
+        switch (to) {
+            case PUBLISHED -> {
+                if (from == ListingModerationStatus.PUBLISHED) return; // featured toggle only
+                title = "Gian hàng đã được duyệt và đang hiển thị: " + listing.getTitle();
+                body = "Khách hàng đã có thể tìm thấy và đặt dịch vụ này." + noteSuffix(note);
+            }
+            case REJECTED -> {
+                title = "Gian hàng bị từ chối: " + listing.getTitle();
+                body =
+                        reasonOrDefault(note, "Gian hàng chưa đạt yêu cầu kiểm duyệt.")
+                                + " Vui lòng chỉnh sửa và gửi duyệt lại.";
+            }
+            case PAUSED -> {
+                title = "Gian hàng tạm ẩn: " + listing.getTitle();
+                body =
+                        reasonOrDefault(note, "Gian hàng đã được quản trị viên tạm ẩn.")
+                                + " Khách hàng tạm thời không thấy gian hàng này.";
+            }
+            default -> {
+                return;
+            }
+        }
+        notifyProvider(
+                listing.getProvider(),
+                title,
+                body,
                 com.uav.platform.enums.NotificationType.SYSTEM,
                 "LISTING",
-                saved.getId());
-        return mapper.toListingResponse(saved);
+                listing.getId());
+    }
+
+    private static String reasonOrDefault(String note, String fallback) {
+        if (note == null) return fallback;
+        return "Lý do: " + note + (note.matches(".*[.!?]$") ? "" : ".");
     }
 
     @Override
@@ -344,6 +532,13 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                                 "Nhập mã giao dịch ngân hàng (UNC) khi xác nhận đã chuyển khoản.")
                         .at("bankTransferRef");
             }
+            if (payouts.existsByBankTransferRefIgnoreCaseAndStatusAndIdNot(
+                    request.bankTransferRef().trim(), PayoutStatus.PAID, payout.getId())) {
+                throw SystemException.conflict(
+                                "Mã giao dịch ngân hàng (UNC) này đã được dùng cho một lệnh rút tiền khác.",
+                                "DUPLICATE_BANK_TRANSFER_REF")
+                        .at("bankTransferRef");
+            }
             payout.setStatus(PayoutStatus.PAID);
             payout.setBankTransferRef(request.bankTransferRef().trim());
             wallet.setTotalWithdrawnVnd(wallet.getTotalWithdrawnVnd().add(amount));
@@ -358,6 +553,12 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                             + payout.getBankTransferRef()
                             + ")");
         } else {
+            if (payout.getAdminNote() == null) {
+                throw SystemException.badRequest(
+                                "Nhập lý do từ chối lệnh rút tiền để thông báo cho đối tác.",
+                                "VALIDATION_ERROR")
+                        .at("adminNote");
+            }
             payout.setStatus(PayoutStatus.REJECTED);
             wallet.setAvailableBalanceVnd(wallet.getAvailableBalanceVnd().add(amount));
 
@@ -389,6 +590,115 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
                 "PAYOUT",
                 saved.getId());
         return mapper.toPayoutResponse(saved);
+    }
+
+    /**
+     * Admin-driven provider transitions. PENDING_REVIEW is only entered by the provider
+     * (re)submitting; self-loops allow note/commission updates without a status change.
+     */
+    private static final Map<ProviderVerificationStatus, Set<ProviderVerificationStatus>>
+            PROVIDER_TRANSITIONS =
+                    Map.of(
+                            ProviderVerificationStatus.PENDING_REVIEW,
+                                    Set.of(
+                                            ProviderVerificationStatus.VERIFIED,
+                                            ProviderVerificationStatus.REJECTED),
+                            ProviderVerificationStatus.REJECTED,
+                                    Set.of(
+                                            ProviderVerificationStatus.REJECTED,
+                                            ProviderVerificationStatus.VERIFIED),
+                            ProviderVerificationStatus.VERIFIED,
+                                    Set.of(
+                                            ProviderVerificationStatus.VERIFIED,
+                                            ProviderVerificationStatus.SUSPENDED,
+                                            ProviderVerificationStatus.REJECTED),
+                            ProviderVerificationStatus.SUSPENDED,
+                                    Set.of(
+                                            ProviderVerificationStatus.SUSPENDED,
+                                            ProviderVerificationStatus.VERIFIED,
+                                            ProviderVerificationStatus.REJECTED));
+
+    /** REJECTED/DRAFT listings must be resubmitted (PENDING_REVIEW) by the provider first. */
+    private static final Map<ListingModerationStatus, Set<ListingModerationStatus>>
+            LISTING_TRANSITIONS =
+                    Map.of(
+                            ListingModerationStatus.PENDING_REVIEW,
+                                    Set.of(
+                                            ListingModerationStatus.PUBLISHED,
+                                            ListingModerationStatus.REJECTED),
+                            ListingModerationStatus.PUBLISHED,
+                                    Set.of(
+                                            ListingModerationStatus.PUBLISHED,
+                                            ListingModerationStatus.PAUSED,
+                                            ListingModerationStatus.REJECTED),
+                            ListingModerationStatus.PAUSED,
+                                    Set.of(
+                                            ListingModerationStatus.PAUSED,
+                                            ListingModerationStatus.PUBLISHED,
+                                            ListingModerationStatus.REJECTED),
+                            ListingModerationStatus.REJECTED,
+                                    Set.of(ListingModerationStatus.REJECTED));
+
+    private static void requireNotSelf(ProviderProfile provider, String adminUsername) {
+        if (provider.getUser() != null
+                && adminUsername != null
+                && adminUsername.equalsIgnoreCase(provider.getUser().getUsername())) {
+            throw SystemException.forbidden(
+                    "Không được tự thẩm định hồ sơ hoặc tin đăng của chính mình.",
+                    "SELF_MODERATION_FORBIDDEN");
+        }
+    }
+
+    private void requireVerifiable(ProviderProfile provider) {
+        List<ProviderDocument> docs =
+                documents.findByProviderIdOrderByCreatedAtDesc(provider.getId());
+        List<String> missing =
+                MarketplaceProviderOperations.missingRequiredDocuments(provider, docs);
+        if (!missing.isEmpty()) {
+            throw SystemException.conflict(
+                    "Đối tác còn thiếu hồ sơ pháp lý bắt buộc: "
+                            + MarketplaceProviderOperations.documentLabels(missing),
+                    "REQUIRED_DOCUMENTS_MISSING");
+        }
+        List<String> unapproved =
+                MarketplaceProviderOperations.unapprovedRequiredDocuments(provider, docs);
+        if (!unapproved.isEmpty()) {
+            throw SystemException.conflict(
+                    "Vui lòng duyệt từng hồ sơ pháp lý bắt buộc trước khi xác minh đối tác: "
+                            + MarketplaceProviderOperations.documentLabels(unapproved),
+                    "REQUIRED_DOCUMENTS_NOT_APPROVED");
+        }
+        if (!MarketplaceProviderOperations.hasBankInfo(provider)) {
+            throw SystemException.conflict(
+                    "Đối tác chưa cập nhật đầy đủ thông tin tài khoản ngân hàng nhận thanh toán.",
+                    "BANK_INFO_REQUIRED");
+        }
+    }
+
+    static String providerStatusLabel(ProviderVerificationStatus status) {
+        if (status == null) return "Bản nháp";
+        return switch (status) {
+            case DRAFT -> "Bản nháp";
+            case PENDING_REVIEW -> "Chờ duyệt";
+            case VERIFIED -> "Đã xác minh";
+            case REJECTED -> "Bị từ chối / cần bổ sung";
+            case SUSPENDED -> "Tạm khoá";
+        };
+    }
+
+    static String listingStatusLabel(ListingModerationStatus status) {
+        if (status == null) return "Bản nháp";
+        return switch (status) {
+            case DRAFT -> "Bản nháp";
+            case PENDING_REVIEW -> "Chờ duyệt";
+            case PUBLISHED -> "Đang hiển thị";
+            case PAUSED -> "Tạm dừng";
+            case REJECTED -> "Bị từ chối / cần bổ sung";
+        };
+    }
+
+    private static String noteSuffix(String note) {
+        return note != null ? " — Ghi chú: " + note : "";
     }
 
     private void recordAudit(String username, String resource, String resourceId, String detail) {

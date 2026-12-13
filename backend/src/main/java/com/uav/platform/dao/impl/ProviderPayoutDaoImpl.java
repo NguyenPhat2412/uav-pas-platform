@@ -45,4 +45,19 @@ public class ProviderPayoutDaoImpl extends HibernateGenericDao<Long, ProviderPay
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .uniqueResultOptional();
     }
+
+    @Override
+    public boolean existsByBankTransferRefIgnoreCaseAndStatusAndIdNot(
+            String bankTransferRef, com.uav.platform.enums.PayoutStatus status, Long id) {
+        return !hql(
+                        "select 1 from ProviderPayout p where upper(p.bankTransferRef) = upper(:ref)"
+                                + " and p.status = :status and p.id <> :id",
+                        Integer.class)
+                .setParameter("ref", bankTransferRef)
+                .setParameter("status", status)
+                .setParameter("id", id)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
+    }
 }

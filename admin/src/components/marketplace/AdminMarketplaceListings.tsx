@@ -2,9 +2,8 @@
 
 import {useState} from 'react';
 import {Boxes, CheckCircle2, Clock, Layers, PauseCircle, Search, XCircle} from 'lucide-react';
-import {Alert, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
+import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {
-    IllustrativeFooterNote,
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
     MarketplaceErrorPanel,
@@ -31,7 +30,8 @@ export function AdminMarketplaceListings() {
     const [selectedListingId, setSelectedListingId] = useState<number | null>(null);
     const [noteById, setNoteById] = useState<Record<number, string>>({});
     const [featuredById, setFeaturedById] = useState<Record<number, boolean>>({});
-    const [localError, setLocalError] = useState<string | null>(null);
+    // Validation or backend 409 (INVALID_*_TRANSITION, REQUIRED_DOCUMENTS_NOT_APPROVED…) shown on the row/drawer that caused it.
+    const [rowError, setRowError] = useState<{id: number; text: string} | null>(null);
 
     const query = useAdminListings(status, keyword, page);
     const moderate = useModerateListing();
@@ -40,14 +40,14 @@ export function AdminMarketplaceListings() {
         listings.find(item => item.id === selectedListingId) ?? null;
 
     const handleModerate = (item: AdminMarketplaceListing, nextStatus: ListingModerationStatus) => {
-        setLocalError(null);
+        setRowError(null);
         const checked = validateListingModerationInput({
             status: nextStatus,
             rawNote: noteById[item.id] ?? item.moderationNote ?? undefined,
             featured: featuredById[item.id] ?? item.featured,
         });
         if (!checked.ok) {
-            setLocalError(t('adminCommerce.marketplace.listings.errNoteRequired'));
+            setRowError({id: item.id, text: t('adminCommerce.marketplace.listings.errNoteRequired')});
             return;
         }
         moderate.mutate(
@@ -56,6 +56,11 @@ export function AdminMarketplaceListings() {
                 onSuccess: () => {
                     toast.success(t('adminCommerce.marketplace.listings.moderatedToast', {title: item.title}));
                 },
+                onError: err =>
+                    setRowError({
+                        id: item.id,
+                        text: err instanceof Error && err.message ? err.message : t('adminCommerce.marketplace.listings.updateError'),
+                    }),
             },
         );
     };
@@ -109,17 +114,6 @@ export function AdminMarketplaceListings() {
                     />
                 </CardHeader>
 
-                {(localError || moderate.isError) && (
-                    <div className="px-5 pt-2">
-                        <Alert variant="error" role="alert" className="text-xs">
-                            {localError ??
-                                (moderate.error instanceof Error
-                                    ? moderate.error.message
-                                    : t('adminCommerce.marketplace.listings.updateError'))}
-                        </Alert>
-                    </div>
-                )}
-
                 <CardContent className="p-0">
                     {query.isLoading ? (
                         <MarketplaceCardListSkeleton rows={3}/>
@@ -156,6 +150,7 @@ export function AdminMarketplaceListings() {
                                     isFeatured={featuredById[item.id] ?? item.featured}
                                     canModerate={canModerate}
                                     isPending={moderate.isPending}
+                                    error={rowError?.id === item.id && selectedListingId !== item.id ? rowError.text : undefined}
                                     onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
                                     onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
                                     onInspect={() => setSelectedListingId(item.id)}
@@ -172,7 +167,6 @@ export function AdminMarketplaceListings() {
                     />
                 </CardContent>
             </Card>
-            <IllustrativeFooterNote/>
 
             {selectedListing && (
                 <ListingModerationDrawer
@@ -181,6 +175,7 @@ export function AdminMarketplaceListings() {
                     isFeatured={featuredById[selectedListing.id] ?? selectedListing.featured}
                     canModerate={canModerate}
                     isPending={moderate.isPending}
+                    error={rowError?.id === selectedListing.id ? rowError.text : undefined}
                     onNoteChange={val => setNoteById(s => ({...s, [selectedListing.id]: val}))}
                     onFeaturedChange={val => setFeaturedById(s => ({...s, [selectedListing.id]: val}))}
                     onModerate={nextStatus => handleModerate(selectedListing, nextStatus)}

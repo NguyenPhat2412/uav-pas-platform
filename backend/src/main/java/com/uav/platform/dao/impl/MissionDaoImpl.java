@@ -11,6 +11,7 @@ import jakarta.persistence.LockModeType;
 
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -149,6 +150,51 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
                 .setMaxResults(1)
                 .getResultList()
                 .isEmpty();
+    }
+
+    @Override
+    public boolean existsByOperatorIdAndIdNotAndStatus(
+            Long operatorId, Long missionId, MissionStatus status) {
+        return !hql(
+                        "select 1 from Mission e where e.operator.id = :operatorId and e.id <> :missionId and e.status = :status",
+                        Integer.class)
+                .setParameter("operatorId", operatorId)
+                .setParameter("missionId", missionId)
+                .setParameter("status", status)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
+    }
+
+    @Override
+    public List<Long> findIdsWithHeldEscrowCompletedBefore(LocalDateTime completedBefore) {
+        return hql(
+                        "select distinct m.id from Invoice i join i.mission m"
+                                + " where i.status = :paid and i.escrowStatus = :held"
+                                + " and i.provider is not null"
+                                + " and m.status = :completed and m.completedAt < :cutoff"
+                                + " and not exists (select 1 from MissionReview r"
+                                + " where r.mission = m and r.deliverablesAccepted = false)",
+                        Long.class)
+                .setParameter("paid", com.uav.platform.enums.InvoiceStatus.PAID)
+                .setParameter("held", com.uav.platform.enums.EscrowStatus.HELD)
+                .setParameter("completed", MissionStatus.COMPLETED)
+                .setParameter("cutoff", completedBefore)
+                .getResultList();
+    }
+
+    @Override
+    public List<Long> findIdsOfUnacceptedMarketplaceOrdersStartedBefore(LocalDateTime startBefore) {
+        return hql(
+                        "select m.id from Mission m where m.status = :pending"
+                                + " and m.providerResponseStatus <> :notApplicable"
+                                + " and m.startTime < :cutoff order by m.startTime",
+                        Long.class)
+                .setParameter("pending", MissionStatus.PENDING_CONFIRMATION)
+                .setParameter(
+                        "notApplicable", com.uav.platform.enums.ProviderOrderStatus.NOT_APPLICABLE)
+                .setParameter("cutoff", startBefore)
+                .getResultList();
     }
 
     @Override

@@ -195,7 +195,11 @@ public class NotificationEventOperations {
         if (excluded != null && userDao != null && !event.targetUserIds().isEmpty()) {
             try {
                 excludedUserId =
-                        runInReadTx(() -> userDao.findByUsername(excluded).map(AppUser::getId).orElse(null));
+                        runInReadTx(
+                                () ->
+                                        userDao.findByUsername(excluded)
+                                                .map(AppUser::getId)
+                                                .orElse(null));
             } catch (RuntimeException ex) {
                 log.debug("Could not resolve excluded actor {}: {}", excluded, ex.getMessage());
             }

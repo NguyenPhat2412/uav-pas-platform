@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import java.util.List;
 
@@ -94,6 +95,13 @@ public class MarketplaceAdminController {
             Authentication auth) {
         return ResponseEntity.ok(
                 adminService.moderateProviderDocument(providerId, docId, request, auth.getName()));
+    }
+
+    @GetMapping(ApiRoutes.Marketplace.ADMIN_PROVIDER_DOCUMENT_FILE)
+    @PreAuthorize("@permissionService.has(authentication, 'MARKETPLACE_MODERATE')")
+    public ResponseEntity<StreamingResponseBody> providerDocumentFile(
+            @PathVariable Long providerId, @PathVariable Long docId, Authentication auth) {
+        return adminService.streamProviderDocumentFile(providerId, docId, auth.getName());
     }
 
     @GetMapping(ApiRoutes.Marketplace.ADMIN_LISTINGS)

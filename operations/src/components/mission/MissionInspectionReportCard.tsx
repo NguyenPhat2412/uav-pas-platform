@@ -5,6 +5,7 @@ import {Award, CheckCircle2, Clock, Download, FileCheck2, Layers, MapPin, Printe
 import {Button} from '@/components/ui';
 import {sanitizeMarketplaceText} from '@/forms/marketplace-forms';
 import {useMissionInspectionReport} from '@/hooks/useCustomerMissions';
+import {displayLabel} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 
 export interface MissionInspectionReportCardProps {
@@ -18,7 +19,7 @@ export function MissionInspectionReportCard({
     onDownloadMedia,
     downloadingMediaId,
 }: MissionInspectionReportCardProps) {
-    const {locale, formatNumber, formatDate} = useI18n();
+    const {t, locale, formatNumber, formatDate} = useI18n();
     const isEn = locale === 'en';
     const reportQuery = useMissionInspectionReport(missionId, missionId > 0);
     const report = reportQuery.data;
@@ -89,7 +90,7 @@ export function MissionInspectionReportCard({
                         </div>
                         <p className="m-0 mt-0.5 text-xs text-muted">
                             {sanitizeMarketplaceText(report.locationName ?? report.title)} · {sanitizeMarketplaceText(report.uavModel || 'Enterprise GNSS')} ({sanitizeMarketplaceText(report.uavSerialNumber || 'GNSS')}) ·{' '}
-                            {isEn ? 'Permit' : 'Giấy phép'}: {report.permitReference ?? report.permitStatus}
+                            {isEn ? 'Permit' : 'Giấy phép'}: {report.permitReference ?? t(`permit.status.${report.permitStatus}`)}
                         </p>
                     </div>
                 </div>
@@ -170,8 +171,8 @@ export function MissionInspectionReportCard({
                     </div>
                     <p className="m-0">
                         {isEn
-                            ? `Mission ${report.missionCode} (${report.missionType}) executed by ${report.operatorName ?? 'Assigned Crew'} from ${report.stationName ?? 'Primary Base'} using ${report.uavModel} (${report.airframeClass}). Preflight verification: ${report.preflightPassed ? 'PASSED' : 'RECORDED'}.`
-                            : `Nhiệm vụ ${report.missionCode} (${report.missionType}) được thực hiện bởi ${report.operatorName ?? 'Tổ bay phân công'} từ trạm ${report.stationName ?? 'Căn cứ chính'} trên thiết bị ${report.uavModel} (${report.airframeClass}). Kiểm tra an toàn trước bay: ${report.preflightPassed ? 'ĐẠT CHUẨN' : 'ĐÃ GHI NHẬN'}.`}
+                            ? `Mission ${report.missionCode} (${displayLabel(report.missionType)}) executed by ${report.operatorName ?? 'Assigned Crew'} from ${report.stationName ?? 'Primary Base'} using ${report.uavModel} (${displayLabel(report.airframeClass)}). Preflight verification: ${report.preflightPassed ? 'PASSED' : 'RECORDED'}.`
+                            : `Nhiệm vụ ${report.missionCode} (${displayLabel(report.missionType)}) được thực hiện bởi ${report.operatorName ?? 'Tổ bay phân công'} từ trạm ${report.stationName ?? 'Căn cứ chính'} trên thiết bị ${report.uavModel} (${displayLabel(report.airframeClass)}). Kiểm tra an toàn trước bay: ${report.preflightPassed ? 'ĐẠT CHUẨN' : 'ĐÃ GHI NHẬN'}.`}
                     </p>
                 </div>
 

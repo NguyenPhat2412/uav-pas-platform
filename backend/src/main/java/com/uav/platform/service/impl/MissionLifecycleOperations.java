@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.VietnamProvinceCoordinates;
 import com.uav.platform.dao.IMediaAssetDao;
 import com.uav.platform.dto.request.AirspaceCheckRequest;
 import com.uav.platform.dto.request.FlightPlanRequest;
@@ -7,6 +8,7 @@ import com.uav.platform.dto.request.MissionAcceptanceRequest;
 import com.uav.platform.dto.request.MissionCompletionRequest;
 import com.uav.platform.dto.request.MissionCreateRequest;
 import com.uav.platform.dto.request.MissionForceFailRequest;
+import com.uav.platform.dto.response.AirspaceCheckResponse;
 import com.uav.platform.dto.response.FlightPlanResponse;
 import com.uav.platform.dto.response.MissionResponse;
 import com.uav.platform.dto.response.WeatherAssessmentResponse;
@@ -51,7 +53,12 @@ final class MissionLifecycleOperations {
             MarketplaceListing listing,
             MissionCreateRequest request,
             AppUser customer) {
-        if (listing.getModerationStatus() != ListingModerationStatus.PUBLISHED) {
+        // Listings of a provider that is not VERIFIED are hidden publicly; booking by id must
+        // agree.
+        if (listing.getModerationStatus() != ListingModerationStatus.PUBLISHED
+                || (listing.getProvider() != null
+                        && listing.getProvider().getVerificationStatus()
+                                != com.uav.platform.enums.ProviderVerificationStatus.VERIFIED)) {
             throw SystemException.conflict(
                             "Tin đăng dịch vụ hiện không mở đặt thuê.", "LISTING_NOT_PUBLISHED")
                     .at("listingId");
@@ -63,6 +70,7 @@ final class MissionLifecycleOperations {
                     "Bạn không thể tự đặt thuê dịch vụ do chính mình đăng bán.",
                     "SELF_BOOKING_FORBIDDEN");
         }
+        requireBookingLocationInVietnam(request.latitude(), request.longitude());
         BigDecimal minUnits =
                 listing.getMinBookingUnits() != null
                         ? listing.getMinBookingUnits()
@@ -89,7 +97,47 @@ final class MissionLifecycleOperations {
                 listing.getProvider() != null
                         ? ProviderOrderStatus.PENDING_PROVIDER
                         : ProviderOrderStatus.NOT_APPLICABLE);
-        listing.setBookingCount(listing.getBookingCount() + 1);
+    }
+
+    /**
+     * Marketplace bookings are served inside Vietnam only. Listings/providers carry no base
+     * coordinates (only a province name), so the service radius cannot be enforced here.
+     */
+    static void requireBookingLocationInVietnam(BigDecimal latitude, BigDecimal longitude) {
+        if (latitude == null || longitude == null) return;
+        if (!VietnamProvinceCoordinates.isInsideVietnam(
+                latitude.doubleValue(), longitude.doubleValue())) {
+            throw SystemException.badRequest(
+                            "Vị trí bay nằm ngoài lãnh thổ Việt Nam, khu vực sàn chưa phục vụ.",
+                            "LOCATION_OUTSIDE_SERVICE_COUNTRY")
+                    .at("latitude");
+        }
+    }
+
+    /** bookingCount counts completed bookings only; call once when the mission reaches COMPLETED. */
+    static void countCompletedBooking(Mission mission) {
+        MarketplaceListing listing = mission == null ? null : mission.getListing();
+        if (listing != null) listing.setBookingCount(listing.getBookingCount() + 1);
+    }
+
+    /**
+     * Airspace/permit and weather NO-GO gates shared by the operations start and the marketplace
+     * provider start. Returns the weather note for the timeline (null when no weather module).
+     */
+    static String enforceStartSafetyGates(
+            Mission mission,
+            LocalDateTime now,
+            java.util.function.Function<AirspaceCheckRequest, AirspaceCheckResponse>
+                    airspaceChecker,
+            WeatherService weather) {
+        FlightPlanResponse storedPlan = FlightPlanOperations.read(mission.getFlightPlan());
+        AirspaceCheckResponse airspaceCheck =
+                airspaceChecker.apply(buildStartAirspaceCheck(mission, storedPlan, now));
+        boolean airspaceRequiresPermit =
+                (airspaceCheck != null && airspaceCheck.requiresPermit())
+                        || (storedPlan != null && storedPlan.permitSupport());
+        MissionPermitOperations.enforcePreflightPermit(mission, airspaceRequiresPermit, now);
+        return assessPreflightWeather(mission, weather);
     }
 
     static String validateCancelReason(String reason) {

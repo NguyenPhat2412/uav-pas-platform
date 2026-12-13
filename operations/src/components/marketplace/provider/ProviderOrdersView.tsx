@@ -5,8 +5,8 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {PackageCheck, RefreshCw, ShieldAlert} from 'lucide-react';
 import {Button} from '@/components/ui';
-import {IllustrativeFooterNote} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {matchPilot, ProviderOrderCard} from '@/components/marketplace/provider/ProviderOrderCard';
+import {handoverNoteFieldId} from '@/components/marketplace/provider/ProviderOrderInFlightSection';
 import {ProviderOrderTabsBar} from '@/components/marketplace/provider/ProviderOrderTabsBar';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {
@@ -42,7 +42,9 @@ export function ProviderOrdersView() {
     const [selectedPilotByMission, setSelectedPilotByMission] = useState<Record<number, number | ''>>({});
     const [rejectingMissionId, setRejectingMissionId] = useState<number | null>(null);
     const [rejectReasonByMission, setRejectReasonByMission] = useState<Record<number, string>>({});
+    const [pilotErrorByMission, setPilotErrorByMission] = useState<Record<number, string>>({});
     const [handoverNoteByMission, setHandoverNoteByMission] = useState<Record<number, string>>({});
+    const [noteErrorByMission, setNoteErrorByMission] = useState<Record<number, string>>({});
     const [conditionByMission, setConditionByMission] = useState<Record<number, string>>({});
     const [uploadingMissionId, setUploadingMissionId] = useState<number | null>(null);
     const [uploadedNamesByMission, setUploadedNamesByMission] = useState<Record<number, string[]>>({});
@@ -73,6 +75,7 @@ export function ProviderOrdersView() {
 
     const handleRespond = async (mission: Mission, accept: boolean) => {
         setErrorMsg('');
+        setPilotErrorByMission(s => ({...s, [mission.id]: ''}));
         const rawChosenUav =
             mission.id in selectedUavByMission
                 ? selectedUavByMission[mission.id]
@@ -82,7 +85,7 @@ export function ProviderOrdersView() {
         const rawChosenPilot =
             mission.id in selectedPilotByMission
                 ? selectedPilotByMission[mission.id]
-                : (matchedAssignedPilot?.id ?? pilots[0]?.id ?? '');
+                : (matchedAssignedPilot?.id ?? '');
         const chosenPilotId = typeof rawChosenPilot === 'number' ? rawChosenPilot : undefined;
         const matchedPilot = matchPilot(pilots, chosenPilotId);
         const reasonText = (rejectReasonByMission[mission.id] ?? '').trim();
@@ -92,9 +95,7 @@ export function ProviderOrdersView() {
                 payload: {
                     accept,
                     uavId: accept ? chosenUavId : undefined,
-                    pilotUserId: accept
-                        ? (matchedPilot?.pilotUserId ?? matchedPilot?.userId ?? chosenPilotId)
-                        : undefined,
+                    pilotId: accept ? chosenPilotId : undefined,
                     reason: accept ? undefined : reasonText || 'Đội bay từ chối nhận đơn',
                     responseNote: accept
                         ? 'Đội bay đã tiếp nhận đơn.'
@@ -119,7 +120,10 @@ export function ProviderOrdersView() {
             setRejectingMissionId(null);
             if (accept) setActiveTab('WAITING_FLIGHT');
         } catch (err) {
-            setErrorMsg(formatProviderConflictError(err, t));
+            // OPERATOR_TIME_CONFLICT / PILOT_NOT_AVAILABLE come back on the pilotId field: show them by the picker.
+            const pilotError = (err as {fields?: Record<string, string>} | null)?.fields?.pilotId;
+            if (pilotError) setPilotErrorByMission(s => ({...s, [mission.id]: pilotError}));
+            else setErrorMsg(formatProviderConflictError(err, t));
         }
     };
 
@@ -199,7 +203,12 @@ export function ProviderOrdersView() {
     const handleComplete = async (mission: Mission) => {
         setErrorMsg('');
         const note = (handoverNoteByMission[mission.id] ?? '').trim();
-        if (!note) return;
+        if (!note) {
+            setNoteErrorByMission(s => ({...s, [mission.id]: t('opsMarketplace.orders.card.handoverNoteRequired')}));
+            document.getElementById(handoverNoteFieldId(mission.id))?.focus();
+            return;
+        }
+        setNoteErrorByMission(s => ({...s, [mission.id]: ''}));
         const condition =
             (conditionByMission[mission.id] ?? '').trim() ||
             t('opsMarketplace.orders.card.equipmentConditionDefault');
@@ -295,9 +304,7 @@ export function ProviderOrdersView() {
                                 const selectedPilotId: number | '' =
                                     mission.id in selectedPilotByMission
                                         ? selectedPilotByMission[mission.id]
-                                        : tab === 'PENDING_ACCEPT'
-                                          ? (matchedAssignedPilot?.id ?? pilots[0]?.id ?? '')
-                                          : initialPilotId;
+                                        : initialPilotId;
                                 const hasAssignmentChanged =
                                     selectedUavId !== initialUavId || selectedPilotId !== initialPilotId;
 
@@ -310,10 +317,12 @@ export function ProviderOrdersView() {
                                         pilots={pilots}
                                         selectedUavId={selectedUavId}
                                         selectedPilotId={selectedPilotId}
+                                        pilotError={pilotErrorByMission[mission.id]}
                                         hasAssignmentChanged={hasAssignmentChanged}
                                         rejecting={rejectingMissionId === mission.id}
                                         rejectReason={rejectReasonByMission[mission.id] ?? ''}
                                         handoverNote={handoverNoteByMission[mission.id] ?? ''}
+                                        handoverNoteError={noteErrorByMission[mission.id]}
                                         equipmentCondition={
                                             conditionByMission[mission.id] ??
                                             t('opsMarketplace.orders.card.equipmentConditionDefault')
@@ -327,9 +336,10 @@ export function ProviderOrdersView() {
                                         onSelectUav={nextUavId =>
                                             setSelectedUavByMission(s => ({...s, [mission.id]: nextUavId}))
                                         }
-                                        onSelectPilot={nextPilotId =>
-                                            setSelectedPilotByMission(s => ({...s, [mission.id]: nextPilotId}))
-                                        }
+                                        onSelectPilot={nextPilotId => {
+                                            setSelectedPilotByMission(s => ({...s, [mission.id]: nextPilotId}));
+                                            setPilotErrorByMission(s => ({...s, [mission.id]: ''}));
+                                        }}
                                         onToggleReject={() =>
                                             setRejectingMissionId(rejectingMissionId === mission.id ? null : mission.id)
                                         }
@@ -339,9 +349,10 @@ export function ProviderOrdersView() {
                                         onRespond={accept => void handleRespond(mission, accept)}
                                         onAssign={() => void handleAssign(mission)}
                                         onStartSimulation={() => void handleStartSimulation(mission)}
-                                        onHandoverNoteChange={val =>
-                                            setHandoverNoteByMission(s => ({...s, [mission.id]: val}))
-                                        }
+                                        onHandoverNoteChange={val => {
+                                            setHandoverNoteByMission(s => ({...s, [mission.id]: val}));
+                                            setNoteErrorByMission(s => ({...s, [mission.id]: ''}));
+                                        }}
                                         onEquipmentConditionChange={val =>
                                             setConditionByMission(s => ({...s, [mission.id]: val}))
                                         }
@@ -353,7 +364,6 @@ export function ProviderOrdersView() {
                         </div>
                     )}
 
-                    <IllustrativeFooterNote/>
                 </div>
             )}
         </ProviderStudioShell>

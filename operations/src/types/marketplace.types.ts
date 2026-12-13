@@ -38,6 +38,8 @@ export interface ProviderDocument {
     fileUrl?: string | null;
     mediaAssetId?: number | null;
     downloadUrl?: string | null;
+    contentType?: string | null;
+    originalFileName?: string | null;
     status: ProviderDocumentStatus;
     reviewerNote?: string | null;
     createdAt?: string;
@@ -90,8 +92,8 @@ export interface ProviderDocumentInput {
     documentType: ProviderDocumentType;
     title: string;
     documentNumber?: string;
-    fileUrl?: string;
-    mediaAssetId?: number;
+    /** Required: new documents must carry an uploaded file (backend 400 DOCUMENT_FILE_REQUIRED). */
+    mediaAssetId: number;
 }
 
 export interface MarketplaceListing {
@@ -246,7 +248,8 @@ export interface ProviderPilotUpsertInput {
 export interface ProviderOrderActionInput {
     accept: boolean;
     uavId?: number;
-    pilotUserId?: number;
+    /** ProviderPilot id flying the order; omitted means the fleet owner operates it. */
+    pilotId?: number;
     reason?: string;
     responseNote?: string;
 }

@@ -13,6 +13,7 @@ import com.uav.platform.dto.response.MissionResponse;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.entity.MissionEvent;
+import com.uav.platform.entity.ProviderPilot;
 import com.uav.platform.entity.ProviderProfile;
 import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.InvoiceStatus;
@@ -25,6 +26,7 @@ import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MissionMapper;
 import com.uav.platform.service.MarketplaceEscrowService;
+import com.uav.platform.service.MissionLifecycleService;
 import com.uav.platform.service.MissionResourceService;
 import com.uav.platform.service.SimulationService;
 import com.uav.platform.service.SystemConfigService;
@@ -68,6 +70,9 @@ final class ProviderOrderExecutionOperations {
     private final SimulationService simulationService;
     private final RealtimeEventBroadcaster realtime;
 
+    /** Owns the operations start gates (window, airspace/permit, weather); null only in tests. */
+    private final MissionLifecycleService missionLifecycle;
+
     ProviderOrderExecutionOperations(
             IProviderProfileDao providers,
             IUavDao uavs,
@@ -80,7 +85,8 @@ final class ProviderOrderExecutionOperations {
             MissionMapper missionMapper,
             IProviderPilotDao pilots,
             SimulationService simulationService,
-            RealtimeEventBroadcaster realtime) {
+            RealtimeEventBroadcaster realtime,
+            MissionLifecycleService missionLifecycle) {
         this.providers = providers;
         this.uavs = uavs;
         this.missions = missions;
@@ -93,12 +99,15 @@ final class ProviderOrderExecutionOperations {
         this.pilots = pilots;
         this.simulationService = simulationService;
         this.realtime = realtime;
+        this.missionLifecycle = missionLifecycle;
     }
 
     List<MissionResponse> listMyOrders(ProviderProfile provider, String username) {
         if (provider == null) return List.of();
         boolean isOwner = MarketplaceProviderOperations.isFleetOwner(provider, username);
         return missions.findByProviderIdOrderByCreatedAtDesc(provider.getId()).stream()
+                // A DRAFT is the customer's unsent cart, not an order for the provider yet.
+                .filter(m -> m.getStatus() != MissionStatus.DRAFT)
                 .filter(
                         m ->
                                 isOwner
@@ -116,6 +125,9 @@ final class ProviderOrderExecutionOperations {
             UserNotifier notifier,
             BiConsumer<Mission, String> publishOrderUpdated) {
         MarketplaceProviderOperations.validateRespondRequest(mission, request);
+        if (!request.accept()) {
+            releaseDeclinedOrderFunding(mission);
+        }
 
         MissionStatus previous = mission.getStatus();
         mission.setProviderResponseNote(request.effectiveNote());
@@ -128,10 +140,14 @@ final class ProviderOrderExecutionOperations {
                 resources.requireUavFreeFor(uav, mission);
                 mission.setUav(uav);
             }
-            if (mission.getOperator() == null) {
-                AppUser ownerOperator = resources.lockOperator(provider.getUser().getId());
-                resources.requireOperatorFreeFor(ownerOperator, mission);
-                mission.setOperator(ownerOperator);
+            if (request.pilotId() != null) {
+                mission.setOperator(
+                        lockFreeOperator(
+                                requireAvailablePilotUser(provider, request.pilotId()),
+                                mission,
+                                false));
+            } else if (mission.getOperator() == null) {
+                mission.setOperator(lockFreeOperator(provider.getUser(), mission, true));
             }
             mission.setOperatorAccepted(true);
             mission.setProviderResponseStatus(ProviderOrderStatus.ACCEPTED);
@@ -159,6 +175,9 @@ final class ProviderOrderExecutionOperations {
             return missionMapper.toResponse(saved);
         }
 
+        if (mission.getProviderResponseStatus() == ProviderOrderStatus.ACCEPTED) {
+            releaseDeclinedOrderResources(mission);
+        }
         MarketplaceProviderOperations.resetDeclinedOrder(mission);
         Mission saved = missions.save(mission);
         missionEvents.save(
@@ -205,6 +224,8 @@ final class ProviderOrderExecutionOperations {
                     "Khách hàng cần hoàn tất nạp tiền tạm giữ (Escrow) trước khi đối tác bắt đầu thực hiện đơn hàng.",
                     "ESCROW_FUNDING_REQUIRED");
         }
+        String weatherNote =
+                missionLifecycle == null ? null : missionLifecycle.requireStartGates(mission);
         Uav uav = lockUavForStart(provider, mission);
         uav.setStatus(UavStatus.IN_USE);
         uavs.save(uav);
@@ -215,7 +236,11 @@ final class ProviderOrderExecutionOperations {
         mission.setStatus(MissionStatus.IN_PROGRESS);
         Mission saved = missions.save(mission);
 
-        if (simulationService != null) {
+        boolean simulate =
+                simulationService != null
+                        && SystemConfigurationOperations.boolOrDefault(
+                                systemConfig, "marketplace.simulate_on_start", false);
+        if (simulate) {
             try {
                 simulationService.rehearseMission(saved.getId(), 3.2, 115.0, 2.5, username);
             } catch (RuntimeException ex) {
@@ -233,8 +258,9 @@ final class ProviderOrderExecutionOperations {
                         provider.getUser(),
                         previous,
                         MissionStatus.IN_PROGRESS,
-                        "Đội bay bắt đầu triển khai chuyến bay (mô phỏng)",
-                        null));
+                        // Customer-visible timeline: a real order is never labelled as simulated.
+                        "Đội bay bắt đầu triển khai chuyến bay",
+                        weatherNote));
         notifier.notify(
                 saved.getCustomer(),
                 "Đơn " + saved.getCode() + " đang bay",
@@ -256,7 +282,11 @@ final class ProviderOrderExecutionOperations {
         MarketplaceProviderOperations.validateCompleteOrder(mission, request);
         if (mission.getUav() != null) {
             Uav uav = mission.getUav();
-            if (simulationService != null) {
+            // stop() throws through a @Transactional proxy when nothing runs, which would mark
+            // this transaction rollback-only; only stop a rehearsal that is actually running.
+            if (simulationService != null
+                    && simulationService.list().stream()
+                            .anyMatch(s -> uav.getId().equals(s.uavId()))) {
                 try {
                     simulationService.stop(uav.getId(), username);
                 } catch (RuntimeException ex) {
@@ -275,6 +305,7 @@ final class ProviderOrderExecutionOperations {
         MissionStatus previous = mission.getStatus();
         mission.setStatus(MissionStatus.COMPLETED);
         mission.setCompletedAt(LocalDateTime.now());
+        MissionLifecycleOperations.countCompletedBooking(mission);
         mission.setCompletionNote(request.completionNote().trim());
         mission.setEquipmentCondition(
                 MarketplaceProviderOperations.trimOrNull(request.equipmentCondition()));
@@ -302,6 +333,87 @@ final class ProviderOrderExecutionOperations {
                 saved.getId());
         publishOrderUpdated.accept(saved, OrderStatusGroups.TO_REVIEW);
         return missionMapper.toResponse(saved);
+    }
+
+    private AppUser requireAvailablePilotUser(ProviderProfile provider, Long pilotId) {
+        ProviderPilot pilot =
+                pilots == null
+                        ? null
+                        : pilots.findByIdAndProviderIdAndDeletedFalse(pilotId, provider.getId())
+                                .orElse(null);
+        if (pilot == null || pilot.getPilotUser() == null) {
+            throw SystemException.forbidden(
+                            "Kỹ sư không thuộc đội bay của bạn.", "PROVIDER_PILOT_MISMATCH")
+                    .at("pilotId");
+        }
+        if (pilot.getPilotStatus() != ProviderPilotStatus.AVAILABLE) {
+            throw SystemException.conflict(
+                            "Kỹ sư đang bay, bảo trì hoặc nghỉ. Vui lòng chọn kỹ sư khác.",
+                            "PILOT_NOT_AVAILABLE")
+                    .at("pilotId");
+        }
+        return pilot.getPilotUser();
+    }
+
+    /** Locks the operator and rejects a time-slot clash with a message that names who is busy. */
+    private AppUser lockFreeOperator(AppUser candidate, Mission mission, boolean isOwner) {
+        AppUser operator = resources.lockOperator(candidate.getId());
+        try {
+            resources.requireOperatorFreeFor(operator, mission);
+        } catch (SystemException ex) {
+            if (!"OPERATOR_TIME_CONFLICT".equals(ex.getCode())) throw ex;
+            throw SystemException.conflict(
+                            isOwner
+                                    ? "Chủ đội bay đã có lịch bay khác trùng khung giờ này. Vui lòng chọn một kỹ sư khác trong đội để nhận đơn."
+                                    : "Kỹ sư được chọn đã có lịch bay khác trùng khung giờ này. Vui lòng chọn kỹ sư khác.",
+                            "OPERATOR_TIME_CONFLICT")
+                    .at("pilotId");
+        }
+        return operator;
+    }
+
+    /**
+     * A declined order goes back to dispatch, so its escrow invoice must not stay tied to this
+     * provider: unpaid invoices are cancelled (re-issued on the next acceptance); a funded order
+     * holds money in this provider's escrow and needs support to unwind.
+     */
+    private void releaseDeclinedOrderFunding(Mission mission) {
+        if (invoices.existsByMissionIdAndStatusIn(mission.getId(), List.of(InvoiceStatus.PAID))) {
+            throw SystemException.conflict(
+                    "Khách hàng đã thanh toán ký quỹ cho đơn này. Vui lòng liên hệ bộ phận hỗ trợ để từ chối đơn.",
+                    "ORDER_FUNDED_CONTACT_SUPPORT");
+        }
+        if (invoices.existsByMissionIdAndStatusIn(
+                mission.getId(), List.of(InvoiceStatus.PENDING))) {
+            escrowService.onMissionCancelledOrFailed(
+                    mission.getId(),
+                    "Đội bay từ chối đơn — hóa đơn sẽ phát hành lại khi có đội bay mới");
+        }
+        // Nothing is billed any more; the next acceptance issues a fresh invoice (ISSUED).
+        mission.setBillingStatus("NOT_REQUESTED");
+    }
+
+    /** Frees the UAV/pilot an accepted (not yet flown) order may have marked busy. */
+    private void releaseDeclinedOrderResources(Mission mission) {
+        Uav uav = mission.getUav();
+        if (uav != null
+                && uav.getStatus() == UavStatus.IN_USE
+                && !missions.existsByUavIdAndIdNotAndStatus(
+                        uav.getId(), mission.getId(), MissionStatus.IN_PROGRESS)) {
+            uav.setStatus(UavStatus.AVAILABLE);
+            uavs.save(uav);
+        }
+        if (pilots == null
+                || mission.getOperator() == null
+                || missions.existsByOperatorIdAndIdNotAndStatus(
+                        mission.getOperator().getId(), mission.getId(), MissionStatus.IN_PROGRESS))
+            return;
+        for (var pilot : pilots.findByPilotUserIdAndDeletedFalse(mission.getOperator().getId())) {
+            if (pilot.getPilotStatus() == ProviderPilotStatus.IN_FLIGHT) {
+                pilot.setPilotStatus(ProviderPilotStatus.AVAILABLE);
+                pilots.save(pilot);
+            }
+        }
     }
 
     private Uav lockUavForStart(ProviderProfile provider, Mission mission) {

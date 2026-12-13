@@ -23,6 +23,7 @@ import type {
     ProviderOrderActionInput,
     ProviderOrderCompleteInput,
     ProviderPayout,
+    ProviderPilot,
     ProviderProfile,
     ProviderUav,
     ProviderUavCreateInput,
@@ -92,6 +93,8 @@ export const marketplaceApi = {
     registerEquipment: (payload: ProviderEquipmentCreateInput) =>
         apiClient.post<ProviderEquipment>(API_ROUTES.marketplace.providerFleetEquipment, payload),
 
+    listMyPilots: () =>
+        apiClient.get<ProviderPilot[]>(API_ROUTES.marketplace.providerPilots),
     listMyOrders: () =>
         apiClient.get<Mission[]>(API_ROUTES.marketplace.providerOrders),
     respondToOrder: (missionId: number, payload: ProviderOrderActionInput) =>

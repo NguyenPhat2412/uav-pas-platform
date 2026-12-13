@@ -8,6 +8,7 @@ import {Badge, Card} from '@/components/ui';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import type {AirspaceZone} from '@/types/airspace.types';
 import type {LatLng, SimulationState} from '@/types/simulation.types';
+import {escapeHtml} from '@/utils/map-overlays';
 
 // Leaflet styles vectors through options, so the theme colours are spelled out here.
 const C = {red: '#c43a4a', slate: '#334155', blue: '#0284c7', amber: '#d97706', muted: '#94a3b8'};
@@ -118,7 +119,7 @@ export function SimulationMap({state, draftRoute, draftArea, drawMode, airspaceZ
                         fillColor: color,
                         fillOpacity,
                         dashArray: z.zoneType === 'PROHIBITED' ? undefined : '5 4',
-                    }).bindTooltip(label).addTo(group);
+                    }).bindTooltip(escapeHtml(label)).addTo(group);
                 }
             } else if (z.radiusMeters != null && z.radiusMeters > 0) {
                 L.circle([z.centerLat, z.centerLng], {
@@ -128,7 +129,7 @@ export function SimulationMap({state, draftRoute, draftArea, drawMode, airspaceZ
                     fillColor: color,
                     fillOpacity,
                     dashArray: z.zoneType === 'PROHIBITED' ? undefined : '5 4',
-                }).bindTooltip(label).addTo(group);
+                }).bindTooltip(escapeHtml(label)).addTo(group);
             }
         }
     }, [ready, airspaceZones]);

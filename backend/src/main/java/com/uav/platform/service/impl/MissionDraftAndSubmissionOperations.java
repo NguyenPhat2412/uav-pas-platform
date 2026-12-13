@@ -340,13 +340,44 @@ final class MissionDraftAndSubmissionOperations {
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         String note = MissionLifecycleOperations.validateCancelReason(reason);
         Mission mission = access.accessibleForUpdate(id, authentication);
+        cancelMission(mission, note, authentication, authentication.getName(), cancelOpenInvoices);
+        return toViewerSafeResponse.apply(mission, authentication);
+    }
+
+    /**
+     * System cancel of a marketplace order no provider accepted before its start time passed.
+     * Re-checks the state under the row lock; returns false when the order moved on meanwhile.
+     */
+    boolean autoCancelUnaccepted(
+            Long id,
+            LocalDateTime startBefore,
+            String reason,
+            BiConsumer<Mission, String> cancelOpenInvoices) {
+        Mission mission = missions.findByIdForUpdate(id).orElse(null);
+        if (mission == null
+                || mission.getStatus() != MissionStatus.PENDING_CONFIRMATION
+                || mission.getStartTime() == null
+                || !mission.getStartTime().isBefore(startBefore)) {
+            return false;
+        }
+        cancelMission(mission, reason, null, "system", cancelOpenInvoices);
+        return true;
+    }
+
+    /** authentication is null for system cancels; actor names who cancelled in audit/resources. */
+    private void cancelMission(
+            Mission mission,
+            String note,
+            Authentication authentication,
+            String actor,
+            BiConsumer<Mission, String> cancelOpenInvoices) {
         if (marketplaceEscrow != null && marketplaceEscrow.hasReleasedEscrow(mission.getId())) {
             throw SystemException.conflict(
                     "Nhiệm vụ đã được nghiệm thu và giải ngân tạm giữ (Escrow), không thể hủy.",
                     "ESCROW_ALREADY_RELEASED");
         }
         MissionStatus old = mission.getStatus();
-        resources.releaseResources(mission, authentication.getName());
+        resources.releaseResources(mission, actor);
         MissionOperations.transitionTo(mission, MissionStatus.CANCELLED);
         String cancelReason = "nhiệm vụ " + mission.getCode() + " đã hủy";
         cancelOpenInvoices.accept(mission, cancelReason);
@@ -362,10 +393,10 @@ final class MissionDraftAndSubmissionOperations {
                 note == null ? "Mission cancelled" : note);
         audit.record(
                 null,
-                authentication.getName(),
+                actor,
                 AuditAction.STATUS_CHANGE,
                 "MISSION",
-                id.toString(),
+                String.valueOf(mission.getId()),
                 "CANCELLED");
         notifyProviderIfPresent(
                 mission,
@@ -383,7 +414,6 @@ final class MissionDraftAndSubmissionOperations {
                             : null,
                     mission.getOperator() != null ? mission.getOperator().getId() : null);
         }
-        return toViewerSafeResponse.apply(mission, authentication);
     }
 
     String nextCode(int year) {

@@ -948,7 +948,8 @@
       "update": "Cập nhật đánh giá",
       "saving": "Đang lưu...",
       "savedToast": "Đã ghi nhận biên bản nghiệm thu và đánh giá chất lượng.",
-      "emptyOps": "Khách hàng chưa gửi đánh giá nghiệm thu cho nhiệm vụ này."
+      "emptyOps": "Khách hàng chưa gửi đánh giá nghiệm thu cho nhiệm vụ này.",
+      "lockedNote": "Đã giải ngân ký quỹ — đánh giá đã được khoá"
     },
     "smartDispatch": {
       "title": "Gợi ý điều phối thông minh & chấm điểm xung đột",

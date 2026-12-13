@@ -24,6 +24,8 @@ import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.service.SystemConfigService;
 
+import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -85,12 +87,46 @@ final class ProviderCatalogAndFleetOperations {
     MarketplaceListingResponse updateListing(
             ProviderProfile provider, Long listingId, MarketplaceListingUpsertRequest request) {
         MarketplaceListing listing = requireOwnedListing(listingId, provider);
+        List<Object> visibleBefore = customerVisibleFields(listing);
         applyListingFields(listing, request);
-        if (Boolean.TRUE.equals(request.submitForReview())
-                && listing.getModerationStatus() != ListingModerationStatus.PUBLISHED) {
+        ListingModerationStatus status = listing.getModerationStatus();
+        boolean live =
+                status == ListingModerationStatus.PUBLISHED
+                        || status == ListingModerationStatus.PAUSED;
+        if (live && !visibleBefore.equals(customerVisibleFields(listing))) {
+            // Live content edits go back through moderation; PAUSED included so pause-edit-resume
+            // cannot bypass review.
+            listing.setModerationStatus(ListingModerationStatus.PENDING_REVIEW);
+        } else if (Boolean.TRUE.equals(request.submitForReview())
+                && status != ListingModerationStatus.PUBLISHED) {
             listing.setModerationStatus(ListingModerationStatus.PENDING_REVIEW);
         }
         return mapper.toListingResponse(listings.save(listing));
+    }
+
+    private static List<Object> customerVisibleFields(MarketplaceListing l) {
+        return Arrays.asList(
+                l.getTitle(),
+                l.getSummary(),
+                l.getDescription(),
+                l.getListingType(),
+                l.getMissionType(),
+                l.getPricingModel(),
+                amount(l.getBasePriceVnd()),
+                amount(l.getMinBookingUnits()),
+                amount(l.getSecurityDepositVnd()),
+                l.getProvince(),
+                l.getServiceRadiusKm(),
+                l.getEquipmentSpecs(),
+                l.getDeliverablesSummary(),
+                l.getCoverImageUrl(),
+                l.getOnSiteSlaHours(),
+                l.getDeliverySlaHours(),
+                l.getCategoryService() != null ? l.getCategoryService().getId() : null);
+    }
+
+    private static BigDecimal amount(BigDecimal value) {
+        return value == null ? null : value.stripTrailingZeros();
     }
 
     MarketplaceListingResponse toggleListingPause(ProviderProfile provider, Long listingId) {

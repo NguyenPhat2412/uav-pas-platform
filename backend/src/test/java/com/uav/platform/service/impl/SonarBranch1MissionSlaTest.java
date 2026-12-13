@@ -797,7 +797,7 @@ class SonarBranch1MissionSlaTest {
 
         MissionReviewResponse createdRev =
                 svc.upsertReview(
-                        10L, new MissionReviewUpsertRequest(5, 4, 5, null, "  "), custAuth);
+                        10L, new MissionReviewUpsertRequest(5, 4, 5, true, "  "), custAuth);
         assertThat(createdRev.overallRating()).isEqualTo(5);
         verify(escrow).onMissionReviewed(10L);
         verify(realtime).publishOrderUpdated(eq(10L), any(), any(), eq(10L), eq(30L), eq(20L));

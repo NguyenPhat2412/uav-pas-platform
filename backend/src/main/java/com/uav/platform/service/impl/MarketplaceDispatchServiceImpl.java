@@ -446,9 +446,7 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
 
     private void notifyProvider(
             ProviderProfile provider, String title, String content, Long missionId) {
-        if (provider == null
-                || provider.getUser() == null
-                || provider.getUser().getId() == null) {
+        if (provider == null || provider.getUser() == null || provider.getUser().getId() == null) {
             return;
         }
         if (notificationEvents != null) {

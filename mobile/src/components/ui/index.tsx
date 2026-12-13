@@ -2,7 +2,7 @@ import {SkeletonList} from './Skeleton';
 import {FieldLabel} from './FieldLabel';
 import React, {type ComponentType, createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {
-    ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl,
+    ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl,
     ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets, type Edge} from 'react-native-safe-area-context';
@@ -288,6 +288,16 @@ export function EmptyState({message, icon: Icon = Inbox, action}: { message: str
             {action}
         </View>
     );
+}
+
+/** Huỷ / Xoá prompt to show before a delete the user cannot undo. */
+export function useConfirmDestructive() {
+    const {t} = useI18n();
+    return (title: string, message: string, onConfirm: () => void) =>
+        Alert.alert(title, message, [
+            {text: t('common.cancel'), style: 'cancel'},
+            {text: t('mobile.provider.deleteDocBtn'), style: 'destructive', onPress: onConfirm},
+        ]);
 }
 
 export const styles = StyleSheet.create({

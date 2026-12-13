@@ -94,6 +94,11 @@ vi.mock('expo-image-picker', () => ({
     launchImageLibraryAsync: vi.fn(async () => ({canceled: true, assets: []})),
     launchCameraAsync: vi.fn(async () => ({canceled: true, assets: []})),
     MediaTypeOptions: {Images: 'Images', All: 'All'},
+    UIImagePickerPreferredAssetRepresentationMode: {Automatic: 'automatic', Compatible: 'compatible', Current: 'current'},
+}));
+
+vi.mock('expo-document-picker', () => ({
+    getDocumentAsync: vi.fn(async () => ({canceled: true, assets: null})),
 }));
 
 vi.mock('expo-web-browser', () => ({

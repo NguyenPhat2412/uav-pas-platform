@@ -384,7 +384,10 @@ public class HybridObjectStorageServiceImpl implements ObjectStorageService {
                 end = plain.length - 1;
             } else {
                 start = Integer.parseInt(startStr);
-                end = endStr.isEmpty() ? plain.length - 1 : Math.min(plain.length - 1, Integer.parseInt(endStr));
+                end =
+                        endStr.isEmpty()
+                                ? plain.length - 1
+                                : Math.min(plain.length - 1, Integer.parseInt(endStr));
             }
             if (start < 0 || start >= plain.length || end < start) {
                 return new ObjectStream(

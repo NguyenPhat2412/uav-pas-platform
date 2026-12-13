@@ -42,7 +42,7 @@ public class ProviderDocumentMediaServiceImpl implements ProviderDocumentMediaSe
 
     public static final String LINKED_ENTITY_TYPE = "PROVIDER_DOCUMENT";
     private static final long MAX_KYC_FILE_BYTES = 25_000_000L;
-    private static final Set<String> ALLOWED_KYC_MIME =
+    static final Set<String> ALLOWED_KYC_MIME =
             Set.of(IMAGE_JPEG, IMAGE_PNG, IMAGE_WEBP, APPLICATION_PDF);
 
     private final IUserDao users;

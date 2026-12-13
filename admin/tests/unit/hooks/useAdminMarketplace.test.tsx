@@ -181,6 +181,23 @@ describe('useAdminMarketplace hooks', () => {
         await waitFor(() => expect(cancelSub.result.current.isSuccess).toBe(true));
     });
 
+    it('optimistically updates the cached document status and rolls back when the PATCH fails', async () => {
+        const key = ['session', 2, 'admin-marketplace', 'providers', '', '', 0];
+        const page = {content: [{id: 3, documents: [{id: 9, status: 'PENDING', reviewerNote: null}, {id: 10, status: 'PENDING'}]}, {id: 4, documents: []}]};
+        qc.setQueryData(key, page);
+        let release!: (r: Response) => void;
+        vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(resolve => { release = resolve; })));
+        const modDoc = renderHook(() => useModerateProviderDocument(), {wrapper});
+
+        act(() => modDoc.result.current.mutate({providerId: 3, docId: 9, status: 'REJECTED', reviewerNote: 'Mờ'}));
+        await waitFor(() => expect(qc.getQueryData<typeof page>(key)?.content[0].documents[0]).toMatchObject({status: 'REJECTED', reviewerNote: 'Mờ'}));
+        expect(qc.getQueryData<typeof page>(key)?.content[0].documents[1].status).toBe('PENDING');
+
+        await act(async () => release(json({message: 'conflict'}, 409)));
+        await waitFor(() => expect(modDoc.result.current.isError).toBe(true));
+        expect(qc.getQueryData<typeof page>(key)?.content[0].documents[0].status).toBe('PENDING');
+    });
+
     it('opens direct URLs, resolves signed media URLs in a blank tab, and closes tab with toast on error', async () => {
         const fakeTab = {opener: 'self' as unknown, location: {href: ''}, close: vi.fn()};
         const openSpy = vi.spyOn(window, 'open').mockImplementation(() => fakeTab as unknown as Window);

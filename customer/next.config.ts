@@ -5,6 +5,7 @@ const operationsOrigin = process.env.NEXT_PUBLIC_OPERATIONS_URL || 'http://local
 const adminOrigin = process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3300';
 
 const nextConfig: NextConfig = {
+    poweredByHeader: false,
     output: 'standalone',
     devIndicators: false,
     images: {

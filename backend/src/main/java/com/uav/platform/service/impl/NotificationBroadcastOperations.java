@@ -172,7 +172,13 @@ public class NotificationBroadcastOperations {
             String referenceType,
             Long referenceId) {
         notifyRoles(
-                ADMIN_ROLES, excludeActorUsername, title, content, type, referenceType, referenceId);
+                ADMIN_ROLES,
+                excludeActorUsername,
+                title,
+                content,
+                type,
+                referenceType,
+                referenceId);
     }
 
     public void notifyOperationsStaff(

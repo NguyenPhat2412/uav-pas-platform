@@ -218,7 +218,7 @@ describe('lib/api/index branch coverage', () => {
             csrfCalls += 1;
             if (csrfCalls === 1) {
                 document.cookie = 'XSRF-TOKEN=new-token; path=/';
-                return jsonRes({code: 'CSRF_INVALID'}, 403);
+                return new Response(JSON.stringify({code: 'CSRF_INVALID'}), {status: 403, headers: {'content-type': 'application/json', 'x-xsrf-token': 'new-token'}});
             }
             return jsonRes({retried: true}, 200);
         }));
@@ -231,7 +231,7 @@ describe('lib/api/index branch coverage', () => {
             csrfFail += 1;
             if (csrfFail === 1) {
                 document.cookie = 'XSRF-TOKEN=tok-b; path=/';
-                return jsonRes({code: 'CSRF_INVALID'}, 403);
+                return new Response(JSON.stringify({code: 'CSRF_INVALID'}), {status: 403, headers: {'content-type': 'application/json', 'x-xsrf-token': 'tok-b'}});
             }
             return new Response('plain error', {status: 403, statusText: 'Forbidden'});
         }));

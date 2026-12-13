@@ -298,7 +298,8 @@ export interface MissionReviewUpsertInput {
     overallRating: number;
     dataQualityRating: number;
     timelinessRating: number;
-    deliverablesAccepted?: boolean;
+    /** Always explicit: the backend no longer defaults it. */
+    deliverablesAccepted: boolean;
     comment?: string | null;
 }
 

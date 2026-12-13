@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import {ArrowRight, BadgeCheck, FileCheck2, Landmark, Store} from 'lucide-react';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
 import {useAdminProviders} from '@/hooks/useAdminMarketplace';
 import {Badge, Card, CardContent, CardHeader, CardTitle, StatusBadge} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
@@ -88,7 +87,6 @@ export function AdminUserProviderCard({userId, username}: { userId: number; user
                                             ? `${provider.bankName} · ${provider.bankAccountNumber || ''} (${provider.bankAccountHolder || ''})`
                                             : t('adminCommerce.marketplace.providers.bankMissing')}
                                     </span>
-                                    <IllustrativeTag/>
                                 </dd>
                             </div>
                             <div>
@@ -101,7 +99,6 @@ export function AdminUserProviderCard({userId, username}: { userId: number; user
                                             ? `${Math.round(provider.commissionRateOverride * 100)}%`
                                             : t('adminCommerce.marketplace.providers.defaultFee', {pct: '10.0'})}
                                     </span>
-                                    <IllustrativeTag/>
                                 </dd>
                             </div>
                             <div>

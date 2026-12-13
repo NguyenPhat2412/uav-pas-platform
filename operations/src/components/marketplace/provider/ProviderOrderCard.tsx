@@ -12,7 +12,6 @@ import {
     XCircle,
 } from 'lucide-react';
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
-import {IllustrativeBadge} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {ProviderOrderInFlightSection} from '@/components/marketplace/provider/ProviderOrderInFlightSection';
 import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
 import {
@@ -28,7 +27,14 @@ import type {Mission} from '@/types/mission.types';
 const INPUT_CLASS =
     'h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary';
 
-type PilotRef = {id: number; userId?: number | null; pilotUserId?: number | null; fullName?: string | null};
+type PilotRef = {
+    id: number;
+    userId?: number | null;
+    pilotUserId?: number | null;
+    fullName?: string | null;
+    licenseNumber?: string | null;
+    status?: string | null;
+};
 
 /** A mission's operatorId may hold the pilot record id or either of its user ids. */
 export function matchPilot<P extends PilotRef>(pilots: P[], id: number | null | undefined): P | undefined {
@@ -43,10 +49,13 @@ export interface ProviderOrderCardProps {
     pilots: PilotRef[];
     selectedUavId: number | '';
     selectedPilotId: number | '';
+    /** Backend 409 on the pilotId field (OPERATOR_TIME_CONFLICT, PILOT_NOT_AVAILABLE…). */
+    pilotError?: string;
     hasAssignmentChanged: boolean;
     rejecting: boolean;
     rejectReason: string;
     handoverNote: string;
+    handoverNoteError?: string;
     equipmentCondition: string;
     uploading: boolean;
     uploadedNames: string[];
@@ -74,10 +83,12 @@ export function ProviderOrderCard({
     pilots,
     selectedUavId,
     selectedPilotId,
+    pilotError,
     hasAssignmentChanged,
     rejecting,
     rejectReason,
     handoverNote,
+    handoverNoteError,
     equipmentCondition,
     uploading,
     uploadedNames,
@@ -98,6 +109,15 @@ export function ProviderOrderCard({
     onComplete,
 }: ProviderOrderCardProps) {
     const {t} = useI18n();
+    // Respond is only accepted by the backend while the order awaits this provider.
+    const awaitingResponse = mission.providerResponseStatus === 'PENDING_PROVIDER';
+    // An accepted order may still be handed back before the flight starts.
+    const canDecline = awaitingResponse || mission.providerResponseStatus === 'ACCEPTED';
+    const showAssignment = tab === 'WAITING_FLIGHT' || (tab === 'PENDING_ACCEPT' && awaitingResponse);
+    // Only AVAILABLE pilots can be picked; keep the current one visible so the select never goes blank.
+    const pickablePilots = pilots.filter(p => p.status === 'AVAILABLE' || p.id === selectedPilotId);
+    const pilotHintId = `pilot-hint-${mission.id}`;
+    const pilotErrorId = `pilot-error-${mission.id}`;
 
     return (
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
@@ -131,7 +151,6 @@ export function ProviderOrderCard({
                         <strong className="text-base font-bold text-primary tabular-nums">
                             {formatVndCompact(mission.quotedSubtotalVnd)}
                         </strong>
-                        <IllustrativeBadge/>
                     </div>
                     <Link
                         href={`/operations/missions/${mission.id}`}
@@ -144,7 +163,7 @@ export function ProviderOrderCard({
             </div>
 
             {/* Khu vực Chọn UAV 2 dòng + Kỹ sư (cho tab Chờ nhận & Chờ bay) */}
-            {(tab === 'PENDING_ACCEPT' || tab === 'WAITING_FLIGHT') && (
+            {showAssignment && (
                 <div className="mt-4 grid grid-cols-1 items-start gap-3 rounded-xl bg-slate-50 p-3.5 sm:grid-cols-2">
                     <div className="grid gap-1 text-xs font-semibold text-slate-700">
                         <span>
@@ -160,29 +179,40 @@ export function ProviderOrderCard({
                         />
                     </div>
 
-                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                        <span>
-                            {t('opsMarketplace.orders.card.selectPilot')}
-                            <OptionalMark/>
+                    <div className="grid gap-1 text-xs font-semibold text-slate-700">
+                        <label className="grid gap-1">
+                            <span>
+                                {t('opsMarketplace.orders.card.selectPilot')}
+                                <OptionalMark/>
+                            </span>
+                            <select
+                                className={INPUT_CLASS}
+                                value={selectedPilotId}
+                                aria-invalid={pilotError ? true : undefined}
+                                aria-describedby={pilotError ? `${pilotHintId} ${pilotErrorId}` : pilotHintId}
+                                onChange={e => onSelectPilot(e.target.value ? Number(e.target.value) : '')}
+                            >
+                                <option value="">{t('opsMarketplace.orders.card.ownerPilot')}</option>
+                                {pickablePilots.map(p => (
+                                    <option key={p.id} value={p.id}>
+                                        {sanitizeEntityName(p.fullName)}
+                                        {p.licenseNumber ? ` · ${p.licenseNumber}` : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <span id={pilotHintId} className="font-normal text-slate-500">
+                            {t('opsMarketplace.orders.card.ownerPilotHint')}
                         </span>
-                        <select
-                            className={INPUT_CLASS}
-                            value={selectedPilotId}
-                            onChange={e => onSelectPilot(e.target.value ? Number(e.target.value) : '')}
-                        >
-                            <option value="">{t('opsMarketplace.orders.card.unassigned')}</option>
-                            {pilots.map(p => (
-                                <option key={p.id} value={p.id}>
-                                    {sanitizeEntityName(p.fullName)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                        {pilotError && (
+                            <span id={pilotErrorId} role="alert" className="text-danger">{pilotError}</span>
+                        )}
+                    </div>
                 </div>
             )}
 
             {/* Hành động ở tab Chờ nhận */}
-            {tab === 'PENDING_ACCEPT' && (
+            {tab === 'PENDING_ACCEPT' && canDecline && (
                 <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5">
                     <Button
                         type="button"
@@ -194,20 +224,22 @@ export function ProviderOrderCard({
                         <XCircle size={14} className="mr-1 inline" aria-hidden="true"/>
                         {t('opsMarketplace.orders.card.reject')}
                     </Button>
-                    <Button
-                        type="button"
-                        disabled={responding}
-                        onClick={() => onRespond(true)}
-                        className="min-h-10 text-xs whitespace-nowrap"
-                    >
-                        <CheckCircle2 size={14} className="mr-1 inline" aria-hidden="true"/>
-                        {t('opsMarketplace.orders.card.accept')}
-                    </Button>
+                    {awaitingResponse && (
+                        <Button
+                            type="button"
+                            disabled={responding}
+                            onClick={() => onRespond(true)}
+                            className="min-h-10 text-xs whitespace-nowrap"
+                        >
+                            <CheckCircle2 size={14} className="mr-1 inline" aria-hidden="true"/>
+                            {t('opsMarketplace.orders.card.accept')}
+                        </Button>
+                    )}
                 </div>
             )}
 
             {/* Ô nhập lý do từ chối */}
-            {tab === 'PENDING_ACCEPT' && rejecting && (
+            {tab === 'PENDING_ACCEPT' && canDecline && rejecting && (
                 <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/60 p-3">
                     <input
                         className="h-10 flex-1 rounded-control border border-rose-200 bg-white px-3 text-xs text-slate-900"
@@ -263,6 +295,7 @@ export function ProviderOrderCard({
                     completing={completing}
                     uploadedNames={uploadedNames}
                     handoverNote={handoverNote}
+                    handoverNoteError={handoverNoteError}
                     equipmentCondition={equipmentCondition}
                     onHandoverNoteChange={onHandoverNoteChange}
                     onEquipmentConditionChange={onEquipmentConditionChange}

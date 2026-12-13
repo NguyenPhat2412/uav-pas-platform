@@ -73,9 +73,10 @@ vi.mock('@/hooks/useAdminMarketplace', () => ({
 
 vi.mock('@/components/marketplace/ListingModerationRow', () => ({
     ListingModerationRow: ({
-        item, onNoteChange, onFeaturedChange, onInspect, onModerate,
+        item, error, onNoteChange, onFeaturedChange, onInspect, onModerate,
     }: {
         item: AdminMarketplaceListing;
+        error?: string;
         onNoteChange: (v: string) => void;
         onFeaturedChange: (v: boolean) => void;
         onInspect: () => void;
@@ -83,6 +84,7 @@ vi.mock('@/components/marketplace/ListingModerationRow', () => ({
     }) => (
         <div>
             <span>listing:{item.title}</span>
+            {error && <p role="alert">{error}</p>}
             <button type="button" onClick={() => onNoteChange('Needs fix')}>set-note</button>
             <button type="button" onClick={() => onFeaturedChange(true)}>set-feat</button>
             <button type="button" onClick={onInspect}>inspect-listing</button>
@@ -168,13 +170,15 @@ describe('AdminMarketplaceListings branch coverage', () => {
         fireEvent.click(screen.getByText('drawer-pub'));
         fireEvent.click(screen.getByText('drawer-close'));
 
-        // Mutation error Error vs non-Error
-        state.moderateListing = {mutate: vi.fn(), isPending: false, isError: true, error: new Error('mod-err')};
-        rerender(<AdminMarketplaceListings/>);
-        expect(screen.getByRole('alert').textContent).toContain('mod-err');
+        // Backend 409 (Error) vs non-Error lands on the row that was moderated
+        state.moderateListing.mutate.mockImplementation((_args: unknown, opts: {onError?: (e: unknown) => void}) =>
+            opts.onError?.(new Error('Không thể chuyển tin đăng')));
+        fireEvent.click(screen.getByText('publish-listing'));
+        expect(screen.getByRole('alert').textContent).toContain('Không thể chuyển tin đăng');
 
-        state.moderateListing = {mutate: vi.fn(), isPending: false, isError: true, error: 'raw-mod'};
-        rerender(<AdminMarketplaceListings/>);
+        state.moderateListing.mutate.mockImplementation((_args: unknown, opts: {onError?: (e: unknown) => void}) =>
+            opts.onError?.('raw-mod'));
+        fireEvent.click(screen.getByText('publish-listing'));
         expect(screen.getByRole('alert').textContent).toContain('updateError');
 
         // Status tab click
@@ -258,8 +262,14 @@ describe('ProviderDocumentReviewList branch coverage', () => {
 
         fireEvent.click(screen.getAllByRole('button', {name: /APPROVED/})[0]);
         expect(onModerateDoc).toHaveBeenCalledWith(expect.anything(), 'APPROVED');
+        // Reject opens an inline required-reason form; confirm stays disabled until a reason is typed.
         fireEvent.click(screen.getAllByRole('button', {name: /REJECTED/})[0]);
-        expect(onModerateDoc).toHaveBeenCalledWith(expect.anything(), 'REJECTED');
+        const confirmReject = screen.getByRole('button', {name: /docRejectConfirm/}) as HTMLButtonElement;
+        expect(confirmReject.disabled).toBe(true);
+        fireEvent.change(screen.getByPlaceholderText(/docRejectReasonPlaceholder/), {target: {value: ' Ảnh mờ '}});
+        fireEvent.click(confirmReject);
+        expect(onModerateDoc).toHaveBeenCalledWith(expect.anything(), 'REJECTED', 'Ảnh mờ');
+        expect(screen.queryByRole('button', {name: /docRejectConfirm/})).toBeNull();
 
         // Append missing required doc reason + toggle checklist + click quick reason
         const appendBtns = screen.queryAllByRole('button', {name: /docAppendMissing/});

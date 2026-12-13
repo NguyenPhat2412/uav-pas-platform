@@ -191,7 +191,7 @@ export function MobileSellerDossierCard() {
             {provider ? (
                 <View style={styles.summaryBox}>
                     <View style={styles.summaryItem}>
-                        <AppText variant="caption">{provider.providerType}</AppText>
+                        <AppText variant="caption">{provider.providerType === 'COMPANY' ? t('mobile.provider.typeCompany') : t('mobile.provider.typeIndividual')}</AppText>
                         <AppText style={styles.summaryValue}>
                             {provider.displayName} · {provider.province} ({provider.serviceRadiusKm} km)
                         </AppText>

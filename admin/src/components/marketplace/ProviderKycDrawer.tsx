@@ -1,20 +1,23 @@
 'use client';
 
+import {useState} from 'react';
 import {
+    AlertCircle,
+    ArrowLeft,
+    ArrowRight,
     CheckCircle2,
     Landmark,
     MapPin,
-    PauseCircle,
     Phone,
-    RotateCcw,
     ShieldCheck,
 } from 'lucide-react';
 import {Drawer, Metadata} from '@/components/data/Drawer';
-import {Button, OptionalMark} from '@/components/ui';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
+import {Button} from '@/components/ui';
 import {ProviderDocumentReviewList} from '@/components/marketplace/ProviderDocumentReviewList';
 import {ProviderVerificationWorkflowCard} from '@/components/marketplace/ProviderVerificationWorkflowCard';
+import {ProviderVerifyStep} from '@/components/marketplace/ProviderVerifyStep';
 import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
+import {evaluateProviderVerificationReadiness} from '@/forms/provider-verification-checklist';
 import {useI18n} from '@/providers/I18nContext';
 import type {
     AdminProviderDocument,
@@ -29,6 +32,7 @@ export function ProviderKycDrawer({
     feeValue,
     canModerate,
     isPending,
+    error,
     isModeratingDoc = false,
     onNoteChange,
     onFeeChange,
@@ -43,15 +47,26 @@ export function ProviderKycDrawer({
     feeValue: string;
     canModerate: boolean;
     isPending: boolean;
+    error?: string;
     isModeratingDoc?: boolean;
     onNoteChange: (val: string) => void;
     onFeeChange: (val: string) => void;
     onModerate: (status: ProviderVerificationStatus) => void;
-    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED') => void;
+    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED', reviewerNote?: string) => void;
     onOpenDoc: (doc: AdminProviderDocument) => void;
     onClose: () => void;
 }) {
     const {t, formatDate} = useI18n();
+    const [step, setStep] = useState<1 | 2 | 3>(1);
+    const readiness = evaluateProviderVerificationReadiness(provider);
+    const steps = [
+        {num: 1 as const, title: t('adminCommerce.marketplace.providers.review.step1'), done: readiness.bankInfoOk,
+            meta: t(readiness.bankInfoOk ? 'adminCommerce.marketplace.providers.review.bankOk' : 'adminCommerce.marketplace.providers.review.bankMissingShort')},
+        {num: 2 as const, title: t('adminCommerce.marketplace.providers.review.step2'), done: readiness.notApproved.length === 0,
+            meta: t('adminCommerce.marketplace.providers.review.docsMeta', {approved: readiness.requiredApproved, total: readiness.requiredTotal})},
+        {num: 3 as const, title: t('adminCommerce.marketplace.providers.review.step3'), done: provider.verificationStatus === 'VERIFIED',
+            meta: t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`)},
+    ];
 
     const handleAppendReason = (reason: string) => {
         const trimmed = noteValue.trim();
@@ -65,8 +80,37 @@ export function ProviderKycDrawer({
             title={t('adminCommerce.marketplace.providers.drawerTitle', {name: sanitizeMarketplaceText(provider.displayName)})}
             onClose={onClose}
         >
-            <ProviderVerificationWorkflowCard activeStatus={provider.verificationStatus} compact/>
+            <ol aria-label={t('adminCommerce.marketplace.providers.review.stepsAria')} className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
+                {steps.map(s => {
+                    const current = s.num === step;
+                    return (
+                        <li key={s.num}>
+                            <button
+                                type="button"
+                                aria-current={current ? 'step' : undefined}
+                                onClick={() => setStep(s.num)}
+                                className={`flex w-full items-start gap-2 rounded-panel border p-2.5 text-left transition-colors cursor-pointer ${
+                                    current ? 'border-primary bg-[var(--uav-color-primary-light)]' : 'border-border bg-card hover:bg-surface-container-low'
+                                }`}
+                            >
+                                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-[11px] font-bold ${
+                                    current ? 'bg-primary text-white' : s.done ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500'
+                                }`}>
+                                    {s.done && !current ? <CheckCircle2 size={13} aria-hidden="true"/> : s.num}
+                                </span>
+                                <span className="min-w-0">
+                                    <span className="block text-[10.5px] text-muted">{t('adminCommerce.marketplace.providers.review.stepLabel', {n: s.num})}</span>
+                                    <strong className="block text-xs font-semibold text-on-surface">{s.title}</strong>
+                                    <span className="block truncate text-[11px] text-muted tabular-nums">{s.meta}</span>
+                                </span>
+                            </button>
+                        </li>
+                    );
+                })}
+            </ol>
 
+            {step === 1 && <ProviderVerificationWorkflowCard activeStatus={provider.verificationStatus} compact/>}
+            {step === 1 && (
             <section className="space-y-3">
                 <h3 className="m-0 flex items-center gap-2 text-sm font-semibold text-on-surface">
                     <ShieldCheck size={16} className="text-primary" aria-hidden="true"/>
@@ -106,10 +150,12 @@ export function ProviderKycDrawer({
                                     <span>
                                         {provider.bankName} · {provider.bankAccountNumber} ({sanitizeMarketplaceText(provider.bankAccountHolder)})
                                     </span>
-                                    <IllustrativeTag/>
                                 </span>
                             ) : (
-                                t('adminCommerce.marketplace.providers.bankMissing')
+                                <span key="bank-missing" className="inline-flex items-center gap-1 font-semibold text-danger">
+                                    <AlertCircle size={13} aria-hidden="true"/>
+                                    {t('adminCommerce.marketplace.providers.review.bankMissingFull')}
+                                </span>
                             ),
                         ],
                         [
@@ -120,7 +166,6 @@ export function ProviderKycDrawer({
                                         ? `${(Number(provider.commissionRateOverride) * 100).toFixed(1)}%`
                                         : t('adminCommerce.marketplace.providers.defaultFee', {pct: defaultFeePct})}
                                 </span>
-                                <IllustrativeTag/>
                             </span>,
                         ],
                         [
@@ -140,95 +185,57 @@ export function ProviderKycDrawer({
                     </p>
                 )}
             </section>
-
-            <ProviderDocumentReviewList
-                provider={provider}
-                canModerate={canModerate}
-                isModeratingDoc={isModeratingDoc}
-                onOpenDoc={onOpenDoc}
-                onModerateDoc={onModerateDoc}
-                onAppendReason={handleAppendReason}
-            />
-
-            {canModerate && (
-                <section className="uav-bezel">
-                    <div className="uav-bezel-core space-y-3 p-4">
-                        <div className="space-y-1">
-                            <h3 className="m-0 text-sm font-semibold text-on-surface">
-                                {t('adminCommerce.marketplace.providers.sectionModerate')}
-                            </h3>
-                            <p className="m-0 text-xs text-muted">
-                                {t('adminCommerce.marketplace.providers.moderationHint')}
-                            </p>
-                        </div>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                            <label className="space-y-1 text-xs font-semibold text-on-surface sm:col-span-2">
-                                <span className="block">
-                                    {t('adminCommerce.marketplace.providers.noteLabel')}
-                                    <OptionalMark/>
-                                </span>
-                                <input
-                                    type="text"
-                                    value={noteValue}
-                                    onChange={e => onNoteChange(e.target.value)}
-                                    placeholder={t('adminCommerce.marketplace.providers.notePlaceholder')}
-                                    className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-normal"
-                                />
-                            </label>
-                            <label className="space-y-1 text-xs font-semibold text-on-surface">
-                                <span className="flex flex-wrap items-center gap-1 leading-snug">
-                                    {t('adminCommerce.marketplace.providers.feeInputLabel')}
-                                    <OptionalMark/>
-                                </span>
-                                <input
-                                    type="number"
-                                    min={0}
-                                    max={50}
-                                    step={0.5}
-                                    value={feeValue}
-                                    onChange={e => onFeeChange(e.target.value)}
-                                    placeholder={t('adminCommerce.marketplace.providers.feePlaceholder')}
-                                    className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-normal tabular-nums"
-                                />
-                            </label>
-                        </div>
-                        <div className="flex flex-wrap items-center justify-end gap-2">
-                            <Button
-                                type="button"
-                                size="sm"
-                                disabled={isPending}
-                                leftIcon={<CheckCircle2 size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('VERIFIED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.providers.approveBtn')}
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={isPending}
-                                leftIcon={<RotateCcw size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('REJECTED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.providers.requestRevisionBtn')}
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="danger"
-                                disabled={isPending}
-                                leftIcon={<PauseCircle size={14} aria-hidden="true"/>}
-                                onClick={() => onModerate('SUSPENDED')}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.providers.suspendBtn')}
-                            </Button>
-                        </div>
-                    </div>
-                </section>
             )}
+
+            {step === 2 && (
+                <ProviderDocumentReviewList
+                    provider={provider}
+                    canModerate={canModerate}
+                    isModeratingDoc={isModeratingDoc}
+                    error={error}
+                    onOpenDoc={onOpenDoc}
+                    onModerateDoc={onModerateDoc}
+                    onAppendReason={handleAppendReason}
+                />
+            )}
+
+            {step === 3 && (
+                <ProviderVerifyStep
+                    status={provider.verificationStatus}
+                    readiness={readiness}
+                    noteValue={noteValue}
+                    feeValue={feeValue}
+                    canModerate={canModerate}
+                    isPending={isPending}
+                    error={error}
+                    onNoteChange={onNoteChange}
+                    onFeeChange={onFeeChange}
+                    onModerate={onModerate}
+                />
+            )}
+
+            <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={step === 1}
+                    leftIcon={<ArrowLeft size={14} aria-hidden="true"/>}
+                    onClick={() => setStep(prev => (prev > 1 ? (prev - 1) as 1 | 2 : prev))}
+                >
+                    {t('adminCommerce.marketplace.providers.review.back')}
+                </Button>
+                {step < 3 && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        rightIcon={<ArrowRight size={14} aria-hidden="true"/>}
+                        onClick={() => setStep(prev => (prev < 3 ? (prev + 1) as 2 | 3 : prev))}
+                    >
+                        {t('adminCommerce.marketplace.providers.review.next')}
+                    </Button>
+                )}
+            </div>
         </Drawer>
     );
 }

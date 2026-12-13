@@ -1,16 +1,9 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {usePathname, useRouter} from 'expo-router';
-import {
-    CheckCircle2,
-    ChevronRight,
-    ClipboardList,
-    Layers,
-    Plane,
-    ShieldCheck,
-    XCircle,
-} from 'lucide-react-native';
+import {CheckCircle2, ChevronRight, ClipboardList, Layers, ShieldCheck} from 'lucide-react-native';
 import {ProviderOrderAssignBox} from '@/components/marketplace/provider/ProviderOrderAssignBox';
+import {ProviderOrderRespondBox} from '@/components/marketplace/provider/ProviderOrderRespondBox';
 import {MissionStatusBadge} from '@/components/mission/MissionBits';
 import {
     AppText,
@@ -24,7 +17,6 @@ import {
     Screen,
     TextField,
 } from '@/components/ui';
-import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {
     useMyProviderFleet,
     useMyProviderPilots,
@@ -35,6 +27,7 @@ import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
+    extractActionableError,
     formatVndCompact,
     providerOrderStatusLabel,
 } from '@/shared/forms/marketplace-forms';
@@ -65,7 +58,6 @@ export function ProviderOrdersScreen() {
 
     const [filter, setFilter] = useState<SellerOrderFilter>('ALL');
     const [pullRefreshing, setPullRefreshing] = useState(false);
-    const [uavChoice, setUavChoice] = useState<Record<number, string>>({});
     const [notes, setNotes] = useState<Record<number, string>>({});
 
     const orders = useMemo(() => ordersQuery.data ?? [], [ordersQuery.data]);
@@ -91,16 +83,6 @@ export function ProviderOrdersScreen() {
         return orders;
     }, [filter, orders]);
 
-    const uavOptions: GlassOption<string>[] = [
-        {value: '', label: t('mobile.provider.autoUavOption'), icon: Plane},
-        ...uavs.map(u => ({
-            value: String(u.id),
-            label: u.serialNumber,
-            description: cleanEntityName(u.model),
-            icon: Plane,
-        })),
-    ];
-
     const handleRefresh = async () => {
         setPullRefreshing(true);
         try {
@@ -112,6 +94,14 @@ export function ProviderOrdersScreen() {
 
     const showErr = (err: unknown) => {
         toast.show(formatProviderConflictError(err, t), 'error');
+        if (isHttpConflict(err)) {
+            void handleRefresh();
+        }
+    };
+
+    // Respond conflicts (OPERATOR_TIME_CONFLICT, PILOT_NOT_AVAILABLE, ORDER_FUNDED_CONTACT_SUPPORT) carry an actionable server message.
+    const showRespondErr = (err: unknown) => {
+        toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error');
         if (isHttpConflict(err)) {
             void handleRefresh();
         }
@@ -162,13 +152,12 @@ export function ProviderOrdersScreen() {
                 />
             ) : (
                 visibleOrders.map(order => {
-                    const chosenUav = uavChoice[order.id] ?? '';
                     const note = notes[order.id] ?? '';
                     const pending = order.providerResponseStatus === 'PENDING_PROVIDER';
                     const canStart =
                         order.providerResponseStatus === 'ACCEPTED' &&
                         ['ACCEPTED', 'SCHEDULED', 'CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(order.status);
-                    const inProgress = order.status === 'IN_PROGRESS' || order.status === 'IN_FLIGHT';
+                    const inProgress = order.status === 'IN_PROGRESS';
 
                     const openOrderDetail = () =>
                         router.push({
@@ -217,60 +206,22 @@ export function ProviderOrdersScreen() {
                             </Pressable>
 
                             {pending ? (
-                                <View style={styles.actionStack}>
-                                    <GlassSelectField<string>
-                                        label={t('mobile.provider.assignUavLabel')} optional
-                                        sheetTitle={t('mobile.provider.assignUavLabel')}
-                                        value={chosenUav}
-                                        options={uavOptions}
-                                        onChange={val => setUavChoice(prev => ({...prev, [order.id]: val}))}
-                                        showTriggerDescription
-                                    />
-                                    <TextField
-                                        label={t('missionForm.notes')} optional
-                                        placeholder={t('mobile.provider.orderNotePlaceholder')}
-                                        value={note}
-                                        onChangeText={val => setNotes(prev => ({...prev, [order.id]: val}))}
-                                    />
-                                    <View style={styles.row}>
-                                        <Button
-                                            size="sm"
-                                            icon={CheckCircle2}
-                                            style={styles.flex}
-                                            loading={mutations.respondToOrder.isPending}
-                                            label={t('mobile.provider.acceptOrderBtn')}
-                                            onPress={() =>
-                                                mutations.respondToOrder.mutate(
-                                                    {
-                                                        missionId: order.id,
-                                                        payload: {
-                                                            accept: true,
-                                                            uavId: chosenUav ? Number(chosenUav) : undefined,
-                                                            responseNote: note.trim() || undefined,
-                                                        },
-                                                    },
-                                                    {
-                                                        onSuccess: () => toast.show(t('mobile.provider.orderAcceptedToast'), 'success'),
-                                                        onError: showErr,
-                                                    },
-                                                )
-                                            }
-                                        />
-                                        <Button
-                                            size="sm"
-                                            tone="danger"
-                                            icon={XCircle}
-                                            style={styles.flex}
-                                            label={t('mobile.provider.declineOrderBtn')}
-                                            onPress={() =>
-                                                mutations.respondToOrder.mutate(
-                                                    {missionId: order.id, payload: {accept: false, responseNote: note.trim() || undefined}},
-                                                    {onError: showErr},
-                                                )
-                                            }
-                                        />
-                                    </View>
-                                </View>
+                                <ProviderOrderRespondBox
+                                    uavs={uavs}
+                                    pilots={pilots}
+                                    responding={mutations.respondToOrder.isPending}
+                                    onRespond={payload =>
+                                        mutations.respondToOrder.mutate(
+                                            {missionId: order.id, payload},
+                                            {
+                                                onSuccess: () => {
+                                                    if (payload.accept) toast.show(t('mobile.provider.orderAcceptedToast'), 'success');
+                                                },
+                                                onError: showRespondErr,
+                                            },
+                                        )
+                                    }
+                                />
                             ) : canStart ? (
                                 <ProviderOrderAssignBox
                                     uavs={uavs}

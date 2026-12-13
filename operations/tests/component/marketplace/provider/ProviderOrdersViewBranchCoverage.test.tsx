@@ -54,6 +54,8 @@ vi.mock('@/components/marketplace/provider/ProviderOrderCard', () => ({
         tab: string;
         selectedUavId: number | '';
         selectedPilotId: number | '';
+        pilotError?: string;
+        handoverNoteError?: string;
         rejecting: boolean;
         onSelectUav: (v: number | '') => void;
         onSelectPilot: (v: number | '') => void;
@@ -70,6 +72,8 @@ vi.mock('@/components/marketplace/provider/ProviderOrderCard', () => ({
         <div data-testid={`order-card-${props.mission.id}`} data-tab={props.tab} data-rejecting={String(props.rejecting)}>
             <span>uav:{String(props.selectedUavId)}</span>
             <span>pilot:{String(props.selectedPilotId)}</span>
+            <span data-testid={`pilot-error-${props.mission.id}`}>{props.pilotError ?? ''}</span>
+            <span data-testid={`note-error-${props.mission.id}`}>{props.handoverNoteError ?? ''}</span>
             <button type="button" onClick={() => props.onSelectUav(202)}>sel-uav-202</button>
             <button type="button" onClick={() => props.onSelectUav('')}>sel-uav-empty</button>
             <button type="button" onClick={() => props.onSelectPilot(302)}>sel-pilot-302</button>
@@ -198,6 +202,10 @@ describe('ProviderOrdersView branch coverage', () => {
         fireEvent.click(screen.getByText('sel-uav-202'));
         fireEvent.click(screen.getByText('sel-pilot-302'));
         fireEvent.click(screen.getByText('accept-order'));
+        await waitFor(() => expect(state.respondToOrder.mutateAsync).toHaveBeenLastCalledWith({
+            missionId: 10,
+            payload: {accept: true, uavId: 202, pilotId: 302, reason: undefined, responseNote: 'Đội bay đã tiếp nhận đơn.'},
+        }));
         await waitFor(() => expect(state.assignOrder.mutateAsync).toHaveBeenCalledWith(
             expect.objectContaining({
                 missionId: 10,
@@ -212,6 +220,28 @@ describe('ProviderOrdersView branch coverage', () => {
         fireEvent.click(screen.getByText('sel-pilot-empty'));
         fireEvent.click(screen.getByText('accept-order'));
         await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    });
+
+    it('omits pilotId when no pilot is picked (owner flies) and shows pilotId conflicts next to the picker', async () => {
+        state.ordersQuery.data = [makeOrder(11, 'PENDING_CONFIRMATION', {providerResponseStatus: 'PENDING_PROVIDER'})];
+        state.respondToOrder.mutateAsync.mockRejectedValueOnce(Object.assign(new Error('Conflict'), {
+            code: 'OPERATOR_TIME_CONFLICT',
+            fields: {pilotId: 'Chủ đội bay đã có lịch bay khác trùng khung giờ này.'},
+        }));
+        render(<ProviderOrdersView />);
+
+        // No pre-filled pilot any more: empty means the fleet owner operates
+        expect(screen.getByText('pilot:')).toBeTruthy();
+        fireEvent.click(screen.getByText('accept-order'));
+        await waitFor(() => expect(screen.getByTestId('pilot-error-11').textContent).toContain('trùng khung giờ'));
+        expect(state.respondToOrder.mutateAsync).toHaveBeenLastCalledWith({
+            missionId: 11,
+            payload: expect.objectContaining({accept: true, pilotId: undefined}),
+        });
+        expect(screen.queryByRole('alert')).toBeNull();
+
+        fireEvent.click(screen.getByText('sel-pilot-302'));
+        expect(screen.getByTestId('pilot-error-11').textContent).toBe('');
     });
 
     it('handles assign (no uav guard, success clearing overrides, error) and startSimulation (with & without uavId, error)', async () => {
@@ -255,9 +285,11 @@ describe('ProviderOrdersView branch coverage', () => {
         state.ordersQuery.data = [makeOrder(30, 'IN_PROGRESS', {uavId: 201})];
         render(<ProviderOrdersView />);
 
-        // Empty handover note guard
+        // Empty handover note guard -> inline error on the note field
         fireEvent.click(screen.getByText('complete-order'));
         expect(state.completeOrder.mutateAsync).not.toHaveBeenCalled();
+        expect(screen.getByTestId('note-error-30').textContent).toBe('opsMarketplace.orders.card.handoverNoteRequired');
+        expect(screen.queryByRole('alert')).toBeNull();
 
         // Upload deliverable error
         state.uploadDeliverable.mutateAsync.mockRejectedValueOnce(new Error('Upload boom'));
@@ -270,6 +302,7 @@ describe('ProviderOrdersView branch coverage', () => {
 
         // Complete with note & custom condition -> error first, then success
         fireEvent.click(screen.getByText('set-note'));
+        expect(screen.getByTestId('note-error-30').textContent).toBe('');
         fireEvent.click(screen.getByText('set-cond'));
         state.completeOrder.mutateAsync.mockRejectedValueOnce(new Error('Complete boom'));
         fireEvent.click(screen.getByText('complete-order'));

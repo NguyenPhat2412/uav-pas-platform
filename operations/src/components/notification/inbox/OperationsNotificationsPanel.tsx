@@ -1,8 +1,10 @@
 'use client';
 
 import {useState} from 'react';
+import Link from 'next/link';
 import {AlertCircle, Bell, CheckCheck, CheckCircle2, Clock, Info, Search, ShieldAlert} from 'lucide-react';
 import {Alert, Badge, type BadgeProps, Button, Card, FormField, Input, Select, Spinner} from '@/components/ui';
+import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
 import {useNotifications} from '@/hooks/useNotifications';
 import {OperationsPage} from '@/components/layout/OperationsPage';
 import {useI18n} from '@/providers/I18nContext';
@@ -113,6 +115,7 @@ export default function NotificationsPage() {
                             filtered.map(item => {
                                 const tone = typeTone[item.type] ?? typeTone.INFO;
                                 const Icon = tone.icon;
+                                const targetHref = resolveNotificationClickHref('operations', item);
                                 return (
                                     <tr key={item.id} className={item.isRead ? 'transition-colors hover:bg-slate-50/70' : 'bg-uav-red-light/40 transition-colors hover:bg-uav-red-light/70'}>
                                         <td className="whitespace-nowrap px-4 py-3 align-top">
@@ -121,7 +124,17 @@ export default function NotificationsPage() {
                                             </Badge>
                                         </td>
                                         <td className={`px-4 py-3 align-top ${item.isRead ? 'font-medium text-slate-700' : 'font-bold text-slate-900'}`}>
-                                            {item.title}
+                                            {targetHref ? (
+                                                <Link
+                                                    href={targetHref}
+                                                    onClick={() => !busy && !item.isRead && markOneRead(item.id)}
+                                                    className="text-inherit underline-offset-2 hover:text-primary hover:underline"
+                                                >
+                                                    {item.title}
+                                                </Link>
+                                            ) : (
+                                                item.title
+                                            )}
                                         </td>
                                         <td className="max-w-[520px] px-4 py-3 align-top text-[13px] leading-relaxed text-slate-600">
                                             {item.message}

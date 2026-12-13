@@ -35,6 +35,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 /** Mission creation, editing, acceptance and terminal state transitions. */
 @Slf4j
 @Service
@@ -259,6 +261,12 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     }
 
     @Override
+    public boolean autoCancelUnacceptedOrder(Long id, LocalDateTime startBefore, String reason) {
+        return draftAndSubmissionWorkflow()
+                .autoCancelUnaccepted(id, startBefore, reason, this::cancelOpenInvoices);
+    }
+
+    @Override
     public MissionResponse confirm(Long id, Authentication authentication) {
         return executionLifecycleWorkflow()
                 .confirm(
@@ -359,6 +367,18 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     public void requireAcceptance(Mission mission) {
         if (!mission.isOperatorAccepted())
             throw SystemException.conflict("MISSION_ACCEPTANCE_REQUIRED");
+    }
+
+    @Override
+    public String requireStartGates(Mission mission) {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        requireStartWindow(mission, now);
+        requireAcceptance(mission);
+        return MissionLifecycleOperations.enforceStartSafetyGates(
+                mission,
+                now,
+                this::checkAirspace,
+                weather == null ? null : weather.getIfAvailable());
     }
 
     @Override

@@ -65,6 +65,7 @@ describe('lib/presentation', () => {
     it('maps default service names to localized labels while preserving custom names', () => {
         expect(serviceName({code: 'AREA_INSPECTION', name: 'Area Inspection'})).toBe('Khảo sát khu vực');
         expect(serviceName({code: 'CUSTOM', name: 'Khảo sát điện gió'})).toBe('Khảo sát điện gió');
+        expect(serviceName({code: 'UAV_RENTAL', name: 'UAV_RENTAL'})).toBe('Thuê UAV');
     });
 
     it('formats dates and handles empty or invalid inputs across locales', () => {

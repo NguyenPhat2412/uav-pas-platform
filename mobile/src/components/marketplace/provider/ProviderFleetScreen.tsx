@@ -11,6 +11,7 @@ import {
     Screen,
     SectionTitle,
     TextField,
+    useConfirmDestructive,
 } from '@/components/ui';
 import {GlassSelectCards, GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {
@@ -36,6 +37,7 @@ export function ProviderFleetScreen() {
     const toast = useToast();
     const fleetQuery = useMyProviderFleet();
     const mutations = useProviderStudioMutations();
+    const confirmDestructive = useConfirmDestructive();
 
     const [tab, setTab] = useState<FleetTab>('UAV');
     const [pullRefreshing, setPullRefreshing] = useState(false);
@@ -220,15 +222,17 @@ export function ProviderFleetScreen() {
                                         }
                                         label={t('mobile.overnight.deleteUavBtn')}
                                         onPress={() =>
-                                            mutations.deleteUav.mutate(item.id, {
-                                                onSuccess: () =>
-                                                    toast.show(t('mobile.overnight.uavDeletedToast'), 'info'),
-                                                onError: err =>
-                                                    toast.show(
-                                                        extractActionableError(err, t('mobile.provider.saveError')),
-                                                        'error',
-                                                    ),
-                                            })
+                                            confirmDestructive(t('mobile.provider.deleteUavConfirmTitle'), cleanEntityName(item.model), () =>
+                                                mutations.deleteUav.mutate(item.id, {
+                                                    onSuccess: () =>
+                                                        toast.show(t('mobile.overnight.uavDeletedToast'), 'info'),
+                                                    onError: err =>
+                                                        toast.show(
+                                                            extractActionableError(err, t('mobile.provider.saveError')),
+                                                            'error',
+                                                        ),
+                                                }),
+                                            )
                                         }
                                     />
                                 </View>

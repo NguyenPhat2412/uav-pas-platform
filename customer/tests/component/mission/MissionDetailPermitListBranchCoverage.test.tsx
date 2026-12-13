@@ -68,6 +68,7 @@ vi.mock('@/hooks/useCustomerMissions', () => ({
     useMissions: () => m.missionsQuery,
     useMissionReview: () => m.reviewQuery,
 }));
+vi.mock('@/hooks/useCustomerBilling', () => ({useBilling: () => ({invoices: {data: {content: []}}})}));
 vi.mock('@/hooks/useCustomerProjects', () => ({
     useCustomerProjects: () => m.projectsQuery,
     useOrderRealtimeSync: () => ({wsConnected: true}),

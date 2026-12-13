@@ -13,6 +13,8 @@ public record ProviderDocumentResponse(
         String fileUrl,
         Long mediaAssetId,
         String downloadUrl,
+        String contentType,
+        String originalFileName,
         ProviderDocumentStatus status,
         String reviewerNote,
         LocalDateTime createdAt,

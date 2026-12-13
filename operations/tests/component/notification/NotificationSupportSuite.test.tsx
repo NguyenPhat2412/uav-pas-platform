@@ -327,6 +327,39 @@ describe('NotificationSupportSuite', () => {
         expect(screen.queryByRole('button', {name: 'notificationCenter.desktopEnableBtn'})).toBeNull();
     });
 
+    it('routes PROVIDER / PROVIDER_DOCUMENT notifications to onboarding and LISTING to provider listings', () => {
+        pushMock.mockClear();
+        vi.mocked(useNotifications).mockReturnValue({
+            notifications: [
+                {id: '31', title: 'Giấy tờ bị từ chối', message: 'CCCD mờ', type: 'INFO', isRead: false, createdAt: '2026-05-01T10:00:00Z', referenceType: 'PROVIDER_DOCUMENT', referenceId: 3},
+                {id: '32', title: 'Gian hàng đã duyệt', message: 'OK', type: 'INFO', isRead: true, createdAt: '2026-05-01T09:00:00Z', referenceType: 'LISTING', referenceId: 9},
+                {id: '33', title: 'Hồ sơ đã xác minh', message: 'OK', type: 'INFO', isRead: true, createdAt: '2026-05-01T08:00:00Z', referenceType: 'PROVIDER', referenceId: 3},
+            ],
+            unreadCount: 1,
+            loading: false,
+            busy: false,
+            error: null,
+            reload: reloadMock,
+            markAllRead: markAllReadMock,
+            markOneRead: markOneReadMock,
+        } as never);
+
+        render(<OperationsNotificationsPanel/>);
+        expect(screen.getByRole('link', {name: 'Giấy tờ bị từ chối'}).getAttribute('href')).toBe('/operations/provider/onboarding');
+        expect(screen.getByRole('link', {name: 'Gian hàng đã duyệt'}).getAttribute('href')).toBe('/operations/provider/listings');
+        fireEvent.click(screen.getByRole('link', {name: 'Giấy tờ bị từ chối'}));
+        expect(markOneReadMock).toHaveBeenCalledWith('31');
+        cleanup();
+
+        render(<NotificationBell/>);
+        fireEvent.click(screen.getByRole('button', {name: 'opsMissions.notifications.title'}));
+        fireEvent.click(screen.getByText('Hồ sơ đã xác minh'));
+        expect(pushMock).toHaveBeenLastCalledWith('/operations/provider/onboarding');
+        fireEvent.click(screen.getByRole('button', {name: 'opsMissions.notifications.title'}));
+        fireEvent.keyDown(screen.getByText('Gian hàng đã duyệt').closest('[role="button"]')!, {key: 'Enter'});
+        expect(pushMock).toHaveBeenLastCalledWith('/operations/provider/listings');
+    });
+
     it('exercises OperationsSupportQuickDock and SupportMessageStatusRow across thread list, chat, quick replies, typing, and sending', async () => {
         render(
             <div>

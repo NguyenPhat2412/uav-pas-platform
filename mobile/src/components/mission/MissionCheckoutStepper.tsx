@@ -16,20 +16,23 @@ import {colors, font, radius, spacing} from '@/styles/tokens';
 export type CheckoutStep = 1 | 2 | 3;
 
 /**
- * Interactive 3-step checkout progress header for the Flight Service booking wizard.
+ * Interactive 3-step progress header for the Flight Service booking wizard; `labels` reuses it for other 3-step flows.
  */
 export function MissionCheckoutStepper({
     step,
     onSelectStep,
+    labels,
 }: {
     step: CheckoutStep;
     onSelectStep: (next: CheckoutStep) => void;
+    labels?: [string, string, string];
 }) {
     const {t} = useI18n();
+    const [l1, l2, l3] = labels ?? [t('mobile.shop.step1Title'), t('mobile.shop.step2Title'), t('mobile.shop.step3Title')];
     const steps: { id: CheckoutStep; label: string }[] = [
-        {id: 1, label: t('mobile.shop.step1Title')},
-        {id: 2, label: t('mobile.shop.step2Title')},
-        {id: 3, label: t('mobile.shop.step3Title')},
+        {id: 1, label: l1},
+        {id: 2, label: l2},
+        {id: 3, label: l3},
     ];
 
     return (
@@ -74,7 +77,7 @@ export function MissionCheckoutStepper({
                                 styles.stepLabel,
                                 active && styles.stepLabelActive,
                             ]}
-                            numberOfLines={1}>
+                            numberOfLines={2}>
                             {item.label.replace(/^\d+\.\s*/, '')}
                         </AppText>
                     </Pressable>

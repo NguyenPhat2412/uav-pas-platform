@@ -433,13 +433,8 @@ class BatchBNotificationAdminExamCoverageTest {
                                 true,
                                 true,
                                 60));
-        when(notifDao
-                        .existsByUserIdAndModuleCodeAndReferenceTypeAndReferenceIdAndCreatedAtAfter(
-                                eq(7L),
-                                eq(NotificationModuleCode.BILLING),
-                                eq("INVOICE"),
-                                eq(12L),
-                                any()))
+        when(notifDao.existsByUserIdAndModuleCodeAndReferenceTypeAndReferenceIdAndCreatedAtAfter(
+                        eq(7L), eq(NotificationModuleCode.BILLING), eq("INVOICE"), eq(12L), any()))
                 .thenReturn(false);
         when(notifDao.save(any())).thenAnswer(inv -> inv.getArgument(0));
         svc.sendNotification(

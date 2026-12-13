@@ -69,7 +69,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "UAV PAS cần truy cập ảnh để đổi ảnh đại diện và đính kèm ảnh hiện trường vào nhiệm vụ.",
+          "photosPermission": "UAV PAS cần truy cập ảnh để đổi ảnh đại diện, đính kèm ảnh hiện trường và ảnh giấy tờ hồ sơ đối tác.",
           "cameraPermission": "UAV PAS cần dùng camera để chụp ảnh đại diện và ảnh hiện trường cho nhiệm vụ."
         }
       ],

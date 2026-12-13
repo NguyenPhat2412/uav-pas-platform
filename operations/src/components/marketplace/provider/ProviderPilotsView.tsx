@@ -4,7 +4,6 @@ import {useState} from 'react';
 import Link from 'next/link';
 import {CheckCircle2, PlaneTakeoff, Plus, RefreshCw, ShieldAlert, Users, Wrench} from 'lucide-react';
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
-import {IllustrativeFooterNote} from '@/components/marketplace/provider/IllustrativeDisclaimer';
 import {ProviderPilotCard} from '@/components/marketplace/provider/ProviderPilotCard';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
@@ -21,6 +20,7 @@ import {
     PILOT_STATUS_CODES,
     sanitizeEntityName,
 } from '@/forms/marketplace-forms';
+import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {
     ProviderPilot,
@@ -91,12 +91,16 @@ export function ProviderPilotsView() {
         e.preventDefault();
         setErrorMsg('');
         if (!pilotForm.fullName.trim()) return;
+        if (!pilotForm.licenseNumber?.trim()) {
+            setErrorMsg(t('opsMarketplace.fleet.pilots.licenseRequired'));
+            return;
+        }
         try {
             const payload: ProviderPilotUpsertInput = {
                 fullName: pilotForm.fullName.trim(),
                 phone: pilotForm.phone?.trim() || undefined,
                 email: pilotForm.email?.trim() || undefined,
-                licenseNumber: pilotForm.licenseNumber?.trim() || undefined,
+                licenseNumber: pilotForm.licenseNumber?.trim(),
                 specialization: pilotForm.specialization?.trim() || undefined,
                 status: pilotForm.status ?? 'AVAILABLE',
                 assignedUavId: pilotForm.assignedUavId ?? null,
@@ -124,6 +128,7 @@ export function ProviderPilotsView() {
     };
 
     const handleDelete = async (id: number) => {
+        if (!(await confirmDialog({description: t('opsMarketplace.common.deleteConfirm'), confirmLabel: t('opsMarketplace.common.delete'), cancelLabel: t('opsMarketplace.common.cancel')}))) return;
         setErrorMsg('');
         try {
             await deletePilot.mutateAsync(id);
@@ -271,9 +276,10 @@ export function ProviderPilotsView() {
                                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                                     <span>
                                         {t('opsMarketplace.fleet.pilots.licenseNumber')}
-                                        <OptionalMark/>
+                                        <RequiredMark/>
                                     </span>
                                     <input
+                                        aria-required
                                         className={INPUT_CLASS}
                                         value={pilotForm.licenseNumber ?? ''}
                                         onChange={e => setPilotForm(s => ({...s, licenseNumber: e.target.value}))}
@@ -372,7 +378,6 @@ export function ProviderPilotsView() {
                         </div>
                     )}
 
-                    <IllustrativeFooterNote/>
                 </div>
             )}
         </ProviderStudioShell>

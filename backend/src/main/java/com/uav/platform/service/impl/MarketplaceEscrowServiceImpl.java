@@ -58,9 +58,8 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
 
     private void notifyProvider(
             ProviderProfile provider, String title, String content, String refType, Long refId) {
-        if (provider == null
-                || provider.getUser() == null
-                || provider.getUser().getId() == null) return;
+        if (provider == null || provider.getUser() == null || provider.getUser().getId() == null)
+            return;
         if (notificationEvents != null) {
             notificationEvents.notifyUser(
                     provider.getUser().getId(),
@@ -158,13 +157,17 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
                         + mission.getCode()
                         + (mission.getListing() != null
                                 ? " — " + mission.getListing().getTitle()
-                                : "");
+                                : "")
+                        + ". Sàn tạm giữ khoản thanh toán và hoàn lại cho khách hàng nếu không có"
+                        + " đội bay nhận đơn.";
         if (mission.getSecurityDepositVnd() != null
                 && mission.getSecurityDepositVnd().signum() > 0) {
+            // shortcut: deposit is not part of this invoice amount; charging it needs a product
+            // decision.
             note +=
-                    " (Yêu cầu đặt cọc thiết bị: "
+                    " (Tiền cọc thiết bị "
                             + mission.getSecurityDepositVnd().setScale(0, RoundingMode.HALF_UP)
-                            + " VNĐ)";
+                            + " VNĐ thu riêng khi bàn giao thiết bị)";
         }
         if (note.length() > 500) note = note.substring(0, 500);
 
@@ -351,8 +354,13 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
             wallet.setEscrowHeldVnd(newHeld.signum() < 0 ? BigDecimal.ZERO : newHeld);
             wallets.save(wallet);
 
+            // No customer-refund flow exists for paid invoices (BillingAdmin refunds only unmatched
+            // transfers): escrow leaves the provider wallet here, finance pays the customer back.
             locked.setEscrowStatus(EscrowStatus.REFUNDED);
-            locked.setNotes(appendNote(locked.getNotes(), "[Hoàn trả Escrow] " + detail));
+            locked.setNotes(
+                    appendNote(
+                            locked.getNotes(),
+                            "[Chờ hoàn tiền thủ công cho khách hàng] " + detail));
             invoices.save(locked);
 
             String missionCode = mission != null ? mission.getCode() : locked.getCode();
@@ -367,11 +375,60 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
             refundTx.setDescription("Hoàn tạm giữ Escrow cho khách hàng (" + missionCode + ")");
             ledger.save(refundTx);
 
-            if (mission != null) mission.setBillingStatus("REFUNDED");
+            if (mission != null) mission.setBillingStatus("REFUND_PENDING");
+            if (notificationEvents != null) {
+                notificationEvents.notifyRoles(
+                        List.of(com.uav.platform.enums.UserRole.ROLE_ADMIN),
+                        null,
+                        "Cần hoàn tiền thủ công " + locked.getCode(),
+                        "Đơn "
+                                + missionCode
+                                + " đã hủy/thất bại sau khi khách thanh toán "
+                                + locked.getAmount().setScale(0, RoundingMode.HALF_UP)
+                                + " VNĐ. Vui lòng chuyển khoản hoàn tiền cho khách hàng.",
+                        com.uav.platform.enums.NotificationType.PAYMENT,
+                        "INVOICE",
+                        locked.getId());
+            }
         }
         if (mission != null) {
             missions.save(mission);
         }
+    }
+
+    @Override
+    public int autoReleaseEscrow(Long missionId, LocalDateTime completedBefore) {
+        // Mission lock first, like upsertReview, so a concurrent rejection cannot be overtaken.
+        Mission mission = missions.findByIdForUpdate(missionId).orElse(null);
+        if (mission == null
+                || mission.getStatus() != com.uav.platform.enums.MissionStatus.COMPLETED
+                || mission.getCompletedAt() == null
+                || !mission.getCompletedAt().isBefore(completedBefore)) {
+            return 0;
+        }
+        MissionReview review = reviews.findByMissionId(missionId).orElse(null);
+        if (review != null && !review.isDeliverablesAccepted()) return 0;
+        int released = 0;
+        for (Invoice item : invoices.findByMissionIdAndStatus(missionId, InvoiceStatus.PAID)) {
+            Invoice invoice = invoices.findByIdForUpdate(item.getId()).orElse(null);
+            if (invoice == null
+                    || invoice.getProvider() == null
+                    || invoice.getEscrowStatus() != EscrowStatus.HELD) continue;
+            releaseHeldEscrow(invoice, ensureAndLockWallet(invoice.getProvider()));
+            invoice.setNotes(
+                    appendNote(
+                            invoice.getNotes(),
+                            "[Tự động giải ngân] Hết thời hạn bảo vệ ký quỹ, khách hàng không khiếu nại."));
+            invoices.save(invoice);
+            notifyProvider(
+                    invoice.getProvider(),
+                    "Đã tự động giải ngân Ký quỹ " + invoice.getCode(),
+                    "Hết thời hạn bảo vệ ký quỹ mà khách hàng không khiếu nại — doanh thu đã cộng vào Ví đối tác.",
+                    "MISSION",
+                    missionId);
+            released++;
+        }
+        return released;
     }
 
     @Override

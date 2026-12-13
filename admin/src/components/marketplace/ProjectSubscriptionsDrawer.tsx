@@ -14,7 +14,6 @@ import {
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {Alert, Button} from '@/components/ui';
 import {
-    IllustrativeTag,
     MarketplaceCardListSkeleton,
     MarketplaceErrorPanel,
 } from '@/components/marketplace/MarketplaceShared';
@@ -227,7 +226,6 @@ export function ProjectSubscriptionsDrawer({
                                                 <strong className="text-sm font-bold text-primary whitespace-nowrap">
                                                     {formatMarketplaceVnd(Number(sub.estimatedTotalVnd ?? 0))}
                                                 </strong>
-                                                <IllustrativeTag/>
                                             </div>
                                             {cancellable && (
                                                 <Button

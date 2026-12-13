@@ -355,6 +355,7 @@ export const API_ROUTES = {
         providerFleetUavs: '/api/v1/marketplace/provider/fleet/uavs',
         providerFleetEquipment: '/api/v1/marketplace/provider/fleet/equipment',
         providerOrders: '/api/v1/marketplace/provider/orders',
+        providerPilots: '/api/v1/marketplace/provider/pilots',
         providerOrderRespond: (missionId: string | number) => `/api/v1/marketplace/provider/orders/${missionId}/respond`,
         providerOrderStart: (missionId: string | number) => `/api/v1/marketplace/provider/orders/${missionId}/start`,
         providerOrderComplete: (missionId: string | number) => `/api/v1/marketplace/provider/orders/${missionId}/complete`,

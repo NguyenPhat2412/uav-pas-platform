@@ -139,6 +139,8 @@ class PlatformAlertCenterIntegrationTest {
                                                 && a.href().equals("/admin/device-keys")));
         assertEquals("CRITICAL", find(items, "health-storage").severity());
         assertNull(find(items, "health-database"));
+        // Every source query (incl. the MISSIONS_OVERDUE one) runs on the real schema.
+        assertNull(find(items, "source-FLEET"));
         // Most severe first and totals match.
         assertEquals("CRITICAL", items.get(0).severity());
         assertEquals(items.size(), result.critical() + result.warning() + result.info());

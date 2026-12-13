@@ -248,7 +248,11 @@ public class MaintenanceServiceImpl implements MaintenanceService {
             notificationBroadcast.notifyOperationsStaff(
                     actor,
                     "Bắt đầu bảo trì UAV " + uav.getSerialNumber(),
-                    "Phiếu #" + o.getId() + " (" + o.getTitle() + ") đã chuyển trạng thái ĐANG SỬA CHỮA.",
+                    "Phiếu #"
+                            + o.getId()
+                            + " ("
+                            + o.getTitle()
+                            + ") đã chuyển trạng thái ĐANG SỬA CHỮA.",
                     NotificationType.SYSTEM,
                     "MAINTENANCE",
                     o.getId());

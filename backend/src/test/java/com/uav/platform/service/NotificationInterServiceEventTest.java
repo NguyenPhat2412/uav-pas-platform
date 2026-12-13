@@ -122,8 +122,7 @@ class NotificationInterServiceEventTest {
                         "MISSION",
                         101L));
         verify(deliveryOps, never()).dispatchAfterCommit(any());
-        verify(realtime)
-                .publishNotificationCreated(eq(42L), any(), eq(2L), eq(false), eq(false));
+        verify(realtime).publishNotificationCreated(eq(42L), any(), eq(2L), eq(false), eq(false));
 
         notificationService.sendNotification(
                 new CreateNotificationRequest(
@@ -134,8 +133,7 @@ class NotificationInterServiceEventTest {
                         "MISSION",
                         205L));
         verify(deliveryOps, times(1)).dispatchAfterCommit(any());
-        verify(realtime)
-                .publishNotificationCreated(eq(42L), any(), eq(2L), eq(true), eq(true));
+        verify(realtime).publishNotificationCreated(eq(42L), any(), eq(2L), eq(true), eq(true));
     }
 
     @Test
@@ -171,14 +169,14 @@ class NotificationInterServiceEventTest {
 
         when(userDao.findByRole(UserRole.ROLE_ADMIN))
                 .thenReturn(List.of(adminActor, adminPeer, lockedAdmin));
-        when(userDao.findByRole(UserRole.ROLE_OPERATOR))
-                .thenReturn(List.of(inactiveOp, activeOp));
+        when(userDao.findByRole(UserRole.ROLE_OPERATOR)).thenReturn(List.of(inactiveOp, activeOp));
 
         NotificationService mockSvc = mock(NotificationService.class);
         // Simulate recipient #2 throwing RuntimeException; recipient #5 must still receive delivery
         doThrow(new RuntimeException("simulated failure"))
                 .when(mockSvc)
-                .sendNotification(argThat(req -> req != null && Long.valueOf(2L).equals(req.userId())));
+                .sendNotification(
+                        argThat(req -> req != null && Long.valueOf(2L).equals(req.userId())));
 
         PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
         when(txManager.getTransaction(any(TransactionDefinition.class)))

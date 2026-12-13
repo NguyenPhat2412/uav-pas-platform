@@ -38,6 +38,7 @@ import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -539,7 +540,10 @@ class MarketplaceConcurrencyPostgresTest {
 
     private ProviderProfileResponse onboardAndVerify(AppUser owner, String name) {
         ProviderProfileResponse created =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 name,
                                 ProviderType.COMPANY,

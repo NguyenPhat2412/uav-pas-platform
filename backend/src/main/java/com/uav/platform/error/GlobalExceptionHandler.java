@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -104,8 +106,36 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleParameterException(
             Exception ex, HttpServletRequest request) {
         log.warn("Invalid request parameter on {}: {}", request.getRequestURI(), ex.getMessage());
+        // The framework message names Java types; only the parameter name goes back to clients.
+        String name =
+                ex instanceof MethodArgumentTypeMismatchException mismatch
+                        ? mismatch.getName()
+                        : ((MissingServletRequestParameterException) ex).getParameterName();
         return respond(
-                HttpStatus.BAD_REQUEST, "INVALID_REQUEST_PARAMETER", ex.getMessage(), request);
+                HttpStatus.BAD_REQUEST,
+                "INVALID_REQUEST_PARAMETER",
+                "Tham số '" + name + "' không hợp lệ hoặc bị thiếu.",
+                request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        return respond(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "METHOD_NOT_ALLOWED",
+                "Phương thức " + ex.getMethod() + " không được hỗ trợ cho đường dẫn này.",
+                request);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMediaTypeNotSupported(
+            HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        return respond(
+                HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                "UNSUPPORTED_MEDIA_TYPE",
+                "Định dạng dữ liệu gửi lên không được hỗ trợ.",
+                request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -182,6 +212,13 @@ public class GlobalExceptionHandler {
                     HttpStatus.CONFLICT,
                     "DUPLICATE_PAYOUT_CODE",
                     "Lệnh rút tiền đang được xử lý đồng thời, vui lòng thử lại.",
+                    request);
+        }
+        if (lower.contains("numeric field overflow") || lower.contains("out of range")) {
+            return respond(
+                    HttpStatus.BAD_REQUEST,
+                    "VALUE_OUT_OF_RANGE",
+                    "Giá trị nhập vượt quá giới hạn cho phép. Vui lòng kiểm tra lại số lượng hoặc số tiền.",
                     request);
         }
         log.warn("Data integrity violation on {}", request.getRequestURI());

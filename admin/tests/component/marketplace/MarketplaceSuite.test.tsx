@@ -85,7 +85,7 @@ describe('Marketplace Components Suite (Listings, Orders, Payouts, Projects, Dis
                         providerDisplayName: 'Mekong Drones',
                         providerProvince: 'Can Tho',
                         category: 'SPRAYING',
-                        status: 'PENDING_REVIEW',
+                        moderationStatus: 'PENDING_REVIEW',
                         basePriceVnd: 500000,
                         unitLabel: 'ha',
                         featured: false,

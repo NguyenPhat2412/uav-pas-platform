@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
-import {ProviderDirectOrderCard} from '@/components/marketplace/escrow/ProviderDirectOrderCard';
+import {handoverNoteFieldId, ProviderDirectOrderCard} from '@/components/marketplace/escrow/ProviderDirectOrderCard';
 import {ProviderRfqSection} from '@/components/marketplace/provider/ProviderRfqSection';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {
@@ -12,6 +12,7 @@ import {
     useOpenRfqMissions,
     useProviderOrderActions,
     useProviderOrders,
+    useProviderPilots,
 } from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {extractActionableError} from '@/forms/marketplace-forms';
@@ -24,33 +25,43 @@ export default function ProviderOrdersView() {
     const rfqQuery = useOpenRfqMissions(Boolean(profile));
     const bidsQuery = useMySubmittedBids(Boolean(profile));
     const fleetQuery = useMyProviderFleet(Boolean(profile));
+    const pilotsQuery = useProviderPilots(Boolean(profile));
     const {respondToOrder, startOrder, completeOrder, submitBid} = useProviderOrderActions();
 
     const [activeTab, setActiveTab] = useState<'orders' | 'rfq'>('orders');
     const [selectedUavByMission, setSelectedUavByMission] = useState<Record<number, number>>({});
+    const [selectedPilotByMission, setSelectedPilotByMission] = useState<Record<number, number | undefined>>({});
+    const [pilotErrorByMission, setPilotErrorByMission] = useState<Record<number, string>>({});
     const [handoverNoteByMission, setHandoverNoteByMission] = useState<Record<number, string>>({});
+    const [noteErrorByMission, setNoteErrorByMission] = useState<Record<number, string>>({});
     const [errorMsg, setErrorMsg] = useState('');
 
     const orders = ordersQuery.data ?? [];
     const rfqs = rfqQuery.data ?? [];
     const myBids = bidsQuery.data ?? [];
     const myUavs = fleetQuery.data?.uavs ?? [];
+    const availablePilots = (pilotsQuery.data ?? []).filter(p => p.status === 'AVAILABLE');
 
     const handleRespond = async (missionId: number, accept: boolean) => {
         setErrorMsg('');
+        setPilotErrorByMission(s => ({...s, [missionId]: ''}));
         try {
             await respondToOrder.mutateAsync({
                 missionId,
                 payload: {
                     accept,
                     uavId: accept ? selectedUavByMission[missionId] : undefined,
+                    pilotId: accept ? selectedPilotByMission[missionId] : undefined,
                     responseNote: accept
                         ? 'Đối tác đã xác nhận lịch bay & thiết bị.'
                         : 'Đối tác bận lịch khai thác trong khung giờ này.',
                 },
             });
         } catch (err) {
-            setErrorMsg(extractActionableError(err, 'Không thể phản hồi đơn đặt.'));
+            // OPERATOR_TIME_CONFLICT / PILOT_NOT_AVAILABLE come back on the pilotId field: show them by the picker.
+            const pilotError = (err as {fields?: Record<string, string>} | null)?.fields?.pilotId;
+            if (pilotError) setPilotErrorByMission(s => ({...s, [missionId]: pilotError}));
+            else setErrorMsg(extractActionableError(err, 'Không thể phản hồi đơn đặt.'));
         }
     };
 
@@ -66,10 +77,12 @@ export default function ProviderOrdersView() {
     const handleComplete = async (missionId: number) => {
         const note = (handoverNoteByMission[missionId] ?? '').trim();
         if (!note) {
-            setErrorMsg('Vui lòng nhập biên bản kết quả bàn giao trước khi hoàn tất nhiệm vụ.');
+            setNoteErrorByMission(s => ({...s, [missionId]: 'Vui lòng nhập biên bản kết quả bàn giao trước khi hoàn tất nhiệm vụ.'}));
+            document.getElementById(handoverNoteFieldId(missionId))?.focus();
             return;
         }
         setErrorMsg('');
+        setNoteErrorByMission(s => ({...s, [missionId]: ''}));
         try {
             await completeOrder.mutateAsync({
                 missionId,
@@ -138,13 +151,24 @@ export default function ProviderOrdersView() {
                                         mission={mission}
                                         myUavs={myUavs}
                                         selectedUavId={selectedUavByMission[mission.id]}
+                                        availablePilots={availablePilots}
+                                        selectedPilotId={selectedPilotByMission[mission.id]}
+                                        pilotError={pilotErrorByMission[mission.id]}
                                         handoverNote={handoverNoteByMission[mission.id] ?? ''}
+                                        handoverNoteError={noteErrorByMission[mission.id]}
                                         requireEscrowBeforeStart={requireEscrowBeforeStart}
                                         isResponding={respondToOrder.isPending}
                                         isStarting={startOrder.isPending}
                                         isCompleting={completeOrder.isPending}
                                         onSelectUav={uavId => setSelectedUavByMission(s => ({...s, [mission.id]: uavId}))}
-                                        onChangeHandoverNote={note => setHandoverNoteByMission(s => ({...s, [mission.id]: note}))}
+                                        onSelectPilot={pilotId => {
+                                            setSelectedPilotByMission(s => ({...s, [mission.id]: pilotId}));
+                                            setPilotErrorByMission(s => ({...s, [mission.id]: ''}));
+                                        }}
+                                        onChangeHandoverNote={note => {
+                                            setHandoverNoteByMission(s => ({...s, [mission.id]: note}));
+                                            setNoteErrorByMission(s => ({...s, [mission.id]: ''}));
+                                        }}
                                         onRespond={accept => void handleRespond(mission.id, accept)}
                                         onStart={() => void handleStart(mission.id)}
                                         onComplete={() => void handleComplete(mission.id)}

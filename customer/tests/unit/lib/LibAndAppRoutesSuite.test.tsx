@@ -46,10 +46,6 @@ vi.mock('@/components/marketplace/catalog/PublicListingDetail', () => ({
     PublicListingDetail: ({slug}: { slug: string }) => <div data-testid="listing-detail">{slug}</div>,
 }));
 
-vi.mock('@/components/marketplace/catalog/PublicProviderStorefront', () => ({
-    PublicProviderStorefront: ({slug}: { slug: string }) => <div data-testid="provider-storefront">{slug}</div>,
-}));
-
 vi.mock('@/components/marketing/ContactQuickForm', () => ({
     ContactQuickForm: () => <div data-testid="contact-form"/>,
 }));
@@ -98,7 +94,6 @@ import ServiceDetail, {
 } from '@/app/(public)/services/[slug]/page';
 import CreditsPage from '@/app/(public)/credits/page';
 import ContactPage from '@/app/(public)/contact/page';
-import ProviderStorefrontPage from '@/app/(public)/providers/[slug]/page';
 import AboutPage from '@/app/(public)/about/page';
 import FaqPage from '@/app/(public)/faq/page';
 import HowItWorksPage from '@/app/(public)/how-it-works/page';
@@ -256,7 +251,7 @@ describe('Public & Customer App Router pages', () => {
         ).rejects.toThrow('NEXT_NOT_FOUND');
     });
 
-    it('renders ServiceDetail (known service & listing fallback), CreditsPage, ContactPage, ProviderStorefrontPage and thin public/customer pages', async () => {
+    it('renders ServiceDetail (known service & listing fallback), CreditsPage, ContactPage and thin public/customer pages', async () => {
         expect(generateServiceParams().length).toBe(services.length);
         await generateServiceMetadata({params: Promise.resolve({slug: services[0].slug})});
 
@@ -268,9 +263,6 @@ describe('Public & Customer App Router pages', () => {
         render(fallbackEl);
         expect(screen.getByTestId('listing-detail').textContent).toBe('custom-marketplace-listing');
 
-        const providerEl = await ProviderStorefrontPage({params: Promise.resolve({slug: 'sky-partner'})});
-        render(providerEl);
-        expect(screen.getByTestId('provider-storefront').textContent).toBe('sky-partner');
 
         render(
             <div>

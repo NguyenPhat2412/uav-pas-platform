@@ -5,8 +5,7 @@ import {
     Building2,
     CheckCircle2,
     Clock,
-    FileCheck2,
-    MapPin,
+    Pencil,
     RefreshCw,
     ShieldAlert,
     Star,
@@ -15,13 +14,13 @@ import {Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderOnboardingAreaStep} from '@/components/marketplace/provider/ProviderOnboardingAreaStep';
 import {ProviderOnboardingDocumentsStep} from '@/components/marketplace/provider/ProviderOnboardingDocumentsStep';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
-import {ProviderVerificationStepper} from '@/components/marketplace/provider/ProviderVerificationStepper';
+import {type OnboardingStep, ProviderVerificationStepper} from '@/components/marketplace/provider/ProviderVerificationStepper';
 import {useMyProviderProfile, useProviderOnboardingActions} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {extractActionableError, initialOnboardingForm} from '@/forms/marketplace-forms';
+import {kycReadiness} from '@/forms/provider-kyc';
 import {useI18n} from '@/providers/I18nContext';
 import type {
-    ProviderDocumentInput,
     ProviderOnboardingInput,
     ProviderProfile,
     ProviderType,
@@ -81,87 +80,56 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
         getDocumentDownloadUrl,
     } = useProviderOnboardingActions();
 
-    const [step, setStep] = useState<1 | 2 | 3>(1);
     const [form, setForm] = useState<ProviderOnboardingInput>(() =>
         initialOnboardingForm(profile, defaultServiceRadiusKm),
     );
-    const [docForm, setDocForm] = useState<ProviderDocumentInput>({
-        documentType: 'PILOT_CERTIFICATE',
-        title: '',
-        documentNumber: '',
-        fileUrl: '',
-    });
+    const status = profile?.verificationStatus ?? 'DRAFT';
+    const readiness = kycReadiness(form.providerType, profile?.documents ?? [], form.taxOrIdNumber);
+    const [step, setStep] = useState<OnboardingStep>(() =>
+        !profile ? 1 : status === 'PENDING_REVIEW' || status === 'VERIFIED' || readiness.missing.length === 0 ? 3 : 2,
+    );
     const [savedBanner, setSavedBanner] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
+    const [submitted, setSubmitted] = useState(false);
+    const awaitingReview = submitted || status === 'PENDING_REVIEW';
 
-    const step1Done = Boolean(form.displayName.trim());
-    const step2Done = Boolean((profile?.documents?.length ?? 0) > 0);
-    const step3Done = Boolean(form.province.trim());
-
-    const saveProfile = async (submitForReview: boolean, nextStep?: 1 | 2 | 3) => {
+    const goTo = (next: OnboardingStep) => {
         setSavedBanner('');
         setErrorMsg('');
-        const effectiveProvince = form.province.trim() || 'Hà Nội';
+        setStep(next);
+    };
+
+    const saveProfile = async (submitForReview: boolean, nextStep?: OnboardingStep) => {
+        setSavedBanner('');
+        setErrorMsg('');
         if (!form.displayName.trim()) {
             setErrorMsg(t('opsMarketplace.onboarding.actions.errorMissing'));
+            setStep(1);
+            return;
+        }
+        // Drafts may stay incomplete; review requires the tax / ID number (enforced by the backend too).
+        if (submitForReview && !form.taxOrIdNumber?.trim()) {
+            setErrorMsg(t('opsMarketplace.onboarding.actions.errorTaxIdRequired'));
             return;
         }
         try {
             await upsertProfile.mutateAsync({
                 ...form,
                 displayName: form.displayName.trim(),
-                province: effectiveProvince,
+                province: form.province.trim() || 'Hà Nội',
                 submitForReview,
             });
-            setSavedBanner(
-                submitForReview
-                    ? t('opsMarketplace.onboarding.actions.submitted')
-                    : t('opsMarketplace.onboarding.actions.savedDraft'),
-            );
+            if (submitForReview) {
+                setSubmitted(true);
+            } else {
+                setSavedBanner(t('opsMarketplace.onboarding.actions.savedDraft'));
+            }
             if (nextStep) setStep(nextStep);
         } catch (err) {
-            setErrorMsg(extractActionableError(err, t('opsMarketplace.onboarding.actions.errorMissing')));
+            setErrorMsg(extractActionableError(err, t('opsMarketplace.onboarding.actions.saveFailed')));
         }
     };
 
-    const handleAddDocument = async (e: React.FormEvent): Promise<boolean> => {
-        e.preventDefault();
-        setErrorMsg('');
-        setSavedBanner('');
-        if (!docForm.title.trim()) return false;
-        const trimmedUrl = docForm.fileUrl?.trim() || undefined;
-        if (trimmedUrl && !/^https?:\/\//i.test(trimmedUrl)) {
-            setErrorMsg(t('opsMarketplace.onboarding.actions.errorUrl'));
-            return false;
-        }
-        if (!docForm.mediaAssetId && !trimmedUrl) {
-            setErrorMsg('Vui lòng tải ảnh/PDF hồ sơ lên kho lưu trữ hoặc nhập đường dẫn minh chứng https://...');
-            return false;
-        }
-        try {
-            if (!profile) {
-                await upsertProfile.mutateAsync({
-                    ...form,
-                    displayName: form.displayName.trim() || 'Đội bay UAV PAS',
-                    province: form.province.trim() || 'Hà Nội',
-                    submitForReview: false,
-                });
-            }
-            await addDocument.mutateAsync({
-                ...docForm,
-                title: docForm.title.trim(),
-                documentNumber: docForm.documentNumber?.trim() || undefined,
-                fileUrl: trimmedUrl,
-            });
-            setDocForm({documentType: 'PILOT_CERTIFICATE', title: '', documentNumber: '', fileUrl: '', mediaAssetId: undefined});
-            return true;
-        } catch (err) {
-            setErrorMsg(extractActionableError(err, t('opsMarketplace.onboarding.documents.saveFirstHint')));
-            return false;
-        }
-    };
-
-    const status = profile?.verificationStatus ?? 'DRAFT';
 
     return (
         <div className="mx-auto max-w-4xl space-y-5">
@@ -233,40 +201,11 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             </div>
 
             <ProviderVerificationStepper
-                profile={profile}
-                providerType={form.providerType}
-                profileDone={step1Done && step3Done}
+                step={step}
+                done={[Boolean(profile), readiness.missing.length === 0, awaitingReview || status === 'VERIFIED']}
+                canNavigate={Boolean(profile)}
+                onSelect={goTo}
             />
-
-            <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-2" role="tablist">
-                {[
-                    {id: 1 as const, label: t('opsMarketplace.onboarding.steps.profile'), icon: Building2, done: step1Done},
-                    {id: 2 as const, label: t('opsMarketplace.onboarding.steps.documents'), icon: FileCheck2, done: step2Done},
-                    {id: 3 as const, label: t('opsMarketplace.onboarding.steps.area'), icon: MapPin, done: step3Done},
-                ].map(item => {
-                    const Icon = item.icon;
-                    const active = step === item.id;
-                    return (
-                        <button
-                            key={item.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            onClick={() => setStep(item.id)}
-                            className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-2 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:gap-2 sm:px-3 ${
-                                active
-                                    ? 'bg-primary text-white'
-                                    : item.done
-                                      ? 'bg-uav-red-light text-primary'
-                                      : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-                            }`}
-                        >
-                            <Icon size={15} className="shrink-0" aria-hidden="true"/>
-                            <span className="line-clamp-2 break-words leading-tight">{item.label}</span>
-                        </button>
-                    );
-                })}
-            </div>
 
             {savedBanner && (
                 <div className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-900" role="status">
@@ -321,9 +260,10 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                             <span>
                                 {t('opsMarketplace.onboarding.fields.taxOrIdNumber')}
-                                <OptionalMark/>
+                                <RequiredMark/>
                             </span>
                             <input
+                                aria-required
                                 className={INPUT_CLASS}
                                 value={form.taxOrIdNumber ?? ''}
                                 onChange={e => setForm(s => ({...s, taxOrIdNumber: e.target.value}))}
@@ -369,6 +309,12 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                         </label>
                     </div>
 
+                    <ProviderOnboardingAreaStep
+                        form={form}
+                        defaultServiceRadiusKm={defaultServiceRadiusKm}
+                        onFormChange={setForm}
+                    />
+
                     <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
                         <Button
                             type="button"
@@ -393,29 +339,125 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                 <ProviderOnboardingDocumentsStep
                     profile={profile}
                     providerType={form.providerType}
-                    docForm={docForm}
-                    isSaving={addDocument.isPending || upsertProfile.isPending}
                     isDeleting={deleteDocument.isPending}
-                    onDocFormChange={setDocForm}
                     onUploadFile={file => uploadDocumentFile.mutateAsync(file)}
                     onDiscardUpload={mediaId => void discardDocumentUpload.mutateAsync(mediaId).catch(() => undefined)}
                     onGetDocumentDownloadUrl={id => getDocumentDownloadUrl.mutateAsync(id)}
-                    onAddDocument={handleAddDocument}
+                    onAddDocument={doc => addDocument.mutateAsync(doc)}
                     onDeleteDocument={docId => deleteDocument.mutate(docId)}
-                    onBack={() => setStep(1)}
-                    onNext={() => setStep(3)}
+                    onBack={() => goTo(1)}
+                    onNext={() => goTo(3)}
                 />
             )}
 
             {step === 3 && (
-                <ProviderOnboardingAreaStep
-                    form={form}
-                    defaultServiceRadiusKm={defaultServiceRadiusKm}
-                    isPending={upsertProfile.isPending}
-                    onFormChange={setForm}
-                    onBack={() => setStep(2)}
-                    onSave={submitForReview => void saveProfile(submitForReview)}
-                />
+                <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="m-0 text-base font-semibold text-slate-900">
+                            {t('opsMarketplace.onboarding.review.title')}
+                        </h2>
+                        <button
+                            type="button"
+                            onClick={() => goTo(1)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-primary"
+                        >
+                            <Pencil size={12} aria-hidden="true"/>
+                            {t('opsMarketplace.onboarding.review.edit')}
+                        </button>
+                    </div>
+                    <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
+                        {[
+                            [t('opsMarketplace.onboarding.fields.displayName'), form.displayName],
+                            [
+                                t('opsMarketplace.onboarding.fields.providerType'),
+                                form.providerType === 'COMPANY'
+                                    ? t('opsMarketplace.onboarding.fields.typeCompany')
+                                    : t('opsMarketplace.onboarding.fields.typeIndividual'),
+                            ],
+                            [t('opsMarketplace.onboarding.fields.taxOrIdNumber'), form.taxOrIdNumber],
+                            [t('opsMarketplace.onboarding.fields.province'), form.province],
+                            [t('opsMarketplace.onboarding.fields.contactPhone'), form.contactPhone],
+                            [
+                                t('opsMarketplace.onboarding.fields.bankName'),
+                                [form.bankName, form.bankAccountNumber].filter(Boolean).join(' · '),
+                            ],
+                        ].map(([label, value]) => (
+                            <div key={label} className="flex justify-between gap-3 border-b border-slate-100 py-1.5">
+                                <dt className="text-slate-500">{label}</dt>
+                                <dd className={`m-0 text-right font-semibold ${value?.trim() ? 'text-slate-900' : 'text-slate-400'}`}>
+                                    {value?.trim() || t('opsMarketplace.onboarding.review.notEntered')}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+
+                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                            <strong className="text-slate-900">{t('opsMarketplace.onboarding.review.requiredDocs')}</strong>
+                            <span className="font-bold tabular-nums text-slate-900">{readiness.done}/{readiness.total}</span>
+                        </div>
+                        {readiness.canSubmit ? (
+                            <p className="m-0 font-semibold text-slate-700">{t('opsMarketplace.onboarding.review.ready')}</p>
+                        ) : (
+                            <>
+                                <p className="m-0 font-semibold text-danger">{t('opsMarketplace.onboarding.review.missingTitle')}</p>
+                                <ul className="m-0 list-disc space-y-0.5 pl-5 text-slate-700">
+                                    {!readiness.taxOk && <li>{t('opsMarketplace.onboarding.review.missingTaxId')}</li>}
+                                    {readiness.missing.map(code => (
+                                        <li key={code}>
+                                            {t(`opsMarketplace.onboarding.documents.types.${code}`)}
+                                            {(profile?.documents ?? []).some(d => d.documentType === code)
+                                                ? t('opsMarketplace.onboarding.review.rejectedSuffix')
+                                                : ''}
+                                        </li>
+                                    ))}
+                                </ul>
+                                {readiness.missing.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => goTo(2)}
+                                        className="text-xs font-semibold text-primary hover:underline"
+                                    >
+                                        {t('opsMarketplace.onboarding.review.fixDocs')}
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </div>
+
+                    {awaitingReview ? (
+                        <div className="flex items-start gap-3 rounded-xl border border-slate-300 bg-slate-100 p-4 text-xs" role="status">
+                            <Clock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
+                            <div>
+                                <strong className="block text-sm text-slate-900">
+                                    {t('opsMarketplace.onboarding.review.awaitingTitle')}
+                                </strong>
+                                <p className="m-0 mt-1 text-slate-600">{t('opsMarketplace.onboarding.review.awaitingDesc')}</p>
+                            </div>
+                        </div>
+                    ) : status === 'VERIFIED' ? (
+                        <p className="m-0 rounded-xl border border-slate-300 bg-slate-100 p-4 text-xs font-semibold text-slate-900" role="status">
+                            {t('opsMarketplace.onboarding.review.verified')}
+                        </p>
+                    ) : null}
+
+                    <div className="flex flex-wrap justify-between gap-2.5 border-t border-slate-100 pt-4">
+                        <Button type="button" variant="secondary" onClick={() => goTo(2)}>
+                            {t('opsMarketplace.common.back')}
+                        </Button>
+                        {!awaitingReview && status !== 'VERIFIED' && (
+                            <Button
+                                type="button"
+                                disabled={!readiness.canSubmit || upsertProfile.isPending}
+                                onClick={() => void saveProfile(true)}
+                            >
+                                {upsertProfile.isPending
+                                    ? t('opsMarketplace.onboarding.actions.submitting')
+                                    : t('opsMarketplace.onboarding.review.submit')}
+                            </Button>
+                        )}
+                    </div>
+                </section>
             )}
         </div>
     );

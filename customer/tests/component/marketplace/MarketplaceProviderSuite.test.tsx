@@ -178,6 +178,7 @@ vi.mock('@/hooks/useMarketplace', () => ({
         getDocumentDownloadUrl: {mutateAsync: mocks.mutateAsync, isPending: false},
     }),
     useMyProviderFleet: () => mocks.fleetQuery,
+    useProviderPilots: () => ({data: []}),
     useProviderFleetActions: () => ({
         registerUav: {mutateAsync: mocks.mutateAsync, isPending: false},
         registerEquipment: {mutateAsync: mocks.mutateAsync, isPending: false},
@@ -206,7 +207,8 @@ import ProviderFleetView from '@/components/marketplace/provider/ProviderFleetVi
 import ProviderListingsView from '@/components/marketplace/provider/ProviderListingsView';
 import ProviderOrdersView from '@/components/marketplace/provider/ProviderOrdersView';
 import ProviderWalletView from '@/components/marketplace/escrow/ProviderWalletView';
-import {computeCustomerRequiredDocStats, ProviderKycReadinessCard} from '@/components/marketplace/provider/ProviderKycReadinessCard';
+import {ProviderKycReadinessCard} from '@/components/marketplace/provider/ProviderKycReadinessCard';
+import {kycReadiness} from '@/forms/provider-kyc';
 
 afterEach(() => {
     cleanup();
@@ -216,7 +218,7 @@ afterEach(() => {
 describe('Provider Studio views', () => {
     it('renders ProviderOnboardingView & ProviderKycReadinessCard and submits profile update', async () => {
         mocks.profileQuery = {isPending: false, data: sampleProvider};
-        expect(computeCustomerRequiredDocStats('INDIVIDUAL', []).total).toBeGreaterThan(0);
+        expect(kycReadiness('INDIVIDUAL', []).total).toBe(5);
 
         render(
             <div>
@@ -225,13 +227,12 @@ describe('Provider Studio views', () => {
                     profile={null}
                     providerType="INDIVIDUAL"
                     platformFeeRate={0.1}
-                    step1Done={false}
-                    step2Done={false}
-                    step3Done={false}
                 />
             </div>
         );
 
+        // A saved profile opens on a later step; jump back to step 1 through the stepper.
+        fireEvent.click(screen.getByRole('button', {name: /Thông tin đối tác/}));
         expect(screen.getByDisplayValue('AgriSky UAV')).toBeTruthy();
         const form = screen.getByDisplayValue('AgriSky UAV').closest('form')!;
         fireEvent.submit(form);

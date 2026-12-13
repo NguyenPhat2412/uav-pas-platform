@@ -170,7 +170,7 @@ describe('ProfileSuite', () => {
 
     it('renders full OperationsProfilePanel and exercises profile save, avatar upload/remove, password change, 2FA setup/disable, and account deletion', async () => {
         const {container} = render(<OperationsProfilePanel/>);
-        expect(screen.getByText('MISSION_VIEW')).toBeTruthy();
+        expect(screen.getByTitle('MISSION_VIEW').textContent).toBe('Xem nhiệm vụ được phép truy cập');
 
         // 1. Profile form update
         fireEvent.change(screen.getByLabelText(/admin\.profile\.fullName/), {target: {value: 'Pilot Updated'}});

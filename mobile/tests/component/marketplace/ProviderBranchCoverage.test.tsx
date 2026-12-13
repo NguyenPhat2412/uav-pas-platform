@@ -1,11 +1,12 @@
 import React from 'react';
 import {beforeEach, describe, expect, test, vi} from 'vitest';
 import {fireEvent, screen, waitFor} from '@testing-library/react';
-import {Linking} from 'react-native';
+import {Alert, Linking} from 'react-native';
 import {ProviderListingsScreen} from '@/components/marketplace/provider/ProviderListingsScreen';
 import {ProviderFleetScreen} from '@/components/marketplace/provider/ProviderFleetScreen';
 import {ProviderOrdersScreen} from '@/components/marketplace/provider/ProviderOrdersScreen';
 import {ProviderOrderAssignBox} from '@/components/marketplace/provider/ProviderOrderAssignBox';
+import {ProviderOrderRespondBox} from '@/components/marketplace/provider/ProviderOrderRespondBox';
 import {ProviderPilotsScreen} from '@/components/marketplace/provider/ProviderPilotsScreen';
 import {ProviderOnboardingScreen} from '@/components/marketplace/provider/ProviderOnboardingScreen';
 import {ProviderWalletScreen} from '@/components/marketplace/provider/ProviderWalletScreen';
@@ -59,6 +60,8 @@ function makeMutBoth(res: unknown = {}) {
 
 describe('Provider studio branch coverage', () => {
     beforeEach(() => {
+        // Confirm every destructive prompt by pressing its last (destructive) button.
+        vi.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => buttons?.[buttons.length - 1]?.onPress?.());
         resetAuth();
         nav.pathname = '/customer/provider/orders';
         h.profile = q(providerProfile());
@@ -144,20 +147,33 @@ describe('Provider studio branch coverage', () => {
         for (const box of screen.getAllByRole('textbox')) {
             fireEvent.change(box, {target: {value: '250000'}});
         }
+        // Cover image must be https://
         fireEvent.click(screen.getByRole('button', {name: /gửi duyệt gói dịch vụ/i}));
-        expect(h.mutations.createListing.mutate).toHaveBeenCalled();
+        expect(toast.show).toHaveBeenCalledWith(expect.stringContaining('https://'), 'error');
+        expect(h.mutations.createListing.mutate).not.toHaveBeenCalled();
+        fireEvent.change(screen.getByPlaceholderText('https://...'), {target: {value: 'https://cdn.example.com/c.jpg'}});
+        fireEvent.click(screen.getByRole('button', {name: /lưu nháp/i}));
+        expect(h.mutations.createListing.mutate).toHaveBeenLastCalledWith(
+            expect.objectContaining({submitForReview: false, coverImageUrl: 'https://cdn.example.com/c.jpg', onSiteSlaHours: 250000}),
+            expect.anything(),
+        );
 
         // Edit existing listing (lines 70-94, 132-143)
         const editBtn = screen.getAllByRole('button').find(b => /sửa|chỉnh/i.test(b.textContent ?? ''));
         if (editBtn) {
             fireEvent.click(editBtn);
             fireEvent.click(screen.getByRole('button', {name: /lưu thay đổi/i}));
-            expect(h.mutations.updateListing.mutate).toHaveBeenCalled();
+            expect(h.mutations.updateListing.mutate).toHaveBeenCalledWith(
+                expect.objectContaining({payload: expect.objectContaining({submitForReview: true})}),
+                expect.anything(),
+            );
         }
 
         // Delete listing (lines 320-325)
-        const delBtn = screen.getAllByRole('button').find(b => /xóa/i.test(b.textContent ?? ''));
-        if (delBtn) fireEvent.click(delBtn);
+        const delBtn = screen.getAllByRole('button').find(b => /xoá gói/i.test(b.textContent ?? ''))!;
+        fireEvent.click(delBtn);
+        expect(Alert.alert).toHaveBeenCalled();
+        expect(h.mutations.deleteListing.mutate).toHaveBeenCalled();
     });
 
     test('ProviderFleetScreen covers UAV statuses/errors and EQUIPMENT tab loading, empty, validation, create, and list', () => {
@@ -332,32 +348,37 @@ describe('Provider studio branch coverage', () => {
         h.mutations.deleteDocument = makeMutBoth();
 
         const {unmount: uOnb} = renderWithProviders(<ProviderOnboardingScreen/>);
+        fireEvent.click(screen.getAllByRole('tab')[0]); // missing documents resume on step 2; go back to the profile
         const radios = screen.getAllByRole('radio');
         fireEvent.click(radios[1]); // INDIVIDUAL (line 149)
         const onbBtns = screen.getAllByRole('button');
         onbBtns.forEach(b => fireEvent.click(b));
         uOnb();
 
-        // 2) ProviderKycDocumentsCard: openDocument error, thumb onError retry success & fail, doc without URL
+        // 2) ProviderKycDocumentsCard: openDocument error, thumb onError retry, doc without URL, optional docs open by default
         const getUrl = vi
             .fn()
             .mockRejectedValueOnce(new Error('expired'))
             .mockResolvedValueOnce({mediaId: 5, url: 'https://cdn.example/fresh.jpg'});
         const {container, unmount: uKyc} = renderWithProviders(
             <ProviderKycDocumentsCard
+                providerType="INDIVIDUAL"
                 documents={[
                     {id: 1, documentType: 'PILOT_CERTIFICATE', title: 'Bằng bay', status: 'VERIFIED', mediaAssetId: 5, downloadUrl: 'https://cdn.example/old.jpg'} as never,
                     {id: 2, documentType: 'BUSINESS_LICENSE', title: 'Chưa có file', status: 'PENDING', mediaAssetId: null, fileUrl: null, downloadUrl: null} as never,
                 ]}
-                isAdding={false}
-                onUploadAsset={vi.fn(async () => ({mediaId: 9}))}
-                onDiscardUpload={vi.fn()}
-                onGetDocumentDownloadUrl={getUrl}
-                onAddDocument={vi.fn()}
-                onDeleteDocument={vi.fn()}
+                actions={{
+                    onUploadAsset: vi.fn(async () => ({mediaId: 9})),
+                    onDiscardUpload: vi.fn(),
+                    onAddDocument: vi.fn(async () => undefined),
+                    onGetDocumentDownloadUrl: getUrl,
+                    onDeleteDocument: vi.fn(),
+                }}
             />,
         );
-        // Click doc with mediaAssetId -> getUrl rejects -> toast error (line 244)
+        // Optional BUSINESS_LICENSE already has a document, so the optional section starts expanded.
+        expect(screen.getByText('Chưa có file')).toBeTruthy();
+        // Click doc with mediaAssetId -> getUrl rejects -> toast error
         fireEvent.click(screen.getByLabelText('Bằng bay'));
         await waitFor(() => expect(getUrl).toHaveBeenCalledTimes(1));
 
@@ -412,5 +433,61 @@ describe('Provider studio branch coverage', () => {
         // Empty wallet (undefined) -> covers empty payouts & empty transactions & ?? 0 fallbacks
         h.wallet = q(undefined);
         renderWithProviders(<ProviderWalletScreen/>);
+    });
+
+    test('ProviderOrderRespondBox sends the chosen AVAILABLE pilot as pilotId, or omits it for the fleet owner', () => {
+        const onRespond = vi.fn();
+        renderWithProviders(
+            <ProviderOrderRespondBox uavs={providerFleet().uavs} pilots={providerPilots()} responding={false} onRespond={onRespond}/>,
+        );
+        // Empty choice: fleet owner flies, no pilotId
+        fireEvent.click(screen.getByRole('button', {name: /nhận đơn/i}));
+        expect(onRespond).toHaveBeenLastCalledWith({accept: true, uavId: undefined, pilotId: undefined, responseNote: undefined});
+
+        fireEvent.click(screen.getByRole('button', {name: /^Kỹ sư điều khiển:/}));
+        expect(screen.getByRole('radio', {name: /chủ đội bay trực tiếp điều khiển/})).toBeTruthy();
+        expect(screen.queryByRole('radio', {name: /Trần Thị Lái|Lê Văn Nghỉ/})).toBeNull();
+        fireEvent.click(screen.getByRole('radio', {name: 'Nguyễn Văn Bay · LIC-1'}));
+        fireEvent.change(screen.getByRole('textbox'), {target: {value: ' Bay sáng '}});
+        fireEvent.click(screen.getByRole('button', {name: /nhận đơn/i}));
+        expect(onRespond).toHaveBeenLastCalledWith({accept: true, uavId: undefined, pilotId: 1, responseNote: 'Bay sáng'});
+
+        fireEvent.click(screen.getByRole('button', {name: /từ chối/i}));
+        expect(onRespond).toHaveBeenLastCalledWith({accept: false, responseNote: 'Bay sáng'});
+    });
+
+    test('ProviderOrdersScreen shows respond conflicts verbatim and gates actions by response/flight status', () => {
+        h.fleet = q(providerFleet());
+        h.pilots = q(providerPilots());
+        h.orders = q([
+            mission({id: 201, code: 'MS-R1', status: 'CONFIRMED', providerResponseStatus: 'PENDING_PROVIDER'}),
+            mission({id: 202, code: 'MS-R2', status: 'IN_FLIGHT', providerResponseStatus: 'ACCEPTED'}),
+            mission({id: 203, code: 'MS-R3', status: 'CANCELLED', providerResponseStatus: 'DECLINED'}),
+        ]);
+        const conflict = {status: 409, code: 'OPERATOR_TIME_CONFLICT', message: 'Chủ đội bay đã có lịch bay khác trùng khung giờ này.'};
+        h.mutations.respondToOrder = {
+            ...m(),
+            mutate: vi.fn((_v: unknown, opts?: { onError?: (e: unknown) => void }) => opts?.onError?.(conflict)),
+        } as unknown as ReturnType<typeof m>;
+        renderWithProviders(<ProviderOrdersScreen/>);
+
+        expect(screen.getAllByRole('button', {name: /nhận đơn/i})).toHaveLength(1);
+        expect(screen.queryByRole('button', {name: /hoàn tất & bàn giao/i})).toBeNull();
+        fireEvent.click(screen.getByRole('button', {name: /nhận đơn/i}));
+        expect(h.mutations.respondToOrder.mutate).toHaveBeenCalledWith(
+            {missionId: 201, payload: expect.objectContaining({accept: true})},
+            expect.anything(),
+        );
+        expect(toast.show).toHaveBeenCalledWith(conflict.message, 'error');
+        expect(h.orders.refetch).toHaveBeenCalled();
+    });
+
+    test('ProviderListingsScreen says the edit went back to review when the saved listing is PENDING_REVIEW', () => {
+        h.listings = q([listing({id: 30, title: 'Gói đang bán', moderationStatus: 'PUBLISHED'})]);
+        h.mutations.updateListing = m({id: 30, moderationStatus: 'PENDING_REVIEW'});
+        renderWithProviders(<ProviderListingsScreen/>);
+        fireEvent.click(screen.getAllByRole('button').find(b => /sửa|chỉnh/i.test(b.textContent ?? ''))!);
+        fireEvent.click(screen.getByRole('button', {name: /lưu thay đổi/i}));
+        expect(toast.show).toHaveBeenLastCalledWith('Đã gửi duyệt lại thay đổi', 'success');
     });
 });

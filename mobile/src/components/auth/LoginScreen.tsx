@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, View} from 'react-native';
 import {Link, useRouter} from 'expo-router';
 import {ChevronDown, ChevronUp, KeyRound} from 'lucide-react-native';
 import {AuthLayout} from '@/components/auth/AuthLayout';
@@ -91,6 +91,8 @@ export function LoginScreen() {
                         onChangeText={setIdentity}
                         autoCapitalize="none"
                         autoCorrect={false}
+                        // Vietnamese Telex keyboards turn "demo_customer" into "demo_cútomer"; usernames are ASCII.
+                        keyboardType={Platform.OS === 'ios' ? 'ascii-capable' : 'email-address'}
                         autoComplete="username"
                         textContentType="username"
                         returnKeyType="next"
