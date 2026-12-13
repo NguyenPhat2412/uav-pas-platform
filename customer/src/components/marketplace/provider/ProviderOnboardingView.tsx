@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import {CheckCircle2, Clock, Pencil} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {OptionalMark, RequiredMark} from '@/components/ui';
 import {documentTypeLabel, ProviderDocumentsSection} from '@/components/marketplace/provider/ProviderDocumentsSection';
 import {ProviderKycReadinessCard} from '@/components/marketplace/provider/ProviderKycReadinessCard';
@@ -141,12 +142,12 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
             </nav>
 
             {savedBanner && (
-                <div className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-bold text-slate-900" role="status">
+                <div className="rounded-control border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-bold text-slate-900" role="status">
                     {savedBanner}
                 </div>
             )}
             {errorMsg && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-danger" role="alert">
+                <div className="rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-danger" role="alert">
                     {errorMsg}
                 </div>
             )}
@@ -179,7 +180,12 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                         </label>
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                             <span>Tỉnh / Thành phố chính<RequiredMark/></span>
-                            <input required className={INPUT_CLASS} value={form.province} onChange={e => setForm(s => ({...s, province: e.target.value}))} placeholder="Hà Nội, TP. Hồ Chí Minh..."/>
+                            <ProvinceSelect
+                                required
+                                value={form.province}
+                                onChange={province => setForm(s => ({...s, province}))}
+                                className={INPUT_CLASS}
+                            />
                         </label>
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                             <span>Bán kính phục vụ (km)<OptionalMark/></span>

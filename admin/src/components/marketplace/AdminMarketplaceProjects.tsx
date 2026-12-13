@@ -12,6 +12,7 @@ import {
     Search,
     User,
 } from 'lucide-react';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
@@ -96,16 +97,15 @@ export function AdminMarketplaceProjects() {
                                 className="h-9 w-full rounded-control border border-border-input bg-card pr-3 pl-8 text-xs"
                             />
                         </div>
-                        <input
-                            type="text"
-                            aria-label={t('adminCommerce.marketplace.projects.provincePlaceholder')}
+                        <ProvinceSelect
+                            ariaLabel={t('adminCommerce.marketplace.projects.provincePlaceholder')}
                             value={province}
-                            onChange={e => {
-                                setProvince(e.target.value);
+                            onChange={next => {
+                                setProvince(next);
                                 setPage(0);
                             }}
                             placeholder={t('adminCommerce.marketplace.projects.provincePlaceholder')}
-                            className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs"
+                            className="h-9 w-full rounded-control border border-border-input bg-card px-2.5 text-xs"
                         />
                         <div className="flex items-center gap-2">
                             <select

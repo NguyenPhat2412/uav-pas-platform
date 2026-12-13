@@ -145,7 +145,7 @@ export function ProjectSubscriptionWizardDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="project-sub-wizard-title"
-                className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-panel"
+                className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-overlay border border-slate-200 bg-white shadow-2xl sm:rounded-panel"
             >
                 <header className="border-b border-slate-200 bg-slate-50/80 px-4 py-3 sm:px-5">
                     <div className="flex items-center justify-between gap-3">
@@ -213,6 +213,7 @@ export function ProjectSubscriptionWizardDialog({
                     {step === 2 && (
                         <AreaStepPanel
                             areaGeoJson={areaGeoJson}
+                            province={activeProject?.province || newProvince || listing.province}
                             flightPlan={flightPlan}
                             onFlightPlanChange={setFlightPlan}
                         />

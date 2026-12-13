@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import {CheckCircle2, MapPin, Plus} from 'lucide-react';
 import {LocationPicker} from '@/components/mission/customer/LocationPicker';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
 import {formatVndCompact} from '@/forms/marketplace-forms';
 import {PROJECT_SCHEDULE_TYPES} from '@/forms/project-form';
@@ -13,7 +14,6 @@ import type {CustomerProject, ProjectScheduleType} from '@/types/project.types';
 
 export function ProjectStepPanel({
     existingProjects,
-    isLoading,
     effectiveMode,
     selectedProjectId,
     newName,
@@ -101,9 +101,6 @@ export function ProjectStepPanel({
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {existingProjects.length === 0 && !isLoading && (
-                        <p className="m-0 text-xs text-slate-500">{t('marketplaceShop.noProjectsYet')}</p>
-                    )}
                     <label className="block space-y-1 text-xs font-semibold text-slate-800">
                         <span>{t('marketplaceShop.projectName')}<RequiredMark/></span>
                         <input
@@ -116,12 +113,11 @@ export function ProjectStepPanel({
                     </label>
                     <label className="block space-y-1 text-xs font-semibold text-slate-800">
                         <span>{t('marketplaceShop.projectProvince')}<RequiredMark/></span>
-                        <input
-                            type="text"
+                        <ProvinceSelect
+                            required
                             value={newProvince}
-                            onChange={e => onNewProvinceChange(e.target.value)}
-                            placeholder={t('marketplaceShop.projectProvincePlaceholder')}
-                            className="h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-primary"
+                            onChange={onNewProvinceChange}
+                            placeholder={t('marketplaceShop.projectProvince')}
                         />
                     </label>
                     <label className="block space-y-1 text-xs font-semibold text-slate-800">
@@ -140,47 +136,22 @@ export function ProjectStepPanel({
     );
 }
 
-const QUICK_REGION_PRESETS = [
-    {label: 'TP. Hồ Chí Minh', lat: 10.7769, lng: 106.7009}, {label: 'Hà Nội', lat: 21.0285, lng: 105.8542},
-    {label: 'Đà Nẵng', lat: 16.0544, lng: 108.2022}, {label: 'Cần Thơ', lat: 10.0452, lng: 105.7469},
-    {label: 'Hải Phòng', lat: 20.8449, lng: 106.6881}, {label: 'Bắc Ninh', lat: 21.1861, lng: 106.0763},
-] as const;
-
-export function AreaStepPanel({areaGeoJson, flightPlan, onFlightPlanChange}: {
-    areaGeoJson: string; flightPlan: FlightPlanInput; onFlightPlanChange: (next: FlightPlanInput) => void;
+export function AreaStepPanel({areaGeoJson, province, flightPlan, onFlightPlanChange}: {
+    areaGeoJson: string; province?: string; flightPlan: FlightPlanInput; onFlightPlanChange: (next: FlightPlanInput) => void;
 }) {
     const {t} = useI18n();
-    const jumpToRegion = (lat: number, lng: number) => {
-        const d = 0.004;
-        onFlightPlanChange({...flightPlan, areaType: 'POLYGON', takeoffLatitude: lat, takeoffLongitude: lng, vertices: [[lat - d, lng - d], [lat - d, lng + d], [lat + d, lng + d], [lat + d, lng - d]]});
-    };
 
     return (
-        <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="m-0 text-xs text-slate-600">{t('marketplaceShop.areaHint')}</p>
-                <span
-                    className={`inline-flex items-center gap-1 rounded-badge px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${
-                        areaGeoJson ? 'bg-uav-red-light text-primary' : 'bg-slate-100 text-slate-600'
-                    }`}
-                >
-                    <MapPin size={12} aria-hidden="true"/>
-                    {areaGeoJson ? t('marketplaceShop.areaReady') : t('marketplaceShop.stepArea')}
-                </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('marketplaceShop.projectProvince')}>
-                {QUICK_REGION_PRESETS.map(region => (
-                    <button
-                        key={region.label}
-                        type="button"
-                        onClick={() => jumpToRegion(region.lat, region.lng)}
-                        className="min-h-8 cursor-pointer rounded-badge border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:bg-uav-red-light hover:text-primary"
-                    >
-                        {region.label}
-                    </button>
-                ))}
-            </div>
-            <LocationPicker plan={flightPlan} onChange={nextPlan => onFlightPlanChange(nextPlan)}/>
+        <div className="space-y-2.5">
+            {areaGeoJson && (
+                <div className="flex justify-end">
+                    <span className="inline-flex items-center gap-1 rounded-badge bg-uav-red-light px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-primary">
+                        <MapPin size={12} aria-hidden="true"/>
+                        {t('marketplaceShop.areaReady')}
+                    </span>
+                </div>
+            )}
+            <LocationPicker province={province} plan={flightPlan} onChange={nextPlan => onFlightPlanChange(nextPlan)}/>
         </div>
     );
 }

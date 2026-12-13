@@ -36,7 +36,7 @@ describe('ProjectUpsertDialog', () => {
         expect(screen.getByRole('alert').textContent).toBe('missionForm.checkErrors');
 
         fireEvent.change(screen.getByPlaceholderText('marketplaceShop.projectNamePlaceholder'), {target: {value: 'Solar Farm'}});
-        fireEvent.change(screen.getByPlaceholderText('marketplaceShop.projectProvincePlaceholder'), {target: {value: 'Ninh Thuận'}});
+        fireEvent.change(screen.getByLabelText(/marketplaceShop\.projectProvince/), {target: {value: 'Ninh Thuận'}});
         fireEvent.click(screen.getByRole('button', {name: /marketplaceShop\.stepArea/}));
         expect(screen.getByTestId('location-picker')).toBeTruthy();
 

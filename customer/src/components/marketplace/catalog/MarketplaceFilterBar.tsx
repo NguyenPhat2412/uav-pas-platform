@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {ArrowUpDown, Search, SlidersHorizontal, X} from 'lucide-react';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {useI18n} from '@/providers/I18nContext';
 import type {ListingSortOption, ListingType, PricingModel} from '@/types/marketplace.types';
 import type {MissionType} from '@/types/mission.types';
@@ -172,13 +173,12 @@ export function MarketplaceFilterBar({
                         <option value="">{t('publicSite.catalog.allPricingModels')}</option>
                         {pricingModels.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                     </select>
-                    <input
-                        type="text"
+                    <ProvinceSelect
                         value={province}
-                        onChange={e => onProvinceChange(e.target.value)}
+                        onChange={onProvinceChange}
                         placeholder={t('publicSite.catalog.provincePlaceholder')}
-                        aria-label={t('publicSite.catalog.provincePlaceholder')}
-                        className="h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary"
+                        ariaLabel={t('publicSite.catalog.provincePlaceholder')}
+                        className="h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary"
                     />
                     {compactMobileDrawer && mobileFiltersOpen && (
                         <button

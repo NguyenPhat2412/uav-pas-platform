@@ -1,5 +1,6 @@
 'use client';
 
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {LISTING_TYPE_CODES, PRICING_MODEL_CODES} from '@/forms/marketplace-forms';
 import {useI18n} from '@/providers/I18nContext';
@@ -136,11 +137,11 @@ export function ProviderListingEditorForm({
                         {t('opsMarketplace.listings.fields.province')}
                         <RequiredMark/>
                     </span>
-                    <input
+                    <ProvinceSelect
                         required
                         className={INPUT_CLASS}
                         value={form.province}
-                        onChange={e => onFormChange(s => ({...s, province: e.target.value}))}
+                        onChange={province => onFormChange(s => ({...s, province}))}
                     />
                 </label>
 

@@ -2,6 +2,7 @@
 
 import type {Dispatch, SetStateAction} from 'react';
 import {Button} from '@/components/customer/CustomerUi';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {OptionalMark, RequiredMark} from '@/components/ui';
 import {LISTING_TYPE_OPTIONS, PRICING_MODEL_OPTIONS} from '@/forms/marketplace-forms';
 import {missionTypes} from '@/forms/mission-form';
@@ -32,7 +33,7 @@ export function ProviderListingForm({
     return (
         <form
             onSubmit={e => { e.preventDefault(); onSave(true); }}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+            className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
         >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h2 className="m-0 text-base font-extrabold text-slate-900">
@@ -45,13 +46,13 @@ export function ProviderListingForm({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700 sm:col-span-2">
-                    <span>Tiêu đề gói dịch vụ / thiết bị cho thuê<RequiredMark/></span>
-                    <input required className={INPUT_CLASS} value={form.title} onChange={e => setForm(s => ({...s, title: e.target.value}))} placeholder="VD: Khảo sát địa hình LiDAR Matrice 350 miền Bắc"/>
+                    <span>Tên dịch vụ<RequiredMark/></span>
+                    <input required className={INPUT_CLASS} value={form.title} onChange={e => setForm(s => ({...s, title: e.target.value}))} placeholder="VD: Khảo sát LiDAR Matrice 350"/>
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700">
                     <span>Ảnh đại diện (URL)<OptionalMark/></span>
-                    <input type="url" className={INPUT_CLASS} value={form.coverImageUrl ?? ''} onChange={e => setForm(s => ({...s, coverImageUrl: e.target.value}))} placeholder="https://... (để trống dùng ảnh chuẩn UAV)"/>
+                    <input type="url" className={INPUT_CLASS} value={form.coverImageUrl ?? ''} onChange={e => setForm(s => ({...s, coverImageUrl: e.target.value}))} placeholder="https://..."/>
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700">
@@ -86,13 +87,18 @@ export function ProviderListingForm({
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700">
-                    <span>Tiền cọc thiết bị (VNĐ — nếu thuê rời)<OptionalMark/></span>
+                    <span>Tiền cọc (VNĐ)<OptionalMark/></span>
                     <input type="number" min={0} step={100000} className={INPUT_CLASS} value={form.securityDepositVnd ?? 0} onChange={e => setForm(s => ({...s, securityDepositVnd: Number(e.target.value)}))}/>
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700">
-                    <span>Tỉnh / Thành phố phục vụ chính<RequiredMark/></span>
-                    <input required className={INPUT_CLASS} value={form.province} onChange={e => setForm(s => ({...s, province: e.target.value}))}/>
+                    <span>Tỉnh / Thành phố<RequiredMark/></span>
+                    <ProvinceSelect
+                        required
+                        value={form.province}
+                        onChange={province => setForm(s => ({...s, province}))}
+                        className={INPUT_CLASS}
+                    />
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700">
@@ -101,7 +107,7 @@ export function ProviderListingForm({
                 </label>
 
                 <div className="grid gap-1.5 text-xs font-bold text-slate-700">
-                    <span>SLA có mặt / bàn giao (giờ)<OptionalMark/></span>
+                    <span>Thời gian có mặt / bàn giao (giờ)<OptionalMark/></span>
                     <div className="grid grid-cols-2 gap-2">
                         <input type="number" aria-label="Thời gian có mặt hiện trường (giờ)" min={1} max={720} className={INPUT_CLASS} value={form.onSiteSlaHours ?? 24} onChange={e => setForm(s => ({...s, onSiteSlaHours: Number(e.target.value)}))}/>
                         <input type="number" aria-label="Thời gian bàn giao dữ liệu (giờ)" min={1} max={720} className={INPUT_CLASS} value={form.deliverySlaHours ?? 48} onChange={e => setForm(s => ({...s, deliverySlaHours: Number(e.target.value)}))}/>
@@ -109,22 +115,22 @@ export function ProviderListingForm({
                 </div>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700 sm:col-span-3">
-                    <span>Tóm tắt ngắn hiển thị trên thẻ sàn<OptionalMark/></span>
-                    <input className={INPUT_CLASS} value={form.summary ?? ''} onChange={e => setForm(s => ({...s, summary: e.target.value}))} placeholder="Độ chính xác cao, bàn giao bản đồ trực giao GeoTIFF + đám mây điểm LAS..."/>
+                    <span>Tóm tắt ngắn<OptionalMark/></span>
+                    <input className={INPUT_CLASS} value={form.summary ?? ''} onChange={e => setForm(s => ({...s, summary: e.target.value}))} placeholder="VD: Bàn giao bản đồ trực giao và ảnh độ phân giải cao"/>
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700 sm:col-span-2">
-                    <span>Cấu hình máy bay UAV & Cảm biến sử dụng<OptionalMark/></span>
-                    <input className={INPUT_CLASS} value={form.equipmentSpecs ?? ''} onChange={e => setForm(s => ({...s, equipmentSpecs: e.target.value}))} placeholder="VD: DJI Matrice 350 + Zenmuse L2 LiDAR"/>
+                    <span>Thiết bị & cảm biến<OptionalMark/></span>
+                    <input className={INPUT_CLASS} value={form.equipmentSpecs ?? ''} onChange={e => setForm(s => ({...s, equipmentSpecs: e.target.value}))} placeholder="VD: DJI Matrice 350 + Zenmuse L2"/>
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700">
-                    <span>Sản phẩm bàn giao tiêu chuẩn<OptionalMark/></span>
+                    <span>Sản phẩm bàn giao<OptionalMark/></span>
                     <input className={INPUT_CLASS} value={form.deliverablesSummary ?? ''} onChange={e => setForm(s => ({...s, deliverablesSummary: e.target.value}))} placeholder="VD: GeoTIFF, DSM/DTM, LAS"/>
                 </label>
 
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700 sm:col-span-3">
-                    <span>Mô tả chi tiết quy trình thực hiện<OptionalMark/></span>
+                    <span>Mô tả chi tiết<OptionalMark/></span>
                     <textarea rows={3} className="w-full rounded-control border border-slate-300 bg-white p-3 text-xs font-medium text-slate-900 outline-none focus:border-primary" value={form.description ?? ''} onChange={e => setForm(s => ({...s, description: e.target.value}))}/>
                 </label>
             </div>

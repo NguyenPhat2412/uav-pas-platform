@@ -312,9 +312,8 @@ describe('PublicListingDetail, CustomerServiceDetailView, ServicePlanLockBanner 
             </div>
         );
 
-        fireEvent.click(screen.getByText('TP. Hồ Chí Minh'));
         fireEvent.click(screen.getByText('pick-loc'));
-        expect(onFlightPlan).toHaveBeenCalledTimes(2);
+        expect(onFlightPlan).toHaveBeenCalledTimes(1);
 
         fireEvent.click(screen.getByRole('button', {name: /scheduleWeekly/}));
         expect(onScheduleType).toHaveBeenCalledWith('WEEKLY');

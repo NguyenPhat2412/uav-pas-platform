@@ -254,7 +254,7 @@ describe('Provider views branch coverage', () => {
         fireEvent.change(screen.getByPlaceholderText('SkySurvey JSC'), {target: {value: 'Sky UAV'}});
         fireEvent.change(document.querySelector('select')!, {target: {value: 'INDIVIDUAL'}});
         fireEvent.change(screen.getByPlaceholderText('VN-UAV-CERT-2026'), {target: {value: 'CERT-1'}});
-        fireEvent.change(screen.getByPlaceholderText('Hà Nội, TP. Hồ Chí Minh...'), {target: {value: 'Hà Nội'}});
+        fireEvent.change(screen.getByLabelText(/Tỉnh \/ Thành phố chính/), {target: {value: 'Hà Nội'}});
         fireEvent.change(document.querySelector('input[type="number"]')!, {target: {value: '100'}});
         fireEvent.change(screen.getByPlaceholderText('09xx xxx xxx'), {target: {value: '0901234567'}});
         fireEvent.change(document.querySelector('textarea')!, {target: {value: 'Kinh nghiệm 5 năm'}});

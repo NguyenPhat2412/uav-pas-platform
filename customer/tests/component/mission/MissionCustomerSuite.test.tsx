@@ -296,12 +296,18 @@ describe('location-picker-helpers, LocationPicker, MissionFields, FlightSpecFiel
             if (!(b as HTMLButtonElement).disabled) fireEvent.click(b);
         }
 
-        // Paste coordinate pair into lat input
-        const latInput = document.querySelector('input[inputmode="decimal"]') as HTMLInputElement | null;
-        if (latInput) {
-            fireEvent.paste(latInput, {clipboardData: {getData: () => '21.0285, 105.8542'}});
-            fireEvent.change(latInput, {target: {value: '21.03'}});
-        }
+        // Switching to CIRCLE immediately seeds center + radius (never empty vertices)
+        const circleRadio = screen.getByRole('radio', {name: 'planner.tool.circle'});
+        fireEvent.click(circleRadio);
+        const lastCall = onChange.mock.calls.at(-1)?.[0];
+        expect(lastCall?.areaType).toBe('CIRCLE');
+        expect(lastCall?.vertices?.length).toBe(1);
+        expect(lastCall?.radiusMeters).toBeGreaterThanOrEqual(50);
+
+        // No manual lat/lng inputs or basemap switcher rendered
+        expect(document.querySelector('#mission-latitude')).toBeNull();
+        expect(document.querySelector('#mission-longitude')).toBeNull();
+        expect(document.querySelector('#planner-basemap')).toBeNull();
     });
 
     it('renders MissionFields, FlightSpecFields, MissionErrorSummary, SavedFlightSitesBar, MissionMarketplaceBanner & MissionReviewSummaryList', async () => {

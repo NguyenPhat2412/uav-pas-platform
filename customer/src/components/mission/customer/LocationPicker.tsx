@@ -1,18 +1,16 @@
 'use client';
 import 'leaflet/dist/leaflet.css';
-import {useEffect, useMemo, useRef, useState, type ClipboardEvent} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import type {Control, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
-import {Card, FormField, Input} from '@/components/ui';
 import {LocationPickerSummary, LocationPickerToolbar} from '@/components/mission/customer/LocationPickerControls';
 import {
     nextPlanFromMapClick,
-    parseCoordinate,
-    parsePastedCoordinatePair,
     renderFlightPlanOverlay,
     roundCoord,
 } from '@/components/mission/customer/location-picker-helpers';
 import {useAirspaceZones} from '@/hooks/useAirspace';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {findProvinceCoords} from '@/lib/vietnam-provinces';
 import {useI18n} from '@/providers/I18nContext';
 import {defaultFlightPlan, type FlightPlanInput} from '@/types/flight-plan.types';
 import type {PlannerTool} from '@/types/mission.types';
@@ -20,20 +18,18 @@ import {renderAirspaceZonesLayer} from '@/utils/map-overlays';
 import {flightGeometry} from '@/utils/flight-geometry';
 
 /**
- * GIS flight area planner: a takeoff/landing zone plus an optional survey polygon or radius circle. Emits the plan
- * and its centre, which becomes the mission's map point.
+ * Interactive drag-and-drop flight area planner: click or drag markers on the map to set
+ * takeoff point, survey polygon vertices, or radius circle.
  */
 export function LocationPicker({
     plan,
+    province,
     fallbackLatitude,
     fallbackLongitude,
-    latitudeInvalid,
-    latitudeErrorId,
-    longitudeInvalid,
-    longitudeErrorId,
     onChange,
 }: {
     plan?: FlightPlanInput;
+    province?: string;
     fallbackLatitude?: number;
     fallbackLongitude?: number;
     latitudeInvalid?: boolean;
@@ -43,7 +39,7 @@ export function LocationPicker({
     onChange: (plan: FlightPlanInput, center: [number, number] | null) => void;
 }) {
     const {t, formatNumber} = useI18n();
-    const {config, basemap, setBasemap} = useMapConfig();
+    const {config} = useMapConfig();
     const airspaceZonesQuery = useAirspaceZones(true);
     const activeAirspaceZones = useMemo(() => airspaceZonesQuery.data ?? [], [airspaceZonesQuery.data]);
     const container = useRef<HTMLDivElement>(null);
@@ -54,9 +50,12 @@ export function LocationPicker({
     const scaleControl = useRef<Control.Scale | null>(null);
     const leaflet = useRef<typeof import('leaflet') | null>(null);
     const [ready, setReady] = useState(false);
-    const [tool, setTool] = useState<PlannerTool>(plan?.areaType === 'POLYGON' || plan?.areaType === 'CIRCLE' ? plan.areaType : 'takeoff');
+    const [tool, setTool] = useState<PlannerTool>(
+        plan?.areaType === 'POLYGON' || plan?.areaType === 'CIRCLE' ? plan.areaType : 'takeoff',
+    );
     const [locating, setLocating] = useState(false);
     const [locateError, setLocateError] = useState<'' | 'unsupported' | 'failed'>('');
+
     const current = useMemo<FlightPlanInput>(
         () =>
             plan ?? {
@@ -67,45 +66,27 @@ export function LocationPicker({
             },
         [plan, fallbackLatitude, fallbackLongitude],
     );
-    const propLat = current.takeoffLatitude;
-    const propLng = current.takeoffLongitude;
-    const [prevCoords, setPrevCoords] = useState<{ lat?: number; lng?: number }>({lat: propLat, lng: propLng});
-    const [latInput, setLatInput] = useState(propLat != null ? String(propLat) : '');
-    const [lngInput, setLngInput] = useState(propLng != null ? String(propLng) : '');
-    if (prevCoords.lat !== propLat || prevCoords.lng !== propLng) {
-        setPrevCoords({lat: propLat, lng: propLng});
-        if (propLat !== (parseCoordinate(latInput, 90) ?? undefined)) setLatInput(propLat != null ? String(propLat) : '');
-        if (propLng !== (parseCoordinate(lngInput, 180) ?? undefined)) setLngInput(propLng != null ? String(propLng) : '');
-    }
+
+    const provinceCoords = useMemo(() => findProvinceCoords(province), [province]);
     const latest = useRef({current, tool, onChange});
     useEffect(() => {
         latest.current = {current, tool, onChange};
     });
+
     const geometry = flightGeometry(current);
     const emit = (next: FlightPlanInput) => latest.current.onChange(next, flightGeometry(next).center);
 
-    const applyCoords = (nextLatRaw: string, nextLngRaw: string) => {
-        setLatInput(nextLatRaw);
-        setLngInput(nextLngRaw);
-        const lat = parseCoordinate(nextLatRaw, 90);
-        const lng = parseCoordinate(nextLngRaw, 180);
-        const nextPlan: FlightPlanInput = {
-            ...current,
-            takeoffLatitude: nextLatRaw.trim() === '' ? undefined : lat ?? current.takeoffLatitude,
-            takeoffLongitude: nextLngRaw.trim() === '' ? undefined : lng ?? current.takeoffLongitude,
-            ...(current.areaType === 'CIRCLE' && lat != null && lng != null ? {vertices: [[lat, lng]]} : {}),
-        };
-        emit(nextPlan);
-        if (lat != null && lng != null && map.current) {
-            map.current.setView([lat, lng], Math.max(map.current.getZoom(), 15));
+    const resolveFallbackCenter = (): [number, number] => {
+        if (current.vertices[0]) return current.vertices[0];
+        if (current.takeoffLatitude != null && current.takeoffLongitude != null) {
+            return [current.takeoffLatitude, current.takeoffLongitude];
         }
-    };
-
-    const handleCoordPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-        const pair = parsePastedCoordinatePair(event.clipboardData.getData('text'));
-        if (!pair) return;
-        event.preventDefault();
-        applyCoords(String(pair[0]), String(pair[1]));
+        if (geometry.center) return geometry.center;
+        const mapCenter = map.current?.getCenter?.();
+        if (mapCenter && Number.isFinite(mapCenter.lat) && Number.isFinite(mapCenter.lng)) {
+            return [roundCoord(mapCenter.lat), roundCoord(mapCenter.lng)];
+        }
+        return provinceCoords ?? config.defaultCenter;
     };
 
     useEffect(() => {
@@ -114,8 +95,11 @@ export function LocationPicker({
         void import('leaflet').then(L => {
             if (disposed || !container.current || map.current) return;
             leaflet.current = L;
-            const start = geometry.center ?? config.defaultCenter;
-            const instance = L.map(container.current, {scrollWheelZoom: false}).setView(start, geometry.center ? 15 : config.defaultZoom);
+            const start = geometry.center ?? provinceCoords ?? config.defaultCenter;
+            const zoom = geometry.center ? 15 : provinceCoords ? 13 : config.defaultZoom;
+            const instance = L.map(container.current, {scrollWheelZoom: false}).setView(start, zoom);
+            const spec = MAP_BASEMAPS[config.defaultBasemap] ?? MAP_BASEMAPS.streets;
+            tiles.current = L.tileLayer(spec.url, {maxZoom: spec.maxZoom, attribution: spec.attribution}).addTo(instance);
             airspaceLayer.current = L.layerGroup().addTo(instance);
             overlay.current = L.layerGroup().addTo(instance);
             instance.on('click', event => {
@@ -141,17 +125,19 @@ export function LocationPicker({
             map.current = null;
             tiles.current = null;
         };
-        // The map is created once; plan changes are drawn by the effect below.
+        // The map is created once; plan changes are drawn by the effects below.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
-        const L = leaflet.current;
-        if (!ready || !L || !map.current) return;
-        tiles.current?.remove();
-        const b = MAP_BASEMAPS[basemap];
-        tiles.current = L.tileLayer(b.url, {maxZoom: b.maxZoom, attribution: b.attribution}).addTo(map.current);
-    }, [ready, basemap]);
+        if (!ready || !map.current || !provinceCoords) return;
+        const hasPlacedZone =
+            latest.current.current.vertices.length > 0 ||
+            (latest.current.current.takeoffLatitude != null && latest.current.current.takeoffLongitude != null);
+        if (!hasPlacedZone) {
+            map.current.setView(provinceCoords, 13);
+        }
+    }, [ready, provinceCoords]);
 
     useEffect(() => {
         const L = leaflet.current;
@@ -170,7 +156,22 @@ export function LocationPicker({
         const L = leaflet.current;
         const group = overlay.current;
         if (!ready || !L || !group) return;
-        renderFlightPlanOverlay(L, group, current);
+        renderFlightPlanOverlay(L, group, current, {
+            onMoveTakeoff: point => {
+                const prev = latest.current.current;
+                emit({
+                    ...prev,
+                    takeoffLatitude: point[0],
+                    takeoffLongitude: point[1],
+                    ...(prev.areaType === 'CIRCLE' ? {vertices: [point], radiusMeters: prev.radiusMeters ?? 300} : {}),
+                });
+            },
+            onMoveVertex: (index, point) => {
+                const prev = latest.current.current;
+                const nextVertices = prev.vertices.map((v, i) => (i === index ? point : v));
+                emit({...prev, areaType: 'POLYGON', vertices: nextVertices});
+            },
+        });
     }, [ready, current]);
 
     const locate = () => {
@@ -183,8 +184,14 @@ export function LocationPicker({
         navigator.geolocation.getCurrentPosition(position => {
             setLocating(false);
             const point: [number, number] = [roundCoord(position.coords.latitude), roundCoord(position.coords.longitude)];
-            emit({...latest.current.current, takeoffLatitude: point[0], takeoffLongitude: point[1]});
-            map.current?.setView(point, 16);
+            const prev = latest.current.current;
+            emit({
+                ...prev,
+                takeoffLatitude: point[0],
+                takeoffLongitude: point[1],
+                ...(prev.areaType === 'CIRCLE' ? {vertices: [point], radiusMeters: prev.radiusMeters ?? 300} : {}),
+            });
+            map.current?.setView(point, 15);
         }, () => {
             setLocating(false);
             setLocateError('failed');
@@ -194,77 +201,61 @@ export function LocationPicker({
     const chooseTool = (next: PlannerTool) => {
         setTool(next);
         if (next === 'takeoff') return;
-        // Switching area shape starts that shape fresh; the takeoff point is kept.
-        if (current.areaType !== next) emit({...current, areaType: next, vertices: [], radiusMeters: next === 'CIRCLE' ? current.radiusMeters ?? 300 : undefined});
+        if (next === 'CIRCLE') {
+            const center = resolveFallbackCenter();
+            const radiusMeters = Math.max(50, current.radiusMeters ?? 300);
+            emit({
+                ...current,
+                areaType: 'CIRCLE',
+                takeoffLatitude: center[0],
+                takeoffLongitude: center[1],
+                vertices: [center],
+                radiusMeters,
+            });
+            map.current?.setView(center, Math.max(map.current.getZoom?.() ?? 14, 14));
+            return;
+        }
+        if (current.areaType !== 'POLYGON') {
+            emit({...current, areaType: 'POLYGON', vertices: [], radiusMeters: undefined});
+        }
     };
+
+    const handleRadiusChange = (radiusMeters: number) => {
+        const center = resolveFallbackCenter();
+        emit({
+            ...current,
+            areaType: 'CIRCLE',
+            takeoffLatitude: current.takeoffLatitude ?? center[0],
+            takeoffLongitude: current.takeoffLongitude ?? center[1],
+            vertices: current.vertices.length >= 1 ? [current.vertices[0]] : [center],
+            radiusMeters,
+        });
+    };
+
     const clearArea = () => emit({...current, areaType: 'POINT', vertices: [], radiusMeters: undefined});
-    // The hint explains the next click; once the chosen tool has what it needs it only adds noise.
-    const toolDone = tool === 'takeoff'
-        ? current.takeoffLatitude != null && current.takeoffLongitude != null
-        : current.areaType === tool && current.vertices.length >= (tool === 'POLYGON' ? 3 : 1);
-    const coordInputClass = 'h-9 px-3 font-mono text-sm tabular-nums text-foreground aria-[invalid=true]:border-danger';
 
     return (
         <div className="col-span-full grid gap-2">
             <LocationPickerToolbar
                 current={current}
                 tool={tool}
-                basemap={basemap}
                 locating={locating}
                 onLocate={locate}
                 onChooseTool={chooseTool}
                 onUndoVertex={() => emit({...current, vertices: current.vertices.slice(0, -1)})}
                 onClearArea={clearArea}
-                onBasemapChange={setBasemap}
-                onRadiusChange={radiusMeters => emit({...current, areaType: 'CIRCLE', radiusMeters})}
+                onRadiusChange={handleRadiusChange}
             />
-            <Card variant="surface" className="grid gap-2 border-border bg-slate-50/60 p-3 sm:grid-cols-2">
-                <FormField id="mission-latitude" label={t('planner.latitude')} optional>
-                    <Input
-                        id="mission-latitude"
-                        type="number"
-                        min={-90}
-                        max={90}
-                        step="any"
-                        inputMode="decimal"
-                        value={latInput}
-                        aria-invalid={latitudeInvalid || undefined}
-                        aria-describedby={latitudeErrorId ? `${latitudeErrorId} mission-coord-hint` : 'mission-coord-hint'}
-                        onChange={e => applyCoords(e.target.value, lngInput)}
-                        onPaste={handleCoordPaste}
-                        placeholder="21.028500"
-                        className={coordInputClass}
-                    />
-                </FormField>
-                <FormField id="mission-longitude" label={t('planner.longitude')} optional>
-                    <Input
-                        id="mission-longitude"
-                        type="number"
-                        min={-180}
-                        max={180}
-                        step="any"
-                        inputMode="decimal"
-                        value={lngInput}
-                        aria-invalid={longitudeInvalid || undefined}
-                        aria-describedby={longitudeErrorId ? `${longitudeErrorId} mission-coord-hint` : 'mission-coord-hint'}
-                        onChange={e => applyCoords(latInput, e.target.value)}
-                        onPaste={handleCoordPaste}
-                        placeholder="105.854200"
-                        className={coordInputClass}
-                    />
-                </FormField>
-                <p id="mission-coord-hint" className="col-span-full m-0 text-xs text-slate-500">{t('planner.coordHint')}</p>
-            </Card>
-            <div ref={container} className="z-0 h-72 w-full border border-border-input sm:h-96" role="application" aria-label={t('planner.ariaLabel')}/>
+            <div
+                ref={container}
+                className="z-0 h-72 w-full overflow-hidden rounded-control border border-border-input sm:h-88"
+                role="application"
+                aria-label={t('planner.ariaLabel')}
+            />
             <LocationPickerSummary
                 activeZoneCount={activeAirspaceZones.length}
                 areaSquareMeters={geometry.areaSquareMeters}
                 perimeterMeters={geometry.perimeterMeters}
-                center={geometry.center}
-                takeoffLatitude={current.takeoffLatitude}
-                takeoffLongitude={current.takeoffLongitude}
-                tool={tool}
-                toolDone={toolDone}
                 locateError={locateError}
             />
         </div>

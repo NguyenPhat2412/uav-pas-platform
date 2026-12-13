@@ -3,6 +3,7 @@
 import {useRef, useState} from 'react';
 import {MapPin, X} from 'lucide-react';
 import {LocationPicker} from '@/components/mission/customer/LocationPicker';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
 import {Alert, Button} from '@/components/ui';
 import {extractActionableError} from '@/forms/marketplace-forms';
@@ -84,7 +85,7 @@ export function ProjectUpsertDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="project-upsert-dialog-title"
-                className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-panel"
+                className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-overlay border border-slate-200 bg-white shadow-2xl sm:rounded-panel"
             >
             <form onSubmit={e => void handleSubmit(e)} className="flex max-h-[92dvh] flex-1 flex-col overflow-hidden">
                 <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-4 py-3 sm:px-5">
@@ -122,13 +123,11 @@ export function ProjectUpsertDialog({
 
                     <label className="block space-y-1 text-xs font-semibold text-slate-800">
                         <span>{t('marketplaceShop.projectProvince')}<RequiredMark/></span>
-                        <input
-                            type="text"
+                        <ProvinceSelect
                             required
                             value={province}
-                            onChange={e => setProvince(e.target.value)}
-                            placeholder={t('marketplaceShop.projectProvincePlaceholder')}
-                            className="h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-primary"
+                            onChange={setProvince}
+                            placeholder={t('marketplaceShop.projectProvince')}
                         />
                     </label>
 
@@ -155,7 +154,7 @@ export function ProjectUpsertDialog({
                             <OptionalMark/>
                         </button>
                         {showMap && (
-                            <LocationPicker plan={flightPlan} onChange={next => setFlightPlan(next)}/>
+                            <LocationPicker province={province} plan={flightPlan} onChange={next => setFlightPlan(next)}/>
                         )}
                     </div>
                 </div>

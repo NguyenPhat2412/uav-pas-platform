@@ -72,3 +72,24 @@ test('customer Vietnamese UI catalogs and marketing copy do not leak internal ja
         assert.equal(combined.includes(term), false, `Found leaked technical jargon in VI customer copy: ${term}`);
     }
 });
+
+test('customer booking/project/provider forms use ProvinceSelect and LocationPicker uses drag-and-drop without lat/lng or basemap clutter', () => {
+    const stepPanels = read('src/components/marketplace/booking/ProjectSubscriptionStepPanels.tsx');
+    const upsertDialog = read('src/components/project/ProjectUpsertDialog.tsx');
+    const providerListingForm = read('src/components/marketplace/provider/ProviderListingForm.tsx');
+    const providerOnboarding = read('src/components/marketplace/provider/ProviderOnboardingView.tsx');
+    const filterBar = read('src/components/marketplace/catalog/MarketplaceFilterBar.tsx');
+    const locationPicker = read('src/components/mission/customer/LocationPicker.tsx');
+    const locationControls = read('src/components/mission/customer/LocationPickerControls.tsx');
+    const pickerHelpers = read('src/components/mission/customer/location-picker-helpers.ts');
+
+    for (const src of [stepPanels, upsertDialog, providerListingForm, providerOnboarding, filterBar]) {
+        assert.match(src, /ProvinceSelect/);
+    }
+    assert.doesNotMatch(stepPanels, /QUICK_REGION_PRESETS/);
+    assert.doesNotMatch(stepPanels, /marketplaceShop\.areaHint/);
+    assert.doesNotMatch(locationPicker, /mission-latitude|mission-longitude/);
+    assert.doesNotMatch(locationControls, /planner-basemap|planner\.basemap/);
+    assert.match(pickerHelpers, /draggable/);
+    assert.match(pickerHelpers, /L\.circle\(/);
+});

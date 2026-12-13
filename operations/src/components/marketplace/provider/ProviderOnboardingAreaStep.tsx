@@ -1,6 +1,7 @@
 'use client';
 
 import {MapPin} from 'lucide-react';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {OptionalMark, RequiredMark} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import type {ProviderOnboardingInput} from '@/types/marketplace.types';
@@ -37,11 +38,11 @@ export function ProviderOnboardingAreaStep({
                         {t('opsMarketplace.onboarding.fields.province')}
                         <RequiredMark/>
                     </span>
-                    <input
+                    <ProvinceSelect
                         required
                         className={INPUT_CLASS}
                         value={form.province}
-                        onChange={e => onFormChange(s => ({...s, province: e.target.value}))}
+                        onChange={province => onFormChange(s => ({...s, province}))}
                         placeholder={t('opsMarketplace.onboarding.fields.provincePlaceholder')}
                     />
                 </label>

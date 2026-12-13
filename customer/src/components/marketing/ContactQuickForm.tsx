@@ -25,7 +25,7 @@ import {useI18n} from '@/providers/I18nContext';
 import type {PublicSupportThreadSession} from '@/types/support.types';
 
 const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none';
+    'w-full rounded-control border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none';
 
 export function ContactQuickForm() {
     const {t} = useI18n();
@@ -64,7 +64,7 @@ export function ContactQuickForm() {
 
     if (submittedSession !== null) {
         return (
-            <div className="space-y-4 rounded-2xl border border-rose-200 bg-uav-red-light/60 p-6">
+            <div className="space-y-4 rounded-panel border border-rose-200 bg-uav-red-light/60 p-6">
                 <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
@@ -241,7 +241,7 @@ export function ContactQuickForm() {
             {errorMessage && (
                 <p
                     role="alert"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
+                    className="rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
                 >
                     {errorMessage}
                 </p>
@@ -263,11 +263,6 @@ export function ContactQuickForm() {
                             <span>{t('publicSite.contact.submitBtn')}</span>
                         )}
                     </button>
-                    <span className="text-[11px] text-slate-500">
-                        {t('publicSite.contact.sessionHintPrefix')}{' '}
-                        <strong className="font-semibold text-slate-700">SUP-...</strong>{' '}
-                        {t('publicSite.contact.sessionHintSuffix')}
-                    </span>
                 </div>
                 <Link
                     href="/?auth=register"

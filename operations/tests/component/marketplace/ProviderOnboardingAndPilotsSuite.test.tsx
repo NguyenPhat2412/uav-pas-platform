@@ -404,7 +404,7 @@ describe('ProviderOnboardingView 3-step wizard (profile -> documents -> review &
 
         fireEvent.change(displayNameInput, {target: {value: 'Đội bay Miền Bắc'}});
         fireEvent.change(screen.getByDisplayValue('opsMarketplace.onboarding.fields.typeCompany'), {target: {value: 'INDIVIDUAL'}});
-        fireEvent.change(screen.getByPlaceholderText('opsMarketplace.onboarding.fields.provincePlaceholder'), {target: {value: 'Đà Nẵng'}});
+        fireEvent.change(screen.getByLabelText(/opsMarketplace\.onboarding\.fields\.province/), {target: {value: 'Đà Nẵng'}});
         fireEvent.change(screen.getByDisplayValue('50'), {target: {value: '120'}});
         fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.onboarding.actions.saveAndNext'}));
 
