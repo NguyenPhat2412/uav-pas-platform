@@ -63,7 +63,7 @@ export function BankTransferDialog({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4"
             role="presentation"
             onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
@@ -73,13 +73,20 @@ export function BankTransferDialog({
                 aria-modal="true"
                 aria-labelledby="bank-transfer-title"
                 tabIndex={-1}
-                className="flex max-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col overflow-y-auto bg-card text-card-foreground shadow-2xl"
+                className="flex max-h-[calc(100dvh-24px)] w-full max-w-[820px] flex-col overflow-hidden rounded-dialog bg-card text-card-foreground shadow-2xl"
             >
-                <header className="flex items-center justify-between gap-3 border-b border-border px-6 py-4">
-                    <h2 id="bank-transfer-title" className="m-0 flex items-center gap-2 text-lg font-extrabold text-slate-900">
-                        <Landmark size={20} className="text-primary" aria-hidden="true" />
-                        {t('payment.title')}
-                    </h2>
+                <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                        <h2 id="bank-transfer-title" className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
+                            <Landmark size={18} className="shrink-0 text-primary" aria-hidden="true" />
+                            <span className="truncate">{t('payment.title')}</span>
+                        </h2>
+                        {(query.data?.invoiceCode || invoice?.code) && (
+                            <span className="hidden rounded-control border border-border bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-600 sm:inline-block">
+                                {query.data?.invoiceCode || invoice?.code}
+                            </span>
+                        )}
+                    </div>
                     <Button
                         type="button"
                         variant="ghost"
@@ -87,29 +94,31 @@ export function BankTransferDialog({
                         onClick={onClose}
                         aria-label={t('payment.close')}
                         data-autofocus="true"
-                        className="h-8 w-8 p-0 text-slate-400 hover:text-slate-700"
+                        className="h-8 w-8 shrink-0 p-0 text-slate-400 hover:text-slate-700"
                     >
                         <X size={18} />
                     </Button>
                 </header>
 
+                <div className="min-h-0 flex-1 overflow-y-auto">
                 {unconfigured ? (
                     <BankTransferUnconfiguredState invoiceId={invoiceId} invoice={invoice} onClose={onClose} />
                 ) : query.isPending ? (
-                    <div className="grid gap-0 md:grid-cols-[300px_minmax(0,1fr)]">
+                    <div className="grid gap-0 md:grid-cols-[260px_minmax(0,1fr)]">
                         <Spinner size="sm" label={t('payment.loading')} className="sr-only" />
-                        <div className="flex flex-col items-center gap-3 border-b border-border bg-slate-50 p-6 md:border-b-0 md:border-r">
-                            <div className="h-60 w-60 animate-pulse bg-slate-200" />
-                            <div className="h-3.5 w-44 animate-pulse rounded-control bg-slate-200" />
-                            <div className="h-7 w-32 animate-pulse rounded-control bg-slate-200" />
+                        <div className="flex flex-col items-center justify-center gap-3 border-b border-border bg-slate-50 p-5 md:border-b-0 md:border-r">
+                            <div className="h-48 w-48 animate-pulse rounded-card bg-slate-200" />
+                            <div className="h-6 w-32 animate-pulse rounded-control bg-slate-200" />
+                            <div className="h-3.5 w-40 animate-pulse rounded-control bg-slate-200" />
                         </div>
-                        <div className="space-y-4 p-6">
-                            <div className="space-y-2">
+                        <div className="space-y-3 p-5">
+                            <div className="h-9 animate-pulse rounded-control bg-slate-100" />
+                            <div className="space-y-1.5">
                                 {[0, 1, 2, 3, 4].map((i) => (
-                                    <div key={i} className="h-9 animate-pulse rounded-control bg-slate-100" />
+                                    <div key={i} className="h-8 animate-pulse rounded-control bg-slate-100" />
                                 ))}
                             </div>
-                            <div className="h-28 animate-pulse rounded-control bg-slate-100" />
+                            <div className="h-9 animate-pulse rounded-control bg-slate-100" />
                         </div>
                     </div>
                 ) : query.isError ? (
@@ -125,6 +134,7 @@ export function BankTransferDialog({
                         onClose={onClose}
                     />
                 )}
+                </div>
             </section>
         </div>
     );

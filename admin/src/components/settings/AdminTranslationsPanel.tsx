@@ -127,7 +127,7 @@ function TranslationsWorkspace() {
                             />
                         </label>
                         <Select
-                            aria-label="Phân vùng Namespace"
+                            aria-label="Nhóm khóa dịch"
                             value={namespace}
                             onChange={e => {
                                 setNamespace(e.target.value);
@@ -222,11 +222,11 @@ function TranslationsWorkspace() {
                 </Card>
             )}
 
-            <Card className="overflow-hidden border-slate-200 bg-white">
+            <div className="overflow-hidden bg-transparent">
                 <QueryState query={listQuery}>
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[920px] border-collapse text-left text-xs">
-                            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                    <div className="max-h-[calc(100dvh-280px)] overflow-auto">
+                        <table className="w-full min-w-[920px] border-collapse bg-transparent text-left text-xs">
+                            <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
                                 <tr>
                                     <th className="w-[240px] px-4 py-3">Khóa & Phân vùng</th>
                                     <th className="px-4 py-3">Tiếng Việt (VI)</th>
@@ -235,7 +235,7 @@ function TranslationsWorkspace() {
                                     <th className="w-[120px] px-4 py-3 text-right">Thao tác</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-border/70">
                                 {rows.length === 0 ? (
                                     <tr>
                                         <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
@@ -244,7 +244,7 @@ function TranslationsWorkspace() {
                                     </tr>
                                 ) : (
                                     rows.map(row => (
-                                        <tr key={row.translationKey} className="align-top transition-colors hover:bg-slate-50/70">
+                                        <tr key={row.translationKey} className="align-top transition-colors hover:bg-slate-900/[0.03]">
                                             <td className="px-4 py-3.5">
                                                 <div className="flex items-center gap-1.5">
                                                     <Globe size={13} className="shrink-0 text-primary" aria-hidden="true"/>
@@ -292,13 +292,9 @@ function TranslationsWorkspace() {
                             </tbody>
                         </table>
                     </div>
-                    {totalPages > 1 && (
-                        <div className="border-t border-slate-200 p-3">
-                            <Pagination page={page} totalPages={totalPages} total={totalElements} onChange={setPage}/>
-                        </div>
-                    )}
+                    <Pagination page={page} totalPages={totalPages} total={totalElements} onChange={setPage}/>
                 </QueryState>
-            </Card>
+            </div>
         </div>
     );
 }

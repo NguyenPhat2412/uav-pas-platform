@@ -121,15 +121,26 @@ function readStorage(key: string): string | null {
     }
 }
 
+function hasAnySessionPresenceCookie(): boolean {
+    if (readCookie(sessionPresenceCookieName()) === '1') return true;
+    if (typeof window === 'undefined' || !window.location) return false;
+    const {hostname, port} = window.location;
+    if ((hostname !== 'localhost' && hostname !== '127.0.0.1') || !['3100', '3200', '3300'].includes(port)) return false;
+    return readCookie(`${SESSION_PRESENCE_COOKIE}_customer`) === '1'
+        || readCookie(`${SESSION_PRESENCE_COOKIE}_operations`) === '1'
+        || readCookie(`${SESSION_PRESENCE_COOKIE}_admin`) === '1'
+        || readCookie(SESSION_PRESENCE_COOKIE) === '1';
+}
+
 /** True when this browser last knew it had no session and no tab or sibling portal has signed in since. */
 export function knownSignedOut(): boolean {
-    if (readCookie(sessionPresenceCookieName()) === '1') return false;
+    if (hasAnySessionPresenceCookie()) return false;
     return readStorage(SIGNED_OUT_KEY) === '1' && readStorage(SESSION_STORAGE_KEY) === null;
 }
 
 /** True when some tab or sibling portal of this browser holds a session. */
 function sessionMarkerPresent(): boolean {
-    return readStorage(SESSION_STORAGE_KEY) !== null || readCookie(sessionPresenceCookieName()) === '1';
+    return readStorage(SESSION_STORAGE_KEY) !== null || hasAnySessionPresenceCookie();
 }
 
 /** Records the account restored from cookies on page load, telling other tabs only when it differs from theirs. */

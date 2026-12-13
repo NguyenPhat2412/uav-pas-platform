@@ -92,12 +92,12 @@ export function MissionPermitSummary({
                                         size="sm"
                                         variant="outline"
                                         disabled={downloadingMediaId !== null}
-                                        leftIcon={<Download size={14} />}
+                                        aria-label={downloadingMediaId === permit.permitMediaId ? t('common.loading') : t('permit.actions.downloadScan')}
+                                        title={downloadingMediaId === permit.permitMediaId ? t('common.loading') : t('permit.actions.downloadScan')}
+                                        className="h-8 w-8 p-0"
                                         onClick={() => onDownloadMedia?.(permit.permitMediaId!)}
                                     >
-                                        {downloadingMediaId === permit.permitMediaId
-                                            ? t('common.loading')
-                                            : t('permit.actions.downloadScan')}
+                                        <Download size={14} aria-hidden="true" />
                                     </Button>
                                 )}
                             </dd>

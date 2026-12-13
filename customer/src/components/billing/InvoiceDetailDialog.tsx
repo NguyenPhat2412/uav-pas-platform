@@ -58,10 +58,12 @@ export function InvoiceDetailDialog({
                             variant="outline"
                             size="sm"
                             isLoading={sendingEmail}
-                            leftIcon={<Mail size={13} aria-hidden="true"/>}
+                            aria-label={t('billingPage.sendEmail')}
+                            title={t('billingPage.sendEmail')}
+                            className="h-9 w-9 p-0"
                             onClick={() => onSendEmail(invoice.id)}
                         >
-                            {t('billingPage.sendEmail')}
+                            <Mail size={15} aria-hidden="true"/>
                         </Button>
                     )}
                     <Button
@@ -69,10 +71,12 @@ export function InvoiceDetailDialog({
                         variant="outline"
                         size="sm"
                         isLoading={downloading}
-                        leftIcon={<Download size={13} aria-hidden="true"/>}
+                        aria-label={t('billingPage.downloadPdf')}
+                        title={t('billingPage.downloadPdf')}
+                        className="h-9 w-9 p-0"
                         onClick={() => onDownloadReceipt(invoice.id, invoice.code)}
                     >
-                        {t('billingPage.downloadPdf')}
+                        <Download size={15} aria-hidden="true"/>
                     </Button>
                     {invoice.status === 'PENDING' && transferEnabled && (
                         <Button
@@ -92,7 +96,9 @@ export function InvoiceDetailDialog({
                             type="button"
                             variant="primary"
                             size="sm"
-                            leftIcon={<MessageCircleMore size={13} aria-hidden="true"/>}
+                            aria-label={t('payment.contactAdminReconcile')}
+                            title={t('payment.contactAdminReconcile')}
+                            className="h-9 w-9 p-0"
                             onClick={() => {
                                 onClose();
                                 openPublicSupportWidget({
@@ -101,7 +107,7 @@ export function InvoiceDetailDialog({
                                 });
                             }}
                         >
-                            {t('payment.contactAdminReconcile')}
+                            <MessageCircleMore size={15} aria-hidden="true"/>
                         </Button>
                     )}
                 </>

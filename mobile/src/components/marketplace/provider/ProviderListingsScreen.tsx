@@ -3,7 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {Award, Layers, Package, Plane, Plus, Save, Send, Tag, X} from 'lucide-react-native';
 import {ProviderListingCard} from '@/components/marketplace/provider/ProviderListingCard';
-import {ProviderListingDetailsFields} from '@/components/marketplace/provider/ProviderListingDetailsFields';
+import {ProviderListingDetailsFields, validateListingFormInput} from '@/components/marketplace/provider/ProviderListingDetailsFields';
 import {ProviderTemplateQuickCard} from '@/components/marketplace/provider/ProviderTemplateQuickCard';
 import {
     Button,
@@ -58,6 +58,7 @@ export function ProviderListingsScreen() {
     const [showCreate, setShowCreate] = useState(false);
     const [pullRefreshing, setPullRefreshing] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [editingStatus, setEditingStatus] = useState<string | null>(null);
     const [createMode, setCreateMode] = useState<CreateMode>('TEMPLATE');
     const [form, setForm] = useState<MarketplaceListingUpsertInput>(() =>
         initialListingForm(profileQuery.data?.province ?? 'Hà Nội', defaultServiceRadiusKm),
@@ -65,13 +66,23 @@ export function ProviderListingsScreen() {
 
     const resetForm = () => {
         setEditingId(null);
+        setEditingStatus(null);
         setShowCreate(false);
         setCreateMode('TEMPLATE');
         setForm(initialListingForm(profileQuery.data?.province ?? 'Hà Nội', defaultServiceRadiusKm));
     };
 
+    const openCreate = () => {
+        setEditingId(null);
+        setEditingStatus(null);
+        setCreateMode('TEMPLATE');
+        setForm(initialListingForm(profileQuery.data?.province ?? 'Hà Nội', defaultServiceRadiusKm));
+        setShowCreate(true);
+    };
+
     const startEditing = (item: MarketplaceListing) => {
         setEditingId(item.id);
+        setEditingStatus(item.moderationStatus);
         setCreateMode('CUSTOM');
         setForm({
             categoryServiceId: item.categoryServiceId ?? undefined,
@@ -121,52 +132,38 @@ export function ProviderListingsScreen() {
     }));
 
     const submitListing = (submitForReview: boolean) => {
-        if (!form.title.trim()) {
-            toast.show(t('mobile.provider.listingTitleRequired'), 'error');
+        const errorKey = validateListingFormInput(form);
+        if (errorKey) {
+            toast.show(t(errorKey), 'error');
             return;
         }
         const coverImageUrl = form.coverImageUrl?.trim() || undefined;
-        if (coverImageUrl && !/^https:\/\//i.test(coverImageUrl)) {
-            toast.show(t('mobile.provider.coverImageHttpsRequired'), 'error');
-            return;
-        }
         const savedToast = submitForReview ? null : t('mobile.provider.listingDraftSavedToast');
         const payload: MarketplaceListingUpsertInput = {
             ...form,
             title: form.title.trim(),
             province: form.province.trim() || 'Hà Nội',
+            securityDepositVnd: form.listingType === 'FLIGHT_SERVICE' ? 0 : Math.max(0, Number(form.securityDepositVnd ?? 0)),
             coverImageUrl,
             submitForReview,
         };
         if (editingId != null) {
-            mutations.updateListing.mutate(
-                {id: editingId, payload},
-                {
-                    onSuccess: saved => {
-                        resetForm();
-                        // Visible edits to a PUBLISHED/PAUSED listing send it back to moderation.
-                        toast.show(
-                            saved?.moderationStatus === 'PENDING_REVIEW'
-                                ? t('mobile.provider.listingResubmittedToast')
-                                : (savedToast ?? t('mobile.provider.listingUpdatedToast')),
-                            'success',
-                        );
-                    },
-                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
-                },
-            );
-            return;
-        }
-        mutations.createListing.mutate(
-            payload,
-            {
-                onSuccess: () => {
+            mutations.updateListing.mutate({id: editingId, payload}, {
+                onSuccess: saved => {
                     resetForm();
-                    toast.show(savedToast ?? t('mobile.provider.listingCreatedToast'), 'success');
+                    toast.show(saved?.moderationStatus === 'PENDING_REVIEW' ? t('mobile.provider.listingResubmittedToast') : (savedToast ?? t('mobile.provider.listingUpdatedToast')), 'success');
                 },
                 onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+            });
+            return;
+        }
+        mutations.createListing.mutate(payload, {
+            onSuccess: () => {
+                resetForm();
+                toast.show(savedToast ?? t('mobile.provider.listingCreatedToast'), 'success');
             },
-        );
+            onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+        });
     };
 
     const listings = listingsQuery.data ?? [];
@@ -190,7 +187,7 @@ export function ProviderListingsScreen() {
                 label={showCreate ? t('common.cancel') : t('mobile.provider.newListingBtn')}
                 onPress={() => {
                     if (showCreate) resetForm();
-                    else setShowCreate(true);
+                    else openCreate();
                 }}
             />
 
@@ -292,13 +289,15 @@ export function ProviderListingsScreen() {
                                 label={editingId != null ? t('mobile.provider.saveListingBtn') : t('mobile.provider.publishListingBtn')}
                                 onPress={() => submitListing(true)}
                             />
-                            <Button
-                                tone="secondary"
-                                icon={Save}
-                                disabled={mutations.createListing.isPending || mutations.updateListing.isPending}
-                                label={t('mobile.provider.saveDraftBtn')}
-                                onPress={() => submitListing(false)}
-                            />
+                            {editingStatus !== 'PUBLISHED' && editingStatus !== 'PAUSED' ? (
+                                <Button
+                                    tone="secondary"
+                                    icon={Save}
+                                    disabled={mutations.createListing.isPending || mutations.updateListing.isPending}
+                                    label={t('mobile.provider.saveDraftBtn')}
+                                    onPress={() => submitListing(false)}
+                                />
+                            ) : null}
                         </>
                     )}
                 </Card>
@@ -321,13 +320,17 @@ export function ProviderListingsScreen() {
                     <ProviderListingCard
                         key={item.id}
                         item={item}
+                        providerVerified={!profileQuery.data || profileQuery.data.verificationStatus === 'VERIFIED'}
                         togglingPause={mutations.toggleListingPause.isPending && mutations.toggleListingPause.variables === item.id}
                         deleting={mutations.deleteListing.isPending && mutations.deleteListing.variables === item.id}
                         onPreview={() =>
                             router.push({pathname: '/customer/marketplace/[slug]', params: {slug: item.slug}})
                         }
                         onEdit={() => startEditing(item)}
-                        onTogglePause={() => mutations.toggleListingPause.mutate(item.id)}
+                        onTogglePause={() => mutations.toggleListingPause.mutate(item.id, {
+                            onSuccess: updated => toast.show(updated?.moderationStatus === 'PAUSED' ? t('mobile.sync.listingPausedToast') : t('mobile.sync.listingResumedToast'), 'success'),
+                            onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                        })}
                         onDelete={() =>
                             confirmDestructive(t('mobile.provider.deleteListingConfirmTitle'), item.title, () =>
                                 mutations.deleteListing.mutate(item.id, {

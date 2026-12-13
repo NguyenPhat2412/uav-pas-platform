@@ -166,11 +166,10 @@ export function ProviderListingsView() {
     return (
         <ProviderStudioShell
             title={t('opsMarketplace.listings.title')}
-            subtitle={t('opsMarketplace.listings.subtitle')}
             activeResource="providerListings"
         >
             {profileQuery.isLoading || (Boolean(profile) && listingsQuery.isLoading) ? (
-                <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
+                <div className="w-full space-y-[1rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         {[1, 2, 3].map(n => (
                             <div key={n} className="h-28 animate-pulse rounded-panel bg-slate-200/70"/>
@@ -210,63 +209,64 @@ export function ProviderListingsView() {
                     </Button>
                 </div>
             ) : (
-                <div className="mx-auto max-w-6xl space-y-6">
+                <div className="w-full space-y-[1.25rem]">
                     {/* Khối 1: Mẫu dịch vụ chuẩn (/listings/from-template) */}
-                    <section className="space-y-3 rounded-panel border border-slate-200 bg-white p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                                <Sparkles size={18} className="text-primary" aria-hidden="true"/>
-                                <h2 className="m-0 text-base font-semibold text-slate-900">
+                    <section className="space-y-[0.75rem]">
+                        <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
+                            <div className="flex items-center gap-[0.5rem]">
+                                <Sparkles size={16} className="text-muted" aria-hidden="true"/>
+                                <h2 className="m-0 text-[0.9375rem] font-semibold text-foreground">
                                     {t('opsMarketplace.listings.templatesTitle')}
                                 </h2>
                             </div>
                             <Button
                                 type="button"
-                                variant="secondary"
+                                size="sm"
                                 onClick={openCustomCreate}
-                                className="min-h-10 whitespace-nowrap"
                             >
-                                <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
+                                <Plus size={14} aria-hidden="true"/>
                                 {t('opsMarketplace.listings.customCreate')}
                             </Button>
                         </div>
 
                         {templates.length === 0 ? (
-                            <p className="m-0 text-xs text-slate-500">{t('opsMarketplace.listings.templatesEmpty')}</p>
+                            <p className="m-0 text-[0.75rem] text-muted">{t('opsMarketplace.listings.templatesEmpty')}</p>
                         ) : (
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-[0.75rem] sm:grid-cols-2 lg:grid-cols-3">
                                 {templates.map(tpl => (
                                     <div
                                         key={tpl.id}
-                                        className="flex flex-col justify-between rounded-panel border border-slate-200 bg-slate-50/60 p-4"
+                                        className="flex flex-col justify-between rounded-panel border border-border bg-card p-[1rem]"
                                     >
-                                        <div className="space-y-1.5">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="inline-flex h-9 w-9 items-center justify-center rounded-control bg-uav-red-light text-primary">
-                                                    <Boxes size={18} aria-hidden="true"/>
+                                        <div className="space-y-[0.375rem]">
+                                            <div className="flex items-center justify-between gap-[0.5rem]">
+                                                <span className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border bg-background text-foreground">
+                                                    <Boxes size={15} aria-hidden="true"/>
                                                 </span>
-                                                <span className="rounded-badge bg-white px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-600">
+                                                <span className="rounded-badge border border-border bg-background px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold whitespace-nowrap text-muted">
                                                     {displayLabel(tpl.code)}
                                                 </span>
                                             </div>
-                                            <h3 className="m-0 line-clamp-2 text-sm font-semibold text-slate-900">
+                                            <h3 className="m-0 line-clamp-2 text-[0.875rem] font-semibold text-foreground">
                                                 {sanitizeEntityName(serviceName(tpl))}
                                             </h3>
                                             {tpl.description && (
-                                                <p className="m-0 line-clamp-1 text-xs text-slate-500">
+                                                <p className="m-0 line-clamp-1 text-[0.75rem] text-muted">
                                                     {tpl.description}
                                                 </p>
                                             )}
                                         </div>
 
-                                        <button
+                                        <Button
                                             type="button"
+                                            size="sm"
+                                            variant="outline"
                                             onClick={() => openFromTemplate(tpl)}
-                                            className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-control bg-primary px-3 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-primary-hover"
+                                            className="mt-[0.75rem] w-full"
                                         >
                                             <Plus size={14} aria-hidden="true"/>
                                             {t('opsMarketplace.listings.useTemplate')}
-                                        </button>
+                                        </Button>
                                     </div>
                                 ))}
                             </div>

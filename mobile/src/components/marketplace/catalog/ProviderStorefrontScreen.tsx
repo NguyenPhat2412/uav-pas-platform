@@ -21,9 +21,17 @@ import {cardShadow, colors, radius, spacing} from '@/styles/tokens';
 export function ProviderStorefrontScreen() {
     const {t, formatNumber} = useI18n();
     const {slug} = useLocalSearchParams<{ slug: string }>();
-    const query = usePublicProvider(slug);
+    const validSlug = Boolean(slug?.trim());
+    const query = usePublicProvider(validSlug ? slug : undefined);
     const [pullRefreshing, setPullRefreshing] = useState(false);
 
+    if (!validSlug) {
+        return (
+            <Screen>
+                <ErrorState message={t('mobile.marketplace.storefrontNotFound')}/>
+            </Screen>
+        );
+    }
     if (query.isPending) {
         return (
             <Screen>

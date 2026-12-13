@@ -43,9 +43,9 @@ export function WebhookSubscriptions({items, onChanged}: { items: WebhookEndpoin
         <ErrorNotice error={toggle.error || remove.error || rotate.error}/>
         {items.length === 0 ? <p className="border border-dashed border-slate-300 px-4 py-8 text-center text-[13px] text-slate-500">
             {t('admin.webhooks.noSubscriptions')}</p> :
-            <div className="overflow-x-auto border border-slate-200 bg-white">
-                <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
-                    <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+            <div className="max-h-[340px] overflow-auto bg-transparent">
+                <table className="w-full min-w-[760px] border-collapse bg-transparent text-left text-[13px]">
+                    <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
                         <th className="px-4 py-3">{t('admin.webhooks.crud.colName')}</th>
                         <th className="px-4 py-3">{t('admin.webhooks.crud.colEvents')}</th>
@@ -53,7 +53,7 @@ export function WebhookSubscriptions({items, onChanged}: { items: WebhookEndpoin
                         <th className="w-28 px-4 py-3 text-right">{t('admin.webhooks.col.actions')}</th>
                     </tr>
                     </thead>
-                    <tbody>{items.map(item => <tr key={item.id} className="border-t border-slate-100 align-top">
+                    <tbody>{items.map(item => <tr key={item.id} className="border-b border-border/70 align-top transition-colors hover:bg-slate-900/[0.03]">
                         <td className="px-4 py-3">
                             <strong className="block text-slate-900">{item.name}</strong>
                             <span className="block break-all font-mono text-xs text-slate-500">{item.targetUrl}</span>

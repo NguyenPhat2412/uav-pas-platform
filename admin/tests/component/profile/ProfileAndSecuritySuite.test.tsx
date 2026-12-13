@@ -162,11 +162,12 @@ describe('Profile & Security Components Suite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'avatar.remove'}));
         await waitFor(() => expect(screen.getByText('avatar.removed')).toBeTruthy());
 
-        // 3. Password change
+        // 3. Password change (ModalDialog popup)
+        fireEvent.click(screen.getByRole('button', {name: 'admin.profile.password.submit'}));
         fireEvent.change(screen.getByLabelText(/admin\.profile\.password\.current/), {target: {value: 'OldPass1!'}});
         fireEvent.change(screen.getByLabelText(/admin\.profile\.password\.new/), {target: {value: 'NewPass123!'}});
         fireEvent.change(screen.getByLabelText(/admin\.profile\.password\.confirm/), {target: {value: 'NewPass123!'}});
-        fireEvent.click(screen.getByRole('button', {name: 'admin.profile.password.submit'}));
+        fireEvent.submit(document.getElementById('password-current')!.closest('form')!);
         await waitFor(() => expect(screen.getByText('admin.profile.password.done')).toBeTruthy());
         fireEvent.click(screen.getByRole('button', {name: 'admin.profile.password.signInAgain'}));
         expect(authState.logout).toHaveBeenCalled();

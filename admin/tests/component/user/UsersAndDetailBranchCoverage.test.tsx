@@ -141,7 +141,7 @@ describe('Users, UserAvatar, UserDetail, UserAccountActions, UserActivitySection
 
         // Bulk lock: confirm false then true (with skipped SELF), then reject
         state.confirmResult = false;
-        const lockBtn = screen.getAllByRole('button').find(b => b.textContent?.includes('admin.users.bulk.lock'))!;
+        const lockBtn = screen.getByRole('button', {name: 'admin.users.bulk.lock'});
         fireEvent.click(lockBtn);
         await waitFor(() => expect(state.mutations.bulkLock.mutateAsync).not.toHaveBeenCalled());
 
@@ -152,12 +152,12 @@ describe('Users, UserAvatar, UserDetail, UserAccountActions, UserActivitySection
         // Select again and bulk unlock with rejection
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
         state.mutations.bulkLock.mutateAsync.mockRejectedValueOnce(new Error('bulk fail'));
-        const unlockBtn = screen.getAllByRole('button').find(b => b.textContent?.includes('admin.users.bulk.unlock'))!;
+        const unlockBtn = screen.getByRole('button', {name: 'admin.users.bulk.unlock'});
         fireEvent.click(unlockBtn);
         await waitFor(() => expect(state.mutations.bulkLock.mutateAsync).toHaveBeenCalledTimes(2));
 
         // Export CSV success + error
-        const exportBtn = screen.getAllByRole('button').find(b => b.textContent?.includes('export'))!;
+        const exportBtn = screen.getByRole('button', {name: 'admin.users.export'});
         fireEvent.click(exportBtn);
         await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
         state.mutations.exportCsv.mutateAsync.mockRejectedValueOnce(new Error('csv fail'));

@@ -176,15 +176,15 @@ export function CollapsedNavGroupTrigger({
             onMouseLeave={controller.hideFlyout}
             onBlur={controller.hideFlyout}
             className={cn(
-                'relative mx-auto flex h-10 w-10 items-center justify-center rounded-xl transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+                'relative mx-auto flex h-[2.25rem] w-[2.25rem] items-center justify-center rounded-control transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/70',
                 active
-                    ? 'bg-[#ab2523]/10 text-[#ab2523] shadow-2xs'
+                    ? 'bg-white/15 text-white'
                     : isHovered
-                        ? 'bg-slate-100 text-[#ab2523]'
-                        : 'text-[#ab2523] hover:bg-slate-100 hover:text-[#8f1c1a]',
+                        ? 'bg-white/10 text-white'
+                        : 'text-white/75 hover:bg-white/10 hover:text-white',
             )}
         >
-            <Icon size={18} className="shrink-0 text-[#ab2523]" aria-hidden="true"/>
+            <Icon size={17} className="shrink-0" aria-hidden="true"/>
             {badge}
         </Link>
     );

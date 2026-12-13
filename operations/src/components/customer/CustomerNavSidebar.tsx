@@ -6,8 +6,6 @@ import {
     Bell as BellIcon,
     CircleHelp,
     LayoutDashboard,
-    PanelLeftClose,
-    PanelLeftOpen,
     Plane,
     ReceiptText,
     X,
@@ -59,7 +57,7 @@ export function CustomerNavSidebar({
 }: CustomerNavSidebarProps) {
     const {t} = useI18n();
     const counts = useSidebarCounts();
-    const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, rail, navList} = sidebar;
+    const {open, setOpen, railCollapsed, rail, navList} = sidebar;
     const {openGroups, toggleGroup} = useFoldedNavGroups('uav_customer_nav_open_groups', activeNav?.group);
     const flyout = useCollapsedNavFlyout(railCollapsed);
 
@@ -80,7 +78,6 @@ export function CustomerNavSidebar({
         ) : null;
 
     const brandLabel = `UAV PAS · ${t('shell.customerTitle')}`;
-    const toggleLabel = `${railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')} (${shortcut})`;
 
     return (
         <>
@@ -112,19 +109,6 @@ export function CustomerNavSidebar({
                             </span>
                         )}
                     </Link>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="hidden h-7 w-7 shrink-0 rounded-control border-[#ab2523]/20 bg-[#ab2523]/5 p-0 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 hover:text-[#ab2523] lg:inline-flex"
-                        onClick={toggleCollapsed}
-                        aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
-                        aria-keyshortcuts="Control+B Meta+B"
-                        title={railCollapsed ? undefined : toggleLabel}
-                        {...flyout.tooltipTriggerProps('customer-toggle', toggleLabel)}
-                    >
-                        {railCollapsed ? <PanelLeftOpen size={14}/> : <PanelLeftClose size={14}/>}
-                    </Button>
                     <Button
                         type="button"
                         variant="outline"

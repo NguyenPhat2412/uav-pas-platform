@@ -3,6 +3,7 @@ import {Alert, Linking, Platform, Pressable, StyleSheet, View} from 'react-nativ
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Marker} from 'react-native-maps';
 import {SafeMapView} from '@/components/map/SafeMapView';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
 import {AlertTriangle, Camera, CalendarClock, Copy, Download, FileText, ImagePlus, MapPin, Navigation, Pencil, Send, XCircle} from 'lucide-react-native';
@@ -36,23 +37,22 @@ export function MissionDetailScreen() {
     const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
     const missionId = Number(id);
-    const {detail, timeline, media} = useMissionDetail(missionId);
+    const validId = Number.isSafeInteger(missionId) && missionId > 0;
+    const {detail, timeline, media} = useMissionDetail(validId ? missionId : 0);
     const actions = useMissionActions();
-    const upload = useMissionUpload(missionId);
+    const upload = useMissionUpload(validId ? missionId : 0);
     const download = useMediaDownload();
     const mission = detail.data;
     const airspace = useMissionAirspaceCheck(mission);
     const [refreshing, setRefreshing] = useState(false);
-    // Read the clock once per mount: render must stay pure, and a pull-to-refresh remounts nothing but refetches.
-    const [openedAt] = useState(() => Date.now());
+    const [nowMs, setNowMs] = useState(() => Date.now());
 
+    if (!validId) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     if (detail.isLoading) return <Screen><LoadingState label={t('missionDetail.loading')}/></Screen>;
     if (detail.isError || !mission) {
-        return (
-            <Screen>
-                <ErrorState message={t('missionDetail.loadError')} retryLabel={t('common.retry')} onRetry={() => void detail.refetch()}/>
-            </Screen>
-        );
+        return <Screen><ErrorState message={t('missionDetail.loadError')} retryLabel={t('common.retry')} onRetry={() => void detail.refetch()}/></Screen>;
     }
 
     const owned = mission.customerId === user?.id;
@@ -64,7 +64,7 @@ export function MissionDetailScreen() {
     const canUpload = owned && !finished && can('MISSION_MEDIA_UPLOAD');
     const hasPoint = isFinitePoint(mission.latitude, mission.longitude);
     const parsedStart = fromLocalIso(mission.startTime);
-    const isPastSchedule = editable && !!parsedStart && parsedStart.getTime() <= openedAt;
+    const isPastSchedule = editable && !!parsedStart && parsedStart.getTime() <= nowMs;
     const showPermitCard =
         (mission.permit != null && mission.permit.status !== 'NOT_REQUIRED') ||
         !!mission.flightPlan?.permitSupport ||
@@ -105,44 +105,55 @@ export function MissionDetailScreen() {
 
     const cancel = () => Alert.alert(t('missionDetail.cancelQuestion'), t('missionDetail.cancelWarning'), [
         {text: t('missionDetail.keepRequest'), style: 'cancel'},
-        {text: t('missionDetail.confirmCancel'), style: 'destructive', onPress: () => actions.cancel.mutate(mission.id, {onError: fail})},
+        {
+            text: t('missionDetail.confirmCancel'),
+            style: 'destructive',
+            onPress: () => actions.cancel.mutate(mission.id, {
+                onSuccess: cancelled => toast.show(
+                    cancelled?.billingStatus === 'REFUND_PENDING'
+                        ? t('mobile.sync.missionCancelledRefundToast')
+                        : t('mobile.sync.missionCancelledToast'),
+                    'info',
+                ),
+                onError: fail,
+            }),
+        },
     ]);
 
     const handleRefresh = async () => {
         setRefreshing(true);
-        try {
-            await Promise.all([detail.refetch(), timeline.refetch(), media.refetch(), airspace.refetch()]);
-        } finally {
-            setRefreshing(false);
-        }
+        setNowMs(Date.now());
+        try { await Promise.all([detail.refetch(), timeline.refetch(), media.refetch(), airspace.refetch()]); }
+        finally { setRefreshing(false); }
     };
 
     const pick = async (source: 'camera' | 'library', role: 'INPUT' | 'DOCUMENT' = 'INPUT', onUploaded?: (mediaId: number) => void) => {
-        const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) {
-            toast.show(t('mobile.files.permissionDenied'), 'error');
-            return;
+        if (upload.isPending) return;
+        try {
+            let file: {uri: string; name: string; contentType: string; size: number} | null = null;
+            if (role === 'DOCUMENT' && source === 'library') {
+                const picked = await DocumentPicker.getDocumentAsync({type: ['application/pdf', 'image/*'], copyToCacheDirectory: true});
+                const asset = picked.canceled ? null : picked.assets?.[0];
+                if (asset) file = {uri: asset.uri, name: asset.name || `${mission.code}-permit.pdf`, contentType: asset.mimeType || 'application/pdf', size: asset.size ?? 0};
+            } else {
+                const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+                if (!permission.granted) { toast.show(t('mobile.files.permissionDenied'), 'error'); return; }
+                const opts: ImagePicker.ImagePickerOptions = {mediaTypes: ['images'], quality: 0.85};
+                const result = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+                const asset = result.canceled ? null : result.assets[0];
+                if (asset) {
+                    const contentType = asset.mimeType ?? 'image/jpeg';
+                    file = {uri: asset.uri, name: asset.fileName ?? `${mission.code}-${Date.now()}.${contentType.split('/')[1] ?? 'jpg'}`, contentType, size: asset.fileSize ?? 0};
+                }
+            }
+            if (!file) return;
+            upload.mutate({file, mediaRole: role}, {
+                onSuccess: created => { onUploaded?.(created.media.id); toast.show(t('mobile.files.uploaded'), 'success'); },
+                onError: error => toast.show(error instanceof Error ? error.message : t('mobile.files.uploadFailed'), 'error'),
+            });
+        } catch (error) {
+            toast.show(error instanceof Error ? error.message : t('mobile.files.uploadFailed'), 'error');
         }
-        const options: ImagePicker.ImagePickerOptions = {mediaTypes: ['images'], quality: 0.85};
-        const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-        const asset = result.canceled ? null : result.assets[0];
-        if (!asset) return;
-        const contentType = asset.mimeType ?? 'image/jpeg';
-        upload.mutate({
-            file: {
-                uri: asset.uri,
-                name: asset.fileName ?? `${mission.code}-${Date.now()}.${contentType.split('/')[1] ?? 'jpg'}`,
-                contentType,
-                size: asset.fileSize ?? 0,
-            },
-            mediaRole: role,
-        }, {
-            onSuccess: created => {
-                onUploaded?.(created.media.id);
-                toast.show(t('mobile.files.uploaded'), 'success');
-            },
-            onError: error => toast.show(error instanceof Error ? error.message : t('mobile.files.uploadFailed'), 'error'),
-        });
     };
 
     const open = (mediaId: number) => download.mutate(mediaId, {
@@ -172,12 +183,7 @@ export function MissionDetailScreen() {
                     size="sm"
                     icon={Navigation}
                     label={t('mobile.overnight.trackFlightBtn')}
-                    onPress={() =>
-                        router.push({
-                            pathname: '/customer/orders/[id]/tracking',
-                            params: {id: String(mission.id)},
-                        })
-                    }
+                    onPress={() => router.push({pathname: '/customer/orders/[id]/tracking', params: {id: String(mission.id)}})}
                 />
 
                 {(editable || cancellable || canClone) && (
@@ -197,15 +203,13 @@ export function MissionDetailScreen() {
                                         icon={Copy}
                                         tone="secondary"
                                         loading={actions.clone.isPending}
-                                        onPress={() =>
-                                            actions.clone.mutate(mission.id, {
-                                                onSuccess: cloned => {
-                                                    toast.show(t('capabilities.clone.successToast', {code: cloned.code}), 'success');
-                                                    router.push({pathname: '/customer/mission/[id]', params: {id: String(cloned.id)}});
-                                                },
-                                                onError: fail,
-                                            })
-                                        }
+                                        onPress={() => actions.clone.mutate(mission.id, {
+                                            onSuccess: cloned => {
+                                                toast.show(t('capabilities.clone.successToast', {code: cloned.code}), 'success');
+                                                router.push({pathname: '/customer/mission/[id]', params: {id: String(cloned.id)}});
+                                            },
+                                            onError: fail,
+                                        })}
                                         style={styles.flex}
                                     />
                                 )}

@@ -19,6 +19,7 @@ export function CustomerShopCatalogView() {
     const initialQ = searchParams.get('q')?.trim() ?? '';
     const initialCat = searchParams.get('category')?.trim() ?? '';
     const initialListingType = searchParams.get('listingType')?.trim() ?? '';
+    const projectIdParam = searchParams.get('projectId')?.trim() || undefined;
     const initialCategory = WEB_SERVICE_CATEGORIES.find(
         c => (initialCat && c.missionType === initialCat) || (initialListingType && c.listingType === initialListingType),
     );
@@ -152,10 +153,11 @@ export function CustomerShopCatalogView() {
                     <button
                         type="button"
                         onClick={resetAll}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold whitespace-nowrap text-primary transition-colors hover:bg-slate-50"
+                        aria-label={t('publicSite.catalog.resetFilters')}
+                        title={t('publicSite.catalog.resetFilters')}
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border border-slate-200 bg-white text-primary transition-colors hover:bg-slate-50"
                     >
-                        <RotateCcw size={13} aria-hidden="true"/>
-                        <span>{t('publicSite.catalog.resetFilters')}</span>
+                        <RotateCcw size={15} aria-hidden="true"/>
                     </button>
                 )}
             </div>
@@ -208,7 +210,7 @@ export function CustomerShopCatalogView() {
                     }`}
                 >
                     {listings.map(item => (
-                        <MarketplaceListingCard key={item.id} item={item} mode="portal"/>
+                        <MarketplaceListingCard key={item.id} item={item} mode="portal" projectId={projectIdParam}/>
                     ))}
                 </div>
             )}

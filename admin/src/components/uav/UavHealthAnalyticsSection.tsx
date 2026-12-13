@@ -119,10 +119,10 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                 </div>
 
                 {items.length > 0 && (
-                    <div className="overflow-x-auto rounded-panel border border-slate-200">
+                    <div className="max-h-[360px] overflow-auto rounded-panel border border-slate-200">
                         <table className="w-full border-collapse text-left text-xs">
-                            <thead>
-                                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                            <thead className="sticky top-0 z-10 bg-slate-50">
+                                <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                                     <th className="px-3 py-2.5">{isEn ? 'UAV / 3D Airframe' : 'Thiết bị / Khung thân 3D'}</th>
                                     <th className="px-3 py-2.5">{isEn ? 'Health & SOH' : 'Sức khỏe & Pin SOH'}</th>
                                     <th className="px-3 py-2.5">{isEn ? 'Flight Hours & Cycles' : 'Giờ bay & Chu kỳ Pin'}</th>
@@ -203,10 +203,12 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
-                                                            leftIcon={<Wrench size={12} />}
+                                                            aria-label={isEn ? 'Inspect 3D & Log' : 'Kiểm tra 3D & Hồ sơ'}
+                                                            title={isEn ? 'Inspect 3D & Log' : 'Kiểm tra 3D & Hồ sơ'}
                                                             onClick={() => onSelectUav(item.uavId, 'overview')}
+                                                            className="h-7 w-7 shrink-0 px-0"
                                                         >
-                                                            {isEn ? 'Inspect 3D & Log' : 'Kiểm tra 3D & Hồ sơ'}
+                                                            <Wrench size={13} aria-hidden="true"/>
                                                         </Button>
                                                     </div>
                                                 )}

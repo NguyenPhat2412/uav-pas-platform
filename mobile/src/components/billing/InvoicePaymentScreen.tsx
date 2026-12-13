@@ -46,8 +46,7 @@ export function InvoicePaymentScreen() {
     const [checkingStatus, setCheckingStatus] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
     const [sentRecipient, setSentRecipient] = useState<string | null>(null);
-    // Overdue is judged against when the screen opened; a refresh re-reads the invoice anyway.
-    const [openedAt] = useState(() => Date.now());
+    const [openedAt, setOpenedAt] = useState(() => Date.now());
     const data = instructions.data;
     const previousStatus = useRef<string | undefined>(undefined);
 
@@ -91,6 +90,7 @@ export function InvoicePaymentScreen() {
 
     const handlePullRefresh = async () => {
         setRefreshing(true);
+        setOpenedAt(Date.now());
         try {
             await instructions.refetch();
             await refresh();
@@ -101,9 +101,23 @@ export function InvoicePaymentScreen() {
 
     const validInvoiceId = Number.isSafeInteger(invoiceId) && invoiceId > 0;
 
-    if (validInvoiceId && instructions.isLoading) return <Screen><LoadingState/></Screen>;
+    if (!validInvoiceId) {
+        return (
+            <Screen>
+                <ErrorState
+                    message={t('mobile.sync.invalidLinkError')}
+                    retryLabel={t('mobile.sync.goBackBtn')}
+                    onRetry={() => router.back()}
+                />
+            </Screen>
+        );
+    }
+
+    if (instructions.isLoading) return <Screen><LoadingState/></Screen>;
     if (instructions.isError || !data) {
         const unconfigured = isBankTransferUnconfiguredError(instructions.error);
+        const errStatus = (instructions.error as { status?: number } | null)?.status;
+        const invoiceMissing = errStatus === 404 || errStatus === 403;
         const fallbackCode = invoiceRecord?.code ?? `#${invoiceId}`;
         return (
             <Screen onRefresh={() => void handlePullRefresh()} refreshing={refreshing}>
@@ -132,7 +146,7 @@ export function InvoicePaymentScreen() {
                 ) : (
                     <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void instructions.refetch()}/>
                 )}
-                {Number.isSafeInteger(invoiceId) && invoiceId > 0 && (!unconfigured || invoiceRecord?.status === 'PAID') && (
+                {Number.isSafeInteger(invoiceId) && invoiceId > 0 && !invoiceMissing && (!unconfigured || invoiceRecord?.status === 'PAID') && (
                     <Card>
                         <SectionTitle title={t('mobile.billing.receiptTitle')}/>
                         <AppText variant="small">{invoiceRecord?.status === 'PAID' ? t('mobile.billing.receiptPaidHint') : t('mobile.billing.receiptPendingHint')}</AppText>

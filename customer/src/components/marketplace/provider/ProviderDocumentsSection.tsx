@@ -326,10 +326,10 @@ export function ProviderDocumentsSection({
                                                 type="button"
                                                 onClick={() => void openDocument(doc, href)}
                                                 aria-label={`Xem ${doc.title}`}
-                                                className="inline-flex h-8 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-[11px] font-bold text-slate-700 hover:border-primary hover:text-primary"
+                                                title={`Xem ${doc.title}`}
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary"
                                             >
-                                                <Eye size={13} aria-hidden="true"/>
-                                                Xem
+                                                <Eye size={14} aria-hidden="true"/>
                                             </button>
                                         )}
                                         {/* APPROVED documents are locked server-side (409 DOCUMENT_LOCKED). */}
@@ -338,10 +338,10 @@ export function ProviderDocumentsSection({
                                                 type="button"
                                                 onClick={() => void deleteDocument(doc)}
                                                 aria-label={`Xoá ${doc.title}`}
-                                                className="inline-flex h-8 items-center gap-1 rounded-control px-2.5 text-[11px] font-bold text-slate-500 hover:bg-rose-50 hover:text-danger"
+                                                title={`Xoá ${doc.title}`}
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-500 hover:bg-rose-50 hover:text-danger"
                                             >
-                                                <Trash2 size={13} aria-hidden="true"/>
-                                                Xoá
+                                                <Trash2 size={14} aria-hidden="true"/>
                                             </button>
                                         )}
                                     </div>

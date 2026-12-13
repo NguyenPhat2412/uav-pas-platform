@@ -43,7 +43,11 @@ export function MobileMissionInspectionReportCard({missionId, portal, onOpenMedi
             `${t('mobile.overnight.reportDistance')}: ${(report.totalDistanceMeters / 1000).toFixed(2)} km · ${t('mobile.overnight.reportMaxAlt')}: ${Math.round(report.maxAltitudeMeters)} m`,
             `${t('mobile.overnight.reportWaypoints')}: ${report.waypointCount} · ${t('mobile.overnight.reportFiles')}: ${report.mediaCount}`,
         ].join('\n');
-        await Share.share({message: summary});
+        try {
+            await Share.share({message: summary});
+        } catch {
+            // Share dialog dismissed or unavailable.
+        }
     };
 
     return (
@@ -131,7 +135,11 @@ export function MobileMissionInspectionReportCard({missionId, portal, onOpenMedi
                                     {cleanText(pin.fileName)}
                                 </AppText>
                                 <AppText variant="caption">
-                                    #{pin.waypointIndex} · {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)} · {Math.round(pin.altitudeMeters)} m
+                                    #{pin.waypointIndex}
+                                    {Number.isFinite(pin.latitude) && Number.isFinite(pin.longitude)
+                                        ? ` · ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`
+                                        : ''}
+                                    {Number.isFinite(pin.altitudeMeters) ? ` · ${Math.round(pin.altitudeMeters)} m` : ''}
                                 </AppText>
                             </View>
                             <MapPin size={15} color={colors.slate}/>

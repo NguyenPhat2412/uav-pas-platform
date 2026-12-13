@@ -1,11 +1,11 @@
 'use client';
 
 import type {ReactNode} from 'react';
-import Link from 'next/link';
 import {CheckCircle2, Crown} from 'lucide-react';
 import {useMyQuota} from '@/hooks/useUserQuota';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {hasPlanAccess, normalizePlanCode, type RequiredPlanTier} from '@/utils/plan-entitlement';
 
 export interface PlanUpgradeGateProps {
@@ -94,19 +94,19 @@ export function PlanUpgradeGate({
                     </ul>
 
                     <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                        <Link
-                            href={`/customer/billing?plan=${requiredPlan}`}
+                        <a
+                            href={resolvePortalHref(`/customer/billing?plan=${requiredPlan}`)}
                             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control bg-amber-500 px-4 text-xs font-bold text-slate-950 transition-colors hover:bg-amber-400 sm:text-sm"
                         >
                             <Crown size={15} className="fill-amber-200 text-slate-950" aria-hidden="true"/>
                             {t('planGate.upgradeCta', {plan: requiredPlan})}
-                        </Link>
-                        <Link
-                            href="/customer/billing"
+                        </a>
+                        <a
+                            href={resolvePortalHref('/customer/billing')}
                             className="inline-flex min-h-10 items-center justify-center rounded-control border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:text-sm"
                         >
                             {t('planGate.viewPlans')}
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </div>

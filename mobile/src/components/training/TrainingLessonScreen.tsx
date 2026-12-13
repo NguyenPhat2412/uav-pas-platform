@@ -134,7 +134,7 @@ function LessonContent({lesson, onSave}: { lesson: TrainingLessonDetail; onSave:
             ? <VideoLesson url={lesson.video.url} lesson={lesson} onSave={onSave}/>
             : <Button label={t('mobile.training.openVideo')} icon={PlayCircle} tone="secondary" onPress={() => void WebBrowser.openBrowserAsync(lesson.video!.url!)}/>;
     }
-    if (lesson.type === 'SLIDES' && lesson.slides.length > 0) return <SlidesLesson slides={lesson.slides} onReachedEnd={completeAtEnd}/>;
+    if (lesson.type === 'SLIDES' && (lesson.slides?.length ?? 0) > 0) return <SlidesLesson slides={lesson.slides} onReachedEnd={completeAtEnd}/>;
     if (lesson.type === 'DOCUMENT' && lesson.document?.url) {
         const file = lesson.document.kind === 'EMBED' ? null : lesson.document;
         return <Card><OpenRow icon={FileText} title={file?.fileName || t('mobile.training.openDocument')} detail={file ? formatFileSize(file.size) : undefined} url={lesson.document.url}/></Card>;
@@ -154,7 +154,8 @@ export function TrainingLessonScreen() {
     const lessonPathname = pathname.startsWith('/operations') ? '/operations/training/lesson/[id]' : '/customer/training/lesson/[id]';
     const params = useLocalSearchParams<{ id: string; slug?: string }>();
     const lessonId = Number(params.id);
-    const query = useTrainingLesson(lessonId);
+    const validId = Number.isSafeInteger(lessonId) && lessonId > 0;
+    const query = useTrainingLesson(validId ? lessonId : 0);
     const lesson = query.data;
     const progress = useTrainingLessonProgress(params.slug || lesson?.courseSlug || '');
     const {mutate} = progress;
@@ -164,6 +165,9 @@ export function TrainingLessonScreen() {
         mutate({id: lessonId, payload, wasCompleted}, payload.completed ? {onError: () => toast.show(t('mobile.training.saveError'), 'error')} : undefined);
     }, [mutate, lessonId, wasCompleted, toast, t]);
 
+    if (!validId) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     if (query.isPending) return <Screen><LoadingState label={t('mobile.training.lessonLoading')}/></Screen>;
     if (query.isError || !lesson) {
         return <Screen><ErrorState message={t('mobile.training.lessonLoadError')} retryLabel={t('common.retry')} onRetry={() => void query.refetch()}/></Screen>;

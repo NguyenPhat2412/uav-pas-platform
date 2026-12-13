@@ -54,7 +54,7 @@ export function ServiceDetailStickyBar({
 }) {
     const {t} = useI18n();
     return (
-        <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 py-3 pr-20 pl-4 backdrop-blur-xs sm:pr-24 lg:left-[220px]">
+        <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 py-3 pr-20 pl-4 backdrop-blur-xs sm:pr-24 lg:left-16">
             <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
                 <div className="min-w-0 tabular-nums">
                     <span className="block text-[11px] leading-tight text-slate-500 sm:text-xs">

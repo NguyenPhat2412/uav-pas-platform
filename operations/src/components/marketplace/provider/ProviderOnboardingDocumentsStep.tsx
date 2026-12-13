@@ -187,8 +187,8 @@ export function ProviderOnboardingDocumentsStep({
         return (
             <li
                 key={code}
-                className={`space-y-2.5 rounded-panel border bg-white p-3.5 text-xs ${
-                    status === 'REJECTED' ? 'border-rose-300' : status === 'MISSING' && required ? 'border-amber-200' : 'border-slate-200'
+                className={`space-y-2.5 border-b border-border/70 py-3.5 text-xs last:border-b-0 ${
+                    status === 'REJECTED' ? 'border-l-2 border-l-danger pl-3' : ''
                 }`}
             >
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -202,36 +202,36 @@ export function ProviderOnboardingDocumentsStep({
                         />
                         <div className="min-w-0">
                             <div className="font-semibold leading-snug text-slate-900">{label}</div>
-                            <span className={`text-[10px] font-semibold ${required ? 'text-rose-700' : 'text-slate-500'}`}>
+                            <span className={`text-[0.6875rem] font-medium ${required ? 'text-danger' : 'text-muted'}`}>
                                 {required
                                     ? t('opsMarketplace.onboarding.documents.required')
                                     : t('opsMarketplace.onboarding.documents.optional')}
                             </span>
                         </div>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[status]}`}>
+                    <span className={`shrink-0 rounded-badge px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold ${STATUS_TONE[status]}`}>
                         {t(`opsMarketplace.onboarding.documents.typeStatus.${status}`)}
                     </span>
                 </div>
 
                 {rejectedNote && (
-                    <p className="m-0 flex items-start gap-1 rounded-badge bg-rose-50 px-2 py-1 text-[11px] font-medium text-danger">
+                    <p className="m-0 flex items-start gap-[0.25rem] rounded-badge bg-danger/10 px-[0.5rem] py-[0.25rem] text-[0.6875rem] font-medium text-danger">
                         <MessageSquareWarning size={12} className="mt-0.5 shrink-0" aria-hidden="true"/>
                         <span>{t('opsMarketplace.onboarding.documents.rejectedReason', {note: rejectedNote})}</span>
                     </p>
                 )}
 
                 {canUpload && (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-[0.5rem]">
                         {status === 'REJECTED' && (
-                            <strong className="text-[11px] font-bold text-danger">
+                            <strong className="text-[0.6875rem] font-semibold text-danger">
                                 {t('opsMarketplace.onboarding.documents.resubmit')}
                             </strong>
                         )}
                         {KYC_TYPES_WITH_NUMBER.has(code) && (
                             <input
                                 aria-label={t('opsMarketplace.onboarding.documents.numberAria', {label})}
-                                className="h-9 w-40 rounded-control border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 outline-none focus:border-primary"
+                                className="h-[2.25rem] w-[10rem] rounded-control border border-border-input bg-card px-[0.625rem] text-[0.75rem] text-foreground outline-none focus:border-primary"
                                 value={numbers[code] ?? ''}
                                 disabled={Boolean(phase)}
                                 onChange={e => setNumbers(prev => ({...prev, [code]: e.target.value}))}
@@ -330,10 +330,10 @@ export function ProviderOnboardingDocumentsStep({
                                                 type="button"
                                                 onClick={() => void openDocument(doc, href)}
                                                 aria-label={t('opsMarketplace.onboarding.documents.viewAria', {title: doc.title})}
-                                                className="inline-flex h-8 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-700 hover:border-primary hover:text-primary"
+                                                title={t('opsMarketplace.onboarding.documents.view')}
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary"
                                             >
-                                                <Eye size={13} aria-hidden="true"/>
-                                                {t('opsMarketplace.onboarding.documents.view')}
+                                                <Eye size={14} aria-hidden="true"/>
                                             </button>
                                         )}
                                         {/* APPROVED documents are locked server-side (409 DOCUMENT_LOCKED). */}
@@ -343,10 +343,10 @@ export function ProviderOnboardingDocumentsStep({
                                                 disabled={isDeleting}
                                                 onClick={() => void deleteDocument(doc)}
                                                 aria-label={t('opsMarketplace.onboarding.documents.deleteAria', {title: doc.title})}
-                                                className="inline-flex h-8 items-center gap-1 rounded-control px-2.5 text-[11px] font-semibold text-slate-500 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+                                                title={t('opsMarketplace.common.delete')}
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-500 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
                                             >
-                                                <Trash2 size={13} aria-hidden="true"/>
-                                                {t('opsMarketplace.common.delete')}
+                                                <Trash2 size={14} aria-hidden="true"/>
                                             </button>
                                         )}
                                     </div>
@@ -360,7 +360,7 @@ export function ProviderOnboardingDocumentsStep({
     };
 
     return (
-        <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 sm:p-6">
+        <section className="space-y-4 bg-transparent pt-1">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
                     <FileCheck2 size={18} className="mt-0.5 text-primary" aria-hidden="true"/>
@@ -385,16 +385,16 @@ export function ProviderOnboardingDocumentsStep({
                 </p>
             )}
 
-            <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0">
+            <ul className="m-0 grid list-none grid-cols-1 border-t border-border/70 p-0">
                 {requiredDocTypes(providerType).map(code => renderRow(code, true))}
             </ul>
 
-            <details className="group rounded-panel border border-slate-200 bg-slate-50/70" open={optionalHasDocs}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-slate-800">
+            <details className="group border-y border-border/70 bg-transparent" open={optionalHasDocs}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-2.5 text-xs font-semibold text-slate-800">
                     {t('opsMarketplace.onboarding.documents.optionalSection')}
                     <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true"/>
                 </summary>
-                <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-3 pt-0">
+                <ul className="m-0 grid list-none grid-cols-1 border-t border-border/70 p-0">
                     {optional.map(code => renderRow(code, false))}
                 </ul>
             </details>

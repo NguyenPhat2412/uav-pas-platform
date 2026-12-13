@@ -4,22 +4,24 @@ import {Stack, useLocalSearchParams, useRouter} from 'expo-router';
 import {AssistantMascot} from '@/components/assistant/AssistantMascot';
 import {ServicesSearchBar} from '@/components/catalog/ServicesSearchBar';
 import {
-    ArrowUpDown, Award, ChevronDown, Layers, Package, Plane, Sparkles, Star,
+    ArrowUpDown, Award, ChevronDown, Layers, Package, Plane, Sparkles, Star, Tag,
 } from 'lucide-react-native';
 import {
     Button, Card, ChipGroup, EmptyState, ErrorState, GlassSurface, ListingGridSkeleton, ScaledText, Screen, SectionTitle,
 } from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
+import {ProvinceSelectField} from '@/components/ui/ProvinceSelectField';
 import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
 import {useAssistantInfo} from '@/hooks/useAssistant';
 import {usePublicListings} from '@/hooks/useMarketplaceCatalog';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {PRICING_MODEL_OPTIONS} from '@/shared/forms/marketplace-forms';
 import {
     SERVICE_CATEGORIES,
     WEB_SERVICE_CATEGORIES,
 } from '@/shared/lib/marketplace/service-categories';
-import type {ListingSortOption, ListingType} from '@/shared/types/marketplace.types';
+import type {ListingSortOption, ListingType, PricingModel} from '@/shared/types/marketplace.types';
 import type {MissionType} from '@/shared/types/mission.types';
 import {colors, spacing} from '@/styles/tokens';
 
@@ -90,6 +92,9 @@ export function ServicesScreen() {
           : 'all';
 
     const [sortBy, setSortBy] = useState<ListingSortOption>('featured');
+    const [province, setProvince] = useState('');
+    const [pricingModel, setPricingModel] = useState<PricingModel | ''>('');
+    const [pageSize, setPageSize] = useState(20);
     const [filtersExpanded, setFiltersExpanded] = useState(false);
     const [pullRefreshing, setPullRefreshing] = useState(false);
 
@@ -97,8 +102,10 @@ export function ServicesScreen() {
         keyword: keyword.trim() || undefined,
         listingType: leaseFilter === 'ALL' ? '' : leaseFilter,
         missionType: missionFilter || '',
+        province: province || undefined,
+        pricingModel: pricingModel || undefined,
         sortBy,
-        size: 20,
+        size: pageSize,
     });
     const assistantInfo = useAssistantInfo();
     const chatTarget = status === 'signed-in' && assistantInfo.data?.enabled ? '/customer/assistant' : '/customer/support';
@@ -126,9 +133,19 @@ export function ServicesScreen() {
                 ? t('mobile.shop.sortBarPriceDesc')
                 : t('mobile.shop.sortBarPopular');
 
-    const activeFilterCount = (leaseFilter !== 'ALL' ? 1 : 0) + (sortBy !== 'featured' ? 1 : 0);
+    const pricingOptions: GlassOption<PricingModel | ''>[] = [
+        {value: '', label: t('mobile.sync.filterAllPricing'), icon: Tag},
+        ...PRICING_MODEL_OPTIONS.map(opt => ({value: opt.value, label: opt.label, badge: `/${opt.unitShort}`, icon: Tag})),
+    ];
+
+    const activeFilterCount =
+        (leaseFilter !== 'ALL' ? 1 : 0) +
+        (sortBy !== 'featured' ? 1 : 0) +
+        (province ? 1 : 0) +
+        (pricingModel ? 1 : 0);
     const categoryChips = WEB_SERVICE_CATEGORIES.map(cat => ({value: cat.key, label: t(cat.labelKey)}));
     const listings = listingsQuery.data?.content ?? [];
+    const totalElements = listingsQuery.data?.totalElements ?? listings.length;
     const isFiltering = listingsQuery.isFetching && listingsQuery.isPlaceholderData;
 
     const handleRefresh = () => {
@@ -182,6 +199,19 @@ export function ServicesScreen() {
                             options={leaseOptions}
                             onChange={setLeaseFilter}
                         />
+                        <ProvinceSelectField
+                            label={t('mobile.sync.filterProvinceLabel')}
+                            allLabel={t('mobile.sync.filterAllProvinces')}
+                            value={province}
+                            onChange={next => { setProvince(next); setPageSize(20); }}
+                        />
+                        <GlassSelectField<PricingModel | ''>
+                            label={t('mobile.sync.filterPricingLabel')}
+                            sheetTitle={t('mobile.sync.filterPricingLabel')}
+                            value={pricingModel}
+                            options={pricingOptions}
+                            onChange={next => { setPricingModel(next); setPageSize(20); }}
+                        />
                         <GlassSelectField<ListingSortOption>
                             label={t('mobile.marketplace.sortLabel')}
                             sheetTitle={t('mobile.marketplace.sortLabel')}
@@ -224,19 +254,21 @@ export function ServicesScreen() {
                     icon={Layers}
                     message={t('mobile.marketplace.emptyListings')}
                     action={
-                        keyword.trim() || leaseFilter !== 'ALL' || Boolean(missionFilter) ? (
+                        keyword.trim() || leaseFilter !== 'ALL' || Boolean(missionFilter) || Boolean(province) || Boolean(pricingModel) ? (
                             <Button
                                 size="sm"
                                 tone="secondary"
                                 label={t('mobile.marketplace.filterAll')}
-                                onPress={() =>
+                                onPress={() => {
+                                    setProvince('');
+                                    setPricingModel('');
                                     setFilterState({
                                         sig: paramSignature,
                                         keyword: '',
                                         leaseFilter: 'ALL',
                                         missionFilter: '',
-                                    })
-                                }
+                                    });
+                                }}
                             />
                         ) : undefined
                     }
@@ -244,6 +276,15 @@ export function ServicesScreen() {
             ) : (
                 <View style={isFiltering ? styles.gridFiltering : undefined}>
                     <MarketplaceListingGrid items={listings}/>
+                    {listings.length < totalElements ? (
+                        <Button
+                            tone="secondary"
+                            size="sm"
+                            loading={listingsQuery.isFetching}
+                            label={t('mobile.sync.loadMoreBtn')}
+                            onPress={() => setPageSize(prev => prev + 20)}
+                        />
+                    ) : null}
                 </View>
             )}
         </Screen>

@@ -133,7 +133,7 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
                                 <div className="flex items-center gap-1.5">
                                     <strong className="truncate text-xs font-extrabold text-slate-900">Hỗ trợ trực tuyến</strong>
                                     <span className={cn('h-2 w-2 shrink-0 rounded-full', wsConnected ? 'bg-primary animate-pulse' : 'bg-amber-500')}
-                                          title={wsConnected ? 'Kết nối WebSocket trực tiếp' : 'Đang đồng bộ lại'}/>
+                                          title={wsConnected ? 'Kết nối thời gian thực' : 'Đang đồng bộ lại'}/>
                                 </div>
                                 <Link href="/admin/support" onClick={() => setOpen(false)}
                                       className="inline-flex items-center gap-0.5 text-[11px] font-bold text-primary hover:underline">

@@ -16,7 +16,7 @@ import {
     type PasswordChangeDraft,
 } from '@/forms/profile-form';
 
-export function PasswordChangeCard() {
+export function PasswordChangeCard({variant = 'card'}: { variant?: 'card' | 'button' } = {}) {
     const {logout} = useAuth();
     const {t} = useI18n();
     const [open, setOpen] = useState(false);
@@ -42,45 +42,59 @@ export function PasswordChangeCard() {
         }
     };
 
+    const openDialog = () => {
+        setDone(false);
+        setOpen(true);
+    };
+
     return (
         <>
-            <Card className="rounded-none bg-white" aria-labelledby="password-title">
-                <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
-                    <div className="flex items-center gap-2">
-                        <KeyRound size={17} className="text-primary" aria-hidden="true"/>
-                        <CardTitle id="password-title" className="text-[15px] font-bold text-slate-900">
-                            {t('admin.profile.password.title')}
-                        </CardTitle>
-                    </div>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        leftIcon={<KeyRound size={14} aria-hidden="true"/>}
-                        onClick={() => {
-                            setDone(false);
-                            setOpen(true);
-                        }}
-                    >
-                        {t('admin.profile.password.submit')}
-                    </Button>
-                </CardHeader>
-                {done && !open && (
-                    <CardContent className="pt-0">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <Alert variant="success" className="flex-1">{t('admin.profile.password.done')}</Alert>
-                            <Button
-                                type="button"
-                                size="sm"
-                                leftIcon={<LogOut size={15} aria-hidden="true"/>}
-                                onClick={() => void logout()}
-                            >
-                                {t('admin.profile.password.signInAgain')}
-                            </Button>
+            {variant === 'button' ? (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<KeyRound size={15} aria-hidden="true"/>}
+                    onClick={openDialog}
+                >
+                    {t('admin.profile.password.submit')}
+                </Button>
+            ) : (
+                <Card className="rounded-none border-0 bg-white" aria-labelledby="password-title">
+                    <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+                        <div className="flex items-center gap-2">
+                            <KeyRound size={16} className="text-primary" aria-hidden="true"/>
+                            <CardTitle id="password-title" className="text-sm font-bold text-slate-900">
+                                {t('admin.profile.password.title')}
+                            </CardTitle>
                         </div>
-                    </CardContent>
-                )}
-            </Card>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            leftIcon={<KeyRound size={14} aria-hidden="true"/>}
+                            onClick={openDialog}
+                        >
+                            {t('admin.profile.password.submit')}
+                        </Button>
+                    </CardHeader>
+                    {done && !open && (
+                        <CardContent className="pt-3">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <Alert variant="success" className="flex-1">{t('admin.profile.password.done')}</Alert>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    leftIcon={<LogOut size={15} aria-hidden="true"/>}
+                                    onClick={() => void logout()}
+                                >
+                                    {t('admin.profile.password.signInAgain')}
+                                </Button>
+                            </div>
+                        </CardContent>
+                    )}
+                </Card>
+            )}
 
             <ModalDialog
                 open={open}

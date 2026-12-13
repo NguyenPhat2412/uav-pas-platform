@@ -8,6 +8,7 @@ import {GuestPromptCard} from '@/components/auth/GuestPromptCard';
 import {useNotifications} from '@/hooks/useNotifications';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {useToast} from '@/providers/ToastContext';
 import {canUsePortal} from '@/shared/utils/portal';
 import type {NotificationRecord} from '@/shared/types/notification.types';
 import {resolveNotificationTarget, type MobilePortal} from '@/utils/portal-routing';
@@ -22,10 +23,11 @@ function isAlert(item: NotificationRecord) {
 
 export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePortal }) {
     const {t, formatDate} = useI18n();
-    const {status, user, switchPortal} = useAuth();
+    const toast = useToast();
+    const {status, user, permissions, switchPortal} = useAuth();
     const router = useRouter();
     const insets = useSafeAreaInsets();
-    const {list, unreadCount, markOne, markAll} = useNotifications();
+    const {list, unread, unreadCount, markOne, markAll} = useNotifications();
     const [filter, setFilter] = useState<Filter>('all');
     const [pulling, setPulling] = useState(false);
     const bottomClearance = insets.bottom + (portal === 'customer' && Platform.OS === 'android' ? 88 : spacing.xl);
@@ -44,56 +46,26 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
 
     const pull = () => {
         setPulling(true);
-        void list.refetch().finally(() => setPulling(false));
+        void Promise.all([list.refetch(), unread?.refetch?.() ?? Promise.resolve()]).finally(() => setPulling(false));
     };
     const items = (list.data ?? []).filter(item => filter === 'all' || !item.isRead);
 
-    const open = (item: NotificationRecord) => {
-        if (!item.isRead) markOne.mutate(item.id);
-        const target = resolveNotificationTarget(item, portal, user?.role);
+    const open = async (item: NotificationRecord) => {
+        if (!item.isRead) markOne.mutate(item.id, {onError: () => toast.show(t('notificationsShared.loadError'), 'error')});
+        const target = resolveNotificationTarget(item, portal, user?.role, permissions);
         if (!target) return;
-        if (target.pathname === '/customer/invoices/[id]') {
-            if (portal !== 'customer') void switchPortal('customer');
-            router.push({pathname: '/customer/invoices/[id]', params: target.params});
-            return;
+        const isOpsTarget = target.pathname.startsWith('/operations');
+        if (isOpsTarget) {
+            if (portal !== 'operations' && !canUsePortal(user?.role, 'operations')) return;
+            if (portal !== 'operations') await switchPortal('operations');
+        } else if (portal !== 'customer') {
+            await switchPortal('customer');
         }
-        if (
-            target.pathname === '/customer/billing' ||
-            target.pathname === '/customer/provider/listings' ||
-            target.pathname === '/customer/provider/wallet' ||
-            target.pathname === '/customer/provider/onboarding' ||
-            target.pathname === '/customer/provider/orders'
-        ) {
-            if (portal !== 'customer') void switchPortal('customer');
-            router.push(target.pathname);
-            return;
+        if ('params' in target && target.params) {
+            router.push({pathname: target.pathname, params: target.params} as never);
+        } else {
+            router.push(target.pathname as never);
         }
-        if (target.pathname === '/operations/sar/[missionId]') {
-            if (portal === 'operations' || canUsePortal(user?.role, 'operations')) {
-                if (portal !== 'operations') void switchPortal('operations');
-                router.push({pathname: '/operations/sar/[missionId]', params: target.params});
-            }
-            return;
-        }
-        if (target.pathname === '/operations/support') {
-            if (portal === 'operations' || canUsePortal(user?.role, 'operations')) {
-                if (portal !== 'operations') void switchPortal('operations');
-                router.push({pathname: '/operations/support', params: target.params});
-            }
-            return;
-        }
-        if (target.pathname === '/operations/fleet' || target.pathname === '/operations/missions') {
-            if (portal === 'operations' || canUsePortal(user?.role, 'operations')) {
-                if (portal !== 'operations') void switchPortal('operations');
-                router.push(target.pathname);
-            }
-            return;
-        }
-        if (target.pathname === '/operations/mission/[id]') {
-            router.push({pathname: '/operations/mission/[id]', params: target.params});
-            return;
-        }
-        router.push({pathname: '/customer/mission/[id]', params: target.params});
     };
 
     return (
@@ -106,7 +78,7 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
                             accessibilityRole="button"
                             accessibilityLabel={t('mobile.notifications.markAll')}
                             disabled={markAll.isPending}
-                            onPress={() => markAll.mutate()}
+                            onPress={() => markAll.mutate(undefined, {onError: () => toast.show(t('notificationsShared.loadError'), 'error')})}
                             style={({pressed}) => [styles.markAllBrand, pressed && styles.pressed]}>
                             <CheckCheck size={15} color={colors.white}/>
                             <ScaledText style={styles.markAllBrandText} numberOfLines={1}>
@@ -114,7 +86,7 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
                             </ScaledText>
                         </Pressable>
                     ) : (
-                        <Button label={t('mobile.notifications.markAll')} icon={CheckCheck} tone="ghost" loading={markAll.isPending} onPress={() => markAll.mutate()}/>
+                        <Button label={t('mobile.notifications.markAll')} icon={CheckCheck} tone="ghost" loading={markAll.isPending} onPress={() => markAll.mutate(undefined, {onError: () => toast.show(t('notificationsShared.loadError'), 'error')})}/>
                     )
                 ) : undefined,
             }}/>
@@ -140,9 +112,9 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
                             ListEmptyComponent={<EmptyState icon={Bell} message={t('notificationsPage.empty')}/>}
                             renderItem={({item}) => {
                                 const Icon = isAlert(item) ? AlertTriangle : Info;
-                                const target = resolveNotificationTarget(item, portal, user?.role);
+                                const target = resolveNotificationTarget(item, portal, user?.role, permissions);
                                 return (
-                                    <Pressable onPress={() => open(item)} accessibilityRole="button"
+                                    <Pressable onPress={() => void open(item)} accessibilityRole="button"
                                                accessibilityLabel={`${item.isRead ? '' : t('notificationsPage.unreadDot') + '. '}${item.title}`}
                                                style={({pressed}) => [ui.card, styles.item, !item.isRead && styles.unread, pressed && styles.pressed]}>
                                         <View style={[styles.icon, isAlert(item) && styles.iconAlert]}>

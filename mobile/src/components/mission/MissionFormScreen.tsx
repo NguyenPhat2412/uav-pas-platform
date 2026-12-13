@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import {AlertTriangle, ArrowLeft, ArrowRight, Clock3, Flame, Gauge, LocateFixed, Save, Send} from 'lucide-react-native';
+import {AlertTriangle, ArrowLeft, ArrowRight, Clock3, Flame, Gauge, Save, Send} from 'lucide-react-native';
 import {AppText, Button, Card, ErrorState, LoadingState, Screen, TextField} from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {MissionBookingOptionsCard} from '@/components/mission/MissionBookingOptionsCard';
@@ -16,6 +16,7 @@ import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
+    canEditMission,
     flightPlanComplete,
     missionFieldErrors,
     missionFormError,
@@ -42,6 +43,7 @@ function MissionForm({initial, mission, initialListing}: { initial: MissionInput
     const location = useDeviceLocation();
     const [step, setStep] = useState<CheckoutStep>(1);
     const [form, setForm] = useState<MissionInput>(initial);
+    const [selectedListing, setSelectedListing] = useState<MarketplaceListing | null>(initialListing ?? null);
     const [errors, setErrors] = useState<MissionFormErrors>({});
     const [message, setMessage] = useState<string | null>(null);
     const set = <K extends keyof MissionInput>(key: K, value: MissionInput[K]) => setForm(current => ({...current, [key]: value}));
@@ -65,6 +67,7 @@ function MissionForm({initial, mission, initialListing}: { initial: MissionInput
     };
 
     const save = async (sendNow: boolean) => {
+        if (busy) return;
         setErrors({});
         setMessage(null);
         try {
@@ -166,9 +169,10 @@ function MissionForm({initial, mission, initialListing}: { initial: MissionInput
                         errors={errors}
                         services={services.data ?? []}
                         servicesLoading={services.isPending}
-                        initialListing={initialListing}
+                        initialListing={selectedListing}
                         isEditing={Boolean(mission)}
                         onChange={setForm}
+                        onListingSelected={setSelectedListing}
                     />
                     <Card>
                         <TextField label={t('missionForm.title')} required value={form.title} onChangeText={value => set('title', value)} maxLength={180} error={errors.title}/>
@@ -180,7 +184,6 @@ function MissionForm({initial, mission, initialListing}: { initial: MissionInput
 
             {step === 2 && (
                 <>
-                    <Button tone="secondary" icon={LocateFixed} loading={location.locating} label={t('mobile.shop.useMyGpsBtn')} onPress={() => void handleLocateCurrent()}/>
                     <MissionFlightPlanSection
                         form={form}
                         errors={errors}
@@ -200,6 +203,8 @@ function MissionForm({initial, mission, initialListing}: { initial: MissionInput
                         expectedEndTime={form.expectedEndTime}
                         startError={errors.startTime ?? errors.requestedDate}
                         endError={errors.expectedEndTime}
+                        minimumDate={mission ? undefined : new Date()}
+                        clearance={forecast.data?.clearance}
                         recommendedWindows={recommendedWindows}
                         onChangeStart={date => setForm(current => withStart(current, date))}
                         onChangeEnd={date => setForm(current => withEnd(current, date))}
@@ -213,7 +218,7 @@ function MissionForm({initial, mission, initialListing}: { initial: MissionInput
 
             {step === 3 && (
                 <>
-                    <MissionCheckoutSummaryCard form={form} listing={initialListing}/>
+                    <MissionCheckoutSummaryCard form={form} listing={form.listingId != null ? selectedListing : null}/>
                     <Card>
                         <GlassSelectField<MissionPriority>
                             label={t('missionForm.priority')} required
@@ -254,6 +259,7 @@ function MissionForm({initial, mission, initialListing}: { initial: MissionInput
 }
 
 export function MissionCreateScreen() {
+    const {t} = useI18n();
     const {serviceId, listingSlug, units, rfq} = useLocalSearchParams<{ serviceId?: string; listingSlug?: string; units?: string; rfq?: string }>();
     const services = useServices();
     const listingDetail = usePublicListingDetail(listingSlug);
@@ -262,6 +268,9 @@ export function MissionCreateScreen() {
 
     if ((id && services.isPending) || (listingSlug && listingDetail.isPending)) {
         return <Screen><LoadingState/></Screen>;
+    }
+    if (listingSlug && listingDetail.isError) {
+        return <Screen><ErrorState message={t('mobile.marketplace.listingNotFound')} retryLabel={t('common.retry')} onRetry={() => void listingDetail.refetch()}/></Screen>;
     }
 
     const listing = listingDetail.data?.listing ?? null;
@@ -292,10 +301,20 @@ export function MissionCreateScreen() {
 
 export function MissionEditScreen() {
     const {t} = useI18n();
+    const {user, can} = useAuth();
+    const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
-    const {detail} = useMissionDetail(Number(id));
+    const missionId = Number(id);
+    const validId = Number.isSafeInteger(missionId) && missionId > 0;
+    const {detail} = useMissionDetail(validId ? missionId : 0);
+    if (!validId) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     if (detail.isPending) return <Screen><LoadingState label={t('missionDetail.loading')}/></Screen>;
     if (!detail.data) return <Screen><ErrorState message={t('missionDetail.loadError')} retryLabel={t('common.retry')} onRetry={() => void detail.refetch()}/></Screen>;
+    if (!canEditMission(detail.data, user?.id, can('MISSION_UPDATE'))) {
+        return <Screen><ErrorState message={t('missionDetail.loadError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     return <MissionForm initial={missionFormFromDetail(detail.data)} mission={detail.data}/>;
 }
 

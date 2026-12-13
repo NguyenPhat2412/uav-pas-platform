@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {RotateCw} from 'lucide-react';
-import {Alert, Button, Card, CardContent, StatusBadge} from '@/components/ui';
+import {Button, StatusBadge} from '@/components/ui';
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {Pagination} from '@/components/data/Pagination';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
@@ -59,19 +59,18 @@ export function AdminOutboxPanel() {
                 isLoading={retry.isPending && retry.variables === event.id}
                 disabled={retry.isPending}
                 leftIcon={<RotateCw size={13} aria-hidden="true"/>}
+                aria-label={t('adminCommerce.outbox.retry')}
+                title={t('adminCommerce.outbox.retry')}
                 onClick={e => {
                     e.stopPropagation();
                     void askRetry(event);
                 }}
-                className="h-7 whitespace-nowrap px-2 text-xs"
-            >
-                {t('adminCommerce.outbox.retry')}
-            </Button>
+                className="h-7 w-7 shrink-0 justify-center px-0 text-xs"
+            />
         );
 
     return (
         <div className="space-y-4">
-            <Alert variant="info">{t('adminCommerce.outbox.intro')}</Alert>
             <div className="flex flex-wrap items-center gap-2">
                 <FilterSelect
                     label={t('adminCommerce.outbox.col.status')}
@@ -85,35 +84,34 @@ export function AdminOutboxPanel() {
             </div>
             <ErrorNotice error={retry.error}/>
 
-            <Card>
-                <CardContent className="p-0">
-                    <QueryState query={query}>
-                        {query.data && (
-                            <>
-                                {query.data.content.length ? (
-                                    <div className="overflow-x-auto" tabIndex={0} aria-label={t('adminCommerce.outbox.table')}>
-                                        <table className="w-full min-w-[900px] border-collapse text-left text-[13px]">
-                                            <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                            <tr>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.event')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.invoice')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.status')}</th>
-                                                <th className="px-4 py-3 text-right">{t('adminCommerce.outbox.col.attempts')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.lastError')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.nextAttempt')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.created')}</th>
-                                                <th className="px-4 py-3 text-right">{t('adminCommerce.outbox.col.actions')}</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            {query.data.content.map(event => (
-                                                <tr
-                                                    key={event.id}
-                                                    tabIndex={0}
-                                                    onClick={() => setSelected(event)}
-                                                    onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && setSelected(event)}
-                                                    className="cursor-pointer border-t border-slate-100 align-top hover:bg-slate-50/70 focus:bg-slate-50 focus:outline-none"
-                                                >
+            <div className="bg-transparent">
+                <QueryState query={query}>
+                    {query.data && (
+                        <>
+                            {query.data.content.length ? (
+                                <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('adminCommerce.outbox.table')}>
+                                    <table className="w-full min-w-[900px] border-collapse bg-transparent text-left text-[13px]">
+                                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+                                        <tr>
+                                            <th className="px-4 py-3">{t('adminCommerce.outbox.col.event')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.outbox.col.invoice')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.outbox.col.status')}</th>
+                                            <th className="px-4 py-3 text-right">{t('adminCommerce.outbox.col.attempts')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.outbox.col.lastError')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.outbox.col.nextAttempt')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.outbox.col.created')}</th>
+                                            <th className="px-4 py-3 text-right">{t('adminCommerce.outbox.col.actions')}</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {query.data.content.map(event => (
+                                            <tr
+                                                key={event.id}
+                                                tabIndex={0}
+                                                onClick={() => setSelected(event)}
+                                                onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && setSelected(event)}
+                                                className="cursor-pointer border-b border-border/70 align-top hover:bg-slate-900/[0.03] focus:bg-slate-900/[0.04] focus:outline-none"
+                                            >
                                                     <td className="px-4 py-3">
                                                         <span className="font-mono text-xs font-semibold text-slate-900">{event.eventType}</span>
                                                         <span className="block break-all font-mono text-[11px] text-slate-500">{event.id}</span>
@@ -133,16 +131,11 @@ export function AdminOutboxPanel() {
                                 ) : (
                                     <p className="px-6 py-12 text-center text-[13px] text-slate-500">{t('adminCommerce.outbox.empty')}</p>
                                 )}
-                                {query.data.totalPages > 1 && (
-                                    <div className="border-t border-slate-100 px-4 py-2">
-                                        <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
-                                    </div>
-                                )}
-                            </>
-                        )}
-                    </QueryState>
-                </CardContent>
-            </Card>
+                            <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
+                        </>
+                    )}
+                </QueryState>
+            </div>
 
             {selected && (
                 <Drawer title={t('adminCommerce.outbox.detailTitle', {type: selected.eventType})} onClose={() => setSelected(null)}>

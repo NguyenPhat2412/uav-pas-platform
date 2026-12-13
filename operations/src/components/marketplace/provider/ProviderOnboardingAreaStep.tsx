@@ -7,7 +7,7 @@ import {useI18n} from '@/providers/I18nContext';
 import type {ProviderOnboardingInput} from '@/types/marketplace.types';
 
 const INPUT_CLASS =
-    'h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-primary';
+    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 /** Service area & payout bank fields, rendered inside onboarding step 1. */
 interface ProviderOnboardingAreaStepProps {
@@ -24,7 +24,7 @@ export function ProviderOnboardingAreaStep({
     const {t} = useI18n();
 
     return (
-        <div className="space-y-4 border-t border-slate-100 pt-4">
+        <div className="space-y-[0.875rem] border-t border-border/80 pt-[1rem]">
             <div className="flex items-center gap-2">
                 <MapPin size={18} className="text-primary" aria-hidden="true"/>
                 <h3 className="m-0 text-sm font-semibold text-slate-900">

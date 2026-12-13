@@ -77,12 +77,12 @@ export function SecuritySessionsPanel() {
         {notice && <Alert variant="success">{notice}</Alert>}
         <ErrorNotice error={error}/>
 
-        <div className="min-w-0 overflow-hidden border border-slate-200 bg-white">
-            <form className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-4" onSubmit={e => {
+        <div className="min-w-0 overflow-hidden bg-transparent">
+            <form className="flex flex-wrap items-center gap-2 pb-4" onSubmit={e => {
                 e.preventDefault();
                 setFilter(f => ({...f, keyword: search.trim(), page: 0}));
             }}>
-                <label className="flex min-h-[40px] min-w-[180px] max-w-[320px] flex-1 items-center gap-2 border border-slate-300 bg-white px-2.5 text-slate-500 focus-within:outline-2 focus-within:outline-primary">
+                <label className="flex min-h-[40px] min-w-[180px] max-w-[320px] flex-1 items-center gap-2 rounded-control border border-border-input bg-transparent px-2.5 text-slate-500 focus-within:bg-background focus-within:outline-2 focus-within:outline-primary">
                     <Search size={15} aria-hidden="true"/>
                     <span className="sr-only">{t('adminSecurity.sessions.filters.search')}</span>
                     <input className="min-h-[38px] w-full min-w-0 bg-transparent text-sm text-slate-900 outline-none" value={search}
@@ -90,7 +90,7 @@ export function SecuritySessionsPanel() {
                 </label>
                 <Button type="submit" size="sm" variant="outline">{t('adminSecurity.sessions.filters.searchButton')}</Button>
                 <label className="inline-flex items-center"><span className="sr-only">{t('adminSecurity.sessions.filters.role')}</span>
-                    <select className="min-h-[40px] max-w-[200px] border border-slate-300 bg-white px-2.5 text-sm text-slate-900" value={filter.role ?? ''}
+                    <select className="min-h-[40px] max-w-[200px] rounded-control border border-border-input bg-transparent px-2.5 text-sm text-slate-900" value={filter.role ?? ''}
                             onChange={e => setFilter(f => ({...f, role: e.target.value || undefined, page: 0}))}>
                         <option value="">{t('adminSecurity.sessions.filters.allRoles')}</option>
                         {roles.map(r => <option key={r} value={r}>{displayLabel(r)}</option>)}
@@ -101,9 +101,9 @@ export function SecuritySessionsPanel() {
             </form>
             <QueryState query={query}>{query.data && (query.data.content.length === 0
                 ? <EmptyState title={t('adminSecurity.sessions.empty')}/>
-                : <div className="overflow-x-auto">
-                    <table className="w-full min-w-[860px] border-collapse text-left text-[13px]">
-                        <thead className="bg-slate-50 text-xs text-slate-500">
+                : <div className="max-h-[calc(100dvh-290px)] overflow-auto">
+                    <table className="w-full min-w-[860px] border-collapse bg-transparent text-left text-[13px]">
+                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-xs text-slate-500">
                         <tr>
                             <th scope="col" className="px-4 py-2.5 font-semibold">{t('adminSecurity.sessions.columns.user')}</th>
                             <th scope="col" className="px-4 py-2.5 font-semibold">{t('adminSecurity.sessions.columns.role')}</th>
@@ -115,7 +115,7 @@ export function SecuritySessionsPanel() {
                         </thead>
                         <tbody>{query.data.content.map(s => {
                             const self = s.userId === me?.id;
-                            return <tr key={s.userId} className="border-t border-slate-100 align-top">
+                            return <tr key={s.userId} className="border-b border-border/70 align-top transition-colors hover:bg-slate-900/[0.03]">
                                 <td className="px-4 py-3">
                                     <strong className="block text-slate-900">{s.fullName || s.username}
                                         {self && <span className="ml-1.5 bg-slate-900 px-1.5 py-0.5 text-[10.5px] font-semibold text-white">{t('adminSecurity.sessions.you')}</span>}</strong>
@@ -138,12 +138,21 @@ export function SecuritySessionsPanel() {
                                     ? t('adminSecurity.sessions.revokedBy', {time: formatDate(s.sessionsRevokedAt), name: s.sessionsRevokedBy ?? '—'})
                                     : '—'}</td>
                                 <td className="px-4 py-3">
-                                    <div className="flex flex-wrap justify-end gap-1.5">
+                                    <div className="flex flex-wrap justify-end gap-1">
                                         <Button size="sm" variant="outline" disabled={busy} onClick={() => void onRevoke(s)}
-                                                title={self ? t('adminSecurity.sessions.selfWarning') : undefined}>
-                                            <LogOut size={14} aria-hidden="true"/>{t('adminSecurity.sessions.actions.revoke')}</Button>
-                                        {s.twoFactorEnabled && <Button size="sm" variant="outline" disabled={busy} onClick={() => void onReset2fa(s)}>
-                                            <ShieldOff size={14} aria-hidden="true"/>{t('adminSecurity.sessions.actions.reset2fa')}</Button>}
+                                                aria-label={t('adminSecurity.sessions.actions.revoke')}
+                                                title={self ? `${t('adminSecurity.sessions.actions.revoke')} — ${t('adminSecurity.sessions.selfWarning')}` : t('adminSecurity.sessions.actions.revoke')}
+                                                className="h-8 w-8 shrink-0 px-0">
+                                            <LogOut size={14} aria-hidden="true"/>
+                                        </Button>
+                                        {s.twoFactorEnabled && (
+                                            <Button size="sm" variant="outline" disabled={busy} onClick={() => void onReset2fa(s)}
+                                                    aria-label={t('adminSecurity.sessions.actions.reset2fa')}
+                                                    title={t('adminSecurity.sessions.actions.reset2fa')}
+                                                    className="h-8 w-8 shrink-0 px-0">
+                                                <ShieldOff size={14} aria-hidden="true"/>
+                                            </Button>
+                                        )}
                                     </div>
                                 </td>
                             </tr>;

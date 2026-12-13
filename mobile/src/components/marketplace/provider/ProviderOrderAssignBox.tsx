@@ -45,8 +45,14 @@ export function ProviderOrderAssignBox({
                       (p.userId != null && p.userId === currentPilotUserId),
               )
             : undefined;
+    const selectableUavs = uavs.filter(
+        u => (u.status !== 'MAINTENANCE' && u.status !== 'INACTIVE') || u.id === currentUavId,
+    );
+    const selectablePilots = pilots.filter(
+        p => p.status === 'AVAILABLE' || (matchedPilot != null && p.id === matchedPilot.id),
+    );
     const initialPilot = matchedPilot ? String(matchedPilot.id) : '';
-    const initialUav = currentUavId != null ? String(currentUavId) : String(uavs[0]?.id ?? '');
+    const initialUav = currentUavId != null ? String(currentUavId) : String(selectableUavs[0]?.id ?? '');
 
     const [pilotOverride, setPilotOverride] = useState<string | null>(null);
     const [uavOverride, setUavOverride] = useState<string | null>(null);
@@ -60,7 +66,7 @@ export function ProviderOrderAssignBox({
 
     const pilotOptions: GlassOption<string>[] = [
         {value: '', label: t('mobile.overnight.assignPilotPlaceholder'), icon: UserCheck},
-        ...pilots.map(p => ({
+        ...selectablePilots.map(p => ({
             value: String(p.id),
             label: cleanEntityName(p.fullName),
             description: p.licenseNumber || p.specialization || undefined,
@@ -68,7 +74,7 @@ export function ProviderOrderAssignBox({
         })),
     ];
 
-    const uavOptions: GlassOption<string>[] = uavs.map(u => ({
+    const uavOptions: GlassOption<string>[] = selectableUavs.map(u => ({
         value: String(u.id),
         label: u.serialNumber,
         description: cleanEntityName(u.model),
@@ -76,7 +82,7 @@ export function ProviderOrderAssignBox({
     }));
 
     const handleAssign = () => {
-        const chosenUavId = Number(uavId || uavs[0]?.id || 0);
+        const chosenUavId = Number(uavId || selectableUavs[0]?.id || 0);
         if (!chosenUavId) {
             toast.show(t('mobile.provider.saveError'), 'error');
             return;

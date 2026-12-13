@@ -97,35 +97,34 @@ export function AdminTransactionsPanel() {
                 </CardContent>
             </Card>
 
-            <Card>
-                <CardContent className="p-0">
-                    <QueryState query={query}>
-                        {query.data && (
-                            <>
-                                {query.data.content.length ? (
-                                    <div className="overflow-x-auto" tabIndex={0} aria-label={t('adminCommerce.tx.table')}>
-                                        <table className="w-full min-w-[900px] border-collapse text-left text-[13px]">
-                                            <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                            <tr>
-                                                <th className="px-4 py-3">{t('adminCommerce.tx.col.time')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.tx.col.code')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.tx.col.invoice')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.tx.col.customer')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.tx.col.gateway')}</th>
-                                                <th className="px-4 py-3 text-right">{t('adminCommerce.tx.col.amount')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.tx.col.status')}</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            {query.data.content.map(tx => (
-                                                <tr
-                                                    key={tx.id}
-                                                    tabIndex={0}
-                                                    onClick={() => setSelected(tx)}
-                                                    onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && setSelected(tx)}
-                                                    aria-label={t('adminCommerce.tx.open', {code: tx.transactionCode})}
-                                                    className="cursor-pointer border-t border-slate-100 align-top hover:bg-slate-50/70 focus:bg-slate-50 focus:outline-none"
-                                                >
+            <div className="bg-transparent">
+                <QueryState query={query}>
+                    {query.data && (
+                        <>
+                            {query.data.content.length ? (
+                                <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('adminCommerce.tx.table')}>
+                                    <table className="w-full min-w-[900px] border-collapse bg-transparent text-left text-[13px]">
+                                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+                                        <tr>
+                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.time')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.code')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.invoice')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.customer')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.gateway')}</th>
+                                            <th className="px-4 py-3 text-right">{t('adminCommerce.tx.col.amount')}</th>
+                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.status')}</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {query.data.content.map(tx => (
+                                            <tr
+                                                key={tx.id}
+                                                tabIndex={0}
+                                                onClick={() => setSelected(tx)}
+                                                onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && setSelected(tx)}
+                                                aria-label={t('adminCommerce.tx.open', {code: tx.transactionCode})}
+                                                className="cursor-pointer border-b border-border/70 align-top hover:bg-slate-900/[0.03] focus:bg-slate-900/[0.04] focus:outline-none"
+                                            >
                                                     <td className="whitespace-nowrap px-4 py-3 text-slate-500">{date(tx.createdAt)}</td>
                                                     <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">{tx.transactionCode}</td>
                                                     <td className="px-4 py-3 font-mono text-xs text-slate-700">{tx.invoiceCode ?? '—'}</td>
@@ -146,16 +145,11 @@ export function AdminTransactionsPanel() {
                                 ) : (
                                     <p className="px-6 py-12 text-center text-[13px] text-slate-500">{t('adminCommerce.tx.empty')}</p>
                                 )}
-                                {query.data.totalPages > 1 && (
-                                    <div className="border-t border-slate-100 px-4 py-2">
-                                        <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
-                                    </div>
-                                )}
-                            </>
-                        )}
-                    </QueryState>
-                </CardContent>
-            </Card>
+                            <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
+                        </>
+                    )}
+                </QueryState>
+            </div>
 
             {selected && (
                 <Drawer title={t('adminCommerce.tx.detail.title', {code: selected.transactionCode})} onClose={() => setSelected(null)}>

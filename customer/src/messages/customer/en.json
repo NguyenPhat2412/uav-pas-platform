@@ -434,7 +434,12 @@
     "clickHint": "Click to mark as read",
     "empty": "No matching notifications.",
     "unreadDot": "Unread",
-    "filter": "Show"
+    "read": "Read",
+    "filter": "Show",
+    "colType": "Type",
+    "colContent": "Notification",
+    "colTime": "Time",
+    "colStatus": "Status"
   },
   "profile": {
     "errors": {

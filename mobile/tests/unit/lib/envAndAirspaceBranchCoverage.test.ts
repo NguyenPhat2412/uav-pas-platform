@@ -213,7 +213,7 @@ describe('airspace-zone-form branch coverage', () => {
                     [21.1, 105.9],
                 ],
                 altitudeAglMeters: Number.NaN,
-            },
+            } as never,
             null,
             null,
             '2026-12-10T09:00',
@@ -235,7 +235,7 @@ describe('airspace-zone-form branch coverage', () => {
                 vertices: [[21.0, 105.8]],
                 radiusMeters: 300,
                 altitudeAglMeters: 90,
-            },
+            } as never,
             null,
             null,
             null,
@@ -256,7 +256,7 @@ describe('airspace-zone-form branch coverage', () => {
                 radiusMeters: 300,
                 takeoffLatitude: 21.01,
                 takeoffLongitude: 105.81,
-            },
+            } as never,
             null,
             null,
             '2026-12-10T08:00',
@@ -269,7 +269,7 @@ describe('airspace-zone-form branch coverage', () => {
             areaType: 'CIRCLE',
             vertices: [[21.0, 105.8]],
             radiusMeters: 0,
-        });
+        } as never);
         expect(circleZeroRadiusFallsBackToPoint?.areaType).toBe('POINT');
     });
 });

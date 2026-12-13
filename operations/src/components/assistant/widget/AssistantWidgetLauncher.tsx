@@ -22,7 +22,7 @@ export const PANEL_ORIGIN: Record<Corner, string> = {
 };
 
 // Top corners sit below the portal header so the launcher never covers the account menu.
-const LAUNCHER_AT: Record<Corner, string> = {
+export const LAUNCHER_AT: Record<Corner, string> = {
     tl: 'top-[4.5rem] left-5',
     tr: 'top-[4.5rem] right-5',
     bl: 'bottom-5 left-5',

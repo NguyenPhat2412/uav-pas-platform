@@ -12,6 +12,13 @@ import {ProviderPilotsScreen} from '@/components/marketplace/provider/ProviderPi
  *
  * Thin route boundary maintained per mobile architecture guard.
  */
+export const ROUTE_META = {
+    path: '/customer/provider/pilots',
+    titleKey: 'mobile.overnight.pilotsScreenTitle',
+    requiresAuth: true,
+    portal: 'customer',
+} as const;
+
 export default function ProviderPilotsRoute() {
     return <ProviderPilotsScreen/>;
 }

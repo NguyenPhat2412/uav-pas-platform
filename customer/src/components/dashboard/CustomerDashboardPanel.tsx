@@ -173,10 +173,10 @@ function Dashboard() {
                         action={<Link href="/customer/missions" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">{t('dashboard.viewAll')}</Link>}
                         className="flex-1 border-0 [&>div]:p-0"
                     >
-                        <div className="overflow-auto">
+                        <div className="max-h-[340px] overflow-auto">
                             <table className="w-full border-collapse">
-                                <thead>
-                                <tr className="border-b border-border bg-slate-50/70 text-left text-[11px] font-bold text-muted">
+                                <thead className="sticky top-0 z-10 bg-slate-50">
+                                <tr className="border-b border-border text-left text-[11px] font-bold text-muted">
                                     <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">{t('dashboard.missionCode')}</th>
                                     <th className="whitespace-nowrap px-2.5 py-2.5 sm:px-4 sm:py-3">{t('dashboard.time')}</th>
                                     <th className="whitespace-nowrap px-2.5 py-2.5 text-right sm:px-4 sm:py-3">{t('common.status')}</th>

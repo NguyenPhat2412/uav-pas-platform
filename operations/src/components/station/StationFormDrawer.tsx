@@ -5,7 +5,7 @@ import {Edit3, Trash2} from 'lucide-react';
 import {Alert, Button, Card, CardContent, FormField, Input, Select, StatusBadge} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {useStation, useStationMutations} from '@/hooks/useStations';
-import {Drawer, Metadata, Tabs} from '@/components/data/Drawer';
+import {Drawer, Metadata} from '@/components/data/Drawer';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {SectionHeading} from '@/components/layout/PageHeader';
 import {
@@ -86,7 +86,7 @@ export function StationFormFields({
                     id={`${idPrefix}-lat`}
                     type="number"
                     step="any"
-                    placeholder={showPlaceholders ? 'e.g. 21.0285' : undefined}
+                    placeholder={showPlaceholders ? '21.0285' : undefined}
                     aria-invalid={Boolean(errors?.latitude)}
                     value={draft.latitude}
                     onChange={e => onChange({...draft, latitude: e.target.value})}
@@ -98,7 +98,7 @@ export function StationFormFields({
                     id={`${idPrefix}-lng`}
                     type="number"
                     step="any"
-                    placeholder={showPlaceholders ? 'e.g. 105.8048' : undefined}
+                    placeholder={showPlaceholders ? '105.8048' : undefined}
                     aria-invalid={Boolean(errors?.longitude)}
                     value={draft.longitude}
                     onChange={e => onChange({...draft, longitude: e.target.value})}
@@ -111,8 +111,6 @@ export function StationFormFields({
 
 export interface StationFormDrawerProps {
     stationId: number;
-    tab: string;
-    onTabChange: (nextTab: string) => void;
     onClose: () => void;
     onListMutated: () => Promise<unknown>;
     onDeleted: () => void;
@@ -120,8 +118,6 @@ export interface StationFormDrawerProps {
 
 export function StationFormDrawer({
     stationId,
-    tab,
-    onTabChange,
     onClose,
     onListMutated,
     onDeleted,
@@ -141,21 +137,8 @@ export function StationFormDrawer({
             <QueryState query={detail}>
                 {detail.data && (
                     <>
-                        <SectionHeading title={detail.data.name} meta={`${detail.data.code} · ${detail.data.status}`}/>
-                        <Tabs
-                            items={[
-                                {id: 'overview', label: t('opsAssets.shared.overview')},
-                                {id: 'uavs', label: t('opsAssets.station.tabs.uavs')},
-                                {id: 'inventory', label: t('opsAssets.station.tabs.inventory')},
-                                {id: 'activity', label: t('opsAssets.shared.activity')},
-                            ]}
-                            value={tab}
-                            onChange={next => {
-                                setIsEditing(false);
-                                onTabChange(next);
-                            }}
-                        />
-                        {tab === 'overview' && (!isEditing ? (
+                        <SectionHeading title={detail.data.name} meta={`${detail.data.code} · ${displayLabel(detail.data.status)}`}/>
+                        {!isEditing ? (
                             <div className="space-y-4">
                                 <Metadata
                                     items={[
@@ -193,13 +176,27 @@ export function StationFormDrawer({
                                 {notice && <Alert variant="info">{t(notice)}</Alert>}
                                 <div className="flex flex-wrap justify-end gap-2 pt-2">
                                     {can('STATION_STATUS_UPDATE') && (
-                                        <Button size="sm" variant="ghost" leftIcon={<Trash2 size={14}/>} onClick={() => { remove.reset(); setRemoving(true); }}>
-                                            {t('opsAssets.station.remove')}
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-8 w-8 p-0"
+                                            aria-label={t('opsAssets.station.remove')}
+                                            title={t('opsAssets.station.remove')}
+                                            onClick={() => { remove.reset(); setRemoving(true); }}
+                                        >
+                                            <Trash2 size={14} aria-hidden="true"/>
                                         </Button>
                                     )}
                                     {can('STATION_UPDATE') && (
-                                        <Button size="sm" variant="outline" leftIcon={<Edit3 size={14}/>} onClick={() => { setEditForm(toStationDraft(detail.data!)); setIsEditing(true); }}>
-                                            {t('opsAssets.station.edit')}
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            className="h-8 w-8 p-0"
+                                            aria-label={t('opsAssets.station.edit')}
+                                            title={t('opsAssets.station.edit')}
+                                            onClick={() => { setEditForm(toStationDraft(detail.data!)); setIsEditing(true); }}
+                                        >
+                                            <Edit3 size={14} aria-hidden="true"/>
                                         </Button>
                                     )}
                                 </div>
@@ -262,10 +259,7 @@ export function StationFormDrawer({
                                     </form>
                                 </CardContent>
                             </Card>
-                        ))}
-                        {tab === 'uavs' && <p className="text-sm text-slate-600">{t('opsAssets.station.uavsNote')}</p>}
-                        {tab === 'inventory' && <p className="text-sm text-slate-600">{t('opsAssets.station.inventoryNote')}</p>}
-                        {tab === 'activity' && <p className="text-sm text-slate-600">{t('opsAssets.station.activityNote')}</p>}
+                        )}
                     </>
                 )}
             </QueryState>

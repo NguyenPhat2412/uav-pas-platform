@@ -24,7 +24,7 @@ const portalTone: Record<AssistantPortal, string> = {
     ADMIN: 'bg-uav-red-light text-primary',
 };
 
-const th = 'sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500';
+const th = 'sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500';
 const td = 'px-4 py-3 align-top text-foreground';
 
 /** Admin review of stored assistant chats from all three portals: search, filter, read and delete. */
@@ -41,12 +41,12 @@ export function AssistantConversations({actions}: { actions?: ReactNode } = {}) 
     const filtered = !!filter.q || !!filter.portal;
     const when = (iso: string) => formatDate(iso, {dateStyle: 'short', timeStyle: 'short'});
 
-    return <div className="min-w-0 overflow-hidden rounded-panel border border-border bg-card">
+    return <div className="min-w-0 overflow-hidden bg-transparent">
         <form onSubmit={search} aria-label={t('admin.assistantChats.filters')}
-              className="flex flex-wrap items-end gap-2.5 border-b border-border px-4 py-3.5">
+              className="flex flex-wrap items-end gap-2.5 pb-4">
             <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs font-semibold text-muted">{t('admin.assistantChats.search')}
                 <input type="search" value={draft} onChange={e => setDraft(e.target.value)} placeholder={t('admin.assistantChats.searchPlaceholder')}
-                       className="h-9 rounded-control border border-border-input bg-card px-2.5 text-[13px] font-normal text-foreground"/></label>
+                       className="h-9 rounded-control border border-border-input bg-transparent px-2.5 text-[13px] font-normal text-foreground focus:bg-background"/></label>
             <FilterSelect<AssistantPortal | ''> label={t('admin.assistantChats.portal')} value={filter.portal}
                                                 onChange={portal => setFilter(f => ({...f, portal, page: 0}))}
                                                 options={(['', ...PORTALS] as const).map(p => ({
@@ -56,8 +56,8 @@ export function AssistantConversations({actions}: { actions?: ReactNode } = {}) 
             {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
         </form>
         <QueryState query={list}>{list.data?.content.length ? <>
-            <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.assistantChats.table')}>
-                <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
+            <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('admin.assistantChats.table')}>
+                <table className="w-full min-w-[760px] border-separate border-spacing-0 bg-transparent text-sm">
                     <thead><tr>
                         <th className={th}>{t('admin.assistantChats.col.user')}</th>
                         <th className={th}>{t('admin.assistantChats.col.portal')}</th>
@@ -66,7 +66,7 @@ export function AssistantConversations({actions}: { actions?: ReactNode } = {}) 
                         <th className={cn(th, 'text-right')}>{t('admin.assistantChats.col.tokens')}</th>
                         <th className={th}>{t('admin.assistantChats.col.updated')}</th>
                     </tr></thead>
-                    <tbody>{list.data.content.map(c => <tr key={c.id} className="cursor-pointer transition-colors hover:bg-background" onClick={() => setOpenId(c.id)}>
+                    <tbody>{list.data.content.map(c => <tr key={c.id} className="cursor-pointer transition-colors hover:bg-slate-900/[0.03]" onClick={() => setOpenId(c.id)}>
                         <td className={cn(td, 'border-b border-border')}>
                             <span className="block font-semibold">{c.fullName || c.username}</span>
                             <span className="block text-xs text-slate-500">@{c.username}</span></td>

@@ -439,12 +439,12 @@ describe('TrainingEditorCatalogSuite', () => {
         fireEvent.change(catSearch, {target: {value: 'không tồn tại'}});
         expect(screen.getByText('Không có khóa học phù hợp')).toBeTruthy();
         fireEvent.click(screen.getByLabelText('Xóa từ khóa'));
-        fireEvent.click(screen.getByLabelText('Làm mới'));
+        expect(screen.queryByLabelText('Làm mới')).toBeNull();
 
         // 2. With permission -> TrainingAcademyWorkspace (manage=true)
         mockCanManage = true;
         rerender(<OperationsTrainingWorkspace/>);
-        expect(screen.getByText(/Tài liệu đào tạo cho/)).toBeTruthy();
+        expect(screen.getByRole('button', {name: /Thêm tài liệu/i})).toBeTruthy();
 
         // Filter search & category & mandatory
         fireEvent.change(screen.getByLabelText('Tìm bài học'), {target: {value: 'Quy trình'}});

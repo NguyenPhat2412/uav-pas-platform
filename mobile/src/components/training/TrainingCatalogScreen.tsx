@@ -53,8 +53,9 @@ export function TrainingCatalogScreen() {
     const {t} = useI18n();
     const router = useRouter();
     const pathname = usePathname();
-    const coursePathname = pathname.startsWith('/operations') ? '/operations/training/[slug]' : '/customer/training/[slug]';
-    const query = useTrainingCourses();
+    const isOps = pathname.startsWith('/operations');
+    const coursePathname = isOps ? '/operations/training/[slug]' : '/customer/training/[slug]';
+    const query = useTrainingCourses(isOps ? 'OPERATIONS' : 'CUSTOMER');
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('ALL');
     const [pullRefreshing, setPullRefreshing] = useState(false);

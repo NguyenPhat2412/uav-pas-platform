@@ -2,7 +2,7 @@
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useParams, useRouter} from 'next/navigation';
-import {AppShell} from '@/components/layout/AppShell';
+import {OperationsPage} from '@/components/layout/OperationsPage';
 import {MissionHandoverReviewCard} from '@/components/mission/customer/MissionHandoverReviewCard';
 import {MissionInspectionReportCard} from '@/components/mission/MissionInspectionReportCard';
 import {MissionPermitCard} from '@/components/mission/MissionPermitCard';
@@ -107,12 +107,11 @@ function MissionDetail({id}: {id: string}) {
     }, [missions, sources, missionId, readTimeline, readMedia, readStations, readUavs, readEquipment, readOperators]);
 
     useEffect(() => {
-        if (!isLoading && !isAuthenticated) router.replace('/operations/login');
-        else if (isAuthenticated && permissionsReady && Number.isSafeInteger(missionId) && missionId > 0) {
+        if (isAuthenticated && permissionsReady && Number.isSafeInteger(missionId) && missionId > 0) {
             const timer = window.setTimeout(() => { void load().catch(() => setError({key: 'opsMissions.detail.errors.loadFailed'})); }, 0);
             return () => { window.clearTimeout(timer); loadGeneration.current += 1; };
         }
-    }, [missionId, isAuthenticated, isLoading, permissionsReady, load, router]);
+    }, [missionId, isAuthenticated, permissionsReady, load]);
 
     useEffect(() => {
         if (!error || busy || uploading || !focusMutationError.current || !mutationError.current) return;
@@ -208,7 +207,7 @@ function MissionDetail({id}: {id: string}) {
     };
 
     return (
-        <AppShell>
+        <OperationsPage permission={null} activeResource="assigned-missions">
             <div className="grid gap-4 leading-normal text-foreground md:gap-6 [&_[id]]:scroll-mt-6">
                 <OperationsMissionOverviewSection
                     mission={mission} missions={missions}
@@ -232,7 +231,7 @@ function MissionDetail({id}: {id: string}) {
                         {
                             onSuccess: started => {
                                 toast.success(t('simulation.rehearseStarted', {code: started.missionCode ?? mission.code}));
-                                router.push(`/operations/simulation?uavId=${started.uavId}`);
+                                router.push(`/operations/simulation?missionId=${mission.id}&uavId=${started.uavId}`);
                             },
                             onError: e => toast.error(e instanceof Error && e.message ? e.message : t('simulation.failed')),
                         },
@@ -300,6 +299,6 @@ function MissionDetail({id}: {id: string}) {
                     }
                 />
             </div>
-        </AppShell>
+        </OperationsPage>
     );
 }

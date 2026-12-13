@@ -217,7 +217,7 @@ describe('AdminMarketplaceProjects branch coverage', () => {
         fireEvent.click(screen.getAllByRole('button', {name: /inspectBtn/})[0]);
         expect(screen.getByRole('dialog')).toBeTruthy();
         fireEvent.click(screen.getByRole('button', {name: 'opsShared.state.close'}));
-        fireEvent.click(screen.getByRole('button', {name: /adminCommerce\.marketplace\.refresh/}));
+        expect(screen.queryByRole('button', {name: /adminCommerce\.marketplace\.refresh/})).toBeNull();
     });
 });
 

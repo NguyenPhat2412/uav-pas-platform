@@ -114,7 +114,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
     const vs = t('admin.analytics.vsPrevious');
     const shortDate = (iso: string) => `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}`;
     const missionsVisible = can('MISSION_VIEW_ALL');
-    const billingVisible = can('USER_PERMISSION_MANAGE');
+    const billingVisible = can('USER_MANAGE');
     const webhooksVisible = can('USER_MANAGE');
 
     const totalDailyCompleted = data.daily.reduce((sum, d) => sum + d.completed, 0);

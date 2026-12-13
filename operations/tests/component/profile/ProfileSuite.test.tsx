@@ -190,14 +190,16 @@ describe('ProfileSuite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'avatar.remove'}));
         await waitFor(() => expect(removeAvatarAsync).toHaveBeenCalled());
 
-        // 3. PasswordChangeCard submit -> done -> signInAgain calls logout
-        fireEvent.change(container.querySelector('#password-current')!, {target: {value: 'OldPass123!'}});
-        fireEvent.change(container.querySelector('#password-new')!, {target: {value: 'NewPass123!'}});
-        fireEvent.change(container.querySelector('#password-confirm')!, {target: {value: 'NewPass123!'}});
+        // 3. PasswordChangeCard modal submit -> done -> signInAgain calls logout
         fireEvent.click(screen.getByRole('button', {name: 'admin.profile.password.submit'}));
+        fireEvent.change(document.getElementById('password-current')!, {target: {value: 'OldPass123!'}});
+        fireEvent.change(document.getElementById('password-new')!, {target: {value: 'NewPass123!'}});
+        fireEvent.change(document.getElementById('password-confirm')!, {target: {value: 'NewPass123!'}});
+        fireEvent.submit(document.getElementById('password-current')!.closest('form')!);
         await waitFor(() => expect(changePasswordAsync).toHaveBeenCalled());
         fireEvent.click(screen.getByRole('button', {name: 'admin.profile.password.signInAgain'}));
         expect(logoutMock).toHaveBeenCalled();
+        fireEvent.click(screen.getAllByRole('button', {name: 'common.close'})[0]);
 
         // 4. TwoFactorSettingsCard + TwoFactorSetupWizard (QR, copy secret, quick fill OTP, enable, disable)
         fireEvent.click(screen.getByRole('button', {name: /Google Authenticator/i}));

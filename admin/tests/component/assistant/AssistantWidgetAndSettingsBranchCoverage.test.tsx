@@ -284,9 +284,8 @@ describe('AssistantSettingsSection branch coverage', () => {
         expect(screen.getByText('admin.aiRouter.offline')).toBeTruthy();
         expect(screen.getByText('admin.aiRouter.keyMissing')).toBeTruthy();
 
-        // Click recheck button
-        fireEvent.click(screen.getByRole('button', {name: /recheck/}));
-        expect(state.routerStatusQuery.refetch).toHaveBeenCalled();
+        // Manual recheck button is omitted (React Query handles refetching automatically)
+        expect(screen.queryByRole('button', {name: /recheck/})).toBeNull();
 
         // 2. Configured key, unauthenticated, unknown error code fallback, and fieldErrors (both CODE and plain text)
         state.translateUnknownError = true;

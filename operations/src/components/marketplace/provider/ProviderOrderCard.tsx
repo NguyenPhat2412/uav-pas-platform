@@ -25,7 +25,7 @@ import type {ProviderUav} from '@/types/marketplace.types';
 import type {Mission} from '@/types/mission.types';
 
 const INPUT_CLASS =
-    'h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary';
+    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 type PilotRef = {
     id: number;
@@ -120,8 +120,8 @@ export function ProviderOrderCard({
     const pilotErrorId = `pilot-error-${mission.id}`;
 
     return (
-        <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-2xs">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <article className="rounded-panel border border-border bg-card p-[1rem]">
+            <div className="flex flex-wrap items-start justify-between gap-[0.75rem] border-b border-border/80 pb-[0.75rem]">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-badge bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold whitespace-nowrap text-slate-800">
@@ -154,10 +154,11 @@ export function ProviderOrderCard({
                     </div>
                     <Link
                         href={`/operations/missions/${mission.id}`}
-                        className="mt-1 inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-slate-600 hover:text-primary"
+                        aria-label={t('opsMarketplace.orders.card.openDetail')}
+                        title={t('opsMarketplace.orders.card.openDetail')}
+                        className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-600 hover:border-primary hover:text-primary"
                     >
-                        <span>{t('opsMarketplace.orders.card.openDetail')}</span>
-                        <ExternalLink size={12} aria-hidden="true"/>
+                        <ExternalLink size={14} aria-hidden="true"/>
                     </Link>
                 </div>
             </div>

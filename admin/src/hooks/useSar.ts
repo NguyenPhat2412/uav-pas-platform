@@ -7,7 +7,7 @@ import {sarKeys} from '@/hooks/sar-query-keys';
 import type {AiDetection, SarDispatchResult, SarFlightPlan} from '@/types/sar.types';
 
 /** Detections and AI tasks arrive from the edge device; the cockpit polls them. */
-export const DETECTION_POLL_MS = 10000;
+const DETECTION_POLL_MS = 10000;
 
 export function useSarMissions(options: { enabled?: boolean; refetchInterval?: number } = {}) {
     const {user} = useAuth();

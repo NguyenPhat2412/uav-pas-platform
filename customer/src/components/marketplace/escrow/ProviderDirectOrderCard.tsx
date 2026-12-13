@@ -141,7 +141,7 @@ export function ProviderDirectOrderCard({
                         </Button>
                         <Button disabled={isResponding} onClick={() => onRespond(true)}>
                             <CheckCircle2 size={14} className="mr-1 inline" aria-hidden="true"/>
-                            Nhận đơn & Phát hành Hóa đơn Escrow
+                            Nhận đơn & Phát hành Hóa đơn Ký quỹ
                         </Button>
                     </div>
                 </div>

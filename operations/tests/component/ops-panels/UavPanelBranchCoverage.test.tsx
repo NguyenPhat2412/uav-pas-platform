@@ -142,7 +142,7 @@ describe('UavPanel branch coverage', () => {
 
     afterEach(() => cleanup());
 
-    it('handles deep-link ?uav & ?tab, drawer tabs (overview/maintenance/assignment/activity/media), busy guards, 3D toggle, refreshUav, and close drawer', async () => {
+    it('handles deep-link ?uav & ?tab, drawer tabs (maintenance/assignment/activity), busy guards, 3D toggle, refreshUav, and close drawer', async () => {
         window.history.replaceState(null, '', '/operations/uavs?uav=M30-001&tab=maintenance');
         render(<UavPanel />);
 
@@ -154,12 +154,11 @@ describe('UavPanel branch coverage', () => {
         await waitFor(() => expect(stationsQuery.refetch).toHaveBeenCalled());
 
         // Toggle 3D inside drawer off -> shows modelOnDemand placeholder
-        const close3dBtns = screen.getAllByText('opsAssets.uav.close3d');
-        fireEvent.click(close3dBtns[1]);
+        fireEvent.click(screen.getByText('opsAssets.uav.close3d'));
         expect(screen.getByText('opsAssets.uav.modelOnDemand')).toBeTruthy();
         fireEvent.click(screen.getByText('opsAssets.uav.view3d'));
 
-        // Switch tabs: assignment (with stations.error), activity (history items), media, overview
+        // Switch tabs: assignment (with stations.error), activity (history items)
         stationsQuery.error = new Error('Station err');
         fireEvent.click(screen.getByText('opsAssets.uav.tabs.assignment'));
         expect(screen.getByTestId('lifecycle-assignment')).toBeTruthy();
@@ -167,13 +166,10 @@ describe('UavPanel branch coverage', () => {
         fireEvent.click(screen.getByText('opsAssets.uav.tabs.activity'));
         expect(screen.getByText(/opsAssets\.uav\.newStatus/)).toBeTruthy();
 
-        fireEvent.click(screen.getByText('opsAssets.uav.tabs.media'));
-        expect(screen.getByText('opsAssets.uav.mediaNote')).toBeTruthy();
-
         // Busy guard prevents tab switch, openUav, and drawer close
         fireEvent.click(screen.getByText('opsAssets.uav.tabs.maintenance'));
         fireEvent.click(screen.getByText('busy-on'));
-        fireEvent.click(screen.getByText('opsAssets.uav.tabs.overview'));
+        fireEvent.click(screen.getByText('opsAssets.uav.tabs.activity'));
         expect(screen.getByTestId('lifecycle-maintenance')).toBeTruthy();
         fireEvent.click(screen.getByText('health-select-99'));
         fireEvent.click(screen.getByLabelText('opsShared.state.close'));
@@ -185,14 +181,14 @@ describe('UavPanel branch coverage', () => {
         expect(window.location.search).toBe('');
     });
 
-    it('covers table action buttons, fallback 3D defaults when rows empty, create form error notice, no-permission branch, and unknown UAV id syncUavUrl', async () => {
+    it('covers table action buttons, create form error notice, no-permission branch, and unknown UAV id syncUavUrl', async () => {
         uavsQuery.data = [];
         createMut.error = new Error('Generic create error');
         authState.perms = new Set(['UAV_CREATE']);
         const {rerender} = render(<UavPanel />);
 
-        // Empty rows -> fallback serial/model/status on UavModelViewer
-        expect(screen.getByTestId('uav-3d').textContent).toBe('UAV-350-GNSS|Enterprise GNSS Quadcopter|AVAILABLE');
+        // No fleet-level inline 3D viewer above the table
+        expect(screen.queryByTestId('uav-3d')).toBeNull();
 
         // Open create form -> shows generic ErrorNotice (no field errors)
         fireEvent.click(screen.getByText('opsAssets.uav.add'));

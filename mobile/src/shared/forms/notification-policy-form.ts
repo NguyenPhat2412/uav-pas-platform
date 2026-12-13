@@ -116,9 +116,9 @@ export function resolveNotificationPortalHref(
     if (area === 'operations') {
         if (ref === 'SAR') return '/operations/sar-cockpit';
         if (ref === 'MISSION' || ref === 'PERMIT') {
-            return id ? `/operations/missions/${id}` : '/operations/missions';
+            return id ? `/operations/missions/${id}` : '/operations/assigned-missions';
         }
-        if (ref === 'AIRSPACE') return '/operations/flight-ops';
+        if (ref === 'AIRSPACE') return '/operations/sar-cockpit';
         if (ref === 'MAINTENANCE' || ref === 'REPAIR') return '/operations/maintenance';
         if (ref === 'LISTING') return '/operations/provider/listings';
         if (ref === 'PAYOUT' || ref === 'ESCROW') return '/operations/provider/wallet';

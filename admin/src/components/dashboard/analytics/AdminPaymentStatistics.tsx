@@ -175,9 +175,9 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
                     {data.topCustomers.length === 0 ? (
                         <p className="text-sm text-primary/70">{t(`${P}.empty`)}</p>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <div className="max-h-[360px] overflow-auto">
                             <table className="w-full min-w-[420px] text-left text-[13px]">
-                                <thead className="text-xs text-primary/70">
+                                <thead className="sticky top-0 z-10 bg-white text-xs text-primary/70">
                                     <tr className="border-b border-rose-200">
                                         <th className="py-2 font-semibold">{t(`${P}.col.customer`)}</th>
                                         <th className="py-2 text-right font-semibold">{t(`${P}.col.count`)}</th>

@@ -3,7 +3,7 @@ import {ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AlertCircle, ArrowUp, Check, CheckCheck, Clock, MessageCircle, Trash2} from 'lucide-react-native';
-import {AppText, Button, ChipGroup, LoadingState, ScaledText} from '@/components/ui';
+import {AppText, Button, ChipGroup, ErrorState, LoadingState, ScaledText} from '@/components/ui';
 import {AssistantMascot} from '@/components/assistant/AssistantMascot';
 import {MobilePlanUpgradeGate} from '@/components/billing/MobilePlanUpgradeGate';
 import {AppBackground} from '@/components/layout/AppBackground';
@@ -34,6 +34,7 @@ function Bubble({
     hasAssistantReply: boolean;
     onRetry?: () => void;
 }) {
+    const {t} = useI18n();
     const mine = item.role === 'user';
     return (
         <View style={[styles.turnWrap, mine && styles.turnWrapMine]}>
@@ -46,13 +47,13 @@ function Bubble({
             {mine && item.status === 'sending' ? (
                 <View style={styles.statusRow}>
                     <Clock size={12} color={colors.muted}/>
-                    <ScaledText style={styles.statusMuted}>Đang gửi</ScaledText>
+                    <ScaledText style={styles.statusMuted}>{t('mobile.sync.assistantSending')}</ScaledText>
                 </View>
             ) : null}
             {mine && item.status === 'failed' ? (
                 <Pressable onPress={onRetry} accessibilityRole="button" style={({pressed}) => [styles.failedBtn, pressed && styles.pressed]}>
                     <AlertCircle size={12} color={colors.danger}/>
-                    <ScaledText style={styles.failedText}>Không gửi được · Thử lại</ScaledText>
+                    <ScaledText style={styles.failedText}>{t('mobile.sync.assistantFailedRetry')}</ScaledText>
                 </Pressable>
             ) : null}
             {isLastSettledMine ? (
@@ -60,12 +61,12 @@ function Bubble({
                     <View style={styles.statusRow}>
                         <View style={styles.aiBadge}><ScaledText style={styles.aiBadgeText}>AI</ScaledText></View>
                         <CheckCheck size={13} color={colors.primary}/>
-                        <ScaledText style={styles.statusSeen}>Đã xem</ScaledText>
+                        <ScaledText style={styles.statusSeen}>{t('mobile.sync.assistantSeen')}</ScaledText>
                     </View>
                 ) : (
                     <View style={styles.statusRow}>
                         <Check size={12} color={colors.muted}/>
-                        <ScaledText style={styles.statusMuted}>Đã gửi</ScaledText>
+                        <ScaledText style={styles.statusMuted}>{t('mobile.sync.assistantSent')}</ScaledText>
                     </View>
                 )
             ) : null}
@@ -76,9 +77,12 @@ function Bubble({
 /** The chat sheet: starter questions, the thread, answer mode and the composer above the keyboard. */
 export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | 'OPERATIONS' } = {}) {
     const {t} = useI18n();
-    const {user} = useAuth();
+    const {user, can} = useAuth();
     const isOperationsStaff =
-        portal === 'OPERATIONS' || user?.role === 'ROLE_OPERATOR' || user?.role === 'ROLE_COMMANDER';
+        portal === 'OPERATIONS' ||
+        user?.role === 'ROLE_ADMIN' ||
+        user?.role === 'ROLE_OPERATOR' ||
+        user?.role === 'ROLE_COMMANDER';
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const info = useAssistantInfo();
@@ -86,13 +90,21 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
     const thread = useAssistantThread();
     const [draft, setDraft] = useState('');
     const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+    const clearEpochRef = useRef(0);
     const modes = info.data?.modes ?? [];
     const mode = thread.mode ?? modes[0]?.mode ?? 1;
 
+    const handleClear = () => {
+        clearEpochRef.current += 1;
+        thread.clear();
+    };
+
     const dispatchTurn = (clientKey: string, nextMessages: ChatMessage[]) => {
+        const epoch = clearEpochRef.current;
         const cleanHistory = nextMessages.filter(m => m.status !== 'failed');
         chat.mutate({mode, messages: cleanHistory, conversationId: thread.conversationId, portal}, {
             onSuccess: reply => {
+                if (clearEpochRef.current !== epoch) return;
                 thread.setConversationId(reply.conversationId);
                 thread.setMessages(items => [
                     ...items.map(m => (m.clientKey === clientKey ? {...m, status: 'seen' as const} : m)),
@@ -100,6 +112,7 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
                 ]);
             },
             onError: () => {
+                if (clearEpochRef.current !== epoch) return;
                 thread.setMessages(items =>
                     items.map(m => (m.clientKey === clientKey ? {...m, status: 'failed' as const} : m)),
                 );
@@ -145,7 +158,7 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
         <Stack.Screen options={{
             title: t('admin.assistant.title'),
             headerRight: thread.messages.length ? ({tintColor}) => (
-                <Pressable onPress={thread.clear} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('admin.assistant.clear')}>
+                <Pressable onPress={handleClear} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('admin.assistant.clear')}>
                     <Trash2 size={20} color={tintColor ?? colors.primary}/>
                 </Pressable>
             ) : undefined,
@@ -153,18 +166,29 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
     );
 
     if (info.isPending) return <View style={styles.screen}>{header}<LoadingState label={t('admin.assistant.loading')}/></View>;
+    if (info.isError) {
+        return (
+            <View style={[styles.screen, styles.center]}>
+                {header}
+                <ErrorState message={t('admin.assistant.offBodyUser')} retryLabel={t('common.retry')} onRetry={() => void info.refetch()}/>
+            </View>
+        );
+    }
     if (!info.data?.enabled) {
+        const canOpenSupport = portal !== 'OPERATIONS' || can('SUPPORT_MANAGE');
         return (
             <View style={[styles.screen, styles.center]}>
                 {header}
                 <AssistantMascot size={84}/>
                 <AppText variant="title" style={styles.centerText}>{t('admin.assistant.offTitle')}</AppText>
                 <AppText variant="small" style={styles.centerText}>{t('admin.assistant.offBodyUser')}</AppText>
-                <Button
-                    icon={MessageCircle}
-                    label={t('mobile.shop.liveCoordinatorTitle')}
-                    onPress={() => router.replace(portal === 'OPERATIONS' ? '/operations/support' : '/customer/support')}
-                />
+                {canOpenSupport ? (
+                    <Button
+                        icon={MessageCircle}
+                        label={t('mobile.shop.liveCoordinatorTitle')}
+                        onPress={() => router.replace(portal === 'OPERATIONS' ? '/operations/support' : '/customer/support')}
+                    />
+                ) : null}
             </View>
         );
     }

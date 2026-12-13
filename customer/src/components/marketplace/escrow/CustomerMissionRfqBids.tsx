@@ -3,6 +3,7 @@
 import {CheckCircle2, Gavel, ShieldCheck, Star} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
 import {
+    bidStatusLabel,
     extractActionableError,
     formatVndCompact,
 } from '@/forms/marketplace-forms';
@@ -104,7 +105,7 @@ export function CustomerMissionRfqBids({
                                         {isAccepting ? 'Đang xác nhận...' : 'Xác nhận điều phối'}
                                     </Button>
                                 ) : (
-                                    <span className="text-xs text-slate-400">{bid.status}</span>
+                                    <span className="text-xs text-slate-400">{bidStatusLabel(bid.status)}</span>
                                 )}
                             </div>
                         </article>

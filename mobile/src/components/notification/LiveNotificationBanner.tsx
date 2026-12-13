@@ -27,7 +27,7 @@ export function LiveNotificationBanner() {
     const insets = useSafeAreaInsets();
     const router = useRouter();
     const {t} = useI18n();
-    const {user, activePortal: portal, switchPortal} = useAuth();
+    const {user, permissions, activePortal: portal, switchPortal} = useAuth();
     const {markOne} = useNotifications();
     const [active, setActive] = useState<RealtimeNotificationPopupPayload | null>(null);
     const [anim] = useState(() => new Animated.Value(0));
@@ -94,7 +94,7 @@ export function LiveNotificationBanner() {
     const isCritical = active.severity === 'CRITICAL';
     const Icon = isCritical ? AlertTriangle : Bell;
 
-    const openTarget = () => {
+    const openTarget = async () => {
         if (active.id) markOne.mutate(active.id);
         dismiss();
         const activePortal = portal === 'operations' ? 'operations' : 'customer';
@@ -111,57 +111,23 @@ export function LiveNotificationBanner() {
             isRead: false,
             createdAt: active.createdAt ?? new Date().toISOString(),
         };
-        const target = resolveNotificationTarget(asRecord, activePortal, user?.role);
+        const target = resolveNotificationTarget(asRecord, activePortal, user?.role, permissions);
         if (!target) {
-            router.push(
-                activePortal === 'operations'
-                    ? '/operations/notifications'
-                    : '/customer/notifications',
-            );
+            router.push(activePortal === 'operations' ? '/operations/notifications' : '/customer/notifications');
             return;
         }
-        if (target.pathname === '/customer/invoices/[id]') {
-            if (activePortal !== 'customer') void switchPortal('customer');
-            router.push({pathname: '/customer/invoices/[id]', params: target.params});
-            return;
+        const isOpsTarget = target.pathname.startsWith('/operations');
+        if (isOpsTarget) {
+            if (activePortal !== 'operations' && !canUsePortal(user?.role, 'operations')) return;
+            if (activePortal !== 'operations') await switchPortal('operations');
+        } else if (activePortal !== 'customer') {
+            await switchPortal('customer');
         }
-        if (
-            target.pathname === '/customer/billing' ||
-            target.pathname === '/customer/provider/listings' ||
-            target.pathname === '/customer/provider/wallet' ||
-            target.pathname === '/customer/provider/onboarding' ||
-            target.pathname === '/customer/provider/orders'
-        ) {
-            if (activePortal !== 'customer') void switchPortal('customer');
-            router.push(target.pathname);
-            return;
+        if ('params' in target && target.params) {
+            router.push({pathname: target.pathname, params: target.params} as never);
+        } else {
+            router.push(target.pathname as never);
         }
-        if (target.pathname === '/operations/sar/[missionId]') {
-            if (activePortal === 'operations' || canUsePortal(user?.role, 'operations')) {
-                if (activePortal !== 'operations') void switchPortal('operations');
-                router.push({pathname: '/operations/sar/[missionId]', params: target.params});
-            }
-            return;
-        }
-        if (target.pathname === '/operations/support') {
-            if (activePortal === 'operations' || canUsePortal(user?.role, 'operations')) {
-                if (activePortal !== 'operations') void switchPortal('operations');
-                router.push({pathname: '/operations/support', params: target.params});
-            }
-            return;
-        }
-        if (target.pathname === '/operations/fleet' || target.pathname === '/operations/missions') {
-            if (activePortal === 'operations' || canUsePortal(user?.role, 'operations')) {
-                if (activePortal !== 'operations') void switchPortal('operations');
-                router.push(target.pathname);
-            }
-            return;
-        }
-        if (target.pathname === '/operations/mission/[id]') {
-            router.push({pathname: '/operations/mission/[id]', params: target.params});
-            return;
-        }
-        router.push({pathname: '/customer/mission/[id]', params: target.params});
     };
 
     return (
@@ -190,7 +156,7 @@ export function LiveNotificationBanner() {
 
                 <Pressable
                     accessibilityRole="button"
-                    onPress={openTarget}
+                    onPress={() => void openTarget()}
                     style={styles.body}
                 >
                     <View style={styles.metaRow}>

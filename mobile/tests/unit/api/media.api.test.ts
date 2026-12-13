@@ -64,7 +64,7 @@ describe('mediaService', () => {
             expect(JSON.parse(String((reqCall?.[1] as RequestInit).body))).toEqual({
                 originalName: 'asset.bin',
                 contentType,
-                size: 1234,
+                size: blob.size,
                 type: expectedType,
             });
 
@@ -80,12 +80,17 @@ describe('mediaService', () => {
     });
 
     test('aborts upload chain when presign fails with 403', async () => {
-        const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => json({message: 'Forbidden'}, 403));
+        const blob = new Blob(['abc'], {type: 'image/jpeg'});
+        const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+            if (url.startsWith('file://')) return {blob: async () => blob} as unknown as Response;
+            return json({message: 'Forbidden'}, 403);
+        });
         vi.stubGlobal('fetch', fetchMock);
 
         await expect(
             mediaService.uploadToMission(15, {uri: 'file:///a.jpg', name: 'a.jpg', contentType: 'image/jpeg', size: 100}),
         ).rejects.toSatisfy((err: unknown) => err instanceof ApiError && err.status === 403);
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock.mock.calls.some(c => String(c[0]).includes('/confirm'))).toBe(false);
     });
 });

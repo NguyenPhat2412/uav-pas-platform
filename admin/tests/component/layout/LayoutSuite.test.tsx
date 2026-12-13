@@ -240,13 +240,8 @@ describe('Layout & Customer Shell Components Suite', () => {
         expect(screen.getByText('Admin Workspace Body')).toBeTruthy();
         await waitFor(() => expect(screen.getByTestId('floating-launcher')).toBeTruthy());
 
-        // Toggle folding nav group
-        const groupButtons = document.querySelectorAll('nav button[aria-expanded]');
-        if (groupButtons.length > 0) fireEvent.click(groupButtons[0]);
-
-        // Collapse sidebar -> hover a collapsed nav group trigger to open flyout portal
-        const collapseBtn = screen.getByRole('button', {name: 'shell.collapseSidebar'});
-        fireEvent.click(collapseBtn);
+        // Permanently collapsed icon-rail -> hover a collapsed nav group trigger to open flyout portal
+        expect(screen.queryByRole('button', {name: 'shell.collapseSidebar'})).toBeNull();
 
         const collapsedTrigger = document.querySelector('#portal-navigation nav[aria-label="shell.adminSection"] a');
         expect(collapsedTrigger).toBeTruthy();
@@ -264,8 +259,7 @@ describe('Layout & Customer Shell Components Suite', () => {
             fireEvent.mouseLeave(brandLink);
         }
 
-        // Expand back & open mobile drawer + keyboard trap & Escape
-        fireEvent.click(screen.getByRole('button', {name: 'shell.expandSidebar'}));
+        // Open mobile drawer + keyboard trap & Escape
         fireEvent.click(screen.getByRole('button', {name: 'shell.openNavigation'}));
         fireEvent.keyDown(document, {key: 'Tab'});
         fireEvent.keyDown(document, {key: 'Escape'});
@@ -332,8 +326,7 @@ describe('Layout & Customer Shell Components Suite', () => {
         fireEvent.click(screen.getByRole('button', {name: /account\.open/}));
         expect(screen.getByRole('menu', {name: 'account.menu'})).toBeTruthy();
 
-        // Collapse customer sidebar and open flyout
-        fireEvent.click(screen.getByRole('button', {name: 'shell.collapseSidebar'}));
+        // Customer sidebar is permanently collapsed icon-rail -> open flyout directly
         const navLink = document.querySelector('#customer-navigation nav a');
         if (navLink) fireEvent.mouseEnter(navLink);
 

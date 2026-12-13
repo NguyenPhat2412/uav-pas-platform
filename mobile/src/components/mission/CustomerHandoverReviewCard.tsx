@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {CheckCircle2, CheckSquare, Square, Star} from 'lucide-react-native';
-import {AppText, Badge, Button, Card, FieldLabel, SectionTitle, TextField} from '@/components/ui';
+import {AppText, Badge, Button, Card, FieldLabel, LoadingState, SectionTitle, TextField} from '@/components/ui';
 import {useBilling} from '@/hooks/useCustomerBilling';
 import {useMissionActions, useMissionReview} from '@/hooks/useCustomerMissions';
 import {useI18n} from '@/providers/I18nContext';
@@ -60,13 +60,14 @@ export function CustomerHandoverReviewCard({
     const query = useMissionReview(missionId, true);
     const actions = useMissionActions();
     const {invoices} = useBilling();
+    const [serverLocked, setServerLocked] = useState(false);
     const review = query.data;
     // shortcut: only the first invoice page is searched (same as MobileMissionMarketplaceCard); paginate if old orders lose the lock.
     const escrowReleased =
         invoices.data?.content.find(inv => inv.missionId === missionId)?.escrowStatus === 'RELEASED';
-    // Backend: once escrow is released an existing review is immutable (409 REVIEW_LOCKED) and acceptance cannot be withdrawn.
-    const reviewLocked = escrowReleased && Boolean(review?.reviewed);
-    const lockedAccepted = escrowReleased || Boolean(review?.reviewed && review.deliverablesAccepted);
+    // Backend: once escrow is released an existing review is immutable (409 REVIEW_LOCKED / ESCROW_ALREADY_RELEASED).
+    const reviewLocked = serverLocked || (escrowReleased && Boolean(review?.reviewed));
+    const lockedAccepted = serverLocked || escrowReleased || Boolean(review?.reviewed && review.deliverablesAccepted);
     const readOnly = reviewLocked || actions.upsertReview.isPending;
 
     const [overrides, setOverrides] = useState<{
@@ -76,6 +77,10 @@ export function CustomerHandoverReviewCard({
         accepted?: boolean;
         comment?: string;
     }>({});
+
+    if (query.isPending && !review) {
+        return <Card><LoadingState/></Card>;
+    }
 
     const overall = overrides.overall ?? (review?.reviewed ? (review.overallRating ?? 5) : 5);
     const dataQuality =
@@ -101,8 +106,15 @@ export function CustomerHandoverReviewCard({
             {
                 onSuccess: () => toast.show(t('capabilities.review.savedToast'), 'success'),
                 onError: error => {
-                    if ((error as { code?: unknown } | null)?.code === 'REVIEW_LOCKED') {
-                        toast.show(t('mobile.escrow.reviewLockedHint'), 'error');
+                    const code = (error as { code?: unknown } | null)?.code;
+                    if (code === 'REVIEW_LOCKED' || code === 'ESCROW_ALREADY_RELEASED') {
+                        setServerLocked(true);
+                        toast.show(
+                            code === 'ESCROW_ALREADY_RELEASED'
+                                ? t('mobile.sync.escrowReleasedLock')
+                                : t('mobile.escrow.reviewLockedHint'),
+                            'error',
+                        );
                         void invoices.refetch();
                         void query.refetch();
                         return;
@@ -179,7 +191,7 @@ export function CustomerHandoverReviewCard({
                 placeholder={t('capabilities.review.commentPlaceholder')}
                 value={comment}
                 onChangeText={val => setOverrides(prev => ({...prev, comment: val}))}
-                editable={!reviewLocked}
+                editable={!readOnly}
                 multiline
                 maxLength={1500}
             />

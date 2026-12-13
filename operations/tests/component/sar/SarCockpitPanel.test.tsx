@@ -127,7 +127,7 @@ describe('components/sar/SarCockpitPanel', () => {
         vi.stubGlobal('fetch', vi.fn(async () => json([])));
         renderCockpit();
         await waitFor(() => expect(screen.getByText('opsShared.sar.cockpit.emptyTitle')).toBeTruthy());
-        expect(screen.getByRole('link', {name: 'opsNav.assignedMissions'}).getAttribute('href')).toBe('/operations/assigned-missions');
+        expect(screen.getByRole('link', {name: 'operationsNav.assignedMissions'}).getAttribute('href')).toBe('/operations/assigned-missions');
     });
 
     it('renders mission cockpit, guides target selection before dispatch, confirms rescue dispatch & RTH, and respects read-only permissions', async () => {

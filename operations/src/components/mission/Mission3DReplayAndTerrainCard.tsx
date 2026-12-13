@@ -132,17 +132,9 @@ export function Mission3DReplayAndTerrainCard({
             <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-slate-50/70 px-4 py-3">
                 <div className="flex items-center gap-2.5">
                     <Compass size={17} className="text-uav-blue" />
-                    <div>
-                        <h3 id="mission-3d-replay-heading" className="m-0 text-sm font-bold text-foreground">
-                            {isEn ? '3D Flight Attitude HUD & Terrain Elevation Replay' : 'Tái hiện 3D Góc nghiêng (HUD) & Mặt cắt Địa hình đường bay'}
-                        </h3>
-                        <p className="m-0 text-xs text-muted">
-                            {missionCode ? `#${missionCode} · ` : ''}
-                            {isEn
-                                ? `${frames.length} telemetry frames · Total path ${formatNumber(Math.round(replay.totalDistanceMeters))} m`
-                                : `${frames.length} mẫu hành trình · Quãng đường ${formatNumber(Math.round(replay.totalDistanceMeters))} m`}
-                        </p>
-                    </div>
+                    <h3 id="mission-3d-replay-heading" className="m-0 text-sm font-bold text-foreground">
+                        {isEn ? '3D Flight Attitude HUD & Terrain Elevation Replay' : 'Tái hiện 3D Góc nghiêng (HUD) & Mặt cắt Địa hình đường bay'}
+                    </h3>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -193,21 +185,25 @@ export function Mission3DReplayAndTerrainCard({
                                     <Button
                                         size="sm"
                                         variant="outline"
-                                        leftIcon={playing ? <Pause size={13} /> : <Play size={13} />}
+                                        aria-label={playing ? (isEn ? 'Pause' : 'Tạm dừng') : isEn ? 'Replay 3D' : 'Phát lại 3D'}
+                                        title={playing ? (isEn ? 'Pause' : 'Tạm dừng') : isEn ? 'Replay 3D' : 'Phát lại 3D'}
+                                        className="h-8 w-8 p-0"
                                         onClick={() => setPlaying(v => !v)}
                                     >
-                                        {playing ? (isEn ? 'Pause' : 'Tạm dừng') : isEn ? 'Replay 3D' : 'Phát lại 3D'}
+                                        {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
                                     </Button>
                                     <Button
                                         size="sm"
                                         variant="outline"
-                                        leftIcon={<RotateCcw size={13} />}
+                                        aria-label={isEn ? 'Reset' : 'Đặt lại'}
+                                        title={isEn ? 'Reset' : 'Đặt lại'}
+                                        className="h-8 w-8 p-0"
                                         onClick={() => {
                                             setPlaying(false);
                                             setFrameIndex(0);
                                         }}
                                     >
-                                        {isEn ? 'Reset' : 'Đặt lại'}
+                                        <RotateCcw size={14} aria-hidden="true" />
                                     </Button>
                                     <button
                                         type="button"

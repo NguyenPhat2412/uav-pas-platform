@@ -536,10 +536,6 @@ describe('UavPanel, UavHealthAnalyticsSection & UavLifecyclePanel', () => {
             expect(screen.getAllByText('Matrice 350 RTK').length).toBeGreaterThan(0);
         });
 
-        // Toggle fleet 3D viewer off and on
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.close3d'}));
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.view3d'}));
-
         // Create UAV form
         fireEvent.click(screen.getByRole('button', {name: /opsAssets\.uav\.add/}));
         fireEvent.change(document.getElementById('uav-model')!, {target: {value: 'Mavic 3E'}});
@@ -556,7 +552,7 @@ describe('UavPanel, UavHealthAnalyticsSection & UavLifecyclePanel', () => {
         fireEvent.click(inspectBtns[0]);
 
         await waitFor(() => {
-            expect(screen.getByText('opsAssets.uav.overviewNote')).toBeTruthy();
+            expect(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.maintenance'})).toBeTruthy();
         });
 
         // Toggle drawer 3D viewer off
@@ -585,14 +581,11 @@ describe('UavPanel, UavHealthAnalyticsSection & UavLifecyclePanel', () => {
             expect(screen.getByText('opsAssets.uavLifecycle.success.station')).toBeTruthy();
         });
 
-        // Activity and Media tabs
+        // Activity tab
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.activity'}));
         await waitFor(() => {
             expect(screen.getByText(/Tech A/)).toBeTruthy();
         });
-
-        fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.media'}));
-        expect(screen.getByText('opsAssets.uav.mediaNote')).toBeTruthy();
     });
 
     it('covers UavLifecyclePanel error codes, stale reload retry, recover & permission branches', async () => {
@@ -767,8 +760,8 @@ describe('AdminFleetMapPanel, FleetMap, Mission3DReplayAndTerrainCard & MissionI
             expect(screen.getByText('Matrice 350 RTK')).toBeTruthy();
         });
 
-        // Refresh button
-        fireEvent.click(screen.getByRole('button', {name: 'admin.fleetMap.refresh'}));
+        // No redundant manual refresh button
+        expect(screen.queryByRole('button', {name: 'admin.fleetMap.refresh'})).toBeNull();
 
         // Search filter (no match then match)
         const searchInput = screen.getByPlaceholderText('admin.fleetMap.search');

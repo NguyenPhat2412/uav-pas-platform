@@ -244,7 +244,7 @@
         "REJECTED": "Cần bổ sung"
       },
       "providers": {
-        "pageTitle": "Duyệt đối tác KYC",
+        "pageTitle": "Duyệt đối tác",
         "subtitle": "Kiểm tra giấy tờ pháp lý, năng lực đội bay và phê duyệt đối tác.",
         "searchPlaceholder": "Tìm tên đội bay, MST, tỉnh thành…",
         "searchAria": "Tìm tên đội bay hoặc mã số thuế",

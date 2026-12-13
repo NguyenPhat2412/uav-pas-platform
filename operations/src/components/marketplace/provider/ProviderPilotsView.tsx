@@ -29,7 +29,7 @@ import type {
 } from '@/types/marketplace.types';
 
 const INPUT_CLASS =
-    'h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-primary';
+    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 export function ProviderPilotsView() {
     const {t} = useI18n();
@@ -144,11 +144,10 @@ export function ProviderPilotsView() {
     return (
         <ProviderStudioShell
             title={t('opsMarketplace.fleet.pilots.title')}
-            subtitle={t('opsMarketplace.fleet.subtitle')}
             activeResource="providerPilots"
         >
             {profileQuery.isLoading || pilotsQuery.isLoading ? (
-                <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
+                <div className="w-full space-y-[1rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {[1, 2, 3, 4].map(n => (
                             <div key={n} className="h-16 animate-pulse rounded-panel bg-slate-200/70"/>
@@ -188,10 +187,9 @@ export function ProviderPilotsView() {
                     </Button>
                 </div>
             ) : (
-                <div className="mx-auto max-w-6xl space-y-5">
-                    {/* Thanh lọc thẻ icon trạng thái Kỹ sư */}
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4" role="tablist">
+                <div className="w-full space-y-[1rem]">
+                    <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
+                        <div className="inline-flex w-fit flex-wrap items-center gap-[0.125rem] rounded-control bg-slate-200/70 p-[0.1875rem]" role="tablist">
                             {([
                                 {key: 'ALL' as const, icon: Users},
                                 {key: 'READY' as const, icon: CheckCircle2},
@@ -207,28 +205,24 @@ export function ProviderPilotsView() {
                                         role="tab"
                                         aria-selected={active}
                                         onClick={() => setFilter(item.key)}
-                                        className={`flex min-h-14 items-center justify-between gap-2 rounded-control border px-3.5 py-2.5 text-left transition-colors ${
+                                        className={`inline-flex cursor-pointer items-center gap-[0.375rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
                                             active
-                                                ? 'border-primary bg-uav-red-light text-primary'
-                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                                ? 'bg-card text-foreground shadow-xs'
+                                                : 'text-muted hover:text-foreground'
                                         }`}
                                     >
-                                        <span className="inline-flex items-center gap-2 min-w-0">
-                                            <Icon size={18} className={active ? 'text-primary' : 'text-slate-500'} aria-hidden="true"/>
-                                            <span className="line-clamp-2 break-words text-xs font-semibold leading-tight">
-                                                {t(`opsMarketplace.fleet.filter.${item.key}`)}
-                                            </span>
-                                        </span>
-                                        <strong className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-slate-900 shadow-2xs">
+                                        <Icon size={14} aria-hidden="true"/>
+                                        <span>{t(`opsMarketplace.fleet.filter.${item.key}`)}</span>
+                                        <span className="rounded-badge bg-slate-200/80 px-[0.375rem] py-[0.0625rem] text-[0.6875rem] font-semibold tabular-nums text-foreground">
                                             {counts[item.key]}
-                                        </strong>
+                                        </span>
                                     </button>
                                 );
                             })}
                         </div>
 
-                        <Button type="button" onClick={openAdd} className="min-h-11 whitespace-nowrap">
-                            <Plus size={15} className="mr-1 inline" aria-hidden="true"/>
+                        <Button type="button" size="sm" onClick={openAdd}>
+                            <Plus size={14} aria-hidden="true"/>
                             {t('opsMarketplace.fleet.pilots.add')}
                         </Button>
                     </div>
@@ -360,11 +354,11 @@ export function ProviderPilotsView() {
 
                     {/* Lưới thẻ icon trạng thái Kỹ sư điều khiển */}
                     {filteredPilots.length === 0 ? (
-                        <div className="rounded-panel border border-dashed border-slate-300 bg-white p-8 text-center">
-                            <Users size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
-                            <p className="m-0 mt-2 text-sm text-slate-600">{t('opsMarketplace.fleet.pilots.empty')}</p>
-                            <Button type="button" className="mt-4" onClick={openAdd}>
-                                <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
+                        <div className="flex flex-col items-center justify-center gap-[0.625rem] rounded-panel border border-dashed border-border bg-transparent px-[1rem] py-[1.5rem] text-center">
+                            <Users size={20} className="text-slate-400" aria-hidden="true"/>
+                            <p className="m-0 text-[0.8125rem] text-slate-500">{t('opsMarketplace.fleet.pilots.empty')}</p>
+                            <Button type="button" size="sm" variant="outline" onClick={openAdd}>
+                                <Plus size={13} aria-hidden="true"/>
                                 {t('opsMarketplace.fleet.pilots.add')}
                             </Button>
                         </div>

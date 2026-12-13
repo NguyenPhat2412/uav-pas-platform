@@ -62,7 +62,6 @@ export function MarketplaceEmptyPanel({
     detail,
     hasFilter,
     onClearFilter,
-    onRefresh,
 }: {
     icon?: ReactNode;
     title: string;
@@ -89,17 +88,6 @@ export function MarketplaceEmptyPanel({
                     className="mt-2 whitespace-nowrap"
                 >
                     {t('adminCommerce.marketplace.clearFilter')}
-                </Button>
-            ) : onRefresh ? (
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={onRefresh}
-                    leftIcon={<RefreshCw size={14} aria-hidden="true"/>}
-                    className="mt-2 whitespace-nowrap"
-                >
-                    {t('adminCommerce.marketplace.refresh')}
                 </Button>
             ) : null}
         </div>
@@ -154,13 +142,14 @@ export function MarketplacePagination({
 }) {
     const {t} = useI18n();
     const totalPages = Math.max(1, Math.ceil(totalElements / Math.max(1, size)));
-    if (totalElements <= size && page === 0) return null;
+    if (totalElements === 0 && page === 0) return null;
+    const from = Math.min(totalElements, page * size + 1);
+    const to = Math.min(totalElements, (page + 1) * size);
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3 text-xs text-muted tabular-nums">
+        <div className="flex items-center justify-between gap-3 border-t border-border/70 py-2.5 text-xs text-muted tabular-nums">
             <span className="whitespace-nowrap">
-                {t('adminCommerce.marketplace.totalItems', {count: totalElements})} ·{' '}
-                {t('adminCommerce.marketplace.pageOf', {page: page + 1, total: totalPages})}
+                {from}–{to} / {totalElements}
             </span>
             <div className="flex items-center gap-1.5">
                 <Button
@@ -168,22 +157,27 @@ export function MarketplacePagination({
                     size="sm"
                     variant="outline"
                     disabled={page <= 0}
+                    aria-label={t('adminCommerce.marketplace.prevPage')}
+                    title={t('adminCommerce.marketplace.prevPage')}
                     onClick={() => onPageChange(page - 1)}
-                    leftIcon={<ChevronLeft size={14} aria-hidden="true"/>}
-                    className="whitespace-nowrap"
+                    className="h-7 w-7 shrink-0 px-0"
                 >
-                    {t('adminCommerce.marketplace.prevPage')}
+                    <ChevronLeft size={14} aria-hidden="true"/>
                 </Button>
+                <span className="min-w-[3.5rem] text-center font-medium text-foreground">
+                    {page + 1} / {totalPages}
+                </span>
                 <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     disabled={page + 1 >= totalPages}
+                    aria-label={t('adminCommerce.marketplace.nextPage')}
+                    title={t('adminCommerce.marketplace.nextPage')}
                     onClick={() => onPageChange(page + 1)}
-                    rightIcon={<ChevronRight size={14} aria-hidden="true"/>}
-                    className="whitespace-nowrap"
+                    className="h-7 w-7 shrink-0 px-0"
                 >
-                    {t('adminCommerce.marketplace.nextPage')}
+                    <ChevronRight size={14} aria-hidden="true"/>
                 </Button>
             </div>
         </div>

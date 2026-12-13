@@ -111,7 +111,7 @@ export function GoogleSignInButton({onCredential, disabled = false, text = 'sign
                     shape: 'rectangular',
                     logo_alignment: 'center',
                     locale,
-                    width: Math.min(400, Math.max(140, slotWidth || 188)),
+                    width: Math.min(400, Math.max(140, slotWidth || 200)),
                 });
                 setReady(true);
             })
@@ -126,7 +126,10 @@ export function GoogleSignInButton({onCredential, disabled = false, text = 'sign
     // Render Google's official button visibly once GIS is ready (avoiding opacity-hack iframe occlusion);
     // force light color-scheme so Chromium never composites the cross-origin GIS iframe on a dark surface.
     return (
-        <div className={`relative h-10 w-full overflow-hidden rounded-control bg-white [color-scheme:light] ${disabled ? 'pointer-events-none opacity-50' : ''}`}>
+        <div
+            style={{colorScheme: 'light'}}
+            className={`relative h-10 w-full overflow-hidden rounded-control bg-white [color-scheme:light] [&_iframe]:[color-scheme:light] ${disabled ? 'pointer-events-none opacity-50' : ''}`}
+        >
             {!ready && (
                 <button
                     type="button"

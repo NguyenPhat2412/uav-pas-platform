@@ -116,7 +116,7 @@ describe('MobileMission3DReplayCard & MobileMissionInspectionReportCard', () => 
 
         // Operations portal with unsafe terrain clearance
         renderWithProviders(<MobileMission3DReplayCard missionId={42} portal="operations"/>);
-        expect(screen.getByText(/Bay quá thấp/)).toBeTruthy();
+        expect(screen.getByText(/8 m/)).toBeTruthy();
     });
 
     test('InspectionReportCard: loading, empty, customer/operations share & pin press', () => {

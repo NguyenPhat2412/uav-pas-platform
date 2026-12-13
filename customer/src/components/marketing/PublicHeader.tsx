@@ -96,7 +96,7 @@ export function PublicHeader() {
                 </Link>
                 {multiPortal ? (
                     <div
-                        className="inline-flex shrink-0 items-center gap-1 rounded-control border border-slate-200 bg-slate-100/90 p-1"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-control bg-slate-100/90 p-1"
                         aria-label={t('shell.portalSwitcher.ariaLabel')}
                     >
                         {canUsePortal(user.role, 'admin') && (

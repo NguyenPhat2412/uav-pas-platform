@@ -11,8 +11,8 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect} from 'react';
 import {
-    Bot, CreditCard, GraduationCap, LayoutDashboard, PanelLeftClose,
-    PanelLeftOpen, Server, Settings2, ShieldCheck, Users, X,
+    Bot, CreditCard, GraduationCap, LayoutDashboard,
+    Server, Settings2, ShieldCheck, Users, X,
 } from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -25,7 +25,6 @@ import {ADMIN_SIDEBAR_GROUPS, ADMIN_SIDEBAR_ROUTES, ADMIN_SIDEBAR_SUBGROUPS, res
 import {cn} from '@/lib/utils';
 import {ADMIN_RECENT_PAGES_KEY, rememberRecentPage} from '@/lib/recent-pages';
 import {FoldingNavGroup, FoldingSubNavGroup, foldedLinkClass, foldedSubLinkClass, useFoldedNavGroups} from '@/components/layout/FoldingNavGroup';
-import {WorkspaceTabs} from '@/components/layout/WorkspaceTabs';
 import {UnsavedChangesContext, useWorkspaceTabs} from '@/hooks/useWorkspaceTabs';
 
 const nav = ADMIN_SIDEBAR_ROUTES;
@@ -50,7 +49,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
     const pathname = usePathname();
     const {can, permissionsReady} = useAuth();
     const {t} = useI18n();
-    const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, menuButton, rail, navList} =
+    const {open, setOpen, railCollapsed, menuButton, rail, navList} =
         useSidebarController('uav_sidebar_collapsed');
     const flyout = useCollapsedNavFlyout(railCollapsed);
 
@@ -92,12 +91,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
         };
     });
     const workspaceTabs = useWorkspaceTabs({storageKey: TABS_KEY, pinnedHref: HOME, activeHref, pathname});
-    const describeTab = (href: string) => {
-        const item = visibleNav.find(entry => entry.href === href);
-        return item && {label: getNavLabel(item), icon: item.icon};
-    };
     const brandLabel = `UAV PAS · ${t('shell.adminTitle')}`;
-    const toggleLabel = `${railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')} (${shortcut})`;
 
     const renderUnreadPill = () => (
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white tabular-nums">
@@ -107,7 +101,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
     );
 
     return (
-        <div className="flex min-h-dvh bg-background text-foreground">
+        <div className="flex min-h-dvh bg-[var(--uav-sidebar-bg)] text-foreground">
             <a
                 className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
                 href="#workspace"
@@ -118,53 +112,40 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                 ref={rail}
                 id="portal-navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col border-r border-border bg-card py-2.5 transition-[width,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[64px] px-1.5' : 'w-[min(280px,85vw)] px-2.5 lg:w-[256px]',
-                    open ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
+                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col bg-[var(--uav-sidebar-bg)] py-[0.625rem] text-white transition-[width,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
+                    railCollapsed ? 'w-[3.75rem] px-[0.375rem]' : 'w-[min(17rem,85vw)] px-[0.625rem] lg:w-[15rem]',
+                    open ? 'translate-x-0 shadow-2xl' : 'invisible pointer-events-none -translate-x-full lg:visible lg:pointer-events-auto lg:translate-x-0',
                 )}
             >
-                <div className={cn('mb-2 flex items-center border-b border-slate-100 pb-2', railCollapsed ? 'flex-col justify-center gap-1.5' : 'justify-between gap-1.5')}>
+                <div className={cn('mb-[0.5rem] flex items-center border-b border-white/10 pb-[0.5rem]', railCollapsed ? 'flex-col justify-center gap-[0.375rem]' : 'justify-between gap-[0.375rem]')}>
                     <Link
                         href="/admin/dashboard"
-                        className={cn('flex items-center gap-2 p-0 min-w-0', railCollapsed && 'justify-center')}
+                        className={cn('flex items-center gap-[0.5rem] p-0 min-w-0', railCollapsed && 'justify-center')}
                         onClick={() => setOpen(false)}
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('admin-brand', brandLabel)}
                     >
-                        <span className="flex items-center justify-center bg-white p-0.5 rounded-control border border-rose-100 shadow-xs overflow-hidden shrink-0">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[26px] h-[26px] object-contain"/>
+                        <span className="flex items-center justify-center bg-white p-[0.125rem] rounded-control shadow-xs overflow-hidden shrink-0">
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={24} height={24} className="w-[1.5rem] h-[1.5rem] object-contain"/>
                         </span>
                         {!railCollapsed && (
                             <span className="flex flex-col leading-tight truncate">
-                                <strong className="text-[13.5px] font-bold text-slate-800 truncate">UAV PAS</strong>
-                                <small className="text-[10.5px] text-slate-500 font-medium truncate">{t('shell.adminTitle')}</small>
+                                <strong className="text-[0.8125rem] font-bold text-white truncate">UAV PAS</strong>
+                                <small className="text-[0.6875rem] text-white/75 font-medium truncate">{t('shell.adminTitle')}</small>
                             </span>
                         )}
                     </Link>
                     <button
                         type="button"
-                        className="hidden lg:inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-control border border-[#ab2523]/20 bg-[#ab2523]/5 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 transition-colors cursor-pointer"
-                        onClick={toggleCollapsed}
-                        aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
-                        aria-keyshortcuts="Control+B Meta+B"
-                        title={railCollapsed ? undefined : toggleLabel}
-                        {...flyout.tooltipTriggerProps('admin-toggle', toggleLabel)}
-                    >
-                        {railCollapsed ? <PanelLeftOpen size={14}/> : <PanelLeftClose size={14}/>}
-                    </button>
-                    <button
-                        type="button"
-                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border text-slate-600 hover:bg-slate-100"
+                        className="rail-close lg:hidden inline-flex h-[2rem] w-[2rem] shrink-0 items-center justify-center rounded-control text-white/85 hover:bg-white/10"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
-                        <X size={16}/>
+                        <X size={15}/>
                     </button>
                 </div>
-                <div className="mb-2 space-y-2 border-b border-slate-100 pb-2.5 md:hidden">
-                    <PortalSwitcher currentPortal="admin" variant="drawer"/>
-                    <HeaderSearch variant="drawer" items={searchItems}/>
-                    <LanguageSwitcher variant="compact" className="sm:hidden"/>
+                <div className="mb-[0.5rem] border-b border-white/10 pb-[0.625rem] md:hidden">
+                    <HeaderSearch variant="drawer" tone="dark" items={searchItems}/>
                 </div>
                 <nav ref={navList} aria-label={t('shell.adminSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-1.5' : 'gap-0.5')}>
                     {navGroups.map(group => {
@@ -202,7 +183,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                                     onNavigate={() => setOpen(false)}
                                     badge={groupHasUnreadSupport ? (
                                         <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
-                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"/>
+                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-zinc-300 opacity-75"/>
                                             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary"/>
                                         </span>
                                     ) : undefined}
@@ -248,6 +229,10 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                         );
                     })}
                 </nav>
+                <div className="mt-2 shrink-0 space-y-1.5 border-t border-white/10 pt-2">
+                    <PortalSwitcher currentPortal="admin" variant="sidebar" collapsed={railCollapsed}/>
+                    <LanguageSwitcher tone="dark" placement="up" align="left" iconOnly={railCollapsed} className="w-full"/>
+                </div>
                 <CollapsedNavFlyoutPortal controller={flyout} onNavigate={() => setOpen(false)}/>
             </aside>
             {open && (
@@ -257,7 +242,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                     onClick={() => setOpen(false)}
                 />
             )}
-            <div className="flex min-w-0 flex-1 flex-col" inert={open}>
+            <div className="flex min-w-0 flex-1 flex-col bg-[var(--uav-sidebar-bg)]" inert={open}>
                 <div className="sticky top-0 z-30">
                     <AdminShellHeader
                         menuButton={menuButton}
@@ -269,16 +254,16 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                         getNavLabel={getNavLabel}
                         getSubGroupLabel={getSubGroupLabel}
                     />
-                    <WorkspaceTabs tabs={workspaceTabs.tabs} activeHref={activeHref} pinnedHref={HOME} dirtyHref={workspaceTabs.dirtyHref}
-                                   describe={describeTab} onClose={workspaceTabs.close} onCloseOthers={workspaceTabs.closeOthers}/>
                 </div>
-                <WelcomeBack/>
-                <main id="workspace" className="flex w-full flex-1 flex-col gap-4 pb-20 outline-none lg:pr-16" tabIndex={-1}>
-                    <UnsavedChangesContext.Provider value={workspaceTabs.reportDirty}>{children}</UnsavedChangesContext.Provider>
-                </main>
-                <AdminSupportQuickDock hideLauncher/>
-                <AssistantWidget portal="ADMIN" hideLauncher/>
-                <UnifiedFloatingLauncher/>
+                <div className="flex min-w-0 flex-1 flex-col bg-background lg:mr-[0.5rem] lg:rounded-t-[0.875rem] overflow-x-clip">
+                    <WelcomeBack/>
+                    <main id="workspace" className="flex w-full flex-1 flex-col gap-[1rem] bg-white pb-20 outline-none lg:pr-[3.5rem]" tabIndex={-1}>
+                        <UnsavedChangesContext.Provider value={workspaceTabs.reportDirty}>{children}</UnsavedChangesContext.Provider>
+                    </main>
+                    <AdminSupportQuickDock hideLauncher/>
+                    <AssistantWidget portal="ADMIN" hideLauncher/>
+                    <UnifiedFloatingLauncher/>
+                </div>
             </div>
         </div>
     );

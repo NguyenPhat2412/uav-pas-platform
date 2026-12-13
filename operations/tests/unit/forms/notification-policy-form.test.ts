@@ -99,6 +99,9 @@ describe('forms/notification-policy-form', () => {
         // Operations portal routes
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'SAR'})).toBe('/operations/sar-cockpit');
         expect(resolveNotificationPortalHref('operations', {referenceType: 'MISSION', referenceId: 42})).toBe('/operations/missions/42');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'MISSION'})).toBe('/operations/assigned-missions');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'PERMIT'})).toBe('/operations/assigned-missions');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'AIRSPACE'})).toBe('/operations/sar-cockpit');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'MAINTENANCE'})).toBe('/operations/maintenance');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'SYSTEM'})).toBe('/operations/notifications');
 

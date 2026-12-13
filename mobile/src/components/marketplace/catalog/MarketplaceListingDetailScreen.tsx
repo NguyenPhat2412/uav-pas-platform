@@ -44,8 +44,9 @@ export function MarketplaceListingDetailScreen() {
     const pathname = usePathname();
     const insets = useSafeAreaInsets();
     const {slug} = useLocalSearchParams<{ slug: string }>();
+    const validSlug = Boolean(slug?.trim());
     const isFocused = pathname === `/customer/marketplace/${slug}`;
-    const query = usePublicListingDetail(slug);
+    const query = usePublicListingDetail(validSlug ? slug : undefined);
     const [unitsInput, setUnitsInput] = useState('');
     const [scrolledPastHero, setScrolledPastHero] = useState(false);
     const [pullRefreshing, setPullRefreshing] = useState(false);
@@ -58,6 +59,17 @@ export function MarketplaceListingDetailScreen() {
     const listing = query.data?.listing;
     const reviews = query.data?.reviews ?? [];
 
+    if (!validSlug) {
+        return (
+            <Screen>
+                <ErrorState
+                    message={t('mobile.sync.invalidLinkError')}
+                    retryLabel={t('mobile.sync.goBackBtn')}
+                    onRetry={() => router.back()}
+                />
+            </Screen>
+        );
+    }
     if (query.isPending) {
         return <Screen><LoadingState label={t('services.loading')}/></Screen>;
     }
@@ -74,15 +86,15 @@ export function MarketplaceListingDetailScreen() {
     }
 
     const minUnits = Number(listing.minBookingUnits || 1);
-    const parsedUnits = unitsInput.trim() === '' ? minUnits : Number(unitsInput);
-    const effectiveUnits = Number.isFinite(parsedUnits) && parsedUnits >= minUnits ? parsedUnits : minUnits;
+    const parsedUnits = unitsInput.trim() === '' ? minUnits : Number(unitsInput.replace(',', '.'));
+    const effectiveUnits = Number.isFinite(parsedUnits) && parsedUnits >= minUnits
+        ? Math.min(10_000, parsedUnits)
+        : minUnits;
     const subtotal = estimateBookingSubtotal(Number(listing.basePriceVnd), effectiveUnits, minUnits);
     const securityDeposit = Number(listing.securityDepositVnd ?? 0);
     const unitLabel = pricingUnitLabel(listing.pricingModel);
-    const providerSlug = listing.providerSlug?.trim() || null;
-    const openProviderStorefront = providerSlug
-        ? () => router.push({pathname: '/customer/providers/[slug]', params: {slug: providerSlug}})
-        : undefined;
+    // Provider identities are anonymized platform-wide (backend /public/marketplace/providers/:slug returns 404 PROVIDER_ANONYMIZED).
+    const openProviderStorefront = undefined;
     const listingReviewCount = Number(listing.reviewCount ?? 0);
     const partnerReviewCount = Number(listing.providerBadge?.reviewCount ?? 0);
     const heroRatingLabel = listingReviewCount > 0

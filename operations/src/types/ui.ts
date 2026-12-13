@@ -93,6 +93,10 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 export interface LanguageSwitcherProps {
     variant?: 'pill' | 'dropdown' | 'compact';
     className?: string;
+    tone?: 'light' | 'dark';
+    placement?: 'down' | 'up';
+    align?: 'left' | 'right';
+    iconOnly?: boolean;
 }
 
 export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>, FieldLabelMarkProps {

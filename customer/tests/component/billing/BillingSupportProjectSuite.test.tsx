@@ -264,10 +264,13 @@ describe('ProjectSubscriptionsSection & ProjectZoneMapPreview', () => {
         fireEvent.click(screen.getByRole('button', {name: 'common.save'}));
         await waitFor(() => expect(h.updateSubMutate).toHaveBeenCalledTimes(3));
 
-        // Cancel triggers 404 error alert
+        // Cancel opens inline confirmation, then confirming triggers 404 error alert
         h.cancelSubMutate.mockRejectedValueOnce(new ApiError(404, 'Not Found', 'nope'));
         fireEvent.click(screen.getAllByRole('button', {name: 'marketplaceShop.cancelSubAction'})[0]);
-        await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+        const confirmButtons = screen.getAllByRole('button', {name: 'marketplaceShop.cancelSubAction'});
+        fireEvent.click(confirmButtons[confirmButtons.length - 1]);
+        await waitFor(() => expect(h.cancelSubMutate).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(screen.getByText('marketplaceShop.bookingApiUnavailable')).toBeTruthy());
     });
 
     it('renders ProjectZoneMapPreview for null, polygon GeoJSON, and point GeoJSON', async () => {
@@ -468,12 +471,12 @@ describe('PublicSupportChatPanel, StartForm, StatusRow, Launcher & ZaloBrandIcon
         fireEvent.click(screen.getByRole('button', {name: 'Gói cước'}));
         expect(onSelectTopicChip).toHaveBeenCalled();
 
+        // Prefilled user sees compact identity summary -> click edit icon to reveal inputs
+        fireEvent.click(screen.getByRole('button', {name: 'Sửa thông tin liên hệ'}));
         fireEvent.change(screen.getByLabelText(/Họ và tên/), {target: {value: 'Bình'}});
-        fireEvent.change(screen.getByLabelText(/Email hoặc SĐT/), {target: {value: 'b@x.vn'}});
-        fireEvent.change(screen.getByLabelText(/Đơn vị/), {target: {value: 'EVN'}});
-        fireEvent.change(screen.getByLabelText(/Chủ đề/), {target: {value: 'PRICING_PLAN'}});
+        fireEvent.change(screen.getByLabelText(/Email \/ SĐT/), {target: {value: 'b@x.vn'}});
         fireEvent.change(screen.getByLabelText(/Tin nhắn hỗ trợ/), {target: {value: 'Xin báo giá'}});
-        expect(onStartDraftChange).toHaveBeenCalledTimes(5);
+        expect(onStartDraftChange).toHaveBeenCalledTimes(3);
 
         fireEvent.submit(screen.getByLabelText(/Họ và tên/).closest('form')!);
         expect(onCreateSubmit).toHaveBeenCalled();

@@ -4,17 +4,12 @@ import {useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {
-    BarChart3,
     CloudSun,
-    CreditCard,
     FolderKanban,
     PackageSearch,
     Plane,
     PlaneTakeoff,
-    ReceiptText,
     Search,
-    Store,
-    type LucideIcon,
 } from 'lucide-react';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {MarketplaceListingCard} from '@/components/marketplace/catalog/MarketplaceListingCard';
@@ -73,15 +68,6 @@ function CustomerShopeeHomeBody() {
             ? t('marketplaceShop.homeFlyable')
             : t('marketplaceShop.homeCaution')
         : '—';
-
-    const quickItems: { href: string; label: string; icon: LucideIcon }[] = [
-        {href: '/customer/services', label: t('marketplaceShop.homeShop'), icon: Store},
-        {href: '/customer/projects', label: t('marketplaceShop.homeProjects'), icon: FolderKanban},
-        {href: '/customer/missions', label: t('marketplaceShop.homeOrders'), icon: ReceiptText},
-        {href: '/customer/weather', label: t('marketplaceShop.homeWeather'), icon: CloudSun},
-        {href: '/customer/billing', label: t('marketplaceShop.homeBilling'), icon: CreditCard},
-        {href: '/customer/dashboard/analytics', label: t('marketplaceShop.homeViewDetails'), icon: BarChart3},
-    ];
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -187,28 +173,6 @@ function CustomerShopeeHomeBody() {
 
             {/* Hero Carousel + Project Subscription Card */}
             <CustomerShopHeroBanner/>
-
-            {/* 6-Icon Quick Access Grid */}
-            <section className="grid grid-cols-3 gap-2 rounded-panel border border-slate-200 bg-card p-3 sm:grid-cols-6">
-                {quickItems.map(item => {
-                    const Icon = item.icon;
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            title={item.label}
-                            className="group flex min-h-16 min-w-0 flex-col items-center justify-center gap-1.5 rounded-control px-1 py-1.5 text-center transition-transform duration-150 hover:bg-slate-50 active:scale-[0.97] motion-reduce:transition-none"
-                        >
-                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-uav-red-light text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                                <Icon size={19} strokeWidth={1.85} aria-hidden="true"/>
-                            </span>
-                            <span className="line-clamp-2 text-center text-[11px] leading-tight font-medium text-slate-700 sm:text-xs sm:leading-4">
-                                {item.label}
-                            </span>
-                        </Link>
-                    );
-                })}
-            </section>
 
             {/* Featured Services Grid (4 States) */}
             <section className="space-y-3">

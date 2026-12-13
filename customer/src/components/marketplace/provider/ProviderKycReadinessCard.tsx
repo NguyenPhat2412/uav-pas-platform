@@ -5,14 +5,6 @@ import {verificationStatusLabel} from '@/forms/marketplace-forms';
 import {kycReadiness} from '@/forms/provider-kyc';
 import type {ProviderProfile, ProviderType, ProviderVerificationStatus} from '@/types/marketplace.types';
 
-const STATUS_HINT: Record<ProviderVerificationStatus, string> = {
-    DRAFT: 'Hoàn tất 3 bước bên dưới rồi gửi duyệt để bắt đầu nhận đơn.',
-    PENDING_REVIEW: 'Ban quản trị đang đối chiếu giấy tờ. Bạn sẽ nhận thông báo khi có kết quả.',
-    VERIFIED: 'Đội bay đã được xác minh và có thể nhận đơn từ nền tảng.',
-    REJECTED: 'Hồ sơ cần bổ sung. Xem lý do bên dưới, nộp lại giấy tờ bị từ chối rồi gửi duyệt lại.',
-    SUSPENDED: 'Tài khoản đối tác đang tạm ngưng. Vui lòng xem ghi chú và liên hệ Ban quản trị.',
-};
-
 /** Provider verification status banner: status, reviewer note, and required-document count. */
 export function ProviderKycReadinessCard({
     profile,
@@ -48,7 +40,6 @@ export function ProviderKycReadinessCard({
                     Giấy tờ bắt buộc: {readiness.done}/{readiness.total}
                 </span>
             </div>
-            <p className="m-0 text-xs text-slate-600">{STATUS_HINT[status]}</p>
             {profile?.reviewNote && (
                 <p className="m-0 text-xs font-semibold text-danger">Ghi chú thẩm định: {profile.reviewNote}</p>
             )}

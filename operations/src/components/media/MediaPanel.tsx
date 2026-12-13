@@ -95,7 +95,7 @@ export function MediaPanel() {
             </form>}
         <ErrorNotice error={upload.error || confirm.error || open.error}/>
         <QueryState query={query}>
-            <div className="flex flex-wrap items-end gap-3 rounded-panel border border-border bg-card p-4 sm:px-6 sm:py-5"><Input label={t('opsAssets.media.search')} optional={false} aria-label={t('opsAssets.media.search')} placeholder={t('opsAssets.media.searchPlaceholder')}
+            <div className="flex flex-wrap items-end gap-3 bg-transparent pb-1"><Input label={t('opsAssets.media.search')} optional={false} aria-label={t('opsAssets.media.search')} placeholder={t('opsAssets.media.searchPlaceholder')}
                                                       value={search} onChange={event => setSearch(event.target.value)}/><select
                 aria-label={t('opsAssets.media.typeFilter')} className={selectClass} value={typeFilter}
                 onChange={event => setTypeFilter(event.target.value)}>

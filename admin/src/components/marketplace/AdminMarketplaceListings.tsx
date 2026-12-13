@@ -2,7 +2,6 @@
 
 import {useState} from 'react';
 import {Boxes, CheckCircle2, Clock, Layers, PauseCircle, Search, XCircle} from 'lucide-react';
-import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -77,14 +76,14 @@ export function AdminMarketplaceListings() {
 
     return (
         <div className="space-y-4">
-            <Card>
-                <CardHeader className="space-y-3 px-5 py-4">
+            <section className="space-y-4">
+                <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                            <h1 className="m-0 flex items-center gap-2 text-lg font-semibold text-on-surface">
                                 <Boxes size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span className="truncate">{t('adminCommerce.marketplace.listings.pageTitle')}</span>
-                            </CardTitle>
+                            </h1>
                         </div>
                         <label className="relative w-full sm:w-64">
                             <span className="sr-only">{t('adminCommerce.marketplace.listings.searchAria')}</span>
@@ -98,7 +97,7 @@ export function AdminMarketplaceListings() {
                                     setPage(0);
                                 }}
                                 placeholder={t('adminCommerce.marketplace.listings.searchPlaceholder')}
-                                className="h-9 w-full rounded-control border border-border bg-card pr-3 pl-8 text-xs font-medium text-foreground"
+                                className="h-9 w-full rounded-control border border-border bg-transparent pr-3 pl-8 text-xs font-medium text-foreground focus:bg-background"
                             />
                         </label>
                     </div>
@@ -111,9 +110,9 @@ export function AdminMarketplaceListings() {
                             setPage(0);
                         }}
                     />
-                </CardHeader>
+                </div>
 
-                <CardContent className="p-0">
+                <div>
                     {query.isLoading ? (
                         <MarketplaceCardListSkeleton rows={3}/>
                     ) : query.isError ? (
@@ -140,22 +139,35 @@ export function AdminMarketplaceListings() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`divide-y divide-border transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            {listings.map(item => (
-                                <ListingModerationRow
-                                    key={item.id}
-                                    item={item}
-                                    noteValue={noteById[item.id] ?? item.moderationNote ?? ''}
-                                    isFeatured={featuredById[item.id] ?? item.featured}
-                                    canModerate={canModerate}
-                                    isPending={moderate.isPending}
-                                    error={rowError?.id === item.id && selectedListingId !== item.id ? rowError.text : undefined}
-                                    onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
-                                    onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
-                                    onInspect={() => setSelectedListingId(item.id)}
-                                    onModerate={nextStatus => handleModerate(item, nextStatus)}
-                                />
-                            ))}
+                        <div className={`max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+                            <table className="w-full min-w-[780px] border-collapse bg-transparent text-left text-[13px]">
+                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th className="py-2.5 pr-3 pl-1">Dịch vụ</th>
+                                        <th className="px-3 py-2.5">Đối tác</th>
+                                        <th className="px-3 py-2.5">Đơn giá</th>
+                                        <th className="px-3 py-2.5">Trạng thái</th>
+                                        <th className="py-2.5 pr-1 pl-3 text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {listings.map(item => (
+                                        <ListingModerationRow
+                                            key={item.id}
+                                            item={item}
+                                            noteValue={noteById[item.id] ?? item.moderationNote ?? ''}
+                                            isFeatured={featuredById[item.id] ?? item.featured}
+                                            canModerate={canModerate}
+                                            isPending={moderate.isPending}
+                                            error={rowError?.id === item.id && selectedListingId !== item.id ? rowError.text : undefined}
+                                            onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
+                                            onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
+                                            onInspect={() => setSelectedListingId(item.id)}
+                                            onModerate={nextStatus => handleModerate(item, nextStatus)}
+                                        />
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     )}
                     <MarketplacePagination
@@ -164,8 +176,8 @@ export function AdminMarketplaceListings() {
                         totalElements={query.data?.totalElements ?? 0}
                         onPageChange={setPage}
                     />
-                </CardContent>
-            </Card>
+                </div>
+            </section>
 
             {selectedListing && (
                 <ListingModerationDrawer

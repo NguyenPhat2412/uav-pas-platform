@@ -3,7 +3,7 @@ import {beforeEach, describe, expect, test, vi} from 'vitest';
 import {fireEvent, screen} from '@testing-library/react';
 import {FleetMaintenanceScreen} from '@/components/uav/FleetMaintenanceScreen';
 import {renderWithProviders} from '../_setup/render';
-import {failed, loading, m, mutations, q} from '../_setup/query';
+import {failed, loading, m, q} from '../_setup/query';
 import {simState} from '../_setup/fixtures';
 import {router} from '../_setup/native-mocks';
 import {authState, resetAuth} from '../_setup/auth-mock';

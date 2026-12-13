@@ -8,6 +8,7 @@ import {ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {useMyProviderFleet, useMyProviderProfile, useProviderFleetActions} from '@/hooks/useMarketplace';
 import {EQUIPMENT_CATEGORY_OPTIONS, extractActionableError, initialEquipmentForm, initialUavForm} from '@/forms/marketplace-forms';
+import {displayLabel} from '@/lib/presentation';
 import type {ProviderEquipmentCategory} from '@/types/marketplace.types';
 
 const INPUT_CLASS = 'h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary';
@@ -89,63 +90,82 @@ export default function ProviderFleetView() {
                 </div>
             ) : (
                 <div className="mx-auto max-w-6xl space-y-6">
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
-                                    <Plane size={18} className="text-primary" aria-hidden="true"/>
-                                    Tàu bay UAV sở hữu ({uavs.length})
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        <section className="overflow-hidden rounded-panel border border-slate-200 bg-white">
+                            <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
+                                <h2 className="m-0 flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                                    <Plane size={16} className="text-primary" aria-hidden="true"/>
+                                    Tàu bay UAV ({uavs.length})
                                 </h2>
-                                <Button type="button" onClick={() => openModal('uav')}>
-                                    <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
-                                    Thêm tàu bay
+                                <Button type="button" onClick={() => openModal('uav')} aria-label="Thêm tàu bay" title="Thêm tàu bay" className="h-8 w-8 p-0">
+                                    <Plus size={15} aria-hidden="true"/>
                                 </Button>
                             </div>
 
                             {uavs.length === 0 ? (
-                                <p className="m-0 text-xs text-slate-500">Chưa có tàu bay UAV nào được đăng ký.</p>
+                                <p className="m-0 p-4 text-xs text-slate-500">Chưa có tàu bay UAV nào được đăng ký.</p>
                             ) : (
-                                <ul className="m-0 list-none divide-y divide-slate-100 p-0">
-                                    {uavs.map(uav => (
-                                        <li key={uav.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                                            <div>
-                                                <strong className="font-bold text-slate-900">{uav.model}</strong>
-                                                <span className="ml-2 font-mono text-slate-500">SN: {uav.serialNumber}</span>
-                                                <span className="ml-2 text-slate-400">({uav.manufacturer})</span>
-                                            </div>
-                                            <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800">{uav.status}</span>
-                                        </li>
-                                    ))}
-                                </ul>
+                                <div className="max-h-[calc(100dvh-260px)] overflow-auto">
+                                    <table className="w-full border-collapse text-left text-xs">
+                                        <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] text-slate-500">
+                                            <tr>
+                                                <th className="px-3.5 py-2 font-bold">Model</th>
+                                                <th className="px-3.5 py-2 font-bold">Số Serial</th>
+                                                <th className="px-3.5 py-2 font-bold">Hãng</th>
+                                                <th className="px-3.5 py-2 text-right font-bold">Trạng thái</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {uavs.map(uav => (
+                                                <tr key={uav.id} className="hover:bg-slate-50/70">
+                                                    <td className="px-3.5 py-2 font-bold text-slate-900">{uav.model}</td>
+                                                    <td className="px-3.5 py-2 font-mono text-slate-600">{uav.serialNumber}</td>
+                                                    <td className="px-3.5 py-2 text-slate-500">{uav.manufacturer}</td>
+                                                    <td className="px-3.5 py-2 text-right">
+                                                        <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-800">{displayLabel(uav.status)}</span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </section>
 
-                        <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
-                                    <Cpu size={18} className="text-slate-700" aria-hidden="true"/>
-                                    Cảm biến & Thiết bị chuyên dụng ({equipment.length})
+                        <section className="overflow-hidden rounded-panel border border-slate-200 bg-white">
+                            <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
+                                <h2 className="m-0 flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                                    <Cpu size={16} className="text-slate-700" aria-hidden="true"/>
+                                    Cảm biến & Thiết bị ({equipment.length})
                                 </h2>
-                                <Button type="button" variant="secondary" onClick={() => openModal('equipment')}>
-                                    <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
-                                    Thêm thiết bị
+                                <Button type="button" variant="secondary" onClick={() => openModal('equipment')} aria-label="Thêm thiết bị" title="Thêm thiết bị" className="h-8 w-8 p-0">
+                                    <Plus size={15} aria-hidden="true"/>
                                 </Button>
                             </div>
 
                             {equipment.length === 0 ? (
-                                <p className="m-0 text-xs text-slate-500">Chưa có thiết bị hoặc phụ kiện nào.</p>
+                                <p className="m-0 p-4 text-xs text-slate-500">Chưa có thiết bị hoặc phụ kiện nào.</p>
                             ) : (
-                                <ul className="m-0 list-none divide-y divide-slate-100 p-0">
-                                    {equipment.map(eq => (
-                                        <li key={eq.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                                            <div>
-                                                <strong className="font-bold text-slate-900">{eq.name}</strong>
-                                                <span className="ml-2 text-slate-500">({EQUIPMENT_CATEGORY_OPTIONS.find(c => c.value === eq.type)?.label ?? eq.type})</span>
-                                            </div>
-                                            <span className="font-semibold text-slate-700">Khả dụng: {eq.availableQuantity}/{eq.quantity}</span>
-                                        </li>
-                                    ))}
-                                </ul>
+                                <div className="max-h-[calc(100dvh-260px)] overflow-auto">
+                                    <table className="w-full border-collapse text-left text-xs">
+                                        <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] text-slate-500">
+                                            <tr>
+                                                <th className="px-3.5 py-2 font-bold">Thiết bị</th>
+                                                <th className="px-3.5 py-2 font-bold">Nhóm</th>
+                                                <th className="px-3.5 py-2 text-right font-bold">Khả dụng</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {equipment.map(eq => (
+                                                <tr key={eq.id} className="hover:bg-slate-50/70">
+                                                    <td className="px-3.5 py-2 font-bold text-slate-900">{eq.name}</td>
+                                                    <td className="px-3.5 py-2 text-slate-500">{EQUIPMENT_CATEGORY_OPTIONS.find(c => c.value === eq.type)?.label ?? eq.type}</td>
+                                                    <td className="px-3.5 py-2 text-right font-semibold tabular-nums text-slate-700">{eq.availableQuantity}/{eq.quantity}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </section>
                     </div>

@@ -200,7 +200,7 @@ describe('TrainingPlayerStage branch coverage', () => {
         const {rerender} = render(
             <TrainingCompletionControl lesson={makeLesson({completed: true})} saving={false} onComplete={onComplete} />,
         );
-        expect(screen.getByText('Đã hoàn thành')).toBeTruthy();
+        expect(screen.getByLabelText('Đã hoàn thành')).toBeTruthy();
 
         // Non-manual SLIDES
         rerender(
@@ -226,19 +226,19 @@ describe('TrainingPlayerStage branch coverage', () => {
                 onComplete={onComplete}
             />,
         );
-        fireEvent.click(screen.getByText('Đánh dấu đã xem'));
+        fireEvent.click(screen.getByRole('button', {name: 'Đánh dấu đã xem'}));
         expect(onComplete).toHaveBeenCalledTimes(1);
 
         rerender(
             <TrainingCompletionControl lesson={makeLesson({type: 'DOCUMENT', completed: false})} saving={false} onComplete={onComplete} />,
         );
-        expect(screen.getByText('Đánh dấu đã đọc')).toBeTruthy();
+        expect(screen.getByRole('button', {name: 'Đánh dấu đã đọc'})).toBeTruthy();
 
         // Unknown type fallback label
         rerender(
             <TrainingCompletionControl lesson={makeLesson({type: 'ARTICLE', completed: false})} saving={false} onComplete={onComplete} />,
         );
-        expect(screen.getByText('Đánh dấu hoàn thành')).toBeTruthy();
+        expect(screen.getByRole('button', {name: 'Đánh dấu hoàn thành'})).toBeTruthy();
 
         // Nav buttons: prev/next enabled & disabled
         render(
@@ -249,7 +249,7 @@ describe('TrainingPlayerStage branch coverage', () => {
                 <TrainingPlayerNavButton href={null} direction="next" />
             </div>,
         );
-        expect(screen.getAllByText('Bài trước').length).toBe(2);
-        expect(screen.getAllByText('Bài tiếp').length).toBe(2);
+        expect(screen.getAllByLabelText('Bài trước').length).toBe(2);
+        expect(screen.getAllByLabelText('Bài tiếp').length).toBe(2);
     });
 });

@@ -27,7 +27,7 @@ import type {
 } from '@/types/marketplace.types';
 
 const INPUT_CLASS =
-    'h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-primary';
+    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 export function ProviderOnboardingView() {
     const {t} = useI18n();
@@ -36,11 +36,10 @@ export function ProviderOnboardingView() {
     return (
         <ProviderStudioShell
             title={t('opsMarketplace.onboarding.title')}
-            subtitle={t('opsMarketplace.onboarding.subtitle')}
             activeResource="providerOnboarding"
         >
             {profileQuery.isLoading ? (
-                <div className="mx-auto max-w-4xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
+                <div className="w-full space-y-[1rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="h-24 animate-pulse rounded-panel bg-slate-200/70"/>
                     <div className="h-14 animate-pulse rounded-panel bg-slate-200/70"/>
                     <div className="h-72 animate-pulse rounded-panel bg-slate-200/70"/>
@@ -132,8 +131,8 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
 
 
     return (
-        <div className="mx-auto max-w-4xl space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="w-full space-y-[1rem]">
+            <div className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-border bg-card px-[1rem] py-[0.875rem]">
                 <div className="flex items-start gap-3">
                     <span
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control ${
@@ -171,7 +170,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                                 {t(`opsMarketplace.studio.verification.${status}`)}
                             </span>
                         </div>
-                        <p className="m-0 mt-0.5 text-[13px] text-slate-600">
+                        <p className="m-0 mt-[0.125rem] text-[0.8125rem] text-muted">
                             {status === 'PENDING_REVIEW'
                                 ? t('opsMarketplace.onboarding.statusCard.pendingDesc')
                                 : status === 'VERIFIED'
@@ -219,7 +218,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             )}
 
             {step === 1 && (
-                <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 sm:p-6">
+                <section className="space-y-[1rem] rounded-panel border border-border bg-card p-[1rem]">
                     <div className="flex items-center gap-2">
                         <Building2 size={18} className="text-primary" aria-hidden="true"/>
                         <h2 className="m-0 text-base font-semibold text-slate-900">
@@ -301,7 +300,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                             </span>
                             <textarea
                                 rows={3}
-                                className="w-full rounded-control border border-slate-300 bg-white p-3 text-sm font-medium text-slate-900 outline-none focus:border-primary"
+                                className="w-full rounded-control border border-border-input bg-card p-[0.625rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
                                 value={form.bio ?? ''}
                                 onChange={e => setForm(s => ({...s, bio: e.target.value}))}
                                 placeholder={t('opsMarketplace.onboarding.fields.bioPlaceholder')}
@@ -351,7 +350,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             )}
 
             {step === 3 && (
-                <section className="space-y-5 rounded-panel border border-slate-200 bg-white p-5 sm:p-6">
+                <section className="space-y-5 bg-transparent pt-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="m-0 text-base font-semibold text-slate-900">
                             {t('opsMarketplace.onboarding.review.title')}
@@ -359,10 +358,11 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                         <button
                             type="button"
                             onClick={() => goTo(1)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-primary"
+                            aria-label={t('opsMarketplace.onboarding.review.edit')}
+                            title={t('opsMarketplace.onboarding.review.edit')}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-600 hover:border-primary hover:text-primary"
                         >
-                            <Pencil size={12} aria-hidden="true"/>
-                            {t('opsMarketplace.onboarding.review.edit')}
+                            <Pencil size={13} aria-hidden="true"/>
                         </button>
                     </div>
                     <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
@@ -375,29 +375,65 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                                     : t('opsMarketplace.onboarding.fields.typeIndividual'),
                             ],
                             [t('opsMarketplace.onboarding.fields.taxOrIdNumber'), form.taxOrIdNumber],
-                            [t('opsMarketplace.onboarding.fields.province'), form.province],
+                            [t('opsMarketplace.onboarding.fields.flightLicenseNumber'), form.flightLicenseNumber],
+                            [
+                                t('opsMarketplace.onboarding.fields.province'),
+                                [
+                                    form.province,
+                                    form.serviceRadiusKm ? `${form.serviceRadiusKm} km` : '',
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · '),
+                            ],
                             [t('opsMarketplace.onboarding.fields.contactPhone'), form.contactPhone],
                             [
                                 t('opsMarketplace.onboarding.fields.bankName'),
                                 [form.bankName, form.bankAccountNumber].filter(Boolean).join(' · '),
                             ],
+                            [t('opsMarketplace.onboarding.fields.bankAccountHolder'), form.bankAccountHolder],
                         ].map(([label, value]) => (
                             <div key={label} className="flex justify-between gap-3 border-b border-slate-100 py-1.5">
-                                <dt className="text-slate-500">{label}</dt>
+                                <dt className="shrink-0 text-slate-500">{label}</dt>
                                 <dd className={`m-0 text-right font-semibold ${value?.trim() ? 'text-slate-900' : 'text-slate-400'}`}>
                                     {value?.trim() || t('opsMarketplace.onboarding.review.notEntered')}
                                 </dd>
                             </div>
                         ))}
                     </dl>
+                    {form.bio?.trim() && (
+                        <div className="border-b border-slate-100 pb-2 text-xs">
+                            <span className="block text-slate-500">{t('opsMarketplace.onboarding.fields.bio')}</span>
+                            <p className="m-0 mt-1 leading-relaxed text-slate-800">{form.bio.trim()}</p>
+                        </div>
+                    )}
 
-                    <div className="space-y-2 rounded-panel border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
+                    <div className="space-y-2.5 border-y border-border/70 py-3.5 text-xs">
                         <div className="flex items-center justify-between gap-2">
                             <strong className="text-slate-900">{t('opsMarketplace.onboarding.review.requiredDocs')}</strong>
                             <span className="font-bold tabular-nums text-slate-900">{readiness.done}/{readiness.total}</span>
                         </div>
                         {readiness.canSubmit ? (
-                            <p className="m-0 font-semibold text-slate-700">{t('opsMarketplace.onboarding.review.ready')}</p>
+                            <>
+                                <p className="m-0 font-semibold text-slate-700">{t('opsMarketplace.onboarding.review.ready')}</p>
+                                <ul className="m-0 grid list-none grid-cols-1 gap-1.5 p-0 pt-1 sm:grid-cols-2">
+                                    {readiness.required.map(code => {
+                                        const doc = (profile?.documents ?? []).find(
+                                            d => d.documentType === code && d.status !== 'REJECTED',
+                                        );
+                                        return (
+                                            <li key={code} className="flex items-center gap-1.5 text-slate-700">
+                                                <CheckCircle2 size={13} className="shrink-0 text-slate-900" aria-hidden="true"/>
+                                                <span className="truncate">{t(`opsMarketplace.onboarding.documents.types.${code}`)}</span>
+                                                {doc?.documentNumber && (
+                                                    <span className="ml-auto shrink-0 font-mono text-[11px] text-slate-500">
+                                                        {doc.documentNumber}
+                                                    </span>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </>
                         ) : (
                             <>
                                 <p className="m-0 font-semibold text-danger">{t('opsMarketplace.onboarding.review.missingTitle')}</p>

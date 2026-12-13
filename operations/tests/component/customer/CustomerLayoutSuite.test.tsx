@@ -116,8 +116,8 @@ describe('CustomerLayoutSuite', () => {
         expect(screen.getByText('99+')).toBeTruthy();
         expect(document.documentElement.dataset.portal).toBe('customer');
 
-        // Collapse sidebar & hover flyout
-        fireEvent.click(screen.getByRole('button', {name: 'shell.collapseSidebar'}));
+        // Permanently compact hover icon-rail -> hover flyout works directly
+        expect(screen.queryByRole('button', {name: 'shell.collapseSidebar'})).toBeNull();
         const trigger = screen.getByRole('link', {name: 'nav.groups.overview'});
         fireEvent.mouseEnter(trigger);
         expect(screen.getByRole('region', {name: 'nav.groups.overview'})).toBeTruthy();

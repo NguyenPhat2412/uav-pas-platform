@@ -66,7 +66,7 @@ export function ChatMessages({
                                 )}
                                 {mine && m.status === 'failed' && (
                                     <button type="button" onClick={() => m.clientKey && onRetryMessage?.(m.clientKey)}
-                                            className="inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 transition-colors hover:bg-rose-50 hover:underline cursor-pointer">
+                                            className="inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-[0.6875rem] font-semibold text-danger transition-colors hover:bg-danger/10 hover:underline cursor-pointer">
                                         <AlertCircle size={11} className="text-danger" aria-hidden="true"/> Không gửi được · Thử lại
                                     </button>
                                 )}
@@ -100,7 +100,7 @@ function ImageGrid({images, onOpen}: { images: ChatImage[]; onOpen: (index: numb
         {images.map((image, i) => <button key={i} type="button" onClick={() => onOpen(i)} aria-label={t('admin.assistant.viewImage')}
                                           className={cn('relative block bg-slate-100', images.length === 1 ? 'max-h-[220px]' : 'aspect-square')}>
             {/* eslint-disable-next-line @next/next/no-img-element -- data URLs need no optimisation */}
-            <img src={image.thumb} alt={image.name ?? ''} className={cn('block h-full w-full', images.length === 1 ? 'max-h-[220px] object-contain' : 'object-cover')}/>
+            <img src={image.thumb} alt={image.name ?? ''} loading="lazy" decoding="async" className={cn('block h-full w-full', images.length === 1 ? 'max-h-[220px] object-contain' : 'object-cover')}/>
             {image.kind === 'VIDEO_FRAME' && <span className="absolute bottom-1 left-1 inline-flex items-center gap-0.5 rounded-badge bg-slate-900/70 px-1 py-px text-[9.5px] font-semibold text-white">
                 <Film size={10} aria-hidden="true"/>{image.name?.split(' · ').pop()}</span>}
         </button>)}
@@ -126,7 +126,7 @@ export function ImageViewer({images, start, onClose, label}: { images: ChatImage
     return <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} onClick={onClose}
                 className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 p-6 outline-none animate-[assistant-pop_160ms_ease-out]">
         {/* eslint-disable-next-line @next/next/no-img-element -- data URLs need no optimisation */}
-        <img src={image.src} alt={image.name ?? ''} onClick={e => e.stopPropagation()} className="max-h-full max-w-full rounded-control object-contain shadow-2xl"/>
+        <img src={image.src} alt={image.name ?? ''} loading="lazy" decoding="async" onClick={e => e.stopPropagation()} className="max-h-full max-w-full rounded-control object-contain shadow-2xl"/>
         {image.name && <p className="absolute bottom-4 left-1/2 m-0 -translate-x-1/2 truncate rounded-badge bg-slate-900/70 px-2 py-1 text-xs text-white">
             {image.name}{images.length > 1 && ` · ${index + 1}/${images.length}`}</p>}
         <button type="button" onClick={onClose} aria-label={t('admin.assistant.close')}

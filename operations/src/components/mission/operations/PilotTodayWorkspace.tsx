@@ -13,7 +13,6 @@ import {
     MapPin,
     PackageCheck,
     PlaneTakeoff,
-    RefreshCw,
     ShieldAlert,
 } from 'lucide-react';
 import {MissionPreflightCard} from '@/components/mission/operations/MissionPreflightCard';
@@ -152,91 +151,78 @@ export function PilotTodayWorkspace({
     };
 
     return (
-        <section className="mb-6 space-y-4 rounded-panel border border-slate-200 bg-white p-4 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-primary">
+        <section className="space-y-[0.875rem]">
+            <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
+                <div className="flex min-w-0 flex-wrap items-center gap-[0.625rem]">
+                    <h2 className="m-0 text-[1rem] font-semibold text-foreground">
+                        {t('opsMarketplace.pilotToday.title')}
+                    </h2>
+                    <span className="inline-flex items-center gap-[0.375rem] rounded-badge border border-border bg-card px-[0.5rem] py-[0.125rem] text-[0.75rem] font-medium whitespace-nowrap text-muted">
                         <PlaneTakeoff size={13} aria-hidden="true"/>
                         {t('opsMarketplace.pilotToday.badge')}
                     </span>
-                    <h2 className="m-0 mt-1.5 text-xl font-bold text-slate-900">
-                        {t('opsMarketplace.pilotToday.title')}
-                    </h2>
                 </div>
 
-                <Button type="button" variant="secondary" size="sm" onClick={onRefresh}>
-                    <RefreshCw size={14} className="mr-1.5 inline" aria-hidden="true"/>
-                    {t('opsMissions.list.refresh')}
-                </Button>
-            </div>
-
-            {/* 3 Tab Việc hôm nay của Kỹ sư */}
-            <div className="grid grid-cols-3 gap-2" role="tablist">
-                {([
-                    {key: 'ACTIVE' as const, icon: ClipboardCheck},
-                    {key: 'IN_FLIGHT' as const, icon: PlaneTakeoff},
-                    {key: 'COMPLETED' as const, icon: PackageCheck},
-                ]).map(tab => {
-                    const Icon = tab.icon;
-                    const active = activeTab === tab.key;
-                    return (
-                        <button
-                            key={tab.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            onClick={() => setActiveTab(tab.key)}
-                            className={`flex min-h-12 items-center justify-between gap-2 rounded-control border px-3 py-2 text-left transition-colors ${
-                                active
-                                    ? 'border-primary bg-uav-red-light text-primary'
-                                    : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100'
-                            }`}
-                        >
-                            <span className="inline-flex items-center gap-1.5 min-w-0">
-                                <Icon size={16} className="shrink-0" aria-hidden="true"/>
-                                <span className="line-clamp-2 break-words text-xs font-semibold leading-tight">
-                                    {t(`opsMarketplace.pilotToday.tabs.${tab.key}`)}
+                {/* 3 Tab Việc hôm nay của Kỹ sư */}
+                <div className="inline-flex w-fit flex-wrap items-center gap-[0.125rem] rounded-control bg-slate-200/70 p-[0.1875rem]" role="tablist">
+                    {([
+                        {key: 'ACTIVE' as const, icon: ClipboardCheck},
+                        {key: 'IN_FLIGHT' as const, icon: PlaneTakeoff},
+                        {key: 'COMPLETED' as const, icon: PackageCheck},
+                    ]).map(tab => {
+                        const Icon = tab.icon;
+                        const active = activeTab === tab.key;
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                onClick={() => setActiveTab(tab.key)}
+                                className={`inline-flex items-center gap-[0.375rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
+                                    active
+                                        ? 'bg-card text-foreground shadow-xs'
+                                        : 'text-muted hover:text-foreground'
+                                }`}
+                            >
+                                <Icon size={14} className="shrink-0" aria-hidden="true"/>
+                                <span>{t(`opsMarketplace.pilotToday.tabs.${tab.key}`)}</span>
+                                <span className="rounded-badge bg-slate-200/80 px-[0.375rem] py-[0.0625rem] text-[0.6875rem] font-semibold tabular-nums text-foreground">
+                                    {counts[tab.key]}
                                 </span>
-                            </span>
-                            <strong className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-slate-900 shadow-2xs">
-                                {counts[tab.key]}
-                            </strong>
-                        </button>
-                    );
-                })}
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
 
             {(error || errorMsg) && (
-                <div className="flex items-center justify-between gap-2 rounded-panel border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
-                    <span className="inline-flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-[0.5rem] rounded-panel border border-danger/30 bg-danger/10 px-[0.875rem] py-[0.625rem] text-[0.8125rem] font-medium text-danger" role="alert">
+                    <span className="inline-flex items-center gap-[0.375rem]">
                         <ShieldAlert size={15} aria-hidden="true"/>
                         {errorMsg || error}
                     </span>
-                    <button
-                        type="button"
-                        onClick={onRefresh}
-                        className="rounded-control bg-white px-2.5 py-1 text-xs font-bold whitespace-nowrap text-danger shadow-2xs"
-                    >
+                    <Button type="button" size="sm" variant="outline" onClick={onRefresh}>
                         {t('opsMarketplace.common.retry')}
-                    </button>
+                    </Button>
                 </div>
             )}
 
             {loading ? (
-                <div className="space-y-3" role="status" aria-label={t('opsMarketplace.common.loading')}>
+                <div className="space-y-[0.75rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     {[1, 2].map(n => (
-                        <div key={n} className="h-36 animate-pulse rounded-panel bg-slate-200/70"/>
+                        <div key={n} className="h-[6rem] animate-pulse rounded-panel bg-slate-200/70"/>
                     ))}
                 </div>
             ) : visibleMissions.length === 0 ? (
-                <div className="rounded-panel border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center">
-                    <CheckCircle2 size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
-                    <p className="m-0 mt-2 text-sm text-slate-500">
+                <div className="rounded-panel border border-dashed border-border bg-card/60 px-[1.25rem] py-[1.75rem] text-center">
+                    <CheckCircle2 size={22} className="mx-auto text-slate-400" aria-hidden="true"/>
+                    <p className="m-0 mt-[0.5rem] text-[0.8125rem] text-muted">
                         {t('opsMarketplace.pilotToday.empty')}
                     </p>
                 </div>
             ) : (
-                <div className="space-y-4">
+                <div className="space-y-[0.75rem]">
                     {visibleMissions.map(mission => {
                         const tab = classifyPilotTaskTab(mission);
                         const preflightOpen = openPreflightId === mission.id;
@@ -246,59 +232,57 @@ export function PilotTodayWorkspace({
                         return (
                             <article
                                 key={mission.id}
-                                className="space-y-3 rounded-panel border border-slate-200 bg-slate-50/40 p-4"
+                                className="space-y-[0.75rem] rounded-panel border border-border bg-card p-[1rem]"
                             >
-                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="flex flex-wrap items-start justify-between gap-[0.75rem]">
                                     <div className="min-w-0">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="rounded-badge bg-white px-2.5 py-0.5 font-mono text-xs font-bold whitespace-nowrap text-slate-800 shadow-2xs">
+                                        <div className="flex flex-wrap items-center gap-[0.5rem]">
+                                            <span className="rounded-badge border border-border bg-background px-[0.5rem] py-[0.125rem] font-mono text-[0.75rem] font-semibold whitespace-nowrap text-foreground">
                                                 #{mission.code || mission.id}
                                             </span>
-                                            <span className="rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-primary">
+                                            <span className="rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold whitespace-nowrap text-foreground">
                                                 {t(`opsMarketplace.pilotToday.tabs.${tab}`)}
                                             </span>
                                         </div>
-                                        <h3 className="m-0 mt-1.5 line-clamp-2 text-base font-semibold text-slate-900">
+                                        <h3 className="m-0 mt-[0.375rem] line-clamp-2 text-[0.9375rem] font-semibold text-foreground">
                                             {sanitizeMarketplaceText(mission.title)}
                                         </h3>
-                                        <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                            <span className="inline-flex items-center gap-1 break-words">
-                                                <MapPin size={13} className="shrink-0 text-primary" aria-hidden="true"/>
+                                        <div className="mt-[0.25rem] flex flex-wrap items-center gap-[0.75rem] text-[0.75rem] text-muted">
+                                            <span className="inline-flex items-center gap-[0.25rem] break-words">
+                                                <MapPin size={13} className="shrink-0 text-muted" aria-hidden="true"/>
                                                 <span>{sanitizeMarketplaceText(mission.locationName)}</span>
                                             </span>
-                                            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                                            <span className="inline-flex items-center gap-[0.25rem] whitespace-nowrap">
                                                 <Calendar size={13} className="shrink-0" aria-hidden="true"/>
                                                 {mission.requestedDate}
                                             </span>
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-wrap items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-[0.5rem]">
                                         {tab !== 'COMPLETED' && (
-                                            <button
+                                            <Button
                                                 type="button"
+                                                size="sm"
+                                                variant="outline"
                                                 onClick={() =>
                                                     setOpenPreflightId(preflightOpen ? null : mission.id)
                                                 }
-                                                className={`inline-flex min-h-10 items-center gap-1.5 rounded-control border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
-                                                    preflightOpen
-                                                        ? 'border-primary bg-uav-red-light text-primary'
-                                                        : 'border-slate-200 bg-white text-slate-700 hover:border-primary'
-                                                }`}
+                                                className={preflightOpen ? 'border-foreground bg-slate-100 text-foreground' : undefined}
                                             >
-                                                <ClipboardCheck size={15} aria-hidden="true"/>
+                                                <ClipboardCheck size={14} aria-hidden="true"/>
                                                 {t('opsMarketplace.pilotToday.preflightToggle')}
-                                            </button>
+                                            </Button>
                                         )}
 
                                         {tab === 'ACTIVE' && (
                                             <Button
                                                 type="button"
+                                                size="sm"
                                                 disabled={busyMissionId === mission.id}
                                                 onClick={() => void handleStartSimulation(mission)}
-                                                className="min-h-10 whitespace-nowrap"
                                             >
-                                                <PlaneTakeoff size={15} className="mr-1.5 inline" aria-hidden="true"/>
+                                                <PlaneTakeoff size={14} aria-hidden="true"/>
                                                 {t('opsMarketplace.pilotToday.startSimulation')}
                                             </Button>
                                         )}
@@ -306,9 +290,9 @@ export function PilotTodayWorkspace({
                                         {tab === 'IN_FLIGHT' && (
                                             <Link
                                                 href={`/operations/simulation?missionId=${mission.id}${mission.uavId ? `&uavId=${mission.uavId}` : ''}`}
-                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-slate-900 px-3.5 text-xs font-semibold whitespace-nowrap text-white hover:bg-slate-800"
+                                                className="inline-flex min-h-[1.875rem] items-center gap-[0.375rem] rounded-control bg-slate-900 px-[0.75rem] py-[0.25rem] text-[0.75rem] font-semibold whitespace-nowrap text-white hover:bg-slate-800"
                                             >
-                                                <Gamepad2 size={15} aria-hidden="true"/>
+                                                <Gamepad2 size={14} aria-hidden="true"/>
                                                 {t('opsMarketplace.pilotToday.openSimulation')}
                                             </Link>
                                         )}

@@ -2,11 +2,12 @@
 
 import {useEffect, useState, type FormEvent} from 'react';
 import QRCode from 'qrcode';
-import {CheckCircle2, Copy, Landmark, QrCode, Save, ShieldAlert, Webhook} from 'lucide-react';
+import {CheckCircle2, Copy, KeyRound, Landmark, QrCode, Save, ShieldAlert, Webhook} from 'lucide-react';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {Badge, Button, Input, Select} from '@/components/ui';
 import {
     canSubmitPaymentGateway,
+    generateWebhookApiKey,
     NAPAS_BANK_PRESETS,
     paymentGatewayDraftFromConfig,
     toPaymentGatewayPayload,
@@ -27,7 +28,7 @@ export function PaymentGatewaySettingsSection({onSaved}: { onSaved?: () => void 
         <QueryState query={query}>
             {query.data && (
                 <GatewayForm
-                    key={`${query.data.bankBin}-${query.data.accountNumber}-${query.data.accountName}-${query.data.vatRate}`}
+                    key={`${query.data.bankBin}-${query.data.accountNumber}-${query.data.accountName}-${query.data.vatRate}-${query.data.providerEnabled}-${query.data.secretConfigured}`}
                     config={query.data}
                     onSaved={onSaved}
                 />
@@ -73,16 +74,20 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
         }
     };
 
-    const copyEndpoint = async (path: string, label: string) => {
-        const origin = typeof window !== 'undefined'
-            ? (process.env.NEXT_PUBLIC_API_URL || window.location.origin).replace(/\/+$/, '')
-            : 'http://localhost:8080';
+    const copyText = async (text: string, label: string) => {
         try {
-            await navigator.clipboard.writeText(`${origin}${path}`);
-            toast.success(`Đã sao chép URL ${label}.`);
+            await navigator.clipboard.writeText(text);
+            toast.success(`Đã sao chép ${label}.`);
         } catch {
             toast.error('Không thể sao chép vào bộ nhớ tạm.');
         }
+    };
+
+    const copyEndpoint = (path: string, label: string) => {
+        const origin = typeof window !== 'undefined'
+            ? (process.env.NEXT_PUBLIC_API_URL || window.location.origin).replace(/\/+$/, '')
+            : 'http://localhost:8080';
+        return copyText(`${origin}${path}`, `URL ${label}`);
     };
 
     const handleSubmit = (e: FormEvent) => {
@@ -157,8 +162,40 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
                                className="h-10 text-xs font-semibold uppercase"/>
                     </div>
 
-                    <div className="rounded-control border border-slate-200 bg-slate-50/80 p-3.5 text-xs">
-                        <p className="m-0 mb-2 font-bold text-slate-800">Đường dẫn Webhook nhận thông báo biến động số dư tự động:</p>
+                    <div className="space-y-3 rounded-control border border-slate-200 bg-slate-50/80 p-3.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-slate-800">Tích hợp SePay Webhook (Đối soát tự động)</span>
+                            <label htmlFor="gateway-provider-enabled" className="inline-flex cursor-pointer items-center gap-2 font-semibold text-slate-700">
+                                <input id="gateway-provider-enabled" type="checkbox"
+                                       checked={Boolean(draft.providerEnabled)}
+                                       onChange={e => setDraft(prev => ({...prev, providerEnabled: e.target.checked}))}
+                                       className="h-4 w-4 accent-primary"/>
+                                Bật đối soát tự động
+                            </label>
+                        </div>
+
+                        <div className="flex items-end gap-2">
+                            <div className="min-w-0 flex-1">
+                                <Input id="gateway-ipn-secret" label="API Key xác thực SePay (≥ 32 ký tự)" optional
+                                       placeholder={config.secretConfigured ? 'Đã lưu khóa bảo mật — để trống để giữ nguyên' : 'Nhập hoặc bấm tạo khóa rồi dán vào SePay'}
+                                       maxLength={128} value={draft.ipnSecret ?? ''} error={errors.ipnSecret}
+                                       onChange={e => setDraft(prev => ({...prev, ipnSecret: e.target.value}))}
+                                       className="h-9 font-mono text-xs"/>
+                            </div>
+                            <Button type="button" variant="outline" size="sm"
+                                    onClick={() => setDraft(prev => ({...prev, ipnSecret: generateWebhookApiKey(), providerEnabled: true}))}
+                                    aria-label="Tạo API Key ngẫu nhiên" title="Tạo API Key ngẫu nhiên"
+                                    className="h-9 w-9 shrink-0 p-0">
+                                <KeyRound size={14}/>
+                            </Button>
+                            <Button type="button" variant="outline" size="sm" disabled={!draft.ipnSecret?.trim()}
+                                    onClick={() => draft.ipnSecret?.trim() && void copyText(draft.ipnSecret.trim(), 'API Key SePay')}
+                                    aria-label="Sao chép API Key SePay" title="Sao chép API Key SePay"
+                                    className="h-9 w-9 shrink-0 p-0">
+                                <Copy size={14}/>
+                            </Button>
+                        </div>
+
                         <div className="grid gap-2 sm:grid-cols-2">
                             <div className="flex items-center justify-between gap-2 rounded-control border border-slate-200 bg-white px-2.5 py-1.5">
                                 <div className="min-w-0">

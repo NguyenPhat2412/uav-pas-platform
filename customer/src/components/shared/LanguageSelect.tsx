@@ -22,6 +22,9 @@ export function LanguageSelect<T extends string>({
     className = '',
     ariaLabel = 'Ngôn ngữ / Language',
     placement = 'down',
+    align = 'right',
+    tone = 'light',
+    iconOnly = false,
 }: {
     value: T;
     onChange: (value: T) => void;
@@ -29,6 +32,9 @@ export function LanguageSelect<T extends string>({
     className?: string;
     ariaLabel?: string;
     placement?: 'down' | 'up';
+    align?: 'left' | 'right';
+    tone?: 'light' | 'dark';
+    iconOnly?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
@@ -53,6 +59,7 @@ export function LanguageSelect<T extends string>({
         };
     }, [open]);
 
+    const isDark = tone === 'dark';
     return (
         <div ref={rootRef} className={cn('relative inline-flex shrink-0', className)}>
             <button
@@ -63,21 +70,39 @@ export function LanguageSelect<T extends string>({
                 title={current?.label}
                 onClick={() => setOpen(prev => !prev)}
                 className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-control border bg-white px-2.5 text-xs font-bold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary',
-                    open ? 'border-primary/40 bg-slate-50 text-primary' : 'border-slate-200',
+                    'inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-control text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary',
+                    iconOnly ? 'w-full justify-center px-0' : 'px-2.5',
+                    isDark
+                        ? cn(
+                              'w-full border-0 bg-transparent text-rose-50 hover:bg-white/12',
+                              !iconOnly && 'justify-between',
+                              open && 'bg-white/15 text-white',
+                          )
+                        : cn(
+                              'border bg-white font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50',
+                              open ? 'border-primary/40 bg-slate-50 text-primary' : 'border-slate-200',
+                          ),
                 )}
             >
-                {current?.flag ? (
-                    <span aria-hidden="true" className="inline-flex shrink-0 items-center">
-                        {current.flag}
-                    </span>
-                ) : null}
-                <span className="uppercase tracking-wide">{codeText}</span>
-                <ChevronDown
-                    size={13}
-                    aria-hidden="true"
-                    className={cn('shrink-0 text-slate-400 transition-transform', open && 'rotate-180 text-primary')}
-                />
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                    {current?.flag ? (
+                        <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+                            {current.flag}
+                        </span>
+                    ) : null}
+                    {!iconOnly && <span className="truncate tracking-wide">{isDark ? current?.label ?? codeText : codeText}</span>}
+                </span>
+                {!iconOnly && (
+                    <ChevronDown
+                        size={13}
+                        aria-hidden="true"
+                        className={cn(
+                            'shrink-0 transition-transform',
+                            isDark ? 'text-rose-200/70' : 'text-slate-400',
+                            open && (isDark ? 'rotate-180 text-white' : 'rotate-180 text-primary'),
+                        )}
+                    />
+                )}
             </button>
 
             {open ? (
@@ -85,7 +110,8 @@ export function LanguageSelect<T extends string>({
                     role="listbox"
                     aria-label={ariaLabel}
                     className={cn(
-                        'absolute right-0 z-50 min-w-44 rounded-panel border border-slate-200 bg-white p-1.5 shadow-lg',
+                        'absolute z-50 min-w-44 rounded-panel border border-slate-200 bg-white p-1.5 shadow-lg',
+                        align === 'left' ? 'left-0' : 'right-0',
                         placement === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
                     )}
                 >

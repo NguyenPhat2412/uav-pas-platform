@@ -1,7 +1,7 @@
 'use client';
 
 import {useMemo, useState} from 'react';
-import {Eye, Plus, RefreshCw} from 'lucide-react';
+import {Eye, Plus} from 'lucide-react';
 import {Button} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {
@@ -76,7 +76,7 @@ export function TrainingAcademyWorkspace({
         emptyTrainingDocumentDraft(defaultPortal),
     );
 
-    const {data, isLoading, isFetching, refetch} = useTrainingOverview(activePortal);
+    const {data, isLoading} = useTrainingOverview(activePortal);
     const allDocuments = useMemo(() => data?.documents ?? [], [data?.documents]);
 
     const filteredDocuments = useMemo(() => {
@@ -110,8 +110,6 @@ export function TrainingAcademyWorkspace({
             setSelectedDocCode(saved.code);
         },
     });
-
-    const portalInfo = PORTAL_META[activePortal];
 
     const availableCategories = useMemo(() => {
         const set = new Set<string>();
@@ -179,42 +177,28 @@ export function TrainingAcademyWorkspace({
     const docFieldErrors = trainingDocumentFieldErrors(saveDocumentMutation.error);
 
     return (
-        <div className="divide-y divide-border bg-card">
-            {/* 1. HEADER */}
-            <div className="flex flex-col justify-between gap-3 bg-card px-5 py-4 lg:flex-row lg:items-center">
-                <div className="space-y-1">
-                    <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                        {manage ? `Tài liệu đào tạo cho ${portalInfo.audience}` : portalInfo.title}
-                    </h1>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
-                        <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-                        Làm mới
+        <div className="divide-y divide-border overflow-hidden rounded-panel border border-border bg-card">
+            {manage && (
+                <div className="flex flex-wrap items-center justify-end gap-[0.5rem] bg-card px-[1rem] py-[0.625rem]">
+                    <Button
+                        type="button"
+                        variant={learnerPreview ? 'secondary' : 'outline'}
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                        onClick={() => setLearnerPreview(value => !value)}
+                        aria-pressed={learnerPreview}
+                        aria-label={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
+                        title={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
+                    >
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                     </Button>
 
-                    {manage && (
-                        <Button
-                            type="button"
-                            variant={learnerPreview ? 'secondary' : 'outline'}
-                            size="sm"
-                            onClick={() => setLearnerPreview(value => !value)}
-                            aria-pressed={learnerPreview}
-                        >
-                            <Eye className="h-3.5 w-3.5" />
-                            {learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
-                        </Button>
-                    )}
-
-                    {manage && (
-                        <Button type="button" variant="primary" size="sm" onClick={openCreateModal}>
-                            <Plus className="h-3.5 w-3.5" />
-                            Thêm tài liệu
-                        </Button>
-                    )}
+                    <Button type="button" variant="primary" size="sm" onClick={openCreateModal}>
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        Thêm tài liệu
+                    </Button>
                 </div>
-            </div>
+            )}
 
             {manage && learnerPreview ? (
                 <TrainingCourseCatalog

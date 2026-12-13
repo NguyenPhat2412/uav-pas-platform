@@ -170,7 +170,7 @@ export function FindingRow({
             style={[styles.detectionCard, selected && styles.detectionSelected]}>
             <View style={styles.rowBetween}>
                 <AppText variant="title">
-                    {detection.label} · {Math.round(detection.confidence * 100)}%
+                    {detection.label} · {Number.isFinite(detection.confidence) ? Math.round(detection.confidence * 100) : 0}%
                 </AppText>
                 <Badge
                     label={detection.verified ? t('mobile.ops.sar.verifiedBadge') : t('mobile.ops.sar.pendingBadge')}

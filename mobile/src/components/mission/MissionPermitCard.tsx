@@ -175,7 +175,7 @@ export function MissionPermitCard({
                     {permit.maxAltitudeMeters != null ? (
                         <AppText variant="small">
                             <AppText variant="small" style={styles.strong}>{t('mobile.permit.ceiling')}: </AppText>
-                            {permit.maxAltitudeMeters} m so với mặt đất
+                            {permit.maxAltitudeMeters} {t('mobile.sync.altitudeAglUnit')}
                         </AppText>
                     ) : null}
                     {attachedMediaName ? (

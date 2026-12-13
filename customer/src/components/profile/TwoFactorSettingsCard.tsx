@@ -89,10 +89,10 @@ export function TwoFactorSettingsCard() {
 
     return (
         <Card aria-labelledby="two-factor-title">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
                 <div className="flex items-center gap-2">
-                    <ShieldCheck size={17} className="text-primary" aria-hidden="true"/>
-                    <CardTitle id="two-factor-title" className="m-0 text-[15px] font-bold text-slate-900">
+                    <ShieldCheck size={16} className="text-primary" aria-hidden="true"/>
+                    <CardTitle id="two-factor-title" className="m-0 text-sm font-bold text-slate-900">
                         Bảo mật 2 lớp (2FA)
                     </CardTitle>
                 </div>

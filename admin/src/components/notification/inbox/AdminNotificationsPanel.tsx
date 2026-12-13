@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {useRef, useState, type FormEvent} from 'react';
-import {CheckCheck, Mail, MailOpen, Search, Send, SlidersHorizontal, X} from 'lucide-react';
+import {Check, CheckCheck, Mail, MailOpen, Search, Send, SlidersHorizontal, X} from 'lucide-react';
 import {UserNotificationPreferencesCard} from '@/components/notification/policy/UserNotificationPreferencesCard';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -43,7 +43,7 @@ function referenceHref(n: NotificationRecord) {
         case 'MISSION':
             return `/operations/missions/${n.referenceId}`;
         case 'INVOICE':
-            return '/admin/billing';
+            return '/admin/billing/invoices';
         case 'USER':
             return `/admin/users/${n.referenceId}`;
         case 'SUPPORT':
@@ -90,65 +90,82 @@ export function AdminNotificationsPanel() {
             <FilterSelect<NotificationType | ''> label={t('admin.notifications.type')} value={type} onChange={setType}
                                                  options={[{value: '', label: t('admin.notifications.allTypes')},
                                                      ...notificationTypes.map(value => ({value, label: typeLabel(value)}))]}/>
-            <div className="ml-auto flex flex-wrap gap-2">
+            <div className="ml-auto flex items-center gap-2">
                 <Link href="/admin/notifications/modules"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border bg-card px-3 text-xs font-bold text-on-surface transition-colors duration-150 hover:bg-slate-50">
-                    <SlidersHorizontal size={14}/>
-                    <span>{t('notificationCenter.openModulesBtn')}</span>
+                      title={t('notificationCenter.openModulesBtn')}
+                      aria-label={t('notificationCenter.openModulesBtn')}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border bg-card text-slate-700 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900">
+                    <SlidersHorizontal size={15} aria-hidden="true"/>
                 </Link>
-                <Button size="sm" variant="outline" leftIcon={<CheckCheck size={15}/>} disabled={markAll.isPending || !unreadOnPage}
-                        onClick={() => markAll.mutate()}>{t('admin.notifications.markAll')}</Button>
-                {can('USER_MANAGE') && <Button size="sm" leftIcon={<Send size={15}/>} onClick={() => setComposing(true)}>
-                    {t('admin.notifications.send')}</Button>}
+                <button type="button"
+                        title={t('admin.notifications.markAll')}
+                        aria-label={t('admin.notifications.markAll')}
+                        disabled={markAll.isPending || !unreadOnPage}
+                        onClick={() => markAll.mutate()}
+                        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-card text-slate-700 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">
+                    <CheckCheck size={16} aria-hidden="true"/>
+                </button>
+                {can('USER_MANAGE') && (
+                    <button type="button"
+                            title={t('admin.notifications.send')}
+                            aria-label={t('admin.notifications.send')}
+                            onClick={() => setComposing(true)}
+                            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control bg-primary text-white transition-colors duration-150 hover:bg-primary/90">
+                        <Send size={15} aria-hidden="true"/>
+                    </button>
+                )}
             </div>
         </div>
 
         {notice && <Alert variant="success">{notice}</Alert>}
         <ErrorNotice error={markOne.error || markAll.error}/>
 
-        <section className="overflow-hidden rounded-panel border border-border bg-card">
+        <section className="overflow-hidden bg-transparent">
             <QueryState query={query}>{query.data && <>
-                {rows.length ? <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.notifications.table')}>
-                    <table className="w-full min-w-[820px] border-collapse text-left text-[13px]">
-                        <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+                {rows.length ? <div className="max-h-[calc(100dvh-280px)] overflow-auto" tabIndex={0} aria-label={t('admin.notifications.table')}>
+                    <table className="w-full min-w-[820px] border-collapse bg-transparent text-left text-[13px]">
+                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th className="w-28 px-4 py-3">{t('admin.notifications.col.status')}</th>
-                            <th className="px-4 py-3">{t('admin.notifications.col.content')}</th>
-                            <th className="w-44 px-4 py-3">{t('admin.notifications.col.type')}</th>
-                            <th className="w-40 px-4 py-3">{t('admin.notifications.col.reference')}</th>
-                            <th className="w-40 px-4 py-3">{t('admin.notifications.col.time')}</th>
-                            <th className="w-36 px-4 py-3 text-right">{t('admin.notifications.col.actions')}</th>
+                            <th className="w-14 px-3 py-2.5 text-center">{t('admin.notifications.col.status')}</th>
+                            <th className="px-3 py-2.5">{t('admin.notifications.col.content')}</th>
+                            <th className="w-40 px-3 py-2.5">{t('admin.notifications.col.type')}</th>
+                            <th className="w-36 px-3 py-2.5">{t('admin.notifications.col.reference')}</th>
+                            <th className="w-36 px-3 py-2.5">{t('admin.notifications.col.time')}</th>
+                            <th className="w-16 px-3 py-2.5 text-right">{t('admin.notifications.col.actions')}</th>
                         </tr>
                         </thead>
                         <tbody>{rows.map(n => {
                             const href = referenceHref(n);
-                            return <tr key={n.id} className={cn('border-t border-slate-100 align-top hover:bg-slate-50/70', !n.isRead && 'bg-rose-50/40')}>
-                                <td className="px-4 py-3">
-                                    <span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold', n.isRead ? 'text-slate-400' : 'text-primary')}>
+                            const statusLabel = t(n.isRead ? 'admin.notifications.read' : 'admin.notifications.unread');
+                            return <tr key={n.id} className={cn('border-b border-border/70 align-middle hover:bg-slate-900/[0.03]', !n.isRead && 'bg-rose-50/40')}>
+                                <td className="px-3 py-2.5 text-center">
+                                    <span title={statusLabel} aria-label={statusLabel}
+                                          className={cn('inline-flex h-7 w-7 items-center justify-center rounded-control', n.isRead ? 'text-slate-400' : 'bg-uav-red-light text-primary')}>
                                         {n.isRead ? <MailOpen size={14} aria-hidden="true"/> : <Mail size={14} aria-hidden="true"/>}
-                                        {t(n.isRead ? 'admin.notifications.read' : 'admin.notifications.unread')}
                                     </span>
                                 </td>
-                                <td className="px-4 py-3">
-                                    <strong className={cn('block text-slate-900', !n.isRead && 'font-bold')}>{n.title}</strong>
-                                    <span className="mt-0.5 line-clamp-2 block text-slate-500">{n.content}</span>
+                                <td className="max-w-[420px] px-3 py-2.5">
+                                    <strong className={cn('block truncate text-slate-900', !n.isRead && 'font-bold')}>{n.title}</strong>
+                                    <span className="mt-0.5 block truncate text-xs text-slate-500" title={n.content}>{n.content}</span>
                                 </td>
-                                <td className="px-4 py-3">
+                                <td className="px-3 py-2.5">
                                     <span className={cn('inline-flex rounded-badge px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', typeTone[n.type ?? 'SYSTEM'])}>
                                         {typeLabel(n.type)}</span>
                                 </td>
-                                <td className="px-4 py-3 text-slate-600">{n.referenceType ? (href ? (
+                                <td className="px-3 py-2.5 text-xs text-slate-600">{n.referenceType ? (href ? (
                                     href.startsWith('/admin')
                                         ? <Link href={href} className="font-semibold text-primary hover:underline">{n.referenceId != null ? `${n.referenceType} #${n.referenceId}` : n.referenceType}</Link>
                                         : <a href={resolvePortalHref(href)} className="font-semibold text-primary hover:underline">{n.referenceId != null ? `${n.referenceType} #${n.referenceId}` : n.referenceType}</a>
                                 ) : `${n.referenceType}${n.referenceId ? ` #${n.referenceId}` : ''}`) : '—'}</td>
-                                <td className="whitespace-nowrap px-4 py-3 text-slate-500">
+                                <td className="whitespace-nowrap px-3 py-2.5 text-xs tabular-nums text-slate-500">
                                     <time dateTime={n.createdAt}>{formatDate(n.createdAt, {dateStyle: 'short', timeStyle: 'short'})}</time>
                                 </td>
-                                <td className="px-4 py-3 text-right">{!n.isRead &&
+                                <td className="px-3 py-2.5 text-right">{!n.isRead &&
                                     <button type="button" disabled={markOne.isPending} onClick={() => markOne.mutate(n.id)}
-                                            className="rounded-control px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-50">
-                                        {t('admin.notifications.markRead')}</button>}</td>
+                                            title={t('admin.notifications.markRead')}
+                                            aria-label={t('admin.notifications.markRead')}
+                                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-primary/25 bg-uav-red-light text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50">
+                                        <Check size={14} aria-hidden="true"/></button>}</td>
                             </tr>;
                         })}</tbody>
                     </table>
@@ -156,9 +173,7 @@ export function AdminNotificationsPanel() {
                     <MailOpen size={28} className="mx-auto text-slate-300" aria-hidden="true"/>
                     <p className="mt-3 font-semibold text-slate-700">{t(query.data.totalElements ? 'admin.notifications.noMatch' : 'admin.notifications.empty')}</p>
                 </div>}
-                {query.data.totalPages > 1 && <div className="border-t border-slate-100 px-4 py-2">
-                    <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
-                </div>}
+                <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
             </>}</QueryState>
         </section>
 

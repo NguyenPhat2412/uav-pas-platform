@@ -42,7 +42,7 @@ export function AdminServicesPanel() {
                 <span className="sr-only">{t('admin.services.search')}</span>
                 <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"/>
                 <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('admin.services.search')}
-                       className="h-9 w-60 border border-slate-200 bg-white pl-9 pr-3 text-[13px] focus:border-primary focus:outline-none"/>
+                       className="h-9 w-60 rounded-control border border-border bg-transparent pl-9 pr-3 text-[13px] focus:border-primary focus:bg-background focus:outline-none"/>
             </label>
             <span className="text-xs text-slate-500">{t('admin.services.summary', {active: activeCount, total: query.data?.length ?? 0})}</span>
             <button type="button" onClick={() => setEditing('new')}
@@ -50,10 +50,10 @@ export function AdminServicesPanel() {
                 <Plus size={15} aria-hidden="true"/>{t('admin.services.add')}</button>
         </div>
         <ErrorNotice error={toggle.error}/>
-        <section className="border border-slate-200 bg-white">
-            <QueryState query={query}>{rows.length ? <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.services.table')}>
-                <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
-                    <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
+        <section className="bg-transparent">
+            <QueryState query={query}>{rows.length ? <div className="max-h-[calc(100dvh-280px)] overflow-auto" tabIndex={0} aria-label={t('admin.services.table')}>
+                <table className="w-full min-w-[760px] border-collapse bg-transparent text-left text-[13px]">
+                    <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
                     <tr>
                         <th className="px-4 py-3">{t('admin.services.col.service')}</th>
                         <th className="px-4 py-3">{t('admin.services.col.description')}</th>
@@ -62,7 +62,7 @@ export function AdminServicesPanel() {
                         <th className="w-20 px-4 py-3 text-right">{t('admin.services.col.actions')}</th>
                     </tr>
                     </thead>
-                    <tbody>{rows.map(s => <tr key={s.id} className={cn('border-t border-slate-100 align-top', !s.active && 'bg-slate-50/60 text-slate-500')}>
+                    <tbody>{rows.map(s => <tr key={s.id} className={cn('border-b border-border/70 align-top transition-colors hover:bg-slate-900/[0.03]', !s.active && 'opacity-65 text-slate-500')}>
                         <td className="px-4 py-3"><strong className="block text-slate-900">{serviceName(s)}</strong>
                             <span className="font-mono text-[11.5px] text-slate-500">{s.code}</span></td>
                         <td className="px-4 py-3 text-slate-600">{s.description || '—'}</td>

@@ -1,6 +1,6 @@
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
-import {CalendarClock, Check, MapPin, ShieldCheck, Store} from 'lucide-react-native';
+import {ArrowRight, CalendarClock, Check, MapPin, ShieldCheck, Store} from 'lucide-react-native';
 import {AppText, Badge, Card} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {
@@ -37,50 +37,61 @@ export function MissionCheckoutStepper({
 
     return (
         <View style={styles.bar}>
-            {steps.map(item => {
+            {steps.map((item, idx) => {
                 const active = step === item.id;
                 const done = step > item.id;
                 return (
-                    <Pressable
-                        key={item.id}
-                        accessibilityRole="tab"
-                        accessibilityState={{selected: active}}
-                        onPress={() => onSelectStep(item.id)}
-                        style={({pressed}) => [
-                            styles.stepPill,
-                            active && styles.stepPillActive,
-                            done && styles.stepPillDone,
-                            pressed && styles.pressed,
-                        ]}>
-                        <View
-                            style={[
-                                styles.dot,
-                                active && styles.dotActive,
-                                done && styles.dotDone,
+                    <React.Fragment key={item.id}>
+                        <Pressable
+                            accessibilityRole="tab"
+                            accessibilityLabel={item.label}
+                            accessibilityState={{selected: active}}
+                            onPress={() => onSelectStep(item.id)}
+                            style={({pressed}) => [
+                                styles.stepPill,
+                                active && styles.stepPillActive,
+                                done && styles.stepPillDone,
+                                pressed && styles.pressed,
                             ]}>
-                            {done ? (
-                                <Check size={11} color={colors.white}/>
-                            ) : (
-                                <AppText
-                                    variant="caption"
-                                    style={[
-                                        styles.dotNum,
-                                        active && styles.dotNumActive,
-                                    ]}>
-                                    {item.id}
-                                </AppText>
-                            )}
-                        </View>
-                        <AppText
-                            variant="caption"
-                            style={[
-                                styles.stepLabel,
-                                active && styles.stepLabelActive,
-                            ]}
-                            numberOfLines={2}>
-                            {item.label.replace(/^\d+\.\s*/, '')}
-                        </AppText>
-                    </Pressable>
+                            <View
+                                style={[
+                                    styles.dot,
+                                    active && styles.dotActive,
+                                    done && styles.dotDone,
+                                ]}>
+                                {done ? (
+                                    <Check size={11} color={colors.white}/>
+                                ) : (
+                                    <AppText
+                                        variant="caption"
+                                        style={[
+                                            styles.dotNum,
+                                            active && styles.dotNumActive,
+                                        ]}>
+                                        {item.id}
+                                    </AppText>
+                                )}
+                            </View>
+                            <AppText
+                                variant="caption"
+                                style={[
+                                    styles.stepLabel,
+                                    active && styles.stepLabelActive,
+                                ]}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.85}>
+                                {item.label.replace(/^\d+\.\s*/, '')}
+                            </AppText>
+                        </Pressable>
+                        {idx < steps.length - 1 ? (
+                            <ArrowRight
+                                size={12}
+                                color={done ? colors.primary : colors.muted}
+                                style={styles.arrow}
+                            />
+                        ) : null}
+                    </React.Fragment>
                 );
             })}
         </View>
@@ -157,15 +168,16 @@ export function MissionCheckoutSummaryCard({
 }
 
 const styles = StyleSheet.create({
-    bar: {flexDirection: 'row', gap: spacing.xs},
+    bar: {flexDirection: 'row', alignItems: 'center', gap: 4},
+    arrow: {flexShrink: 0},
     stepPill: {
         flex: 1,
-        minHeight: 40,
+        height: 34,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: spacing.xs6,
-        paddingHorizontal: spacing.xs,
+        gap: spacing.xs,
+        paddingHorizontal: spacing.xs6,
         borderRadius: radius.control,
         backgroundColor: colors.surface,
         borderWidth: 1,

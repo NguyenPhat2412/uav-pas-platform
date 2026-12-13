@@ -1,12 +1,14 @@
 import React, {useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
-import {ArrowDownToLine, Receipt, Wallet} from 'lucide-react-native';
+import {useRouter} from 'expo-router';
+import {ArrowDownToLine, Building2, Receipt, Wallet} from 'lucide-react-native';
 import {
     AppText,
     Badge,
     Button,
     Card,
     EmptyState,
+    ErrorState,
     GlassSurface,
     LoadingState,
     ScaledText,
@@ -32,6 +34,7 @@ import {colors, font, radius, spacing} from '@/styles/tokens';
 export function ProviderWalletScreen() {
     const {t, formatDate} = useI18n();
     const toast = useToast();
+    const router = useRouter();
     const {minPayoutVnd, maxPayoutVnd, platformFeeRate} = useSiteInfo();
     const walletQuery = useMyProviderWallet();
     const mutations = useProviderStudioMutations();
@@ -40,29 +43,43 @@ export function ProviderWalletScreen() {
     const [note, setNote] = useState('');
     const [pullRefreshing, setPullRefreshing] = useState(false);
 
-    if (walletQuery.isPending && !walletQuery.data) {
+    if (walletQuery.isPending && !walletQuery.data) return <Screen><LoadingState/></Screen>;
+    if (walletQuery.isError && !walletQuery.data) {
+        const err = walletQuery.error as { status?: number; code?: string } | null;
+        const noProfile = err?.status === 404 || err?.code === 'PROVIDER_PROFILE_REQUIRED' || err?.code === 'PROVIDER_PROFILE_NOT_FOUND';
         return (
             <Screen>
-                <LoadingState/>
+                <ErrorState
+                    message={extractActionableError(walletQuery.error, t('mobile.provider.saveError'))}
+                    retryLabel={noProfile ? t('mobile.provider.menuOnboarding') : t('common.retry')}
+                    onRetry={noProfile ? () => router.push('/customer/provider/onboarding') : () => void walletQuery.refetch()}
+                />
             </Screen>
         );
     }
 
     const wallet = walletQuery.data;
     const available = Number(wallet?.availableBalanceVnd ?? 0);
+    const hasBank = Boolean(
+        wallet?.bankName?.trim() && wallet?.bankAccountNumber?.trim() && wallet?.bankAccountHolder?.trim(),
+    );
     const feePct = Math.round((wallet?.platformFeeRate ?? platformFeeRate) * 100);
     const presets = Array.from(
         new Set(
             [
                 minPayoutVnd,
-                Math.max(minPayoutVnd * 4, 2_000_000),
-                5_000_000,
-                available > minPayoutVnd ? Math.min(available, maxPayoutVnd) : minPayoutVnd,
-            ].filter(v => v >= minPayoutVnd && v <= maxPayoutVnd),
+                Math.floor(available / 2),
+                Math.min(available, maxPayoutVnd),
+            ].filter(v => v >= minPayoutVnd && v <= maxPayoutVnd && v <= available),
         ),
     );
 
     const submitPayout = () => {
+        if (mutations.requestPayout.isPending) return;
+        if (!hasBank) {
+            toast.show(t('mobile.sync.bankRequiredNotice'), 'error');
+            return;
+        }
         const amount = Math.round(Number(amountInput));
         if (!Number.isFinite(amount) || amount < minPayoutVnd || amount > maxPayoutVnd) {
             toast.show(
@@ -132,11 +149,38 @@ export function ProviderWalletScreen() {
                         </AppText>
                     </View>
                 </View>
-                {wallet?.bankName ? (
+                <View style={styles.row}>
+                    <View style={styles.statBox}>
+                        <AppText variant="caption">{t('mobile.sync.totalEarnedLabel')}</AppText>
+                        <AppText variant="small" style={styles.bold}>
+                            {formatVndCompact(wallet?.totalEarnedVnd ?? 0)}
+                        </AppText>
+                    </View>
+                    <View style={styles.statBox}>
+                        <AppText variant="caption">{t('mobile.sync.totalWithdrawnLabel')}</AppText>
+                        <AppText variant="small" style={styles.bold}>
+                            {formatVndCompact(wallet?.totalWithdrawnVnd ?? 0)}
+                        </AppText>
+                    </View>
+                </View>
+                {hasBank ? (
                     <AppText variant="caption">
-                        {wallet.bankName}{wallet.bankAccountNumber ? ` · ${wallet.bankAccountNumber}` : ''} · {feePct}%
+                        {wallet?.bankName} · {wallet?.bankAccountNumber} ({wallet?.bankAccountHolder}) · {t('mobile.sync.platformFeeLabel')} {feePct}%
                     </AppText>
-                ) : null}
+                ) : (
+                    <View style={styles.warnBox}>
+                        <AppText variant="caption" style={styles.danger}>
+                            {t('mobile.sync.bankRequiredNotice')}
+                        </AppText>
+                        <Button
+                            size="sm"
+                            tone="secondary"
+                            icon={Building2}
+                            label={t('mobile.sync.configureBankBtn')}
+                            onPress={() => router.push('/customer/provider/onboarding')}
+                        />
+                    </View>
+                )}
             </GlassSurface>
 
             <Card>
@@ -219,7 +263,11 @@ export function ProviderWalletScreen() {
                             <AppText variant="caption">UNC: {item.bankTransferRef}</AppText>
                         ) : null}
                         {item.adminNote ? (
-                            <AppText variant="caption">{item.adminNote}</AppText>
+                            <AppText variant="caption" style={item.status === 'REJECTED' ? styles.danger : undefined}>
+                                {item.status === 'REJECTED'
+                                    ? t('mobile.sync.payoutRejectReason', {note: item.adminNote})
+                                    : item.adminNote}
+                            </AppText>
                         ) : null}
                     </Card>
                 ))
@@ -235,10 +283,17 @@ export function ProviderWalletScreen() {
                             <AppText variant="small" style={styles.bold}>
                                 {walletTxLabel(tx.transactionType)}
                             </AppText>
-                            <AppText variant="title" style={styles.price}>
+                            <AppText
+                                variant="title"
+                                style={Number(tx.netAmountVnd) < 0 ? styles.debit : styles.price}>
                                 {formatVndCompact(tx.netAmountVnd)}
                             </AppText>
                         </View>
+                        {Number(tx.feeAmountVnd ?? 0) > 0 ? (
+                            <AppText variant="caption">
+                                {t('mobile.sync.feeDeductionLabel', {fee: formatVndCompact(tx.feeAmountVnd)})}
+                            </AppText>
+                        ) : null}
                         {tx.description ? (
                             <AppText variant="caption">{tx.description}</AppText>
                         ) : null}
@@ -297,5 +352,8 @@ const styles = StyleSheet.create({
     chipText: {fontSize: font.caption, fontWeight: '600', color: colors.text},
     chipTextActive: {color: colors.white},
     price: {color: colors.primary, fontWeight: '700'},
+    debit: {color: colors.danger, fontWeight: '700'},
+    danger: {color: colors.danger, fontWeight: '600'},
+    warnBox: {gap: spacing.xs, padding: spacing.sm, borderRadius: radius.control, backgroundColor: colors.dangerLight},
     bold: {fontWeight: '700', color: colors.text},
 });

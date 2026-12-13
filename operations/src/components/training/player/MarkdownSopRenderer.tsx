@@ -173,9 +173,9 @@ export function MarkdownSopRenderer({markdown}: {markdown: string}) {
 
                 if (block.type === 'table') {
                     return (
-                        <div key={index} className="overflow-x-auto border border-border">
+                        <div key={index} className="max-h-[420px] overflow-auto border border-border">
                             <table className="w-full border-collapse text-left text-xs">
-                                <thead>
+                                <thead className="sticky top-0 z-10 bg-surface-variant">
                                     <tr className="border-b border-border bg-surface-variant">
                                         {block.headers.map((header, hIdx) => (
                                             <th

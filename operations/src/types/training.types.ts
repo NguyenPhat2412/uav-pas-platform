@@ -68,6 +68,9 @@ export interface TrainingAcademyWorkspaceProps {
     learnerBasePath?: string;
 }
 
+/** Where /admin/training lands: the sidebar lists the customer, operations and admin catalogues separately. */
+export const TRAINING_ADMIN_HOME = '/admin/training/customer';
+
 // ---------------------------------------------------------------------------------------------
 // Courses (docs/architecture/TRAINING_COURSES_API.md): a training document seen as a course of lessons.
 // ---------------------------------------------------------------------------------------------

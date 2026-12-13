@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {CheckCircle2, Clock, Landmark, Layers, Wallet, XCircle} from 'lucide-react';
-import {Alert, Button, Card, CardContent, CardHeader, CardTitle, OptionalMark, RequiredMark} from '@/components/ui';
+import {Alert, Button} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -77,14 +77,14 @@ export function AdminMarketplacePayouts() {
 
     return (
         <div className="space-y-4">
-            <Card>
-                <CardHeader className="space-y-3 px-5 py-4">
+            <section className="space-y-4">
+                <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                            <h1 className="m-0 flex items-center gap-2 text-lg font-semibold text-on-surface">
                                 <Wallet size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span className="truncate">{t('adminCommerce.marketplace.payouts.pageTitle')}</span>
-                            </CardTitle>
+                            </h1>
                         </div>
                     </div>
                     <MarketplaceStatusTabs
@@ -96,20 +96,18 @@ export function AdminMarketplacePayouts() {
                             setPage(0);
                         }}
                     />
-                </CardHeader>
+                </div>
 
                 {(localError || processPayout.isError) && (
-                    <div className="px-5 pt-2">
-                        <Alert variant="error" role="alert" className="text-xs">
-                            {localError ??
-                                (processPayout.error instanceof Error
-                                    ? processPayout.error.message
-                                    : t('adminCommerce.marketplace.payouts.processError'))}
-                        </Alert>
-                    </div>
+                    <Alert variant="error" role="alert" className="text-xs">
+                        {localError ??
+                            (processPayout.error instanceof Error
+                                ? processPayout.error.message
+                                : t('adminCommerce.marketplace.payouts.processError'))}
+                    </Alert>
                 )}
 
-                <CardContent className="p-0">
+                <div>
                     {query.isLoading ? (
                         <MarketplaceCardListSkeleton rows={3}/>
                     ) : query.isError ? (
@@ -131,126 +129,113 @@ export function AdminMarketplacePayouts() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`divide-y divide-border transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            {payouts.map(po => (
-                                <div key={po.id} className="space-y-3 p-5">
-                                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
-                                        <div className="min-w-0 flex-1 space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <strong className="font-mono text-sm font-semibold whitespace-nowrap text-on-surface">
-                                                    {po.code}
+                        <div className={`max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+                            <table className="w-full min-w-[880px] border-collapse bg-transparent text-left text-[13px]">
+                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th className="py-2.5 pr-3 pl-1">Mã lệnh</th>
+                                        <th className="px-3 py-2.5">Đối tác</th>
+                                        <th className="px-3 py-2.5">Ngân hàng nhận</th>
+                                        <th className="px-3 py-2.5 text-right">Số tiền</th>
+                                        <th className="px-3 py-2.5">Trạng thái</th>
+                                        <th className="py-2.5 pr-1 pl-3 text-right">Xử lý</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {payouts.map(po => (
+                                        <tr key={po.id} className="border-b border-border/70 align-middle transition-colors hover:bg-slate-900/[0.03]">
+                                            <td className="py-2.5 pr-3 pl-1 font-mono text-xs font-semibold whitespace-nowrap text-on-surface">
+                                                {po.code}
+                                            </td>
+                                            <td className="px-3 py-2.5">
+                                                <strong className="block max-w-44 truncate text-[13px] font-semibold text-on-surface">
+                                                    {sanitizeMarketplaceText(po.providerDisplayName)}
                                                 </strong>
-                                                <span
-                                                    className={`rounded-badge px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
-                                                        po.status === 'PAID'
-                                                            ? 'bg-slate-900 text-white'
-                                                            : po.status === 'PENDING'
-                                                              ? 'bg-amber-100 text-amber-800'
-                                                              : 'bg-rose-100 text-danger'
-                                                    }`}
-                                                >
+                                                {po.providerNote && (
+                                                    <span className="block max-w-44 truncate text-[11px] text-muted">{po.providerNote}</span>
+                                                )}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-xs text-muted tabular-nums">
+                                                <span className="inline-flex items-center gap-1 font-medium text-on-surface">
+                                                    <Landmark size={12} className="shrink-0 text-muted" aria-hidden="true"/>
+                                                    {po.bankName} · {po.bankAccountNumber}
+                                                </span>
+                                                <span className="block text-[11px]">{sanitizeMarketplaceText(po.bankAccountHolder)}</span>
+                                            </td>
+                                            <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap text-primary tabular-nums">
+                                                {formatMarketplaceVnd(Number(po.amountVnd))}
+                                            </td>
+                                            <td className="px-3 py-2.5 whitespace-nowrap">
+                                                <span className={`rounded-badge px-2 py-0.5 text-[11.5px] font-semibold ${
+                                                    po.status === 'PAID'
+                                                        ? 'bg-slate-900 text-white'
+                                                        : po.status === 'PENDING'
+                                                          ? 'bg-amber-100 text-amber-800'
+                                                          : 'bg-rose-100 text-danger'
+                                                }`}>
                                                     {po.status === 'PAID'
                                                         ? t('adminCommerce.marketplace.payouts.statusPaid')
                                                         : po.status === 'PENDING'
                                                           ? t('adminCommerce.marketplace.payouts.statusPending')
                                                           : t('adminCommerce.marketplace.payouts.statusRejected')}
                                                 </span>
-                                            </div>
-                                            <p className="m-0 line-clamp-2 text-sm font-semibold text-on-surface">
-                                                {sanitizeMarketplaceText(po.providerDisplayName)}
-                                            </p>
-                                            <p className="m-0 flex flex-wrap items-center gap-1.5 text-xs text-muted tabular-nums">
-                                                <Landmark size={13} aria-hidden="true"/>
-                                                <span>
-                                                    {t('adminCommerce.marketplace.payouts.bankLabel')}:{' '}
-                                                    <strong className="text-on-surface">
-                                                        {po.bankName} · {po.bankAccountNumber} ({sanitizeMarketplaceText(po.bankAccountHolder)})
-                                                    </strong>
-                                                </span>
-                                            </p>
-                                            {po.providerNote && (
-                                                <p className="m-0 text-xs text-muted">
-                                                    {t('adminCommerce.marketplace.payouts.providerNoteLabel')}: {po.providerNote}
-                                                </p>
-                                            )}
-                                            {po.bankTransferRef && (
-                                                <p className="m-0 font-mono text-xs font-semibold text-on-surface">
-                                                    {t('adminCommerce.marketplace.payouts.transferRefDone', {
-                                                        ref: po.bankTransferRef,
-                                                        by: po.processedBy || '—',
-                                                    })}
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                                            <strong className="text-lg font-bold text-primary whitespace-nowrap">
-                                                {formatMarketplaceVnd(Number(po.amountVnd))}
-                                            </strong>
-                                        </div>
-                                    </div>
-
-                                    {po.status === 'PENDING' && canManagePayout && (
-                                        <div className="uav-bezel">
-                                            <div className="uav-bezel-core flex flex-wrap items-end justify-between gap-3 p-3.5">
-                                                <div className="flex flex-1 flex-wrap items-end gap-2.5">
-                                                    <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-on-surface">
-                                                        <span className="block">
-                                                            {t('adminCommerce.marketplace.payouts.refInputLabel')}
-                                                            <RequiredMark/>
-                                                        </span>
+                                            </td>
+                                            <td className="py-2.5 pr-1 pl-3 text-right">
+                                                {po.status === 'PENDING' && canManagePayout ? (
+                                                    <div className="flex items-center justify-end gap-1.5">
                                                         <input
                                                             type="text"
                                                             aria-label={`${t('adminCommerce.marketplace.payouts.refInputLabel')} ${po.code}`}
                                                             value={refById[po.id] ?? ''}
                                                             onChange={e => setRefById(s => ({...s, [po.id]: e.target.value}))}
                                                             placeholder={t('adminCommerce.marketplace.payouts.refPlaceholder')}
-                                                            className="h-9 w-full rounded-control border border-border-input bg-card px-3 font-mono text-xs font-normal"
+                                                            className="h-8 w-36 rounded-control border border-border-input bg-transparent px-2 font-mono text-xs focus:bg-background"
                                                         />
-                                                    </label>
-                                                    <label className="min-w-[180px] flex-1 space-y-1 text-xs font-semibold text-on-surface">
-                                                        <span className="block">
-                                                            {t('adminCommerce.marketplace.payouts.noteInputLabel')}
-                                                            <OptionalMark/>
-                                                        </span>
                                                         <input
                                                             type="text"
                                                             aria-label={`${t('adminCommerce.marketplace.payouts.noteInputLabel')} ${po.code}`}
                                                             value={noteById[po.id] ?? ''}
                                                             onChange={e => setNoteById(s => ({...s, [po.id]: e.target.value}))}
                                                             placeholder={t('adminCommerce.marketplace.payouts.notePlaceholder')}
-                                                            className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-normal"
+                                                            className="h-8 w-32 rounded-control border border-border-input bg-transparent px-2 text-xs focus:bg-background"
                                                         />
-                                                    </label>
-                                                </div>
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <Button
-                                                        type="button"
-                                                        size="sm"
-                                                        disabled={processPayout.isPending}
-                                                        leftIcon={<CheckCircle2 size={14} aria-hidden="true"/>}
-                                                        onClick={() => handleProcess(po, true)}
-                                                        className="whitespace-nowrap"
-                                                    >
-                                                        {t('adminCommerce.marketplace.payouts.approveBtn')}
-                                                    </Button>
-                                                    <Button
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="danger"
-                                                        disabled={processPayout.isPending}
-                                                        leftIcon={<XCircle size={14} aria-hidden="true"/>}
-                                                        onClick={() => handleProcess(po, false)}
-                                                        className="whitespace-nowrap"
-                                                    >
-                                                        {t('adminCommerce.marketplace.payouts.rejectBtn')}
-                                                    </Button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            disabled={processPayout.isPending}
+                                                            aria-label={t('adminCommerce.marketplace.payouts.approveBtn')}
+                                                            title={t('adminCommerce.marketplace.payouts.approveBtn')}
+                                                            onClick={() => handleProcess(po, true)}
+                                                            className="h-8 w-8 shrink-0 px-0"
+                                                        >
+                                                            <CheckCircle2 size={14} aria-hidden="true"/>
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="danger"
+                                                            disabled={processPayout.isPending}
+                                                            aria-label={t('adminCommerce.marketplace.payouts.rejectBtn')}
+                                                            title={t('adminCommerce.marketplace.payouts.rejectBtn')}
+                                                            onClick={() => handleProcess(po, false)}
+                                                            className="h-8 w-8 shrink-0 px-0"
+                                                        >
+                                                            <XCircle size={14} aria-hidden="true"/>
+                                                        </Button>
+                                                    </div>
+                                                ) : po.bankTransferRef ? (
+                                                    <span className="font-mono text-xs text-muted">
+                                                        {t('adminCommerce.marketplace.payouts.transferRefDone', {
+                                                            ref: po.bankTransferRef,
+                                                            by: po.processedBy || '—',
+                                                        })}
+                                                    </span>
+                                                ) : '—'}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     )}
                     <MarketplacePagination
@@ -259,8 +244,8 @@ export function AdminMarketplacePayouts() {
                         totalElements={query.data?.totalElements ?? 0}
                         onPageChange={setPage}
                     />
-                </CardContent>
-            </Card>
+                </div>
+            </section>
         </div>
     );
 }

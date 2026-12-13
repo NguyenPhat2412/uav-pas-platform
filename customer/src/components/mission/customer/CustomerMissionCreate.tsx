@@ -1,6 +1,7 @@
 'use client';
 import {useCustomerMissionWorkflow} from '@/hooks/useMissionWorkflow';
 import Link from 'next/link';
+import {ArrowRight, Check} from 'lucide-react';
 import {displayLabel, serviceName} from "@/lib/presentation";
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useState} from 'react';
@@ -151,10 +152,35 @@ function CreateMission() {
     };
     const fieldClass = 'grid gap-1.5 text-xs font-bold text-foreground';
     const selectClass = 'min-h-11 w-full rounded-control border border-border-input bg-card px-3 py-2 text-base font-normal text-foreground sm:text-sm aria-[invalid=true]:border-danger';
+    const createSteps = [
+        {num: 1 as const, label: t('missionCreate.step1')},
+        {num: 2 as const, label: t('missionCreate.step2')},
+    ];
     return <div className="flex flex-1 flex-col bg-white">
         <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
             <Link href="/customer/missions" className="inline-flex min-h-8 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline">{t('missionCreate.back')}</Link>
         </div>
+        <ol className="m-0 flex list-none items-center gap-2 border-b border-slate-200 bg-slate-50/50 px-4 py-2.5" aria-label={t('missionCreate.requestDetails')}>
+            {createSteps.map((s, idx) => {
+                const done = step > s.num;
+                const current = step === s.num;
+                const pillCls = current ? 'border-primary bg-uav-red-light text-primary' : done ? 'cursor-pointer border-slate-800 bg-slate-900 text-white hover:bg-slate-800' : 'border-slate-200 bg-white text-slate-400';
+                const badgeCls = current ? 'bg-primary text-white' : done ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500';
+                return (
+                    <li key={s.num} className="flex min-w-0 flex-1 items-center gap-2">
+                        <button type="button" aria-current={current ? 'step' : undefined} disabled={!done && !current}
+                                onClick={() => { if (done) setStep(s.num); }}
+                                className={`flex min-w-0 flex-1 items-center gap-2 rounded-control border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${pillCls}`}>
+                            <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums ${badgeCls}`}>
+                                {done ? <Check size={12} aria-hidden="true"/> : s.num}
+                            </span>
+                            <span className="truncate leading-tight">{s.label}</span>
+                        </button>
+                        {idx < createSteps.length - 1 && <ArrowRight size={14} aria-hidden="true" className={`shrink-0 ${done ? 'text-slate-700' : 'text-slate-300'}`}/>}
+                    </li>
+                );
+            })}
+        </ol>
         <Panel title={step === 1 ? t('missionCreate.step1') : t('missionCreate.step2')} className="flex-1 border-0">
             {error &&
                 <div className="mb-5 rounded-panel bg-red-50 px-3.5 py-3 text-xs text-danger [&_a]:underline" role="alert">{error} <Link href="/customer/missions">{t('missionCreate.viewMissions')}</Link></div>}

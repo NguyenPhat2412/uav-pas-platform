@@ -1,7 +1,7 @@
 'use client';
 
 import {useState} from 'react';
-import {CheckCircle2, Clock, Pencil} from 'lucide-react';
+import {ArrowRight, CheckCircle2, Clock, Pencil} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
 import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {OptionalMark, RequiredMark} from '@/components/ui';
@@ -20,7 +20,7 @@ const INPUT_CLASS =
 export default function ProviderOnboardingView() {
     const profileQuery = useMyProviderProfile();
     return (
-        <ProviderStudioShell title="Hồ sơ Đối tác & KYC">
+        <ProviderStudioShell title="Hồ sơ & xác minh đối tác">
             {profileQuery.isLoading ? (
                 <div className="h-64 animate-pulse rounded-panel bg-slate-200/70" role="status" aria-label="Đang tải hồ sơ đối tác"/>
             ) : profileQuery.isError ? (
@@ -105,17 +105,17 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
             <ProviderKycReadinessCard profile={profile} providerType={form.providerType} platformFeeRate={platformFeeRate}/>
 
             <nav aria-label="Các bước đăng ký đối tác">
-                <ol className="m-0 grid list-none grid-cols-3 gap-2 rounded-panel border border-border bg-card p-2">
+                <ol className="m-0 flex list-none items-center gap-1.5 rounded-panel border border-border bg-card p-2 sm:gap-2">
                     {STEPS.map((item, idx) => {
                         const active = step === item.id;
                         return (
-                            <li key={item.id}>
+                            <li key={item.id} className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
                                 <button
                                     type="button"
                                     aria-current={active ? 'step' : undefined}
                                     disabled={item.id > 1 && !profile}
                                     onClick={() => goTo(item.id)}
-                                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-control px-2 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                    className={`flex min-h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control px-2 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                         active
                                             ? 'bg-primary text-white'
                                             : stepDone[idx]
@@ -124,17 +124,17 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                                     }`}
                                 >
                                     <span
-                                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
                                             active ? 'bg-white/20' : 'bg-white'
                                         }`}
                                     >
-                                        {stepDone[idx] && !active ? <CheckCircle2 size={13} aria-hidden="true"/> : item.id}
+                                        {stepDone[idx] && !active ? <CheckCircle2 size={12} aria-hidden="true"/> : item.id}
                                     </span>
-                                    <span className="leading-tight">
-                                        <span className="hidden sm:inline">Bước {item.id} · </span>
-                                        {item.label}
-                                    </span>
+                                    <span className="truncate leading-tight">{item.label}</span>
                                 </button>
+                                {idx < STEPS.length - 1 && (
+                                    <ArrowRight size={14} aria-hidden="true" className={`shrink-0 ${stepDone[idx] ? 'text-primary' : 'text-slate-300'}`}/>
+                                )}
                             </li>
                         );
                     })}
@@ -259,10 +259,11 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                         <button
                             type="button"
                             onClick={() => goTo(1)}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-primary"
+                            aria-label="Sửa thông tin"
+                            title="Sửa thông tin"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 bg-white text-slate-600 transition-colors hover:border-primary hover:text-primary"
                         >
-                            <Pencil size={12} aria-hidden="true"/>
-                            Sửa thông tin
+                            <Pencil size={14} aria-hidden="true"/>
                         </button>
                     </div>
                     <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">

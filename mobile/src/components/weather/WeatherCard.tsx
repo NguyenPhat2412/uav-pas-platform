@@ -212,6 +212,7 @@ export function WeatherCard({
                                 <>
                                     <ScaledText style={[styles.hourLabel, {color: subColor}]}>{formatDate(slotIso, {hour: '2-digit', minute: '2-digit'})}</ScaledText>
                                     {hourData ? <WeatherIcon condition={condition} night={!isDaytime(slotIso)} size={22} color={textColor}/>
+                                        : result.isError ? <ScaledText style={[styles.hourTemp, {color: subColor}]}>—</ScaledText>
                                         : <ActivityIndicator size="small" color={subColor}/>}
                                     {hourData?.temperatureC != null && <ScaledText style={[styles.hourTemp, {color: textColor}]}>{Math.round(hourData.temperatureC)}°</ScaledText>}
                                 </>

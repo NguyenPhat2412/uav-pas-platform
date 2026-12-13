@@ -257,11 +257,10 @@ describe('AppShell & OperationsShellHost branch coverage', () => {
         const closeBtns = screen.getAllByRole('button', {name: 'shell.closeNavigation'});
         fireEvent.click(closeBtns[closeBtns.length - 1]); // backdrop button
 
-        // 3. Collapsed rail mode (renders CollapsedNavGroupTrigger)
+        // 3. Collapsed rail mode (renders CollapsedNavGroupTrigger, no expand button on desktop)
         state.drawerOpen = false;
         state.railCollapsed = true;
         rerender(<AppShell activeResource="uavs"><div>collapsed</div></AppShell>);
-        fireEvent.click(screen.getByRole('button', {name: 'shell.expandSidebar'}));
-        expect(state.toggleCollapsed).toHaveBeenCalled();
+        expect(screen.queryByRole('button', {name: 'shell.expandSidebar'})).toBeNull();
     });
 });

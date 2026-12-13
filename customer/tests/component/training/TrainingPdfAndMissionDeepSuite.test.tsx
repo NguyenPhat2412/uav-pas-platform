@@ -395,7 +395,7 @@ describe('ProviderRfqSection & ProviderListingForm', () => {
             />,
         );
 
-        expect(screen.getByText(/Báo giá bạn đã gửi/)).toBeTruthy();
+        expect(screen.getByText(/Phương án bạn đã gửi/)).toBeTruthy();
         fireEvent.click(screen.getByRole('button', {name: /Gửi phương án thực hiện/}));
 
         const inputs = document.querySelectorAll('form input');

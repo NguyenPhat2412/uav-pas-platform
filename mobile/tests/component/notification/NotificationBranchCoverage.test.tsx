@@ -1,6 +1,6 @@
 import React from 'react';
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, fireEvent, screen, waitFor} from '@testing-library/react';
 import {Vibration} from 'react-native';
 import {NotificationsScreen} from '@/components/notification/NotificationsScreen';
 import {LiveNotificationBanner} from '@/components/notification/LiveNotificationBanner';
@@ -48,7 +48,7 @@ const makeNotif = (over: Partial<NotificationRecord> = {}): NotificationRecord =
     title: 'Thông báo mới',
     content: 'Nội dung chi tiết',
     type: 'SYSTEM',
-    moduleCode: 'MISSIONS',
+    moduleCode: 'MISSION',
     severity: 'INFO',
     referenceType: null,
     referenceId: null,
@@ -78,7 +78,7 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
         vi.useRealTimers();
     });
 
-    test('NotificationsScreen covers guest prompt, loading, error retry, unread filter, and all notification target routes', () => {
+    test('NotificationsScreen covers guest prompt, loading, error retry, unread filter, and all notification target routes', async () => {
         // 1) Guest on customer portal (lines 31-41)
         authState.user = null;
         renderWithProviders(<NotificationsScreen portal="customer"/>).unmount();
@@ -109,10 +109,12 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
         fireEvent.click(screen.getByLabelText(/Hỗ trợ mới/));
         fireEvent.click(screen.getByLabelText(/Nhiệm vụ bay/));
         fireEvent.click(screen.getByLabelText(/Hạn mức/));
-        expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '11'}});
-        expect(router.push).toHaveBeenCalledWith({pathname: '/operations/sar/[missionId]', params: {missionId: '22'}});
-        expect(router.push).toHaveBeenCalledWith({pathname: '/operations/support', params: {threadId: '33'}});
-        expect(router.push).toHaveBeenCalledWith({pathname: '/customer/mission/[id]', params: {id: '44'}});
+        await waitFor(() => {
+            expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '11'}});
+            expect(router.push).toHaveBeenCalledWith({pathname: '/operations/sar/[missionId]', params: {missionId: '22'}});
+            expect(router.push).toHaveBeenCalledWith({pathname: '/operations/support', params: {threadId: '33'}});
+            expect(router.push).toHaveBeenCalledWith({pathname: '/customer/mission/[id]', params: {id: '44'}});
+        });
 
         // Toggle filter to 'unread' (line 47)
         const filterBtns = screen.getAllByRole('button');
@@ -125,12 +127,14 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
         const {unmount: uOps} = renderWithProviders(<NotificationsScreen portal="operations"/>);
         fireEvent.click(screen.getByLabelText(/Hóa đơn/));
         fireEvent.click(screen.getByLabelText(/Nhiệm vụ bay/));
-        expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '11'}});
-        expect(router.push).toHaveBeenCalledWith({pathname: '/operations/mission/[id]', params: {id: '44'}});
+        await waitFor(() => {
+            expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '11'}});
+            expect(router.push).toHaveBeenCalledWith({pathname: '/operations/mission/[id]', params: {id: '44'}});
+        });
         uOps();
     });
 
-    test('LiveNotificationBanner covers dedupe, CRITICAL & INFO popups, vibration error, dismiss timer, and all target routes', () => {
+    test('LiveNotificationBanner covers dedupe, CRITICAL & INFO popups, vibration error, dismiss timer, and all target routes', async () => {
         vi.useFakeTimers();
         authState.activePortal = 'customer';
         authState.user = {...authUser, role: 'ROLE_ADMIN'};
@@ -170,6 +174,7 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
         });
         expect(screen.getByText('Cảnh báo SAR')).toBeTruthy();
         fireEvent.click(screen.getAllByRole('button')[0]);
+        await act(async () => { await Promise.resolve(); });
         expect(router.push).toHaveBeenCalledWith({pathname: '/operations/sar/[missionId]', params: {missionId: '55'}});
 
         // 2) Invoice target on operations portal -> switches to customer
@@ -190,6 +195,7 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
             });
         });
         fireEvent.click(screen.getAllByRole('button')[0]);
+        await act(async () => { await Promise.resolve(); });
         expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '12'}});
 
         // 3) Support thread target on customer portal
@@ -203,13 +209,14 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
                     content: 'Khách hỏi',
                     type: 'SUPPORT_MESSAGE',
                     moduleCode: 'SUPPORT',
-                    severity: 'WARNING',
+                    severity: 'ACTION',
                     referenceType: 'SUPPORT_THREAD',
                     referenceId: 77,
                 },
             });
         });
         fireEvent.click(screen.getAllByRole('button')[0]);
+        await act(async () => { await Promise.resolve(); });
         expect(router.push).toHaveBeenCalledWith({pathname: '/operations/support', params: {threadId: '77'}});
 
         // 4) Mission target on customer portal
@@ -221,7 +228,7 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
                     title: 'Nhiệm vụ 88',
                     content: 'Đã xác nhận',
                     type: 'MISSION_CONFIRMED',
-                    moduleCode: 'MISSIONS',
+                    moduleCode: 'MISSION',
                     severity: 'INFO',
                     referenceType: 'MISSION',
                     referenceId: 88,
@@ -282,7 +289,7 @@ describe('Notifications, LiveNotificationBanner & NotificationModulePrefsCard br
     test('NotificationModulePrefsCard expands, renders mandatory/muted/active rows, and toggles all 4 switches', () => {
         const rows: UserNotificationModulePreference[] = [
             {
-                moduleCode: 'MISSIONS',
+                moduleCode: 'MISSION',
                 nameVi: 'Nhiệm vụ bay',
                 nameEn: 'Missions',
                 descriptionVi: 'Cập nhật nhiệm vụ',

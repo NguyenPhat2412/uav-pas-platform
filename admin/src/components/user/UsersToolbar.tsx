@@ -129,11 +129,12 @@ export function UsersToolbar({
                             size="sm"
                             variant="outline"
                             isLoading={exportPending}
-                            leftIcon={<Download size={15}/>}
+                            leftIcon={<Download size={15} aria-hidden="true"/>}
+                            aria-label={t('admin.users.export')}
+                            title={t('admin.users.export')}
                             onClick={onExportCsv}
-                        >
-                            {t('admin.users.export')}
-                        </Button>
+                            className="h-9 w-9 shrink-0 justify-center px-0"
+                        />
                         {canCreate && (
                             <Button type="button" size="sm" leftIcon={<UserPlus size={15}/>} onClick={onOpenCreate}>
                                 {t('admin.users.create.open')}
@@ -153,30 +154,35 @@ export function UsersToolbar({
                     <Button
                         size="sm"
                         variant="danger"
-                        leftIcon={<Lock size={14}/>}
                         disabled={bulkPending}
+                        aria-label={t('admin.users.bulk.lock')}
+                        title={t('admin.users.bulk.lock')}
                         onClick={() => onBulkLock(true)}
+                        className="h-8 w-8 shrink-0 px-0"
                     >
-                        {t('admin.users.bulk.lock')}
+                        <Lock size={14} aria-hidden="true"/>
                     </Button>
                     <Button
                         size="sm"
                         variant="outline"
-                        leftIcon={<LockOpen size={14}/>}
                         disabled={bulkPending}
+                        aria-label={t('admin.users.bulk.unlock')}
+                        title={t('admin.users.bulk.unlock')}
                         onClick={() => onBulkLock(false)}
+                        className="h-8 w-8 shrink-0 px-0"
                     >
-                        {t('admin.users.bulk.unlock')}
+                        <LockOpen size={14} aria-hidden="true"/>
                     </Button>
                     <Button
                         type="button"
                         size="sm"
                         variant="ghost"
-                        leftIcon={<X size={14} aria-hidden="true"/>}
-                        className="ml-auto h-7 px-2 text-xs text-muted hover:text-foreground"
+                        aria-label={t('admin.users.bulk.clear')}
+                        title={t('admin.users.bulk.clear')}
+                        className="ml-auto h-7 w-7 shrink-0 px-0 text-muted hover:text-foreground"
                         onClick={onClearSelection}
                     >
-                        {t('admin.users.bulk.clear')}
+                        <X size={14} aria-hidden="true"/>
                     </Button>
                 </div>
             )}

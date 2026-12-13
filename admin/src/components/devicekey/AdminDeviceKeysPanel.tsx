@@ -72,7 +72,6 @@ function AdminDeviceKeysContent() {
         <div className="flex flex-col gap-3 rounded-panel border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
                 <p className="m-0 text-sm text-slate-700">{t('adminPlatform.deviceKeys.intro')}</p>
-                <p className="m-0 mt-1 font-mono text-xs text-slate-500">POST /api/v1/uavs/{'{id}'}/telemetry · X-Device-Key: uavk_…</p>
             </div>
             <Button onClick={() => setCreating(true)} leftIcon={<Plus size={16}/>}>{t('adminPlatform.deviceKeys.create')}</Button>
         </div>
@@ -84,12 +83,12 @@ function AdminDeviceKeysContent() {
 
         <QueryState query={query}>
             {keys.length === 0
-                ? <div className="rounded-panel border border-dashed border-border bg-card p-8 text-center text-sm text-slate-500">
+                ? <div className="border-y border-dashed border-border bg-transparent p-8 text-center text-sm text-slate-500">
                     <KeyRound className="mx-auto mb-2 text-slate-400" size={22} aria-hidden="true"/>{t('adminPlatform.deviceKeys.empty')}
                 </div>
-                : <div className="overflow-x-auto rounded-panel border border-border bg-card">
-                    <table className="w-full min-w-[760px] text-left text-[13px]">
-                        <thead className="border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                : <div className="max-h-[calc(100dvh-280px)] overflow-auto bg-transparent">
+                    <table className="w-full min-w-[760px] bg-transparent text-left text-[13px]">
+                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.name')}</th>
                             <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.key')}</th>
@@ -100,8 +99,8 @@ function AdminDeviceKeysContent() {
                             <th scope="col" className="px-4 py-3"><span className="sr-only">{t('adminPlatform.deviceKeys.columns.actions')}</span></th>
                         </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
-                        {keys.map(k => <tr key={k.id} className={cn(k.status === 'REVOKED' && 'text-slate-400')}>
+                        <tbody className="divide-y divide-border/70">
+                        {keys.map(k => <tr key={k.id} className={cn('transition-colors hover:bg-slate-900/[0.03]', k.status === 'REVOKED' && 'text-slate-400')}>
                             <td className="px-4 py-3">
                                 <div className="font-semibold text-slate-900">{k.name}</div>
                                 <div className="text-xs text-slate-500">{t('adminPlatform.deviceKeys.createdBy', {user: k.createdBy, date: date(k.createdAt)})}</div>
@@ -116,8 +115,18 @@ function AdminDeviceKeysContent() {
                             <td className="px-4 py-3 tabular-nums">{k.lastUsedAt ? date(k.lastUsedAt) : t('adminPlatform.deviceKeys.never')}</td>
                             <td className="px-4 py-3 tabular-nums">{k.expiresAt ? date(k.expiresAt) : t('adminPlatform.deviceKeys.noExpiry')}</td>
                             <td className="px-4 py-3 text-right">
-                                {k.status !== 'REVOKED' && <Button size="sm" variant="outline" onClick={() => setRevoking(k)}
-                                                                   leftIcon={<ShieldOff size={14}/>}>{t('adminPlatform.deviceKeys.revoke')}</Button>}
+                                {k.status !== 'REVOKED' && (
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => setRevoking(k)}
+                                        aria-label={t('adminPlatform.deviceKeys.revoke')}
+                                        title={t('adminPlatform.deviceKeys.revoke')}
+                                        className="h-8 w-8 shrink-0 px-0"
+                                    >
+                                        <ShieldOff size={14} aria-hidden="true"/>
+                                    </Button>
+                                )}
                             </td>
                         </tr>)}
                         </tbody>

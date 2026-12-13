@@ -12,8 +12,6 @@ import {
     LayoutDashboard,
     Menu,
     Plane,
-    PanelLeftClose,
-    PanelLeftOpen,
     X
 } from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
@@ -76,7 +74,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
     const pathname = usePathname();
     const {can, permissionsReady} = useAuth();
     const {t} = useI18n();
-    const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, menuButton, rail, navList} =
+    const {open, setOpen, railCollapsed, menuButton, rail, navList} =
         useSidebarController('uav_sidebar_collapsed');
     const flyout = useCollapsedNavFlyout(railCollapsed);
 
@@ -104,7 +102,6 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
     }, []);
 
     const brandLabel = `UAV PAS · ${t('shell.operationsTitle')}`;
-    const toggleLabel = `${railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')} (${shortcut})`;
 
     return (
         <div className="flex min-h-dvh bg-background text-foreground">
@@ -131,7 +128,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('ops-brand', brandLabel)}
                     >
-                        <span className="flex items-center justify-center bg-white p-0.5 rounded-lg border border-rose-100 shadow-xs overflow-hidden shrink-0">
+                        <span className="flex items-center justify-center bg-white p-0.5 rounded-lg border border-border shadow-xs overflow-hidden shrink-0">
                             <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[26px] h-[26px] object-contain"/>
                         </span>
                         {!railCollapsed && (
@@ -143,18 +140,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                     </Link>
                     <button
                         type="button"
-                        className="hidden lg:inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg border border-[#ab2523]/20 bg-[#ab2523]/5 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 transition-colors cursor-pointer"
-                        onClick={toggleCollapsed}
-                        aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
-                        aria-keyshortcuts="Control+B Meta+B"
-                        title={railCollapsed ? undefined : toggleLabel}
-                        {...flyout.tooltipTriggerProps('ops-toggle', toggleLabel)}
-                    >
-                        {railCollapsed ? <PanelLeftOpen size={14}/> : <PanelLeftClose size={14}/>}
-                    </button>
-                    <button
-                        type="button"
-                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-slate-600 hover:bg-slate-100"
+                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
@@ -222,7 +208,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                         <button
                             ref={menuButton}
                             aria-controls="portal-navigation"
-                            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-control border border-border text-slate-700 hover:bg-slate-100"
+                            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-700 hover:bg-slate-100"
                             aria-label={t('shell.openNavigation')}
                             aria-expanded={open}
                             onClick={() => setOpen(true)}

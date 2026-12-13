@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {Download, FileText, Mail, MessageCircleMore} from 'lucide-react';
+import {Download, Eye, FileText, Mail, MessageCircleMore, QrCode} from 'lucide-react';
 import {Badge, Button, Card, CardContent, CardHeader, CardTitle, StatusBadge} from '@/components/ui';
 import {openPublicSupportWidget} from '@/hooks/usePublicSupport';
 import {planName} from '@/lib/presentation';
@@ -53,40 +53,38 @@ export function CustomerBillingInvoicesCard({
     };
 
     return (
-        <Card data-testid={testId} className="flex-1 rounded-none border-0 bg-white">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5">
-                <CardTitle className="m-0 flex items-center gap-2 text-sm font-bold text-slate-800">
-                    <FileText size={17} className="text-slate-500" aria-hidden="true" />
+        <Card data-testid={testId} className="flex-1 rounded-none border-0 bg-transparent shadow-none">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-border bg-transparent px-0 py-[0.625rem]">
+                <CardTitle className="m-0 flex items-center gap-2 text-[0.875rem] font-bold text-foreground">
+                    <FileText size={15} className="text-slate-500" aria-hidden="true" />
                     {t('billingPage.invoiceHistory')}
                 </CardTitle>
-                <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="shrink-0 whitespace-nowrap font-semibold normal-case tracking-normal text-slate-500">
-                        {t('billingPage.recordCount', {count: invoices.length})}
-                    </Badge>
-                </div>
+                <Badge variant="outline" className="shrink-0 whitespace-nowrap font-semibold normal-case tracking-normal text-slate-500">
+                    {t('billingPage.recordCount', {count: invoices.length})}
+                </Badge>
             </CardHeader>
 
             <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[860px] border-collapse text-left text-[13px]">
-                        <thead>
-                        <tr className="border-b border-border bg-slate-50 text-[11px] text-slate-500">
-                            <th className="whitespace-nowrap px-4 py-3 font-bold sm:px-5">{t('billingPage.invoiceNo')}</th>
-                            <th className="whitespace-nowrap px-4 py-3 font-bold sm:px-5">{t('billingPage.description')}</th>
-                            <th className="whitespace-nowrap px-4 py-3 font-bold sm:px-5">{t('billingPage.issuedOn')}</th>
-                            <th className="whitespace-nowrap px-4 py-3 font-bold sm:px-5">{t('billingPage.dueDate')}</th>
-                            <th className="whitespace-nowrap px-4 py-3 font-bold sm:px-5">{t('billingPage.amount')}</th>
-                            <th className="whitespace-nowrap px-4 py-3 font-bold sm:px-5">{t('common.status')}</th>
-                            <th className="whitespace-nowrap px-4 py-3 text-right font-bold sm:px-5">{t('billingPage.actions')}</th>
+                <div className="max-h-[calc(100dvh-19rem)] overflow-auto">
+                    <table className="w-full min-w-[44rem] border-collapse bg-transparent text-left text-[0.8125rem]">
+                        <thead className="sticky top-0 z-10 bg-background">
+                        <tr className="border-b border-border text-[0.6875rem] text-slate-500">
+                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.invoiceNo')}</th>
+                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.description')}</th>
+                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.issuedOn')}</th>
+                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.dueDate')}</th>
+                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.amount')}</th>
+                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('common.status')}</th>
+                            <th className="whitespace-nowrap px-3.5 py-2.5 text-right font-bold">{t('billingPage.actions')}</th>
                         </tr>
                         </thead>
                         <tbody>
                         {invoices.map((inv) => (
                             <tr
                                 key={inv.id}
-                                className={`border-b border-slate-100 transition-colors hover:bg-slate-50 ${highlightedInvoiceId === inv.id ? 'uav-realtime-flash' : ''}`}
+                                className={`border-b border-border/70 transition-colors hover:bg-slate-900/[0.03] ${highlightedInvoiceId === inv.id ? 'uav-realtime-flash' : ''}`}
                             >
-                                <td className="whitespace-nowrap px-4 py-4 align-middle font-extrabold tabular-nums text-slate-900 sm:px-5">
+                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle font-extrabold tabular-nums text-slate-900">
                                     {onSelectInvoice ? (
                                         <button
                                             type="button"
@@ -99,53 +97,66 @@ export function CustomerBillingInvoicesCard({
                                         inv.code
                                     )}
                                 </td>
-                                <td className="min-w-[180px] max-w-[280px] px-4 py-4 align-middle text-xs leading-relaxed text-slate-700 sm:px-5">
+                                <td className="max-w-[260px] truncate px-3.5 py-2.5 align-middle text-xs text-slate-700" title={inv.missionTitle ?? (inv.planName ? planName(inv.planName) : inv.notes ?? '—')}>
                                     {inv.missionTitle ?? (inv.planName ? planName(inv.planName) : inv.notes ?? '—')}
                                 </td>
-                                <td className="whitespace-nowrap px-4 py-4 align-middle text-xs tabular-nums text-slate-500 sm:px-5">{formatDate(inv.createdAt)}</td>
-                                <td className="whitespace-nowrap px-4 py-4 align-middle text-xs tabular-nums text-slate-500 sm:px-5">{formatDate(inv.dueDate)}</td>
-                                <td className="whitespace-nowrap px-4 py-4 align-middle font-extrabold tabular-nums text-slate-900 sm:px-5">
-                                    <span>{formatCurrency(inv.amount)}</span>
+                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs tabular-nums text-slate-500">{formatDate(inv.createdAt)}</td>
+                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs tabular-nums text-slate-500">{formatDate(inv.dueDate)}</td>
+                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle font-extrabold tabular-nums text-slate-900">
+                                    {formatCurrency(inv.amount)}
                                 </td>
-                                <td className="whitespace-nowrap px-4 py-4 align-middle text-xs text-slate-700 sm:px-5">
+                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs text-slate-700">
                                     <StatusBadge
                                         status={inv.status === 'PAID' ? 'COMPLETED' : inv.status}
                                         label={t(`billingPage.status.${inv.status}`)}
                                         className={inv.status === 'PAID' ? 'border-slate-900 bg-slate-900 text-white [&>span]:bg-white' : undefined}
                                     />
                                     {inv.lastEmailedTo && (
-                                        <span className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
-                                            <Mail size={11} className="shrink-0 text-slate-500" aria-hidden="true" />
+                                        <span className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+                                            <Mail size={10} className="shrink-0 text-slate-500" aria-hidden="true" />
                                             <span>{t('billingPage.emailedTo', {email: inv.lastEmailedTo})}</span>
                                         </span>
                                     )}
                                 </td>
-                                <td className="min-w-[240px] px-4 py-4 text-right align-middle sm:px-5">
-                                    <div className="flex flex-wrap items-center justify-end gap-2">
+                                <td className="whitespace-nowrap px-3.5 py-2.5 text-right align-middle">
+                                    <div className="inline-flex items-center justify-end gap-1.5">
                                         {inv.status === 'PENDING' && transferEnabled ? (
                                             <Button
                                                 type="button"
                                                 variant="primary"
                                                 size="sm"
                                                 onClick={() => onPay(inv)}
-                                                className="min-h-8 px-3.5 py-1.5 text-xs"
+                                                aria-label={t('billingPage.viewPayment')}
+                                                title={t('billingPage.viewPayment')}
+                                                className="min-h-8 w-8 p-0"
                                             >
-                                                {t('billingPage.viewPayment')}
+                                                <QrCode size={15} aria-hidden="true" />
                                             </Button>
                                         ) : inv.status === 'PENDING' ? (
                                             <Button
                                                 type="button"
                                                 variant="primary"
                                                 size="sm"
-                                                leftIcon={<MessageCircleMore size={13} aria-hidden="true" />}
                                                 onClick={() => handleContactAdmin(inv)}
+                                                aria-label={t('payment.contactAdminReconcile')}
                                                 title={awaitingTransferHint}
-                                                className="min-h-8 px-3 py-1.5 text-xs"
+                                                className="min-h-8 w-8 p-0"
                                             >
-                                                {t('payment.contactAdminReconcile')}
+                                                <MessageCircleMore size={15} aria-hidden="true" />
                                             </Button>
-                                        ) : (
-                                            <span className="whitespace-nowrap text-xs tabular-nums text-slate-400">{formatDate(inv.paidAt)}</span>
+                                        ) : null}
+                                        {onSelectInvoice && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => onSelectInvoice(inv)}
+                                                aria-label={inv.code}
+                                                title={t('billingPage.invoiceHistory')}
+                                                className="min-h-8 w-8 p-0"
+                                            >
+                                                <Eye size={14} aria-hidden="true" />
+                                            </Button>
                                         )}
                                         {onSendEmail && (
                                             <Button
@@ -153,13 +164,12 @@ export function CustomerBillingInvoicesCard({
                                                 variant="outline"
                                                 size="sm"
                                                 isLoading={sendingEmailInvoiceId === inv.id}
-                                                leftIcon={<Mail size={13} aria-hidden="true" />}
                                                 onClick={() => onSendEmail(inv.id)}
                                                 aria-label={t('billingPage.sendEmailAria', {code: inv.code})}
-                                                title={t('billingPage.sendEmailAria', {code: inv.code})}
-                                                className="min-h-8 px-2.5 py-1.5 text-xs"
+                                                title={t('billingPage.sendEmail')}
+                                                className="min-h-8 w-8 p-0"
                                             >
-                                                {t('billingPage.sendEmail')}
+                                                <Mail size={14} aria-hidden="true" />
                                             </Button>
                                         )}
                                         <Button
@@ -167,13 +177,12 @@ export function CustomerBillingInvoicesCard({
                                             variant="outline"
                                             size="sm"
                                             isLoading={downloadingInvoiceId === inv.id}
-                                            leftIcon={<Download size={13} aria-hidden="true" />}
                                             onClick={() => onDownloadReceipt(inv.id, inv.code)}
                                             aria-label={t('billingPage.downloadPdfAria', {code: inv.code})}
-                                            title={t('billingPage.downloadPdfAria', {code: inv.code})}
-                                            className="min-h-8 px-2.5 py-1.5 text-xs"
+                                            title={t('billingPage.downloadPdf')}
+                                            className="min-h-8 w-8 p-0"
                                         >
-                                            {t('billingPage.downloadPdf')}
+                                            <Download size={14} aria-hidden="true" />
                                         </Button>
                                     </div>
                                 </td>

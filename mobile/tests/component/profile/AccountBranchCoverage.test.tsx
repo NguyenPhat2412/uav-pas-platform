@@ -88,7 +88,7 @@ describe('AccountScreen & AvatarButton branch coverage', () => {
 
     test('AvatarButton covers camera denied, canceled, wrong type, too large, valid upload, library fallback, remove, and busy state', async () => {
         authState.user = {...authUser, avatarUrl: 'https://cdn.example/a.jpg'};
-        let alertButtons: Array<{ text?: string; onPress?: () => void }> = [];
+        let alertButtons: { text?: string; onPress?: () => void }[] = [];
         vi.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => {
             alertButtons = (buttons ?? []) as typeof alertButtons;
         });

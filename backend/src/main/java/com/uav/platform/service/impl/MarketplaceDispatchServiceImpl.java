@@ -518,8 +518,7 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                         "ORDER_FUNDED_PROVIDER_MISMATCH");
             }
             if (paid.getProvider() == null && paid.getEscrowStatus() == EscrowStatus.NONE) {
-                Invoice locked =
-                        invoices.findByIdForUpdate(paid.getId()).orElse(paid);
+                Invoice locked = invoices.findByIdForUpdate(paid.getId()).orElse(paid);
                 if (locked.getProvider() == null && locked.getEscrowStatus() == EscrowStatus.NONE) {
                     locked.setProvider(nextProvider);
                     invoices.save(locked);
@@ -538,14 +537,14 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                     && Objects.equals(pending.getProvider().getId(), nextProvider.getId())) {
                 continue;
             }
-            Invoice locked =
-                    invoices.findByIdForUpdate(pending.getId()).orElse(pending);
+            Invoice locked = invoices.findByIdForUpdate(pending.getId()).orElse(pending);
             if (locked.getStatus() != InvoiceStatus.PENDING) {
                 continue;
             }
             locked.setStatus(InvoiceStatus.CANCELLED);
             String existingNote = locked.getNotes();
-            String suffix = "[Điều phối lại đội bay] Chuyển sang đội bay " + nextProvider.getDisplayName();
+            String suffix =
+                    "[Điều phối lại đội bay] Chuyển sang đội bay " + nextProvider.getDisplayName();
             String merged =
                     existingNote == null || existingNote.isBlank()
                             ? suffix

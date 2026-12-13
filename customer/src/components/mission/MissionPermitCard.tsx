@@ -201,10 +201,12 @@ export function MissionPermitCard({
                         size="sm"
                         variant={status === 'PENDING' || status === 'REJECTED' ? 'primary' : 'outline'}
                         disabled={busy}
-                        leftIcon={<PencilLine size={14} />}
+                        aria-label={hasPermitDetails ? t('permit.actions.edit') : t('permit.actions.submitNew')}
+                        title={hasPermitDetails ? t('permit.actions.edit') : t('permit.actions.submitNew')}
+                        className="h-9 w-9 p-0"
                         onClick={openEditor}
                     >
-                        {hasPermitDetails ? t('permit.actions.edit') : t('permit.actions.submitNew')}
+                        <PencilLine size={15} aria-hidden="true" />
                     </Button>
                 )}
             </CardHeader>

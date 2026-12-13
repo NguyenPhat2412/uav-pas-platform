@@ -154,7 +154,8 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
             if (cached != null) {
                 return cached;
             }
-            // Unknown kid while cache is warm: perform a single forced refresh (rate-limited by cooldown).
+            // Unknown kid while cache is warm: perform a single forced refresh (rate-limited by
+            // cooldown).
             if (Duration.between(lastForcedRefreshAt, now).compareTo(FORCED_REFRESH_COOLDOWN) < 0) {
                 throw invalid("unknown Apple JWK kid");
             }
@@ -185,8 +186,7 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
             if (forced
                     && cachedKeys != null
                     && now.isBefore(cachedKeys.expiresAt)
-                    && Duration.between(lastForcedRefreshAt, now)
-                                    .compareTo(FORCED_REFRESH_COOLDOWN)
+                    && Duration.between(lastForcedRefreshAt, now).compareTo(FORCED_REFRESH_COOLDOWN)
                             < 0) {
                 return cachedKeys;
             }

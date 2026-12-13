@@ -66,9 +66,10 @@ export const simState = (over: Partial<import('@/shared/types/simulation.types')
     ...over,
 });
 
-export const review = (): import('@/shared/types/mission.types').MissionReview => ({
+export const review = (over: Partial<import('@/shared/types/mission.types').MissionReview> = {}): import('@/shared/types/mission.types').MissionReview => ({
     reviewed: true, id: 1, missionId: 42, customerFullName: 'Trần Thị Khách', overallRating: 5, dataQualityRating: 4,
     timelinessRating: 5, deliverablesAccepted: true, comment: 'Bay rất tốt', createdAt: '2026-12-11T08:00:00Z',
+    ...over,
 });
 
 export const preflight = (over: Partial<import('@/shared/types/mission.types').MissionPreflight> = {}): import('@/shared/types/mission.types').MissionPreflight => ({

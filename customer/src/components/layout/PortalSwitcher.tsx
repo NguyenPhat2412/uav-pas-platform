@@ -33,8 +33,17 @@ const PORTAL_META: Record<
     },
 };
 
-export function PortalSwitcher({currentPortal, variant = 'header'}: { currentPortal: Portal; variant?: 'header' | 'drawer' }) {
+export function PortalSwitcher({
+    currentPortal,
+    variant = 'header',
+    collapsed = false,
+}: {
+    currentPortal: Portal;
+    variant?: 'header' | 'drawer' | 'sidebar';
+    collapsed?: boolean;
+}) {
     const inDrawer = variant === 'drawer';
+    const inSidebar = variant === 'sidebar';
     const {user} = useAuth();
     const {t} = useI18n();
     const portals = availablePortalsForRole(user?.role);
@@ -46,7 +55,14 @@ export function PortalSwitcher({currentPortal, variant = 'header'}: { currentPor
     return (
         <nav
             aria-label={t('shell.portalSwitcher.ariaLabel')}
-            className={cn('items-center gap-0.5 rounded-control border border-slate-200 bg-slate-100/90 p-0.5', inDrawer ? 'flex w-full md:hidden' : 'hidden shrink-0 md:inline-flex')}
+            className={cn(
+                'items-center gap-0.5 rounded-control p-0.5',
+                inSidebar
+                    ? cn('flex w-full bg-transparent', collapsed && 'flex-col gap-1')
+                    : inDrawer
+                      ? 'flex w-full bg-transparent md:hidden'
+                      : 'hidden shrink-0 bg-slate-100/90 md:inline-flex',
+            )}
         >
             {portals.map((portal) => {
                 const {labelKey, href, Icon} = PORTAL_META[portal];
@@ -54,10 +70,20 @@ export function PortalSwitcher({currentPortal, variant = 'header'}: { currentPor
                 const active = portal === currentPortal;
                 const linkClass = cn(
                     'inline-flex items-center justify-center rounded-control transition-colors',
-                    inDrawer ? 'h-8 flex-1' : 'h-7 w-7',
-                    active
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:bg-white hover:text-slate-900',
+                    inSidebar
+                        ? collapsed
+                            ? 'h-8 w-full'
+                            : 'h-8 flex-1'
+                        : inDrawer
+                          ? 'h-8 flex-1'
+                          : 'h-7 w-7',
+                    inSidebar || inDrawer
+                        ? active
+                            ? 'bg-primary text-white shadow-2xs'
+                            : 'text-white/85 hover:bg-white/12 hover:text-white'
+                        : active
+                          ? 'bg-white text-slate-900 shadow-2xs'
+                          : 'text-slate-600 hover:bg-white hover:text-slate-900',
                 );
                 if (!active) {
                     return (
@@ -68,7 +94,7 @@ export function PortalSwitcher({currentPortal, variant = 'header'}: { currentPor
                             title={label}
                             className={linkClass}
                         >
-                            <Icon size={inDrawer ? 16 : 14} aria-hidden="true" />
+                            <Icon size={inSidebar || inDrawer ? 15 : 14} aria-hidden="true" />
                             <span className="sr-only">{label}</span>
                         </a>
                     );
@@ -82,7 +108,7 @@ export function PortalSwitcher({currentPortal, variant = 'header'}: { currentPor
                         title={label}
                         className={linkClass}
                     >
-                        <Icon size={inDrawer ? 16 : 14} aria-hidden="true" />
+                        <Icon size={inSidebar || inDrawer ? 15 : 14} aria-hidden="true" />
                         <span className="sr-only">{label}</span>
                     </Link>
                 );

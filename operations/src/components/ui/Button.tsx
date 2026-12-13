@@ -26,9 +26,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
         const hasExplicitHeight = /(?:^|\s)(?:min-)?h-\S+/.test(className ?? '');
         const sizes = {
-            sm: cn(!hasExplicitHeight && 'min-h-9 py-1.5', 'px-3 text-sm gap-1.5'),
-            md: cn(!hasExplicitHeight && 'min-h-10 py-2', 'px-4 text-sm gap-2'),
-            lg: cn(!hasExplicitHeight && 'min-h-14 py-3', 'px-6 text-body-lg gap-2.5'),
+            sm: cn(!hasExplicitHeight && 'min-h-[1.875rem] py-[0.25rem]', 'px-[0.625rem] text-[0.75rem] gap-[0.375rem]'),
+            md: cn(!hasExplicitHeight && 'min-h-9 py-[0.375rem]', 'px-[0.875rem] text-[0.8125rem] gap-[0.4375rem]'),
+            lg: cn(!hasExplicitHeight && 'min-h-[2.625rem] py-[0.5rem]', 'px-[1.25rem] text-[0.875rem] gap-[0.5rem]'),
         };
 
         const variants = {
@@ -37,7 +37,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             secondary:
                 'bg-secondary-container text-on-surface hover:bg-secondary-fixed-dim',
             outline:
-                'bg-transparent border border-outline text-on-surface hover:bg-surface-container-low active:bg-surface-container',
+                'bg-transparent border border-border-input text-on-surface hover:bg-slate-900/[0.04] active:bg-slate-900/[0.07]',
             ghost:
                 'bg-transparent text-primary hover:bg-surface-container-low',
             danger:

@@ -278,10 +278,6 @@ describe('Shared, UI, and Data Components Suite', () => {
         expect(initialsOf('Nguyen Van An')).toBe('VA');
         expect(initialsOf('')).toBe('?');
 
-        const basemapSelect = screen.getByRole('combobox', {name: 'planner.basemap'}) as HTMLSelectElement;
-        const firstOpt = basemapSelect.options[0]?.value;
-        fireEvent.change(basemapSelect, {target: {value: firstOpt}});
-        expect(onBasemap).toHaveBeenCalledWith(firstOpt);
         fireEvent.click(screen.getByRole('button', {name: 'planner.controls.stationRadius'}));
         expect(onToggleRadius).toHaveBeenCalledTimes(1);
         fireEvent.click(screen.getByRole('button', {name: 'planner.controls.resetView'}));
@@ -374,7 +370,7 @@ describe('Shared, UI, and Data Components Suite', () => {
         // Sort, filter, search, clear filters, toggle density, paginate
         fireEvent.click(screen.getAllByRole('button', {name: /console\.table\.sort/i})[0]);
         fireEvent.click(screen.getAllByRole('button', {name: /console\.table\.sort/i})[0]);
-        fireEvent.click(screen.getByRole('button', {name: 'console.table.densityCompact'}));
+        fireEvent.click(screen.getByRole('button', {name: 'console.table.densityStandard'}));
         fireEvent.change(screen.getByRole('combobox', {name: 'Status'}), {target: {value: 'ACTIVE'}});
         fireEvent.click(screen.getByRole('checkbox', {name: 'Status'}));
         fireEvent.click(screen.getByRole('checkbox', {name: 'Status'}));

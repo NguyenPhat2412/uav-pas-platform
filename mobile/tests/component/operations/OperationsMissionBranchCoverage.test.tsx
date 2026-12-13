@@ -28,7 +28,7 @@ const h = vi.hoisted(() => ({
     sim: {} as Record<string, unknown>,
     upload: {} as Record<string, unknown>,
     download: {} as Record<string, unknown>,
-    preflightData: undefined as Record<string, unknown> | undefined,
+    preflightData: undefined as unknown,
     dispatchCandidates: undefined as Record<string, unknown> | undefined,
     airspaceCheck: undefined as Record<string, unknown> | undefined,
     weatherData: undefined as Record<string, unknown> | undefined,
@@ -140,9 +140,9 @@ describe('Operations mission branch coverage', () => {
         setMission(
             mission({
                 status: 'CONFIRMED',
-                stationId: 2,
-                uavId: 9,
-                operatorId: 7,
+                stationId: undefined,
+                uavId: undefined,
+                operatorId: undefined,
                 permit: null,
                 flightPlan: {...mission().flightPlan!, permitSupport: false},
             }),
@@ -226,8 +226,8 @@ describe('Operations mission branch coverage', () => {
                 flightPlan: {
                     ...mission().flightPlan!,
                     areaType: 'POLYGON',
-                    centerLatitude: undefined,
-                    centerLongitude: undefined,
+                    centerLatitude: undefined as unknown as number,
+                    centerLongitude: undefined as unknown as number,
                     vertices: [
                         [21.03, 105.84],
                         [21.04, 105.85],
@@ -285,8 +285,8 @@ describe('Operations mission branch coverage', () => {
                 flightPlan: {
                     ...mission().flightPlan!,
                     areaType: 'CIRCLE',
-                    centerLatitude: undefined,
-                    centerLongitude: undefined,
+                    centerLatitude: undefined as unknown as number,
+                    centerLongitude: undefined as unknown as number,
                     vertices: [[21.03, 105.84]],
                     radiusMeters: 250,
                 },
@@ -391,7 +391,7 @@ describe('Operations mission branch coverage', () => {
         // Dispatch card with unassigned labels, autoAssignLoading=true, and UAV without stationId
         renderWithProviders(
             <OperationsDispatchResourceCard
-                mission={mission({stationId: null, uavId: null, operatorId: null})}
+                mission={mission({stationId: undefined, uavId: undefined, operatorId: undefined})}
                 stations={[{id: 2, code: 'ST-02', name: 'A', status: 'ACTIVE'} as never]}
                 uavs={[
                     {id: 10, serialNumber: 'UAV-10', model: 'M3', status: 'AVAILABLE', stationId: null} as never,
@@ -402,6 +402,9 @@ describe('Operations mission branch coverage', () => {
                 assignedUavLabel={null}
                 assignedOperatorLabel={null}
                 dispatchCandidates={{
+                    missionId: 42,
+                    missionCode: 'MS-0042',
+                    missionStatus: 'CONFIRMED',
                     canAutoAssign: true,
                     recommendedStationId: 2,
                     recommendedUavId: 10,
@@ -409,6 +412,7 @@ describe('Operations mission branch coverage', () => {
                     stations: [{id: 2, code: 'ST-02', score: 99} as never],
                     uavs: [{id: 10, serialNumber: 'UAV-10', score: 98} as never],
                     operators: [{id: 8, username: 'op8', score: 97} as never],
+                    equipment: [],
                 }}
                 canAssignStation={true}
                 canAssignUav={true}

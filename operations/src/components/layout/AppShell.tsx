@@ -15,8 +15,6 @@ import {
     LayoutDashboard,
     Menu,
     Plane,
-    PanelLeftClose,
-    PanelLeftOpen,
     X
 } from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
@@ -82,7 +80,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
     const {can, permissionsReady, user} = useAuth();
     const quotaQuery = useMyQuota();
     const {t} = useI18n();
-    const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, menuButton, rail, navList} =
+    const {open, setOpen, railCollapsed, menuButton, rail, navList} =
         useSidebarController('uav_sidebar_collapsed');
     const flyout = useCollapsedNavFlyout(railCollapsed);
 
@@ -131,10 +129,9 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
     }, []);
 
     const brandLabel = `UAV PAS · ${t('shell.operationsTitle')}`;
-    const toggleLabel = `${railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')} (${shortcut})`;
 
     return (
-        <div className="flex min-h-dvh bg-background text-foreground">
+        <div className="flex min-h-dvh bg-[var(--uav-sidebar-bg)] text-foreground">
             <a
                 className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
                 href="#workspace"
@@ -145,53 +142,40 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                 ref={rail}
                 id="portal-navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col border-r border-border bg-card py-2.5 transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[64px] px-1.5' : 'w-[min(280px,85vw)] px-2.5 lg:w-[220px]',
-                    open ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
+                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col bg-[var(--uav-sidebar-bg)] py-[0.625rem] text-white transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
+                    railCollapsed ? 'w-[3.75rem] px-[0.375rem]' : 'w-[min(16.5rem,85vw)] px-[0.625rem] lg:w-[14rem]',
+                    open ? 'translate-x-0 shadow-2xl' : 'invisible pointer-events-none -translate-x-full lg:visible lg:pointer-events-auto lg:translate-x-0',
                 )}
             >
-                <div className={cn('mb-2 flex items-center border-b border-slate-100 pb-2', railCollapsed ? 'flex-col justify-center gap-1.5' : 'justify-between gap-1.5')}>
+                <div className={cn('mb-[0.5rem] flex items-center border-b border-white/10 pb-[0.5rem]', railCollapsed ? 'flex-col justify-center gap-[0.375rem]' : 'justify-between gap-[0.375rem]')}>
                     <Link
                         href="/operations/overview"
-                        className={cn('flex items-center gap-2 p-0 min-w-0', railCollapsed && 'justify-center')}
+                        className={cn('flex items-center gap-[0.5rem] p-0 min-w-0', railCollapsed && 'justify-center')}
                         onClick={() => setOpen(false)}
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('ops-brand', brandLabel)}
                     >
-                        <span className="flex items-center justify-center bg-white p-0.5 rounded-control border border-rose-100 shadow-xs overflow-hidden shrink-0">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[26px] h-[26px] object-contain"/>
+                        <span className="flex items-center justify-center bg-white p-[0.125rem] rounded-control shadow-xs overflow-hidden shrink-0">
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={24} height={24} className="w-[1.5rem] h-[1.5rem] object-contain"/>
                         </span>
                         {!railCollapsed && (
                             <span className="flex flex-col leading-tight truncate">
-                                <strong className="text-[13.5px] font-bold text-slate-800 truncate">UAV PAS</strong>
-                                <small className="text-[10.5px] text-slate-500 font-medium truncate">{t('shell.operationsTitle')}</small>
+                                <strong className="text-[0.8125rem] font-bold text-white truncate">UAV PAS</strong>
+                                <small className="text-[0.6875rem] text-white/75 font-medium truncate">{t('shell.operationsTitle')}</small>
                             </span>
                         )}
                     </Link>
                     <button
                         type="button"
-                        className="hidden lg:inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-control border border-[#ab2523]/20 bg-[#ab2523]/5 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 transition-colors cursor-pointer"
-                        onClick={toggleCollapsed}
-                        aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
-                        aria-keyshortcuts="Control+B Meta+B"
-                        title={railCollapsed ? undefined : toggleLabel}
-                        {...flyout.tooltipTriggerProps('ops-toggle', toggleLabel)}
-                    >
-                        {railCollapsed ? <PanelLeftOpen size={14}/> : <PanelLeftClose size={14}/>}
-                    </button>
-                    <button
-                        type="button"
-                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border text-slate-600 hover:bg-slate-100"
+                        className="rail-close lg:hidden inline-flex h-[2rem] w-[2rem] shrink-0 items-center justify-center rounded-control text-white/85 hover:bg-white/10"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
-                        <X size={16}/>
+                        <X size={15}/>
                     </button>
                 </div>
-                <div className="mb-2 space-y-2 border-b border-slate-100 pb-2.5 md:hidden">
-                    <PortalSwitcher currentPortal="operations" variant="drawer"/>
-                    <HeaderSearch variant="drawer" items={visibleNav.map(item => ({href: item.href, label: getNavLabel(item), group: t(`operationsNavGroups.${item.group}`)}))}/>
-                    <LanguageSwitcher variant="compact" className="sm:hidden"/>
+                <div className="mb-[0.5rem] border-b border-white/10 pb-[0.625rem] md:hidden">
+                    <HeaderSearch variant="drawer" tone="dark" items={visibleNav.map(item => ({href: item.href, label: getNavLabel(item), group: t(`operationsNavGroups.${item.group}`)}))}/>
                 </div>
                 <nav ref={navList} aria-label={t('shell.operationsSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-1.5' : 'gap-0.5')}>
                     {navGroups.map(group => {
@@ -239,6 +223,10 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                         );
                     })}
                 </nav>
+                <div className="mt-2 shrink-0 space-y-1.5 border-t border-white/10 pt-2">
+                    <PortalSwitcher currentPortal="operations" variant="sidebar" collapsed={railCollapsed}/>
+                    <LanguageSwitcher tone="dark" placement="up" align="left" iconOnly={railCollapsed} className="w-full"/>
+                </div>
                 <CollapsedNavFlyoutPortal controller={flyout} onNavigate={() => setOpen(false)}/>
             </aside>
             {open && (
@@ -248,46 +236,48 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                     onClick={() => setOpen(false)}
                 />
             )}
-            <div className="flex min-w-0 flex-1 flex-col" inert={open}>
-                <header className="sticky top-0 z-30 flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/90 px-4 sm:px-6 backdrop-blur-md">
+            <div className="flex min-w-0 flex-1 flex-col bg-[var(--uav-sidebar-bg)]" inert={open}>
+                <header className="sticky top-0 z-30 flex min-h-[3.25rem] items-center justify-between gap-3 bg-[var(--uav-sidebar-bg)] px-3 text-white sm:px-5">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <button
                             ref={menuButton}
                             aria-controls="portal-navigation"
-                            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-control border border-border text-slate-700 hover:bg-slate-100"
+                            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-control text-white/85 hover:bg-white/10"
                             aria-label={t('shell.openNavigation')}
                             aria-expanded={open}
                             onClick={() => setOpen(true)}
                         >
                             <Menu size={18}/>
                         </button>
-                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-500">
+                        <div className="flex min-w-0 items-center gap-[0.375rem] whitespace-nowrap text-[0.8125rem] text-white/75">
                             <span className="hidden xl:inline">UAV PAS</span>
                             <span className="hidden xl:inline">/</span>
                             <span className="hidden xl:inline">{t('shell.operationsSection')}</span>
                             {activeNav && (
                                 <>
                                     <span className="hidden xl:inline">/</span>
-                                    <strong className="truncate font-semibold text-slate-900">{getNavLabel(activeNav)}</strong>
+                                    <strong className="truncate font-semibold text-white">{getNavLabel(activeNav)}</strong>
                                 </>
                             )}
                         </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2 xl:gap-3">
-                        <HeaderSearch items={visibleNav.map(item => ({href: item.href, label: getNavLabel(item), group: t(`operationsNavGroups.${item.group}`)}))}/>
-                        <PortalSwitcher currentPortal="operations"/>
-                        <NotificationBell/>
-                        <LanguageSwitcher variant="compact" className="hidden sm:inline-flex"/>
-                        <AccountMenu portal="operations"/>
+                    <div className="hidden min-w-0 flex-1 justify-center md:flex">
+                        <HeaderSearch tone="dark" items={visibleNav.map(item => ({href: item.href, label: getNavLabel(item), group: t(`operationsNavGroups.${item.group}`)}))}/>
+                    </div>
+                    <div className="flex shrink-0 flex-1 items-center justify-end gap-2">
+                        <NotificationBell tone="dark"/>
+                        <AccountMenu portal="operations" tone="dark"/>
                     </div>
                 </header>
-                <WelcomeBack/>
-                <main id="workspace" className="flex w-full flex-1 flex-col bg-white pb-20 outline-none" tabIndex={-1}>
-                    {children}
-                </main>
-                <OperationsSupportQuickDock hideLauncher/>
-                <AssistantWidget portal="OPERATIONS" hideLauncher/>
-                <UnifiedFloatingLauncher/>
+                <div className="flex min-w-0 flex-1 flex-col bg-background lg:mr-[0.5rem] lg:rounded-t-[0.875rem] overflow-x-clip">
+                    <WelcomeBack/>
+                    <main id="workspace" className="flex w-full flex-1 flex-col bg-white pb-20 outline-none" tabIndex={-1}>
+                        {children}
+                    </main>
+                    <OperationsSupportQuickDock hideLauncher/>
+                    <AssistantWidget portal="OPERATIONS" hideLauncher/>
+                    <UnifiedFloatingLauncher/>
+                </div>
             </div>
         </div>
     );

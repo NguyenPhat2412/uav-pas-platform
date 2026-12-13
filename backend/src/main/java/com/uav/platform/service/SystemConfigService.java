@@ -19,6 +19,10 @@ public interface SystemConfigService {
     SystemConfigurationResponse update(
             String key, UpdateConfigurationRequest request, Authentication auth);
 
+    /** Internal-only write for protected secret keys (never exposed through generic settings API). */
+    default void updateProtected(
+            String key, String value, String description, Authentication auth) {}
+
     /** Newest first, at most {@code limit} entries. */
     List<SystemConfigurationHistoryResponse> history(String key, int limit);
 

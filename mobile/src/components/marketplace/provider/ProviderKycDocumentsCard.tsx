@@ -29,8 +29,6 @@ export function ProviderKycDocumentsCard({providerType, documents, actions}: {
             <SectionTitle title={t('mobile.provider.kycStepDocs')}/>
             <AppText variant="caption">
                 {t('mobile.provider.requiredDocsProgress', {done, total: required.length})}
-                {' · '}
-                {t('mobile.provider.docFileHint')}
             </AppText>
             {required.map(type => (
                 <ProviderKycTypeRow key={type} type={type} documents={documents} actions={actions}/>

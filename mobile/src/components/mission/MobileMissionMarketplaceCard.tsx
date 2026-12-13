@@ -61,6 +61,7 @@ export function MobileMissionMarketplaceCard({
     if (!isMarketplace) return null;
 
     const invoice = invoices.data?.content.find(inv => inv.missionId === mission.id);
+    const isRefundPending = mission.billingStatus === 'REFUND_PENDING';
     const escrowStatus = invoice?.escrowStatus ?? 'NONE';
     const stepIndex =
         escrowStatus === 'RELEASED'
@@ -200,7 +201,14 @@ export function MobileMissionMarketplaceCard({
                 </View>
             ) : null}
 
-            {escrowStatus === 'DISPUTED' ? (
+            {isRefundPending ? (
+                <View style={styles.alertDanger}>
+                    <AlertTriangle size={16} color={colors.danger}/>
+                    <AppText variant="caption" style={styles.dangerText}>
+                        {t('mobile.sync.refundPendingTitle')} — {t('mobile.sync.refundPendingBody')}
+                    </AppText>
+                </View>
+            ) : escrowStatus === 'DISPUTED' ? (
                 <View style={styles.alertDanger}>
                     <AlertTriangle size={16} color={colors.danger}/>
                     <AppText variant="caption" style={styles.dangerText}>
@@ -220,12 +228,7 @@ export function MobileMissionMarketplaceCard({
                 <Button
                     icon={QrCode}
                     label={t('mobile.escrow.payVietQrCta', {code: invoice.code})}
-                    onPress={() =>
-                        router.push({
-                            pathname: '/customer/invoices/[id]',
-                            params: {id: String(invoice.id)},
-                        })
-                    }
+                    onPress={() => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}})}
                 />
             ) : owned && invoice?.status === 'PAID' ? (
                 <Button

@@ -213,9 +213,8 @@ export const SHARED_MODULES = [
   },
   {
     "path": "components/assistant/widget/AssistantWidgetMessageList.tsx",
-    "source": "customer",
+    "source": "operations",
     "targets": [
-      "operations",
       "admin"
     ]
   },
@@ -366,9 +365,8 @@ export const SHARED_MODULES = [
   },
   {
     "path": "components/notification/policy/UserNotificationPreferencesCard.tsx",
-    "source": "customer",
+    "source": "operations",
     "targets": [
-      "operations",
       "admin"
     ]
   },
@@ -745,6 +743,14 @@ export const SHARED_MODULES = [
   },
   {
     "path": "components/ui/LanguageSwitcher.tsx",
+    "source": "customer",
+    "targets": [
+      "operations",
+      "admin"
+    ]
+  },
+  {
+    "path": "components/ui/ModalDialog.tsx",
     "source": "customer",
     "targets": [
       "operations",

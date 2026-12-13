@@ -298,8 +298,8 @@ describe('SupportInboxWorkspace, SupportThreadConversationPane & SupportQuickRep
             expect(screen.getByText('Xin chào, tôi cần tư vấn khảo sát UAV')).toBeTruthy();
         });
 
-        // Refresh button & status tabs & search & topic filter
-        fireEvent.click(screen.getByRole('button', {name: /Làm mới/}));
+        // Status tabs & search & topic filter (no redundant manual refresh button)
+        expect(screen.queryByRole('button', {name: /Làm mới/})).toBeNull();
         fireEvent.click(screen.getByRole('tab', {name: /Chưa đọc/}));
         fireEvent.click(screen.getByRole('tab', {name: /Tất cả/}));
         fireEvent.change(screen.getByPlaceholderText('Tìm mã SUP, họ tên, SĐT/email...'), {target: {value: 'SUP'}});

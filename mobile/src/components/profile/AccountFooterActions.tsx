@@ -24,7 +24,7 @@ export function AccountFooterActions() {
             {text: t('common.logout'), style: 'destructive', onPress: () => void logout()},
         ]);
 
-    const showDelete = deletionPolicy.data?.enabled !== false;
+    const showDelete = deletionPolicy.data?.enabled === true;
 
     return (
         <View style={styles.row}>

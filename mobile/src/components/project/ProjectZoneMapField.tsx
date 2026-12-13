@@ -1,5 +1,6 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
+import type MapView from 'react-native-maps';
 import {Marker, Polygon} from 'react-native-maps';
 import {SafeMapView} from '@/components/map/SafeMapView';
 import {LocateFixed, RotateCcw} from 'lucide-react-native';
@@ -34,6 +35,7 @@ export function ProjectZoneMapField({
     const {t} = useI18n();
     const toast = useToast();
     const location = useDeviceLocation();
+    const mapRef = useRef<MapView | null>(null);
     const [draftPoints, setDraftPoints] = useState<[number, number][]>([]);
     const vertices = geoJsonPolygonToVertices(value);
     const activeVertices = vertices.length > 0 ? vertices : draftPoints;
@@ -63,6 +65,10 @@ export function ProjectZoneMapField({
         }
         setDraftPoints([]);
         onChange(circleToGeoJsonPolygon(found.lat, found.lng, 220));
+        mapRef.current?.animateToRegion(
+            {latitude: found.lat, longitude: found.lng, latitudeDelta: 0.015, longitudeDelta: 0.015},
+            300,
+        );
         toast.show(t('mobile.shop.gpsAppliedToast'), 'info');
     };
 
@@ -79,9 +85,13 @@ export function ProjectZoneMapField({
                 ) : null}
             </View>
             <AppText variant="caption">{t('mobile.overnight.drawAreaHint')}</AppText>
+            {draftPoints.length > 0 && draftPoints.length < 3 ? (
+                <AppText variant="caption" style={styles.warn}>{t('mobile.sync.subDraftPointsWarning')}</AppText>
+            ) : null}
 
             <View style={styles.mapFrame}>
                 <SafeMapView
+                    ref={mapRef}
                     style={styles.map}
                     initialRegion={{
                         latitude: center.latitude,
@@ -156,5 +166,6 @@ const styles = StyleSheet.create({
     },
     map: {flex: 1},
     btnRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
+    warn: {color: colors.warning, fontWeight: '600'},
     flex: {flex: 1},
 });

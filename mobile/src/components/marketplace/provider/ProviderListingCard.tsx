@@ -16,6 +16,7 @@ import {colors, radius, spacing} from '@/styles/tokens';
 
 export function ProviderListingCard({
     item,
+    providerVerified = true,
     togglingPause,
     deleting,
     onPreview,
@@ -24,6 +25,7 @@ export function ProviderListingCard({
     onDelete,
 }: {
     item: MarketplaceListing;
+    providerVerified?: boolean;
     togglingPause: boolean;
     deleting: boolean;
     onPreview: () => void;
@@ -34,7 +36,7 @@ export function ProviderListingCard({
     const {t} = useI18n();
     const cover = resolveListingCoverSource(item);
     const cleanTitle = cleanEntityName(item.title);
-    const canPreview = Boolean(item.slug && item.moderationStatus === 'PUBLISHED');
+    const canPreview = Boolean(item.slug && item.moderationStatus === 'PUBLISHED' && providerVerified);
 
     return (
         <Card style={styles.itemCard}>

@@ -20,7 +20,7 @@ export function AccessHub({tab}: { tab: AccessTab }) {
     return <div className="space-y-5">
         <nav
             aria-label="Phân quyền & Vai trò"
-            className="flex flex-wrap items-center gap-1.5 rounded-panel border border-border bg-card p-1.5"
+            className="flex flex-wrap items-center gap-1 border-b border-border pb-2"
         >
             {ACCESS_TABS.map(item => {
                 const active = item.id === tab;
@@ -30,19 +30,19 @@ export function AccessHub({tab}: { tab: AccessTab }) {
                         key={item.id}
                         href={item.href}
                         aria-current={active ? 'page' : undefined}
-                        className={`inline-flex min-h-9 items-center rounded-control px-3.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                        className={`inline-flex h-8 items-center rounded-control px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                             active
-                                ? 'bg-primary text-primary-foreground shadow-2xs'
-                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-primary text-primary-foreground'
+                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                         }`}
                     >
-                        {label === item.labelKey ? item.fallback : label}
+                        {item.id === 'accounts' ? item.fallback : (label === item.labelKey ? item.fallback : label)}
                     </Link>
                 );
             })}
             <Link
                 href="/admin/users"
-                className="ml-auto inline-flex min-h-9 items-center rounded-control px-3 text-xs font-semibold whitespace-nowrap text-uav-blue hover:bg-uav-blue-light"
+                className="ml-auto inline-flex h-8 items-center rounded-control px-3 text-xs font-semibold whitespace-nowrap text-uav-blue hover:bg-uav-blue-light"
             >
                 {t('adminNav.users')} →
             </Link>

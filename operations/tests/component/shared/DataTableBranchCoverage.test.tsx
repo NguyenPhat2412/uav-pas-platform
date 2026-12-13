@@ -51,12 +51,13 @@ describe('DataTable branch coverage', () => {
             </div>,
         );
 
-        // Density toggle standard -> compact -> standard
-        const densityBtn = screen.getByRole('button', {name: 'console.table.densityCompact'});
-        fireEvent.click(densityBtn);
+        // Density toggle compact -> standard -> compact
+        const densityBtn = screen.getByRole('button', {name: 'console.table.densityStandard'});
         expect(densityBtn.getAttribute('aria-pressed')).toBe('true');
         fireEvent.click(densityBtn);
         expect(densityBtn.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(densityBtn);
+        expect(densityBtn.getAttribute('aria-pressed')).toBe('true');
 
         // Columns menu: open, Escape closes it, reopen, outside mousedown closes it
         const details = document.querySelector('details') as HTMLDetailsElement;

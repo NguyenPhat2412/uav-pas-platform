@@ -1,8 +1,8 @@
 'use client';
 
 import {useState} from 'react';
-import {PlaneTakeoff, Radio, RefreshCw} from 'lucide-react';
-import {Alert, Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
+import {PlaneTakeoff, Radio} from 'lucide-react';
+import {Alert} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -78,13 +78,13 @@ export function AdminMarketplaceDispatch() {
 
     return (
         <div className="space-y-4">
-            <Card>
-                <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                        <h1 className="m-0 flex items-center gap-2 text-lg font-semibold text-on-surface">
                             <PlaneTakeoff size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                             <span className="truncate">{t('adminCommerce.marketplace.dispatch.pageTitle')}</span>
-                        </CardTitle>
+                        </h1>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <span
@@ -104,32 +104,20 @@ export function AdminMarketplaceDispatch() {
                                 count: query.data?.totalElements ?? 0,
                             })}
                         </span>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => void query.refetch()}
-                            leftIcon={<RefreshCw size={13} aria-hidden="true"/>}
-                            className="whitespace-nowrap"
-                        >
-                            {t('adminCommerce.marketplace.refresh')}
-                        </Button>
                     </div>
-                </CardHeader>
+                </div>
 
                 {(manualDispatch.isError || autoDispatch.isError) && (
-                    <div className="px-5 pt-2">
-                        <Alert variant="error" role="alert" className="text-xs">
-                            {formatAdminConflictError(
-                                mutationError,
-                                t,
-                                'adminCommerce.marketplace.dispatch.assignError',
-                            )}
-                        </Alert>
-                    </div>
+                    <Alert variant="error" role="alert" className="text-xs">
+                        {formatAdminConflictError(
+                            mutationError,
+                            t,
+                            'adminCommerce.marketplace.dispatch.assignError',
+                        )}
+                    </Alert>
                 )}
 
-                <CardContent className="p-0">
+                <div>
                     {query.isLoading ? (
                         <MarketplaceCardListSkeleton rows={3}/>
                     ) : query.isError ? (
@@ -146,7 +134,7 @@ export function AdminMarketplaceDispatch() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`divide-y divide-border transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+                        <div className={`divide-y divide-border/70 border-y border-border transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
                             {items.map(entry => (
                                 <DispatchQueueCard
                                     key={entry.mission.id}
@@ -169,8 +157,8 @@ export function AdminMarketplaceDispatch() {
                         totalElements={query.data?.totalElements ?? 0}
                         onPageChange={setPage}
                     />
-                </CardContent>
-            </Card>
+                </div>
+            </section>
         </div>
     );
 }

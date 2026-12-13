@@ -26,8 +26,8 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
                 ref={trigger}
                 type="button"
                 className={cn(
-                    'flex items-center gap-2.5 rounded-control border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:bg-slate-50 cursor-pointer',
-                    open && 'border-primary/40 bg-slate-50'
+                    'flex items-center gap-2.5 rounded-control bg-transparent px-2 py-1 text-left transition-colors hover:bg-slate-100 cursor-pointer',
+                    open && 'bg-slate-100'
                 )}
                 aria-haspopup="menu"
                 aria-expanded={open}

@@ -60,12 +60,11 @@ function AdminReportsContent() {
                     size="sm"
                     onClick={() => void handleExportCsv()}
                     isLoading={isExporting}
-                    loadingText={t('admin.reports.exporting')}
                     leftIcon={<FileSpreadsheet size={16} aria-hidden="true"/>}
-                    className="text-xs font-bold"
-                >
-                    {t('admin.reports.exportCsv')}
-                </Button>
+                    aria-label={t('admin.reports.exportCsv')}
+                    title={t('admin.reports.exportCsv')}
+                    className="h-9 w-9 shrink-0 justify-center px-0"
+                />
             </div>
 
             {exportError && <Alert variant="error" role="alert" className="text-sm">{exportError}</Alert>}

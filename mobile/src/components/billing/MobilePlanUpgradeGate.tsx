@@ -2,7 +2,7 @@ import React, {type ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {CheckCircle2, Crown} from 'lucide-react-native';
-import {AppText, Badge, Button, Card} from '@/components/ui';
+import {AppText, Badge, Button, Card, LoadingState} from '@/components/ui';
 import {useMyQuota} from '@/hooks/useCustomerBilling';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -38,7 +38,11 @@ export function MobilePlanUpgradeGate({
     const quotaQuery = useMyQuota();
 
     if (quotaQuery.isPending) {
-        return <>{children}</>;
+        return (
+            <View style={styles.wrap}>
+                <LoadingState/>
+            </View>
+        );
     }
 
     const allowed = hasPlanAccess({

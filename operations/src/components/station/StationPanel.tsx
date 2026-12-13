@@ -21,8 +21,6 @@ import {useStationsWeather} from '@/hooks/useWeather';
 import {StationWeatherCell} from '@/components/weather/StationWeatherCell';
 import {StationFormDrawer, StationFormFields} from '@/components/station/StationFormDrawer';
 
-const validStationTabs = new Set(['overview', 'uavs', 'inventory', 'activity']);
-
 export function StationPanel() {
     const {can} = useAuth();
     const {t} = useI18n();
@@ -30,7 +28,6 @@ export function StationPanel() {
     const weather = useStationsWeather();
     const weatherByStation = new Map((weather.data ?? []).map(item => [item.stationId, item]));
     const [selected, setSelected] = useState<number>();
-    const [tab, setTab] = useState('overview');
     const [openCreate, setOpenCreate] = useState(false);
     const [form, setForm] = useState(emptyStationDraft);
 
@@ -38,7 +35,7 @@ export function StationPanel() {
     const createFieldErrors = stationFieldErrors(create.error);
     const rows = useMemo(() => query.data ?? [], [query.data]);
 
-    const syncStationUrl = (stationId?: number, nextTab = 'overview') => {
+    const syncStationUrl = (stationId?: number) => {
         if (typeof window === 'undefined') return;
         if (!stationId) {
             window.history.replaceState(null, '', window.location.pathname);
@@ -48,11 +45,10 @@ export function StationPanel() {
         const slug = matched ? toStationSlug(matched) : String(stationId);
         const search = new URLSearchParams();
         search.set('station', slug);
-        if (nextTab && nextTab !== 'overview') search.set('tab', nextTab);
         window.history.replaceState(null, '', `${window.location.pathname}?${search.toString()}`);
     };
 
-    // Deep-link ?station=HN-01&tab=uavs opens that station once the list has loaded.
+    // Deep-link ?station=HN-01 opens that station once the list has loaded.
     const [deepLinkHandled, setDeepLinkHandled] = useState(false);
     if (!deepLinkHandled && rows.length > 0 && typeof window !== 'undefined') {
         setDeepLinkHandled(true);
@@ -62,8 +58,6 @@ export function StationPanel() {
             : undefined;
         if (resolved) {
             setSelected(resolved);
-            const requestedTab = params.get('tab');
-            if (requestedTab && validStationTabs.has(requestedTab)) setTab(requestedTab);
         }
     }
 
@@ -111,8 +105,7 @@ export function StationPanel() {
                     variant="outline"
                     onClick={() => {
                         setSelected(row.original.id);
-                        setTab('overview');
-                        syncStationUrl(row.original.id, 'overview');
+                        syncStationUrl(row.original.id);
                     }}
                 >
                     {t('opsAssets.shared.openDetail')}
@@ -132,8 +125,8 @@ export function StationPanel() {
             )}
 
             {openCreate && (
-                <Card className="border-border bg-slate-50">
-                    <CardContent className="p-4">
+                <Card className="border-border bg-card">
+                    <CardContent className="p-[1rem]">
                         <form
                             noValidate
                             className="space-y-4"
@@ -173,11 +166,6 @@ export function StationPanel() {
                 <StationFormDrawer
                     key={selected}
                     stationId={selected}
-                    tab={tab}
-                    onTabChange={next => {
-                        setTab(next);
-                        syncStationUrl(selected, next);
-                    }}
                     onClose={() => {
                         setSelected(undefined);
                         syncStationUrl(undefined);

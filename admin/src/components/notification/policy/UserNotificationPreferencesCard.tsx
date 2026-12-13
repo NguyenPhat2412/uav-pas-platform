@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useState} from 'react';
-import {Bell, ChevronDown, ChevronUp, Lock, SlidersHorizontal} from 'lucide-react';
+import {Bell, ChevronUp, Lock, SlidersHorizontal} from 'lucide-react';
 import {Alert, Badge, Button, Card, Switch} from '@/components/ui';
 import {
     useUserNotificationPreferenceActions,
@@ -39,6 +39,7 @@ export function UserNotificationPreferencesCard() {
     };
 
     const toggleRow = (row: UserNotificationModulePreference, enabled: boolean) => {
+        if (updatePreference.isPending) return;
         updatePreference.mutate(
             {
                 moduleCode: row.moduleCode,
@@ -66,30 +67,28 @@ export function UserNotificationPreferencesCard() {
                     </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                     {desktopPerm === 'default' && (
-                        <Button
+                        <button
                             type="button"
-                            size="sm"
-                            variant="primary"
-                            leftIcon={<Bell size={14}/>}
                             onClick={() => void requestDesktop()}
+                            title={t('notificationCenter.desktopEnableBtn')}
+                            aria-label={t('notificationCenter.desktopEnableBtn')}
+                            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control bg-primary text-white transition-colors hover:bg-primary/90"
                         >
-                            {t('notificationCenter.desktopEnableBtn')}
-                        </Button>
+                            <Bell size={14} aria-hidden="true"/>
+                        </button>
                     )}
-                    <Button
+                    <button
                         type="button"
-                        size="sm"
-                        variant="outline"
-                        leftIcon={<SlidersHorizontal size={14}/>}
-                        rightIcon={expanded ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
                         onClick={() => setExpanded(prev => !prev)}
+                        title={expanded ? t('notificationCenter.prefsHide') : t('notificationCenter.prefsExpand')}
+                        aria-label={expanded ? t('notificationCenter.prefsHide') : t('notificationCenter.prefsExpand')}
+                        aria-expanded={expanded}
+                        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
                     >
-                        {expanded
-                            ? t('notificationCenter.prefsHide')
-                            : t('notificationCenter.prefsExpand')}
-                    </Button>
+                        {expanded ? <ChevronUp size={15} aria-hidden="true"/> : <SlidersHorizontal size={14} aria-hidden="true"/>}
+                    </button>
                 </div>
             </div>
 

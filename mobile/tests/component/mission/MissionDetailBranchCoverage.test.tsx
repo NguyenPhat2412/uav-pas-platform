@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({
     download: {} as ReturnType<typeof m>,
     reviewQuery: {} as Record<string, unknown>,
     airspace: undefined as Record<string, unknown> | undefined,
-    datePickerOnChange: [] as Array<(e: unknown, d?: Date) => void>,
+    datePickerOnChange: [] as ((e: unknown, d?: Date) => void)[],
 }));
 
 vi.mock('@react-native-community/datetimepicker', () => ({

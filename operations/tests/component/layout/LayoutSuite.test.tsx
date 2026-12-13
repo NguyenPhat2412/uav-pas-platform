@@ -249,12 +249,7 @@ describe('LayoutSuite', () => {
         expect(screen.getByTestId('ops-content')).toBeTruthy();
         expect(document.documentElement.dataset.portal).toBe('operations');
 
-        // Toggle folding nav group
-        const groupBtn = screen.getByRole('button', {name: 'operationsNavGroups.command'});
-        fireEvent.click(groupBtn);
-
-        // Collapse sidebar -> activates CollapsedNavGroupTrigger + flyout portal
-        fireEvent.click(screen.getByRole('button', {name: 'shell.collapseSidebar'}));
+        // Permanently compact hover icon-rail on desktop -> flyout opens on hover without toggling
         const flyoutTrigger = screen.getByRole('link', {name: 'operationsNavGroups.command'});
         fireEvent.mouseEnter(flyoutTrigger);
         expect(screen.getByRole('region', {name: 'operationsNavGroups.command'})).toBeTruthy();
@@ -320,8 +315,8 @@ describe('LayoutSuite', () => {
         expect(screen.getByText('Alert:fleet.down')).toBeTruthy();
         expect(screen.getByText('Low battery')).toBeTruthy();
 
-        // Collapse AdminAppShell sidebar to test collapsed admin flyout
-        fireEvent.click(screen.getByRole('button', {name: 'shell.collapseSidebar'}));
+        // AdminAppShell renders permanently collapsed icon-rail + account menu works
+        expect(screen.queryByRole('button', {name: 'shell.collapseSidebar'})).toBeNull();
         fireEvent.click(screen.getByRole('button', {name: 'admin.account.open'}));
         expect(screen.getByRole('menuitem', {name: 'admin.account.settings'})).toBeTruthy();
 

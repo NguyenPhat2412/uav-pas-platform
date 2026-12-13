@@ -15,8 +15,10 @@ export const failed = (message = 'Không tải được dữ liệu') =>
 /** Minimal TanStack mutation result; mutateAsync resolves to `result`. */
 export function m(result: unknown = {}) {
     return {
-        mutate: vi.fn((_vars?: unknown, opts?: {onSuccess?: (r: unknown) => void}) => opts?.onSuccess?.(result)),
-        mutateAsync: vi.fn(async () => result),
+        mutate: vi.fn((_vars?: unknown, opts?: {onSuccess?: (r: unknown) => void; onError?: (e: unknown) => void}) => {
+            opts?.onSuccess?.(result);
+        }) as ReturnType<typeof vi.fn>,
+        mutateAsync: vi.fn(async () => result) as ReturnType<typeof vi.fn>,
         isPending: false, isError: false, isSuccess: false, error: null, reset: vi.fn(),
     };
 }

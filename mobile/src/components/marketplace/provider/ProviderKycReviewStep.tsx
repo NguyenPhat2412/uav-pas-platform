@@ -1,6 +1,6 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
-import {ArrowLeft, Clock3, Send} from 'lucide-react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
+import {ArrowLeft, CheckCircle2, Clock3, Send, ShieldAlert} from 'lucide-react-native';
 import {AppText, Button, Card, SectionTitle} from '@/components/ui';
 import {
     ProviderKycChecklist,
@@ -72,21 +72,62 @@ export function ProviderKycReviewStep({form, documents, status, submitting, onSu
                     </View>
                 ) : null}
 
-                {status === 'PENDING_REVIEW' ? (
-                    <View style={styles.pendingBox} accessibilityRole="alert">
-                        <Clock3 size={18} color={colors.warning}/>
-                        <AppText variant="small" style={styles.flex}>{t('mobile.provider.pendingReviewNotice')}</AppText>
+                {status === 'PENDING_REVIEW' || status === 'VERIFIED' || status === 'SUSPENDED' ? (
+                    <View style={styles.nav}>
+                        <Pressable
+                            onPress={onBack}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('mobile.provider.prevStepBtn')}
+                            style={({pressed}) => [styles.iconBack, pressed && styles.pressed]}>
+                            <ArrowLeft size={20} color={colors.text}/>
+                        </Pressable>
+                        <View
+                            style={[
+                                status === 'VERIFIED'
+                                    ? styles.verifiedBox
+                                    : status === 'SUSPENDED'
+                                        ? styles.missingBox
+                                        : styles.pendingBox,
+                                styles.flex,
+                            ]}
+                            accessibilityRole="alert">
+                            {status === 'VERIFIED' ? (
+                                <CheckCircle2 size={18} color={colors.primary}/>
+                            ) : status === 'SUSPENDED' ? (
+                                <ShieldAlert size={18} color={colors.danger}/>
+                            ) : (
+                                <Clock3 size={18} color={colors.warning}/>
+                            )}
+                            <AppText
+                                variant="small"
+                                style={[styles.flex, status === 'SUSPENDED' && styles.danger]}>
+                                {status === 'VERIFIED'
+                                    ? t('mobile.sync.verifiedProfileNotice')
+                                    : status === 'SUSPENDED'
+                                        ? t('mobile.sync.suspendedProfileNotice')
+                                        : t('mobile.provider.pendingReviewNotice')}
+                            </AppText>
+                        </View>
                     </View>
                 ) : (
-                    <Button
-                        icon={Send}
-                        loading={submitting}
-                        disabled={!canSubmit}
-                        label={t('mobile.provider.submitDossierBtn')}
-                        onPress={onSubmit}
-                    />
+                    <View style={styles.nav}>
+                        <Pressable
+                            onPress={onBack}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('mobile.provider.prevStepBtn')}
+                            style={({pressed}) => [styles.iconBack, pressed && styles.pressed]}>
+                            <ArrowLeft size={20} color={colors.text}/>
+                        </Pressable>
+                        <Button
+                            icon={Send}
+                            loading={submitting}
+                            disabled={!canSubmit}
+                            style={styles.flex}
+                            label={t('mobile.provider.submitDossierBtn')}
+                            onPress={onSubmit}
+                        />
+                    </View>
                 )}
-                <Button tone="secondary" icon={ArrowLeft} label={t('mobile.provider.prevStepBtn')} onPress={onBack}/>
             </Card>
         </>
     );
@@ -118,4 +159,24 @@ const styles = StyleSheet.create({
         borderRadius: radius.control,
         backgroundColor: colors.warningLight,
     },
+    verifiedBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        padding: spacing.sm,
+        borderRadius: radius.control,
+        backgroundColor: colors.primaryLight,
+    },
+    nav: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    iconBack: {
+        width: 44,
+        height: 44,
+        borderRadius: radius.control,
+        borderWidth: 1,
+        borderColor: colors.inputBorder,
+        backgroundColor: colors.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    pressed: {opacity: 0.72},
 });

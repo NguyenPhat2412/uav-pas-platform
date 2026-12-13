@@ -6,7 +6,10 @@ import {AppText, Badge, Button, Card, ChipGroup, LoadingState, SectionTitle} fro
 import {MobileUav3DViewerCard} from '@/components/uav/MobileUav3DViewerCard';
 import {useMissionTelemetryReplay} from '@/hooks/useCustomerMissions';
 import {useOperationsMissionTelemetryReplay} from '@/hooks/useOperationsMissions';
+import {useI18n} from '@/providers/I18nContext';
 import {colors, radius, spacing} from '@/styles/tokens';
+
+const safeNum = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 
 interface Props {
     missionId: number;
@@ -16,6 +19,7 @@ interface Props {
 type SpeedScale = '1' | '2' | '4';
 
 export function MobileMission3DReplayCard({missionId, portal}: Props) {
+    const {t} = useI18n();
     const customerReplay = useMissionTelemetryReplay(missionId, portal === 'customer');
     const opsReplay = useOperationsMissionTelemetryReplay(missionId, portal === 'operations');
     const query = portal === 'customer' ? customerReplay : opsReplay;
@@ -47,7 +51,7 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
     if (query.isPending) {
         return (
             <Card>
-                <LoadingState label="Đang tải đường bay..."/>
+                <LoadingState label={t('mobile.sync.replayLoading')}/>
             </Card>
         );
     }
@@ -55,12 +59,12 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
 
     const chartW = 280;
     const chartH = 96;
-    const maxAlt = Math.max(120, replay.maxAltitudeMeters * 1.15);
+    const maxAlt = Math.max(120, safeNum(replay.maxAltitudeMeters, 100) * 1.15);
 
     const flightPoints = samples
         .map((s, idx) => {
             const x = samples.length > 1 ? (idx / (samples.length - 1)) * (chartW - 16) + 8 : chartW / 2;
-            const y = chartH - 8 - ((s.terrainElevationMeters + s.altitudeAglMeters) / maxAlt) * (chartH - 18);
+            const y = chartH - 8 - ((safeNum(s.terrainElevationMeters) + safeNum(s.altitudeAglMeters)) / maxAlt) * (chartH - 18);
             return `${x.toFixed(1)},${Math.max(6, Math.min(chartH - 6, y)).toFixed(1)}`;
         })
         .join(' ');
@@ -68,14 +72,14 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
     const terrainPoints = samples
         .map((s, idx) => {
             const x = samples.length > 1 ? (idx / (samples.length - 1)) * (chartW - 16) + 8 : chartW / 2;
-            const y = chartH - 8 - (s.terrainElevationMeters / maxAlt) * (chartH - 18);
+            const y = chartH - 8 - (safeNum(s.terrainElevationMeters) / maxAlt) * (chartH - 18);
             return `${x.toFixed(1)},${Math.max(8, Math.min(chartH - 6, y)).toFixed(1)}`;
         })
         .join(' ');
 
     const cursorX = samples.length > 1 ? (safeIdx / (samples.length - 1)) * (chartW - 16) + 8 : chartW / 2;
     const cursorY = currentSample
-        ? chartH - 8 - ((currentSample.terrainElevationMeters + currentSample.altitudeAglMeters) / maxAlt) * (chartH - 18)
+        ? chartH - 8 - ((safeNum(currentSample.terrainElevationMeters) + safeNum(currentSample.altitudeAglMeters)) / maxAlt) * (chartH - 18)
         : chartH / 2;
 
     return (
@@ -94,15 +98,11 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
 
             <Card>
                 <SectionTitle
-                    title="Mô phỏng đường bay & độ cao"
+                    title={t('mobile.sync.replayTitle')}
                     action={
                         <Badge
                             icon={replay.terrainClearanceSafe ? ShieldCheck : AlertTriangle}
-                            label={
-                                replay.terrainClearanceSafe
-                                    ? `Cách mặt đất an toàn (≥${Math.round(replay.minClearanceMeters)} m)`
-                                    : `Bay quá thấp (${Math.round(replay.minClearanceMeters)} m)`
-                            }
+                            label={`${Math.round(safeNum(replay.minClearanceMeters))} m`}
                             background={replay.terrainClearanceSafe ? colors.slateLight : colors.warningLight}
                             color={replay.terrainClearanceSafe ? colors.slateDark : colors.warning}
                         />
@@ -111,21 +111,21 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
 
                 <View style={styles.kpiRow}>
                     <View style={styles.kpiItem}>
-                        <AppText variant="caption">Quãng đường</AppText>
+                        <AppText variant="caption">{t('mobile.overnight.reportDistance')}</AppText>
                         <AppText variant="small" style={styles.bold}>
-                            {(replay.totalDistanceMeters / 1000).toFixed(2)} km
+                            {(safeNum(replay.totalDistanceMeters) / 1000).toFixed(2)} km
                         </AppText>
                     </View>
                     <View style={styles.kpiItem}>
-                        <AppText variant="caption">Độ cao tối đa</AppText>
+                        <AppText variant="caption">{t('mobile.overnight.reportMaxAlt')}</AppText>
                         <AppText variant="small" style={styles.bold}>
-                            {Math.round(replay.maxAltitudeMeters)} m
+                            {Math.round(safeNum(replay.maxAltitudeMeters))} m
                         </AppText>
                     </View>
                     <View style={styles.kpiItem}>
-                        <AppText variant="caption">Góc camera</AppText>
+                        <AppText variant="caption">Gimbal</AppText>
                         <AppText variant="small" style={styles.bold}>
-                            {Math.round(currentSample?.gimbalPitchDeg ?? -45)}°
+                            {Math.round(safeNum(currentSample?.gimbalPitchDeg, -45))}°
                         </AppText>
                     </View>
                 </View>
@@ -165,14 +165,14 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
                 <View style={styles.controlsRow}>
                     <Button
                         size="sm"
-                        label={playing ? 'Tạm dừng' : 'Xem đường bay'}
+                        label={playing ? t('mobile.sync.replayPause') : t('mobile.sync.replayStart')}
                         icon={playing ? Pause : Play}
                         onPress={() => setPlaying(prev => !prev)}
                         style={styles.flex}
                     />
                     <Button
                         size="sm"
-                        label="Đặt lại"
+                        label={t('mobile.sync.replayReset')}
                         icon={RotateCcw}
                         tone="secondary"
                         onPress={() => {
@@ -186,7 +186,7 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
                     <View style={styles.speedLabel}>
                         <Compass size={14} color={colors.slate}/>
                         <AppText variant="caption">
-                            Điểm {safeIdx + 1}/{samples.length} · Tốc độ xem:
+                            {safeIdx + 1}/{samples.length}
                         </AppText>
                     </View>
                     <ChipGroup<SpeedScale>

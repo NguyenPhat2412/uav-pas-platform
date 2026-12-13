@@ -86,7 +86,7 @@ export function pricingModelLabel(model?: PricingModel | null): string {
 export function verificationStatusLabel(status?: ProviderVerificationStatus | null): string {
     switch (status) {
         case 'VERIFIED':
-            return 'Đã xác minh KYC';
+            return 'Đã xác minh đối tác';
         case 'PENDING_REVIEW':
             return 'Đang chờ duyệt';
         case 'REJECTED':
@@ -95,6 +95,19 @@ export function verificationStatusLabel(status?: ProviderVerificationStatus | nu
             return 'Tạm ngưng hoạt động';
         default:
             return 'Bản nháp hồ sơ';
+    }
+}
+
+export function bidStatusLabel(status?: string | null): string {
+    switch (status) {
+        case 'ACCEPTED':
+            return 'Đã chọn giao việc';
+        case 'REJECTED':
+            return 'Không được chọn';
+        case 'WITHDRAWN':
+            return 'Đã rút đề xuất';
+        default:
+            return 'Đang chờ xem xét';
     }
 }
 
@@ -131,7 +144,7 @@ export function providerOrderStatusLabel(status?: ProviderOrderStatus | null): s
 export function walletTxLabel(type: WalletTransactionType): string {
     switch (type) {
         case 'ESCROW_HOLD':
-            return 'Khách nạp tiền ký quỹ (Escrow)';
+            return 'Khách nạp tiền ký quỹ';
         case 'ESCROW_RELEASE':
             return 'Giải phóng doanh thu sau nghiệm thu';
         case 'PAYOUT_REQUEST':
@@ -175,9 +188,15 @@ export function escrowStatusLabel(status?: EscrowStatus | null): string {
 
 export function extractActionableError(err: unknown, fallback: string): string {
     if (err && typeof err === 'object') {
-        const record = err as { message?: unknown; details?: unknown };
-        if (record.details && typeof record.details === 'object' && !Array.isArray(record.details)) {
-            const entries = Object.values(record.details as Record<string, unknown>)
+        const record = err as { message?: unknown; fields?: unknown; details?: unknown };
+        const fieldMap =
+            record.fields && typeof record.fields === 'object' && !Array.isArray(record.fields)
+                ? record.fields
+                : record.details && typeof record.details === 'object' && !Array.isArray(record.details)
+                    ? record.details
+                    : null;
+        if (fieldMap) {
+            const entries = Object.values(fieldMap as Record<string, unknown>)
                 .filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
             if (entries.length > 0) return entries.join(' · ');
         }

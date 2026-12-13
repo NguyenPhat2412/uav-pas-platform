@@ -1,6 +1,6 @@
 'use client';
 
-import {CheckCircle2} from 'lucide-react';
+import {ArrowRight, CheckCircle2} from 'lucide-react';
 import {useI18n} from '@/providers/I18nContext';
 
 export type OnboardingStep = 1 | 2 | 3;
@@ -23,37 +23,39 @@ export function ProviderVerificationStepper({
     const {t} = useI18n();
     return (
         <nav aria-label={t('opsMarketplace.onboarding.steps.navLabel')}>
-            <ol className="m-0 grid list-none grid-cols-3 gap-2 rounded-panel border border-slate-200 bg-white p-2">
+            <ol className="m-0 flex list-none items-center gap-[0.375rem] rounded-panel border border-border bg-card p-[0.375rem] sm:gap-[0.5rem]">
                 {STEP_KEYS.map((key, idx) => {
                     const id = (idx + 1) as OnboardingStep;
                     const active = step === id;
                     return (
-                        <li key={key}>
+                        <li key={key} className="flex min-w-0 flex-1 items-center gap-[0.375rem] sm:gap-[0.5rem]">
                             <button
                                 type="button"
                                 aria-current={active ? 'step' : undefined}
                                 disabled={id > 1 && !canNavigate}
                                 onClick={() => onSelect(id)}
-                                className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-control px-2 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                className={`flex min-h-[2.125rem] min-w-0 flex-1 cursor-pointer items-center justify-center gap-[0.5rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.75rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                     active
-                                        ? 'bg-primary text-white'
+                                        ? 'bg-slate-900 text-white'
                                         : done[idx]
-                                          ? 'bg-uav-red-light text-primary'
-                                          : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                                          ? 'bg-slate-100 text-foreground'
+                                          : 'text-muted hover:bg-slate-100 hover:text-foreground'
                                 }`}
                             >
                                 <span
-                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                                        active ? 'bg-white/20' : 'bg-white'
+                                    className={`flex h-[1.25rem] w-[1.25rem] shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold tabular-nums ${
+                                        active ? 'bg-white/20 text-white' : 'border border-border bg-card text-foreground'
                                     }`}
                                 >
-                                    {done[idx] && !active ? <CheckCircle2 size={13} aria-hidden="true"/> : id}
+                                    {done[idx] && !active ? <CheckCircle2 size={12} aria-hidden="true"/> : id}
                                 </span>
-                                <span className="leading-tight">
-                                    <span className="hidden sm:inline">{t('opsMarketplace.onboarding.steps.prefix', {n: id})} · </span>
+                                <span className="truncate leading-tight">
                                     {t(`opsMarketplace.onboarding.steps.${key}`)}
                                 </span>
                             </button>
+                            {idx < STEP_KEYS.length - 1 && (
+                                <ArrowRight size={13} aria-hidden="true" className={`shrink-0 ${done[idx] ? 'text-foreground' : 'text-slate-300'}`}/>
+                            )}
                         </li>
                     );
                 })}

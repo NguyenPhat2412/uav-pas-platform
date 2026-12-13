@@ -1,8 +1,8 @@
 'use client';
 
 import {useState} from 'react';
+import {useSearchParams} from 'next/navigation';
 import {BadgeCheck, Clock, FileEdit, Layers, PauseCircle, Search, ShieldCheck, Store, XCircle} from 'lucide-react';
-import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -13,7 +13,6 @@ import {
 import {ProviderDocumentViewer} from '@/components/marketplace/ProviderDocumentViewer';
 import {ProviderKycDrawer} from '@/components/marketplace/ProviderKycDrawer';
 import {ProviderModerationRow} from '@/components/marketplace/ProviderModerationRow';
-import {ProviderVerificationWorkflowCard} from '@/components/marketplace/ProviderVerificationWorkflowCard';
 import {
     useAdminProviders,
     useModerateProvider,
@@ -38,10 +37,11 @@ function viewableDocuments(provider: AdminProviderProfile): AdminProviderDocumen
 export function AdminMarketplaceProviders() {
     const {t} = useI18n();
     const {can} = useAuth();
+    const searchParams = useSearchParams();
     const canModerate = can('MARKETPLACE_MODERATE');
 
     const [status, setStatus] = useState<ProviderVerificationStatus | ''>('');
-    const [keyword, setKeyword] = useState('');
+    const [keyword, setKeyword] = useState(() => searchParams?.get('keyword') ?? '');
     const [page, setPage] = useState(0);
     const [selectedProviderId, setSelectedProviderId] = useState<number | null>(null);
     const [noteById, setNoteById] = useState<Record<number, string>>({});
@@ -112,15 +112,14 @@ export function AdminMarketplaceProviders() {
 
     return (
         <div className="space-y-4">
-            <ProviderVerificationWorkflowCard activeStatus={status}/>
-            <Card>
-                <CardHeader className="space-y-3 px-5 py-4">
+            <section className="space-y-4">
+                <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                            <h1 className="m-0 flex items-center gap-2 text-lg font-semibold text-on-surface">
                                 <ShieldCheck size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span className="truncate">{t('adminCommerce.marketplace.providers.pageTitle')}</span>
-                            </CardTitle>
+                            </h1>
                         </div>
                         <label className="relative w-full sm:w-64">
                             <span className="sr-only">{t('adminCommerce.marketplace.providers.searchAria')}</span>
@@ -134,7 +133,7 @@ export function AdminMarketplaceProviders() {
                                     setPage(0);
                                 }}
                                 placeholder={t('adminCommerce.marketplace.providers.searchPlaceholder')}
-                                className="h-9 w-full rounded-control border border-border bg-card pr-3 pl-8 text-xs font-medium text-foreground"
+                                className="h-9 w-full rounded-control border border-border bg-transparent pr-3 pl-8 text-xs font-medium text-foreground focus:bg-background"
                             />
                         </label>
                     </div>
@@ -147,9 +146,9 @@ export function AdminMarketplaceProviders() {
                             setPage(0);
                         }}
                     />
-                </CardHeader>
+                </div>
 
-                <CardContent className="p-0">
+                <div>
                     {query.isLoading ? (
                         <MarketplaceCardListSkeleton rows={3}/>
                     ) : query.isError ? (
@@ -176,27 +175,41 @@ export function AdminMarketplaceProviders() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`divide-y divide-border transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            {providers.map(p => (
-                                <ProviderModerationRow
-                                    key={p.id}
-                                    provider={p}
-                                    defaultFeePct={configuredDefaultFeePct}
-                                    noteValue={noteById[p.id] ?? p.reviewNote ?? ''}
-                                    feeValue={
-                                        feePctById[p.id] ??
-                                        (p.commissionRateOverride != null ? String(Number(p.commissionRateOverride) * 100) : '')
-                                    }
-                                    canModerate={canModerate}
-                                    isPending={moderate.isPending}
-                                    error={rowError?.id === p.id && selectedProviderId !== p.id ? rowError.text : undefined}
-                                    onNoteChange={val => setNoteById(s => ({...s, [p.id]: val}))}
-                                    onFeeChange={val => setFeePctById(s => ({...s, [p.id]: val}))}
-                                    onInspect={() => setSelectedProviderId(p.id)}
-                                    onOpenDoc={doc => openDoc(p.id, doc)}
-                                    onModerate={nextStatus => handleModerate(p, nextStatus)}
-                                />
-                            ))}
+                        <div className={`max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+                            <table className="w-full min-w-[820px] border-collapse bg-transparent text-left text-[13px]">
+                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th className="py-2.5 pr-3 pl-1">Đối tác</th>
+                                        <th className="px-3 py-2.5">Loại</th>
+                                        <th className="px-3 py-2.5">Trạng thái</th>
+                                        <th className="px-3 py-2.5">Hồ sơ</th>
+                                        <th className="px-3 py-2.5">Chiết khấu</th>
+                                        <th className="py-2.5 pr-1 pl-3 text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {providers.map(p => (
+                                        <ProviderModerationRow
+                                            key={p.id}
+                                            provider={p}
+                                            defaultFeePct={configuredDefaultFeePct}
+                                            noteValue={noteById[p.id] ?? p.reviewNote ?? ''}
+                                            feeValue={
+                                                feePctById[p.id] ??
+                                                (p.commissionRateOverride != null ? String(Number(p.commissionRateOverride) * 100) : '')
+                                            }
+                                            canModerate={canModerate}
+                                            isPending={moderate.isPending}
+                                            error={rowError?.id === p.id && selectedProviderId !== p.id ? rowError.text : undefined}
+                                            onNoteChange={val => setNoteById(s => ({...s, [p.id]: val}))}
+                                            onFeeChange={val => setFeePctById(s => ({...s, [p.id]: val}))}
+                                            onInspect={() => setSelectedProviderId(p.id)}
+                                            onOpenDoc={doc => openDoc(p.id, doc)}
+                                            onModerate={nextStatus => handleModerate(p, nextStatus)}
+                                        />
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     )}
                     <MarketplacePagination
@@ -205,8 +218,8 @@ export function AdminMarketplaceProviders() {
                         totalElements={query.data?.totalElements ?? 0}
                         onPageChange={setPage}
                     />
-                </CardContent>
-            </Card>
+                </div>
+            </section>
 
             {selectedProvider && (
                 <ProviderKycDrawer

@@ -45,6 +45,8 @@ vi.mock('@/hooks/useProviderStudio', () => ({
     useMyProviderPilots: () => h.pilots,
     useProviderOrders: () => h.orders,
     useMyProviderWallet: () => h.wallet,
+    useOpenRfqs: () => q([]),
+    useMyProviderBids: () => q([]),
     useProviderStudioMutations: () => h.mutations,
 }));
 
@@ -144,9 +146,19 @@ describe('Provider studio branch coverage', () => {
         // Select WET_LEASE card so securityDeposit input appears, fill textboxes, submit create (lines 145-154, 261)
         const radios = screen.queryAllByRole('radio');
         if (radios[1]) fireEvent.click(radios[1]);
-        for (const box of screen.getAllByRole('textbox')) {
-            fireEvent.change(box, {target: {value: '250000'}});
-        }
+        const boxes = screen.getAllByRole('textbox');
+        boxes.forEach((box, idx) => {
+            const ph = box.getAttribute('placeholder') ?? '';
+            if (ph === 'https://...') {
+                fireEvent.change(box, {target: {value: 'ftp://bad-url'}});
+            } else if (idx === 0) {
+                fireEvent.change(box, {target: {value: 'Gói thuê UAV cao cấp'}});
+            } else if (idx === 2 || idx === 4) {
+                fireEvent.change(box, {target: {value: '250000'}});
+            } else {
+                fireEvent.change(box, {target: {value: '24'}});
+            }
+        });
         // Cover image must be https://
         fireEvent.click(screen.getByRole('button', {name: /gửi duyệt gói dịch vụ/i}));
         expect(toast.show).toHaveBeenCalledWith(expect.stringContaining('https://'), 'error');
@@ -154,7 +166,7 @@ describe('Provider studio branch coverage', () => {
         fireEvent.change(screen.getByPlaceholderText('https://...'), {target: {value: 'https://cdn.example.com/c.jpg'}});
         fireEvent.click(screen.getByRole('button', {name: /lưu nháp/i}));
         expect(h.mutations.createListing.mutate).toHaveBeenLastCalledWith(
-            expect.objectContaining({submitForReview: false, coverImageUrl: 'https://cdn.example.com/c.jpg', onSiteSlaHours: 250000}),
+            expect.objectContaining({submitForReview: false, coverImageUrl: 'https://cdn.example.com/c.jpg', onSiteSlaHours: 24}),
             expect.anything(),
         );
 
@@ -240,7 +252,7 @@ describe('Provider studio branch coverage', () => {
         nav.pathname = '/operations/provider/orders';
         h.orders = q([
             mission({id: 101, code: 'MS-P1', status: 'PENDING_PROVIDER', providerResponseStatus: 'PENDING_PROVIDER', quotedSubtotalVnd: undefined}),
-            mission({id: 102, code: 'MS-P2', status: 'CONFIRMED', providerResponseStatus: 'ACCEPTED', uavId: null, operatorId: null}),
+            mission({id: 102, code: 'MS-P2', status: 'CONFIRMED', providerResponseStatus: 'ACCEPTED', uavId: undefined, operatorId: undefined}),
             mission({id: 103, code: 'MS-P3', status: 'IN_PROGRESS', providerResponseStatus: 'ACCEPTED'}),
         ]);
         h.mutations.respondToOrder = makeMutBoth();
@@ -258,6 +270,11 @@ describe('Provider studio branch coverage', () => {
         fireEvent.click(screen.getByRole('button', {name: /từ chối/i}));
         fireEvent.click(screen.getByRole('button', {name: /lưu phân công/i}));
         fireEvent.click(screen.getByRole('button', {name: /bắt đầu bay thực hiện/i}));
+        // Empty handover note is rejected inline before mutating
+        fireEvent.click(screen.getByRole('button', {name: /hoàn tất & bàn giao/i}));
+        expect(h.mutations.completeOrder.mutate).not.toHaveBeenCalled();
+        const noteBoxes = screen.getAllByRole('textbox');
+        fireEvent.change(noteBoxes[noteBoxes.length - 1], {target: {value: 'Đã bàn giao 42 ảnh trực giao.'}});
         fireEvent.click(screen.getByRole('button', {name: /hoàn tất & bàn giao/i}));
         expect(h.mutations.respondToOrder.mutate).toHaveBeenCalled();
         expect(h.mutations.assignOrder.mutate).toHaveBeenCalled();
@@ -432,7 +449,8 @@ describe('Provider studio branch coverage', () => {
             pendingPayoutVnd: 0,
             platformFeeRate: 0.1,
             bankName: 'Vietcombank',
-            bankAccountNumber: '',
+            bankAccountNumber: '0123456789',
+            bankAccountHolder: 'CONG TY SAO MAI',
             payouts: [
                 {id: 1, code: 'PO-1', status: 'PAID', amountVnd: 500_000, bankName: 'VCB', bankAccountNumber: '123', bankTransferRef: 'UNC-1', adminNote: 'OK'},
                 {id: 2, code: 'PO-2', status: 'REJECTED', amountVnd: 600_000, bankName: 'VCB', bankAccountNumber: '123', bankTransferRef: null, adminNote: null},

@@ -62,9 +62,11 @@ export function WebhookSecretDialog({name, secret, onClose}: { name: string; sec
                         variant="outline"
                         size="sm"
                         onClick={() => void copy()}
-                        leftIcon={copied ? <Check size={14} aria-hidden="true"/> : <Copy size={14} aria-hidden="true"/>}
+                        aria-label={copied ? t('adminCommerce.webhooks.secret.copied') : t('adminCommerce.webhooks.secret.copy')}
+                        title={copied ? t('adminCommerce.webhooks.secret.copied') : t('adminCommerce.webhooks.secret.copy')}
+                        className="h-9 w-9 shrink-0 px-0"
                     >
-                        {copied ? t('adminCommerce.webhooks.secret.copied') : t('adminCommerce.webhooks.secret.copy')}
+                        {copied ? <Check size={14} aria-hidden="true"/> : <Copy size={14} aria-hidden="true"/>}
                     </Button>
                 </div>
                 {copyFailed && (

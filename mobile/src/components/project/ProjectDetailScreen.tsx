@@ -48,10 +48,11 @@ export function ProjectDetailScreen() {
     const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
     const projectId = Number(id);
+    const validProjectId = Number.isSafeInteger(projectId) && projectId > 0;
 
-    const detail = useProjectDetail(projectId);
-    const subsQuery = useProjectSubscriptions(projectId);
-    const ordersQuery = useMissionList(undefined, '', {projectId});
+    const detail = useProjectDetail(validProjectId ? projectId : 0);
+    const subsQuery = useProjectSubscriptions(validProjectId ? projectId : 0);
+    const ordersQuery = useMissionList(undefined, '', {projectId: validProjectId ? projectId : undefined});
     const mutations = useProjectMutations();
     const [pullRefreshing, setPullRefreshing] = useState(false);
 
@@ -94,26 +95,14 @@ export function ProjectDetailScreen() {
         ]);
     };
 
-    const validProjectId = Number.isSafeInteger(projectId) && projectId > 0;
-
-    if (validProjectId && detail.isLoading) {
-        return (
-            <Screen>
-                <LoadingState label={t('mobile.overnight.projectsLoading')}/>
-            </Screen>
-        );
+    if (!validProjectId) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
     }
-
+    if (detail.isLoading) {
+        return <Screen><LoadingState label={t('mobile.overnight.projectsLoading')}/></Screen>;
+    }
     if (detail.isError || !detail.data) {
-        return (
-            <Screen>
-                <ErrorState
-                    message={t('mobile.overnight.projectDetailLoadError')}
-                    retryLabel={t('common.retry')}
-                    onRetry={() => void detail.refetch()}
-                />
-            </Screen>
-        );
+        return <Screen><ErrorState message={t('mobile.overnight.projectDetailLoadError')} retryLabel={t('common.retry')} onRetry={() => void detail.refetch()}/></Screen>;
     }
 
     const project = detail.data;
@@ -258,32 +247,27 @@ export function ProjectDetailScreen() {
                                         size="sm"
                                         tone="secondary"
                                         icon={isPaused ? Play : Pause}
+                                        loading={mutations.updateSubscription.isPending && mutations.updateSubscription.variables?.subId === sub.id}
                                         label={isPaused ? t('mobile.overnight.resumeSubBtn') : t('mobile.overnight.pauseSubBtn')}
-                                        onPress={() =>
-                                            mutations.updateSubscription.mutate(
-                                                {projectId, subId: sub.id, payload: {status: isPaused ? 'ACTIVE' : 'PAUSED'}},
-                                                {
-                                                    onSuccess: () => toast.show(t('mobile.overnight.subUpdatedToast'), 'success'),
-                                                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
-                                                },
-                                            )
-                                        }
+                                        onPress={() => mutations.updateSubscription.mutate({projectId, subId: sub.id, payload: {status: isPaused ? 'ACTIVE' : 'PAUSED'}}, {
+                                            onSuccess: () => toast.show(t('mobile.overnight.subUpdatedToast'), 'success'),
+                                            onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                                        })}
                                         style={styles.flex}
                                     />
                                     <Button
                                         size="sm"
                                         tone="ghost"
                                         icon={XCircle}
+                                        loading={mutations.cancelSubscription.isPending && mutations.cancelSubscription.variables?.subId === sub.id}
                                         label={t('mobile.overnight.cancelSubBtn')}
-                                        onPress={() =>
-                                            mutations.cancelSubscription.mutate(
-                                                {projectId, subId: sub.id},
-                                                {
-                                                    onSuccess: () => toast.show(t('mobile.overnight.subCancelledToast'), 'info'),
-                                                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
-                                                },
-                                            )
-                                        }
+                                        onPress={() => Alert.alert(t('mobile.sync.cancelSubConfirmTitle'), t('mobile.sync.cancelSubConfirmBody'), [
+                                            {text: t('common.cancel'), style: 'cancel'},
+                                            {text: t('mobile.overnight.cancelSubBtn'), style: 'destructive', onPress: () => mutations.cancelSubscription.mutate({projectId, subId: sub.id}, {
+                                                onSuccess: () => toast.show(t('mobile.overnight.subCancelledToast'), 'info'),
+                                                onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                                            })},
+                                        ])}
                                     />
                                 </View>
                             ) : null}

@@ -161,9 +161,9 @@ export function TrainingCoursePlayer({
                         />
                     </div>
 
-                    <div className="flex flex-col gap-3 border-b border-border px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-                        <div className="min-w-0">
-                            <h2 className="truncate text-lg font-bold text-foreground">
+                    <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 sm:px-8">
+                        <div className="min-w-0 flex-1">
+                            <h2 className="truncate text-base font-bold text-foreground sm:text-lg">
                                 {currentItem?.title ?? (lessonId === null ? 'Chưa có bài học' : 'Đang tải bài học')}
                             </h2>
                             {currentItem && (
@@ -172,7 +172,7 @@ export function TrainingCoursePlayer({
                                 </p>
                             )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex shrink-0 items-center gap-1.5">
                             {lesson && (
                                 <TrainingCompletionControl
                                     lesson={lesson}

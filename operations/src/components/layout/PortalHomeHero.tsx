@@ -5,7 +5,6 @@ import {useMemo} from 'react';
 import type {ReactNode} from 'react';
 import {ChevronRight, History} from 'lucide-react';
 import type {SidebarRouteItem} from '@/types/ui';
-import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {parseRecentPages} from '@/lib/recent-pages';
 import {useBrowserStorage} from '@/hooks/useBrowserStorage';
 import {useAuth} from '@/providers/AuthContext';
@@ -19,7 +18,6 @@ const LIST_SIZE = 5;
  */
 export function PortalHomeHero<G extends string>({
     question,
-    placeholder,
     routes,
     recentKey,
     homeHref,
@@ -31,7 +29,7 @@ export function PortalHomeHero<G extends string>({
     children,
 }: {
     question: string;
-    placeholder: string;
+    placeholder?: string;
     routes: readonly SidebarRouteItem<G>[];
     recentKey: string;
     homeHref: string;
@@ -39,7 +37,7 @@ export function PortalHomeHero<G extends string>({
     groupOf: (item: SidebarRouteItem<G>) => string;
     recentTitle?: string;
     recentEmpty?: string;
-    /** Full-width block between the search and the columns (e.g. today's weather). */
+    /** Full-width block between the heading and the columns (e.g. today's weather). */
     banner?: ReactNode;
     children?: ReactNode;
 }) {
@@ -52,27 +50,19 @@ export function PortalHomeHero<G extends string>({
         () => routes.filter(item => !item.permission || (permissionsReady && can(item.permission))),
         [routes, can, permissionsReady],
     );
-    const toItem = (item: SidebarRouteItem<G>) => {
-        const Icon = item.icon;
-        return {href: item.href, label: labelOf(item), group: groupOf(item), icon: <Icon size={16}/>};
-    };
     const byHref = new Map(allowed.map(item => [item.href, item]));
     const recentRoutes = recent.map(href => byHref.get(href)).filter(item => item !== undefined).slice(0, LIST_SIZE);
-    const recentItems = recentRoutes.map(toItem);
 
     return (
-        <div className="space-y-8 px-4 pb-2 sm:px-6">
-            <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 pt-4 text-center sm:pt-8">
-                <h1 className="m-0 text-[26px] font-semibold tracking-tight text-foreground sm:text-[32px]">{question}</h1>
-                <div className="w-full text-left">
-                    <HeaderSearch variant="hero" items={allowed.map(toItem)} recent={recentItems} placeholder={placeholder}/>
-                </div>
+        <div className="w-full space-y-[1rem]">
+            <section className="flex w-full flex-col items-start gap-[0.375rem]">
+                <h1 className="m-0 text-[1.25rem] font-semibold tracking-tight text-foreground sm:text-[1.375rem]">{question}</h1>
             </section>
 
-            {banner && <div className="mx-auto w-full max-w-6xl">{banner}</div>}
+            {banner && <div className="w-full">{banner}</div>}
 
             {(children || recentTitle) && (
-                <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 lg:grid-cols-3">
+                <div className="grid w-full grid-cols-1 gap-[1.25rem] lg:grid-cols-3">
                     {children}
                     {recentTitle && (
                         <PortalHomeColumn title={recentTitle} empty={recentEmpty ?? '—'}>

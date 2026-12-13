@@ -30,6 +30,10 @@ vi.mock('next/link', () => ({
     default: ({href, children, ...props}: {href: string; children: ReactNode}) => <a href={href} {...props}>{children}</a>,
 }));
 
+vi.mock('@/providers/AuthContext', () => ({
+    useAuth: () => ({user: {id: 1, role: 'ROLE_ADMIN'}, can: () => true, permissionsReady: true}),
+}));
+
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
         locale: 'vi',
@@ -270,7 +274,7 @@ describe('TrainingPlayerStage, TrainingCompletionControl, TrainingPlayerNavButto
     it('covers TrainingCompletionControl and TrainingPlayerNavButton all branches', () => {
         const onComplete = vi.fn();
         const {rerender} = render(<TrainingCompletionControl lesson={{...baseLesson, completed: true}} saving={false} onComplete={onComplete}/>);
-        expect(screen.getByText('Đã hoàn thành')).toBeTruthy();
+        expect(screen.getByLabelText('Đã hoàn thành')).toBeTruthy();
 
         rerender(<TrainingCompletionControl lesson={{...baseLesson, type: 'SLIDES', completed: false}} saving={false} onComplete={onComplete}/>);
         expect(screen.getByText(/slide cuối/)).toBeTruthy();
@@ -286,7 +290,7 @@ describe('TrainingPlayerStage, TrainingCompletionControl, TrainingPlayerNavButto
         expect(screen.getByRole('button')).toBeTruthy();
 
         rerender(<TrainingCompletionControl lesson={{...baseLesson, type: 'ARTICLE', completed: false}} saving={false} onComplete={onComplete}/>);
-        expect(screen.getByText('Đánh dấu hoàn thành')).toBeTruthy();
+        expect(screen.getByRole('button', {name: 'Đánh dấu hoàn thành'})).toBeTruthy();
 
         // Nav buttons: prev/next with null href and with valid href
         rerender(

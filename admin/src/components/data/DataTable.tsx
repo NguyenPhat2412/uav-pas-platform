@@ -12,7 +12,7 @@ import {
     useReactTable,
     type VisibilityState
 } from '@tanstack/react-table';
-import {ArrowDown, ArrowUp, ChevronsUpDown, Search, SlidersHorizontal} from 'lucide-react';
+import {ArrowDown, ArrowUp, ChevronsUpDown, Rows3, Rows4, Search, SlidersHorizontal} from 'lucide-react';
 import {Button} from '@/components/ui';
 import {EmptyState} from "@/components/data/WorkspaceState";
 import {useI18n} from '@/providers/I18nContext';
@@ -44,7 +44,7 @@ export function DataTable<T extends { id: number }>({
     const [sorting, setSorting] = useState<SortingState>([]);
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [visibility, setVisibility] = useState<VisibilityState>({});
-    const [density, setDensity] = useState<'standard' | 'compact'>('standard');
+    const [density, setDensity] = useState<'standard' | 'compact'>('compact');
     const [pagination, setPagination] = useState({pageIndex: 0, pageSize});
     // TanStack v8 exposes mutable table callbacks; this component intentionally isn't compiler-memoized.
     // eslint-disable-next-line react-hooks/incompatible-library
@@ -92,12 +92,12 @@ export function DataTable<T extends { id: number }>({
         };
     }, []);
     return (
-        <section className="rounded-panel border border-border bg-card overflow-visible" aria-label={label}>
-            <div className="flex flex-wrap items-center gap-2.5 rounded-t-panel border-b border-border bg-slate-50/60 p-3.5">
+        <section className="overflow-visible bg-transparent" aria-label={label}>
+            <div className="flex flex-wrap items-center gap-2.5 border-b border-border py-3">
                 <label className="relative flex min-w-[200px] flex-1 items-center">
                     <Search size={16} className="pointer-events-none absolute left-3 text-slate-400"/>
                     <input
-                        className="h-9 w-full rounded-control border border-border-input bg-card pl-9 pr-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20"
+                        className="h-9 w-full rounded-control border border-border-input bg-transparent pl-9 pr-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-background focus:ring-2 focus:ring-ring/20"
                         aria-label={searchLabel || `${t('console.table.search')} ${label}`}
                         placeholder={`${t('console.table.search')}…`}
                         value={search}
@@ -111,7 +111,7 @@ export function DataTable<T extends { id: number }>({
                     <label key={filter.column} className="inline-flex items-center">
                         <span className="sr-only">{filter.label}</span>
                         <select
-                            className="h-9 rounded-control border border-border-input bg-card px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary"
+                            className="h-9 rounded-control border border-border-input bg-transparent px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary"
                             aria-label={filter.label}
                             value={String(table.getColumn(filter.column)?.getFilterValue() || '')}
                             onChange={event => {
@@ -126,18 +126,21 @@ export function DataTable<T extends { id: number }>({
                 ))}
                 <button
                     type="button"
-                    className="inline-flex h-9 items-center rounded-control border border-border-input bg-card px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border-input bg-transparent text-slate-700 hover:bg-slate-900/[0.04] cursor-pointer"
                     aria-pressed={density === 'compact'}
+                    aria-label={density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
+                    title={density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
                     onClick={() => setDensity(value => value === 'standard' ? 'compact' : 'standard')}
                 >
-                    {density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
+                    {density === 'standard' ? <Rows4 size={15} aria-hidden="true"/> : <Rows3 size={15} aria-hidden="true"/>}
                 </button>
                 <details ref={columnsMenuRef} className="relative">
                     <summary
-                        className="inline-flex h-9 list-none items-center gap-1.5 rounded-control border border-border-input bg-card px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        className="inline-flex h-9 w-9 list-none items-center justify-center rounded-control border border-border-input bg-transparent text-slate-700 hover:bg-slate-900/[0.04] cursor-pointer [&::-webkit-details-marker]:hidden"
                         aria-label={t('console.table.columns')}
+                        title={t('console.table.columns')}
                     >
-                        <SlidersHorizontal size={15}/> {t('console.table.columns')}
+                        <SlidersHorizontal size={15} aria-hidden="true"/>
                     </summary>
                     <div className="absolute right-0 z-30 mt-1.5 w-48 space-y-1.5 rounded-overlay border border-border bg-card p-3 shadow-lg">
                         {namedColumns.map(column => (
@@ -156,10 +159,10 @@ export function DataTable<T extends { id: number }>({
                 {actions}
             </div>
             {toolbar}
-            <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+            <div className="max-h-[calc(100dvh-280px)] overflow-auto">
+                <table className="w-full border-collapse bg-transparent text-left text-sm">
                     <caption className="sr-only">{label}</caption>
-                    <thead className="border-b border-border bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <thead className="sticky top-0 z-10 border-b border-border bg-background text-xs font-bold uppercase tracking-wider text-slate-500">
                         {table.getHeaderGroups().map(group => (
                             <tr key={group.id}>
                                 {group.headers.map(header => (
@@ -198,9 +201,9 @@ export function DataTable<T extends { id: number }>({
                             </tr>
                         ))}
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border/70">
                         {table.getRowModel().rows.map(row => (
-                            <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                            <tr key={row.id} className="hover:bg-slate-900/[0.03] transition-colors">
                                 {row.getVisibleCells().map(cell => (
                                     <td
                                         key={cell.id}
@@ -234,7 +237,7 @@ export function DataTable<T extends { id: number }>({
                     }
                 />
             )}
-            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-slate-50/50 px-4 py-3 text-xs text-slate-600">
+            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-transparent py-3 text-xs text-slate-600">
                 <span>
                     {count ? pagination.pageIndex * pagination.pageSize + 1 : 0}–{Math.min((pagination.pageIndex + 1) * pagination.pageSize, count)} / {count} {t('console.table.records')}
                 </span>
@@ -242,7 +245,7 @@ export function DataTable<T extends { id: number }>({
                     <label className="inline-flex items-center gap-1.5">
                         {t('console.table.showing')}
                         <select
-                            className="h-8 rounded-control border border-border-input bg-card px-2 text-xs font-semibold text-slate-700"
+                            className="h-8 rounded-control border border-border-input bg-transparent px-2 text-xs font-semibold text-slate-700"
                             aria-label={t('console.table.rowsPerPage')}
                             value={pagination.pageSize}
                             onChange={event => table.setPageSize(Number(event.target.value))}

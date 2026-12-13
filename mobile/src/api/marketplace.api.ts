@@ -42,7 +42,7 @@ import type {
     PublicListingFilters,
 } from '@/shared/types/marketplace.types';
 
-export type ProviderPilotStatus = 'AVAILABLE' | 'IN_FLIGHT' | 'OFF_DUTY';
+export type ProviderPilotStatus = 'AVAILABLE' | 'IN_FLIGHT' | 'OFF_DUTY' | 'MAINTENANCE';
 
 export interface ProviderPilot {
     id: number;
@@ -105,7 +105,9 @@ const PROVIDER_ROOT = '/api/v1/marketplace/provider';
 
 function listingQuery(filters: PublicListingFilters = {}): string {
     const qs = buildQueryString({
+        q: filters.q?.trim() || undefined,
         keyword: filters.keyword?.trim() || undefined,
+        category: filters.category || undefined,
         listingType: filters.listingType || undefined,
         missionType: filters.missionType || undefined,
         pricingModel: filters.pricingModel || undefined,
@@ -160,6 +162,8 @@ export const mobileMarketplaceApi = {
             post: (path, body) => apiClient.post(path, body),
             uploadBlob: (signedUrl, blob, contentType) =>
                 uploadToSignedUrl(signedUrl, blob, contentType),
+            discardUpload: mediaId =>
+                apiClient.delete<void>(API_ROUTES.marketplace.providerDocumentUploadByMediaId(mediaId)),
         }),
     getDocumentDownloadUrl: (id: number) =>
         apiClient.get<{mediaId: number; url: string}>(
@@ -188,10 +192,14 @@ export const mobileMarketplaceApi = {
         apiClient.get<ProviderFleetSummary>(API_ROUTES.marketplace.providerFleet, {signal}),
     registerUav: (payload: ProviderUavCreateInput) =>
         apiClient.post<ProviderUav>(API_ROUTES.marketplace.providerFleetUavs, payload),
+    updateUav: (id: number, payload: Partial<ProviderUavCreateInput> & { status?: 'AVAILABLE' | 'MAINTENANCE' | 'IN_USE' | 'INACTIVE' }) =>
+        apiClient.patch<ProviderUav>(`${API_ROUTES.marketplace.providerFleetUavs}/${id}`, payload),
     deleteUav: (id: number) =>
         apiClient.delete<void>(`${API_ROUTES.marketplace.providerFleetUavs}/${id}`),
     registerEquipment: (payload: ProviderEquipmentCreateInput) =>
         apiClient.post<ProviderEquipment>(API_ROUTES.marketplace.providerFleetEquipment, payload),
+    deleteEquipment: (id: number) =>
+        apiClient.delete<void>(`${API_ROUTES.marketplace.providerFleetEquipment}/${id}`),
 
     listMyPilots: async (signal?: AbortSignal): Promise<ProviderPilot[]> => {
         const res = await apiClient.get<ProviderPilot[] | { content?: ProviderPilot[] }>(

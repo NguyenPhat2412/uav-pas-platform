@@ -5,7 +5,7 @@ import type {OrderFields, ScheduleFields} from "@/types/maintenance.types";
 import {OptionalMark, RequiredMark} from "@/components/shared/RequiredMark";
 import {useI18n} from '@/providers/I18nContext';
 
-export const fieldClass = 'min-h-11 w-full min-w-0 rounded-control border border-slate-300 bg-white px-3 py-2 text-sm';
+export const fieldClass = 'h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 export function UavField({value, onChange, uavs, disabled, locked, canRead}: {
     value: string;

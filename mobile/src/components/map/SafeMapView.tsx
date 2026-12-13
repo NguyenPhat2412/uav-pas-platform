@@ -8,12 +8,10 @@ import {colors, font, radius, spacing} from '@/styles/tokens';
 
 function hasAndroidGoogleMapsKey(): boolean {
     if (Platform.OS !== 'android') return true;
-    const fromExtra = Boolean(process.env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY?.trim());
-    const fromManifest = Boolean(
+    return Boolean(
         (Constants.expoConfig?.android as {config?: {googleMaps?: {apiKey?: string}}} | undefined)
             ?.config?.googleMaps?.apiKey?.trim(),
     );
-    return fromExtra || fromManifest;
 }
 
 /**
@@ -24,10 +22,13 @@ function hasAndroidGoogleMapsKey(): boolean {
 export const SafeMapView = forwardRef<MapView, MapViewProps>(function SafeMapView(props, ref) {
     if (!hasAndroidGoogleMapsKey()) {
         const reg = props.initialRegion ?? props.region;
+        const hasCoords = Boolean(
+            reg && Number.isFinite(reg.latitude) && Number.isFinite(reg.longitude),
+        );
         return (
             <View style={[styles.fallback, props.style]}>
                 <MapPin size={22} color={colors.primary}/>
-                {reg ? (
+                {hasCoords && reg ? (
                     <ScaledText style={styles.coords}>
                         {reg.latitude.toFixed(5)}, {reg.longitude.toFixed(5)}
                     </ScaledText>

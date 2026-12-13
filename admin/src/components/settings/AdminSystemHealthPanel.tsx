@@ -1,7 +1,7 @@
 'use client';
 
-import {Activity, AlertTriangle, Archive, CheckCircle2, CircleHelp, Cpu, Database, HardDrive, Lock, Mail, RefreshCw, Send, Wallet, XCircle} from 'lucide-react';
-import {Alert, Badge, type BadgeProps, Button, Card, CardHeader, CardTitle, KpiCard, MetricStrip} from '@/components/ui';
+import {Activity, AlertTriangle, Archive, CheckCircle2, CircleHelp, Cpu, Database, HardDrive, Lock, Mail, Send, Wallet, XCircle} from 'lucide-react';
+import {Badge, type BadgeProps, Card, CardHeader, CardTitle, KpiCard, MetricStrip} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {cn} from '@/lib/utils';
@@ -39,7 +39,7 @@ function useHealthLabel() {
 }
 
 export function AdminSystemHealthPanel() {
-    const {t, formatDate} = useI18n();
+    const {formatDate} = useI18n();
     const query = useSystemHealth();
     return (
         <div className="space-y-4">
@@ -47,21 +47,16 @@ export function AdminSystemHealthPanel() {
                 {query.data && (
                     <Body
                         data={query.data}
-                        refreshing={query.isFetching}
-                        onRefresh={() => void query.refetch()}
                         checkedAt={formatDate(query.data.checkedAt, {timeStyle: 'medium'})}
                     />
                 )}
             </QueryState>
-            <Alert variant="info" className="py-2.5 text-xs">{t('admin.health.note')}</Alert>
         </div>
     );
 }
 
-function Body({data, refreshing, onRefresh, checkedAt}: {
+function Body({data, checkedAt}: {
     data: SystemHealth;
-    refreshing: boolean;
-    onRefresh: () => void;
     checkedAt: string;
 }) {
     const {t} = useI18n();
@@ -86,16 +81,6 @@ function Body({data, refreshing, onRefresh, checkedAt}: {
                 </div>
                 <div className="flex items-center gap-3 text-xs text-slate-500">
                     <span>{t('admin.health.checkedAt', {time: checkedAt})}</span>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={onRefresh}
-                        disabled={refreshing}
-                        leftIcon={<RefreshCw size={14} className={cn(refreshing && 'animate-spin')} aria-hidden="true"/>}
-                    >
-                        {t('admin.health.refresh')}
-                    </Button>
                 </div>
             </Card>
 

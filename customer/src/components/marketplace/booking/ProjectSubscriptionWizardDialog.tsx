@@ -2,7 +2,7 @@
 
 import {useRef, useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {CalendarClock, Check, FolderKanban, MapPin, X} from 'lucide-react';
+import {ArrowRight, Check, X} from 'lucide-react';
 import {AreaStepPanel, ProjectStepPanel, ScheduleStepPanel} from '@/components/marketplace/booking/ProjectSubscriptionStepPanels';
 import {Alert, Button} from '@/components/ui';
 import {estimateBookingSubtotal, extractActionableError, pricingUnitLabel} from '@/forms/marketplace-forms';
@@ -46,6 +46,7 @@ export function ProjectSubscriptionWizardDialog({
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [projectMode, setProjectMode] = useState<'existing' | 'new'>('existing');
     const [selectedProjectId, setSelectedProjectId] = useState<number | null>(preselectedProjectId ?? null);
+    const [createdProject, setCreatedProject] = useState<CustomerProject | null>(null);
     const [newName, setNewName] = useState('');
     const [newProvince, setNewProvince] = useState(listing.province || '');
     const [newNote, setNewNote] = useState('');
@@ -60,7 +61,9 @@ export function ProjectSubscriptionWizardDialog({
     const effectiveMode: 'existing' | 'new' =
         existingProjects.length === 0 && !projectsQuery.isLoading ? 'new' : projectMode;
     const activeProject: CustomerProject | undefined =
-        existingProjects.find(p => p.id === selectedProjectId) ?? existingProjects[0];
+        existingProjects.find(p => p.id === selectedProjectId)
+        ?? (createdProject?.id === selectedProjectId ? createdProject : undefined)
+        ?? existingProjects[0];
 
     const areaGeoJson = flightPlanToGeoJson(flightPlan);
     const subtotal = estimateBookingSubtotal(Number(listing.basePriceVnd), units, minUnits);
@@ -82,20 +85,13 @@ export function ProjectSubscriptionWizardDialog({
             return;
         }
         try {
-            const created = await actions.createProject.mutateAsync({
-                name: newName,
-                province: newProvince,
-                note: newNote || undefined,
-            });
+            const created = await actions.createProject.mutateAsync({name: newName, province: newProvince, note: newNote || undefined});
+            setCreatedProject(created);
             setSelectedProjectId(created.id);
             setProjectMode('existing');
             setStep(2);
         } catch (err) {
-            setErrorText(
-                err instanceof ApiError && err.status === 404
-                    ? t('marketplaceShop.bookingApiUnavailable')
-                    : extractActionableError(err, t('missionDetail.actionFailed')),
-            );
+            setErrorText(err instanceof ApiError && err.status === 404 ? t('marketplaceShop.bookingApiUnavailable') : extractActionableError(err, t('missionDetail.actionFailed')));
         }
     };
 
@@ -106,14 +102,7 @@ export function ProjectSubscriptionWizardDialog({
             setStep(1);
             return;
         }
-        const payload = {
-            listingId: listing.id,
-            areaGeoJson,
-            scheduleType,
-            startDate,
-            units: Math.max(units, minUnits),
-            locationName: activeProject?.province || listing.province,
-        };
+        const payload = {listingId: listing.id, areaGeoJson, scheduleType, startDate, units: Math.max(units, minUnits), locationName: activeProject?.province || listing.province};
         if (validateSubscriptionBooking(payload)) {
             setErrorText(t('missionForm.checkErrors'));
             return;
@@ -124,18 +113,14 @@ export function ProjectSubscriptionWizardDialog({
             onClose();
             router.push(sub?.firstMissionId ? `/customer/missions/${sub.firstMissionId}` : `/customer/projects?project=${projectId}`);
         } catch (err) {
-            setErrorText(
-                err instanceof ApiError && err.status === 404
-                    ? t('marketplaceShop.bookingApiUnavailable')
-                    : extractActionableError(err, t('missionDetail.actionFailed')),
-            );
+            setErrorText(err instanceof ApiError && err.status === 404 ? t('marketplaceShop.bookingApiUnavailable') : extractActionableError(err, t('missionDetail.actionFailed')));
         }
     };
 
     const steps = [
-        {num: 1 as const, label: t('marketplaceShop.stepProject'), icon: FolderKanban},
-        {num: 2 as const, label: t('marketplaceShop.stepArea'), icon: MapPin},
-        {num: 3 as const, label: t('marketplaceShop.stepSchedule'), icon: CalendarClock},
+        {num: 1 as const, label: t('marketplaceShop.stepProject')},
+        {num: 2 as const, label: t('marketplaceShop.stepArea')},
+        {num: 3 as const, label: t('marketplaceShop.stepSchedule')},
     ];
 
     return (
@@ -147,40 +132,51 @@ export function ProjectSubscriptionWizardDialog({
                 aria-labelledby="project-sub-wizard-title"
                 className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-overlay border border-slate-200 bg-white shadow-2xl sm:rounded-panel"
             >
-                <header className="border-b border-slate-200 bg-slate-50/80 px-4 py-3 sm:px-5">
-                    <div className="flex items-center justify-between gap-3">
-                        <h2 id="project-sub-wizard-title" className="m-0 truncate text-base font-bold text-slate-900">
+                <header className="border-b border-border bg-card px-[1.25rem] py-[0.875rem]">
+                    <div className="flex items-center justify-between gap-[0.75rem]">
+                        <h2 id="project-sub-wizard-title" className="m-0 truncate text-[1rem] font-semibold text-foreground">
                             {t('marketplaceShop.wizardTitle')}
                         </h2>
                         <button
                             type="button"
                             onClick={onClose}
                             aria-label={t('common.close')}
-                            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            className="inline-flex h-[2rem] w-[2rem] shrink-0 cursor-pointer items-center justify-center rounded-control text-muted hover:bg-slate-100 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab2523]"
                         >
-                            <X size={18} aria-hidden="true"/>
+                            <X size={16} aria-hidden="true"/>
                         </button>
                     </div>
-                    <ol className="m-0 mt-3 grid list-none grid-cols-3 gap-2 p-0">
-                        {steps.map(s => {
-                            const Icon = s.icon;
+                    <ol className="m-0 mt-[0.75rem] flex list-none items-center gap-[0.375rem] p-0 sm:gap-[0.5rem]" aria-label={t('marketplaceShop.wizardTitle')}>
+                        {steps.map((s, idx) => {
                             const done = step > s.num;
                             const current = step === s.num;
+                            const pillCls = current
+                                ? 'border-[#ab2523] bg-[#ab2523] text-white shadow-xs'
+                                : done
+                                  ? 'cursor-pointer border-[#ab2523]/30 bg-[#fdf2f2] text-[#8c1715] hover:bg-[#fce5e5]'
+                                  : 'border-border bg-background text-muted';
+                            const badgeCls = current
+                                ? 'bg-white text-[#ab2523]'
+                                : done
+                                  ? 'bg-[#ab2523] text-white'
+                                  : 'bg-slate-200/80 text-muted';
                             return (
-                                <li
-                                    key={s.num}
-                                    className={`flex min-w-0 items-center gap-1.5 rounded-control border px-2 py-1.5 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${
-                                        current
-                                            ? 'border-primary bg-uav-red-light text-primary'
-                                            : done
-                                              ? 'border-slate-800 bg-slate-900 text-white'
-                                              : 'border-slate-200 bg-white text-slate-500'
-                                    }`}
-                                >
-                                    <span className="shrink-0" aria-hidden="true">
-                                        {done ? <Check size={14}/> : <Icon size={14}/>}
-                                    </span>
-                                    <span className="line-clamp-2 leading-tight">{s.label}</span>
+                                <li key={s.num} className="flex min-w-0 flex-1 items-center gap-[0.375rem] sm:gap-[0.5rem]">
+                                    <button
+                                        type="button"
+                                        aria-current={current ? 'step' : undefined}
+                                        disabled={!done && !current}
+                                        onClick={() => { if (done) { setErrorText(null); setStep(s.num); } }}
+                                        className={`flex min-w-0 flex-1 items-center gap-[0.5rem] rounded-control border px-[0.625rem] py-[0.4375rem] text-left text-[0.75rem] font-semibold transition-colors ${pillCls}`}
+                                    >
+                                        <span className={`inline-flex h-[1.25rem] w-[1.25rem] shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold tabular-nums ${badgeCls}`}>
+                                            {done ? <Check size={12} aria-hidden="true"/> : s.num}
+                                        </span>
+                                        <span className="truncate leading-tight">{s.label}</span>
+                                    </button>
+                                    {idx < steps.length - 1 && (
+                                        <ArrowRight size={14} aria-hidden="true" className={`shrink-0 ${done ? 'text-[#ab2523]' : 'text-slate-300'}`}/>
+                                    )}
                                 </li>
                             );
                         })}

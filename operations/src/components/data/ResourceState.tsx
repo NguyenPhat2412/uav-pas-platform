@@ -1,5 +1,6 @@
 'use client';
 import type {ReactNode} from 'react';
+import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {EmptyState, ErrorNotice} from '@/components/data/WorkspaceState';
 import {Button, Spinner} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
@@ -22,22 +23,22 @@ export function DataTable({headers, rows}: { headers: string[]; rows: ReactNode[
     const {t} = useI18n();
     if (!rows.length) {
         return (
-            <div className="rounded-panel border border-border bg-card p-6">
+            <div className="border-y border-border bg-transparent p-6">
                 <EmptyState title={t('opsShared.state.noMatchingData')} detail={t('opsShared.state.noMatchingDetail')}/>
             </div>
         );
     }
     return (
-        <div className="overflow-x-auto rounded-panel border border-border bg-card" tabIndex={0} aria-label={t('opsShared.state.dataTable')}>
-            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-                <thead className="sticky top-0 z-10 border-b border-border bg-slate-50/90 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    <tr>{headers.map(h => <th key={h} className="px-4 py-3 whitespace-nowrap">{h}</th>)}</tr>
+        <div className="max-h-[calc(100dvh-280px)] overflow-auto bg-transparent" tabIndex={0} aria-label={t('opsShared.state.dataTable')}>
+            <table className="w-full min-w-[680px] border-collapse bg-transparent text-left text-xs">
+                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr>{headers.map(h => <th key={h} className="px-3 py-2 whitespace-nowrap">{h}</th>)}</tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border/70">
                     {rows.length ? (
                         rows.map((row, i) => (
-                            <tr key={i} className="hover:bg-slate-50/70 transition-colors">
-                                {row.map((cell, j) => <td key={j} className="px-4 py-3 text-sm text-slate-700">{cell}</td>)}
+                            <tr key={i} className="hover:bg-slate-900/[0.03] transition-colors">
+                                {row.map((cell, j) => <td key={j} className="px-3 py-2 text-xs text-slate-700">{cell}</td>)}
                             </tr>
                         ))
                     ) : (
@@ -53,12 +54,34 @@ export function DataTable({headers, rows}: { headers: string[]; rows: ReactNode[
 
 export function Pagination({page, pages, onPage}: { page: number; pages?: number; onPage: (page: number) => void }) {
     const {t} = useI18n();
-    if (!pages || pages <= 1) return null;
-    return <div className="flex items-center justify-end gap-3"><Button size="sm" variant="outline"
-                                                                        disabled={page === 0}
-                                                                        onClick={() => onPage(page - 1)}>{t('opsShared.state.previousPage')}</Button><span className="text-sm">{page + 1} / {pages}</span><Button size="sm" variant="outline"
-                                                                                   disabled={page + 1 >= pages}
-                                                                                   onClick={() => onPage(page + 1)}>{t('opsShared.state.nextPage')}</Button></div>;
+    if (!pages || pages <= 0) return null;
+    return (
+        <div className="flex items-center justify-end gap-1.5 border-t border-border/70 py-2.5 text-xs text-muted tabular-nums">
+            <Button
+                size="sm"
+                variant="outline"
+                disabled={page === 0}
+                aria-label={t('opsShared.state.previousPage')}
+                title={t('opsShared.state.previousPage')}
+                onClick={() => onPage(page - 1)}
+                className="h-7 w-7 shrink-0 px-0"
+            >
+                <ChevronLeft size={14} aria-hidden="true"/>
+            </Button>
+            <span className="min-w-[3.5rem] text-center font-medium text-foreground">{page + 1} / {pages}</span>
+            <Button
+                size="sm"
+                variant="outline"
+                disabled={page + 1 >= pages}
+                aria-label={t('opsShared.state.nextPage')}
+                title={t('opsShared.state.nextPage')}
+                onClick={() => onPage(page + 1)}
+                className="h-7 w-7 shrink-0 px-0"
+            >
+                <ChevronRight size={14} aria-hidden="true"/>
+            </Button>
+        </div>
+    );
 }
 
 export function Detail({title, onClose, children}: { title: string; onClose: () => void; children: ReactNode }) {
@@ -69,4 +92,4 @@ export function Detail({title, onClose, children}: { title: string; onClose: () 
         {children}</section>;
 }
 
-export const selectClass = 'h-11 min-w-0 rounded-control border border-slate-300 bg-white px-3 text-sm';
+export const selectClass = 'h-9 min-w-0 rounded-control border border-border-input bg-transparent px-3 text-sm focus:bg-background';

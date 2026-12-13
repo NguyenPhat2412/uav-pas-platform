@@ -264,14 +264,19 @@ export function AssistantWidget({
                     onDrop={onDrop} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
                     className={cn(
                         'fixed z-50 flex flex-col overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-2xl',
-                        'max-w-[calc(100vw-2.5rem)] animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
+                        'max-w-[calc(100vw-2rem)] animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                         'transition-[width,height,opacity] duration-300 ease-out motion-reduce:transition-none',
-                        expanded ? 'h-[calc(100dvh-10rem)] w-[720px]' : 'h-[480px] max-h-[calc(100dvh-10rem)] w-[330px]',
+                        !enabled && !info.isPending
+                            ? 'h-auto w-[310px]'
+                            : expanded
+                                ? 'h-[calc(100dvh-9rem)] w-[680px]'
+                                : 'h-[430px] max-h-[calc(100dvh-9rem)] w-[330px]',
                         PANEL_AT[corner], PANEL_ORIGIN[corner], dragging && 'pointer-events-none opacity-0',
                     )}
                 >
                     <AssistantWidgetHeader
                         subtitle={subtitle} hasMessages={messages.length > 0} isSending={send.isPending}
+                        enabled={enabled}
                         expanded={expanded} onClear={clear} onToggleExpand={expand} onClose={() => setOpen(false)}
                     />
                     <AssistantWidgetMessageList
@@ -280,14 +285,16 @@ export function AssistantWidget({
                         displayName={user?.fullName || user?.username || ''} expanded={expanded}
                         isSending={send.isPending} dropping={dropping} onAsk={ask} onRetryMessage={retryMessage} onClose={() => setOpen(false)}
                     />
-                    <AssistantWidgetComposer
-                        portal={portal} open={open} enabled={enabled} draft={draft} pending={pending}
-                        reading={reading} isSending={send.isPending} modes={modes} activeMode={activeMode}
-                        inputRef={input} onDraftChange={setDraft} onSelectMode={setMode}
-                        onAttachFiles={(files) => void attach(files)}
-                        onRemoveAttachment={(id) => setPending((prev) => prev.filter((x) => x.id !== id))}
-                        onSubmit={() => ask(draft)}
-                    />
+                    {(enabled || info.isPending) && (
+                        <AssistantWidgetComposer
+                            portal={portal} open={open} enabled={enabled} draft={draft} pending={pending}
+                            reading={reading} isSending={send.isPending} modes={modes} activeMode={activeMode}
+                            inputRef={input} onDraftChange={setDraft} onSelectMode={setMode}
+                            onAttachFiles={(files) => void attach(files)}
+                            onRemoveAttachment={(id) => setPending((prev) => prev.filter((x) => x.id !== id))}
+                            onSubmit={() => ask(draft)}
+                        />
+                    )}
                 </section>
             )}
             {!hideLauncher && (

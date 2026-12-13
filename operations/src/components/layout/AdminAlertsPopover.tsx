@@ -57,8 +57,7 @@ export function AdminAlertsPopover() {
                 ref={trigger}
                 type="button"
                 className={cn(
-                    'relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border transition-colors',
-                    'border-border bg-card text-slate-600 hover:bg-slate-100'
+                    'relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900',
                 )}
                 aria-haspopup="dialog"
                 aria-expanded={open}

@@ -26,7 +26,7 @@ import {RequiredMark} from "@/components/shared/RequiredMark";
 import {resolveUavIdFromParam, toUavSlug} from "@/lib/url-slugs";
 import {useI18n} from '@/providers/I18nContext';
 
-const validUavTabs = new Set(['overview', 'maintenance', 'assignment', 'activity', 'media']);
+const validUavTabs = new Set(['maintenance', 'assignment', 'activity']);
 
 export function UavPanel() {
     const {can} = useAuth();
@@ -37,9 +37,8 @@ export function UavPanel() {
     const detail = useUav(selected);
     const [historyPage, setHistoryPage] = useState(0);
     const history = useUavHistory(selected, historyPage);
-    const [tab, setTab] = useState('overview');
+    const [tab, setTab] = useState('maintenance');
     const [show3d, setShow3d] = useState(true);
-    const [showFleet3d, setShowFleet3d] = useState(true);
     const [openCreate, setOpenCreate] = useState(false);
     const [form, setForm] = useState(emptyUavCreateDraft);
     const {create} = useUavMutations();
@@ -47,7 +46,7 @@ export function UavPanel() {
     const [lifecycleBusy, setLifecycleBusy] = useState(false);
     const rows = useMemo(() => query.data ?? [], [query.data]);
 
-    const syncUavUrl = (uavId?: number, nextTab = 'overview') => {
+    const syncUavUrl = (uavId?: number, nextTab = 'maintenance') => {
         if (typeof window === 'undefined') return;
         if (!uavId) {
             window.history.replaceState(null, '', window.location.pathname);
@@ -57,7 +56,7 @@ export function UavPanel() {
         const slug = matched ? toUavSlug(matched) : String(uavId);
         const search = new URLSearchParams();
         search.set('uav', slug);
-        if (nextTab && nextTab !== 'overview') search.set('tab', nextTab);
+        if (nextTab && nextTab !== 'maintenance') search.set('tab', nextTab);
         window.history.replaceState(null, '', `${window.location.pathname}?${search.toString()}`);
     };
 
@@ -80,13 +79,14 @@ export function UavPanel() {
         const results = await Promise.all([query.refetch(), detail.refetch(), history.refetch(), ...(can('STATION_VIEW') ? [stations.refetch()] : [])]);
         return results.every(result => !result.isError);
     };
-    const openUav = (id: number, nextTab = 'overview') => {
+    const openUav = (id: number, nextTab = 'maintenance') => {
         if (lifecycleBusy) return;
+        const resolvedTab = validUavTabs.has(nextTab) ? nextTab : 'maintenance';
         setSelected(id);
         setHistoryPage(0);
-        setTab(nextTab);
+        setTab(resolvedTab);
         setShow3d(true);
-        syncUavUrl(id, nextTab);
+        syncUavUrl(id, resolvedTab);
     };
     const columns = [
         {
@@ -121,23 +121,15 @@ export function UavPanel() {
         },
     ];
     return <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button size="sm" variant="outline" onClick={() => setShowFleet3d(value => !value)}>
-                {showFleet3d ? t('opsAssets.uav.close3d') : t('opsAssets.uav.view3d')}
-            </Button>
-            {can('UAV_CREATE') && <Button size="sm" leftIcon={<Plus size={15}/>}
-                                          onClick={() => setOpenCreate(value => !value)}>{openCreate ? t('opsAssets.uav.closeForm') : t('opsAssets.uav.add')}</Button>}
-        </div>
-        {showFleet3d && (
-            <UavModelViewer
-                serial={rows[0]?.serialNumber ?? 'UAV-350-GNSS'}
-                model={rows[0]?.model ?? 'Enterprise GNSS Quadcopter'}
-                status={rows[0]?.status ?? 'AVAILABLE'}
-            />
+        {can('UAV_CREATE') && (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                <Button size="sm" leftIcon={<Plus size={15}/>}
+                        onClick={() => setOpenCreate(value => !value)}>{openCreate ? t('opsAssets.uav.closeForm') : t('opsAssets.uav.add')}</Button>
+            </div>
         )}
         <UavHealthAnalyticsSection onSelectUav={(id, nextTab) => openUav(id, nextTab)} />
         {openCreate && can('UAV_CREATE') &&
-            <form noValidate className="space-y-4 rounded-panel border border-border bg-slate-50 p-4" onSubmit={async event => {
+            <form noValidate className="space-y-4 border-y border-border bg-transparent py-4" onSubmit={async event => {
                 event.preventDefault();
                 if (create.isPending) return;
                 try {
@@ -185,51 +177,91 @@ export function UavPanel() {
                 setSelected(undefined);
                 syncUavUrl(undefined);
             }
-        }} wide><QueryState query={detail}>{detail.data && <>
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,.8fr)]">
-                <div className="space-y-3">
-                    <div className="flex items-center justify-between"><h3
-                        className="text-sm font-semibold text-slate-800">{t('opsAssets.uav.visualCheck')}</h3><Button size="sm"
-                                                                                                        variant="outline"
-                                                                                                        onClick={() => setShow3d(value => !value)}>{show3d ? t('opsAssets.uav.close3d') : t('opsAssets.uav.view3d')}</Button>
-                    </div>
-                    {show3d ? <UavModelViewer serial={detail.data.serialNumber} model={detail.data.model} status={detail.data.status}/> : <div
-                        className="flex min-h-[180px] items-center justify-center rounded-panel border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">{t('opsAssets.uav.modelOnDemand')}</div>}</div>
-                <Metadata
-                    items={[[t('opsAssets.uav.model'), detail.data.model], [t('opsAssets.uav.serial'), detail.data.serialNumber], [t('opsAssets.uav.manufacturer'), detail.data.manufacturer], [t('opsAssets.uav.status'),
-                        <StatusBadge key="detail-status"
-                                     status={detail.data.status}/>], [t('opsAssets.uav.station'), detail.data.stationName || t('opsAssets.uav.unassigned')]]}/>
-            </div>
-            <Tabs items={[{id: 'overview', label: t('opsAssets.uav.tabs.overview')}, {id: 'maintenance', label: t('opsAssets.uav.tabs.maintenance')}, {
-                id: 'assignment',
-                label: t('opsAssets.uav.tabs.assignment')
-            }, {id: 'activity', label: t('opsAssets.uav.tabs.activity')}, {id: 'media', label: t('opsAssets.uav.tabs.media')}]} value={tab} onChange={value => {
-                if (!lifecycleBusy) {
-                    setTab(value);
-                    syncUavUrl(selected, value);
-                }
-            }}/>{tab === 'overview' &&
-            <p className="text-sm text-slate-600">{t('opsAssets.uav.overviewNote')}</p>}{(tab === 'maintenance' || tab === 'assignment') && ((tab === 'maintenance' ? can('UAV_MAINTENANCE_CREATE') || can('UAV_STATUS_UPDATE') : can('UAV_UPDATE')) ? <>{can('UAV_MAINTENANCE_VIEW') && <Link
-                href={`/operations/maintenance?uav=${toUavSlug(detail.data)}`}
-                className="mb-4 inline-flex min-h-11 items-center rounded-control border border-slate-300 px-4 text-sm font-semibold text-slate-800">{t('opsAssets.uav.openMaintenance')}</Link>}<UavLifecyclePanel key={`${selected}-${tab}`} uav={detail.data}
-                                                                        mode={tab}
-                                                                        stations={stations.error ? [] : stations.data || []}
-                                                                        canReadStations={can('STATION_VIEW')}
-                                                                        onRefresh={refreshUav}
-                                                                        onBusy={setLifecycleBusy}/>{tab === 'assignment' &&
-                <ErrorNotice error={stations.error}/>}</> :
-            <p className="text-sm text-slate-600">{t('opsAssets.uav.noManagePermission')}</p>)}{tab === 'media' &&
-            <p className="text-sm text-slate-600">{t('opsAssets.uav.mediaNote')}</p>}{tab === 'activity' &&
-            <QueryState query={history}>
-                <div className="space-y-3">{history.data?.content.map(item => <div key={item.id}
-                                                                                   className="border-b border-slate-100 pb-3 text-sm">
-                    <strong>{(item.fromStatus ? displayLabel(item.fromStatus) : t('opsAssets.uav.newStatus')) + ' → ' + displayLabel(item.toStatus)}</strong>
-                    <p className="text-xs text-slate-500">{formatDate(item.createdAt)} · {item.changedBy || '—'}{item.reason ? ' · ' + uavHistoryReason(item.reason, t) : ''}</p>
-                </div>)}{!history.data?.content.length &&
-                    <p className="text-sm text-slate-600">{t('opsAssets.uav.noHistory')}</p>}<Pagination page={historyPage}
-                                                                                                      pages={history.data?.totalPages}
-                                                                                                      onPage={setHistoryPage}/>
+        }} wide><QueryState query={detail}>{detail.data && <div className="space-y-5">
+            <Metadata
+                items={[
+                    [t('opsAssets.uav.model'), detail.data.model],
+                    [t('opsAssets.uav.serial'), <span key="sn" className="font-mono">{detail.data.serialNumber}</span>],
+                    [t('opsAssets.uav.manufacturer'), detail.data.manufacturer],
+                    [t('opsAssets.uav.status'), <StatusBadge key="detail-status" status={detail.data.status}/>],
+                    [t('opsAssets.uav.station'), detail.data.stationName || t('opsAssets.uav.unassigned')],
+                ]}
+            />
+            <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                    <h3 className="m-0 text-xs font-bold uppercase tracking-wider text-slate-500">{t('opsAssets.uav.visualCheck')}</h3>
+                    <Button size="sm" variant="outline" onClick={() => setShow3d(value => !value)}>
+                        {show3d ? t('opsAssets.uav.close3d') : t('opsAssets.uav.view3d')}
+                    </Button>
                 </div>
-            </QueryState>}</>}</QueryState></Drawer>}
+                {show3d ? (
+                    <UavModelViewer serial={detail.data.serialNumber} model={detail.data.model} status={detail.data.status}/>
+                ) : (
+                    <div className="flex min-h-[112px] items-center justify-center rounded-panel border border-dashed border-border bg-transparent p-5 text-center text-xs text-slate-500">
+                        {t('opsAssets.uav.modelOnDemand')}
+                    </div>
+                )}
+            </div>
+            <div className="space-y-4 border-t border-border/70 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Tabs
+                        items={[
+                            {id: 'maintenance', label: t('opsAssets.uav.tabs.maintenance')},
+                            {id: 'assignment', label: t('opsAssets.uav.tabs.assignment')},
+                            {id: 'activity', label: t('opsAssets.uav.tabs.activity')},
+                        ]}
+                        value={tab}
+                        onChange={value => {
+                            if (!lifecycleBusy) {
+                                setTab(value);
+                                syncUavUrl(selected, value);
+                            }
+                        }}
+                    />
+                    {(tab === 'maintenance' || tab === 'assignment') && can('UAV_MAINTENANCE_VIEW') && (
+                        <Link
+                            href={`/operations/maintenance?uav=${toUavSlug(detail.data)}`}
+                            className="inline-flex h-8 items-center rounded-control border border-border px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
+                        >
+                            {t('opsAssets.uav.openMaintenance')}
+                        </Link>
+                    )}
+                </div>
+                {(tab === 'maintenance' || tab === 'assignment') && ((tab === 'maintenance' ? can('UAV_MAINTENANCE_CREATE') || can('UAV_STATUS_UPDATE') : can('UAV_UPDATE')) ? (
+                    <>
+                        <UavLifecyclePanel
+                            key={`${selected}-${tab}`}
+                            uav={detail.data}
+                            mode={tab}
+                            stations={stations.error ? [] : stations.data || []}
+                            canReadStations={can('STATION_VIEW')}
+                            onRefresh={refreshUav}
+                            onBusy={setLifecycleBusy}
+                        />
+                        {tab === 'assignment' && <ErrorNotice error={stations.error}/>}
+                    </>
+                ) : (
+                    <p className="text-sm text-slate-600">{t('opsAssets.uav.noManagePermission')}</p>
+                ))}
+                {tab === 'activity' && (
+                    <QueryState query={history}>
+                        <div className="space-y-3">
+                            {history.data?.content.map(item => (
+                                <div key={item.id} className="border-b border-border/70 pb-3 text-sm">
+                                    <strong>{(item.fromStatus ? displayLabel(item.fromStatus) : t('opsAssets.uav.newStatus')) + ' → ' + displayLabel(item.toStatus)}</strong>
+                                    <p className="m-0 mt-0.5 text-xs text-slate-500">
+                                        {formatDate(item.createdAt)} · {item.changedBy || '—'}{item.reason ? ' · ' + uavHistoryReason(item.reason, t) : ''}
+                                    </p>
+                                </div>
+                            ))}
+                            {!history.data?.content.length && (
+                                <p className="text-sm text-slate-600">{t('opsAssets.uav.noHistory')}</p>
+                            )}
+                            <Pagination page={historyPage} pages={history.data?.totalPages} onPage={setHistoryPage}/>
+                        </div>
+                    </QueryState>
+                )}
+            </div>
+        </div>}</QueryState></Drawer>}
     </div>;
 }

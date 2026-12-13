@@ -50,41 +50,33 @@ function KpiStrip({data}: { data: PlanStats }) {
     const {t, formatCurrency} = useI18n();
     const s = data.summary;
     const change = percentChange(s.revenueThisMonth, s.revenueLastMonth);
-    return <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
+    return <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-border bg-border md:grid-cols-3">
         <Kpi label={t('admin.plans.stats.kpi.customers')} value={s.totalCustomers}
-             hint={t('admin.plans.stats.kpi.customersSplit', {paying: s.payingCustomers, free: s.freeCustomers})}/>
-        <Kpi label={t('admin.plans.stats.kpi.mrr')} value={formatCurrency(s.mrr)} hint={t('admin.plans.stats.kpi.mrrHint')}/>
+             meta={t('admin.plans.stats.kpi.customersSplit', {paying: s.payingCustomers, free: s.freeCustomers})}/>
+        <Kpi label={t('admin.plans.stats.kpi.mrr')} value={formatCurrency(s.mrr)}/>
         <Kpi label={t('admin.plans.stats.kpi.revenue')} value={formatCurrency(s.revenueThisMonth)}
-             hint={<>
-                 <ChangeBadge change={change}/>
-                 <span className="block">{t('admin.plans.stats.kpi.revenueSplit', {
-                     plan: formatCurrency(s.planRevenueThisMonth),
-                     mission: formatCurrency(s.missionRevenueThisMonth),
-                 })}</span>
-             </>}/>
+             meta={<ChangeBadge change={change}/>}/>
         <Kpi label={t('admin.plans.stats.kpi.pending')} value={s.pendingInvoices.count}
-             suffix={formatCurrency(s.pendingInvoices.amount)}/>
+             meta={formatCurrency(s.pendingInvoices.amount)}/>
         <Kpi label={t('admin.plans.stats.kpi.overdue')} value={s.overdueInvoices.count} alert={s.overdueInvoices.count > 0}
-             suffix={formatCurrency(s.overdueInvoices.amount)}/>
+             meta={formatCurrency(s.overdueInvoices.amount)}/>
         <Kpi label={t('admin.plans.stats.kpi.nearLimit')} value={s.nearLimitCustomers} alert={s.nearLimitCustomers > 0}
-             hint={t('admin.plans.stats.kpi.expiring', {count: s.expiringSoon})}/>
+             meta={t('admin.plans.stats.kpi.expiring', {count: s.expiringSoon})}/>
     </div>;
 }
 
-function Kpi({label, value, suffix, hint, alert = false}: {
+function Kpi({label, value, meta, alert = false}: {
     label: string;
     value: ReactNode;
-    suffix?: string;
-    hint?: ReactNode;
+    meta?: ReactNode;
     alert?: boolean;
 }) {
-    return <div className="min-w-0 bg-card p-4">
-        <span className="text-[11px] font-semibold text-slate-500">{label}</span>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-            <span className={cn('break-words font-mono text-lg font-bold sm:text-2xl', alert ? 'text-[#c43a4a]' : 'text-slate-900')}>{value}</span>
-            {suffix && <span className="font-mono text-xs text-slate-500">· {suffix}</span>}
+    return <div className="min-w-0 bg-card px-4 py-3">
+        <span className="block truncate text-[11px] font-semibold text-slate-500">{label}</span>
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <span className={cn('whitespace-nowrap text-lg font-bold tracking-tight tabular-nums sm:text-xl', alert ? 'text-[#c43a4a]' : 'text-slate-900')}>{value}</span>
+            {meta && <span className="truncate text-[11.5px] tabular-nums text-slate-500">{meta}</span>}
         </div>
-        {hint && <div className="mt-1 text-[11.5px] leading-snug text-slate-500">{hint}</div>}
     </div>;
 }
 
@@ -99,19 +91,15 @@ function ChangeBadge({change}: { change: number | null }) {
     </span>;
 }
 
-function Card({title, hint, action, className, children}: {
+function Card({title, action, className, children}: {
     title: string;
-    hint?: string;
     action?: ReactNode;
     className?: string;
     children: ReactNode;
 }) {
-    return <section className={cn('min-w-0 border border-slate-200 bg-white', className)}>
+    return <section className={cn('min-w-0 rounded-panel border border-border bg-card', className)}>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-            <div className="min-w-0">
-                <h2 className="text-[13px] font-semibold text-slate-900">{title}</h2>
-                {hint && <p className="m-0 text-[11.5px] text-slate-500">{hint}</p>}
-            </div>
+            <h2 className="m-0 text-[13px] font-semibold text-slate-900">{title}</h2>
             {action}
         </header>
         {children}
@@ -239,7 +227,7 @@ function NearLimitCard({data}: { data: PlanStats }) {
     const {t, formatNumber} = useI18n();
     const names = new Map(data.plans.map(p => [p.code, planName(p.name)]));
     const hours = (value: number) => formatNumber(value, {maximumFractionDigits: 1});
-    return <Card title={t('admin.plans.stats.nearLimit.title')} hint={t('admin.plans.stats.nearLimit.hint')}>
+    return <Card title={t('admin.plans.stats.nearLimit.title')}>
         {data.nearLimit.length ? <ul className="m-0 list-none divide-y divide-slate-100 p-0">{data.nearLimit.map(c => {
             const name = c.fullName || c.username;
             return <li key={c.userId}>

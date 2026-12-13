@@ -4,6 +4,7 @@ import {Clock, Power, ShieldAlert, Wrench} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, SectionTitle} from '@/components/ui';
 import {signInErrorText} from '@/forms/sign-in-flow';
 import {useI18n} from '@/providers/I18nContext';
+import {displayLabel} from '@/shared/lib/presentation';
 import {businessToday} from '@/shared/utils/maintenance-workflows';
 import type {AirspaceZone} from '@/shared/types/airspace.types';
 import type {SlaIntelligenceData} from '@/shared/types/admin';
@@ -70,7 +71,7 @@ export function AdminAirspaceTabContent({
                         </View>
                         <View style={styles.pills}>
                             <Badge
-                                label={zone.zoneType}
+                                label={displayLabel(zone.zoneType)}
                                 background={isProhibited ? colors.dangerLight : colors.warningLight}
                                 color={isProhibited ? colors.danger : colors.warning}
                             />

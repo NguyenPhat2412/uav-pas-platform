@@ -168,7 +168,7 @@
       "entQuota": "300 nhiệm vụ / tháng",
       "entFleet": "Đa trạm mở rộng",
       "entAudience": "Phù hợp cho tập đoàn hạ tầng và mạng lưới đối tác quy mô lớn cần phân quyền đa chi nhánh.",
-      "entH1": "300 nhiệm vụ/tháng, quản trị đa trạm phân quyền RBAC",
+      "entH1": "300 nhiệm vụ/tháng, quản trị đa trạm phân quyền chi tiết",
       "entH2": "Buồng lái SAR & sinh đường bay theo mẫu IAMSAR",
       "entH3": "Tích hợp Webhook sự kiện ký số HMAC & REST API",
       "entH4": "Kho lưu trữ đám mây mở rộng & hỗ trợ kỹ thuật ưu tiên",

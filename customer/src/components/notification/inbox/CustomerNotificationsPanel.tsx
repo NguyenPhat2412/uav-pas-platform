@@ -3,7 +3,7 @@
 import React, {useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {AlertCircle, Bell, CheckCheck, CheckCircle2, Clock, Info, ShieldAlert, SlidersHorizontal} from 'lucide-react';
+import {AlertCircle, Bell, Check, CheckCheck, CheckCircle2, Info, ShieldAlert, SlidersHorizontal} from 'lucide-react';
 import {PageGuard} from "@/components/customer/CustomerLayout";
 import {Button, Panel} from "@/components/customer/CustomerUi";
 import {PageSkeleton} from "@/components/ui";
@@ -39,6 +39,9 @@ export default function CustomerNotificationsPage() {
         }
     };
 
+    const markAllLabel = t('notificationsPage.markRead', {count: unreadCount});
+    const prefsLabel = t('notificationCenter.prefsExpand');
+
     return (
         <PageGuard permission={null}>
             {loading && <PageSkeleton label={t('notificationsPage.loading')} rows={4}/>}
@@ -58,25 +61,31 @@ export default function CustomerNotificationsPage() {
                 title={t('notificationsPage.recent')}
                 className="flex-1 border-0 [&>div]:p-0"
                 action={
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                         <FilterSelect label={t('notificationsPage.filter')} value={filter} onChange={setFilter}
                                       options={[
                                           {value: 'ALL', label: t('notificationsPage.all', {count: notifications.length})},
                                           {value: 'UNREAD', label: t('notificationsPage.unread', {count: unreadCount})},
                                       ]}/>
                         {unreadCount > 0 && (
-                            <Button type="button" variant="secondary" onClick={markAllRead} disabled={busy || loading}>
-                                <span className="inline-flex items-center gap-1.5">
-                                    <CheckCheck size={15}/> {t('notificationsPage.markRead', {count: unreadCount})}
-                                </span>
-                            </Button>
+                            <button
+                                type="button"
+                                onClick={markAllRead}
+                                disabled={busy || loading}
+                                title={markAllLabel}
+                                aria-label={markAllLabel}
+                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <CheckCheck size={16} aria-hidden="true"/>
+                            </button>
                         )}
                         <Link
                             href="/customer/profile#notifications"
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-border bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
+                            title={prefsLabel}
+                            aria-label={prefsLabel}
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
                         >
-                            <SlidersHorizontal size={14} aria-hidden="true"/>
-                            {t('notificationCenter.prefsExpand')}
+                            <SlidersHorizontal size={15} aria-hidden="true"/>
                         </Link>
                     </div>
                 }
@@ -101,65 +110,102 @@ export default function CustomerNotificationsPage() {
                         )}
                     </div>
                 ) : (
-                    <div className="flex flex-col divide-y divide-slate-200">
-                        {visibleItems.map(item => {
-                            const badge = getBadgeStyle(item.type);
-                            return (
-                                <div
-                                    key={item.id}
-                                    role="button" tabIndex={busy ? -1 : 0} aria-disabled={busy || (item.isRead && !resolveNotificationClickHref('customer', item))}
-                                    onKeyDown={event => {
-                                        if (event.key === 'Enter' || event.key === ' ') {
-                                            event.preventDefault();
-                                            openItem(item);
-                                        }
-                                    }}
-                                    onClick={() => openItem(item)}
-                                    className={`flex items-start gap-3.5 px-5 py-4 transition-colors duration-150 ${
-                                        !item.isRead
-                                            ? 'bg-gradient-to-r from-primary/5 to-card cursor-pointer hover:bg-primary/10'
-                                            : resolveNotificationClickHref('customer', item)
-                                              ? 'bg-card cursor-pointer hover:bg-slate-50'
-                                              : 'bg-card cursor-default'
-                                    }`}
-                                >
-                                    <div
-                                        className={`w-[38px] h-[38px] rounded-panel border flex items-center justify-center shrink-0 mt-0.5 ${badge.className}`}
+                    <div className="max-h-[calc(100dvh-230px)] overflow-auto" tabIndex={0} aria-label={t('notificationsPage.recent')}>
+                        <table className="w-full min-w-[37.5rem] border-separate border-spacing-0 bg-transparent text-left text-[0.8125rem]">
+                            <thead>
+                            <tr>
+                                <th className="sticky top-0 z-10 w-[3.5rem] border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-center text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                    {t('notificationsPage.colType')}
+                                </th>
+                                <th className="sticky top-0 z-10 border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                    {t('notificationsPage.colContent')}
+                                </th>
+                                <th className="sticky top-0 z-10 w-[10rem] whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                    {t('notificationsPage.colTime')}
+                                </th>
+                                <th className="sticky top-0 z-10 w-[4rem] border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-right text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                    {t('notificationsPage.colStatus')}
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border/70">
+                            {visibleItems.map(item => {
+                                const badge = getBadgeStyle(item.type);
+                                const clickable = !item.isRead || Boolean(resolveNotificationClickHref('customer', item));
+                                return (
+                                    <tr
+                                        key={item.id}
+                                        role="button"
+                                        tabIndex={busy ? -1 : 0}
+                                        aria-disabled={busy || !clickable}
+                                        onKeyDown={event => {
+                                            if (event.key === 'Enter' || event.key === ' ') {
+                                                event.preventDefault();
+                                                openItem(item);
+                                            }
+                                        }}
+                                        onClick={() => openItem(item)}
+                                        className={`transition-colors duration-150 ${
+                                            !item.isRead
+                                                ? 'cursor-pointer bg-primary/[0.04] hover:bg-primary/[0.08]'
+                                                : clickable
+                                                  ? 'cursor-pointer bg-transparent hover:bg-slate-900/[0.03]'
+                                                  : 'cursor-default bg-transparent'
+                                        }`}
                                     >
-                                        {item.type === 'ALERT' && <ShieldAlert size={19}/>}
-                                        {item.type === 'WARNING' && <AlertCircle size={19}/>}
-                                        {item.type === 'SUCCESS' && <CheckCircle2 size={19}/>}
-                                        {item.type === 'INFO' && <Info size={19}/>}
-                                    </div>
-
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center justify-between gap-3 flex-wrap">
-                                            <div className="flex items-center gap-2">
-                                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-panel border ${badge.className}`}>
-                                                    {badge.label}
-                                                </span>
-                                                <strong className={`text-sm font-bold ${!item.isRead ? 'text-slate-900' : 'text-slate-700'}`}>
-                                                    {item.title}
-                                                </strong>
-                                            </div>
-                                            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                                                <Clock size={12}/>
-                                                {formatDate(item.createdAt)}
+                                        <td className="px-3 py-2.5 text-center align-middle">
+                                            <span
+                                                title={badge.label}
+                                                aria-label={badge.label}
+                                                className={`inline-flex h-7 w-7 items-center justify-center rounded-control border ${badge.className}`}
+                                            >
+                                                {item.type === 'ALERT' && <ShieldAlert size={14} aria-hidden="true"/>}
+                                                {item.type === 'WARNING' && <AlertCircle size={14} aria-hidden="true"/>}
+                                                {item.type === 'SUCCESS' && <CheckCircle2 size={14} aria-hidden="true"/>}
+                                                {item.type === 'INFO' && <Info size={14} aria-hidden="true"/>}
                                             </span>
-                                        </div>
-                                        <p className="mt-2 mb-0 text-[13.5px] leading-relaxed text-slate-500">
-                                            {item.message}
-                                        </p>
-                                    </div>
-
-                                    {!item.isRead && (
-                                        <div className="self-center shrink-0" title={t('notificationsPage.unreadDot')}>
-                                            <span className="w-2.5 h-2.5 rounded-full bg-primary block ring-4 ring-primary/15"/>
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })}
+                                        </td>
+                                        <td className="max-w-[460px] px-3 py-2.5 align-middle">
+                                            <div className={`truncate text-[13px] ${!item.isRead ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>
+                                                {item.title}
+                                            </div>
+                                            <p className="m-0 mt-0.5 truncate text-xs text-slate-500" title={item.message}>
+                                                {item.message}
+                                            </p>
+                                        </td>
+                                        <td className="whitespace-nowrap px-3 py-2.5 align-middle text-xs tabular-nums text-slate-500">
+                                            {formatDate(item.createdAt)}
+                                        </td>
+                                        <td className="px-3 py-2.5 text-right align-middle">
+                                            {!item.isRead ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={busy}
+                                                    title={t('notificationsPage.clickHint')}
+                                                    aria-label={t('notificationsPage.clickHint')}
+                                                    onClick={event => {
+                                                        event.stopPropagation();
+                                                        if (!busy) markOneRead(item.id);
+                                                    }}
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-primary/25 bg-uav-red-light text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
+                                                >
+                                                    <Check size={14} aria-hidden="true"/>
+                                                </button>
+                                            ) : (
+                                                <span
+                                                    title={t('notificationsPage.read')}
+                                                    aria-label={t('notificationsPage.read')}
+                                                    className="inline-flex h-8 w-8 items-center justify-center text-slate-400"
+                                                >
+                                                    <CheckCheck size={14} aria-hidden="true"/>
+                                                </span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            </tbody>
+                        </table>
                     </div>
                 )}
             </Panel>

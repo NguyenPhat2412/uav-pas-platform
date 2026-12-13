@@ -7,13 +7,12 @@ import {AssistantWidget} from '@/components/assistant/widget/AssistantWidget';
 import {CustomerAccountMenu} from '@/components/customer/CustomerAccountMenu';
 import {CustomerNavSidebar} from '@/components/customer/CustomerNavSidebar';
 import {HeaderSearch} from '@/components/layout/HeaderSearch';
-import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
 import {NotificationBell} from '@/components/notification/inbox/NotificationBell';
 import {PortalErrorView} from '@/components/shared/PortalErrorView';
 import {UnifiedFloatingLauncher} from '@/components/shared/UnifiedFloatingLauncher';
 import {WelcomeBack} from '@/components/shared/WelcomeBack';
 import {PublicSupportWidget} from '@/components/support/PublicSupportWidget';
-import {Alert, Button, LanguageSwitcher, PageSkeleton, UavLoader} from '@/components/ui';
+import {Alert, Button, PageSkeleton, UavLoader} from '@/components/ui';
 import {CUSTOMER_SIDEBAR_ROUTES, resolveSidebarActiveItem} from '@/config/sidebar-routes';
 import {useOwnProfile} from '@/hooks/useProfile';
 import {useOrderRealtimeSync} from '@/hooks/useCustomerProjects';
@@ -64,9 +63,9 @@ export function AppShell({children}: { children: React.ReactNode }) {
     }, [activeHref]);
 
     return (
-        <div className="flex min-h-dvh bg-background text-foreground">
+        <div className="flex min-h-dvh bg-[var(--uav-sidebar-bg)] text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
                 href="#content"
             >
                 {t('common.skipToContent')}
@@ -77,15 +76,15 @@ export function AppShell({children}: { children: React.ReactNode }) {
                 activeNav={activeNav}
                 searchItems={searchItems}
             />
-            <div className="flex min-w-0 flex-1 flex-col bg-white" inert={open}>
-                <header className="sticky top-0 z-30 flex min-h-13 items-center justify-between gap-4 border-b border-border bg-card/95 px-4 backdrop-blur-md sm:px-6">
+            <div className="flex min-w-0 flex-1 flex-col bg-[var(--uav-sidebar-bg)]" inert={open}>
+                <header className="sticky top-0 z-30 flex min-h-[3.25rem] items-center justify-between gap-3 bg-[var(--uav-sidebar-bg)] px-3 text-white sm:px-5">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <Button
                             ref={menuButton}
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
-                            className="inline-flex h-8 w-8 border-border p-0 text-slate-700 hover:bg-slate-100 lg:hidden"
+                            className="inline-flex h-8 w-8 border-0 bg-transparent p-0 text-white/85 hover:bg-white/10 lg:hidden"
                             aria-label={t('shell.openNavigation')}
                             aria-controls="customer-navigation"
                             aria-expanded={open}
@@ -93,14 +92,14 @@ export function AppShell({children}: { children: React.ReactNode }) {
                         >
                             <Menu size={18}/>
                         </Button>
-                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-500">
+                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-white/75">
                             <span className="hidden xl:inline">UAV PAS</span>
                             <span className="hidden xl:inline">/</span>
-                            <span className={activeNav ? 'hidden xl:inline' : 'truncate font-semibold text-primary'}>{t('shell.customerSection')}</span>
+                            <span className={activeNav ? 'hidden xl:inline' : 'truncate font-semibold text-white'}>{t('shell.customerSection')}</span>
                             {activeNav && (
                                 <>
                                     <span className="hidden xl:inline">/</span>
-                                    <strong className="truncate font-semibold text-slate-900">
+                                    <strong className="truncate font-semibold text-white">
                                         {t(`nav.${activeNav.key}`) !== `nav.${activeNav.key}`
                                             ? t(`nav.${activeNav.key}`)
                                             : activeNav.defaultLabel}
@@ -109,21 +108,23 @@ export function AppShell({children}: { children: React.ReactNode }) {
                             )}
                         </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2 xl:gap-3">
-                        <HeaderSearch items={searchItems}/>
-                        <PortalSwitcher currentPortal="customer"/>
-                        <NotificationBell viewAllHref="/customer/notifications"/>
-                        <LanguageSwitcher variant="compact" className="hidden sm:inline-flex"/>
-                        <CustomerAccountMenu name={name}/>
+                    <div className="hidden min-w-0 flex-1 justify-center md:flex">
+                        <HeaderSearch items={searchItems} tone="dark"/>
+                    </div>
+                    <div className="flex shrink-0 flex-1 items-center justify-end gap-2">
+                        <NotificationBell viewAllHref="/customer/notifications" tone="dark"/>
+                        <CustomerAccountMenu name={name} tone="dark"/>
                     </div>
                 </header>
-                <WelcomeBack/>
-                <main id="content" className="flex w-full flex-1 flex-col bg-white pb-20 outline-none" tabIndex={-1}>
-                    {children}
-                </main>
-                <PublicSupportWidget mode="portal" hideLauncher/>
-                <AssistantWidget portal="CUSTOMER" hideLauncher/>
-                <UnifiedFloatingLauncher/>
+                <div className="flex min-w-0 flex-1 flex-col bg-background lg:mr-[0.5rem] lg:rounded-t-[0.875rem] overflow-x-clip">
+                    <WelcomeBack/>
+                    <main id="content" className="flex w-full flex-1 flex-col bg-white pb-20 outline-none" tabIndex={-1}>
+                        {children}
+                    </main>
+                    <PublicSupportWidget mode="portal" hideLauncher/>
+                    <AssistantWidget portal="CUSTOMER" hideLauncher/>
+                    <UnifiedFloatingLauncher/>
+                </div>
             </div>
         </div>
     );

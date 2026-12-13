@@ -7,6 +7,7 @@ import {UavIcon} from '@/components/shared/UavIcon';
 import {Alert, Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, PageSkeleton} from '@/components/ui';
 import {BankTransferDialog} from '@/components/billing/BankTransferDialog';
 import {CustomerBillingInvoicesCard} from '@/components/billing/CustomerBillingInvoicesCard';
+import {CustomerWalletBalanceStrip} from '@/components/billing/CustomerWalletBalanceStrip';
 import {InvoiceDetailDialog} from '@/components/billing/InvoiceDetailDialog';
 import {PlanCatalogDialog} from '@/components/billing/PlanCatalogDialog';
 import {PageGuard} from '@/components/customer/CustomerLayout';
@@ -95,12 +96,12 @@ export default function CustomerBillingPage() {
 
                 {quota && (
                     <div data-testid="my-quota" className="grid grid-cols-1 gap-px border-b border-slate-200 bg-slate-200 lg:grid-cols-3">
-                        <Card className="relative flex min-h-[190px] flex-col justify-between rounded-none border-0 border-t-2 border-t-primary bg-white text-slate-900">
-                            <div className="pointer-events-none absolute -right-2.5 -top-2.5 text-primary opacity-[0.07]">
-                                <UavIcon size={140} aria-hidden="true"/>
+                        <Card className="relative flex flex-col justify-between rounded-none border-0 border-t-2 border-t-primary bg-white text-slate-900">
+                            <div className="pointer-events-none absolute -right-2 -top-2 text-primary opacity-[0.06]">
+                                <UavIcon size={108} aria-hidden="true"/>
                             </div>
-                            <CardHeader className="space-y-0 border-b-0 p-5 pb-0">
-                                <div className="mb-3 flex items-center justify-between gap-2">
+                            <CardHeader className="space-y-0 border-b-0 p-4 pb-0">
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
                                     <Badge variant="primary" className="rounded-none border-rose-200 bg-uav-red-light normal-case tracking-normal">
                                         {t('billingPage.currentPlan')}
                                     </Badge>
@@ -108,60 +109,59 @@ export default function CustomerBillingPage() {
                                         {t('billingPage.cycleEnds', {date: formatDate(quota.cycleEnd)})}
                                     </span>
                                 </div>
-                                <CardTitle className="mt-1 mb-0 text-xl font-extrabold leading-snug text-slate-900">
+                                <CardTitle className="mt-0.5 mb-0 text-lg font-extrabold leading-snug text-slate-900">
                                     {planName(quota.planName)}
                                 </CardTitle>
                             </CardHeader>
-                            <CardFooter className="mx-5 mt-4 border-t border-slate-200 px-0 pt-3 pb-5 text-xs text-slate-500">
+                            <CardFooter className="mx-4 mt-3 border-t border-slate-200 px-0 pt-2.5 pb-3.5 text-xs text-slate-500">
                                 <span>{t('billingPage.concurrentMissions')}</span>
-                                <strong className="text-sm tabular-nums text-slate-900">
+                                <strong className="text-xs tabular-nums text-slate-900">
                                     {quota.concurrentUavsUsed} / {quota.concurrentUavsLimit} UAV
                                 </strong>
                             </CardFooter>
                         </Card>
 
-                        <Card className="flex min-h-[190px] flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-900 bg-white">
-                            <CardContent className="p-5 pb-0">
-                                <div className="mb-2 flex items-center justify-between">
+                        <Card className="flex flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-900 bg-white">
+                            <CardContent className="p-4 pb-0">
+                                <div className="mb-1.5 flex items-center justify-between">
                                     <span className="text-[11px] font-bold text-slate-500">{t('billingPage.hoursUsed')}</span>
                                     <span className="text-xs font-bold tabular-nums text-primary">
                                         {t('billingPage.percentUsed', {percent: usagePercent})}
                                     </span>
                                 </div>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-[32px] font-extrabold tabular-nums text-slate-900">{quota.flightHoursUsed}h</span>
-                                    <span className="text-[13px] font-semibold text-slate-500">
+                                    <span className="text-2xl font-extrabold tabular-nums text-slate-900">{quota.flightHoursUsed}h</span>
+                                    <span className="text-xs font-semibold text-slate-500">
                                         {t('billingPage.hoursTotal', {limit: quota.flightHoursLimit})}
                                     </span>
                                 </div>
-                                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                                     <div
                                         className={`h-full rounded-full transition-[width] duration-300 ${usagePercent > 80 ? 'bg-primary' : 'bg-slate-800'}`}
                                         style={{width: `${usagePercent}%`}}
                                     />
                                 </div>
                             </CardContent>
-                            <CardFooter className="border-t-0 px-5 pt-3 pb-5">
-                                <p className="m-0 text-xs leading-relaxed text-slate-500">
+                            <CardFooter className="border-t-0 px-4 pt-2 pb-3.5">
+                                <p className="m-0 text-xs text-slate-500">
                                     {t('billingPage.remaining', {hours: quota.flightHoursRemaining})}
                                 </p>
                             </CardFooter>
                         </Card>
 
-                        <Card className="flex min-h-[190px] flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-300 bg-white">
-                            <CardContent className="p-5 pb-0">
-                                <span className="mb-3 block text-[11px] font-bold text-slate-500">{t('billingPage.features')}</span>
-                                <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-xs">
+                        <Card className="flex flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-300 bg-white">
+                            <CardContent className="p-4 pb-0">
+                                <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-xs">
                                     <li className="flex items-center justify-between">
                                         <span className="flex items-center gap-1.5 text-slate-700">
-                                            <Radar size={15} aria-hidden="true"/> {t('billingPage.sarAi')}
+                                            <Radar size={14} aria-hidden="true"/> {t('billingPage.sarAi')}
                                         </span>
                                         <Badge
                                             variant="secondary"
                                             className={
                                                 currentPlan?.allowSarAi
-                                                    ? 'border border-primary/25 bg-uav-red-light px-2.5 py-1 text-primary normal-case tracking-normal'
-                                                    : 'border border-slate-200 bg-slate-100 px-2.5 py-1 text-slate-600 normal-case tracking-normal'
+                                                    ? 'border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[11px] text-primary normal-case tracking-normal'
+                                                    : 'border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600 normal-case tracking-normal'
                                             }
                                         >
                                             {currentPlan ? t(currentPlan.allowSarAi ? 'billingPage.yes' : 'billingPage.no') : '—'}
@@ -169,7 +169,7 @@ export default function CustomerBillingPage() {
                                     </li>
                                     <li className="flex items-center justify-between">
                                         <span className="flex items-center gap-1.5 text-slate-700">
-                                            <UavIcon size={15} aria-hidden="true"/> {t('billingPage.concurrentLimit')}
+                                            <UavIcon size={14} aria-hidden="true"/> {t('billingPage.concurrentLimit')}
                                         </span>
                                         <strong className="font-bold text-slate-900">
                                             {currentPlan?.maxConcurrentUavs ?? quota.concurrentUavsLimit} UAV
@@ -177,7 +177,7 @@ export default function CustomerBillingPage() {
                                     </li>
                                     <li className="flex items-center justify-between">
                                         <span className="flex items-center gap-1.5 text-slate-700">
-                                            <Clock size={15} aria-hidden="true"/> {t('billingPage.billingCycle')}
+                                            <Clock size={14} aria-hidden="true"/> {t('billingPage.billingCycle')}
                                         </span>
                                         <strong className="font-bold text-slate-900">
                                             {currentPlan ? displayLabel(currentPlan.billingCycle) : '—'}
@@ -185,7 +185,7 @@ export default function CustomerBillingPage() {
                                     </li>
                                 </ul>
                             </CardContent>
-                            <CardFooter className="border-t-0 px-5 pt-3 pb-5">
+                            <CardFooter className="border-t-0 px-4 pt-2.5 pb-3.5">
                                 <Button
                                     type="button"
                                     size="sm"
@@ -209,6 +209,8 @@ export default function CustomerBillingPage() {
                         </Button>
                     </div>
                 )}
+
+                <CustomerWalletBalanceStrip/>
 
                 <CustomerBillingInvoicesCard
                     testId="my-invoices"

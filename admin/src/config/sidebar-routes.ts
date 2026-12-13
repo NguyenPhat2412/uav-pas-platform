@@ -1,52 +1,34 @@
 import {
     Activity,
-    Archive,
-    BookOpenCheck,
-    CirclePlus,
     BarChart3,
     Bell,
     Boxes,
-    CloudSun,
+    CirclePlus,
     ClipboardList,
+    CloudSun,
     CreditCard,
     Crosshair,
-    Gamepad2,
-    Database,
-    FileCheck2,
     FileKey2,
-    FileLock2,
-    FileSpreadsheet,
     FolderKanban,
     FolderOpen,
-    Gauge,
+    Gamepad2,
     GraduationCap,
-    HardDrive,
     Inbox,
-    KeyRound,
-    Languages,
     LayoutDashboard,
-    Lock,
-    Mail,
-    Map as MapIcon,
     MapPinned,
     MessagesSquare,
     Package,
     PlaneTakeoff,
-    Radio,
     ReceiptText,
-    Rocket,
     Router,
-    ScrollText,
     Server,
     Settings,
     ShieldAlert,
     ShieldCheck,
     Siren,
     Store,
-    TableProperties,
     User,
     Users,
-    Wallet,
     Wrench,
 } from 'lucide-react';
 import {activeDestination} from '@/lib/navigation';
@@ -96,253 +78,93 @@ export const ADMIN_SIDEBAR_GROUPS: readonly AdminNavGroup[] = [
 ] as const;
 
 /**
- * Các nhóm con cấp 2 (Hybrid 3-Level Sidebar):
- * Chỉ áp dụng cho các nhóm lớn có nhiều trang con (overview, commerce, access, infrastructure),
- * giữ nguyên cây 2 cấp gọn nhẹ cho các nhóm nhỏ 3–4 mục (training, intelligence, security, system).
+ * Flat 2-level Admin sidebar: every former 3rd-level sub-page is now reachable via
+ * top horizontal route tabs (`AdminRouteTabs`) while keeping all legacy URLs in `aliases`.
  */
-export const ADMIN_SIDEBAR_SUBGROUPS: readonly SidebarSubGroupMeta<AdminNavGroup, AdminNavSubGroup>[] = [
-    // 1. Tổng quan (overview)
-    {
-        key: 'operationsPulse',
-        group: 'overview',
-        icon: LayoutDashboard,
-        defaultLabel: 'Điều hành & Hỗ trợ',
-    },
-    {
-        key: 'airspaceWeather',
-        group: 'overview',
-        icon: MapIcon,
-        defaultLabel: 'Bản đồ & Không phận',
-    },
-    // 2. Dịch vụ & tài chính (commerce)
-    {
-        key: 'catalogPlans',
-        group: 'commerce',
-        icon: Package,
-        defaultLabel: 'Danh mục & Gói cước',
-    },
-    {
-        key: 'marketplace3p',
-        group: 'commerce',
-        icon: Store,
-        defaultLabel: 'Đối tác đội bay',
-    },
-    {
-        key: 'billingLedger',
-        group: 'commerce',
-        icon: ReceiptText,
-        defaultLabel: 'Đối soát & Sổ cái',
-    },
-    // 3. Người dùng & quyền (access — `/admin/users` giữ cấp 2 trực tiếp, 4 trang RBAC gom vào nhóm con)
-    {
-        key: 'rbacGovernance',
-        group: 'access',
-        icon: ShieldCheck,
-        defaultLabel: 'Phân quyền & Vai trò',
-    },
-    // 8. Hạ tầng (infrastructure)
-    {
-        key: 'runtimeOps',
-        group: 'infrastructure',
-        icon: Server,
-        defaultLabel: 'Máy chủ & Triển khai',
-    },
-    {
-        key: 'dataComms',
-        group: 'infrastructure',
-        icon: Database,
-        defaultLabel: 'Lưu trữ, Dữ liệu & Email',
-    },
-] as const;
+export const ADMIN_SIDEBAR_SUBGROUPS: readonly SidebarSubGroupMeta<AdminNavGroup, AdminNavSubGroup>[] = [] as const;
 
 export const ADMIN_SIDEBAR_ROUTES: SidebarRouteItem<AdminNavGroup, AdminNavSubGroup>[] = [
-    // 1. Nhóm: Tổng quan & Phân tích (overview — 2 nhóm con cấp 2)
+    // 1. Nhóm: Tổng quan (overview — 4 mục)
     {
         href: '/admin/dashboard',
         key: 'dashboard',
         group: 'overview',
-        subGroup: 'operationsPulse',
         icon: LayoutDashboard,
         permission: 'DASHBOARD_VIEW',
-    },
-    {
-        href: '/admin/reports',
-        key: 'reports',
-        group: 'overview',
-        subGroup: 'operationsPulse',
-        icon: BarChart3,
-        permission: 'DASHBOARD_VIEW',
-    },
-    {
-        href: '/admin/notifications',
-        key: 'notifications',
-        group: 'overview',
-        subGroup: 'operationsPulse',
-        icon: Inbox,
-        permission: 'DASHBOARD_VIEW',
-    },
-    {
-        href: '/admin/notifications/modules',
-        key: 'notificationModules',
-        defaultLabel: 'Modules thông báo',
-        group: 'overview',
-        subGroup: 'operationsPulse',
-        icon: Bell,
-        permission: 'DASHBOARD_VIEW',
+        aliases: ['/admin/reports', '/admin/marketplace/stats'],
     },
     {
         href: '/admin/support',
         key: 'supportInbox',
         defaultLabel: 'Tin nhắn hỗ trợ',
         group: 'overview',
-        subGroup: 'operationsPulse',
         icon: MessagesSquare,
         permission: 'SUPPORT_MANAGE',
     },
     {
-        href: '/admin/fleet-map',
-        key: 'fleetMap',
-        defaultLabel: 'Bản đồ đội bay',
+        href: '/admin/notifications',
+        key: 'notifications',
         group: 'overview',
-        subGroup: 'airspaceWeather',
-        icon: MapIcon,
-        permission: 'MISSION_VIEW_ALL',
-    },
-    {
-        href: '/admin/weather',
-        key: 'weather',
-        defaultLabel: 'Thời tiết bay',
-        group: 'overview',
-        subGroup: 'airspaceWeather',
-        icon: CloudSun,
-        permission: 'MISSION_VIEW_ALL',
+        icon: Inbox,
+        permission: 'DASHBOARD_VIEW',
+        aliases: ['/admin/notifications/modules'],
     },
     {
         href: '/admin/airspace',
         key: 'airspace',
         defaultLabel: 'Vùng không phận',
         group: 'overview',
-        subGroup: 'airspaceWeather',
         icon: ShieldAlert,
         permission: 'USER_MANAGE',
+        aliases: ['/admin/fleet-map', '/admin/weather'],
     },
 
-    // 2. Nhóm: Dịch vụ & Tài chính (commerce — 3 nhóm con cấp 2)
+    // 2. Nhóm: Dịch vụ & Tài chính (commerce — 5 mục)
     {
         href: '/admin/services',
         key: 'services',
         group: 'commerce',
-        subGroup: 'catalogPlans',
         icon: Package,
         permission: 'MISSION_CONFIRM',
     },
     {
-        href: '/admin/billing/plans',
-        key: 'billingPlans',
-        group: 'commerce',
-        subGroup: 'catalogPlans',
-        icon: CreditCard,
-        permission: 'USER_MANAGE',
-        aliases: ['/admin/billing'],
-    },
-    {
-        href: '/admin/billing/quotas',
-        key: 'billingQuotas',
-        group: 'commerce',
-        subGroup: 'catalogPlans',
-        icon: Gauge,
-        permission: 'USER_MANAGE',
-    },
-    {
-        href: '/admin/marketplace/stats',
-        key: 'marketplaceStats',
-        defaultLabel: 'Thống kê',
-        group: 'commerce',
-        subGroup: 'marketplace3p',
-        icon: BarChart3,
-        permission: 'MARKETPLACE_MODERATE',
-    },
-    {
         href: '/admin/marketplace/providers',
         key: 'marketplaceProviders',
-        defaultLabel: 'Duyệt đối tác',
+        defaultLabel: 'Đối tác & Dịch vụ',
         group: 'commerce',
-        subGroup: 'marketplace3p',
         icon: Store,
         permission: 'MARKETPLACE_MODERATE',
-    },
-    {
-        href: '/admin/marketplace/listings',
-        key: 'marketplaceListings',
-        defaultLabel: 'Duyệt dịch vụ',
-        group: 'commerce',
-        subGroup: 'marketplace3p',
-        icon: Boxes,
-        permission: 'MARKETPLACE_MODERATE',
-    },
-    {
-        href: '/admin/marketplace/dispatch',
-        key: 'marketplaceDispatch',
-        defaultLabel: 'Giao đơn',
-        group: 'commerce',
-        subGroup: 'marketplace3p',
-        icon: PlaneTakeoff,
-        permission: 'MARKETPLACE_MODERATE',
+        aliases: ['/admin/marketplace/listings'],
     },
     {
         href: '/admin/marketplace/orders',
-        key: 'marketplaceOrders',
-        defaultLabel: 'Đơn hàng',
-        group: 'commerce',
-        subGroup: 'marketplace3p',
-        icon: ClipboardList,
-        permission: 'MARKETPLACE_MODERATE',
-    },
-    {
-        href: '/admin/marketplace/projects',
         key: 'marketplaceProjects',
-        defaultLabel: 'Dự án',
+        defaultLabel: 'Đơn hàng & Dự án',
         group: 'commerce',
-        subGroup: 'marketplace3p',
         icon: FolderKanban,
         permission: 'MARKETPLACE_MODERATE',
+        aliases: ['/admin/marketplace/dispatch', '/admin/marketplace/projects'],
     },
     {
-        href: '/admin/billing/payouts',
-        key: 'billingPayouts',
-        defaultLabel: 'Giải ngân',
+        href: '/admin/billing/plans',
+        key: 'billingPlans',
+        defaultLabel: 'Gói cước & Hóa đơn',
         group: 'commerce',
-        subGroup: 'marketplace3p',
-        icon: Wallet,
-        permission: 'PAYOUT_MANAGE',
-        aliases: ['/admin/marketplace/payouts'],
-    },
-    {
-        href: '/admin/billing/invoices',
-        key: 'billingInvoices',
-        group: 'commerce',
-        subGroup: 'billingLedger',
-        icon: FileSpreadsheet,
+        icon: CreditCard,
         permission: 'USER_MANAGE',
+        aliases: ['/admin/billing', '/admin/billing/quotas', '/admin/billing/invoices'],
     },
     {
         href: '/admin/billing/transactions',
         key: 'billingTransactions',
+        defaultLabel: 'Đối soát & Giải ngân',
         group: 'commerce',
-        subGroup: 'billingLedger',
         icon: ReceiptText,
         permission: 'USER_MANAGE',
-    },
-    {
-        href: '/admin/billing/outbox',
-        key: 'billingOutbox',
-        group: 'commerce',
-        subGroup: 'billingLedger',
-        icon: Inbox,
-        permission: 'USER_MANAGE',
+        aliases: ['/admin/billing/payouts', '/admin/marketplace/payouts', '/admin/billing/outbox'],
     },
 
-    // 3. Nhóm: Người dùng & Phân quyền (access — `/admin/users` trực tiếp + nhóm con RBAC)
+    // 3. Nhóm: Người dùng & Phân quyền (access — 2 mục)
     {
         href: '/admin/users',
         key: 'users',
@@ -354,122 +176,58 @@ export const ADMIN_SIDEBAR_ROUTES: SidebarRouteItem<AdminNavGroup, AdminNavSubGr
         href: '/admin/access-control',
         key: 'accessControl',
         group: 'access',
-        subGroup: 'rbacGovernance',
         icon: ShieldCheck,
         permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/access-control/role-templates',
-        key: 'roleTemplates',
-        group: 'access',
-        subGroup: 'rbacGovernance',
-        icon: KeyRound,
-        permission: 'USER_PERMISSION_MANAGE',
-        aliases: ['/admin/role-templates'],
-    },
-    {
-        href: '/admin/access-control/role-matrix',
-        key: 'roleMatrix',
-        group: 'access',
-        subGroup: 'rbacGovernance',
-        icon: TableProperties,
-        permission: 'USER_PERMISSION_MANAGE',
-        aliases: ['/admin/role-matrix'],
-    },
-    {
-        href: '/admin/access-control/permissions',
-        key: 'permissions',
-        group: 'access',
-        subGroup: 'rbacGovernance',
-        icon: Lock,
-        permission: 'USER_PERMISSION_MANAGE',
-        aliases: ['/admin/permissions'],
+        aliases: [
+            '/admin/access-control/role-templates',
+            '/admin/access-control/role-matrix',
+            '/admin/access-control/permissions',
+            '/admin/role-templates',
+            '/admin/role-matrix',
+            '/admin/permissions',
+        ],
     },
 
-    // 4. Nhóm: Đào tạo & SOP (training — 2 cấp gọn nhẹ)
+    // 4. Nhóm: Đào tạo (training — 1 mục, 3 tab đối tượng)
     {
         href: '/admin/training/customer',
         key: 'trainingCustomer',
-        defaultLabel: 'Đào tạo khách hàng',
+        defaultLabel: 'Đào tạo & SOP',
         group: 'training',
-        icon: BookOpenCheck,
-    },
-    {
-        href: '/admin/training/operations',
-        key: 'trainingOperations',
-        defaultLabel: 'SOP điều hành',
-        group: 'training',
-        icon: Crosshair,
-    },
-    {
-        href: '/admin/training/admin',
-        key: 'trainingAdmin',
-        defaultLabel: 'Quy chuẩn quản trị',
-        group: 'training',
-        icon: FileCheck2,
+        icon: GraduationCap,
+        aliases: ['/admin/training/operations', '/admin/training/admin', '/admin/training'],
     },
 
-    // 5. Nhóm: Trí tuệ Nhân tạo & Tích hợp (intelligence — 2 cấp gọn nhẹ)
+    // 5. Nhóm: Trợ lý AI (intelligence — 1 mục, 2 tab Cấu hình / Hội thoại)
     {
         href: '/admin/ai-router',
         key: 'aiRouter',
         group: 'intelligence',
         icon: Router,
         permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/ai-router/conversations',
-        key: 'aiConversations',
-        group: 'intelligence',
-        icon: MessagesSquare,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/webhooks',
-        key: 'webhooks',
-        group: 'intelligence',
-        icon: Radio,
-        permission: 'USER_MANAGE',
+        aliases: ['/admin/ai-router/conversations'],
     },
 
-    // 6. Nhóm: Bảo mật (security — 2 cấp gọn nhẹ)
+    // 6. Nhóm: Bảo mật (security — 1 mục, 4 tab)
     {
         href: '/admin/security/sessions',
         key: 'securitySessions',
+        defaultLabel: 'Bảo mật',
         group: 'security',
         icon: ShieldCheck,
         permission: 'USER_PERMISSION_MANAGE',
-        aliases: ['/admin/security'],
-    },
-    {
-        href: '/admin/security/policy',
-        key: 'securityPolicy',
-        group: 'security',
-        icon: FileLock2,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/security/secrets',
-        key: 'securitySecrets',
-        group: 'security',
-        icon: KeyRound,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/device-keys',
-        key: 'deviceKeys',
-        group: 'security',
-        icon: KeyRound,
-        permission: 'USER_PERMISSION_MANAGE',
+        aliases: ['/admin/security', '/admin/security/policy', '/admin/security/secrets', '/admin/device-keys'],
     },
 
-    // 7. Nhóm: Hệ thống & Kiểm toán (system — 2 cấp gọn nhẹ)
+    // 7. Nhóm: Hệ thống (system — 2 mục)
     {
         href: '/admin/alerts',
         key: 'alerts',
+        defaultLabel: 'Cảnh báo & Nhật ký',
         group: 'system',
         icon: Siren,
         permission: 'DASHBOARD_VIEW',
+        aliases: ['/admin/audit-logs'],
     },
     {
         href: '/admin/settings',
@@ -477,86 +235,30 @@ export const ADMIN_SIDEBAR_ROUTES: SidebarRouteItem<AdminNavGroup, AdminNavSubGr
         group: 'system',
         icon: Settings,
         permission: 'USER_MANAGE',
-    },
-    {
-        href: '/admin/translations',
-        key: 'translations',
-        defaultLabel: 'Ngôn ngữ hệ thống (i18n)',
-        group: 'system',
-        icon: Languages,
-        permission: 'USER_MANAGE',
-    },
-    {
-        href: '/admin/audit-logs',
-        key: 'auditLogs',
-        group: 'system',
-        icon: ScrollText,
-        permission: 'AUDIT_VIEW',
+        aliases: ['/admin/translations', '/admin/webhooks'],
     },
 
-    // 8. Nhóm: Hạ tầng (infrastructure — 2 nhóm con cấp 2)
+    // 8. Nhóm: Hạ tầng (infrastructure — 2 mục)
     {
         href: '/admin/infrastructure',
         key: 'infrastructure',
         group: 'infrastructure',
-        subGroup: 'runtimeOps',
         icon: Server,
         permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/system-health',
-        key: 'systemHealth',
-        group: 'infrastructure',
-        subGroup: 'runtimeOps',
-        icon: Activity,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/infrastructure/deployment',
-        key: 'infrastructureDeployment',
-        group: 'infrastructure',
-        subGroup: 'runtimeOps',
-        icon: Rocket,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/infrastructure/backups',
-        key: 'infrastructureBackups',
-        group: 'infrastructure',
-        subGroup: 'runtimeOps',
-        icon: Archive,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/infrastructure/storage',
-        key: 'infrastructureStorage',
-        group: 'infrastructure',
-        subGroup: 'dataComms',
-        icon: HardDrive,
-        permission: 'USER_PERMISSION_MANAGE',
+        aliases: [
+            '/admin/system-health',
+            '/admin/infrastructure/deployment',
+            '/admin/infrastructure/backups',
+            '/admin/infrastructure/storage',
+            '/admin/infrastructure/database',
+            '/admin/infrastructure/email',
+        ],
     },
     {
         href: '/admin/files',
         key: 'files',
         group: 'infrastructure',
-        subGroup: 'dataComms',
         icon: FolderOpen,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/infrastructure/database',
-        key: 'infrastructureDatabase',
-        group: 'infrastructure',
-        subGroup: 'dataComms',
-        icon: Database,
-        permission: 'USER_PERMISSION_MANAGE',
-    },
-    {
-        href: '/admin/infrastructure/email',
-        key: 'infrastructureEmail',
-        group: 'infrastructure',
-        subGroup: 'dataComms',
-        icon: Mail,
         permission: 'USER_PERMISSION_MANAGE',
     },
 ];
@@ -701,6 +403,7 @@ export const CUSTOMER_SIDEBAR_ROUTES: SidebarRouteItem<CustomerNavGroup>[] = [
         group: 'overview',
         icon: LayoutDashboard,
         permission: 'MISSION_VIEW',
+        aliases: ['/customer/dashboard/analytics'],
     },
     {
         href: '/customer/notifications',
@@ -728,6 +431,7 @@ export const CUSTOMER_SIDEBAR_ROUTES: SidebarRouteItem<CustomerNavGroup>[] = [
         icon: Activity,
         permission: 'MISSION_VIEW',
         badge: 'activeMissions',
+        aliases: ['/customer/orders', '/customer/projects'],
     },
     {
         href: '/customer/weather',
@@ -783,11 +487,20 @@ export function resolveSidebarActiveItem<T extends { href: string; aliases?: str
     pathname: string,
     activeResource?: string,
 ): T | undefined {
-    // An alias only claims a path that no item links to directly, so /admin/billing/quotas stays
-    // with its own entry instead of the plans entry that aliases /admin/billing.
+    // Prefer direct href matches; otherwise pick the longest (most specific) matching alias so
+    // `/admin/billing/payouts` beats the broader `/admin/billing` alias on `/admin/billing/plans`.
     const ownsDirectly = visibleItems.some(item => pathname === item.href || pathname.startsWith(`${item.href}/`));
-    const ownerPath = ownsDirectly ? undefined : visibleItems.find(item =>
-        item.aliases?.some(alias => pathname === alias || pathname.startsWith(`${alias}/`)),
-    )?.href;
+    let ownerPath: string | undefined;
+    if (!ownsDirectly) {
+        let bestLen = -1;
+        for (const item of visibleItems) {
+            for (const alias of item.aliases ?? []) {
+                if ((pathname === alias || pathname.startsWith(`${alias}/`)) && alias.length > bestLen) {
+                    bestLen = alias.length;
+                    ownerPath = item.href;
+                }
+            }
+        }
+    }
     return activeDestination(visibleItems, ownerPath ?? pathname, activeResource);
 }

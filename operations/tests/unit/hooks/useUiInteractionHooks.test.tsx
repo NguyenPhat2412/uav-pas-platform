@@ -180,16 +180,7 @@ describe('hooks/useDialogFocusTrap, useDropdownMenu, useSidebarController', () =
         Element.prototype.scrollIntoView = vi.fn();
 
         render(<SidebarHarness storageKey="ops_sb_test" />);
-        expect(screen.getByTestId('state').textContent).toContain('false|false|false|');
-
-        // Toggle collapse persists to localStorage
-        fireEvent.click(screen.getByRole('button', {name: 'Collapse'}));
         expect(screen.getByTestId('state').textContent).toContain('false|true|true|');
-        expect(window.localStorage.getItem('ops_sb_test')).toBe('true');
-
-        // Ctrl+B toggles back
-        fireEvent.keyDown(window, {key: 'b', ctrlKey: true});
-        expect(screen.getByTestId('state').textContent).toContain('false|false|false|');
 
         // Open drawer locks overflow and handles Tab/Escape
         fireEvent.click(screen.getByRole('button', {name: 'Menu'}));

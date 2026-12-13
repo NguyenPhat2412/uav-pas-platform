@@ -40,7 +40,7 @@ export function AuthPortalSelectStep({portals, onSelectPortal}: AuthPortalSelect
                                     Cổng Quản trị (Admin)
                                 </div>
                                 <div className="mt-0.5 text-[11px] text-slate-500">
-                                    Người dùng, phân quyền RBAC, tài chính &amp; cấu hình hệ thống
+                                    Người dùng, phân quyền chi tiết, tài chính &amp; cấu hình hệ thống
                                 </div>
                             </div>
                         </div>

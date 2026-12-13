@@ -17,8 +17,8 @@ export const Badge: React.FC<BadgeProps> = ({
         'inline-flex shrink-0 items-center whitespace-nowrap font-bold uppercase tracking-wider rounded-badge select-none transition-colors';
 
     const sizes = {
-        sm: 'text-[10px] px-1.5 py-0.5 gap-1',
-        md: 'text-[11px] px-2 py-0.5 gap-1.5',
+        sm: 'text-[0.6875rem] px-[0.375rem] py-[0.125rem] gap-[0.25rem]',
+        md: 'text-[0.75rem] px-[0.5rem] py-[0.125rem] gap-[0.375rem]',
     };
 
     const variants = {

@@ -1,13 +1,15 @@
 import React, {useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
+import {useLocalSearchParams} from 'expo-router';
 import {ArrowLeft, ArrowRight} from 'lucide-react-native';
-import {Button, LoadingState, Screen} from '@/components/ui';
+import {Button, ErrorState, LoadingState, Screen, useConfirmDestructive} from '@/components/ui';
 import {MissionCheckoutStepper, type CheckoutStep} from '@/components/mission/MissionCheckoutStepper';
 import {missingRequiredTypes} from '@/components/marketplace/provider/ProviderKycChecklist';
 import {ProviderKycDocumentsCard} from '@/components/marketplace/provider/ProviderKycDocumentsCard';
 import {ProviderKycReviewStep} from '@/components/marketplace/provider/ProviderKycReviewStep';
 import {ProviderKycStatusBanner} from '@/components/marketplace/provider/ProviderKycStatusBanner';
 import type {KycDocumentActions} from '@/components/marketplace/provider/ProviderKycTypeRow';
+import {ProviderOnboardingWelcome} from '@/components/marketplace/provider/ProviderOnboardingWelcome';
 import {ProviderProfileStep} from '@/components/marketplace/provider/ProviderProfileStep';
 import {
     useMyProviderProfile,
@@ -18,7 +20,7 @@ import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {extractActionableError, initialOnboardingForm} from '@/shared/forms/marketplace-forms';
 import type {ProviderOnboardingInput, ProviderProfile} from '@/shared/types/marketplace.types';
-import {spacing} from '@/styles/tokens';
+import {colors, radius, spacing} from '@/styles/tokens';
 
 /** Opens where the partner left off: no profile -> step 1, documents missing -> step 2, otherwise review. */
 function resumeStep(profile: ProviderProfile | null | undefined): CheckoutStep {
@@ -30,22 +32,40 @@ function resumeStep(profile: ProviderProfile | null | undefined): CheckoutStep {
 export function ProviderOnboardingScreen() {
     const {t} = useI18n();
     const toast = useToast();
+    const params = useLocalSearchParams<{start?: string}>();
     const {defaultServiceRadiusKm} = useSiteInfo();
     const profileQuery = useMyProviderProfile();
     const mutations = useProviderStudioMutations();
     const profile = profileQuery.data;
 
     const [overrides, setOverrides] = useState<Partial<ProviderOnboardingInput>>({});
+    const [started, setStarted] = useState(false);
+    const [dismissedStartParam, setDismissedStartParam] = useState(false);
     const [chosenStep, setChosenStep] = useState<CheckoutStep | null>(null);
     const [pullRefreshing, setPullRefreshing] = useState(false);
+    const confirmDestructive = useConfirmDestructive();
 
-    if (profileQuery.isPending) {
+    if (profileQuery.isPending && !profile) {
         return (
             <Screen>
                 <LoadingState/>
             </Screen>
         );
     }
+
+    if (profileQuery.isError && !profile) {
+        return (
+            <Screen>
+                <ErrorState
+                    message={extractActionableError(profileQuery.error, t('mobile.provider.saveError'))}
+                    retryLabel={t('common.retry')}
+                    onRetry={() => void profileQuery.refetch()}
+                />
+            </Screen>
+        );
+    }
+
+    const showWelcome = !profile && !started && (params.start !== '1' || dismissedStartParam);
 
     const step = chosenStep ?? resumeStep(profile);
     const documents = profile?.documents ?? [];
@@ -69,34 +89,62 @@ export function ProviderOnboardingScreen() {
     };
 
     const saveProfile = (submitForReview: boolean, onSaved?: () => void) => {
+        if (profile?.verificationStatus === 'SUSPENDED') {
+            toast.show(t('mobile.sync.suspendedProfileNotice'), 'error');
+            return;
+        }
         if (!form.displayName.trim()) {
             toast.show(t('mobile.provider.displayNameRequired'), 'error');
             return;
         }
-        mutations.upsertProfile.mutate(
-            {
-                ...form,
-                displayName: form.displayName.trim(),
-                province: form.province.trim() || 'Hà Nội',
-                submitForReview,
-            },
-            {
-                onSuccess: () => {
-                    toast.show(
-                        submitForReview
-                            ? t('mobile.provider.submittedKycToast')
-                            : t('mobile.provider.savedProfileToast'),
-                        'success',
-                    );
-                    onSaved?.();
+        const runMutate = () => {
+            const wasVerified = profile?.verificationStatus === 'VERIFIED';
+            mutations.upsertProfile.mutate(
+                {
+                    ...form,
+                    displayName: form.displayName.trim(),
+                    province: form.province.trim() || 'Hà Nội',
+                    submitForReview,
                 },
-                onError: err =>
-                    toast.show(
-                        extractActionableError(err, t('mobile.provider.saveError')),
-                        'error',
-                    ),
-            },
-        );
+                {
+                    onSuccess: saved => {
+                        setOverrides({});
+                        const demoted = wasVerified && saved?.verificationStatus === 'PENDING_REVIEW';
+                        toast.show(
+                            demoted
+                                ? t('mobile.sync.reverificationTriggeredToast')
+                                : submitForReview
+                                    ? t('mobile.provider.submittedKycToast')
+                                    : t('mobile.provider.savedProfileToast'),
+                            demoted ? 'info' : 'success',
+                        );
+                        onSaved?.();
+                    },
+                    onError: err =>
+                        toast.show(
+                            extractActionableError(err, t('mobile.provider.saveError')),
+                            'error',
+                        ),
+                },
+            );
+        };
+        const norm = (v?: string | null) => (v ?? '').trim();
+        const sensitiveChanged =
+            profile?.verificationStatus === 'VERIFIED' &&
+            (form.providerType !== profile.providerType ||
+                norm(form.taxOrIdNumber) !== norm(profile.taxOrIdNumber) ||
+                norm(form.bankName) !== norm(profile.bankName) ||
+                norm(form.bankAccountNumber) !== norm(profile.bankAccountNumber) ||
+                norm(form.bankAccountHolder) !== norm(profile.bankAccountHolder));
+        if (sensitiveChanged) {
+            confirmDestructive(
+                t('mobile.sync.verifiedEditConfirmTitle'),
+                t('mobile.sync.verifiedEditConfirmBody'),
+                runMutate,
+            );
+            return;
+        }
+        runMutate();
     };
 
     const documentActions: KycDocumentActions = {
@@ -119,6 +167,16 @@ export function ProviderOnboardingScreen() {
         }
     };
 
+    if (showWelcome) {
+        return (
+            <Screen
+                onRefresh={() => void handleRefresh()}
+                refreshing={pullRefreshing}>
+                <ProviderOnboardingWelcome onStart={() => setStarted(true)}/>
+            </Screen>
+        );
+    }
+
     return (
         <Screen
             onRefresh={() => void handleRefresh()}
@@ -139,8 +197,10 @@ export function ProviderOnboardingScreen() {
                     form={form}
                     set={set}
                     defaultServiceRadiusKm={defaultServiceRadiusKm}
+                    verificationStatus={profile?.verificationStatus}
                     saving={mutations.upsertProfile.isPending}
                     onSaveAndContinue={() => saveProfile(false, () => setChosenStep(2))}
+                    onBack={!profile ? () => { setStarted(false); setDismissedStartParam(true); } : undefined}
                 />
             ) : null}
 
@@ -152,8 +212,13 @@ export function ProviderOnboardingScreen() {
                         actions={documentActions}
                     />
                     <View style={styles.nav}>
-                        <Button tone="secondary" icon={ArrowLeft} style={styles.flex}
-                                label={t('mobile.provider.prevStepBtn')} onPress={() => goTo(1)}/>
+                        <Pressable
+                            onPress={() => goTo(1)}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('mobile.provider.prevStepBtn')}
+                            style={({pressed}) => [styles.iconBack, pressed && styles.pressed]}>
+                            <ArrowLeft size={20} color={colors.text}/>
+                        </Pressable>
                         <Button icon={ArrowRight} style={styles.flex}
                                 label={t('mobile.provider.nextStepBtn')} onPress={() => goTo(3)}/>
                     </View>
@@ -175,6 +240,17 @@ export function ProviderOnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-    nav: {flexDirection: 'row', gap: spacing.sm},
+    nav: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
+    iconBack: {
+        width: 44,
+        height: 44,
+        borderRadius: radius.control,
+        borderWidth: 1,
+        borderColor: colors.inputBorder,
+        backgroundColor: colors.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    pressed: {opacity: 0.72},
 });

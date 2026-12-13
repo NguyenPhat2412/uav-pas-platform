@@ -230,8 +230,8 @@ describe('HomeWeatherWidget, FlightWeatherWorkspace, WeatherPointMap & WeatherPo
         // Click station & preset buttons + geolocation + day/hour controls
         fireEvent.click(screen.getByText(/Station HCM/));
         fireEvent.click(screen.getByText('weather.workspace.presets.hanoi'));
-        fireEvent.click(screen.getByText('weather.workspace.prevDay'));
-        fireEvent.click(screen.getByText('weather.workspace.nextDay'));
+        fireEvent.click(screen.getByRole('button', {name: 'weather.workspace.prevDay'}));
+        fireEvent.click(screen.getByRole('button', {name: 'weather.workspace.nextDay'}));
         fireEvent.click(screen.getAllByText('weather.workspace.tomorrowDay')[0]);
         fireEvent.click(screen.getByText('weather.workspace.times.custom'));
         fireEvent.click(screen.getByRole('button', {name: 'weather.preflight.useWindow'}));

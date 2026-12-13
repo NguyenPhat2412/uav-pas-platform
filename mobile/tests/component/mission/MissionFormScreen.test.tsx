@@ -121,7 +121,13 @@ describe('MissionFormScreen', () => {
         await waitFor(() => expect(router.back).toHaveBeenCalled());
     });
 
-    test('edit screen shows loader and error states', () => {
+    test('edit screen shows loader, error, and invalid-id states', () => {
+        nav.params = {};
+        const invalid = renderWithProviders(<MissionEditScreen/>);
+        fireEvent.click(screen.getByRole('button', {name: /quay lại/i}));
+        invalid.unmount();
+
+        nav.params = {id: '42'};
         h.detail = loading();
         const {unmount} = renderWithProviders(<MissionEditScreen/>);
         unmount();

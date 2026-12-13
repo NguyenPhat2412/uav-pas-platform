@@ -112,9 +112,6 @@ export function CustomerShopHeroBanner() {
                         <h2 className="m-0 line-clamp-2 text-base font-semibold text-slate-900">
                             {t('marketplaceShop.projectBannerTitle')}
                         </h2>
-                        <p className="m-0 text-[13px] leading-snug text-slate-600">
-                            {t('marketplaceShop.projectBannerDesc')}
-                        </p>
                     </div>
                 </div>
                 <Link

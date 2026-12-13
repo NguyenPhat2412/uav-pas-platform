@@ -2,19 +2,19 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
-import {AlertCircle, Bell, CheckCheck, CheckCircle2, Clock, Info, Search, ShieldAlert} from 'lucide-react';
-import {Alert, Badge, type BadgeProps, Button, Card, FormField, Input, Select, Spinner} from '@/components/ui';
+import {AlertCircle, Bell, Check, CheckCheck, CheckCircle2, Info, Search, ShieldAlert} from 'lucide-react';
+import {Alert, Button, FormField, Input, Select, Spinner} from '@/components/ui';
 import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
 import {useNotifications} from '@/hooks/useNotifications';
 import {OperationsPage} from '@/components/layout/OperationsPage';
 import {useI18n} from '@/providers/I18nContext';
 import {UserNotificationPreferencesCard} from '@/components/notification/policy/UserNotificationPreferencesCard';
 
-const typeTone: Record<string, { icon: typeof Info; variant: NonNullable<BadgeProps['variant']> }> = {
-    ALERT: {icon: ShieldAlert, variant: 'error'},
-    WARNING: {icon: AlertCircle, variant: 'warning'},
-    SUCCESS: {icon: CheckCircle2, variant: 'success'},
-    INFO: {icon: Info, variant: 'secondary'},
+const typeTone: Record<string, { icon: typeof Info; cls: string }> = {
+    ALERT: {icon: ShieldAlert, cls: 'border-danger/25 bg-danger/10 text-danger'},
+    WARNING: {icon: AlertCircle, cls: 'border-border bg-slate-100 text-foreground'},
+    SUCCESS: {icon: CheckCircle2, cls: 'border-slate-900 bg-slate-900 text-white'},
+    INFO: {icon: Info, cls: 'border-border bg-slate-100 text-muted'},
 };
 
 export default function NotificationsPage() {
@@ -32,11 +32,13 @@ export default function NotificationsPage() {
         return true;
     });
 
+    const markAllLabel = t('opsMissions.notifications.markAll', {count: unreadCount});
+
     return (
         <OperationsPage permission={null} activeResource="notifications">
             <div className="space-y-4">
                 <UserNotificationPreferencesCard/>
-                <Card className="flex flex-col gap-3 p-3.5 lg:flex-row lg:items-end">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                     <FormField id="ops-notif-search" label={t('opsMissions.notifications.searchLabel')} optional={false} className="min-w-[200px] flex-1">
                         <Input
                             id="ops-notif-search"
@@ -45,15 +47,15 @@ export default function NotificationsPage() {
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
                             leftIcon={<Search size={16} aria-hidden="true"/>}
-                            className="h-9 text-[13px]"
+                            className="h-[2.25rem] text-[0.8125rem]"
                         />
                     </FormField>
-                    <FormField id="ops-notif-type" label={t('opsMissions.notifications.col.type')} optional={false} className="w-full sm:w-52 lg:shrink-0">
+                    <FormField id="ops-notif-type" label={t('opsMissions.notifications.col.type')} optional={false} className="w-full sm:w-[13rem] lg:shrink-0">
                         <Select
                             id="ops-notif-type"
                             value={filterType}
                             onChange={e => setFilterType(e.target.value)}
-                            className="h-9 text-[13px]"
+                            className="h-[2.25rem] text-[0.8125rem]"
                         >
                             {['ALL', 'ALERT', 'WARNING', 'INFO', 'SUCCESS'].map(id => (
                                 <option key={id} value={id}>{t(`opsMissions.notifications.filter.${id}`)}</option>
@@ -61,22 +63,21 @@ export default function NotificationsPage() {
                         </Select>
                     </FormField>
                     {unreadCount > 0 && (
-                        <Button
+                        <button
                             type="button"
-                            variant="secondary"
-                            size="sm"
                             onClick={markAllRead}
                             disabled={busy || loading}
-                            leftIcon={<CheckCheck size={16} aria-hidden="true"/>}
-                            className="shrink-0 text-xs font-bold"
+                            title={markAllLabel}
+                            aria-label={markAllLabel}
+                            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-transparent text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-900/[0.04] hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            {t('opsMissions.notifications.markAll', {count: unreadCount})}
-                        </Button>
+                            <CheckCheck size={16} aria-hidden="true"/>
+                        </button>
                     )}
-                </Card>
+                </div>
 
                 {error && (
-                    <Alert variant="error" className="text-[13px]">
+                    <Alert variant="error" className="text-[0.8125rem]">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <span>{error}</span>
                             <Button type="button" variant="ghost" size="sm" onClick={reload} className="h-7 px-2 text-xs font-bold">
@@ -86,18 +87,23 @@ export default function NotificationsPage() {
                     </Alert>
                 )}
 
-                <Card className="overflow-x-auto" tabIndex={0} aria-label={t('opsMissions.notifications.title')}>
-                    <table className="w-full min-w-[820px] border-separate border-spacing-0 text-sm">
+                <div className="max-h-[calc(100dvh-280px)] overflow-auto bg-transparent" tabIndex={0} aria-label={t('opsMissions.notifications.title')}>
+                    <table className="w-full min-w-[760px] border-separate border-spacing-0 bg-transparent text-sm">
                         <thead>
                         <tr>
                             {(['type', 'title', 'message', 'time', 'status'] as const).map(col => (
-                                <th key={col} className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold text-slate-500">
+                                <th
+                                    key={col}
+                                    className={`sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.5rem] text-[0.6875rem] font-semibold text-muted ${
+                                        col === 'type' ? 'w-14 text-center' : col === 'status' ? 'w-16 text-right' : 'text-left'
+                                    }`}
+                                >
                                     {t(`opsMissions.notifications.col.${col}`)}
                                 </th>
                             ))}
                         </tr>
                         </thead>
-                        <tbody className="divide-y divide-border">
+                        <tbody className="divide-y divide-border/70">
                         {loading ? (
                             <tr>
                                 <td colSpan={5} className="px-4 py-10 text-center">
@@ -115,15 +121,20 @@ export default function NotificationsPage() {
                             filtered.map(item => {
                                 const tone = typeTone[item.type] ?? typeTone.INFO;
                                 const Icon = tone.icon;
+                                const typeText = t(`opsMissions.notifications.filter.${item.type}`);
                                 const targetHref = resolveNotificationClickHref('operations', item);
                                 return (
-                                    <tr key={item.id} className={item.isRead ? 'transition-colors hover:bg-slate-50/70' : 'bg-uav-red-light/40 transition-colors hover:bg-uav-red-light/70'}>
-                                        <td className="whitespace-nowrap px-4 py-3 align-top">
-                                            <Badge variant={tone.variant} size="sm" icon={<Icon size={12} aria-hidden="true"/>}>
-                                                {t(`opsMissions.notifications.filter.${item.type}`)}
-                                            </Badge>
+                                    <tr key={item.id} className={item.isRead ? 'transition-colors hover:bg-slate-900/[0.03]' : 'bg-uav-red-light/40 transition-colors hover:bg-uav-red-light/70'}>
+                                        <td className="px-3 py-2.5 text-center align-middle">
+                                            <span
+                                                title={typeText}
+                                                aria-label={typeText}
+                                                className={`inline-flex h-7 w-7 items-center justify-center rounded-control border ${tone.cls}`}
+                                            >
+                                                <Icon size={14} aria-hidden="true"/>
+                                            </span>
                                         </td>
-                                        <td className={`px-4 py-3 align-top ${item.isRead ? 'font-medium text-slate-700' : 'font-bold text-slate-900'}`}>
+                                        <td className={`px-[0.75rem] py-[0.625rem] align-middle text-[0.8125rem] ${item.isRead ? 'font-medium text-foreground/80' : 'font-semibold text-foreground'}`}>
                                             {targetHref ? (
                                                 <Link
                                                     href={targetHref}
@@ -136,30 +147,32 @@ export default function NotificationsPage() {
                                                 item.title
                                             )}
                                         </td>
-                                        <td className="max-w-[520px] px-4 py-3 align-top text-[13px] leading-relaxed text-slate-600">
+                                        <td className="max-w-[460px] truncate px-3 py-2.5 align-middle text-xs text-slate-600" title={item.message}>
                                             {item.message}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3 align-top text-xs tabular-nums text-slate-500">
-                                            <span className="inline-flex items-center gap-1.5">
-                                                <Clock size={12} aria-hidden="true"/>
-                                                {formatDate(item.createdAt, {dateStyle: 'short', timeStyle: 'medium'})}
-                                            </span>
+                                        <td className="whitespace-nowrap px-3 py-2.5 align-middle text-xs tabular-nums text-slate-500">
+                                            {formatDate(item.createdAt, {dateStyle: 'short', timeStyle: 'short'})}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3 align-top">
+                                        <td className="whitespace-nowrap px-3 py-2.5 text-right align-middle">
                                             {item.isRead ? (
-                                                <Badge variant="default" size="sm">{t('opsMissions.notifications.read')}</Badge>
+                                                <span
+                                                    title={t('opsMissions.notifications.read')}
+                                                    aria-label={t('opsMissions.notifications.read')}
+                                                    className="inline-flex h-8 w-8 items-center justify-center text-slate-400"
+                                                >
+                                                    <CheckCheck size={14} aria-hidden="true"/>
+                                                </span>
                                             ) : (
-                                                <Button
+                                                <button
                                                     type="button"
-                                                    variant="outline"
-                                                    size="sm"
                                                     disabled={busy}
                                                     onClick={() => markOneRead(item.id)}
-                                                    className="h-7 px-2.5 text-xs font-semibold text-primary"
-                                                    leftIcon={<span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true"/>}
+                                                    title={t('opsMissions.notifications.markOne')}
+                                                    aria-label={t('opsMissions.notifications.markOne')}
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-primary/25 bg-uav-red-light text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
                                                 >
-                                                    {t('opsMissions.notifications.markOne')}
-                                                </Button>
+                                                    <Check size={14} aria-hidden="true"/>
+                                                </button>
                                             )}
                                         </td>
                                     </tr>
@@ -168,7 +181,7 @@ export default function NotificationsPage() {
                         )}
                         </tbody>
                     </table>
-                </Card>
+                </div>
             </div>
         </OperationsPage>
     );

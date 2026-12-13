@@ -7,8 +7,6 @@ import {
     CircleHelp,
     Crown,
     LayoutDashboard,
-    PanelLeftClose,
-    PanelLeftOpen,
     Plane,
     ReceiptText,
     Store,
@@ -67,7 +65,7 @@ export function CustomerNavSidebar({
     const {user} = useAuth();
     const quotaQuery = useMyQuota();
     const counts = useSidebarCounts();
-    const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, rail, navList} = sidebar;
+    const {open, setOpen, railCollapsed, rail, navList} = sidebar;
     const {openGroups, toggleGroup} = useFoldedNavGroups('uav_customer_nav_open_groups', activeNav?.group);
     const flyout = useCollapsedNavFlyout(railCollapsed);
 
@@ -109,7 +107,6 @@ export function CustomerNavSidebar({
         ) : null;
 
     const brandLabel = `UAV PAS · ${t('shell.customerTitle')}`;
-    const toggleLabel = `${railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')} (${shortcut})`;
 
     return (
         <>
@@ -117,58 +114,43 @@ export function CustomerNavSidebar({
                 ref={rail}
                 id="customer-navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col border-r border-border bg-card py-2.5 transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[64px] px-1.5' : 'w-[min(280px,85vw)] px-2.5 lg:w-[220px]',
-                    open ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
+                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col bg-[var(--uav-sidebar-bg)] py-[0.625rem] text-white transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
+                    railCollapsed ? 'w-[3.75rem] px-[0.375rem]' : 'w-[min(16.5rem,85vw)] px-[0.625rem] lg:w-[14rem]',
+                    open ? 'translate-x-0 shadow-2xl' : 'invisible pointer-events-none -translate-x-full lg:visible lg:pointer-events-auto lg:translate-x-0',
                 )}
             >
-                <div className={cn('mb-2 flex items-center border-b border-slate-100 pb-2', railCollapsed ? 'flex-col justify-center gap-1.5' : 'justify-between gap-1.5')}>
+                <div className={cn('mb-[0.5rem] flex items-center border-b border-white/10 pb-[0.5rem]', railCollapsed ? 'flex-col justify-center gap-[0.375rem]' : 'justify-between gap-[0.375rem]')}>
                     <Link
                         href="/customer/dashboard"
-                        className={cn('flex min-w-0 items-center gap-2 text-foreground', railCollapsed && 'justify-center')}
+                        className={cn('flex min-w-0 items-center gap-[0.5rem] text-white', railCollapsed && 'justify-center')}
                         onClick={() => setOpen(false)}
                         aria-label="UAV PAS"
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('customer-brand', brandLabel)}
                     >
-                        <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-rose-100 bg-white p-0.5 shadow-xs">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="h-[26px] w-[26px] object-contain"/>
+                        <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-control bg-white p-[0.125rem] shadow-xs">
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={24} height={24} className="h-[1.5rem] w-[1.5rem] object-contain"/>
                         </span>
                         {!railCollapsed && (
                             <span className="flex flex-col truncate leading-tight">
-                                <strong className="truncate text-[13.5px] font-bold text-slate-800">UAV PAS</strong>
-                                <small className="truncate text-[10.5px] font-medium text-slate-500">{t('shell.customerTitle')}</small>
+                                <strong className="truncate text-[0.8125rem] font-bold text-white">UAV PAS</strong>
+                                <small className="truncate text-[0.6875rem] font-medium text-white/75">{t('shell.customerTitle')}</small>
                             </span>
                         )}
                     </Link>
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
-                        className="hidden h-7 w-7 shrink-0 rounded-lg border-[#ab2523]/20 bg-[#ab2523]/5 p-0 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 hover:text-[#ab2523] lg:inline-flex"
-                        onClick={toggleCollapsed}
-                        aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
-                        aria-keyshortcuts="Control+B Meta+B"
-                        title={railCollapsed ? undefined : toggleLabel}
-                        {...flyout.tooltipTriggerProps('customer-toggle', toggleLabel)}
-                    >
-                        {railCollapsed ? <PanelLeftOpen size={14}/> : <PanelLeftClose size={14}/>}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="rail-close inline-flex h-8 w-8 shrink-0 rounded-lg border-border p-0 text-slate-600 hover:bg-slate-100 lg:hidden"
+                        className="rail-close inline-flex h-[2rem] w-[2rem] shrink-0 rounded-control border-0 bg-transparent p-0 text-white/85 hover:bg-white/10 lg:hidden"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
-                        <X size={16}/>
+                        <X size={15}/>
                     </Button>
                 </div>
-                <div className="mb-2 space-y-2 border-b border-slate-100 pb-2.5 md:hidden">
-                    <PortalSwitcher currentPortal="customer" variant="drawer"/>
-                    <HeaderSearch variant="drawer" items={searchItems}/>
-                    <LanguageSwitcher variant="compact" className="sm:hidden"/>
+                <div className="mb-[0.5rem] border-b border-white/10 pb-[0.625rem] md:hidden">
+                    <HeaderSearch variant="drawer" tone="dark" items={searchItems}/>
                 </div>
                 <nav ref={navList} aria-label={t('shell.customerSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-1.5' : 'gap-0.5')}>
                     {CUSTOMER_SIDEBAR_GROUPS.map(group => {
@@ -242,6 +224,10 @@ export function CustomerNavSidebar({
                         );
                     })}
                 </nav>
+                <div className="mt-2 shrink-0 space-y-1.5 border-t border-white/10 pt-2">
+                    <PortalSwitcher currentPortal="customer" variant="sidebar" collapsed={railCollapsed}/>
+                    <LanguageSwitcher tone="dark" placement="up" align="left" iconOnly={railCollapsed} className="w-full"/>
+                </div>
                 <CollapsedNavFlyoutPortal controller={flyout} onNavigate={() => setOpen(false)}/>
             </aside>
             {open && (

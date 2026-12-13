@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import {AlertTriangle, Bell, ChevronRight, CircleAlert, Info} from 'lucide-react';
+import {AlertTriangle, ChevronRight, CircleAlert, Info, ShieldAlert} from 'lucide-react';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {useI18n} from '@/providers/I18nContext';
 import {useDropdownMenu} from '@/hooks/useDropdownMenu';
 import {useAdminAnalytics} from '@/hooks/useAdminDashboard';
@@ -21,7 +22,8 @@ const alertStyles = {
 };
 
 /** Bell in the admin top bar; operational alerts open in a popover instead of taking space on the dashboard. */
-export function AdminAlertsPopover() {
+export function AdminAlertsPopover({tone = 'light'}: { tone?: 'light' | 'dark' } = {}) {
+    const isDark = tone === 'dark';
     const {t} = useI18n();
     const analyticsAlerts = useAdminAnalytics(30).data?.alerts ?? [];
     // Alert center (GET /api/v1/admin/alerts): top critical/warning items join the analytics alerts.
@@ -57,8 +59,10 @@ export function AdminAlertsPopover() {
                 ref={trigger}
                 type="button"
                 className={cn(
-                    'relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border transition-colors',
-                    'border-border bg-card text-slate-600 hover:bg-slate-100'
+                    'relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border-0 transition-colors',
+                    isDark
+                        ? 'bg-transparent text-white/85 hover:bg-white/12 hover:text-white'
+                        : 'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 )}
                 aria-haspopup="dialog"
                 aria-expanded={open}
@@ -67,7 +71,7 @@ export function AdminAlertsPopover() {
                 title={label}
                 onClick={() => setOpen(value => !value)}
             >
-                <Bell size={17} aria-hidden="true"/>
+                <ShieldAlert size={17} aria-hidden="true"/>
                 {alerts.length > 0 && (
                     <span className={cn('absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold whitespace-nowrap text-white', urgent ? 'bg-danger' : 'bg-amber-500')}>
                         {alerts.length}
@@ -93,10 +97,17 @@ export function AdminAlertsPopover() {
                                     <li key={alert.code} className={cn('flex items-start gap-3 border-l-[3px] px-4 py-3 text-[13px] text-slate-800 hover:bg-slate-50', (alertStyles[alert.level] ?? alertStyles.info).stripe)}>
                                         <Icon size={16} className={cn('mt-0.5 shrink-0', (alertStyles[alert.level] ?? alertStyles.info).icon)} aria-hidden="true"/>
                                         <span className="flex-1">{message(alert)}</span>
-                                        <Link href={alert.href} onClick={close}
-                                              className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
-                                            {t('admin.analytics.resolve')}<ChevronRight size={13} aria-hidden="true"/>
-                                        </Link>
+                                        {alert.href.startsWith('/admin') ? (
+                                            <Link href={alert.href} onClick={close}
+                                                  className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
+                                                {t('admin.analytics.resolve')}<ChevronRight size={13} aria-hidden="true"/>
+                                            </Link>
+                                        ) : (
+                                            <a href={resolvePortalHref(alert.href)} onClick={close}
+                                               className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
+                                                {t('admin.analytics.resolve')}<ChevronRight size={13} aria-hidden="true"/>
+                                            </a>
+                                        )}
                                     </li>
                                 );
                             })}

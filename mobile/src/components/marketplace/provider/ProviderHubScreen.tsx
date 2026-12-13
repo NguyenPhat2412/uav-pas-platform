@@ -17,13 +17,14 @@ import {
 import {
     AppText,
     Badge,
-    Button,
     Card,
+    ErrorState,
     GlassSurface,
     LoadingState,
     Screen,
     SectionTitle,
 } from '@/components/ui';
+import {ProviderOnboardingWelcome} from '@/components/marketplace/provider/ProviderOnboardingWelcome';
 import {
     useMyProviderFleet,
     useMyProviderListings,
@@ -35,6 +36,7 @@ import {
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {useI18n} from '@/providers/I18nContext';
 import {
+    extractActionableError,
     formatVndCompact,
     verificationStatusLabel,
 } from '@/shared/forms/marketplace-forms';
@@ -83,15 +85,15 @@ export function ProviderHubScreen() {
     const router = useRouter();
     const {platformFeeRate} = useSiteInfo();
     const profileQuery = useMyProviderProfile();
-    const listingsQuery = useMyProviderListings();
-    const fleetQuery = useMyProviderFleet();
-    const pilotsQuery = useMyProviderPilots();
-    const ordersQuery = useProviderOrders();
-    const walletQuery = useMyProviderWallet();
-    const [pullRefreshing, setPullRefreshing] = useState(false);
-
     const profile = profileQuery.data;
     const hasProfile = Boolean(profile?.displayName);
+    const listingsQuery = useMyProviderListings(hasProfile);
+    const fleetQuery = useMyProviderFleet(hasProfile);
+    const pilotsQuery = useMyProviderPilots(hasProfile);
+    const ordersQuery = useProviderOrders(hasProfile);
+    const walletQuery = useMyProviderWallet(hasProfile);
+    const [pullRefreshing, setPullRefreshing] = useState(false);
+
     const listings = listingsQuery.data ?? [];
     const uavCount = (fleetQuery.data?.uavs.length ?? 0) + (fleetQuery.data?.equipment.length ?? 0);
     const pilotCount = pilotsQuery.data?.length ?? 0;
@@ -114,6 +116,7 @@ export function ProviderHubScreen() {
                 profileQuery.refetch(),
                 listingsQuery.refetch(),
                 fleetQuery.refetch(),
+                pilotsQuery.refetch(),
                 ordersQuery.refetch(),
                 walletQuery.refetch(),
             ]);
@@ -130,6 +133,18 @@ export function ProviderHubScreen() {
         );
     }
 
+    if (profileQuery.isError && !profile) {
+        return (
+            <Screen>
+                <ErrorState
+                    message={extractActionableError(profileQuery.error, t('mobile.provider.saveError'))}
+                    retryLabel={t('common.retry')}
+                    onRetry={() => void profileQuery.refetch()}
+                />
+            </Screen>
+        );
+    }
+
     const feePercent = Math.round((wallet?.platformFeeRate ?? platformFeeRate) * 100);
     const statusTone =
         profile?.verificationStatus === 'VERIFIED'
@@ -141,27 +156,9 @@ export function ProviderHubScreen() {
     if (!hasProfile) {
         return (
             <Screen onRefresh={() => void handleRefresh()} refreshing={pullRefreshing}>
-                <GlassSurface style={styles.heroGlass} fallback={styles.heroFallback}>
-                    <View style={styles.topRow}>
-                        <View style={styles.heroIcon}>
-                            <Building2 size={22} color={colors.primary}/>
-                        </View>
-                        <View style={styles.flex}>
-                            <AppText variant="heading">{t('mobile.provider.hubEntry')}</AppText>
-                            <Badge
-                                icon={ShieldCheck}
-                                label={verificationStatusLabel(profile?.verificationStatus)}
-                                background={statusTone.bg}
-                                color={statusTone.fg}
-                            />
-                        </View>
-                    </View>
-                    <Button
-                        icon={FileCheck2}
-                        label={t('mobile.provider.menuOnboarding')}
-                        onPress={() => router.push('/customer/provider/onboarding')}
-                    />
-                </GlassSurface>
+                <ProviderOnboardingWelcome
+                    onStart={() => router.push('/customer/provider/onboarding?start=1')}
+                />
             </Screen>
         );
     }
@@ -184,7 +181,9 @@ export function ProviderHubScreen() {
                                 background={statusTone.bg}
                                 color={statusTone.fg}
                             />
-                            <AppText variant="caption">{feePercent}%</AppText>
+                            <AppText variant="caption">
+                                {t('mobile.sync.platformFeeLabel')} {feePercent}%
+                            </AppText>
                         </View>
                     </View>
                 </View>

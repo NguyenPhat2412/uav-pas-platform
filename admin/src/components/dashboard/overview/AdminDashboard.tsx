@@ -41,7 +41,7 @@ export function Dashboard() {
                 href="/admin/audit-logs" className="text-[13px] font-bold text-primary hover:underline">{t('admin.dashboard.audit.viewAll')}</Link>
             </header>
             {audit.data?.content.length ?
-                <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.dashboard.audit.title')}>
+                <div className="max-h-[360px] overflow-auto" tabIndex={0} aria-label={t('admin.dashboard.audit.title')}>
                     <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
                         <thead>
                         <tr>

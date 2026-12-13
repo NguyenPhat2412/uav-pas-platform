@@ -63,8 +63,8 @@ export function AuditLogs() {
                          cellTitle={(row, hour, value) => t('admin.audit.heatmapCell', {day: weekdays[row], hour, count: value})}/>
             </div>
         </section>}
-        <div className="min-w-0 overflow-hidden rounded-panel border border-border bg-card">
-            <form className="grid grid-cols-1 items-end gap-2.5 border-b border-border px-4 py-3.5 sm:grid-cols-2 lg:grid-cols-[minmax(150px,1.2fr)_repeat(2,minmax(130px,1fr))_repeat(2,minmax(130px,0.9fr))_auto]" onSubmit={apply} aria-label={t('admin.audit.filtersLabel')}>
+        <div className="min-w-0 overflow-hidden bg-transparent">
+            <form className="grid grid-cols-1 items-end gap-2.5 pb-4 sm:grid-cols-2 lg:grid-cols-[minmax(150px,1.2fr)_repeat(2,minmax(130px,1fr))_repeat(2,minmax(130px,0.9fr))_auto]" onSubmit={apply} aria-label={t('admin.audit.filtersLabel')}>
                 <label className="flex flex-col gap-1 text-xs font-semibold text-muted">{t('admin.audit.filter.actor')}<input className={filterInputClass} type="search" value={draft.actor} onChange={set('actor')}
                                                             placeholder={t('admin.audit.filter.actorPlaceholder')}/></label>
                 <label className="flex flex-col gap-1 text-xs font-semibold text-muted">{t('admin.audit.filter.action')}<select className={filterInputClass} value={draft.action} onChange={set('action')}>
@@ -85,19 +85,19 @@ export function AuditLogs() {
                 </div>
             </form>
             <QueryState query={q}>{q.data?.content.length ? <>
-                <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.audit.table')}>
-                    <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
+                <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('admin.audit.table')}>
+                    <table className="w-full min-w-[560px] border-separate border-spacing-0 bg-transparent text-sm">
                         <thead>
                         <tr>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.time')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.actor')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.action')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.entity')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.id')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.details')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.time')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.actor')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.action')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.entity')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.id')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.auditTable.details')}</th>
                         </tr>
                         </thead>
-                        <tbody className="divide-y divide-border">{q.data.content.map(log => <tr key={log.id} className="transition-colors hover:bg-background">
+                        <tbody className="divide-y divide-border/70">{q.data.content.map(log => <tr key={log.id} className="transition-colors hover:bg-slate-900/[0.03]">
                             <td data-label={t('admin.auditTable.time')} className="px-4 py-3.5 align-top text-foreground">
                                 <time dateTime={log.createdAt}>{formatDate(log.createdAt)}</time>
                             </td>

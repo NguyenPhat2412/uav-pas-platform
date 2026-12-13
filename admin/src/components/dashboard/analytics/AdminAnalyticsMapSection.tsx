@@ -17,6 +17,7 @@ import {displayLabel} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 import type {AdminAnalytics as Analytics} from '@/types/admin';
 import {cn} from '@/lib/utils';
+import {resolvePortalHref} from '@/utils/auth-entry';
 
 const MissionMap = dynamic(
     () => import('@/components/dashboard/overview/MissionMap').then(m => m.MissionMap),
@@ -180,9 +181,9 @@ export function AdminAnalyticsMapSection({
                                         ({activeMissionPoint.latitude.toFixed(4)}, {activeMissionPoint.longitude.toFixed(4)})
                                     </span>
                                 </div>
-                                <Link href="/operations/dispatch/missions" className="font-bold text-primary hover:underline">
+                                <a href={resolvePortalHref('/operations/dispatch/missions')} className="font-bold text-primary hover:underline">
                                     Điều phối nhiệm vụ →
-                                </Link>
+                                </a>
                             </div>
                         )}
                     </div>

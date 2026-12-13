@@ -93,11 +93,11 @@ export function GoogleDriveOAuthSetupBox({
                                 variant="outline"
                                 size="sm"
                                 onClick={() => void copyRedirectUri()}
-                                leftIcon={copiedRedirect ? <Check size={13} /> : <Copy size={13} />}
+                                aria-label={copiedRedirect ? t('adminInfra.storage.pool.copied') : t('adminInfra.storage.pool.copy')}
+                                title={copiedRedirect ? t('adminInfra.storage.pool.copied') : t('adminInfra.storage.pool.copy')}
+                                className="h-8 w-8 shrink-0 px-0"
                             >
-                                {copiedRedirect
-                                    ? t('adminInfra.storage.pool.copied')
-                                    : t('adminInfra.storage.pool.copy')}
+                                {copiedRedirect ? <Check size={13} aria-hidden="true"/> : <Copy size={13} aria-hidden="true"/>}
                             </Button>
                         </div>
                     </div>

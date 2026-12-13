@@ -1,29 +1,15 @@
 'use client';
 
 import {useState} from 'react';
-import {
-    AlertCircle,
-    ArrowLeft,
-    ArrowRight,
-    CheckCircle2,
-    Landmark,
-    MapPin,
-    Phone,
-    ShieldCheck,
-} from 'lucide-react';
-import {Drawer, Metadata} from '@/components/data/Drawer';
+import {AlertCircle, ArrowLeft, ArrowRight, Check, Landmark, MapPin, Phone, ShieldCheck} from 'lucide-react';
+import {Drawer} from '@/components/data/Drawer';
 import {Button} from '@/components/ui';
 import {ProviderDocumentReviewList} from '@/components/marketplace/ProviderDocumentReviewList';
-import {ProviderVerificationWorkflowCard} from '@/components/marketplace/ProviderVerificationWorkflowCard';
 import {ProviderVerifyStep} from '@/components/marketplace/ProviderVerifyStep';
 import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
 import {evaluateProviderVerificationReadiness} from '@/forms/provider-verification-checklist';
 import {useI18n} from '@/providers/I18nContext';
-import type {
-    AdminProviderDocument,
-    AdminProviderProfile,
-    ProviderVerificationStatus,
-} from '@/types/marketplace.types';
+import type {AdminProviderDocument, AdminProviderProfile, ProviderVerificationStatus} from '@/types/marketplace.types';
 
 export function ProviderKycDrawer({
     provider,
@@ -60,12 +46,9 @@ export function ProviderKycDrawer({
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const readiness = evaluateProviderVerificationReadiness(provider);
     const steps = [
-        {num: 1 as const, title: t('adminCommerce.marketplace.providers.review.step1'), done: readiness.bankInfoOk,
-            meta: t(readiness.bankInfoOk ? 'adminCommerce.marketplace.providers.review.bankOk' : 'adminCommerce.marketplace.providers.review.bankMissingShort')},
-        {num: 2 as const, title: t('adminCommerce.marketplace.providers.review.step2'), done: readiness.notApproved.length === 0,
-            meta: t('adminCommerce.marketplace.providers.review.docsMeta', {approved: readiness.requiredApproved, total: readiness.requiredTotal})},
-        {num: 3 as const, title: t('adminCommerce.marketplace.providers.review.step3'), done: provider.verificationStatus === 'VERIFIED',
-            meta: t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`)},
+        {num: 1 as const, title: t('adminCommerce.marketplace.providers.review.step1'), done: readiness.bankInfoOk, meta: t(readiness.bankInfoOk ? 'adminCommerce.marketplace.providers.review.bankOk' : 'adminCommerce.marketplace.providers.review.bankMissingShort')},
+        {num: 2 as const, title: t('adminCommerce.marketplace.providers.review.step2'), done: readiness.notApproved.length === 0, meta: t('adminCommerce.marketplace.providers.review.docsMeta', {approved: readiness.requiredApproved, total: readiness.requiredTotal})},
+        {num: 3 as const, title: t('adminCommerce.marketplace.providers.review.step3'), done: provider.verificationStatus === 'VERIFIED', meta: t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`)},
     ];
 
     const handleAppendReason = (reason: string) => {
@@ -74,167 +57,214 @@ export function ProviderKycDrawer({
         onNoteChange(trimmed ? `${trimmed} ${reason}` : reason);
     };
 
+    const profileRows: Array<{label: string; value: React.ReactNode}> = [
+        {
+            label: t('adminCommerce.marketplace.providers.account'),
+            value: <span className="font-mono">{provider.username || t('adminCommerce.marketplace.providers.platform1p')}</span>,
+        },
+        {
+            label: t('adminCommerce.marketplace.providers.area'),
+            value: (
+                <span className="inline-flex items-center gap-[0.375rem]">
+                    <MapPin size={13} aria-hidden="true" className="shrink-0 text-muted"/>
+                    <span>
+                        {provider.province} ({t('adminCommerce.marketplace.providers.radiusKm', {km: provider.serviceRadiusKm})})
+                    </span>
+                </span>
+            ),
+        },
+        {
+            label: t('adminCommerce.marketplace.providers.taxId'),
+            value: <span className="font-mono tabular-nums">{provider.taxOrIdNumber || '—'}</span>,
+        },
+        {
+            label: t('adminCommerce.marketplace.providers.flightLicense'),
+            value: <span className="font-mono tabular-nums">{provider.flightLicenseNumber || '—'}</span>,
+        },
+        {
+            label: t('adminCommerce.marketplace.providers.phone'),
+            value: provider.contactPhone ? (
+                <span className="inline-flex items-center gap-[0.375rem] tabular-nums">
+                    <Phone size={13} aria-hidden="true" className="shrink-0 text-muted"/>
+                    <span>{provider.contactPhone}</span>
+                </span>
+            ) : (
+                '—'
+            ),
+        },
+        {
+            label: t('adminCommerce.marketplace.providers.bankPayout'),
+            value: provider.bankAccountNumber ? (
+                <span className="inline-flex flex-wrap items-center gap-[0.375rem] tabular-nums">
+                    <Landmark size={13} aria-hidden="true" className="shrink-0 text-muted"/>
+                    <span>
+                        {provider.bankName} · {provider.bankAccountNumber} ({sanitizeMarketplaceText(provider.bankAccountHolder)})
+                    </span>
+                </span>
+            ) : (
+                <span className="inline-flex items-center gap-[0.375rem] font-semibold text-[#ab2523]">
+                    <AlertCircle size={13} aria-hidden="true"/>
+                    {t('adminCommerce.marketplace.providers.review.bankMissingFull')}
+                </span>
+            ),
+        },
+        {
+            label: t('adminCommerce.marketplace.providers.feeRate'),
+            value: (
+                <span className="tabular-nums">
+                    {provider.commissionRateOverride != null
+                        ? `${(Number(provider.commissionRateOverride) * 100).toFixed(1)}%`
+                        : t('adminCommerce.marketplace.providers.defaultFee', {pct: defaultFeePct})}
+                </span>
+            ),
+        },
+        {
+            label: t('adminCommerce.marketplace.providerStatus.VERIFIED'),
+            value:
+                provider.verifiedBy && provider.verifiedAt
+                    ? t('adminCommerce.marketplace.providers.verifiedInfo', {
+                          by: provider.verifiedBy,
+                          at: formatDate(provider.verifiedAt),
+                      })
+                    : t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`),
+        },
+    ];
+
     return (
         <Drawer
             wide
             title={t('adminCommerce.marketplace.providers.drawerTitle', {name: sanitizeMarketplaceText(provider.displayName)})}
             onClose={onClose}
         >
-            <ol aria-label={t('adminCommerce.marketplace.providers.review.stepsAria')} className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
-                {steps.map(s => {
-                    const current = s.num === step;
-                    return (
-                        <li key={s.num}>
-                            <button
-                                type="button"
-                                aria-current={current ? 'step' : undefined}
-                                onClick={() => setStep(s.num)}
-                                className={`flex w-full items-start gap-2 rounded-panel border p-2.5 text-left transition-colors cursor-pointer ${
-                                    current ? 'border-primary bg-[var(--uav-color-primary-light)]' : 'border-border bg-card hover:bg-surface-container-low'
-                                }`}
-                            >
-                                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-[11px] font-bold ${
-                                    current ? 'bg-primary text-white' : s.done ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500'
-                                }`}>
-                                    {s.done && !current ? <CheckCircle2 size={13} aria-hidden="true"/> : s.num}
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="block text-[10.5px] text-muted">{t('adminCommerce.marketplace.providers.review.stepLabel', {n: s.num})}</span>
-                                    <strong className="block text-xs font-semibold text-on-surface">{s.title}</strong>
-                                    <span className="block truncate text-[11px] text-muted tabular-nums">{s.meta}</span>
-                                </span>
-                            </button>
-                        </li>
-                    );
-                })}
-            </ol>
-
-            {step === 1 && <ProviderVerificationWorkflowCard activeStatus={provider.verificationStatus} compact/>}
-            {step === 1 && (
-            <section className="space-y-3">
-                <h3 className="m-0 flex items-center gap-2 text-sm font-semibold text-on-surface">
-                    <ShieldCheck size={16} className="text-primary" aria-hidden="true"/>
-                    {t('adminCommerce.marketplace.providers.sectionProfile')}
-                </h3>
-                <Metadata
-                    items={[
-                        [
-                            t('adminCommerce.marketplace.providers.account'),
-                            provider.username || t('adminCommerce.marketplace.providers.platform1p'),
-                        ],
-                        [
-                            t('adminCommerce.marketplace.providers.area'),
-                            <span key="area" className="inline-flex items-center gap-1">
-                                <MapPin size={13} aria-hidden="true" className="text-muted"/>
-                                {provider.province} ({t('adminCommerce.marketplace.providers.radiusKm', {km: provider.serviceRadiusKm})})
-                            </span>,
-                        ],
-                        [t('adminCommerce.marketplace.providers.taxId'), provider.taxOrIdNumber || '—'],
-                        [t('adminCommerce.marketplace.providers.flightLicense'), provider.flightLicenseNumber || '—'],
-                        [
-                            t('adminCommerce.marketplace.providers.phone'),
-                            provider.contactPhone ? (
-                                <span key="phone" className="inline-flex items-center gap-1 tabular-nums">
-                                    <Phone size={13} aria-hidden="true" className="text-muted"/>
-                                    {provider.contactPhone}
-                                </span>
-                            ) : (
-                                '—'
-                            ),
-                        ],
-                        [
-                            t('adminCommerce.marketplace.providers.bankPayout'),
-                            provider.bankAccountNumber ? (
-                                <span key="bank" className="inline-flex flex-wrap items-center gap-1.5 tabular-nums">
-                                    <Landmark size={13} aria-hidden="true" className="text-muted"/>
-                                    <span>
-                                        {provider.bankName} · {provider.bankAccountNumber} ({sanitizeMarketplaceText(provider.bankAccountHolder)})
-                                    </span>
-                                </span>
-                            ) : (
-                                <span key="bank-missing" className="inline-flex items-center gap-1 font-semibold text-danger">
-                                    <AlertCircle size={13} aria-hidden="true"/>
-                                    {t('adminCommerce.marketplace.providers.review.bankMissingFull')}
-                                </span>
-                            ),
-                        ],
-                        [
-                            t('adminCommerce.marketplace.providers.feeRate'),
-                            <span key="fee" className="inline-flex items-center gap-1.5 tabular-nums">
-                                <span>
-                                    {provider.commissionRateOverride != null
-                                        ? `${(Number(provider.commissionRateOverride) * 100).toFixed(1)}%`
-                                        : t('adminCommerce.marketplace.providers.defaultFee', {pct: defaultFeePct})}
-                                </span>
-                            </span>,
-                        ],
-                        [
-                            t('adminCommerce.marketplace.providerStatus.VERIFIED'),
-                            provider.verifiedBy && provider.verifiedAt
-                                ? t('adminCommerce.marketplace.providers.verifiedInfo', {
-                                      by: provider.verifiedBy,
-                                      at: formatDate(provider.verifiedAt),
-                                  })
-                                : t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`),
-                        ],
-                    ]}
-                />
-                {provider.bio && (
-                    <p className="m-0 rounded-panel border border-border bg-slate-50/70 p-3 text-xs text-muted">
-                        {sanitizeMarketplaceText(provider.bio)}
-                    </p>
-                )}
-            </section>
-            )}
-
-            {step === 2 && (
-                <ProviderDocumentReviewList
-                    provider={provider}
-                    canModerate={canModerate}
-                    isModeratingDoc={isModeratingDoc}
-                    error={error}
-                    onOpenDoc={onOpenDoc}
-                    onModerateDoc={onModerateDoc}
-                    onAppendReason={handleAppendReason}
-                />
-            )}
-
-            {step === 3 && (
-                <ProviderVerifyStep
-                    status={provider.verificationStatus}
-                    readiness={readiness}
-                    noteValue={noteValue}
-                    feeValue={feeValue}
-                    canModerate={canModerate}
-                    isPending={isPending}
-                    error={error}
-                    onNoteChange={onNoteChange}
-                    onFeeChange={onFeeChange}
-                    onModerate={onModerate}
-                />
-            )}
-
-            <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={step === 1}
-                    leftIcon={<ArrowLeft size={14} aria-hidden="true"/>}
-                    onClick={() => setStep(prev => (prev > 1 ? (prev - 1) as 1 | 2 : prev))}
+            <div className="space-y-[1.25rem]">
+                <ol
+                    aria-label={t('adminCommerce.marketplace.providers.review.stepsAria')}
+                    className="m-0 flex flex-col list-none items-stretch gap-[0.5rem] p-0 sm:flex-row sm:items-center"
                 >
-                    {t('adminCommerce.marketplace.providers.review.back')}
-                </Button>
-                {step < 3 && (
+                    {steps.map((s, idx) => {
+                        const current = s.num === step;
+                        const pillCls = current
+                            ? 'border-[#ab2523] bg-[#ab2523] text-white shadow-xs'
+                            : s.done
+                              ? 'border-[#ab2523]/25 bg-[#fdf2f2] text-[#8c1715] hover:bg-[#fce5e5]'
+                              : 'border-border bg-card text-foreground hover:bg-slate-50';
+                        const badgeCls = current
+                            ? 'bg-white text-[#ab2523]'
+                            : s.done
+                              ? 'bg-[#ab2523] text-white'
+                              : 'bg-slate-100 text-muted';
+                        return (
+                            <li key={s.num} className="flex min-w-0 flex-1 items-center gap-[0.5rem]">
+                                <button
+                                    type="button"
+                                    aria-current={current ? 'step' : undefined}
+                                    onClick={() => setStep(s.num)}
+                                    className={`flex min-w-0 flex-1 cursor-pointer items-center gap-[0.625rem] rounded-panel border px-[0.75rem] py-[0.625rem] text-left transition-colors ${pillCls}`}
+                                >
+                                    <span className={`flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold tabular-nums ${badgeCls}`}>
+                                        {s.done && !current ? <Check size={12} strokeWidth={3} aria-hidden="true"/> : s.num}
+                                    </span>
+                                    <span className="min-w-0">
+                                        <strong className={`block truncate text-[0.8125rem] font-semibold leading-tight ${current ? 'text-white' : s.done ? 'text-[#8c1715]' : 'text-foreground'}`}>
+                                            {s.title}
+                                        </strong>
+                                        <span className={`mt-[0.125rem] block truncate text-[0.6875rem] leading-tight tabular-nums ${current ? 'text-white/85' : s.done ? 'text-[#ab2523]/80' : 'text-muted'}`}>
+                                            {s.meta}
+                                        </span>
+                                    </span>
+                                </button>
+                                {idx < steps.length - 1 && (
+                                    <ArrowRight size={14} aria-hidden="true" className={`hidden shrink-0 sm:block ${s.done ? 'text-[#ab2523]/60' : 'text-slate-300'}`}/>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ol>
+
+                {step === 1 && (
+                    <section className="space-y-[0.75rem]">
+                        <h3 className="m-0 flex items-center gap-[0.5rem] text-[0.875rem] font-semibold text-foreground">
+                            <ShieldCheck size={15} className="text-[#ab2523]" aria-hidden="true"/>
+                            {t('adminCommerce.marketplace.providers.sectionProfile')}
+                        </h3>
+                        <div className="overflow-hidden rounded-panel border border-border bg-card">
+                            <table className="w-full border-collapse text-left text-[0.8125rem]">
+                                <tbody className="divide-y divide-border/70">
+                                    {profileRows.map(row => (
+                                        <tr key={row.label} className="transition-colors hover:bg-slate-50/60">
+                                            <th className="w-[11rem] whitespace-nowrap bg-slate-50/70 px-[0.875rem] py-[0.625rem] align-top text-[0.75rem] font-medium text-muted sm:w-[13rem]">
+                                                {row.label}
+                                            </th>
+                                            <td className="px-[0.875rem] py-[0.625rem] align-top font-semibold text-foreground break-words">
+                                                {row.value}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {provider.bio && (
+                                        <tr className="transition-colors hover:bg-slate-50/60">
+                                            <th className="w-[11rem] whitespace-nowrap bg-slate-50/70 px-[0.875rem] py-[0.625rem] align-top text-[0.75rem] font-medium text-muted sm:w-[13rem]">
+                                                Giới thiệu
+                                            </th>
+                                            <td className="px-[0.875rem] py-[0.625rem] align-top text-[0.8125rem] font-normal leading-relaxed text-muted">
+                                                {sanitizeMarketplaceText(provider.bio)}
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                )}
+
+                {step === 2 && (
+                    <ProviderDocumentReviewList
+                        provider={provider}
+                        canModerate={canModerate}
+                        isModeratingDoc={isModeratingDoc}
+                        error={error}
+                        onOpenDoc={onOpenDoc}
+                        onModerateDoc={onModerateDoc}
+                        onAppendReason={handleAppendReason}
+                    />
+                )}
+
+                {step === 3 && (
+                    <ProviderVerifyStep
+                        status={provider.verificationStatus}
+                        readiness={readiness}
+                        noteValue={noteValue}
+                        feeValue={feeValue}
+                        canModerate={canModerate}
+                        isPending={isPending}
+                        error={error}
+                        onNoteChange={onNoteChange}
+                        onFeeChange={onFeeChange}
+                        onModerate={onModerate}
+                    />
+                )}
+
+                <div className="flex items-center justify-between gap-[0.5rem] border-t border-border pt-[1rem]">
                     <Button
                         type="button"
                         size="sm"
-                        rightIcon={<ArrowRight size={14} aria-hidden="true"/>}
-                        onClick={() => setStep(prev => (prev < 3 ? (prev + 1) as 2 | 3 : prev))}
+                        variant="outline"
+                        disabled={step === 1}
+                        leftIcon={<ArrowLeft size={14} aria-hidden="true"/>}
+                        onClick={() => setStep(prev => (prev > 1 ? (prev - 1) as 1 | 2 : prev))}
                     >
-                        {t('adminCommerce.marketplace.providers.review.next')}
+                        {t('adminCommerce.marketplace.providers.review.back')}
                     </Button>
-                )}
+                    {step < 3 && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            rightIcon={<ArrowRight size={14} aria-hidden="true"/>}
+                            onClick={() => setStep(prev => (prev < 3 ? (prev + 1) as 2 | 3 : prev))}
+                        >
+                            {t('adminCommerce.marketplace.providers.review.next')}
+                        </Button>
+                    )}
+                </div>
             </div>
         </Drawer>
     );

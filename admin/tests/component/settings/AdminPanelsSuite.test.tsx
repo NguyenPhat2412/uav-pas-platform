@@ -127,7 +127,7 @@ describe('AdminTranslationsPanel', () => {
 
         // Search & namespace filter
         fireEvent.change(screen.getByPlaceholderText(/Tìm theo khóa/), {target: {value: 'hero'}});
-        fireEvent.change(screen.getByLabelText('Phân vùng Namespace'), {target: {value: 'publicSite'}});
+        fireEvent.change(screen.getByLabelText('Nhóm khóa dịch'), {target: {value: 'publicSite'}});
 
         // Open create editor, test invalid key (no dot), then valid save
         fireEvent.click(screen.getByRole('button', {name: /Thêm khóa dịch mới/}));
@@ -269,10 +269,8 @@ describe('AdminSystemHealthPanel', () => {
             expect(screen.getByText('1.4 / 4 CPU')).toBeTruthy();
         });
 
-        fireEvent.click(screen.getByRole('button', {name: /admin\.health\.refresh/}));
-        await waitFor(() => {
-            expect(fetchMock).toHaveBeenCalledTimes(2);
-        });
+        expect(screen.queryByRole('button', {name: /admin\.health\.refresh/})).toBeNull();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -423,10 +421,8 @@ describe('AuditLogs, AdminAlertCenterPage, UserFormDrawer & training-pdf-proxy',
             expect(screen.getAllByText('adminPlatform.alerts.open').length).toBe(2);
         });
 
-        fireEvent.click(screen.getByRole('button', {name: /adminPlatform\.alerts\.refresh/}));
-        await waitFor(() => {
-            expect(fetchMock).toHaveBeenCalledTimes(2);
-        });
+        expect(screen.queryByRole('button', {name: /adminPlatform\.alerts\.refresh/})).toBeNull();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it('submits UserFormDrawer and invokes onCreated & onClose', async () => {

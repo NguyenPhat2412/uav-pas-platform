@@ -419,6 +419,9 @@ class BatchCMissionExamCoverageTest {
                 .isInstanceOf(AccessDeniedException.class);
         svc.requirePermitEditor(m, auth("cust"));
         svc.requirePermitEditor(m, auth("op"));
+        assertThatThrownBy(() -> svc.requirePermitEditor(m, auth("prov")))
+                .isInstanceOf(AccessDeniedException.class);
+        m.setStatus(MissionStatus.CONFIRMED);
         svc.requirePermitEditor(m, auth("prov"));
         when(permissions.has(commander, "MISSION_CONFIRM")).thenReturn(true);
         svc.requirePermitEditor(m, commander);

@@ -4,7 +4,7 @@ import React, {useMemo, useState} from 'react';
 import {AlertTriangle, Layers, Plus, ShieldAlert, ShieldBan} from 'lucide-react';
 import {AdminPage} from '@/components/layout/AdminPage';
 import {ResourceState} from '@/components/data/ResourceState';
-import {Alert, Button, Card, CardContent, ConfirmDialog, KpiCard, MetricStrip} from '@/components/ui';
+import {Alert, Button, ConfirmDialog, KpiCard, MetricStrip} from '@/components/ui';
 import {AirspaceDraftMap, AirspaceOverviewMap} from '@/components/airspace/AirspaceMapCanvas';
 import {AirspaceZoneFormCard} from '@/components/airspace/AirspaceZoneFormCard';
 import {AirspaceZonesTableCard} from '@/components/airspace/AirspaceZonesTableCard';
@@ -82,24 +82,11 @@ function AdminAirspaceContent() {
 
     return (
         <div className="space-y-5 pb-12">
-            <Card>
-                <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                        <p className="m-0 text-sm text-slate-700">{t('airspace.admin.intro')}</p>
-                        <p className="m-0 mt-1 text-xs text-slate-500">
-                            {t('airspace.admin.summaryCounts', {
-                                total: counts.total,
-                                prohibited: counts.prohibited,
-                                restricted: counts.restricted,
-                                warning: counts.warning,
-                            })}
-                        </p>
-                    </div>
-                    <Button onClick={() => setEditingZone('create')} leftIcon={<Plus size={16} />}>
-                        {t('airspace.admin.create')}
-                    </Button>
-                </CardContent>
-            </Card>
+            <div className="flex justify-end">
+                <Button onClick={() => setEditingZone('create')} leftIcon={<Plus size={16} />}>
+                    {t('airspace.admin.create')}
+                </Button>
+            </div>
 
             <MetricStrip>
                 <KpiCard label={t('airspace.admin.filterAll')} value={counts.total} icon={<Layers size={16} />} tone="slate" />

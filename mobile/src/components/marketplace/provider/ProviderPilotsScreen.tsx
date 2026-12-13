@@ -28,7 +28,8 @@ import {cleanEntityName} from '@/utils/clean-text';
 import {colors, spacing} from '@/styles/tokens';
 
 function pilotBadgeColors(status: ProviderPilotStatus) {
-    if (status === 'IN_FLIGHT') return {bg: colors.primaryLight, fg: colors.primary};
+    if (status === 'IN_FLIGHT') return {bg: colors.slateDark, fg: colors.white};
+    if (status === 'MAINTENANCE') return {bg: colors.warningLight, fg: colors.warning};
     if (status === 'OFF_DUTY') return {bg: colors.slateLight, fg: colors.slateDark};
     return {bg: colors.primaryLight, fg: colors.primary};
 }
@@ -67,11 +68,11 @@ export function ProviderPilotsScreen() {
 
     const submitPilot = () => {
         if (!fullName.trim()) {
-            toast.show(t('mobile.provider.saveError'), 'error');
+            toast.show(t('mobile.sync.pilotNameRequired'), 'error');
             return;
         }
         if (!licenseNumber.trim()) {
-            toast.show('Vui lòng nhập số chứng chỉ điều khiển UAV của kỹ sư.', 'error');
+            toast.show(t('mobile.sync.pilotLicenseRequired'), 'error');
             return;
         }
         mutations.createPilot.mutate(
@@ -212,10 +213,12 @@ export function ProviderPilotsScreen() {
                                 <Badge
                                     label={
                                         pilot.status === 'AVAILABLE' || String(pilot.status) === 'ACTIVE'
-                                            ? t('mobile.overnight.uavStatusAvailable')
+                                            ? t('mobile.sync.pilotStatusAvailable')
                                             : pilot.status === 'IN_FLIGHT'
-                                              ? t('mobile.overnight.uavStatusInUse')
-                                              : t('mobile.overnight.uavStatusMaintenance')
+                                              ? t('mobile.sync.pilotStatusInFlight')
+                                              : pilot.status === 'MAINTENANCE'
+                                                ? t('mobile.sync.pilotStatusMaintenance')
+                                                : t('mobile.sync.pilotStatusOffDuty')
                                     }
                                     background={tone.bg}
                                     color={tone.fg}
@@ -238,29 +241,31 @@ export function ProviderPilotsScreen() {
                                     </AppText>
                                 </View>
                             ) : null}
-                            <Button
-                                size="sm"
-                                tone="ghost"
-                                icon={Trash2}
-                                loading={
-                                    mutations.deletePilot.isPending &&
-                                    mutations.deletePilot.variables === pilot.id
-                                }
-                                label={t('mobile.provider.deleteDocBtn')}
-                                onPress={() =>
-                                    confirmDestructive(t('mobile.provider.deletePilotConfirmTitle'), cleanEntityName(pilot.fullName), () =>
-                                        mutations.deletePilot.mutate(pilot.id, {
-                                            onSuccess: () =>
-                                                toast.show(t('mobile.overnight.pilotDeletedToast'), 'info'),
-                                            onError: err =>
-                                                toast.show(
-                                                    extractActionableError(err, t('mobile.provider.saveError')),
-                                                    'error',
-                                                ),
-                                        }),
-                                    )
-                                }
-                            />
+                            {pilot.status !== 'IN_FLIGHT' ? (
+                                <Button
+                                    size="sm"
+                                    tone="ghost"
+                                    icon={Trash2}
+                                    loading={
+                                        mutations.deletePilot.isPending &&
+                                        mutations.deletePilot.variables === pilot.id
+                                    }
+                                    label={t('mobile.provider.deleteDocBtn')}
+                                    onPress={() =>
+                                        confirmDestructive(t('mobile.provider.deletePilotConfirmTitle'), cleanEntityName(pilot.fullName), () =>
+                                            mutations.deletePilot.mutate(pilot.id, {
+                                                onSuccess: () =>
+                                                    toast.show(t('mobile.overnight.pilotDeletedToast'), 'info'),
+                                                onError: err =>
+                                                    toast.show(
+                                                        extractActionableError(err, t('mobile.provider.saveError')),
+                                                        'error',
+                                                    ),
+                                            }),
+                                        )
+                                    }
+                                />
+                            ) : null}
                         </Card>
                     );
                 })

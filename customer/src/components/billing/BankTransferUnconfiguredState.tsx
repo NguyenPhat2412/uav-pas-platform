@@ -7,6 +7,7 @@ import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {Invoice} from '@/types/customer';
 import {buildInvoiceSupportPrompt} from '@/utils/invoice-print';
+import {resolvePortalHref} from '@/utils/auth-entry';
 
 export interface BankTransferUnconfiguredStateProps {
     invoiceId: number;
@@ -68,7 +69,7 @@ export function BankTransferUnconfiguredState({
                 </Button>
                 {isAdmin && (
                     <a
-                        href="/admin/billing"
+                        href={resolvePortalHref('/admin/billing/plans')}
                         className="inline-flex min-h-8 items-center gap-1.5 rounded-control border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                     >
                         <Settings size={14} aria-hidden="true" />

@@ -18,7 +18,7 @@ const state = vi.hoisted(() => ({
         getPermissionsAsync?: () => Promise<Record<string, unknown> | null>;
         requestPermissionsAsync?: () => Promise<Record<string, unknown> | null>;
     },
-    getExpoPushTokenAsync: vi.fn(async () => ({data: '  ExponentPushToken[real-native-token]  '})),
+    getExpoPushTokenAsync: vi.fn(async (..._args: unknown[]) => ({data: '  ExponentPushToken[real-native-token]  '})),
     setNotificationHandler: vi.fn(),
     throwOnRequireNotifications: false,
 }));

@@ -168,6 +168,30 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     }
 
     @Override
+    public void updateProtected(String key, String value, String description, Authentication auth) {
+        SystemConfiguration cfg = find(key);
+        String actor = auth != null ? auth.getName() : "ADMIN";
+        String next = value == null ? "" : value.trim();
+        boolean changed = !Objects.equals(cfg.getConfigValue(), next);
+        cfg.setConfigValue(next);
+        if (description != null) {
+            cfg.setDescription(description);
+        }
+        cfg.setUpdatedBy(actor);
+        configDao.save(cfg);
+        valueCache.put(key, new CachedSettingValue(next, System.nanoTime() + CACHE_TTL_NANOS));
+        if (changed && auditLogService != null) {
+            auditLogService.record(
+                    null,
+                    actor,
+                    AuditAction.UPDATE,
+                    "SYSTEM_CONFIGURATION",
+                    key,
+                    "PROTECTED_SETTING_CHANGED");
+        }
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<SystemConfigurationHistoryResponse> history(String key, int limit) {
         rejectProtectedKey(key);

@@ -102,7 +102,7 @@ export function Users({onSelect}: { onSelect?: (user: User) => void }) {
 
     return (
         <div className="space-y-5">
-            <Card className="min-w-0 border-border">
+            <div className="min-w-0 bg-transparent">
                 <UsersToolbar
                     status={status}
                     counts={counts}
@@ -132,24 +132,24 @@ export function Users({onSelect}: { onSelect?: (user: User) => void }) {
                 <QueryState query={query}>
                     {query.data?.content.length ? (
                         <div className="max-h-[640px] overflow-auto" tabIndex={0} aria-label={t('admin.users.table')}>
-                            <table className="w-full border-separate border-spacing-0 text-sm">
+                            <table className="w-full border-separate border-spacing-0 bg-transparent text-sm">
                                 <thead>
                                 <tr>
                                     {manage && (
-                                        <th className="sticky top-0 z-10 w-8 border-b border-border bg-slate-50 px-2 py-3 text-center">
+                                        <th className="sticky top-0 z-10 w-8 border-y border-border bg-background px-2 py-3 text-center">
                                             <input type="checkbox" checked={allSelected} aria-label={t('admin.users.bulk.selectPage')} onChange={() => setSelected(allSelected ? new Set() : new Set(pageIds))}/>
                                         </th>
                                     )}
                                     {['user', 'email', 'role', 'status', 'created', 'actions'].map(col => (
-                                        <th key={col} className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-2.5 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th key={col} className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-2.5 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">
                                             {t(`admin.users.col.${col}`)}
                                         </th>
                                     ))}
                                 </tr>
                                 </thead>
-                                <tbody className="divide-y divide-border">
+                                <tbody className="divide-y divide-border/70">
                                 {query.data.content.map(u => (
-                                    <tr key={u.id} className={cn('transition-colors hover:bg-background', selected.has(u.id) && 'bg-red-50/50')}>
+                                    <tr key={u.id} className={cn('transition-colors hover:bg-slate-900/[0.03]', selected.has(u.id) && 'bg-red-50/50')}>
                                         {manage && (
                                             <td className="w-8 px-2 py-2.5 text-center align-middle">
                                                 {u.id !== me?.id && <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggle(u.id)} aria-label={t('admin.users.bulk.selectRow', {name: u.username})}/>}
@@ -190,7 +190,7 @@ export function Users({onSelect}: { onSelect?: (user: User) => void }) {
                     )}
                     {query.data && <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>}
                 </QueryState>
-            </Card>
+            </div>
             {creating && <UserFormDrawer onClose={() => setCreating(false)} onCreated={name => { setCreating(false); setNotice(t('admin.users.create.done', {name})); }}/>}
         </div>
     );

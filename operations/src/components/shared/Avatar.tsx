@@ -25,6 +25,6 @@ export function Avatar({name, avatarUrl, size = 28, className}: {
     return <span aria-hidden="true"
                  className={cn('inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-bold text-primary-foreground', className)}
                  style={{width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38))}}>
-        {showImage ? <img src={src} alt="" className="h-full w-full object-cover" onError={() => setFailed(src)}/> : initialsOf(name)}
+        {showImage ? <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" onError={() => setFailed(src)}/> : initialsOf(name)}
     </span>;
 }

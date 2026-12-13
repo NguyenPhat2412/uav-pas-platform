@@ -1,7 +1,7 @@
 'use client';
 
 import {type FormEvent, useState} from 'react';
-import {Building2} from 'lucide-react';
+import {Building2, Pencil} from 'lucide-react';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import {useBillingProfile, useUpdateBillingProfile} from '@/hooks/useProfile';
@@ -19,7 +19,7 @@ import {EnterpriseAccessCard} from '@/components/profile/EnterpriseAccessCard';
 import {TwoFactorSettingsCard} from '@/components/profile/TwoFactorSettingsCard';
 
 /** Enterprise identity for VAT invoices and the on-site emergency contact, plus the account's plan and permissions. */
-export function EnterpriseProfilePanel() {
+export function EnterpriseProfilePanel({hideTwoFactor = false}: { hideTwoFactor?: boolean } = {}) {
     const {t} = useI18n();
     const query = useBillingProfile();
     const [draft, setDraft] = useState<BillingProfileFields | null>(null);
@@ -61,18 +61,18 @@ export function EnterpriseProfilePanel() {
                             {t('enterprise.title')}
                         </CardTitle>
                         {profile && (
-                            <Button
+                            <button
                                 type="button"
-                                size="sm"
-                                variant="outline"
-                                className="bg-white"
+                                aria-label={t('enterprise.edit')}
+                                title={t('enterprise.edit')}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-border bg-white text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
                                 onClick={() => {
                                     setErrors({});
                                     setDraft(billingProfileDraftFromDetail(profile));
                                 }}
                             >
-                                {t('enterprise.edit')}
-                            </Button>
+                                <Pencil size={14} aria-hidden="true"/>
+                            </button>
                         )}
                     </CardHeader>
                     <CardContent className="flex-1 p-4 sm:p-5">
@@ -158,9 +158,11 @@ export function EnterpriseProfilePanel() {
                 </ModalDialog>
                 <EnterpriseAccessCard/>
             </div>
-            <div className="flex-1 bg-white [&>*]:h-full [&>*]:rounded-none [&>*]:border-0">
-                <TwoFactorSettingsCard/>
-            </div>
+            {!hideTwoFactor && (
+                <div className="flex-1 bg-white [&>*]:h-full [&>*]:rounded-none [&>*]:border-0">
+                    <TwoFactorSettingsCard/>
+                </div>
+            )}
         </>
     );
 }

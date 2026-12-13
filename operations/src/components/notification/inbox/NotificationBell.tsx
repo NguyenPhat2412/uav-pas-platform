@@ -10,7 +10,8 @@ import {type NotificationItem, useNotifications} from '@/hooks/useNotifications'
 import {useI18n} from '@/providers/I18nContext';
 
 /** Top-bar notifications popover; viewAllHref points at the portal's own notifications page. */
-export function NotificationBell({viewAllHref = '/operations/notifications'}: { viewAllHref?: string }) {
+export function NotificationBell({viewAllHref = '/operations/notifications', tone = 'light'}: { viewAllHref?: string; tone?: 'light' | 'dark' }) {
+    const isDark = tone === 'dark';
     const {t, formatDate} = useI18n();
     const [isOpen, setIsOpen] = useState(false);
     const {
@@ -50,10 +51,12 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
         <div className="relative inline-flex" ref={dropdownRef}>
             <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative h-9 w-9 px-0 text-slate-600 hover:text-slate-900"
+                className={isDark
+                    ? 'relative h-9 w-9 border-0 bg-transparent px-0 text-white/85 hover:bg-white/12 hover:text-white'
+                    : 'relative h-9 w-9 border-0 bg-transparent px-0 text-slate-600 hover:bg-slate-100 hover:text-slate-900'}
                 aria-label={t('opsMissions.notifications.title')}
                 aria-expanded={isOpen}
                 title={t('opsMissions.notifications.center')}
@@ -61,7 +64,7 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
                 <Bell size={18}/>
             </Button>
             {unreadCount > 0 && (
-                <span className="pointer-events-none absolute -right-1 -top-1 flex h-5 min-w-5 animate-pulse items-center justify-center rounded-panel bg-primary px-1.5 text-[10px] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ring-white">
+                <span className={`pointer-events-none absolute -right-1 -top-1 flex h-5 min-w-5 animate-pulse items-center justify-center rounded-panel bg-primary px-1.5 text-[10px] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
                     {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
             )}
@@ -87,10 +90,11 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
                                 size="sm"
                                 onClick={markAllAsRead}
                                 disabled={busy || loading}
-                                leftIcon={<CheckCheck size={14}/>}
-                                className="h-7 px-2 text-xs font-bold"
+                                aria-label={t('opsMissions.notifications.bell.readAll')}
+                                title={t('opsMissions.notifications.bell.readAll')}
+                                className="h-7 w-7 p-0"
                             >
-                                {t('opsMissions.notifications.bell.readAll')}
+                                <CheckCheck size={15} aria-hidden="true"/>
                             </Button>
                         )}
                     </div>

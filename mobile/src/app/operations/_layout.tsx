@@ -19,7 +19,7 @@ export default function OperationsLayout() {
     if (!canUsePortal(user?.role, 'operations')) return <Redirect href="/customer/home"/>;
 
     return (
-        <AssistantProvider>
+        <AssistantProvider key={user?.id ?? 'guest'}>
             <View style={styles.fill}>
                 <Stack screenOptions={detailHeader}>
                     <Stack.Screen name="(tabs)" options={{headerShown: false}}/>

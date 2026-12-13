@@ -1,28 +1,18 @@
 'use client';
 
-import {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {useBrowserStorage, writeBrowserStorage} from '@/hooks/useBrowserStorage';
-import {useSidebarShortcut} from '@/hooks/useSidebarShortcut';
+import {useCallback, useEffect, useRef, useState} from 'react';
 
-/** The URL does not change under a mounted shell, so its read needs no subscription. */
-const noSubscribe = () => () => {};
 const EMPTY_PEEK_PROPS: Record<string, never> = {};
+const NOOP = () => {};
 
 /**
- * Custom hook dùng chung cho cả 3 cổng (Admin, Operations, Customer) để quản lý:
- * - Trạng thái mở/đóng ngăn kéo (drawer) trên thiết bị di động (`open`, `setOpen`)
- * - Trạng thái thu gọn/mở rộng thanh Sidebar trên màn hình lớn (`collapsed`, `railCollapsed`, `toggleCollapsed`)
- * - Phím tắt bàn phím (`shortcut`, Ctrl+B) để đóng/mở nhanh Sidebar
- * - Khi thu gọn (`railCollapsed`), thanh Sidebar giữ nguyên dạng cột icon gọn gàng để hiển thị popover nhóm bên cạnh khi hover
- * - Bẫy tiêu điểm bàn phím (Focus Trap `Tab` / `Shift+Tab`), phím `Escape`, và tự động đóng drawer khi mở rộng màn hình.
+ * Custom hook dùng chung cho cả 3 cổng (Admin, Operations, Customer):
+ * - Desktop luôn giữ dạng cột icon cố định (hover mở flyout nhóm, không mở rộng che nội dung).
+ * - Mobile (< lg) mở ngăn kéo đầy đủ khi bấm menu (`open === true`) kèm focus trap & Escape.
  */
 export function useSidebarController(storageKey = 'uav_sidebar_collapsed') {
     const [open, setOpen] = useState(false);
-    // Stored choice (null until hydrated) and this visit's choice when storage refuses the write.
-    const savedCollapsed = useBrowserStorage(storageKey);
-    const [collapsedChoice, setCollapsedChoice] = useState<boolean | null>(null);
-    const collapsedByUrl = useSyncExternalStore(noSubscribe, () => window.location.search.includes('collapsed=true'), () => false);
-    const collapsed = collapsedChoice ?? (collapsedByUrl || savedCollapsed === 'true');
+    const collapsed = true;
     const menuButton = useRef<HTMLButtonElement>(null);
     const rail = useRef<HTMLElement>(null);
 
@@ -68,13 +58,8 @@ export function useSidebarController(storageKey = 'uav_sidebar_collapsed') {
         };
     }, [open]);
 
-    const toggleCollapsed = () => {
-        const next = !collapsed;
-        setCollapsedChoice(next);
-        writeBrowserStorage(storageKey, String(next));
-    };
-
-    const shortcut = useSidebarShortcut(toggleCollapsed);
+    const toggleCollapsed = NOOP;
+    const shortcut = '';
     const peeking = false;
     const railCollapsed = collapsed && !open;
 

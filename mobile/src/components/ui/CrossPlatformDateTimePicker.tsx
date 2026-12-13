@@ -5,55 +5,76 @@ import {Calendar} from 'lucide-react-native';
 import {ScaledText} from '@/components/ui';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
-function formatDateTime(date: Date): string {
+function safeDate(date: Date): Date {
+    return date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+}
+
+function formatDateTime(date: Date, mode: 'datetime' | 'date'): string {
+    const valid = safeDate(date);
     const pad = (n: number) => String(n).padStart(2, '0');
-    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    const day = `${pad(valid.getDate())}/${pad(valid.getMonth() + 1)}/${valid.getFullYear()}`;
+    return mode === 'date' ? day : `${day} ${pad(valid.getHours())}:${pad(valid.getMinutes())}`;
 }
 
 /**
- * Cross-platform DateTime picker: renders inline compact datetime picker on iOS,
+ * Cross-platform DateTime picker: renders inline compact datetime/date picker on iOS,
  * and a button that sequences Android's supported `date` -> `time` native dialogs
- * without crashing or looping on mount.
+ * with distinct keys so Android remounts cleanly between steps.
  */
 export function CrossPlatformDateTimePicker({
     label,
     value,
     onChange,
+    mode = 'datetime',
     minuteInterval = 5,
+    minimumDate,
+    maximumDate,
 }: {
     label: string;
     value: Date;
     onChange: (next: Date) => void;
+    mode?: 'datetime' | 'date';
     minuteInterval?: 1 | 2 | 3 | 4 | 5 | 6 | 10 | 12 | 15 | 20 | 30;
+    minimumDate?: Date;
+    maximumDate?: Date;
 }) {
+    const validValue = safeDate(value);
     const [androidStep, setAndroidStep] = useState<'date' | 'time' | null>(null);
-    const [pendingDate, setPendingDate] = useState<Date>(value);
+    const [pendingDate, setPendingDate] = useState<Date>(validValue);
 
     if (Platform.OS !== 'android') {
         return (
             <DateTimePicker
-                value={value}
-                mode="datetime"
+                value={validValue}
+                mode={mode}
                 display="compact"
                 minuteInterval={minuteInterval}
+                minimumDate={minimumDate}
+                maximumDate={maximumDate}
                 accentColor={colors.primary}
+                accessibilityLabel={label}
                 onChange={(_event, selected) => {
-                    if (selected) onChange(selected);
+                    if (selected && !Number.isNaN(selected.getTime())) onChange(selected);
                 }}
             />
         );
     }
 
     const handleAndroidChange = (event: DateTimePickerEvent, selected?: Date) => {
-        if (event.type !== 'set' || !selected) {
+        if (event.type !== 'set' || !selected || Number.isNaN(selected.getTime())) {
             setAndroidStep(null);
             return;
         }
         if (androidStep === 'date') {
-            const merged = new Date(value);
+            const merged = new Date(validValue);
             merged.setFullYear(selected.getFullYear(), selected.getMonth(), selected.getDate());
-            setPendingDate(merged);
-            setAndroidStep('time');
+            if (mode === 'date') {
+                setAndroidStep(null);
+                onChange(merged);
+            } else {
+                setPendingDate(merged);
+                setAndroidStep('time');
+            }
         } else {
             const merged = new Date(pendingDate);
             merged.setHours(selected.getHours(), selected.getMinutes(), 0, 0);
@@ -68,20 +89,24 @@ export function CrossPlatformDateTimePicker({
                 accessibilityRole="button"
                 accessibilityLabel={label}
                 onPress={() => {
-                    setPendingDate(value);
+                    setPendingDate(validValue);
                     setAndroidStep('date');
                 }}
                 style={styles.androidBtn}
             >
                 <Calendar size={14} color={colors.primary}/>
-                <ScaledText style={styles.androidText}>{formatDateTime(value)}</ScaledText>
+                <ScaledText style={styles.androidText}>{formatDateTime(validValue, mode)}</ScaledText>
             </Pressable>
             {androidStep !== null && (
                 <DateTimePicker
-                    value={androidStep === 'date' ? value : pendingDate}
+                    key={androidStep}
+                    value={androidStep === 'date' ? validValue : pendingDate}
                     mode={androidStep}
                     display="default"
+                    is24Hour
                     minuteInterval={minuteInterval}
+                    minimumDate={androidStep === 'date' ? minimumDate : undefined}
+                    maximumDate={androidStep === 'date' ? maximumDate : undefined}
                     onChange={handleAndroidChange}
                 />
             )}

@@ -244,7 +244,7 @@ describe('Public & Customer App Router pages', () => {
         render(availEl);
         const rdEl = await SolutionDetail({params: Promise.resolve({slug: rd.slug})});
         render(rdEl);
-        expect(screen.getByText(/Mô-đun công nghệ R&D/)).toBeTruthy();
+        expect(screen.getByText(/Mô-đun công nghệ thử nghiệm/)).toBeTruthy();
 
         await expect(
             SolutionDetail({params: Promise.resolve({slug: 'nonexistent-slug'})}),

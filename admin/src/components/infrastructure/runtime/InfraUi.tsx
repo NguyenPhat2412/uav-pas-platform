@@ -1,80 +1,125 @@
 'use client';
 
-import {AlertTriangle, CheckCircle2, CircleHelp, CircleSlash, RefreshCw, XCircle, type LucideIcon} from 'lucide-react';
+import {AlertTriangle, CheckCircle2, CircleHelp, CircleSlash, XCircle, type LucideIcon} from 'lucide-react';
+import {Badge, type BadgeProps} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {cn} from '@/lib/utils';
 
 export type Tone = 'good' | 'warn' | 'bad' | 'neutral' | 'off';
 
-const toneStyle: Record<Tone, { stripe: string; text: string; icon: LucideIcon }> = {
-    good: {stripe: 'border-l-uav-blue', text: 'text-uav-blue', icon: CheckCircle2},
-    warn: {stripe: 'border-l-amber-500', text: 'text-amber-700', icon: AlertTriangle},
-    bad: {stripe: 'border-l-red-600', text: 'text-red-700', icon: XCircle},
-    neutral: {stripe: 'border-l-slate-400', text: 'text-slate-500', icon: CircleHelp},
-    off: {stripe: 'border-l-slate-300', text: 'text-slate-500', icon: CircleSlash},
+const toneMeta: Record<Tone, {
+    badge: BadgeProps['variant'];
+    iconBg: string;
+    iconText: string;
+    dot: string;
+    icon: LucideIcon;
+}> = {
+    good: {badge: 'success', iconBg: 'bg-success/10', iconText: 'text-success', dot: 'bg-success', icon: CheckCircle2},
+    warn: {badge: 'warning', iconBg: 'bg-warning/10', iconText: 'text-warning', dot: 'bg-warning', icon: AlertTriangle},
+    bad: {badge: 'error', iconBg: 'bg-danger/10', iconText: 'text-danger', dot: 'bg-danger', icon: XCircle},
+    neutral: {badge: 'default', iconBg: 'bg-slate-100', iconText: 'text-slate-600', dot: 'bg-slate-400', icon: CircleHelp},
+    off: {badge: 'outline', iconBg: 'bg-slate-100', iconText: 'text-slate-500', dot: 'bg-slate-300', icon: CircleSlash},
 };
 
-export function StatusBanner({tone, title, detail, onRefresh, refreshing, checkedAt}: {
+export function toneDotClass(tone: Tone) {
+    return toneMeta[tone].dot;
+}
+
+export function toneBadgeVariant(tone: Tone): BadgeProps['variant'] {
+    return toneMeta[tone].badge;
+}
+
+export function StatusBanner({tone, title, detail, checkedAt}: {
     tone: Tone; title: string; detail?: React.ReactNode; onRefresh?: () => void; refreshing?: boolean; checkedAt?: string;
 }) {
     const {t} = useI18n();
-    const s = toneStyle[tone];
+    const s = toneMeta[tone];
     const Icon = s.icon;
-    return <section className={cn('flex flex-wrap items-center gap-4 border border-l-4 border-slate-200 bg-white px-5 py-4', s.stripe)} role="status">
-        <Icon size={28} className={s.text} aria-hidden="true"/>
-        <div className="min-w-0 flex-1">
-            <h2 className={cn('m-0 text-lg font-bold', s.text)}>{title}</h2>
-            {detail && <p className="m-0 text-[13px] text-slate-600">{detail}</p>}
-        </div>
-        {(onRefresh || checkedAt) && <div className="flex items-center gap-3 text-xs text-slate-500">
-            {checkedAt && <span>{t('adminInfra.common.checkedAt', {time: checkedAt})}</span>}
-            {onRefresh && <button type="button" onClick={onRefresh} disabled={refreshing}
-                                  className="inline-flex h-9 items-center gap-1.5 border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50">
-                <RefreshCw size={14} className={cn(refreshing && 'animate-spin')} aria-hidden="true"/>{t('adminInfra.common.refresh')}</button>}
-        </div>}
-    </section>;
+    return (
+        <section
+            className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border bg-card px-4 py-3"
+            role="status"
+        >
+            <div className="flex min-w-0 items-center gap-3">
+                <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control', s.iconBg, s.iconText)} aria-hidden="true">
+                    <Icon size={18}/>
+                </span>
+                <div className="min-w-0">
+                    <h2 className="m-0 text-sm font-bold text-slate-900">{title}</h2>
+                    {detail && <p className="m-0 truncate text-xs text-slate-500">{detail}</p>}
+                </div>
+            </div>
+            {checkedAt && (
+                <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                    {t('adminInfra.common.checkedAt', {time: checkedAt})}
+                </span>
+            )}
+        </section>
+    );
 }
 
-export function Panel({id, title, icon: Icon, tone, badge, children, footer}: {
-    id: string; title: string; icon: LucideIcon; tone?: Tone; badge?: string; children: React.ReactNode; footer?: React.ReactNode;
+export function Panel({id, title, icon: Icon, tone, badge, action, children}: {
+    id: string; title: string; icon: LucideIcon; tone?: Tone; badge?: string; action?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode;
 }) {
-    const s = tone ? toneStyle[tone] : undefined;
+    const s = tone ? toneMeta[tone] : undefined;
     const BadgeIcon = s?.icon;
-    return <section className={cn('border border-slate-200 bg-white', s && 'border-l-4', s?.stripe)} aria-labelledby={`infra-${id}`}>
-        <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-            <Icon size={17} className="text-slate-500" aria-hidden="true"/>
-            <h3 id={`infra-${id}`} className="m-0 flex-1 text-[14px] font-bold text-slate-900">{title}</h3>
-            {badge && s && BadgeIcon && <span className={cn('inline-flex items-center gap-1 text-xs font-semibold', s.text)}>
-                <BadgeIcon size={14} aria-hidden="true"/>{badge}</span>}
-        </header>
-        {children}
-        {footer && <p className="m-0 border-t border-slate-100 px-4 py-2.5 text-xs text-slate-600">{footer}</p>}
-    </section>;
+    return (
+        <section className="min-w-0 overflow-hidden rounded-panel border border-border bg-card" aria-labelledby={`infra-${id}`}>
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+                <div className="flex min-w-0 items-center gap-2">
+                    <Icon size={15} className="shrink-0 text-slate-500" aria-hidden="true"/>
+                    <h3 id={`infra-${id}`} className="m-0 truncate text-[13px] font-semibold text-slate-900">{title}</h3>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                    {badge && s && BadgeIcon && (
+                        <Badge variant={s.badge} size="sm" icon={<BadgeIcon size={12} aria-hidden="true"/>}>
+                            {badge}
+                        </Badge>
+                    )}
+                    {action}
+                </div>
+            </header>
+            {children}
+        </section>
+    );
 }
 
 export function Facts({rows}: { rows: [string, React.ReactNode, boolean?][] }) {
-    return <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 px-4 py-3 text-[13px]">
-        {rows.map(([label, value, warn]) => <div key={label} className="contents">
-            <dt className="text-slate-500">{label}</dt>
-            <dd className={cn('m-0 break-all text-right tabular-nums text-slate-900', warn && 'font-semibold text-amber-700')}>{value ?? '—'}</dd>
-        </div>)}
-    </dl>;
+    return (
+        <dl className="m-0 divide-y divide-slate-100 px-4 text-xs">
+            {rows.map(([label, value, warn]) => (
+                <div key={label} className="flex items-baseline justify-between gap-4 py-2">
+                    <dt className="shrink-0 font-medium text-slate-500">{label}</dt>
+                    <dd className={cn('m-0 min-w-0 break-all text-right font-medium tabular-nums text-slate-900', warn && 'font-semibold text-warning')}>
+                        {value ?? '—'}
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    );
 }
 
-export function StatGrid({children}: { children: React.ReactNode }) {
-    return <div className="grid gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-4">{children}</div>;
+export function StatGrid({children, cols = 4}: { children: React.ReactNode; cols?: 2 | 3 | 4 }) {
+    const gridCols = cols === 2 ? 'sm:grid-cols-2' : cols === 3 ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4';
+    return <div className={cn('grid gap-px bg-border', gridCols)}>{children}</div>;
 }
 
 export function Stat({label, value, hint, warn}: { label: string; value: React.ReactNode; hint?: React.ReactNode; warn?: boolean }) {
-    return <div className="bg-white px-4 py-3">
-        <span className="block text-xs text-slate-500">{label}</span>
-        <strong className={cn('mt-0.5 block text-[15px] tabular-nums text-slate-900', warn && 'text-amber-700')}>{value}</strong>
-        {hint && <span className="mt-0.5 block text-xs text-slate-500">{hint}</span>}
-    </div>;
+    return (
+        <div className="min-w-0 bg-card px-4 py-3">
+            <span className="block truncate text-[11px] font-semibold text-slate-500">{label}</span>
+            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                <strong className={cn('whitespace-nowrap text-base font-bold tracking-tight tabular-nums sm:text-lg', warn ? 'text-warning' : 'text-slate-900')}>
+                    {value}
+                </strong>
+                {hint && <span className="truncate text-[11px] tabular-nums text-slate-500">{hint}</span>}
+            </div>
+        </div>
+    );
 }
 
 export function Note({children}: { children: React.ReactNode }) {
-    return <p className="text-xs text-slate-500">{children}</p>;
+    return <p className="m-0 text-xs text-slate-500">{children}</p>;
 }
 
 export function formatBytes(bytes: number | null | undefined, formatNumber: (n: number, o?: Intl.NumberFormatOptions) => string) {

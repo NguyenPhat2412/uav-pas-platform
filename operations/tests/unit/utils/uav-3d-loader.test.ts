@@ -131,7 +131,7 @@ describe('uav-3d-loader, api routes, sidebar routes, i18n config, and pdf proxy'
         expect(CUSTOMER_SIDEBAR_ROUTES.length).toBeGreaterThan(5);
 
         expect(resolveSidebarActiveItem(ADMIN_SIDEBAR_ROUTES, '/admin/billing')?.key).toBe('billingPlans');
-        expect(resolveSidebarActiveItem(ADMIN_SIDEBAR_ROUTES, '/admin/billing/quotas')?.key).toBe('billingQuotas');
+        expect(resolveSidebarActiveItem(ADMIN_SIDEBAR_ROUTES, '/admin/billing/quotas')?.key).toBe('billingPlans');
         expect(resolveSidebarActiveItem(OPERATIONS_SIDEBAR_ROUTES, '/operations/flight-ops')?.key).toBe('sar');
         expect(resolveSidebarActiveItem(OPERATIONS_SIDEBAR_ROUTES, '/operations/uavs')?.key).toBe('uavs');
     });

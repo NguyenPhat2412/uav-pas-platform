@@ -271,14 +271,14 @@ describe('Provider Studio views', () => {
         render(<ProviderListingsView />);
         expect(screen.getByText('Phun thuốc T40')).toBeTruthy();
 
-        // Click edit & pause buttons
-        const editBtn = screen.getAllByRole('button').find(b => /chỉnh sửa|sửa/i.test(b.textContent || ''));
+        // Click pause then edit icon-only buttons via accessible labels
+        const pauseBtn = screen.queryByRole('button', {name: /tạm ẩn|mở lại/i});
+        if (pauseBtn) fireEvent.click(pauseBtn);
+
+        const editBtn = screen.getAllByRole('button', {name: /chỉnh sửa|sửa/i})[0];
         if (editBtn) fireEvent.click(editBtn);
         const form = document.querySelector('form');
         if (form) fireEvent.submit(form);
-
-        const pauseBtn = screen.getAllByRole('button').find(b => /tạm ngưng|kích hoạt|ẩn/i.test(b.textContent || ''));
-        if (pauseBtn) fireEvent.click(pauseBtn);
         await waitFor(() => expect(mocks.mutateAsync.mock.calls.length + mocks.mutate.mock.calls.length).toBeGreaterThan(0));
     });
 

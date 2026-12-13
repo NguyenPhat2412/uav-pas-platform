@@ -134,6 +134,11 @@ vi.mock('@/hooks/useCustomerProjects', () => ({
     useOrderRealtimeSync: () => h.realtimeSync,
 }));
 
+vi.mock('@/lib/realtime-ws', () => ({
+    getRealtimeStatus: () => (h.realtimeSync.wsConnected ? 'connected' : 'disconnected'),
+    subscribeRealtimeStatus: () => () => {},
+}));
+
 vi.mock('@/hooks/useCustomerMissions', () => ({
     useMissionInspectionReport: () => h.inspectionReport,
 }));

@@ -121,18 +121,18 @@ describe('UI controller, workspace tabs, browser storage, sidebar & alert messag
         expect(queryByText('Item 1')).toBeNull();
     });
 
-    it('useSidebarController persists collapse toggle and useSidebarShortcut handles Ctrl+B outside inputs', () => {
+    it('useSidebarController locks desktop icon-rail and useSidebarShortcut handles Ctrl+B outside inputs', () => {
         const {result, unmount} = renderHook(() => useSidebarController('admin-sidebar-key'));
-        expect(result.current.collapsed).toBe(false);
-        act(() => result.current.toggleCollapsed());
         expect(result.current.collapsed).toBe(true);
-        expect(localStorage.getItem('admin-sidebar-key')).toBe('true');
+        expect(result.current.railCollapsed).toBe(true);
 
         act(() => result.current.setOpen(true));
+        expect(result.current.railCollapsed).toBe(false);
         act(() => {
             document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
         });
         expect(result.current.open).toBe(false);
+        expect(result.current.railCollapsed).toBe(true);
         unmount();
 
         const toggle = vi.fn();

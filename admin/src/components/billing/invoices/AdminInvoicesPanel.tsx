@@ -10,7 +10,7 @@ import {
 import {Pagination} from '@/components/data/Pagination';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {FilterSelect} from '@/components/shared/FilterSelect';
-import {Alert, Badge, Button, Card, CardContent, StatusBadge} from '@/components/ui';
+import {Alert, Badge, Button, StatusBadge} from '@/components/ui';
 import {
     useAdminBillingRealtime,
     useAdminInvoices,
@@ -96,9 +96,12 @@ export function AdminInvoicesPanel() {
                             <Radio size={12} className={cn(wsConnected ? 'text-primary' : 'text-slate-400')}/>
                             {wsConnected ? 'Đồng bộ thời gian thực' : 'Đang kết nối lại'}
                         </span>
-                        <Button type="button" variant="outline" size="sm" leftIcon={<Settings2 size={13}/>}
-                                onClick={() => setConfiguringGateway(true)} className="h-7 px-2.5 text-xs">
-                            Cấu hình thanh toán
+                        <Button type="button" variant="outline" size="sm"
+                                aria-label="Cấu hình thanh toán"
+                                title="Cấu hình thanh toán"
+                                onClick={() => setConfiguringGateway(true)}
+                                className="h-7 w-7 shrink-0 px-0">
+                            <Settings2 size={13} aria-hidden="true"/>
                         </Button>
                     </div>
                 </div>
@@ -116,9 +119,12 @@ export function AdminInvoicesPanel() {
                 />
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                     {!gateway && (
-                        <Button type="button" variant="outline" size="sm" leftIcon={<Landmark size={14}/>}
-                                onClick={() => setConfiguringGateway(true)}>
-                            Cổng thanh toán VietQR
+                        <Button type="button" variant="outline" size="sm"
+                                aria-label="Cổng thanh toán VietQR"
+                                title="Cổng thanh toán VietQR"
+                                onClick={() => setConfiguringGateway(true)}
+                                className="h-8 w-8 shrink-0 px-0">
+                            <Landmark size={14} aria-hidden="true"/>
                         </Button>
                     )}
                     <Button type="button" variant="primary" size="sm" leftIcon={<FilePlus2 size={15} aria-hidden="true"/>}
@@ -130,25 +136,24 @@ export function AdminInvoicesPanel() {
 
             {notice && <Alert variant="info" role="status">{notice}</Alert>}
 
-            <Card>
-                <CardContent className="p-0">
-                    <QueryState query={query}>{query.data && <>
-                        {query.data.content.length ? (
-                            <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.invoices.table')}>
-                                <table className="w-full min-w-[760px] table-fixed border-collapse text-left text-[13px]">
-                                    <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
-                                    <tr>
-                                        <th className="w-[172px] px-3 py-2.5">{t('admin.invoices.col.code')} / {t('admin.invoices.col.customer')}</th>
-                                        <th className="px-3 py-2.5">{t('admin.invoices.col.item')}</th>
-                                        <th className="w-[116px] px-3 py-2.5 text-right">{t('admin.invoices.col.amount')}</th>
-                                        <th className="w-[132px] px-3 py-2.5">{t('admin.invoices.col.status')}</th>
-                                        <th className="w-[92px] px-3 py-2.5">{t('admin.invoices.col.dueAndPaid')}</th>
-                                        <th className="sticky right-0 w-[180px] bg-slate-50 px-3 py-2.5 text-right">{t('admin.invoices.col.actions')}</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    {query.data.content.map(inv => (
-                                        <tr key={inv.id} className="group border-t border-slate-100 align-top hover:bg-slate-50/70">
+            <div className="bg-transparent">
+                <QueryState query={query}>{query.data && <>
+                    {query.data.content.length ? (
+                        <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('admin.invoices.table')}>
+                            <table className="w-full min-w-[760px] table-fixed border-collapse bg-transparent text-left text-[13px]">
+                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
+                                <tr>
+                                    <th className="w-[172px] px-3 py-2.5">{t('admin.invoices.col.code')} / {t('admin.invoices.col.customer')}</th>
+                                    <th className="px-3 py-2.5">{t('admin.invoices.col.item')}</th>
+                                    <th className="w-[116px] px-3 py-2.5 text-right">{t('admin.invoices.col.amount')}</th>
+                                    <th className="w-[132px] px-3 py-2.5">{t('admin.invoices.col.status')}</th>
+                                    <th className="w-[92px] px-3 py-2.5">{t('admin.invoices.col.dueAndPaid')}</th>
+                                    <th className="sticky right-0 w-[180px] bg-background px-3 py-2.5 text-right">{t('admin.invoices.col.actions')}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {query.data.content.map(inv => (
+                                    <tr key={inv.id} className="group border-b border-border/70 align-top hover:bg-slate-900/[0.03]">
                                             <td className="px-3 py-2.5">
                                                 <span className="block truncate font-mono text-xs font-semibold text-slate-900">{inv.code}</span>
                                                 <span className="mt-0.5 block truncate text-xs text-slate-600">@{inv.username}</span>
@@ -191,7 +196,7 @@ export function AdminInvoicesPanel() {
                                                 <span className={cn('block', isOverdue(inv) ? 'font-semibold text-red-700' : 'text-slate-700')}>{date(inv.dueDate)}</span>
                                                 {inv.paidAt && <span className="mt-0.5 block text-[11px] text-slate-500">{date(inv.paidAt)}</span>}
                                             </td>
-                                            <td className="sticky right-0 bg-white px-3 py-2.5 text-right group-hover:bg-slate-50">
+                                            <td className="sticky right-0 bg-background px-3 py-2.5 text-right">
                                                 <div className="flex flex-wrap items-center justify-end gap-1">
                                                     {inv.status === 'PENDING' && (
                                                         <Button type="button" variant="primary" size="sm"
@@ -219,10 +224,8 @@ export function AdminInvoicesPanel() {
                                                         onClick={() => downloadReceipt.mutate({id: inv.id, code: inv.code})}
                                                         aria-label={t('admin.invoices.downloadPdfAria', {code: inv.code})}
                                                         title={t('admin.invoices.downloadPdfAria', {code: inv.code})}
-                                                        className="h-7 whitespace-nowrap px-2 text-xs"
-                                                    >
-                                                        PDF
-                                                    </Button>
+                                                        className="h-7 w-7 shrink-0 justify-center px-0 text-xs"
+                                                    />
                                                 </div>
                                             </td>
                                         </tr>
@@ -235,14 +238,9 @@ export function AdminInvoicesPanel() {
                                 {t(filter === 'ALL' ? 'admin.invoices.empty' : 'admin.invoices.emptyFilter')}
                             </p>
                         )}
-                        {query.data.totalPages > 1 && (
-                            <div className="border-t border-slate-100 px-4 py-2">
-                                <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
-                            </div>
-                        )}
-                    </>}</QueryState>
-                </CardContent>
-            </Card>
+                    <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
+                </>}</QueryState>
+            </div>
 
             {creating && (
                 <CreateInvoiceDialog

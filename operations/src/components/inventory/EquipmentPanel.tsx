@@ -78,7 +78,7 @@ export function EquipmentPanel() {
                                                                               onClick={() => setOpenCreate(value => !value)}>{openCreate ? t('opsAssets.shared.closeForm') : t('opsAssets.equipment.create')}</Button>
         </div>}
         {openCreate && can('INVENTORY_ITEM_CREATE') &&
-            <form noValidate className="space-y-4 rounded-panel border border-border bg-slate-50 p-4" onSubmit={async event => {
+            <form noValidate className="space-y-[0.875rem] rounded-panel border border-border bg-card p-[1rem]" onSubmit={async event => {
                 event.preventDefault();
                 if (create.isPending) return;
                 try {
@@ -94,7 +94,7 @@ export function EquipmentPanel() {
                         id="equipment-name" aria-required error={createFieldErrors?.name} value={form.name}
                         onChange={event => setForm({...form, name: event.target.value})}/></div>
                     <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="equipment-type">{t('opsAssets.equipment.type')}<RequiredMark/></label><select id="equipment-type"
-                                                                                                     className="min-h-11 w-full min-w-0 rounded-control border border-slate-300 bg-white px-3 py-2 text-sm"
+                                                                                                     className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground"
                                                                                                      value={form.type}
                                                                                                      onChange={event => setForm({
                                                                                                          ...form,
@@ -107,7 +107,7 @@ export function EquipmentPanel() {
                 </div>
                 {can('STATION_VIEW') &&
                     <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="equipment-station">{stripFieldLabelMarker(t('opsAssets.equipment.storageStation'))}<OptionalMark/></label><select id="equipment-station"
-                                             className="min-h-11 w-full min-w-0 rounded-control border border-slate-300 bg-white px-3 py-2 text-sm"
+                                             className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground"
                                              disabled={create.isPending || stations.isPending || !!stations.error}
                                              value={form.stationId}
                                              onChange={event => setForm({...form, stationId: event.target.value})}>
@@ -118,7 +118,7 @@ export function EquipmentPanel() {
                 <div className="mt-6 flex flex-wrap justify-end"><Button size="sm" type="submit" disabled={create.isPending || !canSubmitEquipmentCreate(form)} isLoading={create.isPending}>{t('opsAssets.equipment.create')}</Button></div>
                 {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}</form>}
         {MOVEMENT_ACTIONS.some(action => can(MOVEMENT_PERMISSION[action])) &&
-            <form noValidate className="rounded-panel border border-border bg-slate-50 p-4" onSubmit={async event => {
+            <form noValidate className="rounded-panel border border-border bg-card p-[1rem]" onSubmit={async event => {
                 event.preventDefault();
                 if (move.isPending) return;
                 setSuccess('');
@@ -135,13 +135,13 @@ export function EquipmentPanel() {
             }}><h3 className="mb-3 text-sm font-semibold text-slate-800">{t('opsAssets.equipment.movementTitle')}</h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="movement-equipment">{t('opsAssets.equipment.equipment')}<RequiredMark/></label><select
-                        id="movement-equipment" className="min-h-11 w-full min-w-0 rounded-control border border-slate-300 bg-white px-3 py-2 text-sm" aria-required value={movement.id}
+                        id="movement-equipment" className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground" aria-required value={movement.id}
                         onChange={event => setMovement({...movement, id: event.target.value})}>
                         <option value="">{t('opsAssets.equipment.selectEquipment')}</option>
                         {rows.map(item => <option key={item.id} value={item.id}>{item.name} · #{item.id}</option>)}
                     </select></div>
                     <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="movement-action">{t('opsAssets.equipment.action')}<RequiredMark/></label><select
-                        id="movement-action" className="min-h-11 w-full min-w-0 rounded-control border border-slate-300 bg-white px-3 py-2 text-sm" value={movement.action} onChange={event => setMovement({
+                        id="movement-action" className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground" value={movement.action} onChange={event => setMovement({
                         ...movement,
                         action: event.target.value
                     })}>{[['stock-in', t('opsAssets.equipment.actions.stockIn')], ['stock-out', t('opsAssets.equipment.actions.stockOut')], ['reserve', t('opsAssets.equipment.actions.reserve')], ['release', t('opsAssets.equipment.actions.release')], ['transfer', t('opsAssets.equipment.actions.transfer')]].map(([value, label]) =>
@@ -161,7 +161,7 @@ export function EquipmentPanel() {
                 </div>
                 {movement.action === 'transfer' &&
                     <div className="mt-3 flex max-w-sm flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="movement-station">{t('opsAssets.equipment.targetStation')}<RequiredMark/></label><select
-                        id="movement-station" className="min-h-11 w-full min-w-0 rounded-control border border-slate-300 bg-white px-3 py-2 text-sm" disabled={stations.isPending || !!stations.error || move.isPending}
+                        id="movement-station" className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground" disabled={stations.isPending || !!stations.error || move.isPending}
                         aria-required value={movement.stationId}
                         onChange={event => setMovement({...movement, stationId: event.target.value})}>
                         <option value="">{t('opsAssets.equipment.selectTargetStation')}</option>
@@ -178,28 +178,28 @@ export function EquipmentPanel() {
         }, {column: 'stationName', label: t('opsAssets.equipment.station'), options: options(rows.map(row => row.stationName))}]}/></QueryState>
         {can('INVENTORY_HISTORY_VIEW') && <section aria-label={t('opsAssets.equipment.history')} className="space-y-3"><h3
             className="text-base font-semibold text-slate-800">{t('opsAssets.equipment.history')}</h3><QueryState query={history}>
-            <div className="overflow-auto rounded-panel border border-border bg-card">
-                <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
+            <div className="max-h-[340px] overflow-auto bg-transparent">
+                <table className="w-full min-w-[560px] border-separate border-spacing-0 bg-transparent text-sm">
                     <caption className="sr-only">{t('opsAssets.equipment.historyCaption')}</caption>
                     <thead>
                     <tr>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.time')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.equipment')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.action')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.quantity')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.station')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.handledBy')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.note')}</th>
+                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.time')}</th>
+                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.equipment')}</th>
+                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.action')}</th>
+                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.quantity')}</th>
+                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.station')}</th>
+                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.handledBy')}</th>
+                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-600">{t('opsAssets.equipment.note')}</th>
                     </tr>
                     </thead>
-                    <tbody>{(history.data?.content || []).map(item => <tr key={item.id} className="transition-colors hover:bg-slate-50">
-                        <td className="border-b border-slate-100 px-4 py-3.5 align-middle text-slate-700">{formatDate(item.createdAt)}</td>
-                        <td className="border-b border-slate-100 px-4 py-3.5 align-middle font-semibold text-slate-900">{item.equipmentName}</td>
-                        <td className="border-b border-slate-100 px-4 py-3.5 align-middle text-slate-700">{displayLabel(item.type)}</td>
-                        <td className="border-b border-slate-100 px-4 py-3.5 align-middle text-slate-700">{item.quantity}</td>
-                        <td className="border-b border-slate-100 px-4 py-3.5 align-middle text-slate-700">{String(item.fromStationId || '—') + ' → ' + String(item.toStationId || '—')}</td>
-                        <td className="border-b border-slate-100 px-4 py-3.5 align-middle text-slate-700">{item.actor || '—'}</td>
-                        <td className="border-b border-slate-100 px-4 py-3.5 align-middle text-slate-700">{item.note || '—'}</td>
+                    <tbody>{(history.data?.content || []).map(item => <tr key={item.id} className="transition-colors hover:bg-slate-900/[0.03]">
+                        <td className="border-b border-border/70 px-4 py-3.5 align-middle text-slate-700">{formatDate(item.createdAt)}</td>
+                        <td className="border-b border-border/70 px-4 py-3.5 align-middle font-semibold text-slate-900">{item.equipmentName}</td>
+                        <td className="border-b border-border/70 px-4 py-3.5 align-middle text-slate-700">{displayLabel(item.type)}</td>
+                        <td className="border-b border-border/70 px-4 py-3.5 align-middle text-slate-700">{item.quantity}</td>
+                        <td className="border-b border-border/70 px-4 py-3.5 align-middle text-slate-700">{String(item.fromStationId || '—') + ' → ' + String(item.toStationId || '—')}</td>
+                        <td className="border-b border-border/70 px-4 py-3.5 align-middle text-slate-700">{item.actor || '—'}</td>
+                        <td className="border-b border-border/70 px-4 py-3.5 align-middle text-slate-700">{item.note || '—'}</td>
                     </tr>)}{!history.data?.content.length && <tr>
                         <td colSpan={7} className="px-4 py-6 text-center text-slate-500">{t('opsAssets.equipment.noHistory')}</td>
                     </tr>}</tbody>

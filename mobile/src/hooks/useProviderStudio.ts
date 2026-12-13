@@ -40,41 +40,41 @@ export function useMyProviderProfile() {
     });
 }
 
-export function useMyProviderListings() {
+export function useMyProviderListings(enabled = true) {
     const {user} = useAuth();
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'marketplace', 'my-listings'),
         queryFn: ({signal}) => mobileMarketplaceApi.listMyListings(signal),
-        enabled: Boolean(user),
+        enabled: Boolean(user) && enabled,
     });
 }
 
-export function useMyProviderFleet() {
+export function useMyProviderFleet(enabled = true) {
     const {user} = useAuth();
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'marketplace', 'my-fleet'),
         queryFn: ({signal}) => mobileMarketplaceApi.getMyFleet(signal),
-        enabled: Boolean(user),
+        enabled: Boolean(user) && enabled,
     });
 }
 
-export function useMyProviderPilots() {
+export function useMyProviderPilots(enabled = true) {
     const {user} = useAuth();
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'marketplace', 'my-pilots'),
         queryFn: ({signal}) => mobileMarketplaceApi.listMyPilots(signal),
-        enabled: Boolean(user),
+        enabled: Boolean(user) && enabled,
         retry: false,
     });
 }
 
-export function useProviderOrders() {
+export function useProviderOrders(enabled = true) {
     const {user} = useAuth();
     useOrderRealtimeSync();
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'marketplace', 'my-orders'),
         queryFn: ({signal}) => mobileMarketplaceApi.listMyOrders(signal),
-        enabled: Boolean(user),
+        enabled: Boolean(user) && enabled,
     });
 }
 
@@ -96,12 +96,12 @@ export function useMyProviderBids() {
     });
 }
 
-export function useMyProviderWallet() {
+export function useMyProviderWallet(enabled = true) {
     const {user} = useAuth();
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'marketplace', 'my-wallet'),
         queryFn: ({signal}) => mobileMarketplaceApi.getMyWallet(signal),
-        enabled: Boolean(user),
+        enabled: Boolean(user) && enabled,
     });
 }
 
@@ -174,6 +174,11 @@ export function useProviderStudioMutations() {
                 mobileMarketplaceApi.registerUav(payload),
             onSettled: refresh,
         }),
+        updateUav: useMutation({
+            mutationFn: ({id, payload}: { id: number; payload: Partial<ProviderUavCreateInput> & { status?: 'AVAILABLE' | 'MAINTENANCE' | 'IN_USE' | 'INACTIVE' } }) =>
+                mobileMarketplaceApi.updateUav(id, payload),
+            onSettled: refresh,
+        }),
         deleteUav: useMutation({
             mutationFn: (id: number) => mobileMarketplaceApi.deleteUav(id),
             onSettled: refresh,
@@ -181,6 +186,10 @@ export function useProviderStudioMutations() {
         registerEquipment: useMutation({
             mutationFn: (payload: ProviderEquipmentCreateInput) =>
                 mobileMarketplaceApi.registerEquipment(payload),
+            onSettled: refresh,
+        }),
+        deleteEquipment: useMutation({
+            mutationFn: (id: number) => mobileMarketplaceApi.deleteEquipment(id),
             onSettled: refresh,
         }),
         createPilot: useMutation({

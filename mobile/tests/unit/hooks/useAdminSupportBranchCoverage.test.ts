@@ -149,7 +149,7 @@ describe('useAdminSupportMobile branch coverage', () => {
             content: [{id: 999, unreadForAdmin: 0, updatedAt: '2026-12-06T08:00:00Z'}],
             totalElements: 1,
         });
-        client.setQueryData(supportKeys.threads(9, {status: 'ALL', page: 0, size: 20}), undefined);
+        client.setQueryData(supportKeys.threads(9, {status: 'ALL' as unknown as '', page: 0, size: 20}), undefined);
 
         // 1) ADMIN_SUPPORT_UPDATED without summary and without messages (lines 122, 132-136) + mounted auto-markRead (lines 140-145)
         await act(async () => {

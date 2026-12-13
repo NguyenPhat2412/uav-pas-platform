@@ -1,14 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import {Briefcase, ChevronDown, LogOut, Radar, Settings, ShieldCheck, UserRound} from 'lucide-react';
+import {ChevronDown, LogOut, Settings, UserRound} from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {Avatar} from '@/components/shared/Avatar';
 import {sanitizeEntityName} from '@/forms/admin-marketplace-form';
 import {displayLabel} from '@/lib/presentation';
-import {canUsePortal} from '@/utils/portal';
-import {resolvePortalHref} from '@/utils/auth-entry';
 import {useDropdownMenu} from '@/hooks/useDropdownMenu';
 import {cn} from '@/lib/utils';
 
@@ -16,7 +14,8 @@ import {cn} from '@/lib/utils';
  * Top-bar account button shared by the admin and operations shells; everything account-related lives in its
  * menu so the sidebar holds navigation only.
  */
-export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
+export function AccountMenu({portal, tone = 'light'}: { portal: 'admin' | 'operations'; tone?: 'light' | 'dark' }) {
+    const isDark = tone === 'dark';
     const {user, logout, can} = useAuth();
     const {t} = useI18n();
     const {open, setOpen, close, root, trigger} = useDropdownMenu();
@@ -27,8 +26,10 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
                 ref={trigger}
                 type="button"
                 className={cn(
-                    'flex items-center gap-2.5 rounded-control border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:bg-slate-50 cursor-pointer',
-                    open && 'border-primary/40 bg-slate-50'
+                    'flex items-center gap-2.5 rounded-control bg-transparent px-2 py-1 text-left transition-colors cursor-pointer',
+                    isDark
+                        ? cn('hover:bg-white/10', open && 'bg-white/15')
+                        : cn('hover:bg-slate-100', open && 'bg-slate-100')
                 )}
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -38,10 +39,10 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
             >
                 <Avatar name={name} avatarUrl={user?.avatarUrl}/>
                 <span className="hidden max-w-36 xl:flex flex-col leading-tight min-w-0">
-                    <strong className="truncate text-xs font-bold text-slate-900">{name}</strong>
-                    <small className="truncate text-[11px] font-medium text-slate-500">{displayLabel(user?.role)}</small>
+                    <strong className={cn('truncate text-xs font-bold', isDark ? 'text-white' : 'text-slate-900')}>{name}</strong>
+                    <small className={cn('truncate text-[11px] font-medium', isDark ? 'text-white/75' : 'text-slate-500')}>{displayLabel(user?.role)}</small>
                 </span>
-                <ChevronDown size={15} className={cn('text-slate-400 transition-transform', open && 'rotate-180')} aria-hidden="true"/>
+                <ChevronDown size={15} className={cn('transition-transform', isDark ? 'text-white/75' : 'text-slate-400', open && 'rotate-180')} aria-hidden="true"/>
             </button>
             {open && (
                 <div
@@ -71,40 +72,7 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
                             {t('admin.account.myAccount')}
                         </Link>
                     )}
-                    {portal === 'admin' && canUsePortal(user?.role, 'operations') && (
-                        <a
-                            role="menuitem"
-                            href={resolvePortalHref('/operations/overview')}
-                            onClick={close}
-                            className="flex items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
-                        >
-                            <Radar size={16} aria-hidden="true"/>
-                            {t('shell.portalSwitcher.operationsPortal')}
-                        </a>
-                    )}
-                    {portal === 'operations' && canUsePortal(user?.role, 'admin') && (
-                        <a
-                            role="menuitem"
-                            href={resolvePortalHref('/admin/dashboard')}
-                            onClick={close}
-                            className="flex items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
-                        >
-                            <ShieldCheck size={16} aria-hidden="true"/>
-                            {t('shell.portalSwitcher.adminPortal')}
-                        </a>
-                    )}
-                    {canUsePortal(user?.role, 'customer') && (
-                        <a
-                            role="menuitem"
-                            href={resolvePortalHref('/customer/dashboard')}
-                            onClick={close}
-                            className="flex items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
-                        >
-                            <Briefcase size={16} aria-hidden="true"/>
-                            {t('shell.portalSwitcher.customerPortal')}
-                        </a>
-                    )}
-                    {portal === 'admin' && can('USER_PERMISSION_MANAGE') && (
+                    {portal === 'admin' && can('USER_MANAGE') && (
                         <Link
                             role="menuitem"
                             href="/admin/settings"

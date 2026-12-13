@@ -128,7 +128,8 @@ public class SimulationServiceImpl implements SimulationService {
     }
 
     @Override
-    @Transactional
+    @Transactional(
+            propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public SimulationStateResponse rehearseMission(
             Long missionId,
             Double windSpeedMs,
@@ -360,7 +361,8 @@ public class SimulationServiceImpl implements SimulationService {
             Long uavIdKey = uav.getId();
             org.springframework.transaction.support.TransactionSynchronizationManager
                     .registerSynchronization(
-                            new org.springframework.transaction.support.TransactionSynchronization() {
+                            new org.springframework.transaction.support
+                                    .TransactionSynchronization() {
                                 @Override
                                 public void afterCommit() {
                                     flights.put(uavIdKey, flight);
@@ -403,7 +405,8 @@ public class SimulationServiceImpl implements SimulationService {
     }
 
     @Override
-    @Transactional
+    @Transactional(
+            propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void stop(Long uavId, String operator) {
         SimulatedFlightOperations removed = flights.remove(uavId);
         if (removed == null)

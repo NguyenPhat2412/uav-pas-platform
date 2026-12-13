@@ -6,7 +6,9 @@ import {createQueryClient} from '@/shared/lib/query';
 
 // React Query knows browser focus and online events; on a phone those are AppState and NetInfo. Returning to the app
 // refreshes stale data, a locked screen pauses polling, and requests wait while there is no connection.
-onlineManager.setEventListener(setOnline => NetInfo.addEventListener(state => setOnline(!!state.isConnected)));
+onlineManager.setEventListener(setOnline =>
+    NetInfo.addEventListener(state => setOnline(Boolean(state.isConnected) && state.isInternetReachable !== false)),
+);
 
 export function QueryProvider({children}: { children: ReactNode }) {
     const [client] = useState(() => {

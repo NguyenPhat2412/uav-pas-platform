@@ -69,9 +69,11 @@ export function resolveListingPhoto(
 export function MarketplaceListingCard({
     item,
     mode = 'public',
+    projectId,
 }: {
     item: MarketplaceListing;
     mode?: 'public' | 'portal';
+    projectId?: string;
 }) {
     const {t, locale} = useI18n();
     const [imgFailed, setImgFailed] = useState(false);
@@ -82,8 +84,9 @@ export function MarketplaceListingCard({
     const badge = resolveListingBadge(item);
     const fallbackIconName = iconNameForMissionType(item.missionType);
     const encodedSlug = encodeURIComponent(item.slug);
-    const detailHref = mode === 'portal' ? `/customer/services/${encodedSlug}` : `/services/${encodedSlug}`;
-    const createHref = `/customer/services/${encodedSlug}?subscribe=1`;
+    const portalQuery = projectId ? `?projectId=${encodeURIComponent(projectId)}&subscribe=1` : '';
+    const detailHref = mode === 'portal' ? `/customer/services/${encodedSlug}${portalQuery}` : `/services/${encodedSlug}`;
+    const createHref = `/customer/services/${encodedSlug}${projectId ? `?projectId=${encodeURIComponent(projectId)}&subscribe=1` : '?subscribe=1'}`;
     const requiredPlan = requiredPlanForListing(item);
 
     const handleCardClick = (source: 'image' | 'title' | 'cta') => {

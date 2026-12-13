@@ -58,6 +58,7 @@ export const ROOTS = [
     'lib/api/routes.ts',
     'lib/api/messages.ts',
     'lib/marketplace/service-categories.ts',
+    'lib/vietnam-provinces.ts',
     'lib/format.ts',
     'lib/query',
     'hooks/airspace-query-keys.ts',

@@ -269,6 +269,8 @@ export function usePublicSupportSession(markRead = false) {
         notifyVisitorTyping,
         isLoading: sessionQuery.isLoading,
         isFetching: sessionQuery.isFetching,
+        isError: sessionQuery.isError,
+        error: sessionQuery.error,
         refetch: sessionQuery.refetch,
         startThread,
         sendMessage,

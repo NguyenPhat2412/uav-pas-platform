@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {useMemo, useState} from 'react';
-import {ExternalLink, Info, MapPin, Navigation, RefreshCw, Search, X} from 'lucide-react';
+import {ExternalLink, Info, MapPin, Navigation, Search, X} from 'lucide-react';
 import {useI18n} from '@/providers/I18nContext';
 import {displayLabel} from '@/lib/presentation';
 import {FilterSelect} from '@/components/shared/FilterSelect';
@@ -11,6 +11,7 @@ import {QueryState} from '@/components/data/WorkspaceState';
 import {Pagination} from '@/components/data/Pagination';
 import {useUavHistory} from '@/hooks/useUavs';
 import {cn} from '@/lib/utils';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {useFleetMap} from '@/hooks/useTelemetry';
 import {uavStatuses, type FleetStation, type FleetUav, type UavStatus} from '@/types/fleet-map.types';
 import {uavStatusColor} from '@/components/uav/FleetMap';
@@ -52,10 +53,6 @@ export function AdminFleetMapPanel() {
                                              options={[{value: 'ALL', label: t('admin.fleetMap.all'), count: all.length},
                                                  ...uavStatuses.map(s => ({value: s, label: displayLabel(s), count: counts[s] ?? 0}))]}/>
             <div className="ml-auto flex items-center gap-2">
-                <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching}
-                        className="inline-flex h-9 items-center gap-1.5 border border-rose-200 bg-white px-3 text-[13px] font-medium text-primary hover:bg-uav-red-light disabled:opacity-50">
-                    <RefreshCw size={14} className={cn(query.isFetching && 'animate-spin')} aria-hidden="true"/>{t('admin.fleetMap.refresh')}
-                </button>
                 <Link href="/admin/uavs"
                       className="inline-flex h-9 items-center gap-1.5 bg-primary px-3 text-[13px] font-semibold text-primary-foreground hover:opacity-90">
                     {t('admin.fleetMap.manage')}<ExternalLink size={14} aria-hidden="true"/>
@@ -149,8 +146,8 @@ function UavDetail({uav, where, onClose, formatDate}: {
                 </dl>
                 <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wide text-primary">{t('admin.fleetMap.activeMission')}</h3>
                 {uav.activeMission ? <div className="border-l-[3px] border-l-primary bg-rose-50/50 px-3 py-2 text-[13px]">
-                    <Link href={`/operations/missions/${uav.activeMission.id}`} className="font-mono font-semibold text-primary hover:underline">
-                        {uav.activeMission.code}</Link>
+                    <a href={resolvePortalHref(`/operations/missions/${uav.activeMission.id}`)} className="font-mono font-semibold text-primary hover:underline">
+                        {uav.activeMission.code}</a>
                     <span className="ml-2 text-xs text-primary/75">{displayLabel(uav.activeMission.status)}</span>
                     <p className="m-0 mt-1 text-foreground">{uav.activeMission.title}</p>
                     <p className="m-0 mt-0.5 text-xs text-primary/70">

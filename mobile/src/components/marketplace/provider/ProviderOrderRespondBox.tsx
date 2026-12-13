@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {CheckCircle2, Plane, UserCheck, XCircle} from 'lucide-react-native';
-import {Button, TextField} from '@/components/ui';
+import {Button, TextField, useConfirmDestructive} from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import type {ProviderOrderRespondInput, ProviderPilot} from '@/hooks/useProviderStudio';
 import {useI18n} from '@/providers/I18nContext';
@@ -26,18 +26,21 @@ export function ProviderOrderRespondBox({
     onRespond: (payload: ProviderOrderRespondInput) => void;
 }) {
     const {t} = useI18n();
+    const confirmDestructive = useConfirmDestructive();
     const [uavId, setUavId] = useState('');
     const [pilotId, setPilotId] = useState('');
     const [note, setNote] = useState('');
 
     const uavOptions: GlassOption<string>[] = [
         {value: '', label: t('mobile.provider.autoUavOption'), icon: Plane},
-        ...uavs.map(u => ({
-            value: String(u.id),
-            label: u.serialNumber,
-            description: cleanEntityName(u.model),
-            icon: Plane,
-        })),
+        ...uavs
+            .filter(u => u.status !== 'MAINTENANCE' && u.status !== 'INACTIVE')
+            .map(u => ({
+                value: String(u.id),
+                label: u.serialNumber,
+                description: cleanEntityName(u.model),
+                icon: Plane,
+            })),
     ];
     const pilotOptions: GlassOption<string>[] = [
         {value: '', label: t('mobile.provider.ownerPilotOption'), icon: UserCheck},
@@ -97,7 +100,13 @@ export function ProviderOrderRespondBox({
                     style={styles.flex}
                     disabled={responding}
                     label={t('mobile.provider.declineOrderBtn')}
-                    onPress={() => onRespond({accept: false, responseNote})}
+                    onPress={() =>
+                        confirmDestructive(
+                            t('mobile.sync.orderDeclineConfirmTitle'),
+                            t('mobile.sync.orderDeclineConfirmBody'),
+                            () => onRespond({accept: false, responseNote}),
+                        )
+                    }
                 />
             </View>
         </View>

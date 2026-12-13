@@ -227,10 +227,10 @@ describe('Provider views branch coverage', () => {
         ];
         render(<ProviderListingsView />);
         expect(screen.getByText('Pause fail')).toBeTruthy();
-        fireEvent.click(screen.getByText('Tạm ẩn'));
-        fireEvent.click(screen.getByText('Mở lại'));
+        fireEvent.click(screen.getByRole('button', {name: 'Tạm ẩn'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Mở lại'}));
         expect(pm.togglePause.mutate).toHaveBeenCalledTimes(2);
-        fireEvent.click(screen.getAllByText('Sửa')[0]);
+        fireEvent.click(screen.getAllByRole('button', {name: /Sửa/})[0]);
         fireEvent.click(screen.getByTestId('lf-close'));
         expect(screen.queryByTestId('listing-form')).toBeNull();
     });

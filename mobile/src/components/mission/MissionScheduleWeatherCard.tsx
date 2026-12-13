@@ -1,10 +1,11 @@
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {CloudSun} from 'lucide-react-native';
-import {AppText, Card, FieldLabel, ScaledText} from '@/components/ui';
+import {AppText, Badge, Card, FieldLabel, ScaledText} from '@/components/ui';
 import {CrossPlatformDateTimePicker} from '@/components/ui/CrossPlatformDateTimePicker';
 import {fromLocalIso} from '@/forms/mission-draft';
 import {useI18n} from '@/providers/I18nContext';
+import type {FlightClearanceLevel} from '@/shared/types/weather.types';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 export interface RecommendedFlightWindow {
@@ -16,11 +17,13 @@ function DateField({
     label,
     value,
     onChange,
+    minimumDate,
     error,
 }: {
     label: string;
     value: string;
     onChange: (date: Date) => void;
+    minimumDate?: Date;
     error?: string;
 }) {
     const date = fromLocalIso(value) ?? new Date();
@@ -29,7 +32,7 @@ function DateField({
             <View style={styles.dateRow}>
                 <FieldLabel label={label} required/>
                 <View style={styles.pickerAlign}>
-                    <CrossPlatformDateTimePicker label={label} value={date} onChange={onChange}/>
+                    <CrossPlatformDateTimePicker label={label} value={date} minimumDate={minimumDate} onChange={onChange}/>
                 </View>
             </View>
             {error ? <AppText variant="caption" style={styles.error}>{error}</AppText> : null}
@@ -45,6 +48,8 @@ export function MissionScheduleWeatherCard({
     expectedEndTime,
     startError,
     endError,
+    minimumDate,
+    clearance,
     recommendedWindows,
     onChangeStart,
     onChangeEnd,
@@ -54,6 +59,8 @@ export function MissionScheduleWeatherCard({
     expectedEndTime: string;
     startError?: string;
     endError?: string;
+    minimumDate?: Date;
+    clearance?: FlightClearanceLevel;
     recommendedWindows: RecommendedFlightWindow[];
     onChangeStart: (date: Date) => void;
     onChangeEnd: (date: Date) => void;
@@ -66,16 +73,28 @@ export function MissionScheduleWeatherCard({
             <DateField
                 label={t('missionForm.start')}
                 value={startTime}
+                minimumDate={minimumDate}
                 onChange={onChangeStart}
                 error={startError}
             />
             <DateField
                 label={t('missionForm.expectedEnd')}
                 value={expectedEndTime}
+                minimumDate={fromLocalIso(startTime) ?? minimumDate}
                 onChange={onChangeEnd}
                 error={endError}
             />
             <AppText variant="caption">{t('missionForm.timeHint')}</AppText>
+
+            {clearance === 'NO_GO' || clearance === 'CAUTION' ? (
+                <View style={styles.windowsHeader}>
+                    <Badge
+                        label={t(`weather.clearance.${clearance}`)}
+                        background={clearance === 'NO_GO' ? colors.dangerLight : colors.warningLight}
+                        color={clearance === 'NO_GO' ? colors.danger : colors.warning}
+                    />
+                </View>
+            ) : null}
 
             {recommendedWindows.length > 0 && (
                 <View style={styles.windowsSection}>

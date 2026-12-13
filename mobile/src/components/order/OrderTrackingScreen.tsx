@@ -1,10 +1,10 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {useLocalSearchParams} from 'expo-router';
+import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Marker, Polyline, type default as MapView} from 'react-native-maps';
 import {SafeMapView} from '@/components/map/SafeMapView';
 import {
-    BatteryCharging, CalendarCheck2, CheckCircle2, Clock3, Gauge,
+    BatteryCharging, CalendarCheck2, Check, CheckCircle2, Clock3, Gauge,
     Hourglass, Navigation2, PackageCheck, Plane, Star, Wifi, type LucideIcon,
 } from 'lucide-react-native';
 import {
@@ -37,21 +37,25 @@ const MILESTONE_ICONS: Record<OrderStatusGroup, LucideIcon> = {
  */
 export function OrderTrackingScreen() {
     const {t, formatDate} = useI18n();
+    const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
     const orderId = Number(id);
-    const trackingQuery = useOrderTracking(orderId);
-    const {detail} = useMissionDetail(orderId);
+    const validId = Number.isSafeInteger(orderId) && orderId > 0;
+    const trackingQuery = useOrderTracking(validId ? orderId : 0);
+    const {detail} = useMissionDetail(validId ? orderId : 0);
     const mapRef = useRef<MapView | null>(null);
 
     const tracking = trackingQuery.data;
     const mission = detail.data;
 
-    const uavLat = tracking?.position?.latitude ?? mission?.latitude ?? 21.0285;
-    const uavLng = tracking?.position?.longitude ?? mission?.longitude ?? 105.8542;
+    const rawLat = tracking?.position?.latitude ?? mission?.latitude;
+    const rawLng = tracking?.position?.longitude ?? mission?.longitude;
+    const hasCoords = isFinitePoint(rawLat, rawLng);
+    const uavLat = hasCoords ? Number(rawLat) : 21.0285;
+    const uavLng = hasCoords ? Number(rawLng) : 105.8542;
     const headingDeg = Number.isFinite(tracking?.position?.headingDeg)
         ? Number(tracking?.position?.headingDeg)
         : 0;
-    const hasCoords = isFinitePoint(uavLat, uavLng);
     const waypoints = useMemo(() => toLatLngList(tracking?.waypoints), [tracking?.waypoints]);
     const track = useMemo(() => toLatLngList(tracking?.track), [tracking?.track]);
 
@@ -83,39 +87,32 @@ export function OrderTrackingScreen() {
         void Promise.all([trackingQuery.refetch(), detail.refetch()]).finally(() => setPullRefreshing(false));
     };
 
-    if (trackingQuery.isPending && detail.isPending) {
-        return (
-            <Screen>
-                <LoadingState label={t('missionDetail.loading')}/>
-            </Screen>
-        );
+    if (!validId) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
     }
-
+    if (trackingQuery.isPending && detail.isPending) {
+        return <Screen><LoadingState label={t('missionDetail.loading')}/></Screen>;
+    }
     if (trackingQuery.isError && !mission) {
-        return (
-            <Screen>
-                <ErrorState
-                    message={t('mobile.overnight.trackingLoadError')}
-                    retryLabel={t('common.retry')}
-                    onRetry={handleRefresh}
-                />
-            </Screen>
-        );
+        return <Screen><ErrorState message={t('mobile.overnight.trackingLoadError')} retryLabel={t('common.retry')} onRetry={handleRefresh}/></Screen>;
     }
 
     const rawStatus = String(tracking?.status ?? mission?.status ?? '');
-    const progressVal = Number(tracking?.progressPct ?? 0);
+    const isStoppedStatus = rawStatus === 'CANCELLED' || rawStatus === 'FAILED' || rawStatus === 'REJECTED';
+    const rawProgress = Number(tracking?.progressPct ?? 0);
+    const progressVal = Number.isFinite(rawProgress) ? Math.max(0, Math.min(100, rawProgress)) : 0;
     const isFlightDoneAwaitingHandover =
         (rawStatus === 'IN_PROGRESS' || rawStatus === 'IN_FLIGHT') &&
         (progressVal >= 100 || tracking?.activeSimulation === false);
 
-    const activeGroup: OrderStatusGroup =
-        (ORDER_STATUS_GROUPS.includes(tracking?.statusGroup as OrderStatusGroup)
+    const activeGroup: OrderStatusGroup | null = isStoppedStatus
+        ? null
+        : ((ORDER_STATUS_GROUPS.includes(tracking?.statusGroup as OrderStatusGroup)
             ? (tracking?.statusGroup as OrderStatusGroup)
             : null) ??
-        (mission ? resolveOrderStatusGroup(mission) : null) ??
-        'PENDING';
-    const activeIndex = ORDER_STATUS_GROUPS.indexOf(activeGroup);
+          (mission ? resolveOrderStatusGroup(mission) : null) ??
+          'PENDING');
+    const activeIndex = activeGroup ? ORDER_STATUS_GROUPS.indexOf(activeGroup) : -1;
 
     const milestoneLabels: Record<OrderStatusGroup, string> = {
         PENDING: t('mobile.overnight.orderPending'),
@@ -143,9 +140,9 @@ export function OrderTrackingScreen() {
                     </AppText>
                     <Badge
                         icon={isFlightDoneAwaitingHandover ? CheckCircle2 : Plane}
-                        label={milestoneLabels[activeGroup]}
-                        background={isFlightDoneAwaitingHandover ? colors.slateLight : colors.primaryLight}
-                        color={isFlightDoneAwaitingHandover ? colors.slateDark : colors.primary}
+                        label={activeGroup ? milestoneLabels[activeGroup] : t(`status.${rawStatus}`)}
+                        background={isStoppedStatus ? colors.dangerLight : isFlightDoneAwaitingHandover ? colors.slateLight : colors.primaryLight}
+                        color={isStoppedStatus ? colors.danger : isFlightDoneAwaitingHandover ? colors.slateDark : colors.primary}
                     />
                 </View>
                 {mission?.title ? (
@@ -187,6 +184,7 @@ export function OrderTrackingScreen() {
                             <Marker
                                 coordinate={{latitude: uavLat, longitude: uavLng}}
                                 anchor={{x: 0.5, y: 0.5}}
+                                tracksViewChanges={false}
                                 flat>
                                 <View style={styles.uavMarkerOuter}>
                                     <View style={{transform: [{rotate: `${headingDeg}deg`}]}}>
@@ -196,7 +194,9 @@ export function OrderTrackingScreen() {
                             </Marker>
                         </SafeMapView>
                     </View>
-                ) : null}
+                ) : (
+                    <AppText variant="caption">{t('mobile.sync.noTelemetryCoords')}</AppText>
+                )}
             </Card>
 
             {trackingQuery.isError ? (
@@ -255,7 +255,7 @@ export function OrderTrackingScreen() {
                 {ORDER_STATUS_GROUPS.map((group, idx) => {
                     const isCurrent = idx === activeIndex;
                     const isDone = idx < activeIndex;
-                    const Icon = isDone ? CheckCircle2 : MILESTONE_ICONS[group];
+                    const Icon = isDone ? Check : MILESTONE_ICONS[group];
                     return (
                         <View key={group} style={styles.stepRow}>
                             <View style={styles.railCol}>

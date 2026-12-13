@@ -4,6 +4,7 @@ import {createContext, useContext, useEffect, useLayoutEffect, useState} from 'r
 import {usePathname, useRouter} from 'next/navigation';
 import {Button} from "@/components/ui";
 import {AppShell} from "@/components/layout/AdminAppShell";
+import {AdminRouteTabs} from "@/components/layout/AdminRouteTabs";
 import {PermissionGate} from "@/components/data/WorkspaceState";
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -114,7 +115,12 @@ export function AdminPage({title, permission, activeResource, children}: {
     useLayoutEffect(() => {
         setMeta?.({activeResource, pageTitle});
     }, [setMeta, activeResource, pageTitle]);
-    const content = <PermissionGate code={permission}>{children}</PermissionGate>;
+    const content = (
+        <PermissionGate code={permission}>
+            <AdminRouteTabs/>
+            {children}
+        </PermissionGate>
+    );
     // Outside the portal layout (e.g. a page rendered on its own) the page still gets a full shell.
     return setMeta ? content : <AdminPortalFrame page={{activeResource, pageTitle}}>{content}</AdminPortalFrame>;
 }

@@ -58,11 +58,10 @@ export function ProviderWalletView() {
     return (
         <ProviderStudioShell
             title={t('opsMarketplace.wallet.title')}
-            subtitle={t('opsMarketplace.wallet.subtitle')}
             activeResource="providerWallet"
         >
             {profileQuery.isLoading || (Boolean(profile) && walletQuery.isLoading) ? (
-                <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
+                <div className="w-full space-y-[1rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                         {[1, 2, 3, 4].map(n => (
                             <div key={n} className="h-28 animate-pulse rounded-panel bg-slate-200/70"/>
@@ -98,52 +97,45 @@ export function ProviderWalletView() {
                     </Button>
                 </div>
             ) : (
-                <div className="mx-auto max-w-6xl space-y-5">
-                    {/* Nhãn thông báo chỉ hiển thị */}
-                    <div className="rounded-panel border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-600">
-                        {t('opsMarketplace.wallet.readOnlyNotice')}
-                    </div>
+                <div className="w-full space-y-[1rem]">
+                    <p className="sr-only">{t('opsMarketplace.wallet.readOnlyNotice')}</p>
 
-                    {/* 4 thẻ số dư Icon + Số + 1 nhãn phụ nhỏ cạnh số tiền */}
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {/* 4 thẻ số dư theo chuẩn KpiCard đồng nhất toàn cổng */}
+                    <div className="grid grid-cols-1 gap-[0.75rem] sm:grid-cols-2 xl:grid-cols-4">
                         {balanceCards.map(card => {
                             const Icon = card.icon;
                             return (
-                                <div
+                                <article
                                     key={card.label}
-                                    className="flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-4 shadow-2xs"
+                                    className="flex items-start gap-[0.75rem] rounded-panel border border-border bg-card p-[1rem]"
                                 >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-control bg-uav-red-light text-primary">
-                                            <Icon size={18} aria-hidden="true"/>
-                                        </span>
-                                    </div>
-                                    <div className="mt-3">
-                                        <span className="block line-clamp-2 break-words text-xs font-medium leading-snug text-slate-500">
+                                    <span className="inline-flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-control border border-border bg-slate-100 text-slate-700">
+                                        <Icon size={15} aria-hidden="true"/>
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <span className="block truncate text-[0.75rem] font-medium text-muted">
                                             {card.label}
                                         </span>
-                                        <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
-                                            <strong className="text-xl font-bold text-primary tabular-nums">
-                                                {formatVndCompact(card.amount)}
-                                            </strong>
-                                        </div>
+                                        <strong className="mt-[0.25rem] block text-[1.25rem] font-semibold text-foreground tabular-nums leading-tight">
+                                            {formatVndCompact(card.amount)}
+                                        </strong>
                                     </div>
-                                </div>
+                                </article>
                             );
                         })}
                     </div>
 
                     {/* Tài khoản ngân hàng thụ hưởng */}
-                    <section className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-white p-5">
-                        <div className="flex items-center gap-3">
-                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-slate-100 text-slate-700">
-                                <Landmark size={20} aria-hidden="true"/>
+                    <section className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-border bg-card px-[1rem] py-[0.875rem]">
+                        <div className="flex items-center gap-[0.75rem]">
+                            <span className="inline-flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-control border border-border bg-slate-100 text-slate-700">
+                                <Landmark size={16} aria-hidden="true"/>
                             </span>
                             <div>
-                                <h2 className="m-0 text-sm font-semibold text-slate-900">
+                                <h2 className="m-0 text-[0.875rem] font-semibold text-foreground">
                                     {t('opsMarketplace.wallet.bankSection.title')}
                                 </h2>
-                                <p className="m-0 mt-0.5 text-xs text-slate-600 tabular-nums">
+                                <p className="m-0 mt-[0.125rem] text-[0.75rem] text-muted tabular-nums">
                                     {wallet.bankName && wallet.bankAccountNumber
                                         ? `${wallet.bankName} · ${wallet.bankAccountNumber} · ${sanitizeEntityName(wallet.bankAccountHolder)}`
                                         : t('opsMarketplace.wallet.bankSection.empty')}
@@ -152,88 +144,112 @@ export function ProviderWalletView() {
                         </div>
                         <Link
                             href="/operations/provider/onboarding"
-                            className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-3 text-xs font-semibold whitespace-nowrap text-slate-700 hover:border-primary hover:text-primary"
+                            aria-label={t('opsMarketplace.wallet.bankSection.updateLink')}
+                            title={t('opsMarketplace.wallet.bankSection.updateLink')}
+                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground hover:bg-slate-50"
                         >
-                            <span>{t('opsMarketplace.wallet.bankSection.updateLink')}</span>
-                            <ArrowUpRight size={13} aria-hidden="true"/>
+                            <ArrowUpRight size={15} aria-hidden="true"/>
                         </Link>
                     </section>
 
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-[1.25rem] lg:grid-cols-2">
                         {/* Lịch sử giao dịch */}
-                        <section className="rounded-panel border border-slate-200 bg-white p-5">
-                            <div className="mb-3 flex items-center justify-between gap-2">
-                                <h2 className="m-0 text-base font-semibold text-slate-900">
+                        <section className="space-y-[0.625rem] bg-transparent">
+                            <div className="flex items-center justify-between gap-[0.5rem]">
+                                <h2 className="m-0 text-[0.9375rem] font-semibold text-foreground">
                                     {t('opsMarketplace.wallet.transactions.title')}
                                 </h2>
                             </div>
 
                             {wallet.recentTransactions.length === 0 ? (
-                                <p className="m-0 py-6 text-center text-xs text-slate-500">
+                                <p className="m-0 rounded-panel border border-dashed border-border bg-card/60 py-[1.5rem] text-center text-[0.75rem] text-muted">
                                     {t('opsMarketplace.wallet.transactions.empty')}
                                 </p>
                             ) : (
-                                <ul className="m-0 list-none divide-y divide-slate-100 p-0">
-                                    {wallet.recentTransactions.map(tx => (
-                                        <li key={tx.id} className="flex items-center justify-between gap-3 py-3 text-xs">
-                                            <div className="min-w-0">
-                                                <strong className="block line-clamp-2 font-semibold text-slate-900">
-                                                    {tx.description
-                                                        ? sanitizeEntityName(tx.description)
-                                                        : displayLabel(tx.transactionType)}
-                                                </strong>
-                                                {tx.createdAt && (
-                                                    <span className="text-slate-400">
-                                                        {formatDate(tx.createdAt)}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="flex shrink-0 items-center gap-1.5 text-right tabular-nums">
-                                                <strong className="font-bold text-primary whitespace-nowrap">
-                                                    {formatVndCompact(tx.netAmountVnd)}
-                                                </strong>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
+                                <div className="max-h-[18.75rem] overflow-auto bg-transparent">
+                                    <table className="w-full border-collapse bg-transparent text-left text-[0.8125rem]">
+                                        <thead className="sticky top-0 z-10 border-y border-border bg-background">
+                                            <tr className="text-[0.6875rem] font-semibold text-muted">
+                                                <th className="py-[0.5rem] pr-[0.75rem] pl-0">{t('opsMarketplace.wallet.transactions.title')}</th>
+                                                <th className="py-[0.5rem] pr-0 pl-[0.75rem] text-right whitespace-nowrap">{t('opsMarketplace.wallet.transactions.net')}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border/70">
+                                            {wallet.recentTransactions.map(tx => (
+                                                <tr key={tx.id} className="hover:bg-slate-900/[0.03]">
+                                                    <td className="py-[0.625rem] pr-[0.75rem] pl-0 align-middle">
+                                                        <strong className="block line-clamp-2 font-semibold text-foreground">
+                                                            {tx.description
+                                                                ? sanitizeEntityName(tx.description)
+                                                                : displayLabel(tx.transactionType)}
+                                                        </strong>
+                                                        {tx.createdAt && (
+                                                            <span className="text-[0.6875rem] text-muted tabular-nums">
+                                                                {formatDate(tx.createdAt)}
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className="py-[0.625rem] pr-0 pl-[0.75rem] text-right align-middle tabular-nums whitespace-nowrap">
+                                                        <strong className="font-semibold text-foreground">
+                                                            {formatVndCompact(tx.netAmountVnd)}
+                                                        </strong>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </section>
 
                         {/* Lịch sử giải ngân */}
-                        <section className="rounded-panel border border-slate-200 bg-white p-5">
-                            <div className="mb-3 flex items-center justify-between gap-2">
-                                <h2 className="m-0 text-base font-semibold text-slate-900">
+                        <section className="space-y-[0.625rem] bg-transparent">
+                            <div className="flex items-center justify-between gap-[0.5rem]">
+                                <h2 className="m-0 text-[0.9375rem] font-semibold text-foreground">
                                     {t('opsMarketplace.wallet.payouts.title')}
                                 </h2>
                             </div>
 
                             {wallet.payouts.length === 0 ? (
-                                <p className="m-0 py-6 text-center text-xs text-slate-500">
+                                <p className="m-0 rounded-panel border border-dashed border-border bg-card/60 py-[1.5rem] text-center text-[0.75rem] text-muted">
                                     {t('opsMarketplace.wallet.payouts.empty')}
                                 </p>
                             ) : (
-                                <ul className="m-0 list-none divide-y divide-slate-100 p-0">
-                                    {wallet.payouts.map(payout => (
-                                        <li key={payout.id} className="flex items-center justify-between gap-3 py-3 text-xs">
-                                            <div className="min-w-0">
-                                                <strong className="block font-mono font-semibold text-slate-900">
-                                                    {payout.code}
-                                                </strong>
-                                                <span className="block truncate text-slate-500">
-                                                    {payout.bankName} · {payout.bankAccountNumber}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2 tabular-nums">
-                                                <strong className="font-bold text-primary whitespace-nowrap">
-                                                    {formatVndCompact(payout.amountVnd)}
-                                                </strong>
-                                                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-700">
-                                                    {t(`opsMarketplace.wallet.payouts.status.${payout.status}`)}
-                                                </span>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
+                                <div className="max-h-[18.75rem] overflow-auto bg-transparent">
+                                    <table className="w-full border-collapse bg-transparent text-left text-[0.8125rem]">
+                                        <thead className="sticky top-0 z-10 border-y border-border bg-background">
+                                            <tr className="text-[0.6875rem] font-semibold text-muted">
+                                                <th className="py-[0.5rem] pr-[0.75rem] pl-0">{t('opsMarketplace.wallet.payouts.title')}</th>
+                                                <th className="px-[0.75rem] py-[0.5rem] text-right whitespace-nowrap">{t('opsMarketplace.wallet.transactions.net')}</th>
+                                                <th className="py-[0.5rem] pr-0 pl-[0.75rem] text-right whitespace-nowrap">{t('opsAssets.shared.status')}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border/70">
+                                            {wallet.payouts.map(payout => (
+                                                <tr key={payout.id} className="hover:bg-slate-900/[0.03]">
+                                                    <td className="py-[0.625rem] pr-[0.75rem] pl-0 align-middle">
+                                                        <strong className="block font-mono font-semibold text-foreground">
+                                                            {payout.code}
+                                                        </strong>
+                                                        <span className="block truncate text-[0.6875rem] text-muted">
+                                                            {payout.bankName} · {payout.bankAccountNumber}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-[0.75rem] py-[0.625rem] text-right align-middle tabular-nums whitespace-nowrap">
+                                                        <strong className="font-semibold text-foreground">
+                                                            {formatVndCompact(payout.amountVnd)}
+                                                        </strong>
+                                                    </td>
+                                                    <td className="py-[0.625rem] pr-0 pl-[0.75rem] text-right align-middle whitespace-nowrap">
+                                                        <span className="rounded-badge bg-slate-200/70 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-foreground">
+                                                            {t(`opsMarketplace.wallet.payouts.status.${payout.status}`)}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </section>
                     </div>

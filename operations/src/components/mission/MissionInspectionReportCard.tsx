@@ -103,12 +103,14 @@ export function MissionInspectionReportCard({
                     <Button
                         size="sm"
                         variant="outline"
-                        leftIcon={<Printer size={13} />}
+                        className="h-8 w-8 p-0"
+                        aria-label={isEn ? 'Print / PDF Certificate' : 'In / Xuất PDF Nghiệm thu'}
+                        title={isEn ? 'Print / PDF Certificate' : 'In / Xuất PDF Nghiệm thu'}
                         onClick={() => {
                             if (typeof window !== 'undefined') window.print();
                         }}
                     >
-                        {isEn ? 'Print / PDF Certificate' : 'In / Xuất PDF Nghiệm thu'}
+                        <Printer size={14} aria-hidden="true" />
                     </Button>
                 </div>
             </header>
@@ -309,14 +311,16 @@ export function MissionInspectionReportCard({
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
+                                                        className="h-8 w-8 shrink-0 p-0"
                                                         disabled={downloadingMediaId === pin.mediaId}
-                                                        leftIcon={<Download size={12} />}
+                                                        aria-label={isEn ? 'Download' : 'Tải'}
+                                                        title={isEn ? 'Download' : 'Tải'}
                                                         onClick={e => {
                                                             e.stopPropagation();
                                                             onDownloadMedia(pin.mediaId);
                                                         }}
                                                     >
-                                                        {isEn ? 'Download' : 'Tải'}
+                                                        <Download size={13} aria-hidden="true" />
                                                     </Button>
                                                 )}
                                             </div>

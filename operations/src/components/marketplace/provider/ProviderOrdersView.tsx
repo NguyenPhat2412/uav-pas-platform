@@ -229,11 +229,10 @@ export function ProviderOrdersView() {
     return (
         <ProviderStudioShell
             title={t('opsMarketplace.orders.title')}
-            subtitle={t('opsMarketplace.orders.subtitle')}
             activeResource="providerOrders"
         >
             {profileQuery.isLoading || ordersQuery.isLoading ? (
-                <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
+                <div className="w-full space-y-[1rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {[1, 2, 3, 4].map(n => (
                             <div key={n} className="h-14 animate-pulse rounded-panel bg-slate-200/70"/>
@@ -273,23 +272,23 @@ export function ProviderOrdersView() {
                     </Button>
                 </div>
             ) : (
-                <div className="mx-auto max-w-6xl space-y-5">
-                    {/* Thanh 4 tab trạng thái đơn kiểu Shopee Seller */}
+                <div className="w-full space-y-[1rem]">
+                    {/* Thanh 4 tab trạng thái đơn */}
                     <ProviderOrderTabsBar activeTab={activeTab} counts={counts} onSelect={setActiveTab}/>
 
                     {errorMsg && (
-                        <Alert variant="error" className="py-3 text-xs font-semibold">
+                        <Alert variant="error" className="py-[0.625rem] text-[0.75rem] font-semibold">
                             {errorMsg}
                         </Alert>
                     )}
 
                     {filteredOrders.length === 0 ? (
-                        <div className="rounded-panel border border-dashed border-slate-300 bg-white p-10 text-center">
-                            <PackageCheck size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
-                            <p className="m-0 mt-2 text-sm text-slate-500">{t('opsMarketplace.orders.empty')}</p>
+                        <div className="rounded-panel border border-dashed border-border bg-card/60 px-[1.25rem] py-[1.75rem] text-center">
+                            <PackageCheck size={22} className="mx-auto text-slate-400" aria-hidden="true"/>
+                            <p className="m-0 mt-[0.5rem] text-[0.8125rem] text-muted">{t('opsMarketplace.orders.empty')}</p>
                         </div>
                     ) : (
-                        <div className="space-y-4">
+                        <div className="space-y-[0.75rem]">
                             {filteredOrders.map(mission => {
                                 const tab = classifySellerOrderTab(mission);
                                 const matchedAssignedPilot = matchPilot(pilots, mission.operatorId);

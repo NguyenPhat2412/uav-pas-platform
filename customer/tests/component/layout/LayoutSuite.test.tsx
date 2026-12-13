@@ -126,7 +126,6 @@ import {OperationsPage, OperationsPortalFrame} from '@/components/layout/Operati
 import {CustomerPortalFrame, PageGuard} from '@/components/customer/CustomerLayout';
 import {Button as CustButton, Field, Panel, Status, TextField} from '@/components/customer/CustomerUi';
 import {CUSTOMER_SIDEBAR_ROUTES, resolveSidebarActiveItem} from '@/config/sidebar-routes';
-import {getVisibleSections} from '@/config/navigation';
 
 beforeEach(() => {
     class RO {
@@ -304,7 +303,7 @@ describe('WorkspaceTabs, HeaderSearch, CollapsedNavFlyout, FoldingNavGroup', () 
 
     it('toggles FoldingNavGroup and persists folded state', () => {
         expect(foldedLinkClass(true)).toContain('font-semibold');
-        expect(foldedLinkClass(false)).toContain('text-slate-700');
+        expect(foldedLinkClass(false)).toContain('text-white/85');
 
         function Harness() {
             const {openGroups, toggleGroup} = useFoldedNavGroups('test_fold_key', 'g2');
@@ -380,7 +379,6 @@ describe('AdminAlertsPopover, PortalHomeHero, PortalSwitcher, AccountMenu, Custo
 
         expect(screen.getByText('Weather Banner')).toBeTruthy();
         expect(screen.getByText('Nothing here')).toBeTruthy();
-        expect(getVisibleSections(() => true, true, ['customer', 'admin']).length).toBe(2);
         expect(resolveSidebarActiveItem(CUSTOMER_SIDEBAR_ROUTES, '/customer/missions/5')?.href).toBe('/customer/missions');
 
         // Open AccountMenu & click logout

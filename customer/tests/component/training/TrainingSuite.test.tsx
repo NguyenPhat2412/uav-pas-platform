@@ -199,7 +199,7 @@ describe('TrainingCourseCatalog', () => {
 
         mocks.coursesQuery = {isPending: false, isError: true, error: new Error('Load failed'), data: [], refetch: vi.fn()};
         rerender(<TrainingCourseCatalog portal="CUSTOMER" courseHref={s => `/customer/training/${s}`} embedded />);
-        fireEvent.click(screen.getByLabelText('marketplaceShop.trainingRefresh'));
+        fireEvent.click(screen.getByRole('button', {name: 'common.retry'}));
         expect(mocks.coursesQuery.refetch).toHaveBeenCalledTimes(1);
 
         mocks.coursesQuery = {

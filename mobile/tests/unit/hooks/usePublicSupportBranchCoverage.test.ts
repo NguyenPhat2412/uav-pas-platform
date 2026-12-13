@@ -199,7 +199,7 @@ describe('usePublicSupportMobile branch coverage', () => {
         expect(hook.result.current.visitorToken).toBe('vis-stored-1');
 
         // 7) Non-404/400 error from getPublicThread rethrows (line 223)
-        vi.mocked(mobileSupportService.getPublicThread).mockRejectedValueOnce(new ApiError(500, 'boom'));
+        vi.mocked(mobileSupportService.getPublicThread).mockRejectedValueOnce(new ApiError(500, 'INTERNAL_SERVER_ERROR', 'boom'));
         await act(async () => {
             await hook.result.current.refetch();
         });

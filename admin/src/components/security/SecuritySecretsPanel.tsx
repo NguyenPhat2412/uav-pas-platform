@@ -33,9 +33,9 @@ function Body({data}: { data: SecretsOverview }) {
     const rotationKeys = [...new Set(data.secrets.map(s => s.rotationKey))];
     return <>
         <WarningList warnings={data.warnings} okKey="adminSecurity.secrets.allGood"/>
-        <div className="overflow-x-auto border border-slate-200 bg-white">
-            <table className="w-full min-w-[820px] border-collapse text-left text-[13px]">
-                <thead className="bg-slate-50 text-xs text-slate-500">
+        <div className="max-h-[calc(100dvh-290px)] overflow-auto bg-transparent">
+            <table className="w-full min-w-[820px] border-collapse bg-transparent text-left text-[13px]">
+                <thead className="sticky top-0 z-10 border-y border-border bg-background text-xs text-slate-500">
                 <tr>
                     <th scope="col" className="px-4 py-2.5 font-semibold">{t('adminSecurity.secrets.columns.secret')}</th>
                     <th scope="col" className="px-4 py-2.5 font-semibold">{t('adminSecurity.secrets.columns.status')}</th>
@@ -48,7 +48,7 @@ function Body({data}: { data: SecretsOverview }) {
                 <tbody>{data.secrets.map(s => {
                     const style = healthStyle[s.status] ?? healthStyle.NOT_REQUIRED;
                     const Icon = style.icon;
-                    return <tr key={s.property} className="border-t border-slate-100 align-top">
+                    return <tr key={s.property} className="border-b border-border/70 align-top transition-colors hover:bg-slate-900/[0.03]">
                         <td className="px-4 py-3">
                             <strong className="block text-slate-900">{t(`adminSecurity.secrets.names.${s.property.replace(/[.-]/g, '_')}`)}</strong>
                             <code className="block text-[11.5px] text-slate-500">{s.envVar}</code>

@@ -52,7 +52,12 @@ export function BillingScreen() {
     ]);
 
     const [refreshing, setRefreshing] = useState(false);
-    const [tab, setTab] = useState<'INVOICES' | 'PLANS'>(requestedPlan ? 'PLANS' : 'INVOICES');
+    const [tabSelection, setTabSelection] = useState<{plan: string | null; tab: 'INVOICES' | 'PLANS'}>(() => ({
+        plan: requestedPlan,
+        tab: requestedPlan ? 'PLANS' : 'INVOICES',
+    }));
+    const tab = tabSelection.plan === requestedPlan ? tabSelection.tab : (requestedPlan ? 'PLANS' : 'INVOICES');
+    const setTab = (next: 'INVOICES' | 'PLANS') => setTabSelection({plan: requestedPlan, tab: next});
     const [expandedPlanId, setExpandedPlanId] = useState<number | null>(null);
     const handleRefresh = async () => {
         setRefreshing(true);
@@ -73,7 +78,9 @@ export function BillingScreen() {
                     <AppText variant="title" style={styles.flex}>{t('billingPage.currentPlan')}</AppText>
                     {current && <Badge label={planName(current.planName)}/>}
                 </View>
-                {quota.isPending ? <LoadingState/> : !current ? <AppText variant="small">{t('dashboard.analytics.noQuota')}</AppText> : (
+                {quota.isPending ? <LoadingState/>
+                    : quota.isError ? <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void quota.refetch()}/>
+                    : !current ? <AppText variant="small">{t('dashboard.analytics.noQuota')}</AppText> : (
                     <>
                         <AppText variant="display">{formatNumber(current.flightHoursUsed)}<AppText variant="title"> {t('billingPage.hoursTotal', {limit: current.flightHoursLimit})}</AppText></AppText>
                         <View style={styles.bar}><View style={[styles.barFill, {width: `${percent}%`}, percent >= 90 && styles.barDanger]}/></View>
@@ -109,20 +116,22 @@ export function BillingScreen() {
                         : invoices.isError ? <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void invoices.refetch()}/>
                             : !invoices.data?.content.length ? <EmptyState icon={Receipt} message={t('billingPage.noInvoices')}/>
                                 : invoices.data.content.map(invoice => {
-                                    const tone = INVOICE_TONE[invoice.status];
+                                    const tone = INVOICE_TONE[invoice.status] ?? INVOICE_TONE.PENDING;
                                     return (
                                         <Card key={invoice.id} onPress={() => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}})}>
                                             <View style={styles.row}>
-                                                <AppText variant="caption" style={styles.code}>{invoice.code}</AppText>
-                                                {invoice.escrowStatus && invoice.escrowStatus !== 'NONE' ? (
+                                                <AppText variant="caption" style={styles.code} numberOfLines={1}>{invoice.code}</AppText>
+                                                <Badge label={t(`billingPage.status.${invoice.status}`)} background={tone.background} color={tone.color}/>
+                                            </View>
+                                            {invoice.escrowStatus && invoice.escrowStatus !== 'NONE' ? (
+                                                <View style={styles.escrowRow}>
                                                     <Badge
                                                         label={escrowStatusLabel(invoice.escrowStatus)}
                                                         background={invoice.escrowStatus === 'DISPUTED' ? colors.dangerLight : colors.primaryLight}
                                                         color={invoice.escrowStatus === 'DISPUTED' ? colors.danger : colors.primary}
                                                     />
-                                                ) : null}
-                                                <Badge label={t(`billingPage.status.${invoice.status}`)} background={tone.background} color={tone.color}/>
-                                            </View>
+                                                </View>
+                                            ) : null}
                                             <View style={styles.row}>
                                                 <View style={styles.flex}>
                                                     <AppText numberOfLines={1}>{invoice.missionTitle || planName(invoice.planName) || invoice.notes || invoice.code}</AppText>
@@ -146,6 +155,7 @@ export function BillingScreen() {
                     />
                 </>
             ) : plans.isPending ? <LoadingState label={t('billingPage.loadingPlans')}/>
+                : plans.isError ? <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void plans.refetch()}/>
                 : !plans.data?.length ? <EmptyState message={t('billingPage.noPlans')}/>
                     : plans.data.filter(plan => plan.active).map(plan => {
                         const codeUpper = plan.code.toUpperCase();
@@ -209,6 +219,7 @@ export function BillingScreen() {
 const styles = StyleSheet.create({
     flex: {flex: 1},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+    escrowRow: {flexDirection: 'row', alignItems: 'center'},
     code: {fontWeight: '700', letterSpacing: 0.5, flex: 1},
     bar: {height: 8, borderRadius: 4, backgroundColor: colors.slateLight, overflow: 'hidden'},
     barFill: {height: 8, borderRadius: 4, backgroundColor: colors.primary},

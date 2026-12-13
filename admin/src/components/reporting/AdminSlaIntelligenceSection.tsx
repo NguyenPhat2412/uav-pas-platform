@@ -5,7 +5,6 @@ import {CheckCircle2, Clock, ShieldCheck, Star} from 'lucide-react';
 import {
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
     KpiCard,
@@ -77,9 +76,6 @@ export function AdminSlaIntelligenceSection() {
                 <CardTitle className="text-base font-bold text-slate-900">
                     {t('capabilities.sla.title')}
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-500">
-                    {t('capabilities.sla.subtitle')}
-                </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
                 <QueryState query={query}>

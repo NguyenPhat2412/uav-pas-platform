@@ -274,10 +274,10 @@ export function ProviderVerificationWorkflowCard({
                         </div>
                     </div>
 
-                    <div className="overflow-x-auto rounded-control border border-border bg-card">
+                    <div className="max-h-[360px] overflow-auto rounded-control border border-border bg-card">
                         <table className="w-full border-collapse text-left text-xs">
-                            <thead>
-                                <tr className="border-b border-border bg-surface-container-low text-muted">
+                            <thead className="sticky top-0 z-10 bg-surface-container-low">
+                                <tr className="border-b border-border text-muted">
                                     <th className="px-3 py-2 font-semibold">
                                         {isVi ? 'Loại giấy tờ (8 hạng mục)' : 'Document type (8 items)'}
                                     </th>

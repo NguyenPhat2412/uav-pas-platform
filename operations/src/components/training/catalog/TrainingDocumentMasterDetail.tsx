@@ -162,10 +162,12 @@ export function TrainingDocumentMasterDetail({
                                             type="button"
                                             variant="outline"
                                             size="sm"
+                                            className="h-8 w-8 p-0"
+                                            aria-label="Sửa tài liệu"
+                                            title="Sửa tài liệu"
                                             onClick={() => onEditDocument(activeDocument)}
                                         >
-                                            <Edit3 className="h-3.5 w-3.5" />
-                                            Sửa tài liệu
+                                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                                         </Button>
                                     ) : activeDocument.progressStatus === 'COMPLETED' ? (
                                         <Button

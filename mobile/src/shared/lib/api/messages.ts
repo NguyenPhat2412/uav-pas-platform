@@ -39,6 +39,8 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'PERMIT_VALIDITY_RANGE_INVALID': 'Thời điểm hết hạn giấy phép bay phải sau thời điểm bắt đầu hiệu lực.',
         'PERMIT_MEDIA_NOT_FOUND': 'Không tìm thấy tệp đính kèm giấy phép bay.',
         'PERMIT_MEDIA_NOT_CONFIRMED': 'Tệp đính kèm giấy phép bay chưa hoàn tất tải lên.',
+        'MISSION_WEATHER_UNSAFE': 'Thời tiết hiện tại ở mức KHÔNG ĐẠT (NO-GO), chưa đủ điều kiện an toàn để cất cánh.',
+        'MISSION_ACCEPTANCE_REQUIRED': 'Đơn hàng cần được đối tác xác nhận nhận đơn trước khi bắt đầu bay.',
     },
     en: {
         'Service plan code already exists': "This plan code already exists.",
@@ -73,6 +75,8 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'PERMIT_VALIDITY_RANGE_INVALID': 'Permit expiration time must be after its effective start time.',
         'PERMIT_MEDIA_NOT_FOUND': 'Attached permit document was not found.',
         'PERMIT_MEDIA_NOT_CONFIRMED': 'Attached permit document upload is not yet confirmed.',
+        'MISSION_WEATHER_UNSAFE': 'Current preflight weather is NO-GO. Wait for safer conditions before takeoff.',
+        'MISSION_ACCEPTANCE_REQUIRED': 'The provider must accept this order before starting flight operations.',
     },
     ja: {
         'Service plan code already exists': "このプランコードは既に存在します。",
@@ -107,6 +111,8 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'PERMIT_VALIDITY_RANGE_INVALID': '許可証の有効期限は開始日時より後である必要があります。',
         'PERMIT_MEDIA_NOT_FOUND': '添付された許可証ファイルが見つかりません。',
         'PERMIT_MEDIA_NOT_CONFIRMED': '添付された許可証ファイルのアップロードが未完了です。',
+        'MISSION_WEATHER_UNSAFE': '現在の気象条件は飛行不可（NO-GO）のため離陸できません。',
+        'MISSION_ACCEPTANCE_REQUIRED': '飛行を開始する前にパートナーによる受注確認が必要です。',
     },
 };
 
@@ -134,4 +140,6 @@ export const apiMessageCodes: Record<string, string> = {
     'PERMIT_VALIDITY_RANGE_INVALID': 'PERMIT_VALIDITY_RANGE_INVALID',
     'PERMIT_MEDIA_NOT_FOUND': 'PERMIT_MEDIA_NOT_FOUND',
     'PERMIT_MEDIA_NOT_CONFIRMED': 'PERMIT_MEDIA_NOT_CONFIRMED',
+    'MISSION_WEATHER_UNSAFE': 'MISSION_WEATHER_UNSAFE',
+    'MISSION_ACCEPTANCE_REQUIRED': 'MISSION_ACCEPTANCE_REQUIRED',
 };

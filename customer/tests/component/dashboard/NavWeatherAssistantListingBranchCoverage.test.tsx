@@ -236,8 +236,7 @@ describe('CustomerNavSidebar branch coverage', () => {
                 searchItems={[]}
             />,
         );
-        fireEvent.click(screen.getByLabelText('shell.expandSidebar'));
-        expect(toggleCollapsed).toHaveBeenCalled();
+        expect(screen.queryByLabelText('shell.expandSidebar')).toBeNull();
         fireEvent.click(screen.getByTestId('flyout-portal-nav'));
     });
 });

@@ -256,8 +256,20 @@ public class BillingServiceImpl implements BillingService {
                 billingJdbc,
                 paymentSettingsService,
                 marketplaceEscrow,
-                ipnSecret,
-                providerEnabled);
+                effectiveIpnSecret(),
+                effectiveProviderEnabled());
+    }
+
+    private boolean effectiveProviderEnabled() {
+        return paymentSettingsService != null
+                ? paymentSettingsService.providerEnabledOverride().orElse(providerEnabled)
+                : providerEnabled;
+    }
+
+    private String effectiveIpnSecret() {
+        String dbValue =
+                paymentSettingsService != null ? paymentSettingsService.ipnSecretOverride() : null;
+        return (dbValue != null && !dbValue.isBlank()) ? dbValue : ipnSecret;
     }
 
     private SepayWebhookOperations sepayWorkflow() {
@@ -349,8 +361,8 @@ public class BillingServiceImpl implements BillingService {
                         request,
                         authorizationHeader,
                         webhookSecretHeader,
-                        providerEnabled,
-                        ipnSecret,
+                        effectiveProviderEnabled(),
+                        effectiveIpnSecret(),
                         () ->
                                 paymentSettingsService != null
                                         ? paymentSettingsService.current()
@@ -497,6 +509,6 @@ public class BillingServiceImpl implements BillingService {
     }
 
     public String computeIpnSignature(PaymentIpnRequest request) {
-        return BillingPaymentOperations.computeIpnSignature(this.ipnSecret, request);
+        return BillingPaymentOperations.computeIpnSignature(effectiveIpnSecret(), request);
     }
 }

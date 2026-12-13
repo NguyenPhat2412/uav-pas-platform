@@ -141,7 +141,7 @@ function PdfEmbedFallback({url, title, links}: {url: string; title: string; link
  * A Google Docs/Slides/Sheets or Drive document, framed from the server's `/preview` URL in a
  * sandboxed iframe. Anything not on docs.google.com or drive.google.com is not framed.
  */
-function DocumentEmbedLesson({url, title}: {url: string; title: string}) {
+export function DocumentEmbedLesson({url, title}: {url: string; title: string}) {
     if (!isDocumentEmbedUrl(url)) {
         return (
             <LessonMediaEmpty
@@ -175,7 +175,7 @@ function DocumentEmbedLesson({url, title}: {url: string; title: string}) {
     );
 }
 
-const RESOURCE_ICONS = {
+export const RESOURCE_ICONS = {
     pdf: FileText,
     word: FileType,
     slides: Presentation,

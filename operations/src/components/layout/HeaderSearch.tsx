@@ -22,16 +22,18 @@ const MAX_RESULTS = 8;
  * Header search that jumps to a page of the current portal. It only searches the sidebar items the
  * user is allowed to see, so every portal offers the same shortcut (Ctrl/⌘ + K) over its own pages.
  */
-export function HeaderSearch({items, variant = 'header', placeholder, recent = []}: {
+export function HeaderSearch({items, variant = 'header', tone = 'light', placeholder, recent = []}: {
     items: HeaderSearchItem[];
     /** Hero only: pages shown as "Recents" when the box is focused and still empty. */
     recent?: HeaderSearchItem[];
     /** header: compact box in the top bar (owns Ctrl/⌘ + K); drawer: the mobile menu; hero: a large box on a page. */
     variant?: 'header' | 'drawer' | 'hero';
+    tone?: 'light' | 'dark';
     placeholder?: string;
 }) {
     const inDrawer = variant === 'drawer';
     const inHero = variant === 'hero';
+    const isDark = tone === 'dark' && !inHero;
     const {t} = useI18n();
     const router = useRouter();
     const listId = useId();
@@ -74,11 +76,13 @@ export function HeaderSearch({items, variant = 'header', placeholder, recent = [
     const showList = open && (typing || list.length > 0);
 
     return (
-        <div data-hero-search={inHero ? '' : undefined} className={inHero ? 'relative w-full p-1.5' : inDrawer ? 'relative md:hidden' : 'relative hidden shrink-0 md:block'}>
+        <div data-hero-search={inHero ? '' : undefined} className={inHero ? 'relative w-full p-1.5' : inDrawer ? 'relative md:hidden' : isDark ? 'relative hidden w-full max-w-md md:block' : 'relative hidden shrink-0 md:block'}>
             {/* Hero: a white field inside a soft grey frame, as on cloud consoles. */}
             <label className={inHero
                 ? 'flex h-12 w-full items-center gap-3 rounded-[10px] border border-slate-200 bg-white px-4 text-slate-400 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_2px_8px_rgb(0_0_0/0.04)] outline-offset-0 ring-[6px] ring-slate-100 focus-within:border-slate-300 focus-within:ring-slate-200/80'
-                : `flex h-9 items-center gap-2 rounded-control border border-border-input bg-card px-2.5 text-muted focus-within:outline-2 focus-within:outline-primary ${inDrawer ? 'w-full' : 'w-40 xl:w-56 2xl:w-64'}`}>
+                : isDark
+                  ? `flex h-9 items-center gap-2 rounded-control border border-white/15 bg-white/10 px-3 text-white/85 transition-colors hover:bg-white/15 focus-within:border-white/35 focus-within:bg-white/15 ${inDrawer ? 'w-full' : 'w-full'}`
+                  : `flex h-9 items-center gap-2 rounded-control border border-border-input bg-card px-2.5 text-muted focus-within:outline-2 focus-within:outline-primary ${inDrawer ? 'w-full' : 'w-40 xl:w-56 2xl:w-64'}`}>
                 <Search size={inHero ? 18 : 15} aria-hidden="true"/>
                 <span className="sr-only">{t('shell.search.label')}</span>
                 <input
@@ -88,7 +92,7 @@ export function HeaderSearch({items, variant = 'header', placeholder, recent = [
                     aria-controls={listId}
                     aria-autocomplete="list"
                     aria-activedescendant={showList && list[active] ? `${listId}-${active}` : undefined}
-                    className={`h-8 w-full min-w-0 bg-transparent text-foreground outline-none placeholder:text-slate-400 ${inHero ? 'text-base' : 'text-sm'}`}
+                    className={`h-8 w-full min-w-0 bg-transparent outline-none ${isDark ? 'text-white placeholder:text-white/65' : 'text-foreground placeholder:text-slate-400'} ${inHero ? 'text-base' : 'text-sm'}`}
                     placeholder={placeholder ?? t('shell.search.placeholder')}
                     value={query}
                     onChange={event => {
@@ -119,14 +123,14 @@ export function HeaderSearch({items, variant = 'header', placeholder, recent = [
                         }
                     }}
                 />
-                {variant === 'header' && <kbd className="hidden rounded border border-border px-1 text-[10px] font-semibold text-slate-400 xl:inline">⌘K</kbd>}
+                {variant === 'header' && <kbd className={`hidden rounded border px-1.5 py-0.5 text-[10px] font-semibold xl:inline ${isDark ? 'border-white/15 bg-white/10 text-white/85' : 'border-border text-slate-400'}`}>⌘K</kbd>}
                 {inHero && <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
                     <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">⌘</kbd>
                     <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">K</kbd>
                 </span>}
             </label>
             {showList && !inHero && (
-                <ul id={listId} role="listbox" className={`absolute top-full z-40 mt-1.5 overflow-hidden rounded-panel border border-border bg-card py-1 shadow-lg ${inDrawer ? 'inset-x-0' : 'right-0 w-72'}`}>
+                <ul id={listId} role="listbox" className={`absolute top-full z-50 mt-1.5 overflow-hidden rounded-panel border border-border bg-card py-1 text-foreground shadow-xl ${inDrawer || isDark ? 'inset-x-0' : 'right-0 w-72'}`}>
                     {list.length ? list.map((item, index) => (
                         <li
                             key={item.href}

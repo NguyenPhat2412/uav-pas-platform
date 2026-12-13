@@ -356,7 +356,7 @@ describe('MissionPermitCard & MissionPermitSummary branch coverage', () => {
             />,
         );
         expect(screen.getByText('GP-2026-01')).toBeTruthy();
-        expect(screen.getByText('common.loading')).toBeTruthy();
+        expect(screen.getByRole('button', {name: 'common.loading'})).toBeTruthy();
         // Verify note change + reject error (Error) + reject error (non-Error) + approve success
         const noteInput = screen.getByPlaceholderText('permit.verify.notePlaceholder');
         fireEvent.change(noteInput, {target: {value: 'Thiếu dấu mộc'}});
@@ -405,11 +405,11 @@ describe('MissionPermitCard & MissionPermitSummary branch coverage', () => {
             />,
         );
         expect(screen.getByText('permit.guidance.REJECTED')).toBeTruthy();
-        fireEvent.click(screen.getByText('permit.actions.downloadScan'));
+        fireEvent.click(screen.getByRole('button', {name: 'permit.actions.downloadScan'}));
         expect(onDownload).toHaveBeenCalledWith(999);
 
         // Open editor
-        fireEvent.click(screen.getByText('permit.actions.edit'));
+        fireEvent.click(screen.getByRole('button', {name: 'permit.actions.edit'}));
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement | null;
         if (fileInput) {
             const pdf = new File(['%PDF'], 'scan.pdf', {type: 'application/pdf'});
@@ -438,7 +438,7 @@ describe('MissionPermitCard & MissionPermitSummary branch coverage', () => {
         await waitFor(() => expect(onUpsert).toHaveBeenCalledTimes(4));
 
         // Open editor again and cancel
-        fireEvent.click(screen.getByText('permit.actions.edit'));
+        fireEvent.click(screen.getByRole('button', {name: 'permit.actions.edit'}));
         fireEvent.click(screen.getByText('common.cancel'));
         r2.unmount();
 
@@ -519,8 +519,8 @@ describe('CustomerMissionsList & MissionHandoverReviewCard branch coverage', () 
         // Pick status group via OrderStatusBar
         fireEvent.click(screen.getByTestId('pick-group'));
 
-        // Clone button click
-        fireEvent.click(screen.getAllByText('capabilities.clone.action')[0]);
+        // Clone icon button click
+        fireEvent.click(screen.getAllByRole('button', {name: 'capabilities.clone.action'})[0]);
         await waitFor(() => expect(m.push).toHaveBeenCalled());
 
         // Pagination next + prev

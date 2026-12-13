@@ -20,10 +20,10 @@ import {OrderDetail} from "@/components/maintenance/OrderDetail";
 import {resolveUavIdFromParam, toUavSlug} from "@/lib/url-slugs";
 import {useI18n} from '@/providers/I18nContext';
 
-const tableWrap = 'overflow-x-auto rounded-panel border border-border bg-card';
-const tableClass = 'w-full min-w-[880px] border-separate border-spacing-0 text-sm';
-const th = 'sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold text-slate-500';
-const td = 'px-4 py-3 align-middle text-slate-700';
+const tableWrap = 'max-h-[calc(100dvh-290px)] overflow-auto bg-transparent';
+const tableClass = 'w-full min-w-[820px] border-separate border-spacing-0 bg-transparent text-xs';
+const th = 'sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.5rem] text-left text-[0.6875rem] font-semibold text-muted';
+const td = 'px-[0.75rem] py-[0.5rem] align-middle text-foreground/85';
 
 export function MaintenanceWorkspace() {
     const {can} = useAuth();
@@ -45,13 +45,15 @@ export function MaintenanceWorkspace() {
             if (pages.orderPage) setOrderPage(pages.orderPage);
         },
     });
+    const canCreate = can('UAV_MAINTENANCE_CREATE');
+    const canUpdate = can('UAV_MAINTENANCE_UPDATE');
     const action = useMaintenanceAction(refresh);
     const query = tab === 'schedules' ? schedules : orders;
     return <div className="space-y-5">
         {!changeActive && <ActionFeedback action={action}/>}
         <Tabs items={[{id: 'schedules', label: t('opsAssets.maintenance.workspace.tabs.schedules')}, {id: 'orders', label: t('opsAssets.maintenance.workspace.tabs.orders')}]} value={tab}
               onChange={setTab}/>
-        <div className="flex flex-wrap items-end gap-3 rounded-panel border border-border bg-card p-4 sm:px-6 sm:py-5">
+        <div className="flex flex-wrap items-end gap-3 bg-transparent pb-1">
             <label className="flex min-w-[180px] flex-1 flex-col gap-1.5 text-xs font-semibold text-slate-700"><span>{t('opsAssets.maintenance.workspace.filterUav')}</span><select aria-label={t('opsAssets.maintenance.workspace.filterUav')}
                                                                            className={fieldClass} value={uavId}
                                                                            onChange={event => {
@@ -92,9 +94,11 @@ export function MaintenanceWorkspace() {
                     {Object.keys(orderLabels).map(value => <option key={value}
                                                                                  value={value}>{t(`opsAssets.maintenance.orderStatus.${value}`)}</option>)}
                 </select></label>}
-            <div className="flex items-end"><Button type="button" className="min-h-11 w-full" disabled={action.blocked}
-                                                    onClick={() => tab === 'schedules' ? setScheduleForm('new') : setOrderForm('new')}>{tab === 'schedules' ? t('opsAssets.maintenance.workspace.createSchedule') : t('opsAssets.maintenance.workspace.createOrder')}</Button>
-            </div>
+            {canCreate && (
+                <div className="flex items-end"><Button type="button" size="sm" className="min-h-[2.25rem] w-full" disabled={action.blocked}
+                                                        onClick={() => tab === 'schedules' ? setScheduleForm('new') : setOrderForm('new')}>{tab === 'schedules' ? t('opsAssets.maintenance.workspace.createSchedule') : t('opsAssets.maintenance.workspace.createOrder')}</Button>
+                </div>
+            )}
         </div>
         {uavs.error && can('UAV_VIEW') && <div className="space-y-2"><Feedback
             error={t('opsAssets.maintenance.workspace.uavsError')}/><Button
@@ -116,7 +120,7 @@ export function MaintenanceWorkspace() {
                             <th className={th}>{t('opsAssets.maintenance.workspace.col.status')}</th>
                             <th className={th}>{t('opsAssets.maintenance.workspace.col.actions')}</th>
                         </tr></thead>
-                        <tbody className="divide-y divide-border">{schedules.data.content.map(schedule => <tr key={schedule.id} className="transition-colors hover:bg-slate-50/70">
+                        <tbody className="divide-y divide-border/70">{schedules.data.content.map(schedule => <tr key={schedule.id} className="transition-colors hover:bg-slate-900/[0.03]">
                             <td className={`${td} min-w-[220px]`}><strong className="block break-words text-slate-900">{schedule.title}</strong>
                                 <small className="text-xs text-slate-500">{t('opsAssets.maintenance.workspace.scheduleNumber', {id: schedule.id})}</small></td>
                             <td className={`${td} whitespace-nowrap font-mono text-xs`}>{schedule.uavSerialNumber}</td>
@@ -127,11 +131,15 @@ export function MaintenanceWorkspace() {
                                                      className={`inline-block whitespace-nowrap rounded-badge px-2.5 py-0.5 text-xs font-semibold ${schedule.dueStatus === 'OVERDUE' ? 'bg-red-50 text-red-800' : schedule.dueStatus === 'DUE' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700'}`}>{t(`opsAssets.maintenance.due.${schedule.dueStatus}`)}</span>
                                 {!schedule.active && <span className="ml-1.5 inline-block rounded-badge bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500">{t('opsAssets.maintenance.workspace.col.paused')}</span>}</td>
                             <td className={td}><div className="flex flex-wrap gap-1.5">
-                                <Button type="button" variant="outline" size="sm" disabled={action.blocked || schedules.isFetching}
-                                        onClick={() => setScheduleForm(schedule)}>{t('opsAssets.maintenance.workspace.editSchedule')}</Button>
-                                <Button type="button" variant="outline" size="sm" disabled={action.blocked || schedules.isFetching}
-                                        onClick={() => setChangeActive(schedule)}>{schedule.active ? t('opsAssets.maintenance.workspace.pauseSchedule') : t('opsAssets.maintenance.workspace.activateSchedule')}</Button>
-                                {schedule.active && <Button type="button" size="sm" disabled={action.blocked || schedules.isFetching}
+                                {canUpdate && (
+                                    <>
+                                        <Button type="button" variant="outline" size="sm" disabled={action.blocked || schedules.isFetching}
+                                                onClick={() => setScheduleForm(schedule)}>{t('opsAssets.maintenance.workspace.editSchedule')}</Button>
+                                        <Button type="button" variant="outline" size="sm" disabled={action.blocked || schedules.isFetching}
+                                                onClick={() => setChangeActive(schedule)}>{schedule.active ? t('opsAssets.maintenance.workspace.pauseSchedule') : t('opsAssets.maintenance.workspace.activateSchedule')}</Button>
+                                    </>
+                                )}
+                                {canCreate && schedule.active && <Button type="button" size="sm" disabled={action.blocked || schedules.isFetching}
                                                             onClick={() => setOrderForm(schedule)}>{t('opsAssets.maintenance.workspace.orderFromSchedule')}</Button>}
                             </div></td>
                         </tr>)}</tbody>
@@ -151,7 +159,7 @@ export function MaintenanceWorkspace() {
                                 <th className={th}>{t('opsAssets.maintenance.workspace.col.status')}</th>
                                 <th className={th}>{t('opsAssets.maintenance.workspace.col.actions')}</th>
                             </tr></thead>
-                            <tbody className="divide-y divide-border">{orders.data.content.map(order => <tr key={order.id} className="transition-colors hover:bg-slate-50/70">
+                            <tbody className="divide-y divide-border/70">{orders.data.content.map(order => <tr key={order.id} className="transition-colors hover:bg-slate-900/[0.03]">
                                 <td className={`${td} min-w-[220px]`}><strong className="block break-words text-slate-900">{order.title}</strong>
                                     <small className="text-xs text-slate-500">{t('opsAssets.maintenance.workspace.orderNumber', {id: order.id})}</small></td>
                                 <td className={`${td} whitespace-nowrap font-mono text-xs`}>{order.uavSerialNumber}</td>

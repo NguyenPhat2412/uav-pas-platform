@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {CalendarClock, Clock3, Layers, PackageCheck, Plane, Star, type LucideIcon} from 'lucide-react';
 import {ORDER_STATUS_GROUPS} from '@/forms/project-form';
-import {useOrderRealtimeSync, useOrderSummary} from '@/hooks/useCustomerProjects';
+import {useOrderSummary} from '@/hooks/useCustomerProjects';
 import {useI18n} from '@/providers/I18nContext';
 import type {CustomerOrderSummary, OrderStatusGroup} from '@/types/project.types';
 
@@ -35,7 +35,6 @@ export function OrderStatusBar({
 }) {
     const {t} = useI18n();
     const summaryQuery = useOrderSummary();
-    useOrderRealtimeSync();
 
     const summary = summaryQuery.isSuccess ? summaryQuery.data : null;
 

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 /**
  * Reads payment settings on every call so an admin change applies without a restart. An empty
@@ -48,6 +49,23 @@ public class PaymentSettingsServiceImpl implements PaymentSettingsService {
                 resolve(read(BANK_ACCOUNT_NUMBER), envAccountNumber),
                 resolve(read(BANK_ACCOUNT_NAME), envAccountName),
                 resolveVat(read(VAT_RATE), envVatRate));
+    }
+
+    @Override
+    public Optional<Boolean> providerEnabledOverride() {
+        String db = read(PROVIDER_ENABLED);
+        if (db != null && !db.isBlank()) {
+            String trimmed = db.trim();
+            if ("true".equalsIgnoreCase(trimmed)) return Optional.of(Boolean.TRUE);
+            if ("false".equalsIgnoreCase(trimmed)) return Optional.of(Boolean.FALSE);
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public String ipnSecretOverride() {
+        String db = read(IPN_SECRET);
+        return (db != null && !db.isBlank()) ? db.trim() : null;
     }
 
     private String read(String key) {

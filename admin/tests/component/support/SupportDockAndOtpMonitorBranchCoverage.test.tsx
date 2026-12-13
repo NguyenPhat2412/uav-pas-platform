@@ -212,8 +212,7 @@ describe('OtpSupportMonitorSection branch coverage', () => {
         // Click invalidate button on ACTIVE token + refresh + filters
         fireEvent.click(screen.getByRole('button', {name: /invalidateButton/}));
         expect(state.invalidateMutate).toHaveBeenCalledWith(1);
-        fireEvent.click(screen.getByRole('button', {name: /adminInfra\.common\.refresh/}));
-        expect(state.otpTokensQuery.refetch).toHaveBeenCalled();
+        expect(screen.queryByRole('button', {name: /adminInfra\.common\.refresh/})).toBeNull();
 
         const selects = screen.getAllByRole('combobox');
         fireEvent.change(selects[0], {target: {value: 'LOGIN_2FA'}});

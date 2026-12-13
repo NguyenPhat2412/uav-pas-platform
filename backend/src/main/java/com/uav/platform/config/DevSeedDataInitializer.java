@@ -186,6 +186,21 @@ public class DevSeedDataInitializer implements ApplicationRunner {
         profile.setProviderType(ProviderType.COMPANY);
         profile.setProvince("TP. Hồ Chí Minh");
         profile.setServiceRadiusKm(300);
+        if (profile.getTaxOrIdNumber() == null || profile.getTaxOrIdNumber().isBlank()) {
+            profile.setTaxOrIdNumber("0319002404");
+        }
+        if (profile.getFlightLicenseNumber() == null
+                || profile.getFlightLicenseNumber().isBlank()) {
+            profile.setFlightLicenseNumber("VN-CAAV-UAV-2026-004");
+        }
+        if (profile.getContactPhone() == null || profile.getContactPhone().isBlank()) {
+            profile.setContactPhone("0909100201");
+        }
+        if (profile.getBankName() == null || profile.getBankName().isBlank()) {
+            profile.setBankName("Vietcombank");
+            profile.setBankAccountNumber("0071001902404");
+            profile.setBankAccountHolder("CONG TY TNHH KHAO SAT MIEN NAM");
+        }
         profile.setBio("Đội bay khảo sát hạ tầng quy mô 10 thiết bị bay — dữ liệu minh hoạ.");
         profile.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
         if (profile.getVerifiedAt() == null) {

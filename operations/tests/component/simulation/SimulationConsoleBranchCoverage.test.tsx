@@ -131,12 +131,16 @@ vi.mock('@/components/simulation/SimulationSetupCard', () => ({
 }));
 
 vi.mock('@/components/simulation/SimulationTelemetryHud', () => ({
-    SimulationTelemetryHud: ({onToggleGpsFault, onInjectBatteryDrop, onStop}: {
+    SimulationTelemetryHud: ({onCommand, onToggleGpsFault, onInjectBatteryDrop, onStop}: {
+        onCommand: (cmd: 'RESUME' | 'RETURN_TO_HOME' | 'LAND') => void;
         onToggleGpsFault: () => void;
         onInjectBatteryDrop: () => void;
         onStop: () => void;
     }) => (
         <div data-testid="sim-hud">
+            <button type="button" onClick={() => onCommand('RESUME')}>hud-resume</button>
+            <button type="button" onClick={() => onCommand('RETURN_TO_HOME')}>hud-rth</button>
+            <button type="button" onClick={() => onCommand('LAND')}>hud-land</button>
             <button type="button" onClick={onToggleGpsFault}>gps-fault</button>
             <button type="button" onClick={onInjectBatteryDrop}>batt-drop</button>
             <button type="button" onClick={onStop}>stop-sim</button>
@@ -239,14 +243,14 @@ describe('SimulationConsole branch coverage', () => {
         // Active map pick is ignored
         fireEvent.click(screen.getByText('map-pick'));
 
-        // Failsafe HOLD -> sends RESUME, RTH, LAND
-        fireEvent.click(screen.getByText('opsMarketplace.simulation.failsafeHold'));
+        // HUD flight commands -> sends RESUME, RTH, LAND
+        fireEvent.click(screen.getByText('hud-resume'));
         expect(mocks.command.mutate).toHaveBeenCalledWith({uavId: 1, command: 'RESUME'}, expect.any(Object));
         const [, cmdOpts] = mocks.command.mutate.mock.calls[0];
         cmdOpts.onError(new Error('cmd err'));
 
-        fireEvent.click(screen.getByText('opsMarketplace.simulation.failsafeRth'));
-        fireEvent.click(screen.getByText('opsMarketplace.simulation.failsafeLand'));
+        fireEvent.click(screen.getByText('hud-rth'));
+        fireEvent.click(screen.getByText('hud-land'));
 
         // HUD fault injections and stop with error callback
         fireEvent.click(screen.getByText('gps-fault'));

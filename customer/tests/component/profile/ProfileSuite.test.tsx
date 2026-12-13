@@ -104,6 +104,7 @@ vi.mock('@/hooks/useSiteInfo', () => ({
     useSiteInfo: () => ({platformFeeRate: 0.1}),
 }));
 vi.mock('@/hooks/useCustomerBilling', () => ({
+    useMyQuota: () => ({data: {planName: 'PRO', flightHoursUsed: 5, flightHoursLimit: 50}}),
     useBilling: () => ({quota: {data: {planName: 'PRO', flightHoursUsed: 5, flightHoursLimit: 50}}}),
 }));
 vi.mock('@/components/profile/EnterpriseProfilePanel', () => ({

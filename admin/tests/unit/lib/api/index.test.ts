@@ -73,9 +73,9 @@ describe('lib/api session markers and cookies', () => {
         setAuthSession(null);
         expect(knownSignedOut()).toBe(true);
 
-        // Customer portal cookie does not unlock admin portal
+        // Sibling localhost portal cookie allows SSO session check on admin portal
         vi.stubGlobal('document', {cookie: 'uav_session_present_customer=1', documentElement: {lang: 'vi'}});
-        expect(knownSignedOut()).toBe(true);
+        expect(knownSignedOut()).toBe(false);
 
         // Admin portal cookie overrides local signed-out flag
         vi.stubGlobal('document', {cookie: 'uav_session_present_admin=1', documentElement: {lang: 'vi'}});

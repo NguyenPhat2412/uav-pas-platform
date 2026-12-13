@@ -246,8 +246,8 @@ export function FleetMaintenanceScreen() {
                                             key={order.id}
                                             order={order}
                                             canUpdate={can('UAV_MAINTENANCE_UPDATE')}
-                                            startLoading={orderActions.startOrder.isPending}
-                                            completeLoading={orderActions.completeOrder.isPending}
+                                            startLoading={orderActions.startOrder.isPending && orderActions.startOrder.variables?.orderId === order.id}
+                                            completeLoading={orderActions.completeOrder.isPending && orderActions.completeOrder.variables?.orderId === order.id}
                                             onStart={() =>
                                                 orderActions.startOrder.mutate(
                                                     {orderId: order.id, expectedVersion: order.version},
@@ -288,6 +288,8 @@ export function FleetMaintenanceScreen() {
 
                         {simulationsQuery.isPending ? (
                             <LoadingState label={t('mobile.ops.fleet.loading')}/>
+                        ) : simulationsQuery.isError ? (
+                            <ErrorState message={missionFormError(simulationsQuery.error, t)} retryLabel={t('common.retry')} onRetry={() => void simulationsQuery.refetch()}/>
                         ) : activeSimulations.length > 0 ? (
                             activeSimulations.map(sim => (
                                 <SimulationSessionCard
@@ -315,6 +317,8 @@ export function FleetMaintenanceScreen() {
                             <SectionTitle title={t('simulation.history.title')}/>
                             {simulationRunsQuery.isPending ? (
                                 <LoadingState label={t('mobile.ops.fleet.loading')}/>
+                            ) : simulationRunsQuery.isError ? (
+                                <ErrorState message={missionFormError(simulationRunsQuery.error, t)} retryLabel={t('common.retry')} onRetry={() => void simulationRunsQuery.refetch()}/>
                             ) : simulationRuns.length === 0 ? (
                                 <EmptyState icon={History} message={t('simulation.history.empty')}/>
                             ) : null}
@@ -342,16 +346,9 @@ const styles = StyleSheet.create({
     summaryCard: {padding: spacing.lg, gap: spacing.sm},
     summaryGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
     summaryCell: {
-        flexBasis: '46%',
-        minWidth: 140,
-        flexGrow: 1,
-        backgroundColor: colors.slateLight,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.control,
-        paddingVertical: spacing.sm,
-        paddingHorizontal: spacing.md,
-        gap: spacing.xxs,
+        flexBasis: '46%', minWidth: 140, flexGrow: 1,
+        backgroundColor: colors.slateLight, borderWidth: 1, borderColor: colors.border,
+        borderRadius: radius.control, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, gap: spacing.xxs,
     },
     summaryValue: {color: colors.primary},
     tapHint: {color: colors.muted, paddingHorizontal: spacing.xxs},

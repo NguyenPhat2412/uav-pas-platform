@@ -1,3 +1,4 @@
+import {Suspense} from 'react';
 import {AdminPage} from '@/components/layout/AdminPage';
 import {AdminMarketplaceProviders} from '@/components/marketplace/AdminMarketplaceProviders';
 
@@ -8,7 +9,9 @@ export default function AdminMarketplaceProvidersPage() {
             permission="MARKETPLACE_MODERATE"
             activeResource="/admin/marketplace/providers"
         >
-            <AdminMarketplaceProviders/>
+            <Suspense>
+                <AdminMarketplaceProviders/>
+            </Suspense>
         </AdminPage>
     );
 }

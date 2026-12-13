@@ -8,7 +8,7 @@ import {renderWithProviders} from '../_setup/render';
 import {m, mutations, q} from '../_setup/query';
 import {mission} from '../_setup/fixtures';
 import {nav, router} from '../_setup/native-mocks';
-import {resetAuth} from '../_setup/auth-mock';
+import {authState, resetAuth} from '../_setup/auth-mock';
 import {toast} from '../_setup/toast-mock';
 import {newMissionDraft} from '@/forms/mission-draft';
 
@@ -153,7 +153,7 @@ describe('MissionFormScreen & MissionFlightPlanSection branch coverage', () => {
 
         // Tap map & locate GPS success (lines 150-152, 192)
         fireEvent.click(screen.getByTestId('mock-map'));
-        fireEvent.click(screen.getByRole('button', {name: /lấy vị trí gps hiện tại/i}));
+        fireEvent.click(screen.getByRole('button', {name: /vị trí của tôi/i}));
         await waitFor(() => expect(h.locate).toHaveBeenCalled());
 
         // Change location name (line 191)
@@ -205,6 +205,7 @@ describe('MissionFormScreen & MissionFlightPlanSection branch coverage', () => {
 
     test('covers MissionEditScreen step 3 prevStep button and MissionCreateScreen rfq without matching service', () => {
         nav.params = {id: '42'};
+        authState.user = {id: 5};
         const {unmount} = renderWithProviders(<MissionEditScreen/>);
         fireEvent.click(screen.getByRole('button', {name: /tiếp theo/i}));
         fireEvent.click(screen.getByRole('button', {name: /tiếp theo/i}));
@@ -223,6 +224,7 @@ describe('MissionFormScreen & MissionFlightPlanSection branch coverage', () => {
             latitude: undefined,
             longitude: undefined,
             flightPlan: {
+                ...newMissionDraft(new Date()).flightPlan!,
                 areaType: 'CIRCLE' as const,
                 vertices: [[21.03, 105.84]] as [number, number][],
                 radiusMeters: 400,
@@ -252,6 +254,7 @@ describe('MissionFormScreen & MissionFlightPlanSection branch coverage', () => {
             latitude: undefined,
             longitude: undefined,
             flightPlan: {
+                ...newMissionDraft(new Date()).flightPlan!,
                 areaType: 'POLYGON' as const,
                 vertices: [
                     [21.01, 105.81],

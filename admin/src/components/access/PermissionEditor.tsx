@@ -117,24 +117,24 @@ function Matrix({permissions, template, target, values}: {
         </details>}
         {modules.map(module => {
             const rows = permissions.filter(p => p.code.startsWith(module + '_') && (p.code + ' ' + permissionLabel(p.code, p.description)).toLowerCase().includes(filter.toLowerCase()));
-            return rows.length > 0 && <section key={module} className="min-w-0 overflow-hidden rounded-panel border border-border bg-card"><h3
-                className="flex min-h-[52px] items-center justify-between border-b border-border px-4 py-3.5 text-[15px] font-semibold text-foreground">{displayLabel(module)}</h3>
+            return rows.length > 0 && <section key={module} className="min-w-0 overflow-hidden bg-transparent"><h3
+                className="flex min-h-[44px] items-center justify-between py-2.5 text-[15px] font-semibold text-foreground">{displayLabel(module)}</h3>
                 <div className="max-h-[640px] overflow-auto" tabIndex={0} aria-label={t('admin.access.moduleTable', {module})}>
-                    <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
+                    <table className="w-full min-w-[560px] border-separate border-spacing-0 bg-transparent text-sm">
                         <thead>
                         <tr>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.permission')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.fromRole')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{dirty ? t('admin.access.col.expected') : t('admin.access.col.effective')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.source')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{target ? t('admin.access.col.override') : t('admin.access.col.grant')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.permission')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.fromRole')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{dirty ? t('admin.access.col.expected') : t('admin.access.col.effective')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.source')}</th>
+                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{target ? t('admin.access.col.override') : t('admin.access.col.grant')}</th>
                         </tr>
                         </thead>
-                        <tbody className="divide-y divide-border">{rows.map(p => {
+                        <tbody className="divide-y divide-border/70">{rows.map(p => {
                             const value = p.code in draft ? draft[p.code] : (values[p.code] ?? (target ? null : false));
                             const effective = permissionState(p.code, template?.permissions, target ? value : undefined, !target || target.status === 'ACTIVE', t);
                             const allowed = target ? effective.allowed : value;
-                            return <tr key={p.code} className="transition-colors hover:bg-background">
+                            return <tr key={p.code} className="transition-colors hover:bg-slate-900/[0.03]">
                                 <td className="px-4 py-3.5 align-middle text-foreground"><strong className="font-semibold text-foreground">{p.code}</strong><span
                                     className="mt-0.5 block text-xs text-muted">{permissionLabel(p.code, p.description)}</span></td>
                                 <td className="px-4 py-3.5 align-middle text-foreground">{template ? (template.permissions.includes(p.code) ? t('admin.access.allow') : t('admin.access.deny')) : t('admin.access.undetermined')}</td>

@@ -2,7 +2,7 @@
 
 import {type FormEvent, useState} from 'react';
 import Link from 'next/link';
-import {KeyRound, RefreshCw, Router, Save, Unplug} from 'lucide-react';
+import {KeyRound, Router, Save, Unplug} from 'lucide-react';
 import {KpiCard, MetricStrip} from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {confirmDialog} from '@/providers/ConfirmContext';
@@ -40,14 +40,14 @@ export function AssistantSettingsSection() {
     const settings = useRouterSettings();
     const status = useRouterStatus();
     return <div className="space-y-4">
-        <StatusStrip status={status.data} loading={status.isFetching} settings={settings.data} onRefresh={() => void status.refetch()}/>
+        <StatusStrip status={status.data} settings={settings.data}/>
         <QueryState query={settings}>{settings.data &&
             <SettingsForm key={settings.data.version} settings={settings.data} models={status.data?.models ?? []}/>}</QueryState>
     </div>;
 }
 
-function StatusStrip({status, loading, settings, onRefresh}: {
-    status?: AiRouterStatus; loading: boolean; settings?: AiRouterSettings; onRefresh: () => void;
+function StatusStrip({status, settings}: {
+    status?: AiRouterStatus; settings?: AiRouterSettings;
 }) {
     const {t, formatNumber} = useI18n();
     const errorText = useErrorText();
@@ -59,9 +59,6 @@ function StatusStrip({status, loading, settings, onRefresh}: {
                 <Link href="/admin/ai-router"
                                  className="rounded-control inline-flex h-8 items-center border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                                  {t('admin.aiRouter.openConsole')}</Link>
-                <button type="button" onClick={onRefresh} disabled={loading}
-                        className="rounded-control inline-flex h-8 items-center gap-1.5 border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
-                    <RefreshCw size={13} className={cn(loading && 'animate-spin')} aria-hidden="true"/>{t('admin.aiRouter.recheck')}</button>
             </div>
         </header>
         <MetricStrip className="border-0">

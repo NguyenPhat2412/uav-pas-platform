@@ -30,14 +30,11 @@ export function AdminAiConversationsWorkspace() {
             permission="USER_PERMISSION_MANAGE"
             activeResource="/admin/ai-router/conversations"
         >
-            <AssistantConversations actions={<>
-                <Link href="/admin/ai-router"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                    <MonitorCog size={13} aria-hidden="true"/>{t('adminNav.aiRouter')}</Link>
+            <AssistantConversations actions={
                 <Link href="/admin/settings#assistant"
                       className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                     <Settings size={13} aria-hidden="true"/>{t('admin.aiRouter.assistantSettings')}</Link>
-            </>}/>
+            }/>
         </AdminPage>
     );
 }
@@ -63,8 +60,7 @@ function AssistantTabs() {
                 <Icon size={14} aria-hidden="true"/>{t(`admin.aiRouter.tab.${id}`)}</button>)}
     </div>;
     return tab === 'console' ? <RouterFrame tabs={tabs}/> : <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">{tabs}
-            <p className="m-0 text-xs text-slate-500">{t('admin.assistantChats.intro')}</p></div>
+        <div className="flex flex-wrap items-center justify-between gap-2">{tabs}</div>
         <AssistantConversations/>
     </div>;
 }

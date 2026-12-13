@@ -1,6 +1,6 @@
 import React, {useMemo, useState} from 'react';
 import {Linking, Platform} from 'react-native';
-import {useLocalSearchParams} from 'expo-router';
+import {useLocalSearchParams, useRouter} from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
 import {ErrorState, LoadingState, Screen} from '@/components/ui';
@@ -33,8 +33,13 @@ import type {MediaRole} from '@/shared/types/mission.types';
 import {isFinitePoint, verticesToMapCoordinates} from '@/utils/map-shapes';
 
 export function OperationsMissionDetailScreen() {
+    const {t} = useI18n();
+    const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
     const missionId = Number(id);
+    if (!Number.isSafeInteger(missionId) || missionId <= 0) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     return <OperationsMissionDetailContent key={missionId} missionId={missionId}/>;
 }
 
@@ -134,27 +139,32 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
     const canDispatchResources =
         !finished &&
         (can('MISSION_ASSIGN_STATION') || can('MISSION_ASSIGN_UAV') || can('MISSION_ASSIGN_OPERATOR') || can('MISSION_RESERVE_EQUIPMENT')) &&
-        ['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(mission.status);
+        ['CONFIRMED', 'RESOURCE_RESERVED'].includes(mission.status);
 
     const pickMedia = async (source: 'camera' | 'library', roleOverride?: MediaRole, onUploaded?: (mediaId: number) => void) => {
-        const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) return toast.show(t('mobile.files.permissionDenied'), 'error');
-        const targetRole = roleOverride ?? (uploadRole as MediaRole);
-        const allowVideos = source === 'library' && roleOverride !== 'DOCUMENT';
-        const result = source === 'camera'
-            ? await ImagePicker.launchCameraAsync({mediaTypes: ['images'], quality: 0.85})
-            : await ImagePicker.launchImageLibraryAsync({mediaTypes: allowVideos ? ['images', 'videos'] : ['images'], quality: 0.85});
-        const asset = result.canceled ? null : result.assets[0];
-        if (!asset) return;
-        const contentType = asset.mimeType ?? (asset.type === 'video' ? 'video/mp4' : 'image/jpeg');
-        const ext = contentType.split('/')[1]?.replace(/[^a-zA-Z0-9]/g, '') || (asset.type === 'video' ? 'mp4' : 'jpg');
-        upload.mutate(
-            {
-                file: {uri: asset.uri, name: asset.fileName ?? `${mission.code}-${targetRole.toLowerCase()}-${Date.now()}.${ext}`, contentType, size: asset.fileSize ?? 0},
-                mediaRole: targetRole,
-            },
-            {onSuccess: created => { onUploaded?.(created.media.id); toast.show(t('mobile.files.uploadedMedia'), 'success'); }, onError: showError},
-        );
+        if (upload.isPending) return;
+        try {
+            const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+            if (!permission.granted) return toast.show(t('mobile.files.permissionDenied'), 'error');
+            const targetRole = roleOverride ?? (uploadRole as MediaRole);
+            const allowVideos = source === 'library' && roleOverride !== 'DOCUMENT';
+            const result = source === 'camera'
+                ? await ImagePicker.launchCameraAsync({mediaTypes: ['images'], quality: 0.85})
+                : await ImagePicker.launchImageLibraryAsync({mediaTypes: allowVideos ? ['images', 'videos'] : ['images'], quality: 0.85});
+            const asset = result.canceled ? null : result.assets[0];
+            if (!asset) return;
+            const contentType = asset.mimeType ?? (asset.type === 'video' ? 'video/mp4' : 'image/jpeg');
+            const ext = contentType.split('/')[1]?.replace(/[^a-zA-Z0-9]/g, '') || (asset.type === 'video' ? 'mp4' : 'jpg');
+            upload.mutate(
+                {
+                    file: {uri: asset.uri, name: asset.fileName ?? `${mission.code}-${targetRole.toLowerCase()}-${Date.now()}.${ext}`, contentType, size: asset.fileSize ?? 0},
+                    mediaRole: targetRole,
+                },
+                {onSuccess: created => { onUploaded?.(created.media.id); toast.show(t('mobile.files.uploadedMedia'), 'success'); }, onError: showError},
+            );
+        } catch (error) {
+            showError(error);
+        }
     };
 
     const openMaps = () => {
@@ -264,7 +274,7 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
                             satelliteCount: preflightData?.satelliteCount ?? null,
                             measuredWindMs: preflightData?.measuredWindMs ?? null,
                         },
-                    }, {onSuccess: () => toast.show(t('capabilities.preflight.savedToast'), 'success'), onError: showError})}
+                    }, {onSuccess: () => { setChecklistOverrides({}); toast.show(t('capabilities.preflight.savedToast'), 'success'); }, onError: showError})}
                 />
             )}
 

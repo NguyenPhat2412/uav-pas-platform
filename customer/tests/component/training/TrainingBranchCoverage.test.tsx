@@ -238,8 +238,7 @@ describe('TrainingCourseCatalog & TrainingPdfToolbar branch coverage', () => {
         fireEvent.click(screen.getByText('publicSite.catalog.resetFilters'));
         fireEvent.change(searchInput, {target: {value: 'Done'}});
         fireEvent.click(screen.getByLabelText('marketplaceShop.trainingClearSearch'));
-        fireEvent.click(screen.getByLabelText('marketplaceShop.trainingRefresh'));
-        expect(tm.coursesQuery.refetch).toHaveBeenCalledTimes(2);
+        expect(screen.queryByLabelText('marketplaceShop.trainingRefresh')).toBeNull();
     });
 
     it('covers TrainingPdfToolbar controls & TrainingPdfThumbnailStrip (with and without IntersectionObserver)', async () => {

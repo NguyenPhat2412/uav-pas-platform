@@ -19,8 +19,14 @@ import type {
 } from '@/shared/types/marketplace.types';
 import {colors, spacing} from '@/styles/tokens';
 
-// Types whose paper carries a number reviewers cross-check (CCCD, giấy phép, đăng ký UAV).
-const NUMBERED_TYPES: ProviderDocumentType[] = ['IDENTITY_CARD', 'BUSINESS_LICENSE', 'UAV_REGISTRATION'];
+// Types whose paper carries a number reviewers cross-check (matching web provider-kyc.ts).
+const NUMBERED_TYPES: ProviderDocumentType[] = [
+    'IDENTITY_CARD',
+    'BUSINESS_LICENSE',
+    'UAV_REGISTRATION',
+    'PILOT_CERTIFICATE',
+    'FLIGHT_OPERATION_PERMIT',
+];
 
 export type KycDocumentActions = {
     onUploadAsset: (asset: PickedKycFile) => Promise<{mediaId: number}>;

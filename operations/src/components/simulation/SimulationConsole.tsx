@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import React, {useMemo, useState} from 'react';
-import {ArrowLeft, ExternalLink, PlaneTakeoff, Radio, ScrollText, ShieldAlert, Wifi} from 'lucide-react';
+import {ArrowLeft, ExternalLink, PlaneTakeoff, Radio, ScrollText, Wifi} from 'lucide-react';
 import {Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import type {DrawMode} from '@/components/simulation/SimulationMap';
 import {SimulationRunHistoryCard} from '@/components/simulation/SimulationRunHistoryCard';
@@ -177,50 +177,45 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
 
     return (
         <div className="space-y-4">
-            <header className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">{t('simulation.title')}</h1>
+            {!!sims.data?.length && (
+                <div className="flex max-w-full min-w-0 flex-wrap justify-end gap-1.5" aria-label={t('simulation.running')}>
+                    {sims.data.map(s => (
+                        <Button
+                            key={s.uavId}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setPicked(s.uavId)}
+                            leftIcon={<Radio size={12} aria-hidden="true"/>}
+                            className={cn(
+                                'h-[1.75rem] max-w-full shrink min-w-0 rounded-badge px-[0.625rem] text-[0.6875rem] font-semibold',
+                                s.uavId === uavId
+                                    ? 'border-foreground bg-slate-100 text-foreground hover:bg-slate-100'
+                                    : 'bg-card text-muted',
+                            )}
+                        >
+                            <span className="truncate">
+                                {s.uavCode}{s.missionCode ? ` · ${s.missionCode}` : ''}
+                            </span>
+                        </Button>
+                    ))}
                 </div>
-                {!!sims.data?.length && (
-                    <div className="flex max-w-full min-w-0 flex-wrap gap-1.5" aria-label={t('simulation.running')}>
-                        {sims.data.map(s => (
-                            <Button
-                                key={s.uavId}
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setPicked(s.uavId)}
-                                leftIcon={<Radio size={12} aria-hidden="true"/>}
-                                className={cn(
-                                    'h-7 max-w-full shrink min-w-0 rounded-badge px-2.5 text-[11px] font-bold',
-                                    s.uavId === uavId
-                                        ? 'border-primary bg-uav-red-light text-primary hover:bg-uav-red-light'
-                                        : 'bg-card text-slate-600',
-                                )}
-                            >
-                                <span className="truncate">
-                                    {s.uavCode}{s.missionCode ? ` · ${s.missionCode}` : ''}
-                                </span>
-                            </Button>
-                        ))}
-                    </div>
-                )}
-            </header>
+            )}
 
             {selectedMissionId !== '' && (
-                <section className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-white p-4 shadow-2xs">
-                    <div className="flex flex-wrap items-center gap-3 min-w-0">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-primary">
+                <section className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-border bg-card px-[1rem] py-[0.75rem]">
+                    <div className="flex flex-wrap items-center gap-[0.625rem] min-w-0">
+                        <span className="inline-flex items-center gap-[0.375rem] rounded-badge border border-border bg-background px-[0.5rem] py-[0.125rem] text-[0.75rem] font-semibold whitespace-nowrap text-foreground">
                             <PlaneTakeoff size={13} aria-hidden="true"/>
                             {t('opsMarketplace.simulation.orderBannerBadge')}
                         </span>
-                        <strong className="truncate text-sm font-semibold text-slate-900">
+                        <strong className="truncate text-[0.875rem] font-semibold text-foreground">
                             {boundMission
                                 ? `${boundMission.code} · ${boundMission.title}`
                                 : t('opsMarketplace.simulation.orderCode', {code: selectedMissionId})}
                         </strong>
-                        <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-slate-700">
-                            <Wifi size={12} className="text-primary" aria-hidden="true"/>
+                        <span className="inline-flex items-center gap-[0.25rem] rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.75rem] font-medium whitespace-nowrap text-muted">
+                            <Wifi size={12} className="text-foreground" aria-hidden="true"/>
                             {t('opsMarketplace.simulation.linkStatus')}:{' '}
                             {active
                                 ? `${num(active.link.averageLatencyMs)} ms · ${num(active.batteryPct)}%`
@@ -228,60 +223,22 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                         </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                        {active && canFly ? (
-                            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('opsMarketplace.simulation.failsafeTitle')}>
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => send(active.mode === 'HOLD' ? 'RESUME' : 'PAUSE')}
-                                    className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-800 hover:bg-slate-100"
-                                >
-                                    {t('opsMarketplace.simulation.failsafeHold')}
-                                </button>
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => send('RETURN_TO_HOME')}
-                                    className="inline-flex min-h-9 items-center gap-1 rounded-control bg-primary px-3 text-xs font-semibold whitespace-nowrap text-white hover:bg-primary-hover"
-                                >
-                                    <ShieldAlert size={13} aria-hidden="true"/>
-                                    {t('opsMarketplace.simulation.failsafeRth')}
-                                </button>
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => send('LAND')}
-                                    className="inline-flex min-h-9 items-center gap-1 rounded-control border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold whitespace-nowrap text-danger hover:bg-rose-100"
-                                >
-                                    {t('opsMarketplace.simulation.failsafeLand')}
-                                </button>
-                            </div>
-                        ) : canFly ? (
-                            <Button
-                                type="button"
-                                size="sm"
-                                disabled={busy}
-                                onClick={launchMissionRehearsal}
-                            >
-                                <PlaneTakeoff size={14} className="mr-1 inline" aria-hidden="true"/>
-                                {t('opsMarketplace.orders.card.startSimulation')}
-                            </Button>
-                        ) : null}
-
+                    <div className="flex flex-wrap items-center gap-[0.375rem]">
                         <Link
                             href="/operations/provider/orders"
-                            className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:border-primary hover:text-primary"
+                            aria-label={t('opsMarketplace.simulation.backToOrders')}
+                            title={t('opsMarketplace.simulation.backToOrders')}
+                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground hover:bg-slate-50"
                         >
-                            <ArrowLeft size={13} aria-hidden="true"/>
-                            {t('opsMarketplace.simulation.backToOrders')}
+                            <ArrowLeft size={14} aria-hidden="true"/>
                         </Link>
                         <Link
                             href={`/operations/missions/${selectedMissionId}`}
-                            className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:border-primary hover:text-primary"
+                            aria-label={t('opsMarketplace.simulation.orderDetail')}
+                            title={t('opsMarketplace.simulation.orderDetail')}
+                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground hover:bg-slate-50"
                         >
-                            <span>{t('opsMarketplace.simulation.orderDetail')}</span>
-                            <ExternalLink size={12} aria-hidden="true"/>
+                            <ExternalLink size={14} aria-hidden="true"/>
                         </Link>
                     </div>
                 </section>
@@ -379,8 +336,6 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
             </div>
 
             <SimulationRunHistoryCard runs={runs.data ?? []} num={num} formatDate={formatDate}/>
-
-            <p className="m-0 text-[11px] text-slate-400">{t('simulation.disclaimer')}</p>
         </div>
     );
 }

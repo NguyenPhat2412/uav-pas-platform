@@ -11,7 +11,7 @@ import type {
 } from '@/types/marketplace.types';
 
 const INPUT_CLASS =
-    'h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-primary';
+    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 interface ProviderListingEditorFormProps {
     editingId: number | 'new' | 'template';
@@ -40,7 +40,7 @@ export function ProviderListingEditorForm({
                 e.preventDefault();
                 onSave(true);
             }}
-            className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 sm:p-6"
+            className="space-y-[0.875rem] rounded-panel border border-border bg-card p-[1rem]"
         >
             <div className="flex items-center justify-between gap-2">
                 <h2 className="m-0 text-base font-semibold text-slate-900">

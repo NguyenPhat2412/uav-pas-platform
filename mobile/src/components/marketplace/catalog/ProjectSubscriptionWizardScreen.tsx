@@ -22,6 +22,7 @@ import {
     SectionTitle,
     TextField,
 } from '@/components/ui';
+import {ProvinceSelectField} from '@/components/ui/ProvinceSelectField';
 import {usePublicListingDetail} from '@/hooks/useMarketplaceCatalog';
 import {useProjectList, useProjectMutations} from '@/hooks/useProjects';
 import {useI18n} from '@/providers/I18nContext';
@@ -46,7 +47,8 @@ export function ProjectSubscriptionWizardScreen() {
     const insets = useSafeAreaInsets();
     const params = useLocalSearchParams<{ slug?: string; units?: string }>();
 
-    const listingQuery = usePublicListingDetail(params.slug);
+    const validSlug = Boolean(params.slug?.trim());
+    const listingQuery = usePublicListingDetail(validSlug ? params.slug : undefined);
     const projectsQuery = useProjectList();
     const mutations = useProjectMutations();
 
@@ -60,12 +62,11 @@ export function ProjectSubscriptionWizardScreen() {
     const [startDate, setStartDate] = useState(() => isoDatePlusDays(1));
     const [unitsInput, setUnitsInput] = useState(() => params.units || '1');
 
+    if (!validSlug) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     if (listingQuery.isPending) {
-        return (
-            <Screen>
-                <LoadingState label={t('services.loading')}/>
-            </Screen>
-        );
+        return <Screen><LoadingState label={t('services.loading')}/></Screen>;
     }
 
     const listing = listingQuery.data?.listing;
@@ -88,9 +89,7 @@ export function ProjectSubscriptionWizardScreen() {
 
     const handleSelectProject = (project: CustomerProject) => {
         setSelectedProject(project);
-        if (!areaGeoJson && project.areaGeoJson) {
-            setAreaGeoJson(project.areaGeoJson);
-        }
+        setAreaGeoJson(project.areaGeoJson ?? '');
     };
 
     const handleInlineCreate = () => {
@@ -135,20 +134,26 @@ export function ProjectSubscriptionWizardScreen() {
             return;
         }
 
-        if (!activeProject) return;
+        if (!activeProject || mutations.createSubscription.isPending) return;
+        const todayIso = isoDatePlusDays(0);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate.trim()) || startDate.trim() < todayIso) {
+            toast.show(t('mobile.sync.subStartDatePastError'), 'error');
+            return;
+        }
         const minUnits = Number(listing.minBookingUnits || 1);
-        const units = Math.max(minUnits, Number(unitsInput) || minUnits);
+        const rawUnits = Number(unitsInput.replace(',', '.'));
+        const units = Number.isFinite(rawUnits) && rawUnits >= minUnits ? Math.min(10_000, rawUnits) : minUnits;
         const payload = {
             listingId: listing.id,
             areaGeoJson,
             scheduleType,
-            startDate,
+            startDate: startDate.trim(),
             units,
             locationName: activeProject.province,
         };
         const checkErr = validateSubscriptionBooking(payload);
         if (checkErr) {
-            toast.show(t('mobile.provider.saveError'), 'error');
+            toast.show(t('missionForm.checkErrors'), 'error');
             return;
         }
 
@@ -246,11 +251,11 @@ export function ProjectSubscriptionWizardScreen() {
                                     value={newName}
                                     onChangeText={setNewName}
                                 />
-                                <TextField
+                                <ProvinceSelectField
                                     label={t('mobile.overnight.projectProvinceLabel')}
                                     required
                                     value={newProvince}
-                                    onChangeText={setNewProvince}
+                                    onChange={setNewProvince}
                                 />
                                 <Button
                                     size="sm"

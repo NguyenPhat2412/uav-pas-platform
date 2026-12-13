@@ -2,7 +2,7 @@
 
 import {useMemo, useState} from 'react';
 import Link from 'next/link';
-import {CircleCheck, RefreshCw, Search, X} from 'lucide-react';
+import {CircleCheck, Search, X} from 'lucide-react';
 import {Badge, Button, Input} from '@/components/ui';
 import {useTrainingCourses} from '@/hooks/useTraining';
 import {FilterSelect} from '@/components/shared/FilterSelect';
@@ -83,17 +83,6 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
                         )}
                     </div>
                     <FilterSelect label="Chủ đề" value={category} onChange={setCategory} options={categoryOptions} />
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => void query.refetch()}
-                        aria-label="Làm mới"
-                        title="Làm mới"
-                        className="h-9 w-9 px-0"
-                    >
-                        <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />
-                    </Button>
                 </div>
             </div>
 

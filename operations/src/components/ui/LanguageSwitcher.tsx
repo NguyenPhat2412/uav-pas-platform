@@ -7,9 +7,10 @@ import type {LanguageSwitcherProps} from '@/types/ui';
 
 export type {LanguageSwitcherProps};
 
-export function LanguageSwitcher({className}: LanguageSwitcherProps) {
+export function LanguageSwitcher({className, tone = 'light', placement = 'down', align = 'right', iconOnly = false}: LanguageSwitcherProps) {
     const {locale, setLocale} = useI18n();
     return <LanguageSelect value={locale} onChange={setLocale} className={className}
+                           tone={tone} placement={placement} align={align} iconOnly={iconOnly}
                            options={supportedLocales.map(value => ({
                                value,
                                shortLabel: value.toUpperCase(),

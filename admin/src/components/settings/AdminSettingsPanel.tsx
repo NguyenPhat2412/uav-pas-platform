@@ -12,6 +12,7 @@ import {WeatherProviderSettingsSection} from '@/components/weather/WeatherProvid
 import type {TypedSetting} from '@/types/platform-settings.types';
 import {changedSettings, settingEmptyProblem, settingServerError, sortedSettingsToSave, toSettingUpdatePayload} from '@/forms/settings-form';
 import {usePlatformSettings, useSaveSetting} from '@/hooks/useSettings';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useUnsavedChanges} from '@/hooks/useWorkspaceTabs';
 import {buildSettingHint, flatKey, SettingHistoryDrawer} from './SettingHistoryDrawer';
@@ -107,19 +108,20 @@ function AdminSettingsContent() {
 
     return (
         <div className="space-y-6 pb-12">
-            <Card className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="m-0 text-sm text-slate-600">
-                    {changed.length ? t('adminPlatform.settings.pending', {count: changed.length}) : t('adminPlatform.settings.noPending')}
-                </p>
+            <div className="flex flex-wrap items-center justify-end gap-3">
+                {changed.length > 0 && (
+                    <span className="text-xs font-semibold text-primary">
+                        {t('adminPlatform.settings.pending', {count: changed.length})}
+                    </span>
+                )}
                 <Button type="button" variant="primary" onClick={() => void handleSaveAll()} isLoading={isSaving}
                         loadingText={t('admin.settings.saving')} disabled={query.isPending || changed.length === 0}
                         leftIcon={<Save size={16} aria-hidden="true"/>} className="min-h-[44px] shrink-0 text-xs font-bold">
                     {t('admin.settings.saveAll')}
                 </Button>
-            </Card>
+            </div>
 
             {errorMsg && <Alert variant="error" role="alert" className="text-sm">{errorMsg}</Alert>}
-            <p className="m-0 text-xs text-slate-500">{t('admin.settings.invoiceNote')}</p>
             {successMsg && <Alert variant="success" role="status" className="text-xs font-semibold">{successMsg}</Alert>}
 
             <QueryState query={query}>
@@ -150,8 +152,10 @@ function AdminSettingsContent() {
                                                     )}
                                                 </label>
                                                 <Button type="button" variant="ghost" size="sm" onClick={() => setHistoryFor(s)}
-                                                        leftIcon={<History size={13} aria-hidden="true"/>} className="h-7 px-2 text-xs font-semibold">
-                                                    {t('adminPlatform.settings.history')}
+                                                        aria-label={t('adminPlatform.settings.history')}
+                                                        title={t('adminPlatform.settings.history')}
+                                                        className="h-7 w-7 shrink-0 px-0 text-slate-500 hover:text-slate-900">
+                                                    <History size={14} aria-hidden="true"/>
                                                 </Button>
                                             </div>
                                             <FormField id={id} optional={false} error={error ?? undefined} helperText={
@@ -221,12 +225,15 @@ function SettingInput({setting, id, labelText, describedBy, value, disabled, inv
 }
 
 export default function AdminSettingsPage() {
+    const {can} = useAuth();
     return (
         <AdminPage title="admin.pages.settings.title" permission="USER_MANAGE" activeResource="settings">
             <AdminSettingsContent/>
             <section id="payment-gateway" className="mb-6 scroll-mt-16"><PaymentGatewaySettingsSection/></section>
             <section id="weather" className="mb-6 scroll-mt-16"><WeatherProviderSettingsSection/></section>
-            <section id="assistant" className="scroll-mt-16"><AssistantSettingsSection/></section>
+            {can('USER_PERMISSION_MANAGE') && (
+                <section id="assistant" className="scroll-mt-16"><AssistantSettingsSection/></section>
+            )}
         </AdminPage>
     );
 }

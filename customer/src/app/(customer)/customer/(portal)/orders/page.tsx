@@ -1,5 +1,5 @@
-import MissionsPage from '@/components/mission/customer/CustomerMissionsList';
+import {redirect} from 'next/navigation';
 
 export default function CustomerOrdersAliasRoutePage() {
-    return <MissionsPage/>;
+    redirect('/customer/missions');
 }

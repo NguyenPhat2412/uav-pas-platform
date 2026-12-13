@@ -261,11 +261,6 @@ describe('AirspaceOverviewMap & AirspaceDraftMap', () => {
         expect(onSelectZone).toHaveBeenCalledWith(SAMPLE_ZONES[0]);
 
         fireEvent.click(screen.getByRole('button', {name: /airspace\.admin\.map\.fitAll/}));
-        const select = screen.getByRole('combobox');
-        const opts = (select as HTMLSelectElement).options;
-        if (opts.length > 1) {
-            fireEvent.change(select, {target: {value: opts[1].value}});
-        }
     });
 
     it('renders draft map in CIRCLE and POLYGON modes with map clicks, radius slider, undo and clear', async () => {

@@ -53,13 +53,21 @@ describe('ProviderOnboardingScreen: 3-step KYC', () => {
         vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     });
 
-    test('step 1: loading, guarded stepper, validation, "Lưu & tiếp tục" saves a draft and opens step 2', () => {
+    test('welcome -> step 1: loading, welcome intro, guarded stepper, validation, "Lưu & tiếp tục" saves a draft and opens step 2', () => {
         h.profile = loading();
         renderWithProviders(<ProviderOnboardingScreen/>).unmount();
 
         h.profile = q(null);
         renderWithProviders(<ProviderOnboardingScreen/>);
-        expect(screen.getByText(/Hồ sơ nháp/)).toBeTruthy();
+        expect(screen.getByText('Chào mừng đến với Kênh Đối tác UAV PAS')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', {name: 'Bắt đầu mở gian hàng'}));
+
+        expect(screen.queryByText(/Hồ sơ nháp/)).toBeNull();
+        // Icon-only back button on step 1 returns to welcome, then enter step 1 again.
+        fireEvent.click(screen.getByRole('button', {name: 'Quay lại'}));
+        expect(screen.getByText('Chào mừng đến với Kênh Đối tác UAV PAS')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', {name: 'Bắt đầu mở gian hàng'}));
+
         // No provider record yet: documents/review are locked until the draft is saved.
         fireEvent.click(screen.getAllByRole('tab')[1]);
         expect(toast.show).toHaveBeenCalledWith('Hãy lưu thông tin đối tác ở Bước 1 trước.', 'error');
@@ -69,8 +77,10 @@ describe('ProviderOnboardingScreen: 3-step KYC', () => {
         expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'error'); // empty display name
         expect(h.mutations.upsertProfile.mutate).not.toHaveBeenCalled();
 
+        // Expand optional extras so all fields are exercised.
+        fireEvent.click(screen.getByRole('button', {name: 'Thông tin bổ sung (tuỳ chọn)'}));
         const inputs = screen.getAllByRole('textbox');
-        inputs.forEach((box, idx) => fireEvent.change(box, {target: {value: idx === 4 ? '100' : 'Giá trị mới'}}));
+        inputs.forEach((box, idx) => fireEvent.change(box, {target: {value: idx === 3 ? '100' : 'Giá trị mới'}}));
         fireEvent.click(saveBtn);
         expect(h.mutations.upsertProfile.mutate).toHaveBeenCalledWith(
             expect.objectContaining({displayName: 'Giá trị mới', submitForReview: false}),
@@ -210,7 +220,7 @@ describe('ProviderOnboardingScreen: 3-step KYC', () => {
             expect.objectContaining({submitForReview: true, taxOrIdNumber: '0101234567'}),
             expect.anything(),
         );
-        expect(toast.show).toHaveBeenCalledWith('Đã gửi hồ sơ KYC tới Ban quản trị xét duyệt.', 'success');
+        expect(toast.show).toHaveBeenCalledWith('Đã gửi hồ sơ đối tác tới Ban quản trị xét duyệt.', 'success');
         third.unmount();
 
         h.profile = q(providerProfile({providerType: 'INDIVIDUAL', verificationStatus: 'PENDING_REVIEW', documents: allRequired() as never}));
@@ -247,12 +257,17 @@ describe('ProviderRfqBiddingList', () => {
         );
         expect(screen.getByText('RFQ-1')).toBeTruthy();
         // Open bid form on RFQ-2
-        fireEvent.click(screen.getByRole('button'));
+        fireEvent.click(screen.getByRole('button', {name: /gửi báo giá cho yêu cầu này/i}));
         const boxes = screen.getAllByRole('textbox');
         fireEvent.change(boxes[0], {target: {value: '8500000'}});
-        fireEvent.change(boxes[1], {target: {value: 'Matrice 350 RTK'}});
-        fireEvent.change(boxes[2], {target: {value: 'Đội bay sẵn sàng'}});
-        fireEvent.click(screen.getByRole('button'));
-        expect(onSubmitBid).toHaveBeenCalledWith(2, expect.objectContaining({proposedPriceVnd: 8500000, proposedUavModel: 'Matrice 350 RTK'}), expect.any(Function));
+        fireEvent.change(boxes[1], {target: {value: '48'}});
+        fireEvent.change(boxes[2], {target: {value: 'Matrice 350 RTK'}});
+        fireEvent.change(boxes[3], {target: {value: 'Đội bay sẵn sàng'}});
+        fireEvent.click(screen.getByRole('button', {name: /gửi báo giá cạnh tranh/i}));
+        expect(onSubmitBid).toHaveBeenCalledWith(
+            2,
+            expect.objectContaining({proposedPriceVnd: 8500000, estimatedDeliveryHours: 48, proposedUavModel: 'Matrice 350 RTK'}),
+            expect.any(Function),
+        );
     });
 });

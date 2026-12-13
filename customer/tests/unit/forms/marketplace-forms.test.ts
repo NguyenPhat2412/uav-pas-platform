@@ -69,11 +69,16 @@ test('marketplace status/unit label helpers and fleet/bid initializers cover all
     expect(forms.pricingModelLabel('PER_DAY')).toContain('ngày');
     expect(forms.pricingModelLabel(null)).toBe('Theo đơn vị');
 
-    expect(forms.verificationStatusLabel('VERIFIED')).toContain('KYC');
+    expect(forms.verificationStatusLabel('VERIFIED')).toContain('xác minh');
     expect(forms.verificationStatusLabel('PENDING_REVIEW')).toContain('chờ');
     expect(forms.verificationStatusLabel('REJECTED')).toContain('bổ sung');
     expect(forms.verificationStatusLabel('SUSPENDED')).toContain('Tạm ngưng');
     expect(forms.verificationStatusLabel(null)).toContain('nháp');
+
+    expect(forms.bidStatusLabel('ACCEPTED')).toContain('giao việc');
+    expect(forms.bidStatusLabel('REJECTED')).toContain('Không');
+    expect(forms.bidStatusLabel('WITHDRAWN')).toContain('rút');
+    expect(forms.bidStatusLabel('PENDING')).toContain('chờ');
 
     expect(forms.moderationStatusLabel('PUBLISHED')).toContain('hiển thị');
     expect(forms.moderationStatusLabel('PENDING_REVIEW')).toContain('Chờ');
@@ -87,7 +92,7 @@ test('marketplace status/unit label helpers and fleet/bid initializers cover all
     expect(forms.providerOrderStatusLabel('DECLINED')).toContain('từ chối');
     expect(forms.providerOrderStatusLabel(null)).toContain('tiêu chuẩn');
 
-    expect(forms.walletTxLabel('ESCROW_HOLD')).toContain('Escrow');
+    expect(forms.walletTxLabel('ESCROW_HOLD')).toContain('ký quỹ');
     expect(forms.walletTxLabel('ESCROW_RELEASE')).toContain('Giải phóng');
     expect(forms.walletTxLabel('PAYOUT_REQUEST')).toContain('rút tiền');
     expect(forms.walletTxLabel('PAYOUT_COMPLETED')).toContain('giải ngân');

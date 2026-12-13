@@ -103,14 +103,20 @@ export function Screen({children, onRefresh, refreshing = false, scroll = true, 
         return () => shown.remove();
     }, [reveal]);
     const keyboardReveal = useMemo(() => ({reveal, anchor}), [reveal]);
-    const bottomPad = insets.bottom + spacing.xl;
+    const effectiveEdges = isTabRoot || edges.includes('bottom') ? edges : [...edges, 'bottom' as const];
+    const bottomPad = (isTabRoot ? insets.bottom : 0) + spacing.xxl;
     useEffect(() => {
-        if (typeof __DEV__ !== 'undefined' && __DEV__) {
-            const g = globalThis as { __uavScrollRefs?: Record<string, typeof scrollRef>; __uavScrollBottom?: boolean };
-            (g.__uavScrollRefs ??= {})[pathname] = scrollRef;
-            if (g.__uavScrollBottom) setTimeout(() => scrollRef.current?.scrollToEnd({animated: false}), 250);
-        }
-    });
+        if (typeof __DEV__ === 'undefined' || !__DEV__) return;
+        const g = globalThis as { __uavScrollRefs?: Record<string, typeof scrollRef>; __uavScrollBottom?: boolean };
+        (g.__uavScrollRefs ??= {})[pathname] = scrollRef;
+        const timer = g.__uavScrollBottom
+            ? setTimeout(() => scrollRef.current?.scrollToEnd({animated: false}), 250)
+            : null;
+        return () => {
+            if (timer) clearTimeout(timer);
+            if (g.__uavScrollRefs?.[pathname] === scrollRef) delete g.__uavScrollRefs[pathname];
+        };
+    }, [pathname]);
     const effectiveMaxWidth = (typeof __DEV__ !== 'undefined' && __DEV__ && (globalThis as { __uavDevMaxWidth?: number | null }).__uavDevMaxWidth) || maxWidth;
     const column = (
         <View style={[styles.column, {maxWidth: effectiveMaxWidth}, contentStyle]}>
@@ -119,7 +125,7 @@ export function Screen({children, onRefresh, refreshing = false, scroll = true, 
         </View>
     );
     return (
-        <SafeAreaView edges={edges} style={styles.screen}>
+        <SafeAreaView edges={effectiveEdges} style={styles.screen}>
             <AppBackground/>
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' && !scroll ? 'padding' : undefined} style={styles.flex}>
                 {scroll ? (
@@ -304,31 +310,31 @@ export const styles = StyleSheet.create({
     flex: {flex: 1},
     screen: {flex: 1, backgroundColor: colors.canvas, overflow: 'hidden'},
     // Cards sit on the gradient; a hairline keeps them distinct without heavy shadows.
-    content: {flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxl},
-    column: {width: '100%', alignSelf: 'center', gap: spacing.lg},
+    content: {flexGrow: 1, padding: spacing.md, paddingBottom: spacing.xxl},
+    column: {width: '100%', alignSelf: 'center', gap: spacing.md},
     card: {
-        backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.lg, borderWidth: StyleSheet.hairlineWidth,
+        backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.md, borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.border, gap: spacing.sm, overflow: 'hidden', ...cardShadow,
     },
     pressed: {opacity: 0.75},
     disabled: {opacity: 0.5},
     button: {
-        minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: spacing.lg,
+        minHeight: 44, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: spacing.md,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     },
-    buttonSm: {minHeight: 36, paddingHorizontal: spacing.md, paddingVertical: spacing.xs6, gap: spacing.xs6},
-    buttonText: {fontSize: font.body, fontWeight: '600', flexShrink: 1},
+    buttonSm: {minHeight: 34, paddingHorizontal: 10, paddingVertical: spacing.xs, gap: spacing.xs6},
+    buttonText: {fontSize: 14, fontWeight: '600', flexShrink: 1},
     buttonTextSm: {fontSize: font.small},
-    field: {gap: spacing.xs6},
+    field: {gap: spacing.xs},
     label: {fontSize: font.small, fontWeight: '600', color: colors.text},
     input: {
-        minHeight: 48, borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
-        paddingHorizontal: spacing.md, fontSize: font.body, color: colors.text,
+        minHeight: 40, borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
+        paddingHorizontal: 11, fontSize: 14, color: colors.text,
     },
     inputFocused: {borderColor: colors.primary},
-    inputSecure: {paddingRight: 48},
-    eye: {position: 'absolute', right: 0, top: 0, bottom: 0, width: 48, alignItems: 'center', justifyContent: 'center'},
-    multiline: {minHeight: 96, paddingTop: spacing.md, textAlignVertical: 'top'},
+    inputSecure: {paddingRight: 40},
+    eye: {position: 'absolute', right: 0, top: 0, bottom: 0, width: 40, alignItems: 'center', justifyContent: 'center'},
+    multiline: {minHeight: 76, paddingTop: spacing.sm, textAlignVertical: 'top'},
     inputError: {borderColor: colors.danger},
     error: {fontSize: font.caption, color: colors.danger},
     hint: {fontSize: font.caption, color: colors.muted},

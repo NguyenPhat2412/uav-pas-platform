@@ -163,7 +163,7 @@ export function AdminAnalyticsBreakdowns({
                                 </Badge>
                             )}
                         </div>
-                        <Link href="/admin/billing" className="text-[13px] font-bold text-primary hover:underline">
+                        <Link href="/admin/billing/quotas" className="text-[13px] font-bold text-primary hover:underline">
                             {t('admin.analytics.manage')}
                         </Link>
                     </CardHeader>

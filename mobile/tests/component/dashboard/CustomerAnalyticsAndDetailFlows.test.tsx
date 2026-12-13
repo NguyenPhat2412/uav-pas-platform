@@ -90,7 +90,7 @@ describe('CustomerAnalyticsScreen & P0 rental/billing detail flows', () => {
         renderWithProviders(<CustomerAnalyticsScreen/>);
     });
 
-    test('MarketplaceListingDetailScreen displays security deposit, expanded rental specs, and navigates to provider storefront', () => {
+    test('MarketplaceListingDetailScreen displays security deposit and expanded rental specs while keeping provider storefront anonymized', () => {
         h.quota = q(quota({planCode: 'ENTERPRISE', planName: 'Gói Tổ chức'}));
         h.listingDetail = q({
             listing: listing({
@@ -113,7 +113,7 @@ describe('CustomerAnalyticsScreen & P0 rental/billing detail flows', () => {
         expect(screen.getByText('Đội bay Khảo sát Miền Nam')).toBeTruthy();
 
         fireEvent.click(screen.getByText('Đội bay Khảo sát Miền Nam'));
-        expect(router.push).toHaveBeenCalledWith({
+        expect(router.push).not.toHaveBeenCalledWith({
             pathname: '/customer/providers/[slug]',
             params: {slug: 'doi-bay-mien-nam'},
         });

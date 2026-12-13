@@ -58,9 +58,6 @@ export function ProviderKycChecklist({providerType, documents}: {
     return (
         <Card>
             <SectionTitle title={`Giấy tờ bắt buộc: ${submitted}/${required.length}`}/>
-            <AppText variant="caption">
-                {providerType === 'COMPANY' ? 'Doanh nghiệp / đội bay' : 'Kỹ sư cá nhân'} cần đủ các giấy tờ dưới đây trước khi gửi thẩm định.
-            </AppText>
             {states.map(({type, state}) => {
                 const style = KYC_STATE_STYLE[state];
                 const label = documentTypeLabel(type);

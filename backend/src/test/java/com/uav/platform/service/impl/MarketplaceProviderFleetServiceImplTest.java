@@ -587,4 +587,38 @@ class MarketplaceProviderFleetServiceImplTest {
         assertEquals("licenseNumber", cleared.getField());
         assertEquals("LIC-1", pilot.getLicenseNumber());
     }
+
+    @Test
+    void deletePilotBlocksInFlightOrActiveMissionAndAllowsIdlePilot() {
+        ProviderProfile prof = verifiedProvider(1L, "owner");
+        when(providers.findByUserUsername("owner")).thenReturn(Optional.of(prof));
+
+        AppUser pilotUser = new AppUser();
+        pilotUser.setId(88L);
+        ProviderPilot pilot = new ProviderPilot();
+        pilot.setId(401L);
+        pilot.setProvider(prof);
+        pilot.setPilotUser(pilotUser);
+        pilot.setPilotStatus(ProviderPilotStatus.IN_FLIGHT);
+        when(pilots.findById(401L)).thenReturn(Optional.of(pilot));
+
+        SystemException inFlightEx =
+                assertThrows(SystemException.class, () -> service.deletePilot(401L, "owner"));
+        assertEquals("PILOT_IN_ACTIVE_ORDER", inFlightEx.getCode());
+        assertFalse(pilot.isDeleted());
+
+        pilot.setPilotStatus(ProviderPilotStatus.AVAILABLE);
+        when(missions.exists(any(com.uav.platform.dao.base.HibernateSpecification.class)))
+                .thenReturn(true);
+        SystemException activeMissionEx =
+                assertThrows(SystemException.class, () -> service.deletePilot(401L, "owner"));
+        assertEquals("PILOT_IN_ACTIVE_ORDER", activeMissionEx.getCode());
+        assertFalse(pilot.isDeleted());
+
+        when(missions.exists(any(com.uav.platform.dao.base.HibernateSpecification.class)))
+                .thenReturn(false);
+        service.deletePilot(401L, "owner");
+        assertTrue(pilot.isDeleted());
+        verify(pilots).save(pilot);
+    }
 }

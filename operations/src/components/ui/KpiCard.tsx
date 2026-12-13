@@ -3,23 +3,16 @@ import type {Tone} from '@/types';
 import {cn} from '@/lib/utils';
 
 const iconTones: Record<Tone, string> = {
-    blue: 'bg-uav-red-light text-primary border-rose-200',
-    red: 'bg-primary text-white border-primary',
-    amber: 'bg-rose-50 text-primary border-rose-200',
-    slate: 'bg-white text-primary border-rose-200',
-};
-
-const accents: Record<Tone, string> = {
-    blue: 'border-t-primary',
-    red: 'border-t-primary',
-    amber: 'border-t-rose-400',
-    slate: 'border-t-rose-300',
+    blue: 'bg-slate-100 text-slate-700 border-border',
+    red: 'bg-primary/10 text-primary border-primary/20',
+    amber: 'bg-amber-50 text-warning border-amber-200',
+    slate: 'bg-slate-100 text-slate-700 border-border',
 };
 
 /**
- * One metric cell: flat, a coloured top rule carries the tone. Place cells in a MetricStrip so they share one frame.
+ * One metric cell: crisp flat hairline card following the unified Operations rem scale.
  */
-export function KpiCard({label, value, meta, icon, tone = 'red'}: {
+export function KpiCard({label, value, meta, icon, tone = 'slate'}: {
     label: string;
     value?: number | string;
     meta?: string;
@@ -27,23 +20,23 @@ export function KpiCard({label, value, meta, icon, tone = 'red'}: {
     tone?: Tone
 }) {
     return (
-        <article className={cn('flex items-start gap-3.5 border-t-2 bg-white p-4', accents[tone])}>
-            {icon && <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-panel border', iconTones[tone])}>
+        <article className="flex items-start gap-[0.75rem] rounded-panel border border-border bg-card p-[1rem]">
+            {icon && <div className={cn('flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-control border', iconTones[tone])}>
                 {icon}
             </div>}
             <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-primary/75">{label}</span>
-                <strong className="mt-1 block text-2xl font-black tabular-nums tracking-tight text-foreground">{value ?? '—'}</strong>
-                {meta && <small className="mt-0.5 block text-xs font-medium text-primary/70">{meta}</small>}
+                <span className="block text-[0.75rem] font-medium text-muted">{label}</span>
+                <strong className="mt-[0.25rem] block text-[1.375rem] font-semibold tabular-nums leading-tight tracking-tight text-foreground">{value ?? '—'}</strong>
+                {meta && <small className="mt-[0.125rem] block text-[0.75rem] text-muted">{meta}</small>}
             </div>
         </article>
     );
 }
 
-/** Seamless metric band: one border, cells split by hairline dividers instead of separate floating cards. */
+/** Uniform metric grid with crisp rem rhythm across Operations pages. */
 export function MetricStrip({children, className}: { children: ReactNode; className?: string }) {
     return (
-        <div className={cn('grid grid-cols-1 gap-px border border-rose-200 bg-rose-200 sm:grid-cols-2 xl:grid-cols-4', className)}>
+        <div className={cn('grid grid-cols-1 gap-[0.75rem] sm:grid-cols-2 xl:grid-cols-4', className)}>
             {children}
         </div>
     );

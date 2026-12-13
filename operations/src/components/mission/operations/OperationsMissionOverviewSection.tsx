@@ -62,50 +62,50 @@ export function OperationsMissionOverviewSection({
     const showMap = Boolean(mission.flightPlan || (mission.latitude != null && mission.longitude != null));
     const showPreflightNav = !['DRAFT', 'PENDING_CONFIRMATION', 'CANCELLED', 'REJECTED'].includes(mission.status);
     const navPillClass =
-        'inline-flex min-h-11 items-center rounded-control border border-border bg-card px-4 py-2 text-xs font-semibold text-muted transition-colors hover:bg-uav-red-light hover:text-primary';
+        'inline-flex min-h-[2rem] items-center rounded-control border border-border-input bg-card px-[0.75rem] py-[0.25rem] text-[0.75rem] font-semibold text-muted transition-colors hover:bg-slate-50 hover:text-foreground';
 
     return (
         <>
             <Link
                 href={backHref}
-                className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                className="inline-flex min-h-[2rem] w-fit items-center gap-[0.375rem] text-[0.8125rem] font-semibold text-foreground hover:underline"
             >
-                <ArrowLeft size={16} aria-hidden="true" />
+                <ArrowLeft size={15} aria-hidden="true" />
                 {t('opsMissions.detail.backToList')}
             </Link>
 
             <Card className="min-w-0" id="overview" role="region" aria-labelledby="mission-title">
-                <CardContent className="p-5 md:p-7">
-                    <div className="flex flex-col-reverse items-start justify-between gap-3 md:flex-row md:gap-5">
+                <CardContent className="p-[1.25rem]">
+                    <div className="flex flex-col-reverse items-start justify-between gap-[0.75rem] md:flex-row md:gap-[1rem]">
                         <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <p className="m-0 text-xs font-bold tracking-wider text-primary">{mission.code}</p>
+                            <div className="flex flex-wrap items-center gap-[0.5rem]">
+                                <p className="m-0 text-[0.75rem] font-semibold tracking-wide text-muted">{mission.code}</p>
                                 {mission.providerDisplayName ? (
-                                    <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-800">
+                                    <span className="rounded-badge border border-border bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-foreground">
                                         {t('opsMarketplace.orders.sourcePlatformFleet', {name: sanitizeEntityName(mission.providerDisplayName)})}
                                     </span>
                                 ) : mission.providerResponseStatus && mission.providerResponseStatus !== 'NOT_APPLICABLE' ? (
-                                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                                    <span className="rounded-badge bg-amber-50 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-warning">
                                         {t('opsMarketplace.orders.sourcePlatformPending')}
                                     </span>
                                 ) : (
-                                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                    <span className="rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-medium text-muted">
                                         {t('opsMarketplace.orders.sourceInternal')}
                                     </span>
                                 )}
                             </div>
                             <h1
                                 id="mission-title"
-                                className="my-2 break-words text-2xl font-extrabold leading-tight tracking-tight text-foreground md:text-3xl"
+                                className="my-[0.375rem] break-words text-[1.25rem] font-semibold leading-tight tracking-tight text-foreground md:text-[1.5rem]"
                             >
                                 {sanitizeEntityName(mission.title)}
                             </h1>
-                            <p className="m-0 text-sm leading-relaxed text-muted">{sanitizeEntityName(mission.locationName)}</p>
+                            <p className="m-0 text-[0.8125rem] leading-relaxed text-muted">{sanitizeEntityName(mission.locationName)}</p>
                         </div>
                         <StatusBadge status={mission.status} />
                     </div>
 
-                    <dl className="m-0 mt-6 grid grid-cols-2 gap-4.5 md:grid-cols-4 md:gap-5">
+                    <dl className="m-0 mt-[1rem] grid grid-cols-2 gap-[0.875rem] md:grid-cols-4">
                         <OverviewFact label={t('opsMissions.detail.facts.type')} value={displayLabel(mission.missionType)} />
                         <OverviewFact label={t('opsMissions.detail.facts.start')} value={formatDate(mission.startTime)} />
                         <OverviewFact label={t('opsMissions.detail.facts.end')} value={formatDate(mission.expectedEndTime)} />
@@ -113,14 +113,14 @@ export function OperationsMissionOverviewSection({
                     </dl>
 
                     {mission.description && (
-                        <p className="m-0 mt-5 text-sm leading-relaxed text-muted">{mission.description}</p>
+                        <p className="m-0 mt-[0.875rem] text-[0.8125rem] leading-relaxed text-muted">{mission.description}</p>
                     )}
 
                     <MissionRequestDetails mission={mission} />
                     {weatherSlot}
                 </CardContent>
 
-                <CardFooter className="flex-col items-stretch justify-between gap-4 bg-background px-5 py-4 md:flex-row md:items-center md:px-7">
+                <CardFooter className="flex-col items-stretch justify-between gap-[0.75rem] bg-background px-[1.25rem] py-[0.75rem] md:flex-row md:items-center">
                     <p className="m-0 max-w-[70ch] text-sm text-muted">{missionHint(mission.status)}</p>
                     <div className="flex w-full flex-wrap items-center gap-2.5 md:w-auto">
                         {controls.submit && (

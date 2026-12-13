@@ -52,7 +52,7 @@
     "weather": "Thời tiết bay"
   },
   "billing": {
-    "title": "Gói Cước & Quota Vận Hành",
+    "title": "Gói cước & Hạn mức vận hành",
     "currentPlan": "Gói Cước Đang Sử Dụng",
     "flightHours": "Giờ bay tháng",
     "concurrentUavs": "UAV đồng thời",
@@ -434,7 +434,12 @@
     "clickHint": "Bấm để đánh dấu đã đọc",
     "empty": "Không có thông báo phù hợp.",
     "unreadDot": "Chưa đọc",
-    "filter": "Hiển thị"
+    "read": "Đã đọc",
+    "filter": "Hiển thị",
+    "colType": "Loại",
+    "colContent": "Nội dung",
+    "colTime": "Thời gian",
+    "colStatus": "Trạng thái"
   },
   "profile": {
     "errors": {

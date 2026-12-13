@@ -8,7 +8,7 @@ import type {MaintenanceSchedule} from '@/types/maintenance.types';
 
 const authState = {
     user: {id: 2} as { id: number } | null,
-    perms: new Set<string>(['UAV_MAINTENANCE_VIEW', 'UAV_MAINTENANCE_UPDATE', 'UAV_VIEW']),
+    perms: new Set<string>(['UAV_MAINTENANCE_VIEW', 'UAV_MAINTENANCE_CREATE', 'UAV_MAINTENANCE_UPDATE', 'UAV_VIEW']),
 };
 
 vi.mock('next/navigation', () => ({
@@ -73,7 +73,7 @@ function renderWorkspace() {
 describe('components/maintenance/MaintenanceWorkspace, ScheduleForm & OrderCreate', () => {
     beforeEach(() => {
         authState.user = {id: 2};
-        authState.perms = new Set(['UAV_MAINTENANCE_VIEW', 'UAV_MAINTENANCE_UPDATE', 'UAV_VIEW']);
+        authState.perms = new Set(['UAV_MAINTENANCE_VIEW', 'UAV_MAINTENANCE_CREATE', 'UAV_MAINTENANCE_UPDATE', 'UAV_VIEW']);
         Element.prototype.scrollIntoView = vi.fn();
         HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
             this.setAttribute('open', '');

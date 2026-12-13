@@ -183,20 +183,24 @@ function ViewerContent({
                             type="button"
                             size="sm"
                             variant="outline"
-                            leftIcon={<ExternalLink size={14} aria-hidden="true"/>}
+                            aria-label={t('adminCommerce.marketplace.providers.viewer.openTab')}
+                            title={t('adminCommerce.marketplace.providers.viewer.openTab')}
                             onClick={() => window.open(file.url, '_blank', 'noopener')}
+                            className="h-9 w-9 shrink-0 px-0"
                         >
-                            {t('adminCommerce.marketplace.providers.viewer.openTab')}
+                            <ExternalLink size={15} aria-hidden="true"/>
                         </Button>
                     )}
                     {file.status === 'ready' && (
                         <Button
                             type="button"
                             size="sm"
-                            leftIcon={<Download size={14} aria-hidden="true"/>}
+                            aria-label={t('adminCommerce.marketplace.providers.viewer.download')}
+                            title={t('adminCommerce.marketplace.providers.viewer.download')}
                             onClick={download}
+                            className="h-9 w-9 shrink-0 px-0"
                         >
-                            {t('adminCommerce.marketplace.providers.viewer.download')}
+                            <Download size={15} aria-hidden="true"/>
                         </Button>
                     )}
                     <button type="button" aria-label={t('adminCommerce.marketplace.providers.viewer.close')} onClick={onClose} className={iconButton}>

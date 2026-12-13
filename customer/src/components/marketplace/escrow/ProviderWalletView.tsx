@@ -38,8 +38,8 @@ export default function ProviderWalletView() {
         if (requestPayout.isPending) return;
         setMsg('');
         setErrorMsg('');
-        if (!wallet?.bankName || !wallet?.bankAccountNumber) {
-            setErrorMsg('Vui lòng cập nhật tài khoản ngân hàng thụ hưởng tại mục Hồ sơ & KYC trước khi tạo lệnh rút tiền.');
+        if (!wallet?.bankName?.trim() || !wallet?.bankAccountNumber?.trim() || !wallet?.bankAccountHolder?.trim()) {
+            setErrorMsg('Vui lòng cập nhật tài khoản ngân hàng thụ hưởng tại mục Hồ sơ & xác minh đối tác trước khi tạo lệnh rút tiền.');
             return;
         }
         const numericAmount = Math.round(Number(effectiveAmountInput));

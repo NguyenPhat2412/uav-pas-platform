@@ -454,6 +454,23 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                     "Chỉ được thao tác trên kỹ sư thuộc đội bay của bạn.",
                     "PROVIDER_PILOT_MISMATCH");
         }
+        if (pilot.getPilotStatus() == ProviderPilotStatus.IN_FLIGHT
+                || (pilot.getPilotUser() != null
+                        && missions.exists(
+                                (root, query, cb) ->
+                                        cb.and(
+                                                cb.equal(
+                                                        root.get("operator").get("id"),
+                                                        pilot.getPilotUser().getId()),
+                                                cb.not(
+                                                        root.get("status")
+                                                                .in(
+                                                                        OrderStatusGroups
+                                                                                .TERMINAL_NON_ACTIVE_STATUSES)))))) {
+            throw SystemException.conflict(
+                    "Không thể xoá kỹ sư đang bay hoặc đang được phân công trong đơn hàng chưa kết thúc.",
+                    "PILOT_IN_ACTIVE_ORDER");
+        }
         pilot.setPilotStatus(ProviderPilotStatus.OFF_DUTY);
         pilot.setAssignedUav(null);
         pilot.setDeleted(true);

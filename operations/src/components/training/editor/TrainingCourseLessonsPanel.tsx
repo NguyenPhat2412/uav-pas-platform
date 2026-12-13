@@ -159,10 +159,11 @@ export function TrainingCourseAdminPanel({
                         )}
                         <Link
                             href={adminTrainingPreviewHref(courseSlug, portal, activePreviewLesson?.id ?? null, learnerBasePath)}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border bg-card px-3 text-xs font-medium text-foreground hover:bg-surface-variant"
+                            aria-label="Xem như học viên"
+                            title="Xem như học viên"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-border bg-card text-foreground hover:bg-surface-variant"
                         >
-                            <Eye className="h-3.5 w-3.5" />
-                            Xem như học viên
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                     </div>
                 </div>
@@ -294,10 +295,11 @@ export function TrainingCourseAdminPanel({
                         </div>
                         <Link
                             href={adminTrainingPreviewHref(courseSlug, portal, activePreviewLesson.id, learnerBasePath)}
-                            className="inline-flex h-7 items-center gap-1 rounded-control border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-surface-variant"
+                            aria-label="Mở toàn trình phát"
+                            title="Mở toàn trình phát"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border border-border bg-card text-foreground hover:bg-surface-variant"
                         >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            Mở toàn trình phát
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                     </div>
                     <div className={isDarkStage(activePreviewLesson.type) ? 'bg-black' : 'bg-white'}>

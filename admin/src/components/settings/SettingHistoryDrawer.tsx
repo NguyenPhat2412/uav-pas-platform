@@ -1,6 +1,6 @@
 'use client';
 
-import {Badge, Card} from '@/components/ui';
+import {Badge} from '@/components/ui';
 import {Drawer} from '@/components/data/Drawer';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {useSettingHistory} from '@/hooks/useSettings';
@@ -57,24 +57,35 @@ export function SettingHistoryDrawer({setting, title, onClose}: {
                     query.data.length === 0 ? (
                         <p className="text-sm text-slate-500">{t('adminPlatform.settings.historyEmpty')}</p>
                     ) : (
-                        <ol className="m-0 list-none space-y-2 p-0">
-                            {query.data.map(entry => (
-                                <li key={entry.id}>
-                                    <Card variant="surface" className="p-3 text-[13px]">
-                                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                                            <span>{formatDate(entry.changedAt, {dateStyle: 'medium', timeStyle: 'short'})}</span>
-                                            <span>{entry.changedBy ?? '—'}</span>
-                                        </div>
-                                        <p className="m-0 mt-1 break-words text-slate-900">
-                                            <span className="text-slate-500 line-through">{shown(entry.oldValue)}</span>
-                                            <span aria-hidden="true"> → </span>
-                                            <span className="sr-only">{t('adminPlatform.settings.changedTo')}</span>
-                                            <span className="font-semibold">{shown(entry.newValue)}</span>
-                                        </p>
-                                    </Card>
-                                </li>
-                            ))}
-                        </ol>
+                        <div className="max-h-[60vh] overflow-auto rounded-panel border border-border">
+                            <table className="w-full border-collapse text-left text-xs">
+                                <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th className="px-3 py-2">{t('admin.notifications.col.time')}</th>
+                                        <th className="px-3 py-2">{t('admin.files.col.owner')}</th>
+                                        <th className="px-3 py-2">{t('adminPlatform.settings.history')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 bg-card">
+                                    {query.data.map(entry => (
+                                        <tr key={entry.id} className="align-top hover:bg-slate-50/70">
+                                            <td className="px-3 py-2 whitespace-nowrap tabular-nums text-slate-500">
+                                                {formatDate(entry.changedAt, {dateStyle: 'medium', timeStyle: 'short'})}
+                                            </td>
+                                            <td className="px-3 py-2 whitespace-nowrap text-slate-600">
+                                                {entry.changedBy ?? '—'}
+                                            </td>
+                                            <td className="px-3 py-2 break-words text-slate-900">
+                                                <span className="text-slate-500 line-through">{shown(entry.oldValue)}</span>
+                                                <span aria-hidden="true"> → </span>
+                                                <span className="sr-only">{t('adminPlatform.settings.changedTo')}</span>
+                                                <span className="font-semibold">{shown(entry.newValue)}</span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )
                 )}
             </QueryState>

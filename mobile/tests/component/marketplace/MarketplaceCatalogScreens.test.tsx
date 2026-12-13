@@ -115,14 +115,14 @@ describe('plan entitlement utils & MobilePlanUpgradeGate', () => {
         expect(shortPlanTierLabel('PRO')).toBe('PRO');
     });
 
-    test('MobilePlanUpgradeGate renders children when pending or allowed, and paywall when locked', () => {
+    test('MobilePlanUpgradeGate renders loading when pending, children when allowed, and paywall when locked', () => {
         h.quota = loading();
         const r1 = renderWithProviders(
             <MobilePlanUpgradeGate requiredPlan="PRO" featureKey="featureAnalytics">
                 <AppText>Unlocked</AppText>
             </MobilePlanUpgradeGate>,
         );
-        expect(screen.getByText('Unlocked')).toBeTruthy();
+        expect(screen.queryByText('Unlocked')).toBeNull();
         r1.unmount();
 
         h.quota = q(quota({planCode: 'ENTERPRISE'}));

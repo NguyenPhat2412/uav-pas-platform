@@ -123,8 +123,7 @@ public final class MissionSpecifications {
             var customer = root.join("customer", JoinType.LEFT);
             var operator = root.join("operator", JoinType.LEFT);
             return cb.or(
-                    cb.equal(customer.get("id"), userId),
-                    cb.equal(operator.get("id"), userId));
+                    cb.equal(customer.get("id"), userId), cb.equal(operator.get("id"), userId));
         };
     }
 
@@ -176,9 +175,7 @@ public final class MissionSpecifications {
         }
         MissionFilter f = filter == null ? MissionFilter.empty() : filter;
         HibernateSpecification<Mission> ownership =
-                ownerId != null
-                        ? hasCustomerOrOperator(ownerId)
-                        : hasCustomer(f.customerId());
+                ownerId != null ? hasCustomerOrOperator(ownerId) : hasCustomer(f.customerId());
         return HibernateSpecification.where(ownership)
                 .and(hasStatus(f.status()))
                 .and(hasMissionType(f.missionType()))

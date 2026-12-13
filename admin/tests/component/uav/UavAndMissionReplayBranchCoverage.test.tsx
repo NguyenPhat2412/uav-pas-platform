@@ -150,11 +150,6 @@ describe('UavPanel branch coverage', () => {
         window.history.replaceState({}, '', '/admin/uavs?uav=2&tab=maintenance');
         const {rerender} = render(<UavPanel/>);
 
-        // Toggle fleet 3D off and on
-        const close3dBtns = screen.getAllByRole('button', {name: 'opsAssets.uav.close3d'});
-        fireEvent.click(close3dBtns[0]);
-        expect(screen.getByRole('button', {name: 'opsAssets.uav.view3d'})).toBeTruthy();
-
         // Toggle drawer 3D off to hit modelOnDemand fallback
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.close3d'}));
         expect(screen.getByText('opsAssets.uav.modelOnDemand')).toBeTruthy();
@@ -169,15 +164,11 @@ describe('UavPanel branch coverage', () => {
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.activity'}));
         fireEvent.click(screen.getByText('lc-busy-off'));
 
-        // Switch through all tabs: assignment (with stations error), activity (populated + empty), media, overview
+        // Switch through tabs: assignment (with stations error) and activity (populated)
         state.stationsQuery.error = new Error('stations down');
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.assignment'}));
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.activity'}));
         expect(screen.getByText(/opsAssets\.uav\.newStatus/)).toBeTruthy();
-        fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.media'}));
-        expect(screen.getByText('opsAssets.uav.mediaNote')).toBeTruthy();
-        fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.overview'}));
-        expect(screen.getByText('opsAssets.uav.overviewNote')).toBeTruthy();
 
         // Remove management perms and visit maintenance/assignment -> shows noManagePermission
         state.perms = new Set(['UAV_CREATE']);

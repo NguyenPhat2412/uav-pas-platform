@@ -1,15 +1,14 @@
 'use client';
 
 import React from 'react';
-import {Compass, Layers, Radio} from 'lucide-react';
+import {Compass, Radio} from 'lucide-react';
 import {useI18n} from '@/providers/I18nContext';
-import {MAP_BASEMAP_ORDER} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
 import type {Basemap} from '@/types';
 
 interface MapLayerToolbarProps {
-    basemap: Basemap;
-    onBasemapChange: (next: Basemap) => void;
+    basemap?: Basemap;
+    onBasemapChange?: (next: Basemap) => void;
     onResetView?: () => void;
     showStationRadius?: boolean;
     onToggleStationRadius?: () => void;
@@ -19,10 +18,8 @@ interface MapLayerToolbarProps {
 
 const control = 'inline-flex h-8 items-center gap-1.5 rounded-control border px-2.5 text-xs font-semibold transition-colors';
 
-/** One compact strip: a basemap picker, the station-range toggle and "reset view". */
+/** Compact map actions: optional station-range toggle and reset view (no basemap clutter). */
 export function MapLayerToolbar({
-    basemap,
-    onBasemapChange,
     onResetView,
     showStationRadius,
     onToggleStationRadius,
@@ -30,6 +27,8 @@ export function MapLayerToolbar({
     className,
 }: MapLayerToolbarProps) {
     const {t} = useI18n();
+
+    if (!onToggleStationRadius && !onResetView) return null;
 
     return (
         <div
@@ -39,21 +38,8 @@ export function MapLayerToolbar({
                 className,
             )}
             role="toolbar"
-            aria-label={t('planner.basemap')}
+            aria-label={t('planner.toolLabel')}
         >
-            <label className={cn(control, 'relative border-slate-200 bg-white pr-1 text-slate-700 hover:bg-slate-50')}>
-                <Layers size={13} className="shrink-0 text-slate-500" aria-hidden="true"/>
-                <span className="sr-only">{t('planner.basemap')}</span>
-                <select
-                    value={basemap}
-                    onChange={event => onBasemapChange(event.target.value as Basemap)}
-                    // Inside the portals the shared select style (globals.css) adds the chevron and its padding.
-                    className="h-full cursor-pointer appearance-none bg-transparent pr-6 text-xs font-semibold text-slate-700 outline-none"
-                >
-                    {MAP_BASEMAP_ORDER.map(layer => <option key={layer} value={layer}>{t(`planner.basemaps.${layer}`)}</option>)}
-                </select>
-            </label>
-
             {onToggleStationRadius && (
                 <button
                     type="button"

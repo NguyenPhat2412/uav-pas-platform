@@ -7,6 +7,7 @@ import {
     Button,
     Card,
     EmptyState,
+    ErrorState,
     LoadingState,
     Screen,
     SectionTitle,
@@ -181,6 +182,12 @@ export function ProviderFleetScreen() {
 
                     {fleetQuery.isPending && !fleetQuery.data ? (
                         <LoadingState/>
+                    ) : fleetQuery.isError && !fleetQuery.data ? (
+                        <ErrorState
+                            message={extractActionableError(fleetQuery.error, t('mobile.provider.saveError'))}
+                            retryLabel={t('common.retry')}
+                            onRetry={() => void fleetQuery.refetch()}
+                        />
                     ) : uavs.length === 0 ? (
                         <EmptyState icon={Plane} message={t('mobile.provider.noUavs')}/>
                     ) : (
@@ -212,29 +219,23 @@ export function ProviderFleetScreen() {
                                     <AppText variant="caption" numberOfLines={1} style={styles.flex}>
                                         {item.manufacturer} · SN: {item.serialNumber}
                                     </AppText>
-                                    <Button
-                                        size="sm"
-                                        tone="ghost"
-                                        icon={Trash2}
-                                        loading={
-                                            mutations.deleteUav.isPending &&
-                                            mutations.deleteUav.variables === item.id
-                                        }
-                                        label={t('mobile.overnight.deleteUavBtn')}
-                                        onPress={() =>
-                                            confirmDestructive(t('mobile.provider.deleteUavConfirmTitle'), cleanEntityName(item.model), () =>
-                                                mutations.deleteUav.mutate(item.id, {
-                                                    onSuccess: () =>
-                                                        toast.show(t('mobile.overnight.uavDeletedToast'), 'info'),
-                                                    onError: err =>
-                                                        toast.show(
-                                                            extractActionableError(err, t('mobile.provider.saveError')),
-                                                            'error',
-                                                        ),
-                                                }),
-                                            )
-                                        }
-                                    />
+                                    {item.status !== 'IN_USE' ? (
+                                        <Button
+                                            size="sm"
+                                            tone="ghost"
+                                            icon={Trash2}
+                                            loading={mutations.deleteUav.isPending && mutations.deleteUav.variables === item.id}
+                                            label={t('mobile.overnight.deleteUavBtn')}
+                                            onPress={() =>
+                                                confirmDestructive(t('mobile.provider.deleteUavConfirmTitle'), cleanEntityName(item.model), () =>
+                                                    mutations.deleteUav.mutate(item.id, {
+                                                        onSuccess: () => toast.show(t('mobile.overnight.uavDeletedToast'), 'info'),
+                                                        onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                                                    }),
+                                                )
+                                            }
+                                        />
+                                    ) : null}
                                 </View>
                             </Card>
                         ))
@@ -291,23 +292,45 @@ export function ProviderFleetScreen() {
 
                     {fleetQuery.isPending && !fleetQuery.data ? (
                         <LoadingState/>
+                    ) : fleetQuery.isError && !fleetQuery.data ? (
+                        <ErrorState
+                            message={extractActionableError(fleetQuery.error, t('mobile.provider.saveError'))}
+                            retryLabel={t('common.retry')}
+                            onRetry={() => void fleetQuery.refetch()}
+                        />
                     ) : equipment.length === 0 ? (
                         <EmptyState icon={Package} message={t('mobile.provider.noEquipment')}/>
                     ) : (
                         equipment.map(item => (
                             <Card key={item.id}>
                                 <View style={styles.rowBetween}>
-                                    <AppText variant="title">{item.name}</AppText>
+                                    <AppText variant="title" style={styles.flex} numberOfLines={1}>{item.name}</AppText>
                                     <Badge
                                         label={`${item.availableQuantity}/${item.quantity}`}
                                         background={colors.slateLight}
                                         color={colors.slateDark}
                                     />
                                 </View>
-                                <AppText variant="caption">
-                                    {EQUIPMENT_CATEGORY_OPTIONS.find(o => o.value === item.type)?.label ??
-                                        item.type}
-                                </AppText>
+                                <View style={styles.rowBetween}>
+                                    <AppText variant="caption" style={styles.flex}>
+                                        {EQUIPMENT_CATEGORY_OPTIONS.find(o => o.value === item.type)?.label ?? item.type}
+                                    </AppText>
+                                    <Button
+                                        size="sm"
+                                        tone="ghost"
+                                        icon={Trash2}
+                                        loading={mutations.deleteEquipment.isPending && mutations.deleteEquipment.variables === item.id}
+                                        label={t('mobile.provider.deleteDocBtn')}
+                                        onPress={() =>
+                                            confirmDestructive(t('mobile.sync.deleteEquipConfirmTitle'), item.name, () =>
+                                                mutations.deleteEquipment.mutate(item.id, {
+                                                    onSuccess: () => toast.show(t('mobile.sync.equipDeletedToast'), 'info'),
+                                                    onError: err => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error'),
+                                                }),
+                                            )
+                                        }
+                                    />
+                                </View>
                             </Card>
                         ))
                     )}

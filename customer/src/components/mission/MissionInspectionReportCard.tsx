@@ -19,7 +19,7 @@ export function MissionInspectionReportCard({
     onDownloadMedia,
     downloadingMediaId,
 }: MissionInspectionReportCardProps) {
-    const {t, locale, formatNumber, formatDate} = useI18n();
+    const {locale, formatNumber, formatDate} = useI18n();
     const isEn = locale === 'en';
     const reportQuery = useMissionInspectionReport(missionId, missionId > 0);
     const report = reportQuery.data;
@@ -77,21 +77,15 @@ export function MissionInspectionReportCard({
             <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-slate-50/80 px-4 py-3.5">
                 <div className="flex items-center gap-2.5">
                     <Award size={18} className="text-uav-blue" />
-                    <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <h3 id="mission-inspection-report-heading" className="m-0 text-sm font-bold text-foreground">
-                                {isEn
-                                    ? 'Automated Mission Inspection Certificate & Geotagged Deliverables'
-                                    : 'Chứng nhận Nghiệm thu Tự động & Bàn giao Định vị Geotag'}
-                            </h3>
-                            <span className="rounded-control border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800">
-                                {report.certificateCode}
-                            </span>
-                        </div>
-                        <p className="m-0 mt-0.5 text-xs text-muted">
-                            {report.locationName ?? report.title} · {sanitizeMarketplaceText(report.uavModel) || 'Enterprise GNSS'} ·{' '}
-                            {isEn ? 'Permit' : 'Giấy phép'}: {report.permitReference ?? t(`permit.status.${report.permitStatus}`)}
-                        </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h3 id="mission-inspection-report-heading" className="m-0 text-sm font-bold text-foreground">
+                            {isEn
+                                ? 'Automated Mission Inspection Certificate & Geotagged Deliverables'
+                                : 'Chứng nhận Nghiệm thu Tự động & Bàn giao Định vị Geotag'}
+                        </h3>
+                        <span className="rounded-control border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800">
+                            {report.certificateCode}
+                        </span>
                     </div>
                 </div>
 
@@ -103,12 +97,14 @@ export function MissionInspectionReportCard({
                     <Button
                         size="sm"
                         variant="outline"
-                        leftIcon={<Printer size={13} />}
+                        aria-label={isEn ? 'Print / PDF Certificate' : 'In / Xuất PDF Nghiệm thu'}
+                        title={isEn ? 'Print / PDF Certificate' : 'In / Xuất PDF Nghiệm thu'}
+                        className="h-8 w-8 p-0"
                         onClick={() => {
                             if (typeof window !== 'undefined') window.print();
                         }}
                     >
-                        {isEn ? 'Print / PDF Certificate' : 'In / Xuất PDF Nghiệm thu'}
+                        <Printer size={14} aria-hidden="true" />
                     </Button>
                 </div>
             </header>
@@ -310,13 +306,15 @@ export function MissionInspectionReportCard({
                                                         size="sm"
                                                         variant="outline"
                                                         disabled={downloadingMediaId === pin.mediaId}
-                                                        leftIcon={<Download size={12} />}
+                                                        aria-label={isEn ? 'Download' : 'Tải'}
+                                                        title={isEn ? 'Download' : 'Tải'}
+                                                        className="h-8 w-8 p-0"
                                                         onClick={e => {
                                                             e.stopPropagation();
                                                             onDownloadMedia(pin.mediaId);
                                                         }}
                                                     >
-                                                        {isEn ? 'Download' : 'Tải'}
+                                                        <Download size={13} aria-hidden="true" />
                                                     </Button>
                                                 )}
                                             </div>

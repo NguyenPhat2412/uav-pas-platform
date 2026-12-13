@@ -23,11 +23,7 @@ import {useI18n} from '@/providers/I18nContext';
 import type {CustomerProject} from '@/types/project.types';
 
 export default function CustomerProjectsPage() {
-    return (
-        <PageGuard>
-            <CustomerProjectsView/>
-        </PageGuard>
-    );
+    return <PageGuard><CustomerProjectsView/></PageGuard>;
 }
 
 function CustomerProjectsView() {
@@ -53,6 +49,7 @@ function CustomerProjectsView() {
 
     const projectOrdersQuery = useMissions('', 0, undefined, undefined, {
         projectId: activeProject?.id ?? null,
+        enabled: Boolean(activeProject?.id),
     });
     const projectOrders = activeProject ? projectOrdersQuery.data?.content ?? [] : [];
 
@@ -67,19 +64,14 @@ function CustomerProjectsView() {
         }
     };
 
-    const openCreate = () => {
-        setEditingProject(null);
-        setDialogOpen(true);
-    };
+    const openCreate = () => { setEditingProject(null); setDialogOpen(true); };
 
     return (
         <div className="flex flex-1 flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-card p-4">
-                <div className="min-w-0">
-                    <h1 className="m-0 truncate text-xl font-bold text-slate-900">{t('marketplaceShop.projectsTitle')}</h1>
-                </div>
-                <Button type="button" leftIcon={<Plus size={16}/>} onClick={openCreate} className="min-h-11 whitespace-nowrap">
-                    {t('marketplaceShop.newProjectBtn')}
+                <h1 className="m-0 min-w-0 truncate text-xl font-bold text-slate-900">{t('marketplaceShop.projectsTitle')}</h1>
+                <Button type="button" aria-label={t('marketplaceShop.newProjectBtn')} title={t('marketplaceShop.newProjectBtn')} onClick={openCreate} className="h-10 w-10 p-0">
+                    <Plus size={17} aria-hidden="true"/>
                 </Button>
             </header>
 
@@ -161,29 +153,17 @@ function CustomerProjectsView() {
                                     >
                                         <span className="relative h-13 w-13 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img
-                                                src={thumbSrc}
-                                                alt={proj.name}
-                                                loading="lazy"
-                                                decoding="async"
-                                                className="h-full w-full object-cover"
-                                            />
+                                            <img src={thumbSrc} alt={proj.name} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                                             {proj.areaGeoJson && (
-                                                <span
-                                                    title={t('missionMonitor.planTitle')}
-                                                    className="absolute right-1 bottom-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white shadow-xs"
-                                                >
+                                                <span title={t('missionMonitor.planTitle')} className="absolute right-1 bottom-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white shadow-xs">
                                                     <Radar size={9} aria-hidden="true"/>
                                                 </span>
                                             )}
                                         </span>
                                         <span className="flex min-w-0 flex-1 flex-col gap-1">
-                                            <strong className="line-clamp-2 text-sm font-semibold text-slate-900">
-                                                {proj.name}
-                                            </strong>
+                                            <strong className="line-clamp-2 text-sm font-semibold text-slate-900">{proj.name}</strong>
                                             <span className="inline-flex items-center gap-1 truncate whitespace-nowrap text-xs text-slate-500">
-                                                <MapPin size={12} aria-hidden="true"/>
-                                                {proj.province}
+                                                <MapPin size={12} aria-hidden="true"/>{proj.province}
                                             </span>
                                         </span>
                                     </button>
@@ -211,12 +191,12 @@ function CustomerProjectsView() {
                                             </p>
                                         )}
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <Button type="button" variant="outline" size="sm" leftIcon={<Pencil size={13}/>} className="whitespace-nowrap" onClick={() => { setEditingProject(activeProject); setDialogOpen(true); }}>
-                                            {t('marketplaceShop.editProjectBtn')}
+                                    <div className="flex items-center gap-1.5">
+                                        <Button type="button" variant="outline" size="sm" aria-label={t('marketplaceShop.editProjectBtn')} title={t('marketplaceShop.editProjectBtn')} className="h-9 w-9 p-0" onClick={() => { setEditingProject(activeProject); setDialogOpen(true); }}>
+                                            <Pencil size={14} aria-hidden="true"/>
                                         </Button>
-                                        <Button type="button" variant="danger" size="sm" leftIcon={<Trash2 size={13}/>} className="whitespace-nowrap" onClick={() => setConfirmDeleteId(activeProject.id)}>
-                                            {t('marketplaceShop.deleteProjectBtn')}
+                                        <Button type="button" variant="danger" size="sm" aria-label={t('marketplaceShop.deleteProjectBtn')} title={t('marketplaceShop.deleteProjectBtn')} className="h-9 w-9 p-0" onClick={() => setConfirmDeleteId(activeProject.id)}>
+                                            <Trash2 size={14} aria-hidden="true"/>
                                         </Button>
                                     </div>
                                 </div>
@@ -248,19 +228,31 @@ function CustomerProjectsView() {
                                 ) : projectOrders.length === 0 ? (
                                     <p className="m-0 py-3 text-center text-xs text-slate-500">{t('marketplaceShop.emptyProjectOrders')}</p>
                                 ) : (
-                                    <div className="divide-y divide-slate-100">
-                                        {projectOrders.map(mission => (
-                                            <Link key={mission.id} href={`/customer/missions/${toMissionSlug(mission)}`} className="flex items-center justify-between gap-3 py-2.5 transition-colors hover:bg-slate-50">
-                                                <div className="min-w-0">
-                                                    <strong className="block truncate text-xs font-bold text-primary tabular-nums">{mission.code}</strong>
-                                                    <span className="block truncate text-sm font-medium text-slate-900">{mission.title}</span>
-                                                </div>
-                                                <div className="flex shrink-0 items-center gap-2">
-                                                    <span className="hidden whitespace-nowrap text-xs text-slate-500 tabular-nums sm:inline">{formatShortDate(mission.startTime, formatDate)}</span>
-                                                    <Status value={mission.status}/>
-                                                </div>
-                                            </Link>
-                                        ))}
+                                    <div className="max-h-[340px] overflow-auto rounded-control border border-slate-200">
+                                        <table className="w-full min-w-[520px] border-collapse text-left text-xs">
+                                            <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500">
+                                                <tr>
+                                                    <th className="whitespace-nowrap px-3 py-2">{t('missions.code')}</th>
+                                                    <th className="px-3 py-2">{t('missions.titleColumn')}</th>
+                                                    <th className="whitespace-nowrap px-3 py-2">{t('missionDetail.plannedStart')}</th>
+                                                    <th className="whitespace-nowrap px-3 py-2 text-right">{t('common.status')}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100">
+                                                {projectOrders.map(mission => (
+                                                    <tr key={mission.id} className="transition-colors hover:bg-slate-50">
+                                                        <td className="whitespace-nowrap px-3 py-2 font-mono font-bold text-primary tabular-nums">
+                                                            <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="hover:underline">{mission.code}</Link>
+                                                        </td>
+                                                        <td className="max-w-[260px] px-3 py-2">
+                                                            <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="block truncate font-semibold text-slate-900 hover:text-primary" title={mission.title}>{mission.title}</Link>
+                                                        </td>
+                                                        <td className="whitespace-nowrap px-3 py-2 text-slate-500 tabular-nums">{formatShortDate(mission.startTime, formatDate)}</td>
+                                                        <td className="whitespace-nowrap px-3 py-2 text-right"><Status value={mission.status}/></td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
                                     </div>
                                 )}
                             </section>

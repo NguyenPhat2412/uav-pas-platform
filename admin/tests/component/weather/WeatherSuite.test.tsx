@@ -339,7 +339,6 @@ describe('FlightWeatherWorkspace, WeatherPointMap & WeatherPortalPages', () => {
         // Day controls: prev, next, yesterday, tomorrow, today, date input
         fireEvent.click(screen.getByRole('button', {name: 'weather.workspace.nextDay'}));
         fireEvent.click(screen.getByRole('button', {name: 'weather.workspace.prevDay'}));
-        fireEvent.click(screen.getAllByRole('button', {name: /weather\.workspace\.yesterday/})[0]);
         fireEvent.click(screen.getAllByRole('button', {name: /weather\.workspace\.tomorrowDay/})[0]);
         fireEvent.click(screen.getAllByRole('button', {name: /weather\.workspace\.today/})[0]);
 

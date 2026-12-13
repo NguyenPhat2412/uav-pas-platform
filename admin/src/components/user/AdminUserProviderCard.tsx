@@ -29,7 +29,7 @@ export function AdminUserProviderCard({userId, username}: { userId: number; user
                         </Badge>
                     ) : null}
                     <Link
-                        href="/admin/marketplace/providers"
+                        href={`/admin/marketplace/providers?keyword=${encodeURIComponent(username)}`}
                         className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-primary hover:underline"
                     >
                         {t('adminCommerce.marketplace.providers.inspectBtn')}

@@ -112,11 +112,11 @@ export function UavLifecyclePanel({uav, mode, stations, canReadStations, onRefre
             <p className="rounded-panel border border-amber-200 bg-amber-50 p-4 text-sm text-slate-700">{t('opsAssets.uavLifecycle.busyNote')}</p>}
         {mode === 'maintenance' && <>
             <p className="text-sm text-slate-600">{t('opsAssets.uavLifecycle.maintenanceNote')}</p>
-            {!confirmation && <div className="flex flex-wrap gap-3">
-                {controls.maintenance && <Button className="min-h-11" disabled={blocked} variant="outline"
+            {!confirmation && <div className="flex flex-wrap gap-[0.5rem]">
+                {controls.maintenance && <Button size="sm" disabled={blocked} variant="outline"
                                                  onClick={() => open('maintenance')}>{t('opsAssets.uavLifecycle.enterMaintenance')}</Button>}
                 {controls.recover &&
-                    <Button className="min-h-11" disabled={blocked} variant={legacyRecovery ? 'outline' : 'primary'}
+                    <Button size="sm" disabled={blocked} variant={legacyRecovery ? 'outline' : 'primary'}
                             onClick={() => open('recover')}>{legacyRecovery ? t('opsAssets.uavLifecycle.recoverLegacy') : t('opsAssets.uavLifecycle.completeMaintenance')}</Button>}
             </div>}
             {confirmation && <form

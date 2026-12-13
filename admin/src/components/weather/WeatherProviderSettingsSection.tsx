@@ -57,7 +57,6 @@ function ProviderForm({settings}: { settings: WeatherProviderSettings }) {
     return <form noValidate onSubmit={submit} className="space-y-4 rounded-panel border border-border bg-card p-6" aria-labelledby="weather-provider-title">
         <h3 id="weather-provider-title" className="m-0 flex items-center gap-2 border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">
             <CloudSun size={18} className="text-uav-blue" aria-hidden="true"/>{t('weather.provider.title')}</h3>
-        <p className="m-0 text-xs leading-relaxed text-muted">{t('weather.provider.intro')}</p>
         <div className="grid gap-4 md:grid-cols-2">
             <label className="text-[13px] font-semibold text-slate-700">{t('weather.provider.source')}<RequiredMark/>
                 <select value={draft.provider} onChange={e => set({provider: e.target.value as WeatherProviderType})} className={field}>

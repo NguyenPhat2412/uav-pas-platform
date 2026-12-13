@@ -124,10 +124,12 @@ export function AdminBillingQuotaTable({quotas, onEdit}: AdminBillingQuotaTableP
                         type="button"
                         size="sm"
                         variant="outline"
-                        leftIcon={<Edit3 size={12} />}
+                        aria-label={t('admin.billing.edit')}
+                        title={t('admin.billing.edit')}
                         onClick={() => onEdit(row.original)}
+                        className="h-8 w-8 shrink-0 px-0"
                     >
-                        {t('admin.billing.edit')}
+                        <Edit3 size={13} aria-hidden="true"/>
                     </Button>
                 ),
             },

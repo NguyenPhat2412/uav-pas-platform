@@ -1,7 +1,7 @@
 'use client';
 
 import {useState} from 'react';
-import {CheckCircle2, MapPin, Plus} from 'lucide-react';
+import {Check, MapPin, Plus} from 'lucide-react';
 import {LocationPicker} from '@/components/mission/customer/LocationPicker';
 import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
@@ -41,17 +41,17 @@ export function ProjectStepPanel({
     const {t} = useI18n();
 
     return (
-        <div className="space-y-3.5">
+        <div className="space-y-[0.875rem]">
             {existingProjects.length > 0 && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-[0.25rem] rounded-control bg-slate-100 p-[0.25rem]">
                     <button
                         type="button"
                         aria-pressed={effectiveMode === 'existing'}
                         onClick={() => onModeChange('existing')}
-                        className={`min-h-11 cursor-pointer rounded-control border px-3 text-xs font-bold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        className={`min-h-[2.25rem] cursor-pointer rounded-control px-[0.75rem] text-[0.8125rem] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab2523] ${
                             effectiveMode === 'existing'
-                                ? 'border-primary bg-uav-red-light text-primary'
-                                : 'border-slate-200 bg-white text-slate-700'
+                                ? 'bg-white text-[#ab2523] shadow-xs ring-1 ring-[#ab2523]/20'
+                                : 'text-muted hover:text-foreground'
                         }`}
                     >
                         {t('marketplaceShop.chooseExistingProject')}
@@ -60,10 +60,10 @@ export function ProjectStepPanel({
                         type="button"
                         aria-pressed={effectiveMode === 'new'}
                         onClick={() => onModeChange('new')}
-                        className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-control border px-3 text-xs font-bold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        className={`inline-flex min-h-[2.25rem] cursor-pointer items-center justify-center gap-[0.375rem] rounded-control px-[0.75rem] text-[0.8125rem] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab2523] ${
                             effectiveMode === 'new'
-                                ? 'border-primary bg-uav-red-light text-primary'
-                                : 'border-slate-200 bg-white text-slate-700'
+                                ? 'bg-white text-[#ab2523] shadow-xs ring-1 ring-[#ab2523]/20'
+                                : 'text-muted hover:text-foreground'
                         }`}
                     >
                         <Plus size={14} aria-hidden="true"/>
@@ -73,7 +73,7 @@ export function ProjectStepPanel({
             )}
 
             {effectiveMode === 'existing' && existingProjects.length > 0 ? (
-                <div className="grid gap-2">
+                <div className="grid gap-[0.5rem]">
                     {existingProjects.map(proj => {
                         const active = (selectedProjectId ?? existingProjects[0]?.id) === proj.id;
                         return (
@@ -82,19 +82,28 @@ export function ProjectStepPanel({
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => onSelectProject(proj.id)}
-                                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                                className={`flex w-full cursor-pointer items-center justify-between gap-[0.75rem] rounded-panel border px-[0.875rem] py-[0.75rem] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab2523] ${
                                     active
-                                        ? 'border-primary bg-uav-red-light/50'
-                                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                                        ? 'border-2 border-[#ab2523] bg-[#fdf2f2] ring-2 ring-[#ab2523]/12'
+                                        : 'border-border bg-card hover:border-slate-300 hover:bg-slate-50/70'
                                 }`}
                             >
                                 <div className="min-w-0">
-                                    <strong className="block truncate text-sm font-semibold text-slate-900">
+                                    <strong className={`block truncate text-[0.875rem] font-semibold ${active ? 'text-[#8c1715]' : 'text-foreground'}`}>
                                         {proj.name}
                                     </strong>
-                                    <span className="block truncate text-xs text-slate-500">{proj.province}</span>
+                                    <span className={`mt-[0.125rem] inline-flex items-center gap-[0.25rem] truncate text-[0.75rem] ${active ? 'text-[#ab2523]/80' : 'text-muted'}`}>
+                                        <MapPin size={12} className="shrink-0" aria-hidden="true"/>
+                                        <span>{proj.province}</span>
+                                    </span>
                                 </div>
-                                {active && <CheckCircle2 size={18} className="shrink-0 text-primary" aria-hidden="true"/>}
+                                {active ? (
+                                    <span className="inline-flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-full bg-[#ab2523] text-white" aria-hidden="true">
+                                        <Check size={13} strokeWidth={3}/>
+                                    </span>
+                                ) : (
+                                    <span className="h-[1.25rem] w-[1.25rem] shrink-0 rounded-full border-2 border-slate-300 bg-white" aria-hidden="true"/>
+                                )}
                             </button>
                         );
                     })}
@@ -205,10 +214,10 @@ export function ScheduleStepPanel({
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => onScheduleTypeChange(kind)}
-                                className={`min-h-10 cursor-pointer rounded-control border px-2 text-xs font-bold whitespace-nowrap transition-colors ${
+                                className={`min-h-[2.25rem] cursor-pointer rounded-control border px-[0.5rem] text-[0.75rem] font-semibold whitespace-nowrap transition-colors ${
                                     active
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                        ? 'border-[#ab2523] bg-[#ab2523] text-white shadow-xs'
+                                        : 'border-border bg-card text-foreground hover:bg-slate-50'
                                 }`}
                             >
                                 {scheduleLabel(kind)}
@@ -261,7 +270,7 @@ export function ScheduleStepPanel({
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
                     <dt className="font-semibold text-slate-800">{t('marketplaceShop.estimatedTotal')}</dt>
-                    <dd className="m-0 text-base font-bold text-primary">{formatVndCompact(subtotal)}</dd>
+                    <dd className="m-0 text-[1rem] font-bold text-[#ab2523]">{formatVndCompact(subtotal)}</dd>
                 </div>
             </dl>
         </div>

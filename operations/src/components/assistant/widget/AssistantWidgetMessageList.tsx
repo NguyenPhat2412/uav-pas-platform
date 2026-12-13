@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import type {RefObject} from 'react';
-import {Alert, Badge, Button, Spinner} from '@/components/ui';
+import {Badge, Button, Spinner} from '@/components/ui';
 import {ChatMessages} from '@/components/assistant/widget/ChatMessages';
 import {SuperheroLogo} from '@/components/assistant/widget/SuperheroLogo';
 import {useI18n} from '@/providers/I18nContext';
@@ -68,23 +67,26 @@ export function AssistantWidgetMessageList({
                     <Spinner size="sm" label={t('admin.assistant.loading')} className="text-xs text-slate-500"/>
                 </div>
             ) : !enabled ? (
-                <div className="m-auto max-w-[280px] space-y-3 py-6 text-center">
-                    <div className="flex justify-center">
-                        <SuperheroLogo size={56}/>
+                <div className="space-y-2.5 p-1">
+                    <div className="flex items-center gap-2.5 rounded-control border border-slate-200 bg-white px-3 py-2.5">
+                        <SuperheroLogo size={34}/>
+                        <div className="min-w-0 flex-1">
+                            <p className="m-0 text-xs font-bold text-slate-900">{t('admin.assistant.offTitle')}</p>
+                            <p className="m-0 mt-0.5 text-[11px] leading-snug text-slate-500">
+                                {t(canManageSettings ? 'admin.assistant.offBody' : 'admin.assistant.offBodyUser')}
+                            </p>
+                        </div>
                     </div>
-                    <Alert variant="info" title={t('admin.assistant.offTitle')} className="p-3 text-left">
-                        <p className="m-0 text-xs text-slate-600">
-                            {t(canManageSettings ? 'admin.assistant.offBody' : 'admin.assistant.offBodyUser')}
-                        </p>
-                    </Alert>
                     {canManageSettings && (
-                        <a
-                            href={resolvePortalHref('/admin/settings#assistant')}
-                            onClick={onClose}
-                            className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary-hover"
-                        >
-                            {t('admin.assistant.openSettings')}
-                        </a>
+                        <div className="flex justify-end">
+                            <a
+                                href={resolvePortalHref('/admin/settings#assistant')}
+                                onClick={onClose}
+                                className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary-hover"
+                            >
+                                {t('admin.assistant.openSettings')}
+                            </a>
+                        </div>
                     )}
                 </div>
             ) : !messages.length ? (

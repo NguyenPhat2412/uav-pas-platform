@@ -1,4 +1,10 @@
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
+import {
+    createRealtimeWsClient,
+    realtimeWs,
+    type RealtimeSocketLike,
+} from '@/lib/realtime/realtime-ws';
+import {sessionStore} from '@/lib/api/session';
 
 vi.mock('@/config/env', () => ({
     getApiBaseUrl: () => 'https://api.example.com',
@@ -8,13 +14,6 @@ vi.mock('@/lib/storage/secure-tokens', () => ({
     readTokens: vi.fn(async () => ({accessToken: 'stored-tok'})),
     readSupportVisitorToken: vi.fn(async () => 'stored-vis'),
 }));
-
-import {
-    createRealtimeWsClient,
-    realtimeWs,
-    type RealtimeSocketLike,
-} from '@/lib/realtime/realtime-ws';
-import {sessionStore} from '@/lib/api/session';
 
 class FakeSocket implements RealtimeSocketLike {
     static instances: FakeSocket[] = [];

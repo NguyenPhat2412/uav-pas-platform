@@ -78,7 +78,9 @@ for (const file of files.filter(name => /\.[cm]?[jt]sx?$/.test(name))) {
     assert.ok(source.trim().split('\n').length > 1, `${file}: 1-line proxy files are not allowed`);
     if (file.includes('/src/app/') && file.endsWith('/page.tsx')) {
         routes++;
-        assert.match(source, /from ['"]@\/(api|components|content|forms|hooks|types|utils)\/[a-zA-Z0-9_-]+/, file);
+        if (!/\bredirect\s*\(/.test(source)) {
+            assert.match(source, /from ['"]@\/(api|components|content|forms|hooks|types|utils)\/[a-zA-Z0-9_-]+/, file);
+        }
         assert.doesNotMatch(source, /^\s*export\s+\{\s*default\b/, `${file}: route pages must be real components, not 1-line re-exports`);
         assert.doesNotMatch(source, /useState|useQuery|apiClient/, `${file}: keep route entries thin`);
     }

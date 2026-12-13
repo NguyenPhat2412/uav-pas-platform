@@ -7,9 +7,10 @@ import {SuperheroLogo} from '@/components/assistant/widget/SuperheroLogo';
 import {useI18n} from '@/providers/I18nContext';
 
 interface AssistantWidgetHeaderProps {
-    subtitle: string;
+    subtitle?: string;
     hasMessages: boolean;
     isSending: boolean;
+    enabled?: boolean;
     expanded: boolean;
     onClear: () => void;
     onToggleExpand: () => void;
@@ -17,9 +18,9 @@ interface AssistantWidgetHeaderProps {
 }
 
 export function AssistantWidgetHeader({
-    subtitle,
     hasMessages,
     isSending,
+    enabled = true,
     expanded,
     onClear,
     onToggleExpand,
@@ -28,21 +29,22 @@ export function AssistantWidgetHeader({
     const {t} = useI18n();
 
     return (
-        <header className="flex items-center gap-2.5 border-b border-slate-200 px-3 py-2">
-            <SuperheroLogo size={28}/>
-            <div className="min-w-0 flex-1 leading-tight">
-                <h2 className="m-0 truncate text-[13px] font-bold text-slate-900">{t('admin.assistant.title')}</h2>
-                <p className="m-0 truncate text-[10.5px] text-slate-500">{subtitle}</p>
-            </div>
-            <HeaderActionButton label={t('admin.assistant.clear')} onClick={onClear} disabled={!hasMessages || isSending}>
-                <Eraser size={15}/>
-            </HeaderActionButton>
-            <HeaderActionButton
-                label={t(expanded ? 'admin.assistant.collapse' : 'admin.assistant.expand')}
-                onClick={onToggleExpand}
-            >
-                {expanded ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}
-            </HeaderActionButton>
+        <header className="flex items-center gap-2 border-b border-slate-200 px-3 py-2">
+            <SuperheroLogo size={24}/>
+            <h2 className="m-0 min-w-0 flex-1 truncate text-[13px] font-bold text-slate-900">{t('admin.assistant.title')}</h2>
+            {enabled && (
+                <>
+                    <HeaderActionButton label={t('admin.assistant.clear')} onClick={onClear} disabled={!hasMessages || isSending}>
+                        <Eraser size={15}/>
+                    </HeaderActionButton>
+                    <HeaderActionButton
+                        label={t(expanded ? 'admin.assistant.collapse' : 'admin.assistant.expand')}
+                        onClick={onToggleExpand}
+                    >
+                        {expanded ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}
+                    </HeaderActionButton>
+                </>
+            )}
             <HeaderActionButton label={t('admin.assistant.close')} onClick={onClose}>
                 <X size={16}/>
             </HeaderActionButton>

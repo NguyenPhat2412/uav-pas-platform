@@ -7,7 +7,7 @@ import {MobileSupportContactCard} from '@/components/support/MobileSupportContac
 import {SupportFaqCard} from '@/components/support/SupportFaqCard';
 import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatusRow';
 import {
-    AppText, Badge, Button, Card, ChipGroup, FieldLabel, LoadingState, ScaledText, Screen, SectionTitle, TextField,
+    AppText, Badge, Button, Card, ChipGroup, ErrorState, FieldLabel, LoadingState, ScaledText, Screen, SectionTitle, TextField,
 } from '@/components/ui';
 import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {signInErrorText} from '@/forms/sign-in-flow';
@@ -62,7 +62,7 @@ export function PublicSupportSheetScreen() {
     const isActiveRoute = pathname === '/customer/support' || pathname === '/support';
     const {
         hydrated, visitorToken, session, wsConnected, adminTyping, notifyVisitorTyping,
-        isLoading, refetch, startThread, sendMessage, resetSession,
+        isLoading, isError, error, refetch, startThread, sendMessage, resetSession,
     } = usePublicSupportSession(isActiveRoute);
     const assistantInfo = useAssistantInfo();
     const showAiEntry = isCustomerSupport && status === 'signed-in' && Boolean(assistantInfo.data?.enabled);
@@ -80,6 +80,7 @@ export function PublicSupportSheetScreen() {
 
     const fullName = fullNameInput ?? cleanEntityName(user?.fullName || user?.username || '');
     const contactInfo = contactInput ?? (user?.email || user?.phoneNumber || '');
+    const effectiveShowContactFields = showContactFields || !fullName.trim() || !contactInfo.trim();
 
     const handleStartInquiry = () => {
         if (!fullName.trim() || !contactInfo.trim() || !message.trim()) {
@@ -177,6 +178,12 @@ export function PublicSupportSheetScreen() {
 
             {!hydrated || (Boolean(visitorToken) && isLoading && !session) ? (
                 <LoadingState/>
+            ) : Boolean(visitorToken) && isError && !session ? (
+                <ErrorState
+                    message={signInErrorText(error, t)}
+                    retryLabel={t('common.retry')}
+                    onRetry={() => void refetch()}
+                />
             ) : !session ? (
                 <Card>
                     <SectionTitle title={t('mobile.support.startChatTitle')}/>
@@ -198,7 +205,7 @@ export function PublicSupportSheetScreen() {
                         </Pressable>
                     ) : null}
 
-                    {showContactFields ? (
+                    {effectiveShowContactFields ? (
                         <>
                             <TextField label={t('mobile.support.fullNameLabel')} required placeholder={t('mobile.support.fullNamePlaceholder')}
                                        value={fullName} onChangeText={setFullNameInput} returnKeyType="next"/>

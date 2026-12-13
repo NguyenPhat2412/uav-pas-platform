@@ -13,13 +13,6 @@ import {escrowStatusLabel, formatVndCompact, pricingUnitLabel, providerOrderStat
 import {toast} from '@/providers/ToastContext';
 import type {Mission} from '@/types/mission.types';
 
-const ESCROW_STEPS = [
-    {step: 1, title: 'Chốt đơn & Hóa đơn'},
-    {step: 2, title: 'Nạp Ký quỹ VietQR'},
-    {step: 3, title: 'Thực hiện & Bàn giao'},
-    {step: 4, title: 'Nghiệm thu & Giải ngân'},
-] as const;
-
 export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mission; isOwner: boolean }) {
     const isRfq = mission.providerResponseStatus === 'OPEN_RFQ';
     const hasMarketplaceContext = Boolean(mission.listingId || mission.providerId || isRfq || mission.quotedSubtotalVnd != null);
@@ -41,14 +34,6 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
     const escrowStatus = missionInvoice?.escrowStatus;
     const canPayNow = missionInvoice?.status === 'PENDING';
 
-    const activeStep = (() => {
-        if (escrowStatus === 'RELEASED') return 4;
-        if (mission.status === 'COMPLETED' || escrowStatus === 'DISPUTED') return 3;
-        if (escrowStatus === 'HELD' || missionInvoice?.status === 'PAID') return mission.status === 'IN_PROGRESS' ? 3 : 2;
-        if (missionInvoice) return 1;
-        return 0;
-    })();
-
     const badgeTone =
         escrowStatus === 'RELEASED' ? 'bg-slate-900 text-white'
         : escrowStatus === 'HELD' ? 'bg-slate-100 text-slate-800 ring-1 ring-slate-200'
@@ -62,7 +47,7 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                 <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-extrabold text-slate-800">
-                            <ShieldCheck size={13} aria-hidden="true"/> Giao dịch Sàn UAV & Ký quỹ Escrow
+                            <ShieldCheck size={13} aria-hidden="true"/> Giao dịch Sàn UAV & Ký quỹ bảo vệ
                         </span>
                         <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
                             {providerOrderStatusLabel(mission.providerResponseStatus)}
@@ -117,22 +102,6 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                     </Link>
                 </div>
             </div>
-
-            {!isRfq && (
-                <ol className="m-0 mt-3.5 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4" aria-label="Tiến trình bảo vệ Ký quỹ Escrow">
-                    {ESCROW_STEPS.map(item => {
-                        const done = activeStep >= item.step && escrowStatus !== 'REFUNDED';
-                        return (
-                            <li key={item.step} className={`flex items-center gap-2 rounded-control border px-3 py-2 text-xs font-bold ${done ? 'border-slate-800 bg-white text-slate-900' : 'border-slate-200/80 bg-white/70 text-slate-500'}`}>
-                                <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black tabular-nums ${done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'}`}>
-                                    {done ? '✓' : item.step}
-                                </span>
-                                <span className="truncate">{item.title}</span>
-                            </li>
-                        );
-                    })}
-                </ol>
-            )}
 
             {mission.status === 'DRAFT' && !missionInvoice && (
                 <p className="m-0 mt-3 rounded-panel border border-border bg-white px-3.5 py-2 text-xs text-slate-700">

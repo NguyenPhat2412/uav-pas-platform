@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react';
 import {Image, Linking, Pressable, StyleSheet, View} from 'react-native';
 import {ExternalLink, FileText, Trash2} from 'lucide-react-native';
-import {AppText, Button, useConfirmDestructive} from '@/components/ui';
+import {AppText, useConfirmDestructive} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {extractActionableError} from '@/shared/forms/marketplace-forms';
@@ -28,7 +28,10 @@ export function ProviderKycDocumentRow({
 
     const previewUrl = freshUrl || doc.downloadUrl || doc.fileUrl;
     const canOpen = Boolean(doc.mediaAssetId || previewUrl);
-    const showThumb = Boolean(previewUrl && IMAGE_EXT_RE.test(previewUrl));
+    const showThumb = Boolean(
+        previewUrl && (doc.contentType ? doc.contentType.startsWith('image/') : IMAGE_EXT_RE.test(previewUrl)),
+    );
+    const displayName = doc.originalFileName || doc.title;
     const statusLabel = {
         PENDING: t('mobile.provider.docStatusPending'),
         APPROVED: t('mobile.provider.docStatusApproved'),
@@ -81,7 +84,7 @@ export function ProviderKycDocumentRow({
                 <View style={styles.flex}>
                     <View style={styles.titleRow}>
                         <AppText variant="small" style={styles.bold} numberOfLines={1}>
-                            {doc.title}
+                            {displayName}
                         </AppText>
                         {canOpen ? <ExternalLink size={12} color={colors.muted}/> : null}
                     </View>
@@ -100,17 +103,17 @@ export function ProviderKycDocumentRow({
             </Pressable>
             {/* Approved documents are locked server-side (409 DOCUMENT_LOCKED). */}
             {doc.status !== 'APPROVED' ? (
-                <Button
-                    size="sm"
-                    tone="ghost"
-                    icon={Trash2}
-                    label={t('mobile.provider.deleteDocBtn')}
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('mobile.provider.deleteDocBtn')}
                     onPress={() =>
                         confirmDestructive(t('mobile.provider.deleteDocConfirmTitle'), doc.title, () =>
                             onDeleteDocument(doc.id),
                         )
                     }
-                />
+                    style={({pressed}) => [styles.deleteBtn, pressed && styles.pressed]}>
+                    <Trash2 size={16} color={colors.danger}/>
+                </Pressable>
             ) : null}
         </View>
     );
@@ -137,4 +140,12 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: colors.border,
     },
+    deleteBtn: {
+        width: 36,
+        height: 36,
+        borderRadius: radius.control,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    pressed: {opacity: 0.65},
 });

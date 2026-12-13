@@ -296,7 +296,7 @@ describe('SharedDataUiSuite', () => {
         // Filter, search, density & page size in DataTable
         fireEvent.change(screen.getByPlaceholderText('console.table.search…'), {target: {value: 'UAV 1'}});
         fireEvent.change(screen.getByPlaceholderText('console.table.search…'), {target: {value: ''}});
-        fireEvent.click(screen.getByRole('button', {name: 'console.table.densityCompact'}));
+        fireEvent.click(screen.getByRole('button', {name: 'console.table.densityStandard'}));
         const selects = screen.getAllByRole('combobox');
         if (selects[0]) fireEvent.change(selects[0], {target: {value: 'AVAILABLE'}});
         if (selects[1]) fireEvent.change(selects[1], {target: {value: '5'}});

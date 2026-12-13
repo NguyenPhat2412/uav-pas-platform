@@ -4,7 +4,7 @@ import {useEffect, useState} from 'react';
 import Link from 'next/link';
 import {
     ArrowDown, ArrowUp, ArrowUpDown, CloudUpload, Eraser, ExternalLink, File as FileIcon,
-    FileImage, FileText, FileVideo, RefreshCw, Search, Trash2, type LucideIcon,
+    FileImage, FileText, FileVideo, Search, Trash2, type LucideIcon,
 } from 'lucide-react';
 import {Alert, Badge, type BadgeProps, Button, Card, FormField, Input, Select} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
@@ -12,6 +12,7 @@ import {toast} from '@/providers/ToastContext';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {Pagination} from '@/components/data/Pagination';
 import {cn} from '@/lib/utils';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {useFileList, useFileSummary, useOpenStoredFile, useRefreshFiles} from '@/hooks/useAdminFiles';
 import {useMigrateSingleFile, useStoragePoolOverview} from '@/hooks/useStoragePool';
 import type {FileSortDirection, FileSortField, StoredFile, StoredFileKind, StoredFileModule, StoredFileStatus} from '@/types/files.types';
@@ -65,7 +66,6 @@ export function AdminFileManager() {
     const summary = useFileSummary();
     const list = useFileList(listQuery);
     const refresh = useRefreshFiles();
-    const busy = summary.isFetching || list.isFetching;
     const filter = (apply: () => void) => {
         apply();
         setPage(0);
@@ -77,18 +77,11 @@ export function AdminFileManager() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-start gap-3">
-                <p className="m-0 min-w-0 flex-1 basis-64 text-[13px] text-slate-600">{t('admin.files.intro')}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={refresh} disabled={busy}
-                            leftIcon={<RefreshCw size={14} className={cn(busy && 'animate-spin')} aria-hidden="true"/>}>
-                        {t('admin.files.refresh')}
-                    </Button>
-                    <Button type="button" variant="primary" size="sm" onClick={() => setCleaning(true)}
-                            leftIcon={<Eraser size={15} aria-hidden="true"/>}>
-                        {t('admin.files.cleanup.open')}
-                    </Button>
-                </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                <Button type="button" variant="primary" size="sm" onClick={() => setCleaning(true)}
+                        leftIcon={<Eraser size={15} aria-hidden="true"/>}>
+                    {t('admin.files.cleanup.open')}
+                </Button>
             </div>
 
             <QueryState query={summary}>{summary.data && <AdminFileSummaryCard data={summary.data}/>}</QueryState>
@@ -120,13 +113,13 @@ export function AdminFileManager() {
                 </div>
             </Card>
 
-            <Card>
+            <div className="bg-transparent">
                 <QueryState query={list}>
                     {list.data?.content.length
                         ? <FileTable files={list.data.content} order={order} onSort={sortBy} onDelete={setConfirming} busy={list.isFetching}/>
                         : <p className="px-6 py-12 text-center text-[13px] text-slate-500">{t('admin.files.empty')}</p>}
                 </QueryState>
-            </Card>
+            </div>
 
             {list.data && <Pagination page={list.data.page} totalPages={list.data.totalPages} total={list.data.totalElements} onChange={setPage}/>}
             <Alert variant="info" className="py-2.5 text-xs">{t('admin.files.readOnlyNote')}</Alert>
@@ -200,9 +193,9 @@ function FileTable({files, order, onSort, onDelete, busy}: {
         }
     };
     return (
-        <div className={cn('overflow-x-auto', busy && 'opacity-70')} tabIndex={0} aria-label={t('admin.files.table')}>
-            <table className="w-full min-w-[980px] border-collapse text-left text-[13px]">
-                <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+        <div className={cn('max-h-[calc(100dvh-280px)] overflow-auto bg-transparent', busy && 'opacity-70')} tabIndex={0} aria-label={t('admin.files.table')}>
+            <table className="w-full min-w-[980px] border-collapse bg-transparent text-left text-[13px]">
+                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                     <th className="px-4 py-3">{t('admin.files.col.name')}</th>
                     <th className="w-32 px-4 py-3">{t('admin.files.col.module')}</th>
@@ -220,7 +213,7 @@ function FileTable({files, order, onSort, onDelete, busy}: {
                     const deletable = canDeleteFile(file);
                     const onDrive = file.storageBackend === 'GOOGLE_DRIVE';
                     return (
-                        <tr key={file.id} className="border-t border-slate-100 align-top">
+                        <tr key={file.id} className="border-b border-border/70 align-top transition-colors hover:bg-slate-900/[0.03]">
                             <td className="px-4 py-3">
                                 <div className="flex min-w-0 items-start gap-2.5">
                                     <Icon size={18} className="mt-0.5 shrink-0 text-slate-400" aria-label={t(`admin.files.kind.${file.kind}`)}/>
@@ -241,7 +234,11 @@ function FileTable({files, order, onSort, onDelete, busy}: {
                             </td>
                             <td className="px-4 py-3 text-slate-600">{t(`admin.files.module.${file.module}`)}</td>
                             <td className="px-4 py-3">{file.linkedTo?.label
-                                ? href ? <Link href={href} className="break-words font-medium text-slate-800 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600">{file.linkedTo.label}</Link>
+                                ? href ? (
+                                    href.startsWith('/admin')
+                                        ? <Link href={href} className="break-words font-medium text-slate-800 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600">{file.linkedTo.label}</Link>
+                                        : <a href={resolvePortalHref(href)} className="break-words font-medium text-slate-800 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600">{file.linkedTo.label}</a>
+                                )
                                     : <span className="break-words text-slate-700">{file.linkedTo.label}</span>
                                 : <span className="text-slate-400">—</span>}</td>
                             <td className="px-4 py-3">{file.owner

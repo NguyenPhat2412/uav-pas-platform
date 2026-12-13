@@ -7,9 +7,9 @@ import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {AssistantProvider} from '@/providers/AssistantContext';
 import {detailHeader} from '@/components/layout/TabStack';
-import {AppSplash} from '@/components/shared/AppStatusViews';
+import {AppSplash, AppUnreachable} from '@/components/shared/AppStatusViews';
 
-const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission(\/|$)|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|analytics|provider(\/|$))/;
+const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission(\/|$)|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|analytics|weather|training(\/|$)|provider(\/|$))/;
 
 /**
  * Customer Marketplace & Booking stack: supports Guest browsing across discovery tabs, listing pages, and partner
@@ -17,16 +17,17 @@ const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission(\/|$)|orders|projects|mark
  * so cards and CTAs stay completely unobstructed; AI Concierge + Live Support live inside the Support tab.
  */
 export default function CustomerLayout() {
-    const {status} = useAuth();
+    const {status, user, retry, logout} = useAuth();
     const {t} = useI18n();
     const pathname = usePathname();
     useOrderRealtimeSync({notifyToast: true});
     if (status === 'loading') return <AppSplash/>;
+    if (status === 'unreachable') return <AppUnreachable onRetry={retry} onSignOut={() => void logout()}/>;
     if (status !== 'signed-in' && PRIVATE_CUSTOMER_ROUTE.test(pathname)) {
         return <Redirect href="/login"/>;
     }
     return (
-        <AssistantProvider>
+        <AssistantProvider key={user?.id ?? 'guest'}>
             <View style={styles.fill}>
                 <StatusBar style="light"/>
                 <Stack screenOptions={detailHeader}>

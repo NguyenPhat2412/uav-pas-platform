@@ -1,7 +1,7 @@
 'use client';
 
 import {useState} from 'react';
-import {Ban, KeyRound, LifeBuoy, RefreshCw, Search, Unlock} from 'lucide-react';
+import {Ban, KeyRound, LifeBuoy, Search, Unlock} from 'lucide-react';
 import {Pagination} from '@/components/data/Pagination';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {Panel} from '@/components/infrastructure/runtime/InfraUi';
@@ -81,8 +81,6 @@ export function OtpSupportMonitorSection() {
     return (
         <Panel id="otp-support-monitor" title={t('adminInfra.email.otpSupport.title')} icon={LifeBuoy}>
             <div className="space-y-4 p-4">
-                <p className="m-0 text-xs text-slate-600">{t('adminInfra.email.otpSupport.subtitle')}</p>
-
                 <div className="rounded-control border border-slate-200 bg-slate-50/70 p-3.5">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                         <div className="min-w-0 flex-1">
@@ -173,26 +171,15 @@ export function OtpSupportMonitorSection() {
                             className="h-9 text-xs"
                         />
                     </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={tokensQuery.isFetching}
-                        leftIcon={<RefreshCw size={13} className={cn(tokensQuery.isFetching && 'animate-spin')} aria-hidden="true"/>}
-                        onClick={() => void tokensQuery.refetch()}
-                        className="h-9"
-                    >
-                        {t('adminInfra.common.refresh')}
-                    </Button>
                 </div>
 
                 <QueryState query={tokensQuery}>
                     {tokensQuery.data && (
                         <>
                             {tokensQuery.data.content.length ? (
-                                <div className="overflow-x-auto border border-slate-200" tabIndex={0} aria-label={t('adminInfra.email.otpSupport.tableAria')}>
+                                <div className="max-h-[380px] overflow-auto border border-slate-200" tabIndex={0} aria-label={t('adminInfra.email.otpSupport.tableAria')}>
                                     <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
-                                        <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                        <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                                         <tr>
                                             <th className="px-3.5 py-2.5">{t('adminInfra.email.otpSupport.col.account')}</th>
                                             <th className="px-3.5 py-2.5">{t('adminInfra.email.otpSupport.col.purpose')}</th>
@@ -232,12 +219,12 @@ export function OtpSupportMonitorSection() {
                                                             variant="outline"
                                                             size="sm"
                                                             isLoading={invalidateToken.isPending && invalidateToken.variables === token.id}
-                                                            leftIcon={<Ban size={12} aria-hidden="true"/>}
+                                                            leftIcon={<Ban size={13} aria-hidden="true"/>}
+                                                            aria-label={t('adminInfra.email.otpSupport.invalidateButton')}
+                                                            title={t('adminInfra.email.otpSupport.invalidateButton')}
                                                             onClick={() => invalidateToken.mutate(token.id)}
-                                                            className="h-7 px-2.5 text-xs text-danger hover:border-danger"
-                                                        >
-                                                            {t('adminInfra.email.otpSupport.invalidateButton')}
-                                                        </Button>
+                                                            className="h-7 w-7 shrink-0 justify-center px-0 text-danger hover:border-danger"
+                                                        />
                                                     ) : (
                                                         <span className="text-xs text-slate-400">—</span>
                                                     )}

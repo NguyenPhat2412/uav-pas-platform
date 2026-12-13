@@ -1,5 +1,6 @@
 'use client';
 
+import {useSyncExternalStore} from 'react';
 import {
     Battery,
     CalendarClock,
@@ -13,7 +14,8 @@ import {
 } from 'lucide-react';
 import {OrderTrackingPathMap} from '@/components/mission/customer/OrderTrackingPathMap';
 import {formatTrackingLink} from '@/forms/project-form';
-import {useOrderRealtimeSync, useOrderTracking} from '@/hooks/useCustomerProjects';
+import {useOrderTracking} from '@/hooks/useCustomerProjects';
+import {getRealtimeStatus, subscribeRealtimeStatus} from '@/lib/realtime-ws';
 import {useI18n} from '@/providers/I18nContext';
 import type {Mission} from '@/types/mission.types';
 import type {OrderTrackingSnapshot} from '@/types/project.types';
@@ -38,12 +40,14 @@ export function isFlightFinishedAwaitingHandover(
     return Number(snapshot.progressPct || 0) >= 100 || snapshot.activeSimulation === false;
 }
 
+const getServerRealtimeStatus = () => 'disconnected' as const;
+
 export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
     const {t, formatNumber} = useI18n();
     const isFlying = mission.status === 'IN_FLIGHT' || mission.status === 'IN_PROGRESS';
     const shouldPollTracking = !['DRAFT', 'CANCELLED', 'REJECTED'].includes(mission.status);
     const trackingQuery = useOrderTracking(mission.id, isFlying, shouldPollTracking);
-    const {wsConnected} = useOrderRealtimeSync(mission.id);
+    const wsConnected = useSyncExternalStore(subscribeRealtimeStatus, getRealtimeStatus, getServerRealtimeStatus) === 'connected';
 
     const snapshot = trackingQuery.isSuccess ? trackingQuery.data : null;
     const activeIdx = resolveMilestoneIndex(mission, snapshot);
@@ -92,7 +96,6 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                         <h3 className="m-0 text-sm font-bold text-slate-900">
                             {t('marketplaceShop.trackingTitle')}
                         </h3>
-                        <p className="m-0 text-xs text-slate-500">{t('marketplaceShop.trackingSubtitle')}</p>
                     </div>
                     {awaitingHandover ? (
                         <span className="inline-flex items-center gap-1.5 rounded-badge bg-amber-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-800 ring-1 ring-amber-200">

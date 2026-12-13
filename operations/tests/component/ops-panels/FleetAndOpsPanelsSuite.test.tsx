@@ -240,10 +240,8 @@ describe('FleetAndOpsPanelsSuite', () => {
 
     it('exercises UavPanel, UavHealthAnalyticsSection, and UavLifecyclePanel (create, drawer, tabs, maintenance, transfer, errors)', async () => {
         const {container} = render(<UavPanel/>);
-        expect(screen.getByTestId('uav-3d')).toBeTruthy();
 
-        // Toggle fleet 3D & open create form & submit
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.close3d'}));
+        // Open create form & submit
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.add'}));
         fireEvent.change(container.querySelector('#uav-model')!, {target: {value: 'Matrice 350'}});
         fireEvent.change(container.querySelector('#uav-serial')!, {target: {value: 'SN-350-99'}});
@@ -251,9 +249,10 @@ describe('FleetAndOpsPanelsSuite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.create'}));
         await waitFor(() => expect(createUavAsync).toHaveBeenCalled());
 
-        // Open detail drawer from UavHealthAnalyticsSection button
+        // Open detail drawer from UavHealthAnalyticsSection button (contains 3D viewer inside drawer)
         fireEvent.click(screen.getAllByRole('button', {name: /Kiểm tra 3D & Hồ sơ/})[0]);
         expect(screen.getByText('opsAssets.uav.detailTitle')).toBeTruthy();
+        expect(screen.getByTestId('uav-3d')).toBeTruthy();
 
         // Switch tabs: maintenance -> enter maintenance -> submit reason
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.maintenance'}));
@@ -268,9 +267,8 @@ describe('FleetAndOpsPanelsSuite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uavLifecycle.confirmStation'}));
         await waitFor(() => expect(assignUavAsync).toHaveBeenCalled());
 
-        // Switch tab: activity & media
+        // Switch tab: activity
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.activity'}));
-        fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.media'}));
 
         // Standalone UavLifecyclePanel error + stale reload path
         const onRefresh = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
@@ -328,11 +326,6 @@ describe('FleetAndOpsPanelsSuite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.station.remove'}));
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.station.confirmRemove'}));
         await waitFor(() => expect(removeStationAsync).toHaveBeenCalled());
-
-        // Tabs
-        fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.station.tabs.uavs'}));
-        fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.station.tabs.inventory'}));
-        fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.shared.activity'}));
     });
 
     it('exercises MediaPanel (upload, confirm, reupload, preview, delete, filters)', async () => {
@@ -391,10 +384,10 @@ describe('FleetAndOpsPanelsSuite', () => {
         expect(screen.getByText('Started flight')).toBeTruthy();
         expect(screen.getByTestId('home-weather')).toBeTruthy();
 
-        // Unauthenticated OperationsOverviewPanel redirects
+        // Unauthenticated OperationsOverviewPanel shows authenticating loader (redirect owned by OperationsPortalFrame)
         cleanup();
         isAuth = false;
         render(<OperationsOverviewPanel/>);
-        expect(replaceMock).toHaveBeenCalledWith('/operations/login');
+        expect(screen.getByText('opsMissions.overview.authenticating')).toBeTruthy();
     });
 });

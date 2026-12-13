@@ -102,8 +102,8 @@ vi.mock('@/hooks/useWeather', () => ({
     useMissionWeather: () => ({data: null, isPending: false, isError: false}),
 }));
 
-vi.mock('@/components/layout/AppShell', () => ({
-    AppShell: ({children}: {children: React.ReactNode}) => <div>{children}</div>,
+vi.mock('@/components/layout/OperationsPage', () => ({
+    OperationsPage: ({children}: {children: React.ReactNode}) => <div>{children}</div>,
 }));
 
 vi.mock('@/components/weather/PreflightWeatherCard', () => ({
@@ -338,7 +338,7 @@ describe('OperationsMissionDetail branch coverage', () => {
         const [, opts] = rehearseMutate.mock.calls[0];
         opts.onSuccess({uavId: 9, missionCode: 'SIM-9'});
         expect(toastSuccess).toHaveBeenCalledWith('simulation.rehearseStarted:{"code":"SIM-9"}');
-        expect(push).toHaveBeenCalledWith('/operations/simulation?uavId=9');
+        expect(push).toHaveBeenCalledWith('/operations/simulation?missionId=42&uavId=9');
         opts.onSuccess({uavId: 9});
         expect(toastSuccess).toHaveBeenCalledWith('simulation.rehearseStarted:{"code":"MS-042"}');
         opts.onError(new Error('Sim failed msg'));

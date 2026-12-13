@@ -92,20 +92,22 @@ export function MissionCharts() {
             </div>
             <details className="px-5 pt-3 text-[13px]">
                 <summary className="cursor-pointer text-muted hover:text-foreground">{t('admin.charts.viewTable')}</summary>
-                <table className="mt-2 w-full min-w-[560px] border-separate border-spacing-0 text-sm">
-                    <thead>
+                <div className="mt-2 max-h-[280px] overflow-auto">
+                <table className="w-full min-w-[560px] border-separate border-spacing-0 text-xs">
+                    <thead className="sticky top-0 z-10 bg-slate-50">
                     <tr>
-                        <th className="border-b border-border bg-slate-50 px-4 py-2.5 text-left text-xs font-semibold text-slate-500">{t('admin.charts.month')}</th>
-                        {outcomes.map(item => <th key={item.key} className="border-b border-border bg-slate-50 px-4 py-2.5 text-left text-xs font-semibold text-slate-500">{t(item.label)}</th>)}
-                        <th className="border-b border-border bg-slate-50 px-4 py-2.5 text-left text-xs font-semibold text-slate-500">{t('admin.charts.total')}</th>
+                        <th className="border-b border-border px-3 py-2 text-left text-[11px] font-semibold text-slate-500">{t('admin.charts.month')}</th>
+                        {outcomes.map(item => <th key={item.key} className="border-b border-border px-3 py-2 text-left text-[11px] font-semibold text-slate-500">{t(item.label)}</th>)}
+                        <th className="border-b border-border px-3 py-2 text-left text-[11px] font-semibold text-slate-500">{t('admin.charts.total')}</th>
                     </tr>
                     </thead>
                     <tbody className="divide-y divide-border">{months.map(month => <tr key={month.key} className="transition-colors hover:bg-background">
-                        <td className="px-4 py-2.5 text-foreground">{month.label}</td>
-                        {outcomes.map(item => <td key={item.key} className="px-4 py-2.5 text-foreground">{month.counts[item.key]}</td>)}
-                        <td className="px-4 py-2.5 text-foreground">{month.total}</td>
+                        <td className="px-3 py-2 text-foreground">{month.label}</td>
+                        {outcomes.map(item => <td key={item.key} className="px-3 py-2 tabular-nums text-foreground">{month.counts[item.key]}</td>)}
+                        <td className="px-3 py-2 font-semibold tabular-nums text-foreground">{month.total}</td>
                     </tr>)}</tbody>
                 </table>
+                </div>
             </details>
         </section>
         <section className="min-w-0 rounded-panel border border-border bg-card pb-4" aria-labelledby="type-title">

@@ -31,16 +31,16 @@ export function ProviderListingGrid({
             </div>
 
             {listings.length === 0 ? (
-                <div className="rounded-panel border border-dashed border-slate-300 bg-white p-8 text-center">
-                    <Boxes size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
-                    <p className="m-0 mt-2 text-sm text-slate-600">{t('opsMarketplace.listings.empty')}</p>
+                <div className="rounded-panel border border-dashed border-border bg-card/60 px-[1.25rem] py-[1.75rem] text-center">
+                    <Boxes size={22} className="mx-auto text-slate-400" aria-hidden="true"/>
+                    <p className="m-0 mt-[0.5rem] text-[0.8125rem] text-muted">{t('opsMarketplace.listings.empty')}</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-[0.75rem] md:grid-cols-2">
                     {listings.map(item => (
                         <article
                             key={item.id}
-                            className="flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-5 shadow-2xs"
+                            className="flex flex-col justify-between rounded-panel border border-border bg-card p-[1rem]"
                         >
                             <div className="space-y-2.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -106,28 +106,25 @@ export function ProviderListingGrid({
                                         type="button"
                                         disabled={disabled}
                                         onClick={() => onEdit(item)}
-                                        className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                                        aria-label={t('opsMarketplace.listings.actions.edit')}
+                                        title={t('opsMarketplace.listings.actions.edit')}
+                                        className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        <Edit3 size={13} aria-hidden="true"/>
-                                        {t('opsMarketplace.listings.actions.edit')}
+                                        <Edit3 size={14} aria-hidden="true"/>
                                     </button>
                                     {(item.moderationStatus === 'PUBLISHED' || item.moderationStatus === 'PAUSED') && (
                                         <button
                                             type="button"
                                             disabled={disabled}
                                             onClick={() => onTogglePause(item.id)}
-                                            className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                            aria-label={item.moderationStatus === 'PUBLISHED' ? t('opsMarketplace.listings.actions.pause') : t('opsMarketplace.listings.actions.resume')}
+                                            title={item.moderationStatus === 'PUBLISHED' ? t('opsMarketplace.listings.actions.pause') : t('opsMarketplace.listings.actions.resume')}
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {item.moderationStatus === 'PUBLISHED' ? (
-                                                <>
-                                                    <PauseCircle size={13} aria-hidden="true"/>
-                                                    {t('opsMarketplace.listings.actions.pause')}
-                                                </>
+                                                <PauseCircle size={14} aria-hidden="true"/>
                                             ) : (
-                                                <>
-                                                    <PlayCircle size={13} aria-hidden="true"/>
-                                                    {t('opsMarketplace.listings.actions.resume')}
-                                                </>
+                                                <PlayCircle size={14} aria-hidden="true"/>
                                             )}
                                         </button>
                                     )}
@@ -137,6 +134,7 @@ export function ProviderListingGrid({
                                         onClick={() => onDelete(item.id)}
                                         className="inline-flex h-9 w-9 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                                         aria-label={t('opsMarketplace.listings.actions.delete')}
+                                        title={t('opsMarketplace.listings.actions.delete')}
                                     >
                                         <Trash2 size={14} aria-hidden="true"/>
                                     </button>

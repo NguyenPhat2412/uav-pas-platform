@@ -28,7 +28,7 @@ function ProfileForm({profile, onReload}: { profile: CustomerProfile; onReload: 
                 const result = profileError(error, t);
                 if (result.fields) setErrors(result.fields);
                 if (result.kind === 'phone') setErrors({phoneNumber: result.message});
-                else setMessage({text: result.message, conflict: result.kind === 'conflict'});
+                else if (result.kind !== 'fields') setMessage({text: result.message, conflict: result.kind === 'conflict'});
             },
         });
     };

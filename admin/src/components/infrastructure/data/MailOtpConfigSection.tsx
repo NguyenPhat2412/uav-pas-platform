@@ -73,33 +73,28 @@ export function MailOtpConfigSection({settings}: { settings: MailOtpSettings }) 
 
     return (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <Panel id="smtp-dynamic-config" title={t('adminInfra.email.smtp.title')} icon={ServerCog}>
+            <Panel id="smtp-dynamic-config" title={t('adminInfra.email.smtp.title')} icon={ServerCog}
+                   action={
+                       <div className="flex flex-wrap items-center gap-1.5">
+                           <Badge variant={sourceBadge.variant} size="sm" icon={<Lock size={11} aria-hidden="true"/>}>
+                               {sourceBadge.label}
+                           </Badge>
+                           {settings.passwordHint && (
+                               <Badge variant="outline" size="sm" className="font-mono normal-case">
+                                   {t('adminInfra.email.smtp.passwordHintBadge', {hint: settings.passwordHint})}
+                               </Badge>
+                           )}
+                       </div>
+                   }>
                 <div className="space-y-4 p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <p className="m-0 text-xs text-slate-600">{t('adminInfra.email.smtp.subtitle')}</p>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant={sourceBadge.variant} size="sm" icon={<Lock size={11} aria-hidden="true"/>}>
-                                {sourceBadge.label}
-                            </Badge>
-                            {settings.passwordHint && (
-                                <Badge variant="outline" size="sm" className="font-mono normal-case">
-                                    {t('adminInfra.email.smtp.passwordHintBadge', {hint: settings.passwordHint})}
-                                </Badge>
-                            )}
-                        </div>
-                    </div>
-
-                    <label className="flex cursor-pointer items-start gap-3 rounded-control border border-slate-200 bg-slate-50/70 px-3.5 py-3">
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-control border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
                         <input
                             type="checkbox"
                             checked={draft.mailEnabled}
                             onChange={e => setDraft(prev => ({...prev, mailEnabled: e.target.checked}))}
-                            className="mt-0.5 h-4 w-4 accent-slate-900"
+                            className="h-4 w-4 accent-primary"
                         />
-                        <span className="min-w-0">
-                            <span className="block text-[13px] font-bold text-slate-900">{t('adminInfra.email.smtp.mailEnabledLabel')}</span>
-                            <span className="block text-xs text-slate-500">{t('adminInfra.email.smtp.mailEnabledHint')}</span>
-                        </span>
+                        <span className="text-xs font-semibold text-slate-900">{t('adminInfra.email.smtp.mailEnabledLabel')}</span>
                     </label>
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

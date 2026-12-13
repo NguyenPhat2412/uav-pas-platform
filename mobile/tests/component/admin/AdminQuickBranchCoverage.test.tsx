@@ -60,7 +60,7 @@ vi.mock('@/components/admin/AdminQuickAirspaceAndSlaCards', () => ({
         ),
 }));
 vi.mock('@/components/ui/GlassSelect', () => ({
-    GlassSelectField: ({options, onChange}: { options: Array<{ value: string; label: string }>; onChange: (v: string) => void }) => {
+    GlassSelectField: ({options, onChange}: { options: { value: string; label: string }[]; onChange: (v: string) => void }) => {
         h.onTabChange = onChange;
         return React.createElement(
             'div',

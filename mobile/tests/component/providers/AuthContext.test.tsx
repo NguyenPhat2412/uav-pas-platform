@@ -24,6 +24,8 @@ vi.mock('@/api/notifications.api', () => ({notificationsService: {unregisterPush
 vi.mock('@/lib/api/session', () => ({
     restoreSession: vi.fn(async () => s.hasSession),
     onSessionTokenChanged: vi.fn(() => () => undefined),
+    registerSessionRefresher: vi.fn(),
+    requestSessionRefresh: vi.fn(async () => null),
     onSessionEnded: (listener: (reason: string) => void) => {
         s.ended = listener;
         return () => { s.ended = null; };
@@ -42,6 +44,7 @@ vi.mock('@/lib/storage/query-cache', () => ({
 vi.mock('@/lib/storage/preferences', () => ({
     readSavedPortal: vi.fn(async () => 'operations'),
     savePortal: vi.fn(async () => undefined),
+    clearPortal: vi.fn(async () => undefined),
     readSavedPushEndpoint: vi.fn(async () => s.pushEndpoint),
     savePushEndpoint: vi.fn(async () => undefined),
 }));

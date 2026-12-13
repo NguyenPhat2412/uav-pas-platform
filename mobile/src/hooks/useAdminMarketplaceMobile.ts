@@ -15,7 +15,7 @@ import type {
 
 export function useAdminMarketplaceProviders(status: ProviderVerificationStatus | '' = 'PENDING_REVIEW') {
     const {user, can, permissionsReady} = useAuth();
-    const canMod = can('MARKETPLACE_MODERATE') || can('USER_MANAGE');
+    const canMod = can('MARKETPLACE_MODERATE');
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'admin-marketplace', 'providers', status || 'ALL'),
         queryFn: ({signal}) => mobileMarketplaceApi.adminProviders(status, signal),
@@ -25,7 +25,7 @@ export function useAdminMarketplaceProviders(status: ProviderVerificationStatus 
 
 export function useAdminMarketplaceListings(status: ListingModerationStatus | '' = 'PENDING_REVIEW') {
     const {user, can, permissionsReady} = useAuth();
-    const canMod = can('MARKETPLACE_MODERATE') || can('USER_MANAGE');
+    const canMod = can('MARKETPLACE_MODERATE');
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'admin-marketplace', 'listings', status || 'ALL'),
         queryFn: ({signal}) => mobileMarketplaceApi.adminListings(status, signal),
@@ -35,7 +35,7 @@ export function useAdminMarketplaceListings(status: ListingModerationStatus | ''
 
 export function useAdminMarketplacePayouts(status: PayoutStatus | '' = 'PENDING') {
     const {user, can, permissionsReady} = useAuth();
-    const canPayout = can('PAYOUT_MANAGE') || can('USER_MANAGE');
+    const canPayout = can('PAYOUT_MANAGE');
     return useQuery({
         queryKey: queryKeys.of(user?.id, 'admin-marketplace', 'payouts', status || 'ALL'),
         queryFn: ({signal}) => mobileMarketplaceApi.adminPayouts(status, signal),

@@ -19,13 +19,12 @@ import {colors, radius, spacing} from '@/styles/tokens';
 type OpsMissionFilter = 'assigned' | 'ready' | 'pending' | 'completed' | 'all';
 
 const ACTIVE_FIELD_STATUSES = new Set(['CONFIRMED', 'RESOURCE_RESERVED', 'READY', 'IN_PROGRESS']);
-const COMPLETED_STATUSES = new Set(['COMPLETED', 'FAILED']);
+const COMPLETED_STATUSES = new Set(['COMPLETED', 'FAILED', 'CANCELLED', 'REJECTED']);
 
 function matchesOpsFilter(mission: Mission, filter: OpsMissionFilter, userId?: number): boolean {
     switch (filter) {
         case 'assigned':
-            if (userId != null && mission.operatorId === userId) return !COMPLETED_STATUSES.has(mission.status);
-            return ACTIVE_FIELD_STATUSES.has(mission.status);
+            return userId != null && mission.operatorId === userId && !COMPLETED_STATUSES.has(mission.status);
         case 'ready':
             return ACTIVE_FIELD_STATUSES.has(mission.status);
         case 'pending':

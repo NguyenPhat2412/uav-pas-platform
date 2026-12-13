@@ -9,6 +9,7 @@ import {useSarMissions} from '@/hooks/useSar';
 import type {HealthStatus} from '@/types/system-health.types';
 import type {FleetSummary, MonitoringTone} from '@/types/dashboard.types';
 import {cn} from '@/lib/utils';
+import {resolvePortalHref} from '@/utils/auth-entry';
 
 export type {FleetSummary};
 
@@ -86,8 +87,13 @@ export function AdminMonitoringCard({fleet, summaryLoaded}: { fleet: FleetSummar
                     <small className={cn('text-right text-xs', row.tone === 'down' || row.tone === 'warn' ? 'rounded-badge bg-primary px-1.5 py-0.5 font-bold text-white' : 'font-semibold text-primary')}>{row.value}</small>
                 </>;
                 return <li key={row.key} className="border-b border-dashed border-rose-100 text-[13px] last:border-b-0">
-                    {row.href ? <Link href={row.href} className="flex items-center gap-2.5 py-2.5 hover:text-primary">{body}</Link>
-                        : <div className="flex items-center gap-2.5 py-2.5">{body}</div>}
+                    {row.href ? (
+                        row.href.startsWith('/admin') ? (
+                            <Link href={row.href} className="flex items-center gap-2.5 py-2.5 hover:text-primary">{body}</Link>
+                        ) : (
+                            <a href={resolvePortalHref(row.href)} className="flex items-center gap-2.5 py-2.5 hover:text-primary">{body}</a>
+                        )
+                    ) : <div className="flex items-center gap-2.5 py-2.5">{body}</div>}
                 </li>;
             })}
         </ul>
