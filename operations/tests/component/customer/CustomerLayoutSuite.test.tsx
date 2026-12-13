@@ -3,7 +3,6 @@ import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import React, {type ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {AppShell, CustomerPortalFrame, PageGuard} from '@/components/customer/CustomerLayout';
-import {DispatchHotline} from '@/components/customer/DispatchHotline';
 import {CustomerAccountMenu} from '@/components/customer/CustomerAccountMenu';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 
@@ -158,22 +157,5 @@ describe('CustomerLayoutSuite', () => {
         authState.isAuthenticated = false;
         rerender(<CustomerPortalFrame><div>Hidden</div></CustomerPortalFrame>);
         expect(replaceMock).toHaveBeenCalled();
-    });
-
-    it('renders DispatchHotline in sidebar, collapsed sidebar, topbar, and hidden when unconfigured', () => {
-        const {rerender} = render(
-            <div>
-                <DispatchHotline variant="topbar"/>
-                <DispatchHotline variant="sidebar"/>
-                <DispatchHotline variant="sidebar" collapsed/>
-                <AppShell><div>Direct</div></AppShell>
-                <CustomerAccountMenu name="Test"/>
-            </div>,
-        );
-        expect(screen.getAllByRole('link', {name: 'hotline.call'}).length).toBeGreaterThanOrEqual(3);
-
-        vi.mocked(useSiteInfo).mockReturnValue({dispatchHotline: undefined} as never);
-        rerender(<DispatchHotline variant="topbar"/>);
-        expect(screen.queryByRole('link', {name: 'hotline.call'})).toBeNull();
     });
 });

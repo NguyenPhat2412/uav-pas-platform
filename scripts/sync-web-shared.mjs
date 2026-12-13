@@ -291,14 +291,6 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "components/customer/DispatchHotline.tsx",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
     "path": "components/data/Drawer.tsx",
     "source": "operations",
     "targets": [

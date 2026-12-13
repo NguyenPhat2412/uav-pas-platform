@@ -13,7 +13,6 @@ import {OperationsPage, OperationsPortalFrame} from '@/components/layout/Operati
 import {AccountMenu} from '@/components/layout/AccountMenu';
 import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
 import {CustomerPortalFrame, PageGuard} from '@/components/customer/CustomerLayout';
-import {DispatchHotline} from '@/components/customer/DispatchHotline';
 
 const routerMocks = vi.hoisted(() => ({push: vi.fn(), replace: vi.fn(), pathname: '/admin/dashboard'}));
 const authState = vi.hoisted(() => ({
@@ -315,12 +314,10 @@ describe('Layout & Customer Shell Components Suite', () => {
         await waitFor(() => expect(routerMocks.replace).toHaveBeenCalled());
     });
 
-    it('CustomerPortalFrame, PageGuard, CustomerNavSidebar, CustomerAccountMenu, and DispatchHotline', async () => {
+    it('CustomerPortalFrame, PageGuard, CustomerNavSidebar, CustomerAccountMenu', async () => {
         routerMocks.pathname = '/customer/dashboard';
         renderQ(
             <div>
-                <DispatchHotline variant="sidebar" />
-                <DispatchHotline variant="sidebar" collapsed />
                 <CustomerPortalFrame>
                     <PageGuard permission="MISSION_VIEW">
                         <div>Customer Dashboard Content</div>
@@ -330,7 +327,6 @@ describe('Layout & Customer Shell Components Suite', () => {
         );
 
         expect(screen.getByText('Customer Dashboard Content')).toBeTruthy();
-        expect(screen.getByText('1900 1234')).toBeTruthy();
 
         // Open CustomerAccountMenu
         fireEvent.click(screen.getByRole('button', {name: /account\.open/}));

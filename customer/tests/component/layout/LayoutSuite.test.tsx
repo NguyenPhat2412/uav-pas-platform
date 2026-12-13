@@ -124,7 +124,6 @@ import {AccountMenu} from '@/components/layout/AccountMenu';
 import {AdminPage, AdminPortalFrame} from '@/components/layout/AdminPage';
 import {OperationsPage, OperationsPortalFrame} from '@/components/layout/OperationsPage';
 import {CustomerPortalFrame, PageGuard} from '@/components/customer/CustomerLayout';
-import {DispatchHotline} from '@/components/customer/DispatchHotline';
 import {Button as CustButton, Field, Panel, Status, TextField} from '@/components/customer/CustomerUi';
 import {CUSTOMER_SIDEBAR_ROUTES, resolveSidebarActiveItem} from '@/config/sidebar-routes';
 import {getVisibleSections} from '@/config/navigation';
@@ -324,7 +323,7 @@ describe('WorkspaceTabs, HeaderSearch, CollapsedNavFlyout, FoldingNavGroup', () 
     });
 });
 
-describe('AdminAlertsPopover, PortalHomeHero, PortalSwitcher, AccountMenu, DispatchHotline, CustomerUi & config', () => {
+describe('AdminAlertsPopover, PortalHomeHero, PortalSwitcher, AccountMenu, CustomerUi & config', () => {
     it('opens AdminAlertsPopover in empty and populated states', () => {
         mocks.analyticsAlerts = [];
         mocks.alertCenterItems = [];
@@ -346,7 +345,7 @@ describe('AdminAlertsPopover, PortalHomeHero, PortalSwitcher, AccountMenu, Dispa
         expect(screen.getByText(/LOW_BAT/)).toBeTruthy();
     });
 
-    it('renders PortalHomeHero, PortalHomeColumn, PortalHomeRow, PortalSwitcher, AccountMenu, DispatchHotline, CustomerUi', async () => {
+    it('renders PortalHomeHero, PortalHomeColumn, PortalHomeRow, PortalSwitcher, AccountMenu, CustomerUi', async () => {
         localStorage.setItem('recent_test', JSON.stringify(['/customer/missions']));
         render(
             <div>
@@ -371,9 +370,6 @@ describe('AdminAlertsPopover, PortalHomeHero, PortalSwitcher, AccountMenu, Dispa
                 </PortalHomeHero>
                 <PortalSwitcher currentPortal="customer" />
                 <AccountMenu portal="admin" />
-                <DispatchHotline variant="topbar" />
-                <DispatchHotline variant="sidebar" />
-                <DispatchHotline variant="sidebar" collapsed />
                 <CustButton variant="primary">Go</CustButton>
                 <Field label="Name" value="Pilot" onChange={vi.fn()} />
                 <TextField label="Notes" value="" onChange={vi.fn()} />

@@ -6,7 +6,6 @@ import {Menu, ShieldAlert} from 'lucide-react';
 import {AssistantWidget} from '@/components/assistant/widget/AssistantWidget';
 import {CustomerAccountMenu} from '@/components/customer/CustomerAccountMenu';
 import {CustomerNavSidebar} from '@/components/customer/CustomerNavSidebar';
-import {DispatchHotline} from '@/components/customer/DispatchHotline';
 import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
 import {NotificationBell} from '@/components/notification/inbox/NotificationBell';
@@ -113,7 +112,6 @@ export function AppShell({children}: { children: React.ReactNode }) {
                     <div className="flex shrink-0 items-center gap-2 xl:gap-3">
                         <HeaderSearch items={searchItems}/>
                         <PortalSwitcher currentPortal="customer"/>
-                        <DispatchHotline variant="topbar"/>
                         <NotificationBell viewAllHref="/customer/notifications"/>
                         <LanguageSwitcher variant="compact" className="hidden sm:inline-flex"/>
                         <CustomerAccountMenu name={name}/>
