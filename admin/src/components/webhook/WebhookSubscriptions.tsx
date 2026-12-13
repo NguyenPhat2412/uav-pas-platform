@@ -105,6 +105,7 @@ function CreateDialog({onClose, onCreated}: { onClose: () => void; onCreated: ()
     const fieldErrors = webhookFieldErrors(create.error);
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        if (create.isPending) return;
         try {
             await create.mutateAsync(toWebhookSubscriptionPayload(draft));
             onCreated();

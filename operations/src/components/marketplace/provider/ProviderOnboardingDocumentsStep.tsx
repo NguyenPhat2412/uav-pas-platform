@@ -44,7 +44,7 @@ import type {
 } from '@/types/marketplace.types';
 
 /** Stored document title: always the Vietnamese type label, whatever the UI locale. */
-export function documentTitleVi(code: ProviderDocumentType): string {
+function documentTitleVi(code: ProviderDocumentType): string {
     return opsMarketplaceVi.opsMarketplace.onboarding.documents.types[code] ?? code;
 }
 
@@ -187,7 +187,7 @@ export function ProviderOnboardingDocumentsStep({
         return (
             <li
                 key={code}
-                className={`space-y-2.5 rounded-xl border bg-white p-3.5 text-xs ${
+                className={`space-y-2.5 rounded-panel border bg-white p-3.5 text-xs ${
                     status === 'REJECTED' ? 'border-rose-300' : status === 'MISSING' && required ? 'border-amber-200' : 'border-slate-200'
                 }`}
             >
@@ -215,7 +215,7 @@ export function ProviderOnboardingDocumentsStep({
                 </div>
 
                 {rejectedNote && (
-                    <p className="m-0 flex items-start gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-medium text-danger">
+                    <p className="m-0 flex items-start gap-1 rounded-badge bg-rose-50 px-2 py-1 text-[11px] font-medium text-danger">
                         <MessageSquareWarning size={12} className="mt-0.5 shrink-0" aria-hidden="true"/>
                         <span>{t('opsMarketplace.onboarding.documents.rejectedReason', {note: rejectedNote})}</span>
                     </p>
@@ -360,7 +360,7 @@ export function ProviderOnboardingDocumentsStep({
     };
 
     return (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
                     <FileCheck2 size={18} className="mt-0.5 text-primary" aria-hidden="true"/>
@@ -368,7 +368,6 @@ export function ProviderOnboardingDocumentsStep({
                         <h2 className="m-0 text-base font-semibold text-slate-900">
                             {t('opsMarketplace.onboarding.documents.title')}
                         </h2>
-                        <p className="m-0 text-xs text-slate-500">{t('opsMarketplace.onboarding.documents.subtitle')}</p>
                     </div>
                 </div>
                 <span
@@ -381,7 +380,7 @@ export function ProviderOnboardingDocumentsStep({
             </div>
 
             {!profile && (
-                <p className="m-0 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-amber-700">
+                <p className="m-0 rounded-panel border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-amber-700">
                     {t('opsMarketplace.onboarding.documents.uploadNeedsProfileHint')}
                 </p>
             )}
@@ -390,7 +389,7 @@ export function ProviderOnboardingDocumentsStep({
                 {requiredDocTypes(providerType).map(code => renderRow(code, true))}
             </ul>
 
-            <details className="group rounded-xl border border-slate-200 bg-slate-50/70" open={optionalHasDocs}>
+            <details className="group rounded-panel border border-slate-200 bg-slate-50/70" open={optionalHasDocs}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-slate-800">
                     {t('opsMarketplace.onboarding.documents.optionalSection')}
                     <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true"/>

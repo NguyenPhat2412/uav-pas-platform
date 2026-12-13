@@ -36,6 +36,7 @@ export function AdminProfilePanel() {
     const save = useUpdateProfile();
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        if (save.isPending) return;
         setSaved(false);
         setErrors({});
         try {

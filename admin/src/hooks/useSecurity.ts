@@ -1,7 +1,7 @@
 'use client';
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {useAuth} from '@/providers/AuthContext';
-import {afterSuccess, type MutationOptions} from '@/lib/query';
+import {afterSuccess, QUIET, type MutationOptions} from '@/lib/query';
 import {securityService} from '@/api/security.api';
 import {securityKeys} from '@/hooks/security-query-keys';
 import type {SecurityActionResult, SessionFilter} from '@/types/security.types';
@@ -40,9 +40,10 @@ export function useSecurityActions(options?: Pick<MutationOptions<SecurityAction
     const {user} = useAuth();
     const onSuccess = afterSuccess<SecurityActionResult, unknown>(options, () => void client.invalidateQueries({queryKey: securityKeys.all(user?.id)}));
     return {
-        revokeUser: useMutation({mutationFn: (id: number) => securityService.revokeUserSessions(id), onSuccess}),
-        revokeAll: useMutation({mutationFn: () => securityService.revokeAllSessions(), onSuccess}),
+        revokeUser: useMutation({meta: QUIET, mutationFn: (id: number) => securityService.revokeUserSessions(id), onSuccess}),
+        revokeAll: useMutation({meta: QUIET, mutationFn: () => securityService.revokeAllSessions(), onSuccess}),
         resetTwoFactor: useMutation({
+            meta: QUIET,
             mutationFn: ({id, revoke}: { id: number; revoke: boolean }) => securityService.resetTwoFactor(id, revoke),
             onSuccess,
         }),

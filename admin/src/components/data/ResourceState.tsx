@@ -4,8 +4,6 @@ import {EmptyState, ErrorNotice} from '@/components/data/WorkspaceState';
 import {Button, Spinner} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 
-export {ErrorNotice};
-
 export function ResourceState({query, children}: {
     query: { isPending: boolean; error: Error | null; refetch: () => unknown };
     children: ReactNode
@@ -68,5 +66,3 @@ export function Detail({title, onClose, children}: { title: string; onClose: () 
             <Button size="sm" variant="outline" onClick={onClose}>{t('opsShared.state.closeDetail')}</Button></div>
         {children}</section>;
 }
-
-export const selectClass = 'h-11 min-w-0 rounded-control border border-slate-300 bg-white px-3 text-sm';

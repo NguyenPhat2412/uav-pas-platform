@@ -19,7 +19,7 @@ interface PreflightWeatherCardProps {
     className?: string;
 }
 
-export function ClearanceBadge({clearance, className}: { clearance: FlightClearanceLevel; className?: string }) {
+function ClearanceBadge({clearance, className}: { clearance: FlightClearanceLevel; className?: string }) {
     const {t} = useI18n();
     return <span className={cn('inline-flex items-center whitespace-nowrap rounded-badge border px-2 py-0.5 text-xs font-bold', CLEARANCE_TONE[clearance], className)}>
         {t(`weather.preflight.clearance.${clearance}`)}</span>;

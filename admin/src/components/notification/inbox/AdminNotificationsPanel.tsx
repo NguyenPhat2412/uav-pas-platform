@@ -12,6 +12,7 @@ import {Pagination} from '@/components/data/Pagination';
 import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {useNotificationPage, useNotificationReadActions, useRecipientSearch, useSendNotification} from '@/hooks/useNotifications';
 import {
     canSubmitSendNotification,
@@ -172,14 +173,15 @@ function SendDialog({onClose, onSent}: { onClose: () => void; onSent: (name: str
     const {t} = useI18n();
     const dialogRef = useRef<HTMLFormElement | null>(null);
     const [keyword, setKeyword] = useState('');
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
     const [draft, setDraft] = useState(emptySendNotificationDraft);
-    const users = useRecipientSearch(keyword, !draft.recipient);
+    const users = useRecipientSearch(debouncedKeyword, !draft.recipient);
     const send = useSendNotification();
     const fieldErrors = notificationFieldErrors(send.error);
     useDialogFocusTrap(dialogRef, true, send.isPending ? undefined : onClose);
     const submit = async (e: FormEvent) => {
         e.preventDefault();
-        if (!canSubmitSendNotification(draft)) return;
+        if (send.isPending || !canSubmitSendNotification(draft)) return;
         try {
             const recipientName = draft.recipient?.name ?? '';
             await send.mutateAsync(toSendNotificationPayload(draft));

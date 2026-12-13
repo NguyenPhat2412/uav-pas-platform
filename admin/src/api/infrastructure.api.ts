@@ -17,7 +17,7 @@ import type {
 
 const BASE = API_ROUTES.admin.infrastructure;
 
-export const INFRASTRUCTURE_ROUTES = {
+const INFRASTRUCTURE_ROUTES = {
     deployment: `${BASE}/deployment`,
     backups: `${BASE}/backups`,
     storage: `${BASE}/storage`,

@@ -41,7 +41,7 @@
     "stillPending": "Chưa ghi nhận giao dịch mới. Hệ thống tiếp tục tự động kiểm tra.",
     "paidSuccess": "Thanh toán đã được xác nhận thành công!",
     "popupBlocked": "Trình duyệt đã chặn cửa sổ in. Hãy cho phép mở cửa sổ bật lên hoặc dùng nút Tải hóa đơn PDF.",
-    "realtimeListening": "Tự động xác nhận tức thời qua WebSocket ngay khi nhận chuyển khoản",
+    "realtimeListening": "Tự động xác nhận tức thì ngay khi nhận chuyển khoản",
     "realtimeBadge": "Đối soát tức thời",
     "settledRealtimeBanner": "Đã thanh toán · Dịch vụ và hạn mức giờ bay đã được kích hoạt tự động.",
     "contactAdminReconcile": "Liên hệ Admin đối soát ngay",

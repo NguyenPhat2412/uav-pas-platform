@@ -58,7 +58,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-dvh bg-background text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
                 href="#content"
             >
                 {t('common.skipToContent')}

@@ -11,7 +11,7 @@ import type {ProviderWallet} from '@/types/marketplace.types';
 export function ProviderWalletLedger({wallet}: { wallet: ProviderWallet }) {
     return (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <section className="rounded-panel border border-slate-200 bg-white p-5">
                 <h2 className="m-0 text-sm font-extrabold text-slate-900">
                     Sổ cái Biến động Số dư ({wallet.recentTransactions.length})
                 </h2>
@@ -32,7 +32,7 @@ export function ProviderWalletLedger({wallet}: { wallet: ProviderWallet }) {
                                         <span className="text-xs text-slate-400">{formatDate(tx.createdAt)}</span>
                                     )}
                                 </div>
-                                <div className="text-right">
+                                <div className="text-right tabular-nums">
                                     <strong className="block font-black text-primary">
                                         {formatVndCompact(tx.netAmountVnd)}
                                     </strong>
@@ -48,7 +48,7 @@ export function ProviderWalletLedger({wallet}: { wallet: ProviderWallet }) {
                 )}
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <section className="rounded-panel border border-slate-200 bg-white p-5">
                 <h2 className="m-0 text-sm font-extrabold text-slate-900">
                     Lịch sử Lệnh rút tiền ({wallet.payouts.length})
                 </h2>
@@ -69,7 +69,7 @@ export function ProviderWalletLedger({wallet}: { wallet: ProviderWallet }) {
                                         </span>
                                     )}
                                 </div>
-                                <div className="text-right">
+                                <div className="text-right tabular-nums">
                                     <strong className="block font-black text-slate-900">
                                         {formatVndCompact(po.amountVnd)}
                                     </strong>

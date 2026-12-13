@@ -33,7 +33,7 @@ export function ProviderRfqSection({
 
     const handleBidSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!biddingMissionId) return;
+        if (!biddingMissionId || isSubmitting) return;
         onError('');
         try {
             await onSubmitBid(biddingMissionId, bidForm);
@@ -52,13 +52,13 @@ export function ProviderRfqSection({
                 </div>
             )}
             {rfqs.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500" role="status">
+                <div className="rounded-panel border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500" role="status">
                     Hiện chưa có yêu cầu bổ sung nào đang chờ điều phối.
                 </div>
             ) : (
                 <div className="space-y-4">
                     {rfqs.map(rfq => (
-                        <article key={rfq.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+                        <article key={rfq.id} className="space-y-3 rounded-panel border border-slate-200 bg-white p-5">
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <span className="font-mono text-xs font-bold text-primary">
@@ -79,7 +79,7 @@ export function ProviderRfqSection({
                             </div>
 
                             {biddingMissionId === rfq.id && (
-                                <form onSubmit={handleBidSubmit} className="grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
+                                <form onSubmit={handleBidSubmit} className="grid grid-cols-1 gap-3 rounded-control bg-slate-50 p-4 sm:grid-cols-3">
                                     <label className="grid gap-1 text-xs font-bold text-slate-700">
                                         <span>Giá trọn gói đề xuất (VNĐ)<RequiredMark/></span>
                                         <input
@@ -144,7 +144,7 @@ export function ProviderRfqSection({
             )}
 
             {myBids.length > 0 && (
-                <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <section className="rounded-panel border border-slate-200 bg-white p-5">
                     <h3 className="m-0 text-sm font-extrabold text-slate-900">
                         Báo giá bạn đã gửi ({myBids.length})
                     </h3>
@@ -157,7 +157,7 @@ export function ProviderRfqSection({
                                     </strong>
                                     <p className="m-0 text-slate-500">{bid.proposalNote}</p>
                                 </div>
-                                <div className="text-right">
+                                <div className="text-right tabular-nums">
                                     <strong className="font-black text-primary">
                                         {formatVndCompact(bid.proposedPriceVnd)}
                                     </strong>

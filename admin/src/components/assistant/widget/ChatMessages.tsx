@@ -66,7 +66,7 @@ export function ChatMessages({
                                 )}
                                 {mine && m.status === 'failed' && (
                                     <button type="button" onClick={() => m.clientKey && onRetryMessage?.(m.clientKey)}
-                                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 transition-colors hover:bg-rose-50 hover:underline cursor-pointer">
+                                            className="inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 transition-colors hover:bg-rose-50 hover:underline cursor-pointer">
                                         <AlertCircle size={11} className="text-danger" aria-hidden="true"/> Không gửi được · Thử lại
                                     </button>
                                 )}
@@ -108,7 +108,7 @@ function ImageGrid({images, onOpen}: { images: ChatImage[]; onOpen: (index: numb
 }
 
 /** Full-size viewer; Esc closes, arrow keys step through the images of one message. */
-export function ImageViewer({images, start, onClose, label}: { images: ChatImage[]; start: number; onClose: () => void; label: string }) {
+function ImageViewer({images, start, onClose, label}: { images: ChatImage[]; start: number; onClose: () => void; label: string }) {
     const {t} = useI18n();
     const dialogRef = useRef<HTMLDivElement | null>(null);
     const [index, setIndex] = useState(start);

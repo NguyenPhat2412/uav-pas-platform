@@ -188,11 +188,6 @@ export function TrainingAcademyWorkspace({
                     <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
                         {manage ? `Tài liệu đào tạo cho ${portalInfo.audience}` : portalInfo.title}
                     </h1>
-                    <p className="max-w-3xl text-sm text-muted">
-                        {manage
-                            ? `Thêm, sửa hoặc ẩn khóa học, tải tệp PDF và video đào tạo mà ${portalInfo.audience} thấy trong mục Đào tạo.`
-                            : portalInfo.subtitle}
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

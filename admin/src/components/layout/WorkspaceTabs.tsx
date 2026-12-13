@@ -19,7 +19,7 @@ interface TabLabel {
     icon: LucideIcon;
 }
 
-const menuItemClass = 'block w-full rounded-md px-3 py-1.5 text-left text-[13px] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
+const menuItemClass = 'block w-full rounded-control px-3 py-1.5 text-left text-[13px] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
 
 const edgeButton = 'absolute top-0 z-10 flex h-full w-9 items-center justify-center text-slate-500 hover:text-slate-900';
 
@@ -207,7 +207,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
                     </button>
                     {listOpen && (
                         <div role="menu" aria-label={t('shell.tabs.all')}
-                             className="absolute right-0 top-full z-50 mt-1 max-h-[60vh] w-64 overflow-y-auto rounded-lg border border-border bg-card p-1 shadow-lg">
+                             className="absolute right-0 top-full z-50 mt-1 max-h-[60vh] w-64 overflow-y-auto rounded-overlay border border-border bg-card p-1 shadow-lg">
                             {(overflow.length > 0 ? overflow : known).map(tab => {
                                 const {label, icon: Icon} = describe(tab.href)!;
                                 const active = tab.href === activeHref;
@@ -240,7 +240,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
             {menuOpen && menuFor && (
                 <div ref={menuRoot} role="menu" aria-label={t('shell.tabs.label')}
                      style={{left: menuFor.x, top: menuFor.y}}
-                     className="fixed z-50 min-w-48 rounded-lg border border-border bg-card p-1 shadow-lg">
+                     className="fixed z-50 min-w-48 rounded-overlay border border-border bg-card p-1 shadow-lg">
                     <button type="button" role="menuitem" className={menuItemClass} disabled={menuFor.href === pinnedHref}
                             onClick={() => runFromMenu(() => void close(menuFor.href))}>
                         {t('shell.tabs.closeThis')}

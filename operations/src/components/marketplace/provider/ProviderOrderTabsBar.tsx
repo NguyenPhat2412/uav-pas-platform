@@ -32,7 +32,7 @@ export function ProviderOrderTabsBar({activeTab, counts, onSelect}: ProviderOrde
                         role="tab"
                         aria-selected={active}
                         onClick={() => onSelect(tab.key)}
-                        className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
+                        className={`flex min-h-14 items-center justify-between gap-2 rounded-control border px-3.5 py-2.5 text-left transition-colors ${
                             active
                                 ? 'border-primary bg-uav-red-light text-primary'
                                 : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'

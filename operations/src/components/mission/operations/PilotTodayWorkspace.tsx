@@ -152,7 +152,7 @@ export function PilotTodayWorkspace({
     };
 
     return (
-        <section className="mb-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <section className="mb-6 space-y-4 rounded-panel border border-slate-200 bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-primary">
@@ -162,9 +162,6 @@ export function PilotTodayWorkspace({
                     <h2 className="m-0 mt-1.5 text-xl font-bold text-slate-900">
                         {t('opsMarketplace.pilotToday.title')}
                     </h2>
-                    <p className="m-0 mt-0.5 text-[13px] text-slate-500">
-                        {t('opsMarketplace.pilotToday.subtitle')}
-                    </p>
                 </div>
 
                 <Button type="button" variant="secondary" size="sm" onClick={onRefresh}>
@@ -189,7 +186,7 @@ export function PilotTodayWorkspace({
                             role="tab"
                             aria-selected={active}
                             onClick={() => setActiveTab(tab.key)}
-                            className={`flex min-h-12 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors ${
+                            className={`flex min-h-12 items-center justify-between gap-2 rounded-control border px-3 py-2 text-left transition-colors ${
                                 active
                                     ? 'border-primary bg-uav-red-light text-primary'
                                     : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100'
@@ -210,7 +207,7 @@ export function PilotTodayWorkspace({
             </div>
 
             {(error || errorMsg) && (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                <div className="flex items-center justify-between gap-2 rounded-panel border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
                     <span className="inline-flex items-center gap-1.5">
                         <ShieldAlert size={15} aria-hidden="true"/>
                         {errorMsg || error}
@@ -228,11 +225,11 @@ export function PilotTodayWorkspace({
             {loading ? (
                 <div className="space-y-3" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     {[1, 2].map(n => (
-                        <div key={n} className="h-36 animate-pulse rounded-2xl bg-slate-200/70"/>
+                        <div key={n} className="h-36 animate-pulse rounded-panel bg-slate-200/70"/>
                     ))}
                 </div>
             ) : visibleMissions.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center">
+                <div className="rounded-panel border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center">
                     <CheckCircle2 size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm text-slate-500">
                         {t('opsMarketplace.pilotToday.empty')}
@@ -249,12 +246,12 @@ export function PilotTodayWorkspace({
                         return (
                             <article
                                 key={mission.id}
-                                className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/40 p-4"
+                                className="space-y-3 rounded-panel border border-slate-200 bg-slate-50/40 p-4"
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-bold whitespace-nowrap text-slate-800 shadow-2xs">
+                                            <span className="rounded-badge bg-white px-2.5 py-0.5 font-mono text-xs font-bold whitespace-nowrap text-slate-800 shadow-2xs">
                                                 #{mission.code || mission.id}
                                             </span>
                                             <span className="rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-primary">
@@ -355,7 +352,7 @@ export function PilotTodayWorkspace({
 
                                 {/* Khối Hoàn thành kèm tải tài liệu bàn giao */}
                                 {tab !== 'COMPLETED' && completeOpen && (
-                                    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+                                    <div className="space-y-3 rounded-panel border border-slate-200 bg-white p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-control border border-dashed border-primary bg-uav-red-light/50 px-3.5 text-xs font-semibold whitespace-nowrap text-primary hover:bg-uav-red-light">
                                                 <FileUp size={15} aria-hidden="true"/>

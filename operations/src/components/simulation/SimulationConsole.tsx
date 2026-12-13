@@ -180,7 +180,6 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">{t('simulation.title')}</h1>
-                    <p className="m-0 mt-1 text-xs text-slate-500">{t('simulation.subtitle')}</p>
                 </div>
                 {!!sims.data?.length && (
                     <div className="flex max-w-full min-w-0 flex-wrap gap-1.5" aria-label={t('simulation.running')}>
@@ -209,7 +208,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
             </header>
 
             {selectedMissionId !== '' && (
-                <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                <section className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-white p-4 shadow-2xs">
                     <div className="flex flex-wrap items-center gap-3 min-w-0">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-primary">
                             <PlaneTakeoff size={13} aria-hidden="true"/>
@@ -220,7 +219,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                                 ? `${boundMission.code} · ${boundMission.title}`
                                 : t('opsMarketplace.simulation.orderCode', {code: selectedMissionId})}
                         </strong>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-slate-700">
+                        <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-slate-700">
                             <Wifi size={12} className="text-primary" aria-hidden="true"/>
                             {t('opsMarketplace.simulation.linkStatus')}:{' '}
                             {active

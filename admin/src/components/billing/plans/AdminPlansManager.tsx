@@ -142,6 +142,7 @@ function PlanDialog({plan, onClose, onSaved}: { plan: ServicePlan | null; onClos
     const fieldErrors = servicePlanFieldErrors(save.error);
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        if (save.isPending) return;
         try {
             await save.mutateAsync({
                 id: plan?.id,

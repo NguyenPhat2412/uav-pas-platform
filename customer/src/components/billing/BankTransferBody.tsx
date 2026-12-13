@@ -78,7 +78,7 @@ export function BankTransferBody({
                     </Card>
                 ) : qr ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={qr} alt={t('payment.qrAlt', {code: data.invoiceCode})} width={240} height={240} className="h-60 w-60 bg-white p-2" />
+                    <img src={qr} alt={t('payment.qrAlt', {code: data.invoiceCode})} width={240} height={240} loading="lazy" decoding="async" className="h-60 w-60 bg-white p-2" />
                 ) : (
                     <span className="h-60 w-60 animate-pulse bg-slate-200" aria-hidden="true" />
                 )}

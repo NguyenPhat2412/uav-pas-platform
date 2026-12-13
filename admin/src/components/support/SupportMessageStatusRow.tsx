@@ -40,7 +40,7 @@ export function SupportMessageStatusRow({
                 type="button"
                 onClick={onRetry}
                 className={cn(
-                    'mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 transition-colors hover:bg-rose-50 hover:underline cursor-pointer',
+                    'mt-1 inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 transition-colors hover:bg-rose-50 hover:underline cursor-pointer',
                     className,
                 )}
             >

@@ -7,12 +7,13 @@ import type {ProviderPilot, ProviderPilotStatus} from '@/types/marketplace.types
 
 export interface ProviderPilotCardProps {
     pilot: ProviderPilot;
+    disabled?: boolean;
     onStatusChange: (status: ProviderPilotStatus) => void;
     onEdit: () => void;
     onDelete: () => void;
 }
 
-export function ProviderPilotCard({pilot, onStatusChange, onEdit, onDelete}: ProviderPilotCardProps) {
+export function ProviderPilotCard({pilot, disabled = false, onStatusChange, onEdit, onDelete}: ProviderPilotCardProps) {
     const {t} = useI18n();
     const stateKey = normalizeUavStatusCardKey(pilot.status);
     const StateIcon =
@@ -23,12 +24,12 @@ export function ProviderPilotCard({pilot, onStatusChange, onEdit, onDelete}: Pro
               : CheckCircle2;
 
     return (
-        <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <article className="flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-4 shadow-2xs">
             <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                         <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control ${
                                 stateKey === 'FLYING'
                                     ? 'bg-primary text-white'
                                     : stateKey === 'MAINTENANCE'
@@ -64,7 +65,7 @@ export function ProviderPilotCard({pilot, onStatusChange, onEdit, onDelete}: Pro
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
                     {pilot.licenseNumber && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2 py-0.5 font-mono whitespace-nowrap">
                             <Award size={12} className="text-primary" aria-hidden="true"/>
                             {pilot.licenseNumber}
                         </span>
@@ -76,7 +77,7 @@ export function ProviderPilotCard({pilot, onStatusChange, onEdit, onDelete}: Pro
                         </span>
                     )}
                     {pilot.assignedUavModel && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-uav-red-light px-2 py-0.5 font-semibold whitespace-nowrap text-primary">
+                        <span className="inline-flex items-center gap-1 rounded-badge bg-uav-red-light px-2 py-0.5 font-semibold whitespace-nowrap text-primary">
                             <PlaneTakeoff size={12} aria-hidden="true"/>
                             {sanitizeEntityName(pilot.assignedUavModel)}
                         </span>
@@ -94,8 +95,9 @@ export function ProviderPilotCard({pilot, onStatusChange, onEdit, onDelete}: Pro
                         <button
                             key={btn.code}
                             type="button"
+                            disabled={disabled}
                             onClick={() => onStatusChange(btn.code)}
-                            className={`min-h-8 rounded-control px-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                            className={`min-h-8 rounded-control px-2 text-xs font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                 stateKey === btn.key
                                     ? 'bg-slate-900 text-white'
                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -109,16 +111,18 @@ export function ProviderPilotCard({pilot, onStatusChange, onEdit, onDelete}: Pro
                 <div className="flex items-center gap-1">
                     <button
                         type="button"
+                        disabled={disabled}
                         onClick={onEdit}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
                         aria-label={t('opsMarketplace.common.edit')}
                     >
                         <Edit3 size={14} aria-hidden="true"/>
                     </button>
                     <button
                         type="button"
+                        disabled={disabled}
                         onClick={onDelete}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                         aria-label={t('opsMarketplace.common.delete')}
                     >
                         <Trash2 size={14} aria-hidden="true"/>

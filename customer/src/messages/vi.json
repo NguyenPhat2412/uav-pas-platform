@@ -138,7 +138,7 @@
     "billingQuotas": "Hạn mức giờ bay",
     "billingInvoices": "Đối soát hóa đơn",
     "reports": "Báo cáo & thống kê",
-    "webhooks": "Webhook & sự kiện",
+    "webhooks": "Thông báo sự kiện",
     "settings": "Cấu hình hệ thống",
     "translations": "Ngôn ngữ hệ thống (i18n)",
     "auditLogs": "Nhật ký quản trị",
@@ -181,7 +181,7 @@
     "badge": "Precision Flight Control v4.2",
     "heading": "Chào mừng đến với UAV PAS",
     "desc": "Nền tảng chỉ huy, điều hành bay tự động và giám sát dữ liệu viễn thám thời gian thực chuẩn công nghiệp cho hệ thống thiết bị bay không người lái chuyên dụng.",
-    "telemetry": "Telemetry Hoạt động • GNSS Sẵn sàng",
+    "telemetry": "Tín hiệu bay ổn định · Định vị sẵn sàng",
     "cert": "Chứng nhận ISO/IEC 27001"
   },
   "auth": {
@@ -500,7 +500,7 @@
     },
     "provider": {
       "title": "Nguồn dữ liệu thời tiết",
-      "intro": "Open-Meteo không cần khóa. Khi chọn OpenWeatherMap, khóa API được mã hóa AES-256-GCM trên máy chủ và không bao giờ hiển thị lại.",
+      "intro": "Open-Meteo không cần khóa. Khi chọn OpenWeatherMap, khóa truy cập được mã hóa bảo mật trên máy chủ và không bao giờ hiển thị lại.",
       "source": "Nhà cung cấp",
       "cacheTtl": "Thời gian lưu đệm dự báo (phút)",
       "cacheTtlRange": "Nhập số nguyên từ 1 đến 120.",
@@ -826,7 +826,7 @@
         "centerLng": "Kinh độ tâm",
         "radiusMeters": "Bán kính (m)",
         "vertices": "Danh sách tọa độ đỉnh đa giác",
-        "verticesHint": "Nhập tối thiểu 3 đỉnh, mỗi dòng một cặp vĩ độ, kinh độ (ví dụ: 21.0325, 105.8310) hoặc mảng JSON.",
+        "verticesHint": "Nhập tối thiểu 3 đỉnh, mỗi dòng một cặp vĩ độ, kinh độ (ví dụ: 21.0325, 105.8310) hoặc danh sách tọa độ.",
         "description": "Ghi chú quy định",
         "descriptionPlaceholder": "Mô tả phạm vi áp dụng hoặc hướng dẫn xin phép bay...",
         "activeLabel": "Kích hoạt kiểm tra và hiển thị trên bản đồ ngay"

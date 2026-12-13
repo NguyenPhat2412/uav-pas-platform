@@ -299,6 +299,8 @@ export function ProviderDocumentsSection({
                                             <img
                                                 src={href}
                                                 alt={doc.title}
+                                                loading="lazy"
+                                                decoding="async"
                                                 onError={() => void retryThumbOnce(doc)}
                                                 className="h-10 w-10 shrink-0 rounded-control border border-slate-200 object-cover"
                                             />
@@ -357,9 +359,6 @@ export function ProviderDocumentsSection({
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 className="m-0 text-sm font-bold text-slate-900">Giấy tờ bắt buộc</h2>
-                    <p className="m-0 mt-0.5 text-xs text-slate-500">
-                        Chụp ảnh rõ nét (JPG, PNG, WebP) hoặc chọn tệp PDF, tối đa 25 MB mỗi tệp. Giấy tờ được lưu ngay sau khi tải lên.
-                    </p>
                 </div>
                 <span
                     className={`rounded-badge px-2.5 py-0.5 text-xs font-bold tabular-nums ${

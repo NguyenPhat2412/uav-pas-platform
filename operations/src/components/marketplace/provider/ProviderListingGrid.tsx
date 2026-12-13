@@ -7,6 +7,7 @@ import type {MarketplaceListing} from '@/types/marketplace.types';
 
 interface ProviderListingGridProps {
     listings: MarketplaceListing[];
+    disabled?: boolean;
     onEdit: (item: MarketplaceListing) => void;
     onTogglePause: (id: number) => void;
     onDelete: (id: number) => void;
@@ -14,6 +15,7 @@ interface ProviderListingGridProps {
 
 export function ProviderListingGrid({
     listings,
+    disabled = false,
     onEdit,
     onTogglePause,
     onDelete,
@@ -29,7 +31,7 @@ export function ProviderListingGrid({
             </div>
 
             {listings.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                <div className="rounded-panel border border-dashed border-slate-300 bg-white p-8 text-center">
                     <Boxes size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm text-slate-600">{t('opsMarketplace.listings.empty')}</p>
                 </div>
@@ -38,11 +40,11 @@ export function ProviderListingGrid({
                     {listings.map(item => (
                         <article
                             key={item.id}
-                            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+                            className="flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-5 shadow-2xs"
                         >
                             <div className="space-y-2.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-700">
+                                    <span className="rounded-badge bg-slate-100 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-700">
                                         {t(`opsMarketplace.listings.types.${item.listingType}`)}
                                     </span>
                                     <span
@@ -81,7 +83,7 @@ export function ProviderListingGrid({
                                 </div>
 
                                 {item.moderationNote && (
-                                    <p className="m-0 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                                    <p className="m-0 rounded-panel bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
                                         {t('opsMarketplace.listings.actions.moderationNote', {
                                             note: item.moderationNote,
                                         })}
@@ -102,8 +104,9 @@ export function ProviderListingGrid({
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     <button
                                         type="button"
+                                        disabled={disabled}
                                         onClick={() => onEdit(item)}
-                                        className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:border-primary hover:text-primary"
+                                        className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <Edit3 size={13} aria-hidden="true"/>
                                         {t('opsMarketplace.listings.actions.edit')}
@@ -111,8 +114,9 @@ export function ProviderListingGrid({
                                     {(item.moderationStatus === 'PUBLISHED' || item.moderationStatus === 'PAUSED') && (
                                         <button
                                             type="button"
+                                            disabled={disabled}
                                             onClick={() => onTogglePause(item.id)}
-                                            className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:bg-slate-50"
+                                            className="inline-flex min-h-9 items-center gap-1 rounded-control border border-slate-200 px-2.5 text-xs font-semibold whitespace-nowrap text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {item.moderationStatus === 'PUBLISHED' ? (
                                                 <>
@@ -129,8 +133,9 @@ export function ProviderListingGrid({
                                     )}
                                     <button
                                         type="button"
+                                        disabled={disabled}
                                         onClick={() => onDelete(item.id)}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger"
+                                        className="inline-flex h-9 w-9 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                                         aria-label={t('opsMarketplace.listings.actions.delete')}
                                     >
                                         <Trash2 size={14} aria-hidden="true"/>

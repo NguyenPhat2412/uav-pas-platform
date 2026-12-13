@@ -19,6 +19,7 @@ import {
 } from '@/hooks/useBillingAdmin';
 import {useMissions} from '@/hooks/useCustomerMissions';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {planName} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
@@ -35,8 +36,9 @@ export function CreateInvoiceDialog({
     const dialogRef = useRef<HTMLFormElement>(null);
     useDialogFocusTrap(dialogRef, true, onClose);
     const [keyword, setKeyword] = useState('');
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
     const [draft, setDraft] = useState(emptyCreateInvoiceDraft);
-    const users = useInvoiceCustomerSearch(keyword, !draft.customer);
+    const users = useInvoiceCustomerSearch(debouncedKeyword, !draft.customer);
     const plans = useBillingPlans();
     const missions = useMissions();
     const create = useCreateInvoice();
@@ -44,7 +46,7 @@ export function CreateInvoiceDialog({
 
     const submit = async (e: FormEvent) => {
         e.preventDefault();
-        if (!canSubmitCreateInvoice(draft)) return;
+        if (create.isPending || !canSubmitCreateInvoice(draft)) return;
         try {
             const invoice = await create.mutateAsync(toCreateInvoicePayload(draft));
             onCreated(invoice.code);
@@ -194,7 +196,7 @@ export function ConfirmBankTransferDialog({
                 </div>
 
                 <p className="m-0 text-[11.5px] leading-relaxed text-slate-500">
-                    Sau khi xác nhận, hóa đơn chuyển sang trạng thái <strong>ĐÃ THANH TOÁN</strong>, cấp hạn mức gói cước và đẩy thông báo WebSocket tức thì tới màn hình khách hàng.
+                    Sau khi xác nhận, hóa đơn chuyển sang trạng thái <strong>ĐÃ THANH TOÁN</strong>, cấp hạn mức gói cước và cập nhật tức thì tới màn hình khách hàng.
                 </p>
 
                 <footer className="flex justify-end gap-2 pt-1">

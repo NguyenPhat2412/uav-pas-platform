@@ -23,7 +23,7 @@ import {useAuthModalSync} from '@/components/auth/modal/useAuthModalSync';
 
 export type {AuthModalView};
 
-export const OPEN_AUTH_MODAL_EVENT = 'uav:open-auth-modal';
+const OPEN_AUTH_MODAL_EVENT = 'uav:open-auth-modal';
 
 export function openAuthModal(view: 'login' | 'register' | 'forgot-password' = 'login', next?: string) {
     if (typeof window === 'undefined') return;

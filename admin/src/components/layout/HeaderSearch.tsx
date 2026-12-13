@@ -121,8 +121,8 @@ export function HeaderSearch({items, variant = 'header', placeholder, recent = [
                 />
                 {variant === 'header' && <kbd className="hidden rounded border border-border px-1 text-[10px] font-semibold text-slate-400 xl:inline">⌘K</kbd>}
                 {inHero && <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
-                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">⌘</kbd>
-                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">K</kbd>
+                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">⌘</kbd>
+                    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge border border-slate-200 bg-white px-1.5 text-xs font-medium text-slate-600">K</kbd>
                 </span>}
             </label>
             {showList && !inHero && (
@@ -179,12 +179,12 @@ export function HeaderSearch({items, variant = 'header', placeholder, recent = [
                     </ul>
                     <div className="flex items-center gap-4 border-t border-slate-100 bg-slate-50 px-5 py-2.5 text-[13px] text-muted" aria-hidden="true">
                         <span className="inline-flex items-center gap-1.5">
-                            <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white"><ArrowUp size={13}/></kbd>
-                            <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white"><ArrowDown size={13}/></kbd>
+                            <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-badge border border-slate-200 bg-white"><ArrowUp size={13}/></kbd>
+                            <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-badge border border-slate-200 bg-white"><ArrowDown size={13}/></kbd>
                             {t('shell.search.navigate')}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                            <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white"><CornerDownLeft size={13}/></kbd>
+                            <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-badge border border-slate-200 bg-white"><CornerDownLeft size={13}/></kbd>
                             {t('shell.search.select')}
                         </span>
                     </div>

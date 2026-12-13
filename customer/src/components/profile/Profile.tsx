@@ -35,7 +35,6 @@ function Profile() {
     const [draft, setDraft] = useState<{ fields: ProfileFields; revision: string } | null>(null);
     const [errors, setErrors] = useState<ProfileErrors>({});
     const [failure, setFailure] = useState<ReturnType<typeof profileError> | null>(null);
-    const [success, setSuccess] = useState('');
     const [reloading, setReloading] = useState(false);
     const firstInput = useRef<HTMLInputElement>(null);
     const message = useRef<HTMLDivElement>(null);
@@ -58,7 +57,6 @@ function Profile() {
         });
         setErrors({});
         setFailure(null);
-        setSuccess('');
         requestAnimationFrame(() => firstInput.current?.focus());
     }
 
@@ -66,7 +64,6 @@ function Profile() {
         setDraft(null);
         setErrors({});
         setFailure(null);
-        setSuccess('');
     }
 
     async function reload() {
@@ -91,11 +88,9 @@ function Profile() {
         if (!draft || busy || failure?.kind === 'conflict' || failure?.kind === 'uncertain') return;
         setErrors({});
         setFailure(null);
-        setSuccess('');
         try {
             await update.mutateAsync(draft);
             setDraft(null);
-            setSuccess(t('profile.saved'));
             toast.success(t('profile.saved'));
         } catch (error) {
             const next = profileError(error, t);
@@ -118,11 +113,6 @@ function Profile() {
                 <AvatarEditor name={profile?.fullName || user?.fullName || user?.username || ''}/>
                 <Panel title={t('profile.personalInfo')} className="h-full border-0" action={!draft && profile ?
                     <Button variant="secondary" onClick={() => edit(profile)}>{t('profile.edit')}</Button> : undefined}>
-                {success && (
-                    <div className="bg-slate-900 text-white rounded-panel px-3.5 py-3 mb-5 text-sm font-medium" role="status">
-                        {success}
-                    </div>
-                )}
                 {!profile && !query.isError && <PageSkeleton label={t('profile.loading')} rows={2} className="p-0"/>}
                 {query.isError && (
                     <div className="px-3.5 py-3 mb-4 rounded-panel bg-rose-50 text-danger text-[13px] flex items-center justify-between gap-3 flex-wrap" role="alert">
@@ -260,9 +250,6 @@ function Profile() {
             <div className="bg-white [&>*]:rounded-none [&>*]:border-0">
                 <AccountDeletionCard/>
             </div>
-            <p className="m-0 bg-white py-3 text-center text-xs text-slate-400">
-                NguyenPhat2412 · UAV PAS
-            </p>
         </div>
     </>;
 }

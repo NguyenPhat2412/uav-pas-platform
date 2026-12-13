@@ -7,7 +7,6 @@ import {
     Button,
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
     FormField,
@@ -190,9 +189,6 @@ export function MissionHandoverReviewCard({
                     <CardTitle id="handover-review-title" className="m-0 text-sm font-bold text-slate-800">
                         {t('capabilities.review.title')}
                     </CardTitle>
-                    <CardDescription className="m-0 mt-0.5 text-xs text-muted">
-                        {t('capabilities.review.subtitle')}
-                    </CardDescription>
                 </div>
                 <StatusBadge
                     status={isReviewedAccepted ? 'APPROVED' : 'PENDING'}

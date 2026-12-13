@@ -141,6 +141,8 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                                 <img
                                     src={activeSlide.src}
                                     alt={activeSlide.alt}
+                                    loading="eager"
+                                    decoding="async"
                                     onError={() => setImgFailed(true)}
                                     className="h-full w-full object-cover"
                                 />

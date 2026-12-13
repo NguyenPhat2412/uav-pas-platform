@@ -39,7 +39,7 @@ export function SupportQuickRepliesDrawer({open, onClose}: SupportQuickRepliesDr
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
-        if (!canSubmit) return;
+        if (createMutation.isPending || !canSubmit) return;
         try {
             const parsedOrder = Number.parseInt(sortOrder, 10);
             await createMutation.mutateAsync({

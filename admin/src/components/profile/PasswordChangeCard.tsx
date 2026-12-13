@@ -26,6 +26,7 @@ export function PasswordChangeCard() {
 
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        if (change.isPending) return;
         try {
             await change.mutateAsync(toPasswordChangePayload(draft));
             setDraft(emptyPasswordChangeDraft());

@@ -103,7 +103,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
     return (
         <div className="flex min-h-dvh bg-background text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
                 href="#workspace"
             >
                 {t('shell.skipToContent')}
@@ -125,7 +125,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('admin-brand', brandLabel)}
                     >
-                        <span className="flex items-center justify-center bg-white p-0.5 rounded-lg border border-rose-100 shadow-xs overflow-hidden shrink-0">
+                        <span className="flex items-center justify-center bg-white p-0.5 rounded-control border border-rose-100 shadow-xs overflow-hidden shrink-0">
                             <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[26px] h-[26px] object-contain"/>
                         </span>
                         {!railCollapsed && (
@@ -137,7 +137,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                     </Link>
                     <button
                         type="button"
-                        className="hidden lg:inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg border border-[#ab2523]/20 bg-[#ab2523]/5 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 transition-colors cursor-pointer"
+                        className="hidden lg:inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-control border border-[#ab2523]/20 bg-[#ab2523]/5 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 transition-colors cursor-pointer"
                         onClick={toggleCollapsed}
                         aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
                         aria-keyshortcuts="Control+B Meta+B"
@@ -148,7 +148,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                     </button>
                     <button
                         type="button"
-                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-slate-600 hover:bg-slate-100"
+                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border text-slate-600 hover:bg-slate-100"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >

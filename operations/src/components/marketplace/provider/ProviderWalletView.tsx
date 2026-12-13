@@ -65,13 +65,13 @@ export function ProviderWalletView() {
                 <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                         {[1, 2, 3, 4].map(n => (
-                            <div key={n} className="h-28 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-28 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
-                    <div className="h-56 animate-pulse rounded-2xl bg-slate-200/70"/>
+                    <div className="h-56 animate-pulse rounded-panel bg-slate-200/70"/>
                 </div>
             ) : !profile ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
                     <CreditCard size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
@@ -87,7 +87,7 @@ export function ProviderWalletView() {
                     </Link>
                 </div>
             ) : walletQuery.isError || !wallet ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(walletQuery.error, t('opsMarketplace.common.retry'))}
@@ -100,7 +100,7 @@ export function ProviderWalletView() {
             ) : (
                 <div className="mx-auto max-w-6xl space-y-5">
                     {/* Nhãn thông báo chỉ hiển thị */}
-                    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-600">
+                    <div className="rounded-panel border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-600">
                         {t('opsMarketplace.wallet.readOnlyNotice')}
                     </div>
 
@@ -111,10 +111,10 @@ export function ProviderWalletView() {
                             return (
                                 <div
                                     key={card.label}
-                                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
+                                    className="flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-4 shadow-2xs"
                                 >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-uav-red-light text-primary">
+                                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-control bg-uav-red-light text-primary">
                                             <Icon size={18} aria-hidden="true"/>
                                         </span>
                                     </div>
@@ -134,9 +134,9 @@ export function ProviderWalletView() {
                     </div>
 
                     {/* Tài khoản ngân hàng thụ hưởng */}
-                    <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5">
+                    <section className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-white p-5">
                         <div className="flex items-center gap-3">
-                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-slate-100 text-slate-700">
                                 <Landmark size={20} aria-hidden="true"/>
                             </span>
                             <div>
@@ -161,7 +161,7 @@ export function ProviderWalletView() {
 
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                         {/* Lịch sử giao dịch */}
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                        <section className="rounded-panel border border-slate-200 bg-white p-5">
                             <div className="mb-3 flex items-center justify-between gap-2">
                                 <h2 className="m-0 text-base font-semibold text-slate-900">
                                     {t('opsMarketplace.wallet.transactions.title')}
@@ -200,7 +200,7 @@ export function ProviderWalletView() {
                         </section>
 
                         {/* Lịch sử giải ngân */}
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                        <section className="rounded-panel border border-slate-200 bg-white p-5">
                             <div className="mb-3 flex items-center justify-between gap-2">
                                 <h2 className="m-0 text-base font-semibold text-slate-900">
                                     {t('opsMarketplace.wallet.payouts.title')}

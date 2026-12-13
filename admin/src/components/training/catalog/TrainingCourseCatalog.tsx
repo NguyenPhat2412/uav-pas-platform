@@ -51,10 +51,11 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
                 ) : (
                     <div className="space-y-1">
                         <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{meta.title}</h1>
-                        <p className="text-sm text-muted">
-                            {meta.subtitle}
-                            {courses.length > 0 && <> · Đã hoàn thành <strong className="text-foreground">{completed}/{courses.length}</strong> khóa</>}
-                        </p>
+                        {courses.length > 0 && (
+                            <p className="text-sm text-muted">
+                                Đã hoàn thành <strong className="text-foreground">{completed}/{courses.length}</strong> khóa
+                            </p>
+                        )}
                     </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2">

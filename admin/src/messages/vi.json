@@ -490,7 +490,7 @@
     },
     "provider": {
       "title": "Nguồn dữ liệu thời tiết",
-      "intro": "Open-Meteo không cần khóa. Khi chọn OpenWeatherMap, khóa API được mã hóa AES-256-GCM trên máy chủ và không bao giờ hiển thị lại.",
+      "intro": "Open-Meteo không cần khóa. Khi chọn OpenWeatherMap, khóa API được mã hóa an toàn trên máy chủ và không bao giờ hiển thị lại.",
       "source": "Nhà cung cấp",
       "cacheTtl": "Thời gian lưu đệm dự báo (phút)",
       "cacheTtlRange": "Nhập số nguyên từ 1 đến 120.",

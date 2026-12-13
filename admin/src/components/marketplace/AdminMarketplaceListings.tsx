@@ -13,6 +13,7 @@ import {
 import {ListingModerationDrawer} from '@/components/marketplace/ListingModerationDrawer';
 import {ListingModerationRow} from '@/components/marketplace/ListingModerationRow';
 import {useAdminListings, useModerateListing} from '@/hooks/useAdminMarketplace';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {validateListingModerationInput} from '@/forms/admin-marketplace-form';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -33,7 +34,8 @@ export function AdminMarketplaceListings() {
     // Validation or backend 409 (INVALID_*_TRANSITION, REQUIRED_DOCUMENTS_NOT_APPROVED…) shown on the row/drawer that caused it.
     const [rowError, setRowError] = useState<{id: number; text: string} | null>(null);
 
-    const query = useAdminListings(status, keyword, page);
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
+    const query = useAdminListings(status, debouncedKeyword, page);
     const moderate = useModerateListing();
     const listings = query.data?.content ?? [];
     const selectedListing: AdminMarketplaceListing | null =
@@ -83,9 +85,6 @@ export function AdminMarketplaceListings() {
                                 <Boxes size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span className="truncate">{t('adminCommerce.marketplace.listings.pageTitle')}</span>
                             </CardTitle>
-                            <p className="m-0 mt-1 text-xs text-muted">
-                                {t('adminCommerce.marketplace.listings.subtitle')}
-                            </p>
                         </div>
                         <label className="relative w-full sm:w-64">
                             <span className="sr-only">{t('adminCommerce.marketplace.listings.searchAria')}</span>

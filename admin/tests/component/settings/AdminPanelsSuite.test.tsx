@@ -132,7 +132,7 @@ describe('AdminTranslationsPanel', () => {
         // Open create editor, test invalid key (no dot), then valid save
         fireEvent.click(screen.getByRole('button', {name: /Thêm khóa dịch mới/}));
         fireEvent.change(document.getElementById('i18n-key')!, {target: {value: 'invalidkey'}});
-        fireEvent.click(screen.getByRole('button', {name: /Lưu vào Database/}));
+        fireEvent.click(screen.getByRole('button', {name: /Lưu bản dịch/}));
         expect(screen.getByText(/Khóa ngôn ngữ cần có định dạng phân cấp/)).toBeTruthy();
 
         fireEvent.change(document.getElementById('i18n-key')!, {target: {value: 'publicSite.hero.title'}});
@@ -140,7 +140,7 @@ describe('AdminTranslationsPanel', () => {
         fireEvent.change(document.getElementById('i18n-vi')!, {target: {value: 'Tiêu đề'}});
         fireEvent.change(document.getElementById('i18n-en')!, {target: {value: 'Title'}});
         fireEvent.change(document.getElementById('i18n-ja')!, {target: {value: 'タイトル'}});
-        fireEvent.click(screen.getByRole('button', {name: /Lưu vào Database/}));
+        fireEvent.click(screen.getByRole('button', {name: /Lưu bản dịch/}));
 
         await waitFor(() => {
             expect(toast.success).toHaveBeenCalled();

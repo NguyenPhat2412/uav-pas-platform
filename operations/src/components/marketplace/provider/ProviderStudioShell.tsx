@@ -26,12 +26,11 @@ const STUDIO_TABS = [
 
 export function ProviderStudioShell({
     title,
-    subtitle,
     activeResource = 'providerOnboarding',
     children,
 }: {
     title: string;
-    subtitle: string;
+    subtitle?: string;
     activeResource?: string;
     children: ReactNode;
 }) {
@@ -69,7 +68,6 @@ export function ProviderStudioShell({
                                 )}
                             </div>
                             <h1 className="m-0 mt-1.5 text-xl font-bold text-slate-900">{title}</h1>
-                            <p className="m-0 mt-0.5 text-[13px] text-slate-500">{subtitle}</p>
                         </div>
                     </div>
 

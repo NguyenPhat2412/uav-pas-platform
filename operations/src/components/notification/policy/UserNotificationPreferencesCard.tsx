@@ -39,6 +39,7 @@ export function UserNotificationPreferencesCard() {
     };
 
     const toggleRow = (row: UserNotificationModulePreference, enabled: boolean) => {
+        if (updatePreference.isPending) return;
         updatePreference.mutate(
             {
                 moduleCode: row.moduleCode,

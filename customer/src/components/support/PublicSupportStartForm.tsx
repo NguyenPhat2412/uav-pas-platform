@@ -17,7 +17,7 @@ export interface PublicSupportStartFormProps {
 }
 
 const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none';
+    'w-full rounded-control border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none';
 
 export function PublicSupportStartForm({
     quickTopics,
@@ -112,7 +112,7 @@ export function PublicSupportStartForm({
                         id="support-topic"
                         value={startDraft.topic}
                         onChange={(e) => onStartDraftChange({topic: e.target.value})}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none"
+                        className="w-full rounded-control border border-slate-200 bg-slate-50/70 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none"
                     >
                         {quickTopics.map((item) => (
                             <option key={item.topic} value={item.topic}>
@@ -141,7 +141,7 @@ export function PublicSupportStartForm({
 
             <div className="shrink-0 space-y-2 border-t border-slate-200 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3">
                 {errorText && (
-                    <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-800">
+                    <p role="alert" className="rounded-control border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-800">
                         {errorText}
                     </p>
                 )}
@@ -149,7 +149,7 @@ export function PublicSupportStartForm({
                 <button
                     type="submit"
                     disabled={!canStart || isCreating}
-                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50"
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-control bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50"
                 >
                     {isCreating ? (
                         <>

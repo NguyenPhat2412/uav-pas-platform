@@ -191,7 +191,7 @@ export function SupportThreadConversationPane({threadId, quickReplies, visitorTy
                                         <time dateTime={msg.createdAt}>{formatSupportTime(msg.createdAt)}</time>
                                     </div>
                                     <div className={cn(
-                                        'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap shadow-2xs transition-opacity',
+                                        'max-w-[85%] rounded-panel px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap shadow-2xs transition-opacity',
                                         isAdmin ? 'rounded-tr-xs bg-primary text-primary-foreground' : 'rounded-tl-xs border border-slate-200 bg-white text-slate-800',
                                         msg.deliveryStatus === 'sending' && 'opacity-70',
                                     )}>
@@ -203,7 +203,7 @@ export function SupportThreadConversationPane({threadId, quickReplies, visitorTy
                         })}
                         {visitorTypingName && (
                             <div className="flex items-center gap-2 text-xs text-slate-500" role="status" aria-live="polite">
-                                <span className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-2xs">
+                                <span className="inline-flex items-center gap-1 rounded-panel border border-slate-200 bg-white px-3 py-2 shadow-2xs">
                                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary"/>
                                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:150ms]"/>
                                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:300ms]"/>

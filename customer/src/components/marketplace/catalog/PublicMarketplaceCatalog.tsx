@@ -7,6 +7,7 @@ import {CheckCircle2, Lock, ShieldCheck, Sparkles} from 'lucide-react';
 import {MarketplaceFilterBar} from '@/components/marketplace/catalog/MarketplaceFilterBar';
 import {MarketplaceListingCard} from '@/components/marketplace/catalog/MarketplaceListingCard';
 import {CustomerShopCategoryStrip} from '@/components/marketplace/shop/CustomerShopCategoryStrip';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {usePublicListings} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {useAbExperiment} from '@/lib/experiments/ab-experiments';
@@ -30,6 +31,7 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
     );
 
     const [keyword, setKeyword] = useState(initialQ);
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
     const [activeCategoryKey, setActiveCategoryKey] = useState(matchedCat?.key ?? 'all');
     const [listingType, setListingType] = useState<ListingType | ''>((matchedCat?.listingType ?? (initialTypeParam as ListingType | '')) || '');
     const [missionType, setMissionType] = useState<MissionType | ''>((matchedCat?.missionType ?? (initialCatParam as MissionType | '')) || '');
@@ -42,7 +44,7 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
         if (typeof window === 'undefined') return;
         const params = new URLSearchParams(window.location.search);
         const sync = (k: string, v: string) => (v ? params.set(k, v) : params.delete(k));
-        sync('q', keyword);
+        sync('q', debouncedKeyword);
         sync('listingType', listingType);
         sync('category', missionType);
         params.delete('type');
@@ -52,11 +54,11 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
         sync('sort', sortBy === 'featured' ? '' : sortBy);
         const qs = params.toString();
         window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
-    }, [keyword, listingType, missionType, pricingModel, province, sortBy]);
+    }, [debouncedKeyword, listingType, missionType, pricingModel, province, sortBy]);
 
     const query = usePublicListings({
-        keyword,
-        q: keyword || undefined,
+        keyword: debouncedKeyword,
+        q: debouncedKeyword || undefined,
         listingType,
         missionType,
         category: missionType || undefined,

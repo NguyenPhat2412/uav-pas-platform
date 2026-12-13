@@ -101,6 +101,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        if (save.isPending) return;
         save.mutate(toAiRouterSettingsPayload(draft, settings.version));
     };
     const disconnect = async () => {

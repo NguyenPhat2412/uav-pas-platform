@@ -36,6 +36,7 @@ export function UserFormDrawer({onClose, onCreated}: UserFormDrawerProps) {
 
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        if (create.isPending) return;
         try {
             const created = await create.mutateAsync(toAdminCreateUserPayload(form));
             onCreated(created.username);

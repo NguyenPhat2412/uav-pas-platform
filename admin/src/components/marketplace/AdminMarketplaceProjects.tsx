@@ -22,6 +22,7 @@ import {
 import {ProjectSubscriptionsDrawer} from '@/components/marketplace/ProjectSubscriptionsDrawer';
 import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
 import {useAdminCustomerProjects} from '@/hooks/useAdminMarketplace';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {useI18n} from '@/providers/I18nContext';
 import type {AdminCustomerProject, AdminProjectStatus} from '@/types/marketplace.types';
 
@@ -33,9 +34,11 @@ export function AdminMarketplaceProjects() {
     const [page, setPage] = useState(0);
     const [selectedProject, setSelectedProject] = useState<AdminCustomerProject | null>(null);
 
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
+    const debouncedProvince = useDebouncedValue(province, 250);
     const query = useAdminCustomerProjects({
-        keyword,
-        province,
+        keyword: debouncedKeyword,
+        province: debouncedProvince,
         status,
         page,
         size: 20,
@@ -60,7 +63,6 @@ export function AdminMarketplaceProjects() {
                             <FolderKanban size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                             <span className="truncate">{t('adminCommerce.marketplace.projects.pageTitle')}</span>
                         </CardTitle>
-                        <p className="m-0 mt-1 text-xs text-muted">{t('adminCommerce.marketplace.projects.subtitle')}</p>
                     </div>
                     <Button
                         type="button"

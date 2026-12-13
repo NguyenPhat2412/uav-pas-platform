@@ -2,7 +2,7 @@
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {useAuth} from '@/providers/AuthContext';
 import {ApiError} from '@/lib/api';
-import {afterSuccess, type MutationOptions} from '@/lib/query';
+import {afterSuccess, QUIET, type MutationOptions} from '@/lib/query';
 import {assistantService} from '@/api/assistant.api';
 import {assistantKeys} from '@/hooks/assistant-query-keys';
 import type {
@@ -41,6 +41,7 @@ export function useSaveRouterSettings(options?: MutationOptions<AiRouterSettings
     const client = useQueryClient();
     const {user} = useAuth();
     return useMutation({
+        meta: QUIET,
         ...options,
         mutationFn: (input: AiRouterSettingsInput) => assistantService.save(input),
         onSuccess: afterSuccess(options, next => {

@@ -65,6 +65,7 @@ export default function ProviderListingsView() {
     };
 
     const save = async (submitForReview: boolean) => {
+        if (createListing.isPending || updateListing.isPending) return;
         setErrorMsg('');
         if (!form.title.trim() || !form.province.trim()) {
             setErrorMsg('Vui lòng nhập đầy đủ Tiêu đề gói dịch vụ và Tỉnh/Thành phố phục vụ chính.');
@@ -117,7 +118,7 @@ export default function ProviderListingsView() {
                     </div>
 
                     {(errorMsg || togglePause.isError) && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-danger" role="alert">
+                        <div className="rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-danger" role="alert">
                             {errorMsg || extractActionableError(togglePause.error, 'Không thể cập nhật trạng thái hiển thị của tin đăng.')}
                         </div>
                     )}
@@ -135,16 +136,16 @@ export default function ProviderListingsView() {
                     )}
 
                     {listings.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500" role="status">
+                        <div className="rounded-panel border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500" role="status">
                             Bạn chưa có tin đăng nào. Nhấn <strong>“Tạo tin đăng dịch vụ / cho thuê mới”</strong> để bắt đầu kinh doanh trên sàn.
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {listings.map(item => (
-                                <article key={item.id} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                                <article key={item.id} className="flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-5 shadow-xs">
                                     <div className="space-y-2">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                                            <span className="rounded-badge bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
                                                 {listingTypeLabel(item.listingType)}
                                             </span>
                                             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${item.moderationStatus === 'PUBLISHED' ? 'bg-slate-900 text-white' : item.moderationStatus === 'PENDING_REVIEW' ? 'bg-slate-200 text-slate-800' : item.moderationStatus === 'REJECTED' ? 'bg-rose-100 text-danger' : 'bg-slate-100 text-slate-700'}`}>
@@ -161,7 +162,7 @@ export default function ProviderListingsView() {
                                     </div>
 
                                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                                        <div>
+                                        <div className="tabular-nums">
                                             <strong className="text-base font-black text-primary">{formatVndCompact(item.basePriceVnd)}</strong>
                                             <span className="ml-1 text-xs text-slate-500">/ {pricingUnitLabel(item.pricingModel)}</span>
                                         </div>

@@ -28,7 +28,7 @@ import type {
     MissionPermitVerifyInput,
 } from '@/types/mission.types';
 
-export const PERMIT_STATUS_TONE: Record<FlightPermitStatus, string> = {
+const PERMIT_STATUS_TONE: Record<FlightPermitStatus, string> = {
     NOT_REQUIRED: 'bg-slate-100 text-slate-600 border-slate-200',
     PENDING: 'bg-amber-50/70 text-amber-800 border-amber-200',
     SUBMITTED: 'bg-amber-50 text-amber-900 border-amber-300',
@@ -49,7 +49,7 @@ export interface MissionPermitCardProps {
     className?: string;
 }
 
-export function PermitStatusBadge({status, className}: {status: FlightPermitStatus; className?: string}) {
+function PermitStatusBadge({status, className}: {status: FlightPermitStatus; className?: string}) {
     const {t} = useI18n();
     return (
         <Badge

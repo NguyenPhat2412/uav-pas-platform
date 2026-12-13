@@ -663,7 +663,7 @@
       "mapTitle": "Vị trí nhiệm vụ",
       "mapAria": "Bản đồ {count} vị trí nhiệm vụ",
       "mapEmpty": "Chưa có nhiệm vụ có tọa độ trong khoảng này.",
-      "webhookTitle": "Webhook theo endpoint",
+      "webhookTitle": "Cấu hình nhận sự kiện tự động",
       "webhookRate": "{rate}% thành công · {total} lần",
       "webhookEmpty": "Chưa có lần gửi webhook nào trong khoảng này.",
       "alertsTitle": "Cảnh báo cần xử lý",
@@ -1055,7 +1055,7 @@
       },
       "hint": {
         "database": {
-          "DOWN": "Mất kết nối PostgreSQL. Kiểm tra cấu hình backend.",
+          "DOWN": "Mất kết nối cơ sở dữ liệu. Kiểm tra cấu hình hệ thống.",
           "DEGRADED": "Cơ sở dữ liệu phản hồi bất thường.",
           "UNKNOWN": "Chưa kiểm tra được cơ sở dữ liệu."
         },

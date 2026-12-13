@@ -48,13 +48,13 @@ export function useFoldedNavGroups(storageKey: string, activeGroup?: string, act
 
 /** Link style for a page inside a folding group; the focus ring is drawn inside because the list clips. */
 export function foldedLinkClass(active: boolean) {
-    return cn('block truncate rounded-lg px-2.5 py-1.5 text-[13px] leading-5 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+    return cn('block truncate rounded-control px-2.5 py-1.5 text-[13px] leading-5 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
         active ? 'bg-[#ab2523]/10 font-semibold text-[#ab2523]' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900');
 }
 
 /** Link style for a Level-3 leaf page nested inside a Level-2 sub-group. */
 export function foldedSubLinkClass(active: boolean) {
-    return cn('block truncate rounded-lg px-2 py-1 text-[12.5px] leading-5 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+    return cn('block truncate rounded-control px-2 py-1 text-[12.5px] leading-5 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
         active ? 'bg-[#ab2523]/10 font-semibold text-[#ab2523]' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900');
 }
 
@@ -64,7 +64,7 @@ export function FoldingNavGroup({id, label, icon: Icon, expanded, active, onTogg
 }) {
     return <div>
         <button type="button" onClick={onToggle} aria-expanded={expanded} aria-controls={id} title={label}
-                className={cn('flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] leading-5 outline-none transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+                className={cn('flex w-full items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left text-[13px] leading-5 outline-none transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
                     active && !expanded ? 'bg-[#ab2523]/10 font-semibold text-[#ab2523]' : active ? 'font-semibold text-slate-900' : 'font-medium text-slate-800')}>
             <Icon size={16} className="shrink-0 text-[#ab2523]" aria-hidden="true"/>
             <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -92,7 +92,7 @@ export function FoldingSubNavGroup({id, label, icon: Icon, count, badge, expande
 }) {
     return <li className="pt-0.5">
         <button type="button" onClick={onToggle} aria-expanded={expanded} aria-controls={id} title={label}
-                className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-[12px] leading-5 outline-none transition-colors hover:bg-slate-100/90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+                className={cn('flex w-full items-center gap-2 rounded-control px-2 py-1 text-left text-[12px] leading-5 outline-none transition-colors hover:bg-slate-100/90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
                     active && !expanded ? 'bg-[#ab2523]/8 font-semibold text-[#ab2523]' : active ? 'font-semibold text-slate-800' : 'font-medium text-slate-500 hover:text-slate-800')}>
             <Icon size={13.5} className={cn('shrink-0 transition-colors', active ? 'text-[#ab2523]' : 'text-slate-400')} aria-hidden="true"/>
             <span className="min-w-0 flex-1 truncate">{label}</span>

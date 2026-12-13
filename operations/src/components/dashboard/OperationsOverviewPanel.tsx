@@ -49,13 +49,13 @@ const SHOP_SHORTCUTS = [
 
 export default function HomePage() {
     const router = useRouter();
-    const {user, isAuthenticated, isLoading} = useAuth();
+    const {user, isAuthenticated, isLoading, can} = useAuth();
     const {t, formatNumber} = useI18n();
     const {summary, missions, error} = useOperationsOverview();
 
     const providerFleetQuery = useMyProviderFleet(isAuthenticated);
     const providerOrdersQuery = useProviderOrders(isAuthenticated);
-    const uavsQuery = useCollection('uavs');
+    const uavsQuery = useCollection('uavs', can('UAV_VIEW'));
     const fleetTelemetry = useFleetTelemetry();
 
     useEffect(() => {
@@ -125,7 +125,7 @@ export default function HomePage() {
         <AppShell activeResource="overview">
             <div className="flex w-full flex-col gap-5 p-4 sm:p-6">
                 {error && (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">
+                    <div className="rounded-panel border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">
                         {t('opsMissions.overview.partialError')}
                     </div>
                 )}
@@ -141,11 +141,11 @@ export default function HomePage() {
                             <Link
                                 key={stat.label}
                                 href={stat.href}
-                                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs transition-colors hover:border-primary"
+                                className="group flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-4 shadow-2xs transition-colors hover:border-primary"
                             >
                                 <div className="flex items-center justify-between gap-2">
                                     <span
-                                        className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${
+                                        className={`inline-flex h-11 w-11 items-center justify-center rounded-control ${
                                             stat.highlight
                                                 ? 'bg-primary text-white'
                                                 : 'bg-uav-red-light text-primary'
@@ -173,7 +173,7 @@ export default function HomePage() {
                 </section>
 
                 {/* Lưới Icon Thao tác nhanh kiểu Shopee (4-5 cột, nhãn 1-2 từ) */}
-                <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <section className="rounded-panel border border-slate-200 bg-white p-5">
                     <div className="mb-4 flex items-center justify-between gap-2">
                         <h2 className="m-0 text-base font-semibold text-slate-900">
                             {t('opsMarketplace.home.shortcutsTitle')}
@@ -197,7 +197,7 @@ export default function HomePage() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-slate-50/60 p-3 text-center transition-colors hover:border-primary hover:bg-uav-red-light/50"
+                                    className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-control border border-slate-100 bg-slate-50/60 p-3 text-center transition-colors hover:border-primary hover:bg-uav-red-light/50"
                                 >
                                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-uav-red-light text-primary transition-transform group-hover:scale-105">
                                         <Icon size={20} aria-hidden="true"/>
@@ -212,9 +212,9 @@ export default function HomePage() {
                 </section>
 
                 {/* Khối tóm tắt trạng thái bay gọn nhẹ + liên kết sang trang chi tiết */}
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+                <section className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-slate-200 bg-white p-5">
                     <div className="flex items-center gap-3">
-                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-uav-red-light text-primary">
+                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-uav-red-light text-primary">
                             <Crosshair size={20} aria-hidden="true"/>
                         </span>
                         <div>

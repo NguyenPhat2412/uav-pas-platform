@@ -58,7 +58,7 @@ export function ProviderDirectOrderCard({
     const pilotErrorId = `pilot-error-${mission.id}`;
     const noteErrorId = `handover-note-error-${mission.id}`;
     return (
-        <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <article className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -76,7 +76,7 @@ export function ProviderDirectOrderCard({
                     </p>
                 </div>
 
-                <div className="text-right">
+                <div className="text-right tabular-nums">
                     <Status value={mission.status}/>
                     {mission.quotedSubtotalVnd != null && (
                         <div className="mt-1.5">
@@ -94,7 +94,7 @@ export function ProviderDirectOrderCard({
             </div>
 
             {mission.providerResponseStatus === 'PENDING_PROVIDER' && mission.status === 'PENDING_CONFIRMATION' && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-slate-50 p-3.5">
                     <label className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="font-bold text-slate-700">Gán UAV thực hiện<OptionalMark/></span>
                         <select
@@ -148,7 +148,7 @@ export function ProviderDirectOrderCard({
             )}
 
             {['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(mission.status) && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-blue-50/70 p-3.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-slate-50 p-3.5 text-xs">
                     <span className="text-slate-700">
                         {requireEscrowBeforeStart
                             ? 'Cấu hình bảo vệ Ký quỹ đang bật: Hệ thống yêu cầu khách hoàn tất nạp Ký quỹ VietQR trước khi bắt đầu chuyến bay.'

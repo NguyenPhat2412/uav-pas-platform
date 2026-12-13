@@ -80,6 +80,7 @@ export function EquipmentPanel() {
         {openCreate && can('INVENTORY_ITEM_CREATE') &&
             <form noValidate className="space-y-4 rounded-panel border border-border bg-slate-50 p-4" onSubmit={async event => {
                 event.preventDefault();
+                if (create.isPending) return;
                 try {
                     await create.mutateAsync(toEquipmentCreatePayload(form));
                     setForm(emptyEquipmentCreateDraft());
@@ -114,11 +115,12 @@ export function EquipmentPanel() {
                         {stations.data?.filter(station => station.status === 'ACTIVE').map(station => <option
                             key={station.id} value={station.id}>{station.code} · {station.name}</option>)}
                     </select><ErrorNotice error={stations.error}/></div>}
-                <div className="mt-6 flex flex-wrap justify-end"><Button size="sm" type="submit" disabled={!canSubmitEquipmentCreate(form)} isLoading={create.isPending}>{t('opsAssets.equipment.create')}</Button></div>
+                <div className="mt-6 flex flex-wrap justify-end"><Button size="sm" type="submit" disabled={create.isPending || !canSubmitEquipmentCreate(form)} isLoading={create.isPending}>{t('opsAssets.equipment.create')}</Button></div>
                 {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}</form>}
         {MOVEMENT_ACTIONS.some(action => can(MOVEMENT_PERMISSION[action])) &&
             <form noValidate className="rounded-panel border border-border bg-slate-50 p-4" onSubmit={async event => {
                 event.preventDefault();
+                if (move.isPending) return;
                 setSuccess('');
                 const payload = JSON.stringify(movement);
                 if (replay.current?.payload !== payload) replay.current = {payload, requestId: crypto.randomUUID()};
@@ -166,7 +168,7 @@ export function EquipmentPanel() {
                         {stations.data?.filter(station => station.status === 'ACTIVE').map(station => <option
                             key={station.id} value={station.id}>{station.code}</option>)}</select></div>}
                 <div className="mt-4 flex items-center gap-3"><Button size="sm" type="submit" isLoading={move.isPending}
-                                                                      disabled={!canSubmitInventoryMovement(movement) || !can(MOVEMENT_PERMISSION[movement.action as MovementAction]) || (movement.action === 'transfer' && (!can('STATION_VIEW') || stations.isPending || !!stations.error))}>{t('opsAssets.equipment.record')}</Button>{success && <span role="status" className="text-sm text-uav-blue">{t(success)}</span>}
+                                                                      disabled={move.isPending || !canSubmitInventoryMovement(movement) || !can(MOVEMENT_PERMISSION[movement.action as MovementAction]) || (movement.action === 'transfer' && (!can('STATION_VIEW') || stations.isPending || !!stations.error))}>{t('opsAssets.equipment.record')}</Button>{success && <span role="status" className="text-sm text-uav-blue">{t(success)}</span>}
                 </div>
                 <ErrorNotice error={move.error}/></form>}
         <QueryState query={collection}><DataTable label={t('opsAssets.equipment.tableLabel')} data={rows} columns={columns} filters={[{

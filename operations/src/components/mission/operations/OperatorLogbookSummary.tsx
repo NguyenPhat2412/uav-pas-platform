@@ -4,7 +4,6 @@ import {Award, CheckCircle2, ClipboardCheck, Clock, Star} from 'lucide-react';
 import {
     Badge,
     Card,
-    CardDescription,
     CardHeader,
     CardTitle,
     KpiCard,
@@ -31,9 +30,6 @@ export function OperatorLogbookSummary() {
                         <Award size={16} className="text-primary" aria-hidden="true" />
                         {t('capabilities.logbook.title')}
                     </CardTitle>
-                    <CardDescription className="mt-0.5 text-xs text-muted">
-                        {t('capabilities.logbook.subtitle')}
-                    </CardDescription>
                 </div>
                 <Badge variant="outline" className="font-mono normal-case text-slate-600">
                     {data.operatorFullName}

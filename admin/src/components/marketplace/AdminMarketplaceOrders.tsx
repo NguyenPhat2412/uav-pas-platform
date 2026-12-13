@@ -29,6 +29,7 @@ import {
     useAdminMarketplaceRealtime,
     useAdminProviders,
 } from '@/hooks/useAdminMarketplace';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {displayLabel} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 import type {AdminMarketplaceOrder} from '@/types/marketplace.types';
@@ -65,11 +66,12 @@ export function AdminMarketplaceOrders() {
     const providersQuery = useAdminProviders('VERIFIED', '', 0);
     const verifiedProviders = providersQuery.data?.content ?? [];
 
+    const debouncedSearch = useDebouncedValue(search, 250);
     const query = useAdminMarketplaceOrders({
         status,
         projectId,
         providerId,
-        search,
+        search: debouncedSearch,
         page,
     });
 
@@ -102,9 +104,6 @@ export function AdminMarketplaceOrders() {
                                 <ClipboardList size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span className="truncate">{t('adminCommerce.marketplace.orders.pageTitle')}</span>
                             </CardTitle>
-                            <p className="m-0 mt-1 text-xs text-muted">
-                                {t('adminCommerce.marketplace.orders.subtitle')}
-                            </p>
                         </div>
                         <span
                             className={`inline-flex items-center gap-1.5 rounded-badge border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${

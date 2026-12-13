@@ -96,7 +96,7 @@ export function PublicSupportChatPanel({
             role="dialog"
             aria-label="Hỗ trợ & Điều phối UAV PAS"
             className={cn(
-                'fixed right-5 z-50 flex w-[min(390px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
+                'fixed right-5 z-50 flex w-[min(390px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-2xl animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                 isPortal
                     ? 'bottom-20 max-h-[min(600px,calc(100dvh-6.5rem))]'
                     : 'bottom-24 max-h-[min(600px,calc(100dvh-7.5rem))]',
@@ -123,7 +123,7 @@ export function PublicSupportChatPanel({
                             </span>
                             <span>{wsConnected ? 'Trực tuyến · Thời gian thực' : 'Đang đồng bộ tự động'}</span>
                             {session?.code && (
-                                <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
+                                <span className="rounded-badge bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
                                     {session.code}
                                 </span>
                             )}
@@ -136,7 +136,7 @@ export function PublicSupportChatPanel({
                             type="button"
                             onClick={onResetSession}
                             title="Tạo yêu cầu mới"
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-[10px] font-bold text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-control border border-white/15 bg-white/10 px-2 py-1 text-[10px] font-bold text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
                         >
                             <RotateCcw className="h-3 w-3" aria-hidden="true" />
                             <span>Tạo yêu cầu mới</span>
@@ -146,7 +146,7 @@ export function PublicSupportChatPanel({
                         type="button"
                         onClick={onClose}
                         aria-label="Đóng khung hỗ trợ trực tuyến"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/15 hover:text-white"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-control text-slate-300 transition-colors hover:bg-white/15 hover:text-white"
                     >
                         <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -271,14 +271,14 @@ export function PublicSupportChatPanel({
                                 onKeyDown={handleReplyKeyDown}
                                 onChange={(e) => onReplyDraftChange(e.target.value)}
                                 placeholder="Nhập tin nhắn gửi Quản trị viên (Enter để gửi)..."
-                                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
+                                className="flex-1 rounded-control border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
                             />
                             <button
                                 type="button"
                                 onClick={onSendReply}
                                 disabled={!replyDraft.trim()}
                                 aria-label="Gửi tin nhắn"
-                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-50"
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary text-white shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-50"
                             >
                                 <Send className="h-4 w-4" aria-hidden="true" />
                             </button>

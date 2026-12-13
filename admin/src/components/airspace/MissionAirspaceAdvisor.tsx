@@ -14,7 +14,7 @@ import type {MissionInput} from '@/types/mission.types';
 type PlannedAirspaceForm = Pick<MissionInput, 'flightPlan' | 'latitude' | 'longitude'> &
     Partial<Pick<MissionInput, 'startTime' | 'expectedEndTime'>>;
 
-export const AIRSPACE_CLEARANCE_TONE: Record<AirspaceClearance, string> = {
+const AIRSPACE_CLEARANCE_TONE: Record<AirspaceClearance, string> = {
     CLEAR: 'bg-sky-50 text-uav-blue border-sky-200',
     CAUTION: 'bg-amber-50 text-amber-800 border-amber-200',
     PERMIT_REQUIRED: 'bg-amber-100/80 text-amber-900 border-amber-300',

@@ -23,7 +23,7 @@ export function ProviderVerificationStepper({
     const {t} = useI18n();
     return (
         <nav aria-label={t('opsMarketplace.onboarding.steps.navLabel')}>
-            <ol className="m-0 grid list-none grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-2">
+            <ol className="m-0 grid list-none grid-cols-3 gap-2 rounded-panel border border-slate-200 bg-white p-2">
                 {STEP_KEYS.map((key, idx) => {
                     const id = (idx + 1) as OnboardingStep;
                     const active = step === id;
@@ -34,7 +34,7 @@ export function ProviderVerificationStepper({
                                 aria-current={active ? 'step' : undefined}
                                 disabled={id > 1 && !canNavigate}
                                 onClick={() => onSelect(id)}
-                                className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-control px-2 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                     active
                                         ? 'bg-primary text-white'
                                         : done[idx]

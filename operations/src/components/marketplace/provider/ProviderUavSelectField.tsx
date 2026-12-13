@@ -101,7 +101,7 @@ export function ProviderUavSelectField({
                 <ul
                     id={listboxId}
                     role="listbox"
-                    className="absolute left-0 z-30 mt-1 max-h-64 w-full min-w-[16rem] list-none overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                    className="absolute left-0 z-30 mt-1 max-h-64 w-full min-w-[16rem] list-none overflow-y-auto rounded-overlay border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
                     <li role="option" aria-selected={selected === null}>
                         <button
@@ -111,7 +111,7 @@ export function ProviderUavSelectField({
                                 setOpen(false);
                             }}
                             className={cn(
-                                'flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors',
+                                'flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-left text-xs font-medium transition-colors',
                                 selected === null ? 'bg-uav-red-light text-primary' : 'text-slate-600 hover:bg-slate-50',
                             )}
                         >
@@ -135,7 +135,7 @@ export function ProviderUavSelectField({
                                         setOpen(false);
                                     }}
                                     className={cn(
-                                        'flex w-full cursor-pointer items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
+                                        'flex w-full cursor-pointer items-start justify-between gap-2 rounded-control px-2.5 py-2 text-left transition-colors',
                                         isChosen ? 'bg-uav-red-light/70' : 'hover:bg-slate-50',
                                     )}
                                 >

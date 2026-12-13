@@ -158,11 +158,6 @@ export function ProviderVerificationWorkflowCard({
                     <h2 className="m-0 text-sm font-semibold text-on-surface">
                         {t('adminCommerce.marketplace.providers.workflowTitle')}
                     </h2>
-                    {!compact && (
-                        <p className="m-0 mt-0.5 text-xs text-muted">
-                            {t('adminCommerce.marketplace.providers.workflowSubtitle')}
-                        </p>
-                    )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     {activeStatus && (

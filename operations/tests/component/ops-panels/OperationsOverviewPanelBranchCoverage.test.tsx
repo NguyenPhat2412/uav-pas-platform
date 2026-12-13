@@ -26,7 +26,7 @@ vi.mock('@/components/layout/AppShell', () => ({
 }));
 
 const state = {
-    auth: {user: {id: 1} as unknown, isAuthenticated: true, isLoading: false},
+    auth: {user: {id: 1} as unknown, isAuthenticated: true, isLoading: false, can: () => true},
     overview: {summary: undefined as {availableUavs?: number} | undefined, missions: undefined as {totalMissions?: number; inProgressMissions?: number; pendingMissions?: number} | undefined, error: false},
     fleet: {data: undefined as {uavs: Array<{status: string}>} | undefined},
     orders: {data: undefined as Array<{status: string; requestedDate?: string | null}> | undefined},
@@ -48,7 +48,7 @@ import HomePage from '@/components/dashboard/OperationsOverviewPanel';
 describe('OperationsOverviewPanel branch coverage', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        state.auth = {user: {id: 1}, isAuthenticated: true, isLoading: false};
+        state.auth = {user: {id: 1}, isAuthenticated: true, isLoading: false, can: () => true};
         state.overview = {summary: undefined, missions: undefined, error: false};
         state.fleet = {data: undefined};
         state.orders = {data: undefined};

@@ -120,11 +120,11 @@ export function ProviderOrderCard({
     const pilotErrorId = `pilot-error-${mission.id}`;
 
     return (
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-2xs">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold whitespace-nowrap text-slate-800">
+                        <span className="rounded-badge bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold whitespace-nowrap text-slate-800">
                             {t('opsMarketplace.orders.card.code', {code: mission.code || mission.id})}
                         </span>
                         <span className="rounded-full bg-uav-red-light px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-primary">
@@ -164,7 +164,7 @@ export function ProviderOrderCard({
 
             {/* Khu vực Chọn UAV 2 dòng + Kỹ sư (cho tab Chờ nhận & Chờ bay) */}
             {showAssignment && (
-                <div className="mt-4 grid grid-cols-1 items-start gap-3 rounded-xl bg-slate-50 p-3.5 sm:grid-cols-2">
+                <div className="mt-4 grid grid-cols-1 items-start gap-3 rounded-panel bg-slate-50 p-3.5 sm:grid-cols-2">
                     <div className="grid gap-1 text-xs font-semibold text-slate-700">
                         <span>
                             {t('opsMarketplace.orders.card.selectUav')}
@@ -240,7 +240,7 @@ export function ProviderOrderCard({
 
             {/* Ô nhập lý do từ chối */}
             {tab === 'PENDING_ACCEPT' && canDecline && rejecting && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-panel border border-rose-200 bg-rose-50/60 p-3">
                     <input
                         className="h-10 flex-1 rounded-control border border-rose-200 bg-white px-3 text-xs text-slate-900"
                         value={rejectReason}
@@ -306,7 +306,7 @@ export function ProviderOrderCard({
 
             {/* Tab Đã bàn giao */}
             {tab === 'DELIVERED' && mission.completionNote && (
-                <div className="mt-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                <div className="mt-3 rounded-panel bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
                     <strong>{t('opsMarketplace.orders.card.handoverNote')}:</strong> {mission.completionNote}
                 </div>
             )}

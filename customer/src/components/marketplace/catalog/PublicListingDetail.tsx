@@ -89,6 +89,8 @@ export function PublicListingDetail({slug}: { slug: string }) {
                                         <img
                                             src={photo.src}
                                             alt={photo.alt}
+                                            loading="eager"
+                                            decoding="async"
                                             onError={() => setImgFailed(true)}
                                             className="h-full w-full object-cover"
                                         />

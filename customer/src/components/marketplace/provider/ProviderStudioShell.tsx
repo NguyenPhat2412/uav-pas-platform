@@ -29,7 +29,6 @@ export function ProviderStudioShell({
     children,
 }: {
     title: string;
-    subtitle?: string;
     children: ReactNode;
 }) {
     const pathname = usePathname();
@@ -68,8 +67,9 @@ export function ProviderStudioShell({
 
                         {profile?.slug && profile.verificationStatus === 'VERIFIED' && (
                             <Link
-                                href={`/providers/${profile.slug}`}
+                                href="/services"
                                 target="_blank"
+                                rel="noopener noreferrer"
                                 className="inline-flex h-9 items-center gap-1.5 rounded-control border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 hover:border-primary hover:text-primary"
                             >
                                 Xem gian hàng công khai

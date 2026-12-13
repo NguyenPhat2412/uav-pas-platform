@@ -14,6 +14,7 @@ import {Alert, Button} from '@/components/ui';
 import {extractActionableError} from '@/forms/marketplace-forms';
 import {useMissions} from '@/hooks/useCustomerMissions';
 import {useCustomerProjects, useProjectActions} from '@/hooks/useCustomerProjects';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {ApiError} from '@/lib/api';
 import {formatShortDate} from '@/lib/format';
 import {resolveEntityCoverImage} from '@/lib/marketplace/cover-resolver';
@@ -35,6 +36,7 @@ function CustomerProjectsView() {
     const paramProjectId = Number(searchParams.get('project') || '');
 
     const [search, setSearch] = useState('');
+    const debouncedSearch = useDebouncedValue(search, 250);
     const [page, setPage] = useState(0);
     const [selectedId, setSelectedId] = useState<number | null>(
         Number.isFinite(paramProjectId) && paramProjectId > 0 ? paramProjectId : null,
@@ -44,7 +46,7 @@ function CustomerProjectsView() {
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
 
-    const projectsQuery = useCustomerProjects(page, search, 20);
+    const projectsQuery = useCustomerProjects(page, debouncedSearch, 20);
     const actions = useProjectActions();
     const projects = projectsQuery.data?.content ?? [];
     const activeProject = projects.find(p => p.id === selectedId) ?? projects[0] ?? null;
@@ -73,9 +75,8 @@ function CustomerProjectsView() {
     return (
         <div className="flex flex-1 flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-card p-4">
-                <div className="min-w-0 space-y-0.5">
+                <div className="min-w-0">
                     <h1 className="m-0 truncate text-xl font-bold text-slate-900">{t('marketplaceShop.projectsTitle')}</h1>
-                    <p className="m-0 text-xs text-slate-500">{t('marketplaceShop.projectsSubtitle')}</p>
                 </div>
                 <Button type="button" leftIcon={<Plus size={16}/>} onClick={openCreate} className="min-h-11 whitespace-nowrap">
                     {t('marketplaceShop.newProjectBtn')}
@@ -164,6 +165,7 @@ function CustomerProjectsView() {
                                                 src={thumbSrc}
                                                 alt={proj.name}
                                                 loading="lazy"
+                                                decoding="async"
                                                 className="h-full w-full object-cover"
                                             />
                                             {proj.areaGeoJson && (

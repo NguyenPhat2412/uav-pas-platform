@@ -102,7 +102,7 @@ export function CustomerNavSidebar({
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('customer-brand', brandLabel)}
                     >
-                        <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-rose-100 bg-white p-0.5 shadow-xs">
+                        <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-control border border-rose-100 bg-white p-0.5 shadow-xs">
                             <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="h-[26px] w-[26px] object-contain"/>
                         </span>
                         {!railCollapsed && (
@@ -116,7 +116,7 @@ export function CustomerNavSidebar({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="hidden h-7 w-7 shrink-0 rounded-lg border-[#ab2523]/20 bg-[#ab2523]/5 p-0 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 hover:text-[#ab2523] lg:inline-flex"
+                        className="hidden h-7 w-7 shrink-0 rounded-control border-[#ab2523]/20 bg-[#ab2523]/5 p-0 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 hover:text-[#ab2523] lg:inline-flex"
                         onClick={toggleCollapsed}
                         aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
                         aria-keyshortcuts="Control+B Meta+B"
@@ -129,7 +129,7 @@ export function CustomerNavSidebar({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="rail-close inline-flex h-8 w-8 shrink-0 rounded-lg border-border p-0 text-slate-600 hover:bg-slate-100 lg:hidden"
+                        className="rail-close inline-flex h-8 w-8 shrink-0 rounded-control border-border p-0 text-slate-600 hover:bg-slate-100 lg:hidden"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >

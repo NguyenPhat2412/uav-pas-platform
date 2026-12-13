@@ -53,14 +53,13 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
                         {t('marketplaceShop.trainingAudienceHint', {audience: meta.audience})}
                     </p>
                 ) : (
-                    <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
                         <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{meta.title}</h1>
-                        <p className="text-sm text-muted">
-                            {meta.subtitle}
-                            {courses.length > 0 && (
-                                <> · <strong className="text-foreground">{t('marketplaceShop.trainingCompletedSummary', {completed, total: courses.length})}</strong></>
-                            )}
-                        </p>
+                        {courses.length > 0 && (
+                            <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-semibold text-foreground tabular-nums">
+                                {t('marketplaceShop.trainingCompletedSummary', {completed, total: courses.length})}
+                            </span>
+                        )}
                     </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
@@ -183,7 +182,7 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
                 {course.coverUrl ? (
                     // Signed storage URLs change on every request, so next/image optimisation would not help.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={course.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+                    <img src={course.coverUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                 ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500">
                         <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden />

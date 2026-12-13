@@ -22,7 +22,7 @@ import type {WeatherProviderSettings, WeatherProviderType} from '@/types/weather
 
 /**
  * Weather source for flight-safety checks: Open-Meteo (no key) or OpenWeatherMap with a key the
- * server seals with AES-256-GCM, the forecast cache lifetime and whether NO_GO blocks a take-off.
+ * server encrypts at rest, the forecast cache lifetime and whether NO_GO blocks a take-off.
  */
 export function WeatherProviderSettingsSection() {
     const {can, permissionsReady} = useAuth();

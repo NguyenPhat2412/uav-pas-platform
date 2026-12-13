@@ -4,7 +4,7 @@ import {useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {PackageCheck, RefreshCw, ShieldAlert} from 'lucide-react';
-import {Button} from '@/components/ui';
+import {Alert, Button} from '@/components/ui';
 import {matchPilot, ProviderOrderCard} from '@/components/marketplace/provider/ProviderOrderCard';
 import {handoverNoteFieldId} from '@/components/marketplace/provider/ProviderOrderInFlightSection';
 import {ProviderOrderTabsBar} from '@/components/marketplace/provider/ProviderOrderTabsBar';
@@ -236,17 +236,17 @@ export function ProviderOrdersView() {
                 <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {[1, 2, 3, 4].map(n => (
-                            <div key={n} className="h-14 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-14 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
                     <div className="space-y-4">
                         {[1, 2].map(n => (
-                            <div key={n} className="h-52 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-52 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
                 </div>
             ) : !profile && orders.length === 0 && uavs.length === 0 ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
                     <PackageCheck size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
@@ -262,7 +262,7 @@ export function ProviderOrdersView() {
                     </Link>
                 </div>
             ) : ordersQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(ordersQuery.error, t('opsMarketplace.common.retry'))}
@@ -278,13 +278,13 @@ export function ProviderOrdersView() {
                     <ProviderOrderTabsBar activeTab={activeTab} counts={counts} onSelect={setActiveTab}/>
 
                     {errorMsg && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                        <Alert variant="error" className="py-3 text-xs font-semibold">
                             {errorMsg}
-                        </div>
+                        </Alert>
                     )}
 
                     {filteredOrders.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                        <div className="rounded-panel border border-dashed border-slate-300 bg-white p-10 text-center">
                             <PackageCheck size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
                             <p className="m-0 mt-2 text-sm text-slate-500">{t('opsMarketplace.orders.empty')}</p>
                         </div>

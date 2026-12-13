@@ -110,6 +110,7 @@ function ServiceDialog({service, onClose, onSaved}: { service: ServiceOffering |
             {fieldErrors?.[key] && <span className="mt-1 block text-xs font-normal text-danger">{fieldErrors[key]}</span>}</label>;
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        if (save.isPending) return;
         try {
             const payload = toServiceOfferingPayload(draft, service?.id);
             await save.mutateAsync(payload);

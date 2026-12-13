@@ -13,6 +13,7 @@ import {
     useSupportSummary,
     useSupportThreads,
 } from '@/hooks/useAdminSupport';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import type {SupportThreadStatus} from '@/types/support.types';
@@ -46,11 +47,12 @@ export function SupportInboxWorkspace() {
 
     const {wsConnected, typingByThread, notifyAdminTyping} = useAdminSupportRealtime(allowed);
     const summaryQuery = useSupportSummary(allowed);
+    const debouncedSearch = useDebouncedValue(search, 250);
     const threadsQuery = useSupportThreads({
         status: statusTab === 'ALL' || statusTab === 'UNREAD' ? '' : statusTab,
         unreadOnly: statusTab === 'UNREAD',
         topic: topic || undefined,
-        q: search.trim() || undefined,
+        q: debouncedSearch.trim() || undefined,
         page,
         size: 20,
     }, allowed);
@@ -83,12 +85,9 @@ export function SupportInboxWorkspace() {
                                 : 'bg-amber-50 text-amber-800 ring-amber-200',
                         )}>
                             <span className={cn('h-2 w-2 rounded-full', wsConnected ? 'animate-pulse bg-primary' : 'bg-amber-500')}/>
-                            {wsConnected ? 'Trực tuyến · WebSocket thời gian thực' : 'Đang đồng bộ dự phòng'}
+                            {wsConnected ? 'Trực tuyến · Cập nhật tức thì' : 'Đang đồng bộ dự phòng'}
                         </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                        Tiếp nhận hội thoại trực tiếp từ Cổng Khách hàng, Trang chủ & Biểu mẫu liên hệ với độ trễ thời gian thực.
-                    </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <Button size="sm" variant="outline" onClick={handleRefresh}
@@ -190,7 +189,7 @@ export function SupportInboxWorkspace() {
                         <span>Danh sách hội thoại ({threadsQuery.data?.totalElements ?? 0})</span>
                         <span className="inline-flex items-center gap-1 font-medium text-slate-500">
                             <Radio size={12} className={cn(wsConnected ? 'text-primary' : 'text-slate-400')}/>
-                            {wsConnected ? 'Đẩy tức thì (WS)' : 'Tự động làm mới'}
+                            {wsConnected ? 'Cập nhật tức thì' : 'Tự động làm mới'}
                         </span>
                     </div>
 

@@ -139,6 +139,7 @@ export function UavPanel() {
         {openCreate && can('UAV_CREATE') &&
             <form noValidate className="space-y-4 rounded-panel border border-border bg-slate-50 p-4" onSubmit={async event => {
                 event.preventDefault();
+                if (create.isPending) return;
                 try {
                     await create.mutateAsync(toUavCreatePayload(form));
                     setForm(emptyUavCreateDraft());
@@ -172,7 +173,7 @@ export function UavPanel() {
                                                                                                           manufacturer: e.target.value
                                                                                                       })}/></div>
                 </div>
-                <div className="mt-6 flex flex-wrap justify-end"><Button size="sm" type="submit" disabled={!canSubmitUavCreate(form)} isLoading={create.isPending}>{t('opsAssets.uav.create')}</Button></div>
+                <div className="mt-6 flex flex-wrap justify-end"><Button size="sm" type="submit" disabled={create.isPending || !canSubmitUavCreate(form)} isLoading={create.isPending}>{t('opsAssets.uav.create')}</Button></div>
                 {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}</form>}
         <QueryState query={query}><DataTable label={t('opsAssets.uav.tableLabel')} data={rows} columns={columns} filters={[{
             column: 'status',

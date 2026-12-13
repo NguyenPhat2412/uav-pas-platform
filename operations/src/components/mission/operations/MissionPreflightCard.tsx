@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {CheckCircle2, ClipboardCheck} from 'lucide-react';
-import {Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Textarea} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea} from '@/components/ui';
 import {useMissionMutations, useMissionPreflight} from '@/hooks/useOperationsMissions';
 import {formatDate} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
@@ -122,11 +122,11 @@ export function MissionPreflightCard({
                         <ClipboardCheck size={18} className="text-primary" aria-hidden="true" />
                         {t('capabilities.preflight.title')}
                     </CardTitle>
-                    <CardDescription className="mt-1 text-xs text-muted">
-                        {data?.recorded && data.signedByUsername && data.signedAt
-                            ? t('capabilities.preflight.signedMeta', {user: data.signedByUsername, time: formatDate(data.signedAt)})
-                            : t('capabilities.preflight.subtitle')}
-                    </CardDescription>
+                    {data?.recorded && data.signedByUsername && data.signedAt && (
+                        <p className="m-0 mt-1 text-xs text-muted">
+                            {t('capabilities.preflight.signedMeta', {user: data.signedByUsername, time: formatDate(data.signedAt)})}
+                        </p>
+                    )}
                 </div>
                 <Badge
                     variant="outline"

@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {CheckCircle2, PlaneTakeoff, Plus, RefreshCw, ShieldAlert, Users, Wrench} from 'lucide-react';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
+import {Alert, Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderPilotCard} from '@/components/marketplace/provider/ProviderPilotCard';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
@@ -38,6 +38,7 @@ export function ProviderPilotsView() {
     const pilotsQuery = useProviderPilots(true);
     const fleetQuery = useMyProviderFleet(true);
     const {createPilot, updatePilot, deletePilot} = useProviderPilotActions();
+    const isMutating = createPilot.isPending || updatePilot.isPending || deletePilot.isPending;
 
     const [filter, setFilter] = useState<'ALL' | 'READY' | 'FLYING' | 'MAINTENANCE'>('ALL');
     const [showForm, setShowForm] = useState(false);
@@ -89,6 +90,7 @@ export function ProviderPilotsView() {
 
     const handleSavePilot = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (createPilot.isPending || updatePilot.isPending) return;
         setErrorMsg('');
         if (!pilotForm.fullName.trim()) return;
         if (!pilotForm.licenseNumber?.trim()) {
@@ -119,6 +121,7 @@ export function ProviderPilotsView() {
     };
 
     const handleStatusChange = async (pilot: ProviderPilot, status: ProviderPilotStatus) => {
+        if (updatePilot.isPending) return;
         setErrorMsg('');
         try {
             await updatePilot.mutateAsync({id: pilot.id, payload: {status}});
@@ -128,6 +131,7 @@ export function ProviderPilotsView() {
     };
 
     const handleDelete = async (id: number) => {
+        if (deletePilot.isPending) return;
         if (!(await confirmDialog({description: t('opsMarketplace.common.deleteConfirm'), confirmLabel: t('opsMarketplace.common.delete'), cancelLabel: t('opsMarketplace.common.cancel')}))) return;
         setErrorMsg('');
         try {
@@ -147,17 +151,17 @@ export function ProviderPilotsView() {
                 <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {[1, 2, 3, 4].map(n => (
-                            <div key={n} className="h-16 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-16 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {[1, 2, 3].map(n => (
-                            <div key={n} className="h-44 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-44 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
                 </div>
             ) : !profile && pilots.length === 0 && uavs.length === 0 ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
                     <Users size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
@@ -173,7 +177,7 @@ export function ProviderPilotsView() {
                     </Link>
                 </div>
             ) : pilotsQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(pilotsQuery.error, t('opsMarketplace.common.retry'))}
@@ -203,7 +207,7 @@ export function ProviderPilotsView() {
                                         role="tab"
                                         aria-selected={active}
                                         onClick={() => setFilter(item.key)}
-                                        className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
+                                        className={`flex min-h-14 items-center justify-between gap-2 rounded-control border px-3.5 py-2.5 text-left transition-colors ${
                                             active
                                                 ? 'border-primary bg-uav-red-light text-primary'
                                                 : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
@@ -230,15 +234,15 @@ export function ProviderPilotsView() {
                     </div>
 
                     {errorMsg && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                        <Alert variant="error" className="py-3 text-xs font-semibold">
                             {errorMsg}
-                        </div>
+                        </Alert>
                     )}
 
                     {showForm && (
                         <form
                             onSubmit={handleSavePilot}
-                            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
+                            className="space-y-4 rounded-panel border border-slate-200 bg-white p-5"
                         >
                             <h2 className="m-0 text-base font-semibold text-slate-900">
                                 {editingPilotId != null
@@ -356,7 +360,7 @@ export function ProviderPilotsView() {
 
                     {/* Lưới thẻ icon trạng thái Kỹ sư điều khiển */}
                     {filteredPilots.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                        <div className="rounded-panel border border-dashed border-slate-300 bg-white p-8 text-center">
                             <Users size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
                             <p className="m-0 mt-2 text-sm text-slate-600">{t('opsMarketplace.fleet.pilots.empty')}</p>
                             <Button type="button" className="mt-4" onClick={openAdd}>
@@ -370,6 +374,7 @@ export function ProviderPilotsView() {
                                 <ProviderPilotCard
                                     key={pilot.id}
                                     pilot={pilot}
+                                    disabled={isMutating}
                                     onStatusChange={status => void handleStatusChange(pilot, status)}
                                     onEdit={() => openEdit(pilot)}
                                     onDelete={() => void handleDelete(pilot.id)}

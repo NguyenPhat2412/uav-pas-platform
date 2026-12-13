@@ -22,7 +22,7 @@ export function EmptyState({title, detail, action}: {
     );
 }
 
-export function LoadingRows() {
+function LoadingRows() {
     const {t} = useI18n();
     return <div role="status" aria-label={t('opsShared.state.loadingData')} className="space-y-3 p-5"><span className="sr-only">{t('opsShared.state.loadingData')}</span>{[0, 1, 2, 3, 4].map(i =>
         <div key={i} className="h-9 animate-pulse rounded-panel bg-slate-100"/>)}</div>;

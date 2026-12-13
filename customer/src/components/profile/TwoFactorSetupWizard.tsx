@@ -61,12 +61,14 @@ export function TwoFactorSetupWizard({
                                     alt="Mã QR Google Authenticator"
                                     width={148}
                                     height={148}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="rounded-control border border-slate-200 bg-white p-2"
                                 />
                             )}
                             <div className="flex-1 space-y-2 text-xs">
                                 <p className="m-0 font-bold text-slate-900">Quét mã QR bằng ứng dụng xác thực</p>
-                                <p className="m-0 text-slate-600">Hoặc nhập khóa Base32:</p>
+                                <p className="m-0 text-slate-600">Hoặc nhập mã khóa thủ công:</p>
                                 {setupState.secret && (
                                     <div className="flex flex-wrap items-center gap-2">
                                         <code className="rounded-control border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs font-bold tracking-wider text-primary">

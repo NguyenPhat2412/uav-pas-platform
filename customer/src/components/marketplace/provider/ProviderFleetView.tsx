@@ -27,6 +27,7 @@ export default function ProviderFleetView() {
 
     const handleCreateUav = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (registerUav.isPending) return;
         setErrorMsg('');
         if (!uavForm.model.trim() || !uavForm.serialNumber.trim()) {
             setErrorMsg('Vui lòng nhập đầy đủ Model và Số Serial của tàu bay UAV.');
@@ -46,6 +47,7 @@ export default function ProviderFleetView() {
 
     const handleCreateEquipment = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (registerEquipment.isPending) return;
         setErrorMsg('');
         if (!eqForm.name.trim()) {
             setErrorMsg('Vui lòng nhập tên cảm biến hoặc phụ kiện.');
@@ -59,7 +61,7 @@ export default function ProviderFleetView() {
             });
             setEqForm(initialEquipmentForm());
         } catch (err) {
-            setErrorMsg(extractActionableError(err, 'Không thể đăng ký thiết bị / payload.'));
+            setErrorMsg(extractActionableError(err, 'Không thể đăng ký thiết bị hoặc cảm biến.'));
         }
     };
 
@@ -80,19 +82,19 @@ export default function ProviderFleetView() {
             ) : (
                 <div className="mx-auto max-w-6xl space-y-6">
                     {errorMsg && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-danger" role="alert">
+                        <div className="rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-danger" role="alert">
                             {errorMsg}
                         </div>
                     )}
 
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+                        <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5">
                             <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
                                 <Plane size={18} className="text-primary" aria-hidden="true"/>
                                 Tàu bay UAV sở hữu ({uavs.length})
                             </h2>
 
-                            <form onSubmit={handleCreateUav} className="grid grid-cols-1 items-end gap-2.5 rounded-xl bg-slate-50 p-3.5 sm:grid-cols-3">
+                            <form onSubmit={handleCreateUav} className="grid grid-cols-1 items-end gap-2.5 rounded-control bg-slate-50 p-3.5 sm:grid-cols-3">
                                 <label className="grid gap-1 text-xs font-bold text-slate-700">
                                     <span>Model tàu bay<RequiredMark/></span>
                                     <input required aria-label="Model tàu bay UAV" className={INPUT_CLASS} value={uavForm.model} onChange={e => setUavForm(s => ({...s, model: e.target.value}))} placeholder="VD: Matrice 350"/>
@@ -130,13 +132,13 @@ export default function ProviderFleetView() {
                             )}
                         </section>
 
-                        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+                        <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5">
                             <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
                                 <Cpu size={18} className="text-slate-700" aria-hidden="true"/>
-                                Cảm biến, Payload & Phụ kiện ({equipment.length})
+                                Cảm biến & Thiết bị chuyên dụng ({equipment.length})
                             </h2>
 
-                            <form onSubmit={handleCreateEquipment} className="grid grid-cols-1 items-end gap-2.5 rounded-xl bg-slate-50 p-3.5 sm:grid-cols-2">
+                            <form onSubmit={handleCreateEquipment} className="grid grid-cols-1 items-end gap-2.5 rounded-control bg-slate-50 p-3.5 sm:grid-cols-2">
                                 <label className="grid gap-1 text-xs font-bold text-slate-700">
                                     <span>Tên cảm biến / phụ kiện<RequiredMark/></span>
                                     <input required aria-label="Tên cảm biến hoặc phụ kiện" className={INPUT_CLASS} value={eqForm.name} onChange={e => setEqForm(s => ({...s, name: e.target.value}))} placeholder="VD: Zenmuse L2 LiDAR"/>
@@ -165,7 +167,7 @@ export default function ProviderFleetView() {
                             </form>
 
                             {equipment.length === 0 ? (
-                                <p className="m-0 text-xs text-slate-500">Chưa có payload hoặc phụ kiện nào.</p>
+                                <p className="m-0 text-xs text-slate-500">Chưa có thiết bị hoặc phụ kiện nào.</p>
                             ) : (
                                 <ul className="m-0 list-none divide-y divide-slate-100 p-0">
                                     {equipment.map(eq => (

@@ -214,7 +214,7 @@ export function OperationsSupportQuickDock({hideLauncher = false}: { hideLaunche
                                         <div key={msg.clientKey ?? msg.id} className={cn('flex flex-col', isAdmin ? 'items-end' : 'items-start')}>
                                             <span className="mb-0.5 text-[10px] text-slate-400">{msg.senderName} · {formatOpsSupportTime(msg.createdAt)}</span>
                                             <div className={cn(
-                                                'max-w-[86%] rounded-xl px-3 py-1.5 text-xs leading-relaxed whitespace-pre-wrap transition-opacity',
+                                                'max-w-[86%] rounded-overlay px-3 py-1.5 text-xs leading-relaxed whitespace-pre-wrap transition-opacity',
                                                 isAdmin ? 'bg-primary text-primary-foreground' : 'border border-slate-200 bg-white text-slate-800',
                                                 msg.deliveryStatus === 'sending' && 'opacity-70',
                                             )}>

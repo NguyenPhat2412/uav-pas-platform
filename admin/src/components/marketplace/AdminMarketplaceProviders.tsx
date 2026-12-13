@@ -20,6 +20,7 @@ import {
     useModerateProviderDocument,
 } from '@/hooks/useAdminMarketplace';
 import {usePlatformSettings} from '@/hooks/useSettings';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {validateProviderModerationInput} from '@/forms/admin-marketplace-form';
 import {computeProviderDocumentChecklist} from '@/forms/provider-verification-checklist';
 import {useAuth} from '@/providers/AuthContext';
@@ -49,7 +50,8 @@ export function AdminMarketplaceProviders() {
     const [rowError, setRowError] = useState<{id: number; text: string} | null>(null);
     const [viewer, setViewer] = useState<{providerId: number; docId: number} | null>(null);
 
-    const query = useAdminProviders(status, keyword, page);
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
+    const query = useAdminProviders(status, debouncedKeyword, page);
     const settingsQuery = usePlatformSettings();
     const moderate = useModerateProvider();
     const moderateDoc = useModerateProviderDocument();
@@ -119,9 +121,6 @@ export function AdminMarketplaceProviders() {
                                 <ShieldCheck size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span className="truncate">{t('adminCommerce.marketplace.providers.pageTitle')}</span>
                             </CardTitle>
-                            <p className="m-0 mt-1 text-xs text-muted">
-                                {t('adminCommerce.marketplace.providers.subtitle')}
-                            </p>
                         </div>
                         <label className="relative w-full sm:w-64">
                             <span className="sr-only">{t('adminCommerce.marketplace.providers.searchAria')}</span>

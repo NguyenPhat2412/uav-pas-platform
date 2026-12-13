@@ -85,7 +85,7 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
 
                 <div className="flex flex-wrap items-center gap-2.5">
                     {(missionInvoice || mission.quotedSubtotalVnd != null) && (
-                        <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-right">
+                        <div className="rounded-control border border-slate-200 bg-white px-3.5 py-2 text-right tabular-nums">
                             <span className="block text-xs font-bold uppercase text-slate-400">
                                 {missionInvoice ? `Hóa đơn ${missionInvoice.code}` : 'Tạm tính'}
                             </span>
@@ -123,7 +123,7 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                     {ESCROW_STEPS.map(item => {
                         const done = activeStep >= item.step && escrowStatus !== 'REFUNDED';
                         return (
-                            <li key={item.step} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${done ? 'border-slate-800 bg-white text-slate-900' : 'border-slate-200/80 bg-white/70 text-slate-500'}`}>
+                            <li key={item.step} className={`flex items-center gap-2 rounded-control border px-3 py-2 text-xs font-bold ${done ? 'border-slate-800 bg-white text-slate-900' : 'border-slate-200/80 bg-white/70 text-slate-500'}`}>
                                 <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black tabular-nums ${done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'}`}>
                                     {done ? '✓' : item.step}
                                 </span>
@@ -147,14 +147,14 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
             )}
 
             {escrowStatus === 'DISPUTED' && (
-                <div className="mt-3 flex items-start gap-2 rounded-panel border border-primary/25 bg-uav-red-light/60 px-3.5 py-2.5 text-xs text-slate-900" role="status">
+                <div className="mt-3 flex items-start gap-2 rounded-panel border border-primary/25 bg-uav-red-light/60 px-3.5 py-2.5 text-xs text-slate-900 tabular-nums" role="status">
                     <AlertTriangle size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
                     <span><strong>Đang khóa ký quỹ:</strong> {formatVndCompact(missionInvoice?.amount)} đang chờ xác nhận nghiệm thu.</span>
                 </div>
             )}
 
             {escrowStatus === 'REFUNDED' && (
-                <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-danger" role="status">
+                <div className="mt-3 flex items-center gap-2 rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-danger" role="status">
                     <RefreshCcw size={14} className="shrink-0" aria-hidden="true"/>
                     <span>Nhiệm vụ đã hủy hoặc từ chối — khoản Ký quỹ đã được ghi nhận hoàn trả vào sổ đối soát.</span>
                 </div>

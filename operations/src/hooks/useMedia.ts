@@ -7,7 +7,6 @@ import {useOperationMutation} from '@/hooks/useOperationMutation';
 import {mediaService} from '@/api/media.api';
 import type {MediaUploadOptions} from '@/types/media-upload.types';
 import {mediaKeys} from '@/hooks/media-query-keys';
-import type {ExifMetadata} from '@/types/mission.types';
 
 // Signed URLs expire; refresh well before a typical 15-minute validity window.
 const SIGNED_URL_STALE_MS = 4 * 60 * 1000;
@@ -48,22 +47,6 @@ export function useMediaDownloadUrls(mediaIds: number[]) {
 /** A fresh signed URL on demand, e.g. when the user clicks "download". */
 export function useMediaDownloadLink(options?: MutationOptions<{ url: string; expiresInSeconds: number }, number>) {
     return useMutation({...options, mutationFn: (mediaId: number) => mediaService.downloadUrl(mediaId)});
-}
-
-/**
- * Capture metadata read in the browser from a signed URL (EXIF, GPS and DJI XMP gimbal tags).
- * Needs the storage bucket to allow cross-origin reads; resolves null when the file carries none.
- */
-export function useImageExif(url: string, mediaId: number) {
-    const {user} = useAuth();
-    return useQuery({
-        queryKey: mediaKeys.exif(user?.id, mediaId),
-        queryFn: async () => {
-            const exifr = (await import('exifr')).default;
-            return (await exifr.parse(url, {tiff: true, exif: true, gps: true, xmp: true})) as ExifMetadata | undefined ?? null;
-        },
-        staleTime: Infinity,
-    });
 }
 
 export type MediaUploadInput = MediaUploadOptions & { file: File };

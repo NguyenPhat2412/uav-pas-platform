@@ -7,6 +7,7 @@ import {Pagination} from '@/components/data/Pagination';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input, Select, Textarea} from '@/components/ui';
 import {useAdminI18nMutations, useAdminI18nNamespaces, useAdminTranslations} from '@/hooks/useAdminI18n';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {useI18n} from '@/providers/I18nContext';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {toast} from '@/providers/ToastContext';
@@ -42,8 +43,9 @@ function TranslationsWorkspace() {
     const [editor, setEditor] = useState<DraftEditorState | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
     const namespacesQuery = useAdminI18nNamespaces();
-    const listQuery = useAdminTranslations({namespace, keyword, page, size: 20});
+    const listQuery = useAdminTranslations({namespace, keyword: debouncedKeyword, page, size: 20});
     const {upsert, remove} = useAdminI18nMutations();
 
     const namespaces = namespacesQuery.data ?? [];
@@ -79,7 +81,7 @@ function TranslationsWorkspace() {
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!editor) return;
+        if (!editor || upsert.isPending) return;
         const key = editor.translationKey.trim();
         if (!key || !key.includes('.')) {
             setErrorMsg('Khóa ngôn ngữ cần có định dạng phân cấp (ví dụ: publicSite.hero.title).');
@@ -97,7 +99,7 @@ function TranslationsWorkspace() {
                     ja: editor.ja,
                 },
             });
-            toast.success('Đã lưu bản dịch đa ngôn ngữ vào PostgreSQL và làm mới API cache.');
+            toast.success('Đã lưu bản dịch và cập nhật hệ thống.');
             setEditor(null);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Không thể lưu bản dịch.');
@@ -150,7 +152,7 @@ function TranslationsWorkspace() {
                     <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-slate-200 px-5 py-3.5">
                         <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900">
                             <Languages size={17} className="text-primary" aria-hidden="true"/>
-                            {editor.isNew ? 'Tạo khóa đa ngôn ngữ mới trong Database' : `Chỉnh sửa: ${editor.translationKey}`}
+                            {editor.isNew ? 'Tạo khóa đa ngôn ngữ mới' : `Chỉnh sửa: ${editor.translationKey}`}
                         </CardTitle>
                         <Button type="button" size="sm" variant="outline" onClick={() => setEditor(null)}>
                             Đóng
@@ -160,7 +162,7 @@ function TranslationsWorkspace() {
                         <form onSubmit={e => void handleSave(e)} className="space-y-4">
                             {errorMsg && <Alert variant="error">{errorMsg}</Alert>}
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                                <FormField id="i18n-key" label="Khóa ngôn ngữ (Dot-key)" required className="sm:col-span-2">
+                                <FormField id="i18n-key" label="Mã khóa ngôn ngữ" required className="sm:col-span-2">
                                     <Input
                                         id="i18n-key"
                                         value={editor.translationKey}
@@ -169,7 +171,7 @@ function TranslationsWorkspace() {
                                         className="h-10 font-mono text-xs"
                                     />
                                 </FormField>
-                                <FormField id="i18n-ns" label="Phân vùng (Namespace)" optional>
+                                <FormField id="i18n-ns" label="Phân vùng" optional>
                                     <Input
                                         id="i18n-ns"
                                         value={editor.namespace}
@@ -212,7 +214,7 @@ function TranslationsWorkspace() {
                                     {t('common.cancel')}
                                 </Button>
                                 <Button type="submit" size="sm" isLoading={upsert.isPending} leftIcon={<Save size={15} aria-hidden="true"/>}>
-                                    Lưu vào Database & Cập nhật API
+                                    Lưu bản dịch
                                 </Button>
                             </div>
                         </form>

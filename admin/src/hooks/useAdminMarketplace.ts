@@ -3,6 +3,7 @@
 import {useEffect, useState} from 'react';
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {adminMarketplaceApi} from '@/api/marketplace.api';
+import {QUIET} from '@/lib/query';
 import {adminRealtimeClient} from '@/lib/realtime-ws';
 import {useAuth} from '@/providers/AuthContext';
 import {toast} from '@/providers/ToastContext';
@@ -73,6 +74,7 @@ export function useModerateProvider() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, payload}: { id: number; payload: ProviderModerationInput }) =>
             adminMarketplaceApi.moderateProvider(id, payload),
         onSettled: () => {
@@ -86,6 +88,7 @@ export function useModerateProviderDocument() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({
             providerId,
             docId,
@@ -210,6 +213,7 @@ export function useModerateListing() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, payload}: { id: number; payload: ListingModerationInput }) =>
             adminMarketplaceApi.moderateListing(id, payload),
         onSettled: () => {
@@ -233,6 +237,7 @@ export function useManualDispatchOrder() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({missionId, payload}: { missionId: number; payload: ManualDispatchInput }) =>
             adminMarketplaceApi.dispatchManual(missionId, payload),
         onSettled: () => {
@@ -248,6 +253,7 @@ export function useAutoDispatchOrder() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({missionId, payload}: { missionId: number; payload?: AutoDispatchInput }) =>
             adminMarketplaceApi.dispatchAuto(missionId, payload),
         onSettled: () => {
@@ -295,6 +301,7 @@ export function useCancelMarketplaceOrder() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, reason}: { id: number; reason: string }) =>
             adminMarketplaceApi.cancelOrder(id, reason),
         onSettled: (_data, _err, vars) => {
@@ -321,6 +328,7 @@ export function useProcessPayout() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, payload}: { id: number; payload: PayoutProcessInput }) =>
             adminMarketplaceApi.processPayout(id, payload),
         onSettled: () => void qc.invalidateQueries({queryKey: ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'payouts']}),
@@ -383,6 +391,7 @@ export function useCancelAdminProjectSubscription() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({projectId, subscriptionId}: { projectId: number; subscriptionId: number }) =>
             adminMarketplaceApi.cancelProjectSubscription(projectId, subscriptionId),
         onSettled: (_data, _err, vars) => {

@@ -123,6 +123,7 @@ export function MarketplaceListingCard({
                                 src={photo.src}
                                 alt={cleanTitle}
                                 loading="lazy"
+                                decoding="async"
                                 onError={() => setImgFailed(true)}
                                 className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 motion-reduce:transition-none"
                             />

@@ -157,6 +157,7 @@ function CreateKeyDialog({uavs, onClose, onCreated}: {
     return <Modal title={t('adminPlatform.deviceKeys.createTitle')} onClose={onClose}>
         <form noValidate className="space-y-4" onSubmit={event => {
             event.preventDefault();
+            if (create.isPending) return;
             if (canSubmitDeviceKeyCreate(draft)) {
                 create.mutate(toDeviceKeyCreatePayload(draft));
             }

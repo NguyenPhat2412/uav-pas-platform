@@ -139,6 +139,7 @@ export function StationPanel() {
                             className="space-y-4"
                             onSubmit={async event => {
                                 event.preventDefault();
+                                if (create.isPending) return;
                                 try {
                                     await create.mutateAsync(toStationPayload(form));
                                     setForm(emptyStationDraft());
@@ -149,7 +150,7 @@ export function StationPanel() {
                         >
                             <StationFormFields idPrefix="station" draft={form} errors={createFieldErrors} onChange={setForm} showPlaceholders/>
                             <div className="mt-6 flex flex-wrap justify-end">
-                                <Button size="sm" type="submit" disabled={!canSubmitStation(form)} isLoading={create.isPending}>
+                                <Button size="sm" type="submit" disabled={create.isPending || !canSubmitStation(form)} isLoading={create.isPending}>
                                     {t('opsAssets.station.create')}
                                 </Button>
                             </div>

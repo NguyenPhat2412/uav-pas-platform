@@ -10,7 +10,7 @@ import {
     ShieldAlert,
     Star,
 } from 'lucide-react';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
+import {Alert, Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderOnboardingAreaStep} from '@/components/marketplace/provider/ProviderOnboardingAreaStep';
 import {ProviderOnboardingDocumentsStep} from '@/components/marketplace/provider/ProviderOnboardingDocumentsStep';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
@@ -41,12 +41,12 @@ export function ProviderOnboardingView() {
         >
             {profileQuery.isLoading ? (
                 <div className="mx-auto max-w-4xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
-                    <div className="h-24 animate-pulse rounded-2xl bg-slate-200/70"/>
-                    <div className="h-14 animate-pulse rounded-2xl bg-slate-200/70"/>
-                    <div className="h-72 animate-pulse rounded-2xl bg-slate-200/70"/>
+                    <div className="h-24 animate-pulse rounded-panel bg-slate-200/70"/>
+                    <div className="h-14 animate-pulse rounded-panel bg-slate-200/70"/>
+                    <div className="h-72 animate-pulse rounded-panel bg-slate-200/70"/>
                 </div>
             ) : profileQuery.isError ? (
-                <div className="mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-2xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(profileQuery.error, t('opsMarketplace.common.loading'))}
@@ -133,10 +133,10 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
 
     return (
         <div className="mx-auto max-w-4xl space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-white p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                     <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control ${
                             status === 'VERIFIED'
                                 ? 'bg-slate-900 text-white'
                                 : status === 'PENDING_REVIEW'
@@ -208,18 +208,18 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             />
 
             {savedBanner && (
-                <div className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-900" role="status">
+                <div className="rounded-panel border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-900" role="status">
                     {savedBanner}
                 </div>
             )}
             {errorMsg && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                <Alert variant="error" className="py-3 text-xs font-semibold">
                     {errorMsg}
-                </div>
+                </Alert>
             )}
 
             {step === 1 && (
-                <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 sm:p-6">
                     <div className="flex items-center gap-2">
                         <Building2 size={18} className="text-primary" aria-hidden="true"/>
                         <h2 className="m-0 text-base font-semibold text-slate-900">
@@ -351,7 +351,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             )}
 
             {step === 3 && (
-                <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                <section className="space-y-5 rounded-panel border border-slate-200 bg-white p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="m-0 text-base font-semibold text-slate-900">
                             {t('opsMarketplace.onboarding.review.title')}
@@ -391,7 +391,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                         ))}
                     </dl>
 
-                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
+                    <div className="space-y-2 rounded-panel border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
                         <div className="flex items-center justify-between gap-2">
                             <strong className="text-slate-900">{t('opsMarketplace.onboarding.review.requiredDocs')}</strong>
                             <span className="font-bold tabular-nums text-slate-900">{readiness.done}/{readiness.total}</span>
@@ -426,7 +426,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                     </div>
 
                     {awaitingReview ? (
-                        <div className="flex items-start gap-3 rounded-xl border border-slate-300 bg-slate-100 p-4 text-xs" role="status">
+                        <div className="flex items-start gap-3 rounded-panel border border-slate-300 bg-slate-100 p-4 text-xs" role="status">
                             <Clock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
                             <div>
                                 <strong className="block text-sm text-slate-900">
@@ -436,7 +436,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                             </div>
                         </div>
                     ) : status === 'VERIFIED' ? (
-                        <p className="m-0 rounded-xl border border-slate-300 bg-slate-100 p-4 text-xs font-semibold text-slate-900" role="status">
+                        <p className="m-0 rounded-panel border border-slate-300 bg-slate-100 p-4 text-xs font-semibold text-slate-900" role="status">
                             {t('opsMarketplace.onboarding.review.verified')}
                         </p>
                     ) : null}

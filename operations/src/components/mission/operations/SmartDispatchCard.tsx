@@ -7,7 +7,6 @@ import {
     Button,
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
 } from '@/components/ui';
@@ -59,9 +58,6 @@ export function SmartDispatchCard({
                         <Sparkles size={18} className="text-primary" aria-hidden="true" />
                         {t('capabilities.smartDispatch.title')}
                     </CardTitle>
-                    <CardDescription className="mt-1 text-xs text-muted">
-                        {t('capabilities.smartDispatch.subtitle')}
-                    </CardDescription>
                 </div>
                 {canWriteDispatch && plan.canAutoAssign && (
                     <Button

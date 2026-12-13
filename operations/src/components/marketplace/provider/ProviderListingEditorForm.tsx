@@ -39,7 +39,7 @@ export function ProviderListingEditorForm({
                 e.preventDefault();
                 onSave(true);
             }}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+            className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 sm:p-6"
         >
             <div className="flex items-center justify-between gap-2">
                 <h2 className="m-0 text-base font-semibold text-slate-900">

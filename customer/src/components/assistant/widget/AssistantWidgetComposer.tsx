@@ -104,7 +104,7 @@ export function AssistantWidgetComposer({
                     {pending.map((a) => (
                         <li key={a.id} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
                             {/* eslint-disable-next-line @next/next/no-img-element -- data URLs need no optimisation */}
-                            <img src={a.thumb} alt={a.name ?? ''} className="h-full w-full object-cover"/>
+                            <img src={a.thumb} alt={a.name ?? ''} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                             {a.kind === 'VIDEO_FRAME' && <Film size={11} className="absolute bottom-1 left-1 text-white drop-shadow" aria-hidden="true"/>}
                             <Button
                                 type="button" variant="ghost" size="sm"

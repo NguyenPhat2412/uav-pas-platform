@@ -88,7 +88,7 @@ export function ProviderDocumentReviewList({
                             </span>
                             {isManagedStorage && (
                                 <span className="rounded-badge border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-slate-700">
-                                    R2 / MinIO
+                                    Lưu trữ bảo mật
                                 </span>
                             )}
                         </div>

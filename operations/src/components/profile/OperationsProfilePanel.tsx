@@ -66,9 +66,6 @@ function OperationsProfileWorkspace() {
                 <h1 className="m-0 text-lg font-extrabold text-slate-900">
                     {t('publicSite.profileHub.opsTitle')}
                 </h1>
-                <p className="m-0 mt-1 text-xs text-slate-600">
-                    {t('publicSite.profileHub.opsSubtitle')}
-                </p>
             </div>
 
             <div className="border border-slate-200 bg-white">

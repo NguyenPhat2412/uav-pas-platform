@@ -9,7 +9,7 @@ import {
     ShieldAlert,
     Sparkles,
 } from 'lucide-react';
-import {Button} from '@/components/ui';
+import {Alert, Button} from '@/components/ui';
 import {ProviderListingEditorForm} from '@/components/marketplace/provider/ProviderListingEditorForm';
 import {ProviderListingGrid} from '@/components/marketplace/provider/ProviderListingGrid';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
@@ -107,7 +107,11 @@ export function ProviderListingsView() {
         setEditingId(item.id);
     };
 
+    const isSaving = createListing.isPending || createFromTemplate.isPending || updateListing.isPending;
+    const isMutating = isSaving || togglePause.isPending || deleteListing.isPending;
+
     const handleSave = async (submitForReview: boolean) => {
+        if (isSaving) return;
         setErrorMsg('');
         if (!form.title.trim() || !form.province.trim()) return;
         const trimmedCover = form.coverImageUrl?.trim() || undefined;
@@ -169,17 +173,17 @@ export function ProviderListingsView() {
                 <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         {[1, 2, 3].map(n => (
-                            <div key={n} className="h-28 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-28 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {[1, 2].map(n => (
-                            <div key={n} className="h-44 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-44 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
                 </div>
             ) : !profile ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
                     <Boxes size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
@@ -195,7 +199,7 @@ export function ProviderListingsView() {
                     </Link>
                 </div>
             ) : listingsQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(listingsQuery.error, t('opsMarketplace.common.retry'))}
@@ -208,7 +212,7 @@ export function ProviderListingsView() {
             ) : (
                 <div className="mx-auto max-w-6xl space-y-6">
                     {/* Khối 1: Mẫu dịch vụ chuẩn (/listings/from-template) */}
-                    <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+                    <section className="space-y-3 rounded-panel border border-slate-200 bg-white p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                                 <Sparkles size={18} className="text-primary" aria-hidden="true"/>
@@ -234,14 +238,14 @@ export function ProviderListingsView() {
                                 {templates.map(tpl => (
                                     <div
                                         key={tpl.id}
-                                        className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+                                        className="flex flex-col justify-between rounded-panel border border-slate-200 bg-slate-50/60 p-4"
                                     >
                                         <div className="space-y-1.5">
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-uav-red-light text-primary">
+                                                <span className="inline-flex h-9 w-9 items-center justify-center rounded-control bg-uav-red-light text-primary">
                                                     <Boxes size={18} aria-hidden="true"/>
                                                 </span>
-                                                <span className="rounded-md bg-white px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-600">
+                                                <span className="rounded-badge bg-white px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-600">
                                                     {displayLabel(tpl.code)}
                                                 </span>
                                             </div>
@@ -270,13 +274,13 @@ export function ProviderListingsView() {
                     </section>
 
                     {(errorMsg || togglePause.isError || deleteListing.isError) && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                        <Alert variant="error" className="py-3 text-xs font-semibold">
                             {errorMsg ||
                                 extractActionableError(
                                     togglePause.error ?? deleteListing.error,
                                     t('opsMarketplace.common.retry'),
                                 )}
-                        </div>
+                        </Alert>
                     )}
 
                     {/* Form Tạo từ mẫu / Sửa dịch vụ */}
@@ -299,9 +303,14 @@ export function ProviderListingsView() {
                     {/* Khối 2: Danh sách dịch vụ của tôi */}
                     <ProviderListingGrid
                         listings={listings}
+                        disabled={isMutating}
                         onEdit={openEdit}
-                        onTogglePause={id => togglePause.mutate(id)}
+                        onTogglePause={id => {
+                            if (togglePause.isPending) return;
+                            togglePause.mutate(id);
+                        }}
                         onDelete={id => void (async () => {
+                            if (deleteListing.isPending) return;
                             if (await confirmDialog({description: t('opsMarketplace.common.deleteConfirm'), confirmLabel: t('opsMarketplace.common.delete'), cancelLabel: t('opsMarketplace.common.cancel')})) deleteListing.mutate(id);
                         })()}
                     />

@@ -100,9 +100,6 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
                         <Landmark size={18} className="text-primary" aria-hidden="true"/>
                         Cổng Thanh toán Chuyển khoản VietQR (NAPAS 247) & Đối soát Webhook
                     </h3>
-                    <p className="m-0 text-xs leading-relaxed text-slate-500">
-                        Cấu hình tài khoản thụ hưởng sinh mã QR EMVCo tự động trên hóa đơn khách hàng và đường dẫn Webhook đối soát tức thì.
-                    </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={config.bankTransferConfigured ? 'success' : 'warning'} size="sm"
@@ -189,7 +186,7 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
 
                 <div className="flex flex-col items-center justify-center gap-2 rounded-panel border border-slate-200 bg-slate-50 p-4 text-center">
                     {qrDataUrl ? (
-                        // Generated EMVCo QR data URL preview.
+                        // Generated VietQR data URL preview.
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={qrDataUrl} alt="Mã VietQR mẫu" width={160} height={160} className="h-40 w-40 rounded-control border border-slate-200 bg-white p-2"/>
                     ) : (

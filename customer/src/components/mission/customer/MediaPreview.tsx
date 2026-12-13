@@ -41,7 +41,7 @@ export function MediaPreview({items}: { items: MissionMedia[] }) {
                                     aria-label={t('media.viewImage', {name: item.media.originalName})}
                                 >
                                     {url ? (
-                                        <img src={url} alt={item.media.originalName} loading="lazy" className="h-full w-full object-cover"/>
+                                        <img src={url} alt={item.media.originalName} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                                     ) : (
                                         <span>{urls[index]?.isError ? t('media.loadFailed') : t('media.loading')}</span>
                                     )}
@@ -76,6 +76,8 @@ export function MediaPreview({items}: { items: MissionMedia[] }) {
                             <img
                                 src={urls[active].data!.url}
                                 alt={images[active].media.originalName}
+                                loading="lazy"
+                                decoding="async"
                                 className="max-h-[calc(100dvh-140px)] max-w-full rounded-panel object-contain"
                                 onClick={event => event.stopPropagation()}
                             />

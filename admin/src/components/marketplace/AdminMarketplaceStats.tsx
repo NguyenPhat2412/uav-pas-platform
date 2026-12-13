@@ -109,7 +109,6 @@ export function AdminMarketplaceStats() {
                             <BarChart3 size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                             <span>{t('adminCommerce.marketplace.stats.pageTitle')}</span>
                         </CardTitle>
-                        <p className="m-0 mt-1 text-xs text-muted">{t('adminCommerce.marketplace.stats.subtitle')}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <span

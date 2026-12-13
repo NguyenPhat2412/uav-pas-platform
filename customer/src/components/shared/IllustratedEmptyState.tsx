@@ -29,6 +29,8 @@ export function IllustratedEmptyState({
                     <img
                         src={imageSrc}
                         alt={imageAlt}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                     />
                 </div>

@@ -176,7 +176,7 @@ export function CollapsedNavGroupTrigger({
             onMouseLeave={controller.hideFlyout}
             onBlur={controller.hideFlyout}
             className={cn(
-                'relative mx-auto flex h-10 w-10 items-center justify-center rounded-xl transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+                'relative mx-auto flex h-10 w-10 items-center justify-center rounded-control transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
                 active
                     ? 'bg-[#ab2523]/10 text-[#ab2523] shadow-2xs'
                     : isHovered
@@ -205,7 +205,7 @@ export function CollapsedNavFlyoutPortal({
             <div
                 role="tooltip"
                 style={{top: flyout.top, left: flyout.left}}
-                className="pointer-events-none fixed z-[1200] -translate-y-1/2 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_10px_24px_-6px_rgba(15,23,42,0.14)]"
+                className="pointer-events-none fixed z-[1200] -translate-y-1/2 whitespace-nowrap rounded-overlay border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_10px_24px_-6px_rgba(15,23,42,0.14)]"
             >
                 {flyout.label}
             </div>,
@@ -253,7 +253,7 @@ export function CollapsedNavFlyoutPortal({
                                     onNavigate?.();
                                 }}
                                 className={cn(
-                                    'group/flyout-item flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-1.5 text-[13.5px] leading-5 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+                                    'group/flyout-item flex items-center justify-between gap-2.5 rounded-control px-2.5 py-1.5 text-[13.5px] leading-5 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
                                     item.active
                                         ? 'bg-[#ab2523]/10 font-semibold text-[#ab2523]'
                                         : 'font-normal text-slate-700 hover:bg-slate-100 hover:text-slate-900',
