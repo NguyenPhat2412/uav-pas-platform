@@ -2,7 +2,7 @@
 import {type FormEvent, useEffect, useRef, useState} from 'react';
 import {displayLabel} from "@/lib/presentation";
 import {Button, Field, Panel} from "@/components/customer/CustomerUi";
-import {OptionalMark, PageSkeleton} from "@/components/ui";
+import {ModalDialog, OptionalMark, PageSkeleton} from "@/components/ui";
 import {ProfileQuickGrid} from '@/components/profile/ProfileQuickGrid';
 import {useAuth} from '@/providers/AuthContext';
 import {
@@ -111,7 +111,7 @@ function Profile() {
             <ProfileQuickGrid/>
             <div className="grid grid-cols-1 gap-px bg-slate-200 xl:grid-cols-[minmax(280px,0.95fr)_minmax(0,1.15fr)_minmax(0,1fr)] [&>*]:border-0">
                 <AvatarEditor name={profile?.fullName || user?.fullName || user?.username || ''}/>
-                <Panel title={t('profile.personalInfo')} className="h-full border-0" action={!draft && profile ?
+                <Panel title={t('profile.personalInfo')} className="h-full border-0" action={profile ?
                     <Button variant="secondary" onClick={() => edit(profile)}>{t('profile.edit')}</Button> : undefined}>
                 {!profile && !query.isError && <PageSkeleton label={t('profile.loading')} rows={2} className="p-0"/>}
                 {query.isError && (
@@ -122,90 +122,7 @@ function Profile() {
                         </Button>
                     </div>
                 )}
-                {draft ? (
-                    <form onSubmit={save} noValidate aria-label={t('profile.editLabel')}>
-                        {failure && (
-                            <div
-                                className="px-3.5 py-3 mb-5 rounded-panel bg-rose-50 text-danger text-[13px]"
-                                role="alert"
-                                tabIndex={-1}
-                                ref={message}
-                            >
-                                {failure.message}
-                            </div>
-                        )}
-                        {profile && profile.revision !== draft.revision && !failure && (
-                            <p className="px-3.5 py-3 mb-4 rounded-panel border border-border bg-slate-50 text-slate-800 text-[13px]" role="status">
-                                {t('profile.newerVersion')}
-                            </p>
-                        )}
-                        <fieldset disabled={busy} className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-0 p-0 m-0 disabled:opacity-65">
-                            <div className="grid gap-2 text-[13px] font-bold text-slate-900">
-                                <label htmlFor="profile-name">{t('profile.fullName')}<OptionalMark/></label>
-                                <input
-                                    id="profile-name"
-                                    ref={firstInput}
-                                    autoComplete="name"
-                                    value={draft.fields.fullName}
-                                    aria-invalid={!!errors.fullName}
-                                    aria-describedby={errors.fullName ? 'profile-name-error' : undefined}
-                                    onChange={e => setDraft({
-                                        ...draft,
-                                        fields: {
-                                            ...draft.fields,
-                                            fullName: e.target.value
-                                        }
-                                    })}
-                                    className={`w-full border rounded-control px-3 py-2.5 bg-card text-card-foreground text-base font-normal focus:outline-none focus:border-primary ${
-                                        errors.fullName ? 'border-danger' : 'border-border-input'
-                                    }`}
-                                />
-                                {errors.fullName && (
-                                    <p className="mt-1.5 mb-0 text-sm text-danger font-normal leading-normal" id="profile-name-error">
-                                        {errors.fullName}
-                                    </p>
-                                )}
-                            </div>
-                            <div>
-                                <Field
-                                    id="profile-phone"
-                                    label={t('profile.phone')}
-                                    type="tel"
-                                    autoComplete="tel"
-                                    required
-                                    value={draft.fields.phoneNumber}
-                                    aria-invalid={!!errors.phoneNumber}
-                                    aria-describedby={errors.phoneNumber ? 'profile-phone-error' : undefined}
-                                    onChange={e => setDraft({
-                                        ...draft,
-                                        fields: {...draft.fields, phoneNumber: e.target.value}
-                                    })}
-                                />
-                                {errors.phoneNumber && (
-                                    <p className="mt-1.5 mb-0 text-sm text-danger font-normal leading-normal" id="profile-phone-error">
-                                        {errors.phoneNumber}
-                                    </p>
-                                )}
-                            </div>
-                        </fieldset>
-                        {(failure?.kind === 'conflict' || failure?.kind === 'uncertain' || profile && profile.revision !== draft.revision) && (
-                            <Button type="button" variant="secondary" disabled={busy} onClick={() => void reload()}>
-                                {t('profile.loadLatest')}
-                            </Button>
-                        )}
-                        <div className="flex flex-wrap justify-end gap-3 mt-5">
-                            <Button type="button" variant="secondary" onClick={cancel} disabled={busy}>
-                                {t('profile.cancelEdit')}
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={busy || failure?.kind === 'conflict' || failure?.kind === 'uncertain' || !!profile && profile.revision !== draft.revision}
-                            >
-                                {update.isPending ? t('profile.saving') : t('profile.saveChanges')}
-                            </Button>
-                        </div>
-                    </form>
-                ) : profile && (
+                {profile && (
                     <dl className="profile-details grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                         <div>
                             <dt className="text-[13px] text-slate-500">{t('profile.fullName')}</dt>
@@ -222,6 +139,100 @@ function Profile() {
                     </dl>
                 )}
                 </Panel>
+                <ModalDialog
+                    open={Boolean(draft)}
+                    onClose={() => { if (!busy) cancel(); }}
+                    title={t('profile.personalInfo')}
+                    closeLabel={t('common.close')}
+                    maxWidth="md"
+                >
+                    {draft && (
+                        <form onSubmit={save} noValidate aria-label={t('profile.editLabel')}>
+                            {failure && (
+                                <div
+                                    className="px-3.5 py-3 mb-4 rounded-control bg-rose-50 text-danger text-[13px]"
+                                    role="alert"
+                                    tabIndex={-1}
+                                    ref={message}
+                                >
+                                    {failure.message}
+                                </div>
+                            )}
+                            {profile && profile.revision !== draft.revision && !failure && (
+                                <p className="px-3.5 py-3 mb-4 rounded-control border border-border bg-slate-50 text-slate-800 text-[13px]" role="status">
+                                    {t('profile.newerVersion')}
+                                </p>
+                            )}
+                            <fieldset disabled={busy} className="grid grid-cols-1 gap-4 border-0 p-0 m-0 disabled:opacity-65">
+                                <div className="grid gap-2 text-[13px] font-bold text-slate-900">
+                                    <label htmlFor="profile-name">{t('profile.fullName')}<OptionalMark/></label>
+                                    <input
+                                        id="profile-name"
+                                        ref={firstInput}
+                                        autoComplete="name"
+                                        value={draft.fields.fullName}
+                                        aria-invalid={!!errors.fullName}
+                                        aria-describedby={errors.fullName ? 'profile-name-error' : undefined}
+                                        onChange={e => setDraft({
+                                            ...draft,
+                                            fields: {
+                                                ...draft.fields,
+                                                fullName: e.target.value
+                                            }
+                                        })}
+                                        className={`w-full border rounded-control px-3 py-2.5 bg-card text-card-foreground text-base font-normal focus:outline-none focus:border-primary ${
+                                            errors.fullName ? 'border-danger' : 'border-border-input'
+                                        }`}
+                                    />
+                                    {errors.fullName && (
+                                        <p className="mt-1.5 mb-0 text-sm text-danger font-normal leading-normal" id="profile-name-error">
+                                            {errors.fullName}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <Field
+                                        id="profile-phone"
+                                        label={t('profile.phone')}
+                                        type="tel"
+                                        autoComplete="tel"
+                                        required
+                                        value={draft.fields.phoneNumber}
+                                        aria-invalid={!!errors.phoneNumber}
+                                        aria-describedby={errors.phoneNumber ? 'profile-phone-error' : undefined}
+                                        onChange={e => setDraft({
+                                            ...draft,
+                                            fields: {...draft.fields, phoneNumber: e.target.value}
+                                        })}
+                                    />
+                                    {errors.phoneNumber && (
+                                        <p className="mt-1.5 mb-0 text-sm text-danger font-normal leading-normal" id="profile-phone-error">
+                                            {errors.phoneNumber}
+                                        </p>
+                                    )}
+                                </div>
+                            </fieldset>
+                            {(failure?.kind === 'conflict' || failure?.kind === 'uncertain' || (profile && profile.revision !== draft.revision)) && (
+                                <div className="mt-4">
+                                    <Button type="button" variant="secondary" disabled={busy} onClick={() => void reload()}>
+                                        {t('profile.loadLatest')}
+                                    </Button>
+                                </div>
+                            )}
+                            <div className="flex flex-wrap justify-end gap-3 mt-5 pt-4 border-t border-slate-100">
+                                <Button type="button" variant="secondary" onClick={cancel} disabled={busy}>
+                                    {t('profile.cancelEdit')}
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={busy || failure?.kind === 'conflict' || failure?.kind === 'uncertain' || (!!profile && profile.revision !== draft.revision)}
+                                >
+                                    {update.isPending ? t('profile.saving') : t('profile.saveChanges')}
+                                </Button>
+                            </div>
+                        </form>
+                    )}
+                </ModalDialog>
                 <Panel title={t('profile.accountInfo')} className="h-full border-0">
                     <dl className="profile-details grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                         <div>

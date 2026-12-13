@@ -246,13 +246,23 @@ describe('Provider Studio views', () => {
         expect(screen.getByText(/Agras T40/)).toBeTruthy();
         expect(screen.getByText(/Pin T40/)).toBeTruthy();
 
-        const forms = document.querySelectorAll('form');
-        for (const f of Array.from(forms)) {
-            const inputs = f.querySelectorAll('input[type="text"], input:not([type])');
-            inputs.forEach((inp, idx) => fireEvent.change(inp, {target: {value: `VAL-${idx}`}}));
-            fireEvent.submit(f);
-        }
+        // Open UAV popup and submit
+        fireEvent.click(screen.getByRole('button', {name: /Thêm tàu bay/}));
+        const uavForm = document.querySelector('form')!;
+        uavForm.querySelectorAll('input[type="text"], input:not([type])').forEach((inp, idx) =>
+            fireEvent.change(inp, {target: {value: `UAV-${idx}`}}),
+        );
+        fireEvent.submit(uavForm);
         await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalled());
+
+        // Open Equipment popup and submit
+        fireEvent.click(screen.getByRole('button', {name: /Thêm thiết bị/}));
+        const eqForm = document.querySelector('form')!;
+        eqForm.querySelectorAll('input[type="text"], input:not([type])').forEach((inp, idx) =>
+            fireEvent.change(inp, {target: {value: `EQ-${idx}`}}),
+        );
+        fireEvent.submit(eqForm);
+        await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledTimes(2));
     });
 
     it('renders ProviderListingsView + ProviderListingForm, edits and toggles pause', async () => {

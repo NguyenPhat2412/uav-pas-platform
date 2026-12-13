@@ -390,6 +390,7 @@ describe('CustomerBillingPanel branch coverage', () => {
         bm.quotaQuery.data = {planCode: 'UNKNOWN', planName: 'Free', cycleEnd: '2026-12-31', concurrentUavsUsed: 0, concurrentUavsLimit: 1, flightHoursUsed: 10, flightHoursLimit: 100, flightHoursRemaining: 90};
         bm.plansQuery.data = [];
         render(<CustomerBillingPage />);
+        fireEvent.click(screen.getByRole('button', {name: 'plans.changePlan'}));
         expect(screen.getByText('billingPage.noPlans')).toBeTruthy();
     });
 });

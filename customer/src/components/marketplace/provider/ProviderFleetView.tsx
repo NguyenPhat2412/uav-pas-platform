@@ -4,7 +4,7 @@ import {useState} from 'react';
 import Link from 'next/link';
 import {Cpu, Plane, Plus} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
-import {OptionalMark, RequiredMark} from '@/components/ui';
+import {ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {useMyProviderFleet, useMyProviderProfile, useProviderFleetActions} from '@/hooks/useMarketplace';
 import {EQUIPMENT_CATEGORY_OPTIONS, extractActionableError, initialEquipmentForm, initialUavForm} from '@/forms/marketplace-forms';
@@ -18,12 +18,18 @@ export default function ProviderFleetView() {
     const fleetQuery = useMyProviderFleet(Boolean(profile));
     const {registerUav, registerEquipment} = useProviderFleetActions();
 
+    const [modalMode, setModalMode] = useState<'uav' | 'equipment' | null>(null);
     const [uavForm, setUavForm] = useState(initialUavForm);
     const [eqForm, setEqForm] = useState(initialEquipmentForm);
     const [errorMsg, setErrorMsg] = useState('');
 
     const uavs = fleetQuery.data?.uavs ?? [];
     const equipment = fleetQuery.data?.equipment ?? [];
+
+    const openModal = (mode: 'uav' | 'equipment') => {
+        setErrorMsg('');
+        setModalMode(mode);
+    };
 
     const handleCreateUav = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -40,6 +46,7 @@ export default function ProviderFleetView() {
                 manufacturer: uavForm.manufacturer.trim() || 'DJI Enterprise',
             });
             setUavForm(initialUavForm());
+            setModalMode(null);
         } catch (err) {
             setErrorMsg(extractActionableError(err, 'Không thể đăng ký tàu bay UAV (kiểm tra trùng số Serial).'));
         }
@@ -60,6 +67,7 @@ export default function ProviderFleetView() {
                 serialNumber: eqForm.serialNumber?.trim() || undefined,
             });
             setEqForm(initialEquipmentForm());
+            setModalMode(null);
         } catch (err) {
             setErrorMsg(extractActionableError(err, 'Không thể đăng ký thiết bị hoặc cảm biến.'));
         }
@@ -81,38 +89,18 @@ export default function ProviderFleetView() {
                 </div>
             ) : (
                 <div className="mx-auto max-w-6xl space-y-6">
-                    {errorMsg && (
-                        <div className="rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-danger" role="alert">
-                            {errorMsg}
-                        </div>
-                    )}
-
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                         <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5">
-                            <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
-                                <Plane size={18} className="text-primary" aria-hidden="true"/>
-                                Tàu bay UAV sở hữu ({uavs.length})
-                            </h2>
-
-                            <form onSubmit={handleCreateUav} className="grid grid-cols-1 items-end gap-2.5 rounded-control bg-slate-50 p-3.5 sm:grid-cols-3">
-                                <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                    <span>Model tàu bay<RequiredMark/></span>
-                                    <input required aria-label="Model tàu bay UAV" className={INPUT_CLASS} value={uavForm.model} onChange={e => setUavForm(s => ({...s, model: e.target.value}))} placeholder="VD: Matrice 350"/>
-                                </label>
-                                <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                    <span>Số Serial<RequiredMark/></span>
-                                    <input required aria-label="Số Serial tàu bay UAV" className={INPUT_CLASS} value={uavForm.serialNumber} onChange={e => setUavForm(s => ({...s, serialNumber: e.target.value}))} placeholder="Số Serial"/>
-                                </label>
-                                <div className="flex items-end gap-2">
-                                    <label className="grid flex-1 gap-1 text-xs font-bold text-slate-700">
-                                        <span>Hãng sản xuất<RequiredMark/></span>
-                                        <input required aria-label="Hãng sản xuất UAV" className={INPUT_CLASS} value={uavForm.manufacturer} onChange={e => setUavForm(s => ({...s, manufacturer: e.target.value}))} placeholder="Hãng SX"/>
-                                    </label>
-                                    <Button type="submit" disabled={registerUav.isPending} aria-label="Thêm tàu bay UAV">
-                                        <Plus size={14} aria-hidden="true"/>
-                                    </Button>
-                                </div>
-                            </form>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
+                                    <Plane size={18} className="text-primary" aria-hidden="true"/>
+                                    Tàu bay UAV sở hữu ({uavs.length})
+                                </h2>
+                                <Button type="button" onClick={() => openModal('uav')}>
+                                    <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
+                                    Thêm tàu bay
+                                </Button>
+                            </div>
 
                             {uavs.length === 0 ? (
                                 <p className="m-0 text-xs text-slate-500">Chưa có tàu bay UAV nào được đăng ký.</p>
@@ -133,38 +121,16 @@ export default function ProviderFleetView() {
                         </section>
 
                         <section className="space-y-4 rounded-panel border border-slate-200 bg-white p-5">
-                            <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
-                                <Cpu size={18} className="text-slate-700" aria-hidden="true"/>
-                                Cảm biến & Thiết bị chuyên dụng ({equipment.length})
-                            </h2>
-
-                            <form onSubmit={handleCreateEquipment} className="grid grid-cols-1 items-end gap-2.5 rounded-control bg-slate-50 p-3.5 sm:grid-cols-2">
-                                <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                    <span>Tên cảm biến / phụ kiện<RequiredMark/></span>
-                                    <input required aria-label="Tên cảm biến hoặc phụ kiện" className={INPUT_CLASS} value={eqForm.name} onChange={e => setEqForm(s => ({...s, name: e.target.value}))} placeholder="VD: Zenmuse L2 LiDAR"/>
-                                </label>
-                                <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                    <span>Nhóm thiết bị<RequiredMark/></span>
-                                    <select aria-label="Nhóm thiết bị" className={INPUT_CLASS} value={eqForm.type} onChange={e => setEqForm(s => ({...s, type: e.target.value as ProviderEquipmentCategory}))}>
-                                        {EQUIPMENT_CATEGORY_OPTIONS.map(opt => (
-                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                    <span>Số Serial<OptionalMark/></span>
-                                    <input aria-label="Số Serial thiết bị" className={INPUT_CLASS} value={eqForm.serialNumber ?? ''} onChange={e => setEqForm(s => ({...s, serialNumber: e.target.value}))} placeholder="Số Serial"/>
-                                </label>
-                                <div className="flex items-end gap-2">
-                                    <label className="grid flex-1 gap-1 text-xs font-bold text-slate-700">
-                                        <span>Số lượng<RequiredMark/></span>
-                                        <input type="number" min={1} aria-label="Số lượng thiết bị" className={INPUT_CLASS} value={eqForm.quantity} onChange={e => setEqForm(s => ({...s, quantity: Number(e.target.value)}))} placeholder="Số lượng"/>
-                                    </label>
-                                    <Button type="submit" disabled={registerEquipment.isPending} aria-label="Thêm thiết bị hoặc cảm biến">
-                                        <Plus size={14} aria-hidden="true"/>
-                                    </Button>
-                                </div>
-                            </form>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h2 className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
+                                    <Cpu size={18} className="text-slate-700" aria-hidden="true"/>
+                                    Cảm biến & Thiết bị chuyên dụng ({equipment.length})
+                                </h2>
+                                <Button type="button" variant="secondary" onClick={() => openModal('equipment')}>
+                                    <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
+                                    Thêm thiết bị
+                                </Button>
+                            </div>
 
                             {equipment.length === 0 ? (
                                 <p className="m-0 text-xs text-slate-500">Chưa có thiết bị hoặc phụ kiện nào.</p>
@@ -183,6 +149,70 @@ export default function ProviderFleetView() {
                             )}
                         </section>
                     </div>
+
+                    <ModalDialog
+                        open={modalMode === 'uav'}
+                        onClose={() => { if (!registerUav.isPending) setModalMode(null); }}
+                        title="Thêm tàu bay UAV"
+                        maxWidth="sm"
+                    >
+                        <form onSubmit={handleCreateUav} className="space-y-3.5">
+                            {errorMsg && <div className="rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-danger" role="alert">{errorMsg}</div>}
+                            <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                <span>Model tàu bay<RequiredMark/></span>
+                                <input required aria-label="Model tàu bay UAV" className={INPUT_CLASS} value={uavForm.model} onChange={e => setUavForm(s => ({...s, model: e.target.value}))} placeholder="VD: Matrice 350"/>
+                            </label>
+                            <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                <span>Số Serial<RequiredMark/></span>
+                                <input required aria-label="Số Serial tàu bay UAV" className={INPUT_CLASS} value={uavForm.serialNumber} onChange={e => setUavForm(s => ({...s, serialNumber: e.target.value}))} placeholder="Số Serial"/>
+                            </label>
+                            <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                <span>Hãng sản xuất<RequiredMark/></span>
+                                <input required aria-label="Hãng sản xuất UAV" className={INPUT_CLASS} value={uavForm.manufacturer} onChange={e => setUavForm(s => ({...s, manufacturer: e.target.value}))} placeholder="Hãng SX"/>
+                            </label>
+                            <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-3">
+                                <Button type="button" variant="secondary" disabled={registerUav.isPending} onClick={() => setModalMode(null)}>Huỷ</Button>
+                                <Button type="submit" disabled={registerUav.isPending} aria-label="Thêm tàu bay UAV">Lưu tàu bay</Button>
+                            </div>
+                        </form>
+                    </ModalDialog>
+
+                    <ModalDialog
+                        open={modalMode === 'equipment'}
+                        onClose={() => { if (!registerEquipment.isPending) setModalMode(null); }}
+                        title="Thêm cảm biến & thiết bị"
+                        maxWidth="sm"
+                    >
+                        <form onSubmit={handleCreateEquipment} className="space-y-3.5">
+                            {errorMsg && <div className="rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-danger" role="alert">{errorMsg}</div>}
+                            <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                <span>Tên cảm biến / phụ kiện<RequiredMark/></span>
+                                <input required aria-label="Tên cảm biến hoặc phụ kiện" className={INPUT_CLASS} value={eqForm.name} onChange={e => setEqForm(s => ({...s, name: e.target.value}))} placeholder="VD: Zenmuse L2 LiDAR"/>
+                            </label>
+                            <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                <span>Nhóm thiết bị<RequiredMark/></span>
+                                <select aria-label="Nhóm thiết bị" className={INPUT_CLASS} value={eqForm.type} onChange={e => setEqForm(s => ({...s, type: e.target.value as ProviderEquipmentCategory}))}>
+                                    {EQUIPMENT_CATEGORY_OPTIONS.map(opt => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                    <span>Số Serial<OptionalMark/></span>
+                                    <input aria-label="Số Serial thiết bị" className={INPUT_CLASS} value={eqForm.serialNumber ?? ''} onChange={e => setEqForm(s => ({...s, serialNumber: e.target.value}))} placeholder="Số Serial"/>
+                                </label>
+                                <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                    <span>Số lượng<RequiredMark/></span>
+                                    <input type="number" min={1} aria-label="Số lượng thiết bị" className={INPUT_CLASS} value={eqForm.quantity} onChange={e => setEqForm(s => ({...s, quantity: Number(e.target.value)}))} placeholder="Số lượng"/>
+                                </label>
+                            </div>
+                            <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-3">
+                                <Button type="button" variant="secondary" disabled={registerEquipment.isPending} onClick={() => setModalMode(null)}>Huỷ</Button>
+                                <Button type="submit" disabled={registerEquipment.isPending} aria-label="Thêm thiết bị hoặc cảm biến">Lưu thiết bị</Button>
+                            </div>
+                        </form>
+                    </ModalDialog>
                 </div>
             )}
         </ProviderStudioShell>

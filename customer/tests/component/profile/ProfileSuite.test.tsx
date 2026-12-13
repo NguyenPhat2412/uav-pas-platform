@@ -203,6 +203,7 @@ describe('CustomerProfilePage, AvatarEditor, PasswordChangeCard', () => {
 
     it('submits password change and allows signing in again', async () => {
         const {rerender} = render(<PasswordChangeCard />);
+        fireEvent.click(screen.getByRole('button', {name: /admin\.profile\.password\.submit/}));
         fireEvent.change(document.getElementById('password-current')!, {target: {value: 'OldPass123!'}});
         fireEvent.change(document.getElementById('password-new')!, {target: {value: 'NewPass123!'}});
         fireEvent.change(document.getElementById('password-confirm')!, {target: {value: 'NewPass123!'}});

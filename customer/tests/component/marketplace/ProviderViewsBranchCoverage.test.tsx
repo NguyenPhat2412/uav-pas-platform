@@ -439,6 +439,7 @@ describe('Provider views branch coverage', () => {
             data: {availableBalanceVnd: 1_000_000, escrowHeldVnd: 0, pendingPayoutVnd: 0, totalWithdrawnVnd: 0, totalEarnedVnd: 1_000_000, platformFeeRate: 0.1, bankName: '', bankAccountNumber: ''},
         };
         const r2 = render(<ProviderWalletView />);
+        fireEvent.click(screen.getByRole('button', {name: /Tạo lệnh rút tiền/}));
         fireEvent.submit(document.querySelector('form')!);
         expect(screen.getByRole('alert').textContent).toContain('tài khoản ngân hàng');
         r2.unmount();
@@ -449,6 +450,7 @@ describe('Provider views branch coverage', () => {
             data: {availableBalanceVnd: 2_000_000, escrowHeldVnd: 500_000, pendingPayoutVnd: 0, totalWithdrawnVnd: 0, totalEarnedVnd: 2_500_000, platformFeeRate: 0.1, bankName: 'MB', bankAccountNumber: '123456', bankAccountHolder: 'SKY'},
         };
         render(<ProviderWalletView />);
+        fireEvent.click(screen.getByRole('button', {name: /Tạo lệnh rút tiền/}));
         const amtInput = screen.getByLabelText('Số tiền rút (VNĐ)');
         const noteInput = screen.getByLabelText('Ghi chú đối soát');
         const form = document.querySelector('form')!;

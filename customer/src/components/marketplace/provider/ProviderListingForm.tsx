@@ -3,7 +3,7 @@
 import type {Dispatch, SetStateAction} from 'react';
 import {Button} from '@/components/customer/CustomerUi';
 import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
-import {OptionalMark, RequiredMark} from '@/components/ui';
+import {ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
 import {LISTING_TYPE_OPTIONS, PRICING_MODEL_OPTIONS} from '@/forms/marketplace-forms';
 import {missionTypes} from '@/forms/mission-form';
 import {displayLabel} from '@/lib/presentation';
@@ -31,18 +31,16 @@ export function ProviderListingForm({
     onClose: () => void;
 }) {
     return (
+        <ModalDialog
+            open
+            onClose={() => { if (!isSaving) onClose(); }}
+            title={editingId === 'new' ? 'Đăng dịch vụ / thiết bị mới lên sàn' : 'Cập nhật tin đăng'}
+            maxWidth="3xl"
+        >
         <form
             onSubmit={e => { e.preventDefault(); onSave(true); }}
-            className="space-y-4 rounded-panel border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+            className="space-y-4"
         >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h2 className="m-0 text-base font-extrabold text-slate-900">
-                    {editingId === 'new' ? 'Đăng dịch vụ / thiết bị mới lên sàn' : 'Cập nhật tin đăng'}
-                </h2>
-                <button type="button" onClick={onClose} className="text-xs font-bold text-slate-500 hover:text-slate-900">
-                    Đóng
-                </button>
-            </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <label className="grid gap-1.5 text-xs font-bold text-slate-700 sm:col-span-2">
@@ -140,5 +138,6 @@ export function ProviderListingForm({
                 <Button type="submit" disabled={isSaving}>Lưu & Gửi duyệt hiển thị</Button>
             </div>
         </form>
+        </ModalDialog>
     );
 }

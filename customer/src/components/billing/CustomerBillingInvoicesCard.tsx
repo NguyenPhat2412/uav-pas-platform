@@ -20,6 +20,7 @@ export interface CustomerBillingInvoicesCardProps {
     awaitingTransferHint: string;
     downloadingInvoiceId: number | null;
     sendingEmailInvoiceId?: number | null;
+    onSelectInvoice?: (invoice: Invoice) => void;
     onPay: (invoice: Invoice) => void;
     onDownloadReceipt: (id: number, code: string) => void;
     onSendEmail?: (id: number) => void;
@@ -36,6 +37,7 @@ export function CustomerBillingInvoicesCard({
     awaitingTransferHint,
     downloadingInvoiceId,
     sendingEmailInvoiceId = null,
+    onSelectInvoice,
     onPay,
     onDownloadReceipt,
     onSendEmail,
@@ -84,7 +86,19 @@ export function CustomerBillingInvoicesCard({
                                 key={inv.id}
                                 className={`border-b border-slate-100 transition-colors hover:bg-slate-50 ${highlightedInvoiceId === inv.id ? 'uav-realtime-flash' : ''}`}
                             >
-                                <td className="whitespace-nowrap px-4 py-4 align-middle font-extrabold tabular-nums text-slate-900 sm:px-5">{inv.code}</td>
+                                <td className="whitespace-nowrap px-4 py-4 align-middle font-extrabold tabular-nums text-slate-900 sm:px-5">
+                                    {onSelectInvoice ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => onSelectInvoice(inv)}
+                                            className="cursor-pointer font-extrabold text-primary hover:underline"
+                                        >
+                                            {inv.code}
+                                        </button>
+                                    ) : (
+                                        inv.code
+                                    )}
+                                </td>
                                 <td className="min-w-[180px] max-w-[280px] px-4 py-4 align-middle text-xs leading-relaxed text-slate-700 sm:px-5">
                                     {inv.missionTitle ?? (inv.planName ? planName(inv.planName) : inv.notes ?? '—')}
                                 </td>

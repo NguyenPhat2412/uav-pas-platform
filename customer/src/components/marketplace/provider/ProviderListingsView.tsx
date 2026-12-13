@@ -109,12 +109,10 @@ export default function ProviderListingsView() {
                         <span className="text-xs font-semibold text-slate-600">
                             Tổng cộng <strong className="text-slate-900">{listings.length}</strong> tin đăng của bạn
                         </span>
-                        {editingId === null && (
-                            <Button onClick={openCreate}>
-                                <Plus size={15} className="mr-1 inline" aria-hidden="true"/>
-                                Tạo tin đăng dịch vụ / cho thuê mới
-                            </Button>
-                        )}
+                        <Button onClick={openCreate}>
+                            <Plus size={15} className="mr-1 inline" aria-hidden="true"/>
+                            Tạo tin đăng dịch vụ / cho thuê mới
+                        </Button>
                     </div>
 
                     {(errorMsg || togglePause.isError) && (

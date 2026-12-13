@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import {Gavel, Send} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
-import {OptionalMark, RequiredMark} from '@/components/ui';
+import {ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
 import {
     extractActionableError,
     formatVndCompact,
@@ -77,71 +77,76 @@ export function ProviderRfqSection({
                                     Gửi phương án thực hiện
                                 </Button>
                             </div>
-
-                            {biddingMissionId === rfq.id && (
-                                <form onSubmit={handleBidSubmit} className="grid grid-cols-1 gap-3 rounded-control bg-slate-50 p-4 sm:grid-cols-3">
-                                    <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                        <span>Giá trọn gói đề xuất (VNĐ)<RequiredMark/></span>
-                                        <input
-                                            required
-                                            type="number"
-                                            min={50000}
-                                            step={50000}
-                                            value={bidForm.proposedPriceVnd}
-                                            onChange={e =>
-                                                setBidForm(s => ({...s, proposedPriceVnd: Number(e.target.value)}))
-                                            }
-                                            className="h-9 rounded-control border border-slate-300 bg-white px-3 text-xs"
-                                        />
-                                    </label>
-                                    <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                        <span>Thời gian bàn giao (giờ)<OptionalMark/></span>
-                                        <input
-                                            type="number"
-                                            min={1}
-                                            value={bidForm.estimatedDeliveryHours ?? 24}
-                                            onChange={e =>
-                                                setBidForm(s => ({...s, estimatedDeliveryHours: Number(e.target.value)}))
-                                            }
-                                            className="h-9 rounded-control border border-slate-300 bg-white px-3 text-xs"
-                                        />
-                                    </label>
-                                    <label className="grid gap-1 text-xs font-bold text-slate-700">
-                                        <span>Dòng máy bay dự kiến<OptionalMark/></span>
-                                        <input
-                                            value={bidForm.proposedUavModel ?? ''}
-                                            onChange={e =>
-                                                setBidForm(s => ({...s, proposedUavModel: e.target.value}))
-                                            }
-                                            placeholder="VD: DJI Matrice 350"
-                                            className="h-9 rounded-control border border-slate-300 bg-white px-3 text-xs"
-                                        />
-                                    </label>
-                                    <label className="grid gap-1 text-xs font-bold text-slate-700 sm:col-span-3">
-                                        <span>Phương án thực hiện & Cam kết kỹ thuật<RequiredMark/></span>
-                                        <input
-                                            required
-                                            value={bidForm.proposalNote}
-                                            onChange={e => setBidForm(s => ({...s, proposalNote: e.target.value}))}
-                                            placeholder="Nêu rõ độ phân giải, thiết bị mang theo và đầu ra dữ liệu bàn giao..."
-                                            className="h-9 rounded-control border border-slate-300 bg-white px-3 text-xs"
-                                        />
-                                    </label>
-                                    <div className="flex justify-end gap-2 sm:col-span-3">
-                                        <Button type="button" variant="secondary" onClick={() => setBiddingMissionId(null)}>
-                                            Huỷ
-                                        </Button>
-                                        <Button type="submit" disabled={isSubmitting}>
-                                            <Send size={13} className="mr-1 inline" aria-hidden="true"/>
-                                            Gửi phương án
-                                        </Button>
-                                    </div>
-                                </form>
-                            )}
                         </article>
                     ))}
                 </div>
             )}
+
+            <ModalDialog
+                open={biddingMissionId !== null}
+                onClose={() => { if (!isSubmitting) setBiddingMissionId(null); }}
+                title="Gửi phương án thực hiện"
+                maxWidth="lg"
+            >
+                <form onSubmit={handleBidSubmit} className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                    <label className="grid gap-1 text-xs font-bold text-slate-700">
+                        <span>Giá trọn gói đề xuất (VNĐ)<RequiredMark/></span>
+                        <input
+                            required
+                            type="number"
+                            min={50000}
+                            step={50000}
+                            value={bidForm.proposedPriceVnd}
+                            onChange={e =>
+                                setBidForm(s => ({...s, proposedPriceVnd: Number(e.target.value)}))
+                            }
+                            className="h-10 rounded-control border border-slate-300 bg-white px-3 text-xs tabular-nums"
+                        />
+                    </label>
+                    <label className="grid gap-1 text-xs font-bold text-slate-700">
+                        <span>Thời gian bàn giao (giờ)<OptionalMark/></span>
+                        <input
+                            type="number"
+                            min={1}
+                            value={bidForm.estimatedDeliveryHours ?? 24}
+                            onChange={e =>
+                                setBidForm(s => ({...s, estimatedDeliveryHours: Number(e.target.value)}))
+                            }
+                            className="h-10 rounded-control border border-slate-300 bg-white px-3 text-xs tabular-nums"
+                        />
+                    </label>
+                    <label className="grid gap-1 text-xs font-bold text-slate-700">
+                        <span>Dòng máy bay dự kiến<OptionalMark/></span>
+                        <input
+                            value={bidForm.proposedUavModel ?? ''}
+                            onChange={e =>
+                                setBidForm(s => ({...s, proposedUavModel: e.target.value}))
+                            }
+                            placeholder="VD: DJI Matrice 350"
+                            className="h-10 rounded-control border border-slate-300 bg-white px-3 text-xs"
+                        />
+                    </label>
+                    <label className="grid gap-1 text-xs font-bold text-slate-700 sm:col-span-3">
+                        <span>Phương án thực hiện & Cam kết kỹ thuật<RequiredMark/></span>
+                        <input
+                            required
+                            value={bidForm.proposalNote}
+                            onChange={e => setBidForm(s => ({...s, proposalNote: e.target.value}))}
+                            placeholder="Nêu rõ độ phân giải, thiết bị mang theo và đầu ra dữ liệu bàn giao..."
+                            className="h-10 rounded-control border border-slate-300 bg-white px-3 text-xs"
+                        />
+                    </label>
+                    <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-3">
+                        <Button type="button" variant="secondary" disabled={isSubmitting} onClick={() => setBiddingMissionId(null)}>
+                            Huỷ
+                        </Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            <Send size={13} className="mr-1 inline" aria-hidden="true"/>
+                            Gửi phương án
+                        </Button>
+                    </div>
+                </form>
+            </ModalDialog>
 
             {myBids.length > 0 && (
                 <section className="rounded-panel border border-slate-200 bg-white p-5">
