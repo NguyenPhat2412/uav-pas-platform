@@ -144,6 +144,8 @@ export function ProviderDocumentsSection({
     };
 
     const openDocument = async (doc: ProviderDocument, fallbackHref: string | null) => {
+        onError('');
+        setRowError(doc.documentType, '');
         if (!doc.mediaAssetId) {
             if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
             return;
@@ -327,7 +329,7 @@ export function ProviderDocumentsSection({
                                                 onClick={() => void openDocument(doc, href)}
                                                 aria-label={`Xem ${doc.title}`}
                                                 title={`Xem ${doc.title}`}
-                                                className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary"
+                                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-foreground"
                                             >
                                                 <Eye size={14} aria-hidden="true"/>
                                             </button>

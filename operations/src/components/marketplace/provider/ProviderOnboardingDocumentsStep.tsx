@@ -133,6 +133,7 @@ export function ProviderOnboardingDocumentsStep({
     };
 
     const openDocument = async (doc: ProviderDocument, fallbackHref: string | null) => {
+        setRowError(doc.documentType, '');
         if (!doc.mediaAssetId) {
             if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
             return;

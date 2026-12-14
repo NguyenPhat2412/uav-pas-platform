@@ -97,7 +97,6 @@ public class ProviderDocumentMediaServiceImpl implements ProviderDocumentMediaSe
     }
 
     @Override
-    @Transactional(readOnly = true)
     public SignedMediaUrlResponse downloadUrl(Long documentId, String username) {
         ProviderProfile provider = requireOwnedProvider(username);
         ProviderDocument doc =

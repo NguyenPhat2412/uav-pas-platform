@@ -204,4 +204,17 @@ class ProviderDocumentMediaServiceTest {
         assertEquals("MEDIA_ACCESS_DENIED", ex.getCode());
         verifyNoInteractions(mediaService);
     }
+
+    @Test
+    void downloadUrlIsNotReadOnlyTransactionSoAuditInsertSucceeds() throws NoSuchMethodException {
+        var method =
+                ProviderDocumentMediaServiceImpl.class.getMethod(
+                        "downloadUrl", Long.class, String.class);
+        var tx =
+                method.getAnnotation(
+                        org.springframework.transaction.annotation.Transactional.class);
+        assertTrue(
+                tx == null || !tx.readOnly(),
+                "downloadUrl delegates to mediaService.downloadUrl which inserts an audit_logs row");
+    }
 }

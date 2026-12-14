@@ -188,18 +188,38 @@ export function escrowStatusLabel(status?: EscrowStatus | null): string {
 
 const RAW_CODE_RE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:\s*:.*)?$/;
 const TECHNICAL_ERROR_RE =
-    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|org\.|java\.|com\.)/i;
+    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|PSQLException|org\.|java\.|com\.|An internal server error|Internal Server Error)/i;
 const ENUM_PAREN_RE = /\s*\((?:VERIFIED|PENDING_REVIEW|REJECTED|SUSPENDED|DRAFT|PUBLISHED|PAUSED|APPROVED|PENDING|IN_FLIGHT|IN_PROGRESS)\)/g;
+const KNOWN_BACKEND_ERRORS_VI: Record<string, string> = {
+    'An internal server error occurred. Please try again later': 'Hệ thống tạm thời gặp sự cố. Vui lòng thử lại sau ít phút.',
+    'You do not have permission to access this resource': 'Bạn không có quyền truy cập nội dung này.',
+    'The requested endpoint or resource does not exist.': 'Không tìm thấy tài nguyên yêu cầu.',
+    'The requested resource was not found': 'Không tìm thấy tài nguyên yêu cầu.',
+    'The resource changed while you were editing it. Reload and try again.': 'Dữ liệu vừa thay đổi. Vui lòng tải lại trang và thử lại.',
+    'Malformed or unreadable request payload.': 'Dữ liệu gửi lên không đúng định dạng.',
+    'Authentication required': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    'Media upload is not confirmed': 'Tệp tải lên chưa hoàn tất xác nhận. Vui lòng tải lên lại.',
+    'Media asset not found': 'Không tìm thấy tệp đính kèm.',
+    'Media object is not present in storage': 'Tệp chưa tồn tại trên kho lưu trữ. Vui lòng tải lên lại.',
+    'DOCUMENT_NOT_FOUND': 'Không tìm thấy giấy tờ yêu cầu.',
+    'DOCUMENT_FILE_NOT_FOUND': 'Giấy tờ này chưa có tệp đính kèm. Vui lòng tải tệp lên lại.',
+    'MEDIA_NOT_FOUND': 'Không tìm thấy tệp đính kèm.',
+};
 
 function cleanUserFacingError(raw: string): string | null {
     const trimmed = raw.trim().replace(ENUM_PAREN_RE, '');
-    if (!trimmed || RAW_CODE_RE.test(trimmed) || TECHNICAL_ERROR_RE.test(trimmed)) return null;
+    if (!trimmed) return null;
+    if (KNOWN_BACKEND_ERRORS_VI[trimmed]) return KNOWN_BACKEND_ERRORS_VI[trimmed];
+    if (RAW_CODE_RE.test(trimmed) || TECHNICAL_ERROR_RE.test(trimmed)) return null;
     return trimmed;
 }
 
 export function extractActionableError(err: unknown, fallback: string): string {
     if (err && typeof err === 'object') {
-        const record = err as { message?: unknown; fields?: unknown; details?: unknown };
+        const record = err as { status?: unknown; code?: unknown; message?: unknown; fields?: unknown; details?: unknown };
+        if (typeof record.status === 'number' && record.status >= 500) {
+            return fallback;
+        }
         const fieldMap =
             record.fields && typeof record.fields === 'object' && !Array.isArray(record.fields)
                 ? record.fields
@@ -212,6 +232,9 @@ export function extractActionableError(err: unknown, fallback: string): string {
                 .map(cleanUserFacingError)
                 .filter((v): v is string => Boolean(v));
             if (entries.length > 0) return entries.join(' · ');
+        }
+        if (typeof record.code === 'string' && KNOWN_BACKEND_ERRORS_VI[record.code]) {
+            return KNOWN_BACKEND_ERRORS_VI[record.code];
         }
         if (typeof record.message === 'string') {
             const clean = cleanUserFacingError(record.message);

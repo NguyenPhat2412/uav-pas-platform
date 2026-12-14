@@ -44,27 +44,43 @@ const ADMIN_CONFLICT_CODES = new Set([
 
 const RAW_CODE_RE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:\s*:.*)?$/;
 const TECHNICAL_ERROR_RE =
-    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|org\.|java\.|com\.)/i;
+    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|PSQLException|org\.|java\.|com\.|An internal server error|Internal Server Error)/i;
 const ENUM_PAREN_RE = /\s*\((?:VERIFIED|PENDING_REVIEW|REJECTED|SUSPENDED|DRAFT|PUBLISHED|PAUSED|APPROVED|PENDING|IN_FLIGHT|IN_PROGRESS)\)/g;
+const KNOWN_ADMIN_ERRORS_VI: Record<string, string> = {
+    'An internal server error occurred. Please try again later': 'Hệ thống tạm thời gặp sự cố. Vui lòng thử lại sau ít phút.',
+    'You do not have permission to access this resource': 'Bạn không có quyền thực hiện thao tác này.',
+    'The requested endpoint or resource does not exist.': 'Không tìm thấy tài nguyên yêu cầu.',
+    'The requested resource was not found': 'Không tìm thấy tài nguyên yêu cầu.',
+    'The resource changed while you were editing it. Reload and try again.': 'Dữ liệu vừa thay đổi. Vui lòng tải lại trang và thử lại.',
+    'Malformed or unreadable request payload.': 'Dữ liệu gửi lên không đúng định dạng.',
+    'Authentication required': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+};
 
-function isCleanUserError(text: string): boolean {
-    return text.length > 0 && !RAW_CODE_RE.test(text) && !TECHNICAL_ERROR_RE.test(text);
+function cleanAdminError(text: string): string | null {
+    const cleaned = text.trim().replace(ENUM_PAREN_RE, '');
+    if (!cleaned) return null;
+    if (KNOWN_ADMIN_ERRORS_VI[cleaned]) return KNOWN_ADMIN_ERRORS_VI[cleaned];
+    if (RAW_CODE_RE.test(cleaned) || TECHNICAL_ERROR_RE.test(cleaned)) return null;
+    return cleaned;
 }
 
 /** Never leak raw developer/network/enum errors into user-facing UI banners or toasts. */
 export function toUserFacingAdminError(err: unknown, fallback: string): string {
     if (err && typeof err === 'object') {
-        const record = err as { message?: unknown; fields?: unknown };
+        const record = err as { status?: unknown; message?: unknown; fields?: unknown };
+        if (typeof record.status === 'number' && record.status >= 500) {
+            return fallback;
+        }
         if (record.fields && typeof record.fields === 'object' && !Array.isArray(record.fields)) {
             const items = Object.values(record.fields as Record<string, unknown>)
                 .filter((v): v is string => typeof v === 'string')
-                .map(v => v.trim().replace(ENUM_PAREN_RE, ''))
-                .filter(isCleanUserError);
+                .map(cleanAdminError)
+                .filter((v): v is string => Boolean(v));
             if (items.length > 0) return items.join(' · ');
         }
         if (typeof record.message === 'string') {
-            const cleaned = record.message.trim().replace(ENUM_PAREN_RE, '');
-            if (isCleanUserError(cleaned)) return cleaned;
+            const cleaned = cleanAdminError(record.message);
+            if (cleaned) return cleaned;
         }
     }
     return fallback;
