@@ -51,6 +51,7 @@ vi.mock('@/hooks/useMarketplace', () => ({
         updateListing: pm.updateListing,
         togglePause: pm.togglePause,
     }),
+    useUploadListingCover: () => ({mutateAsync: vi.fn().mockResolvedValue({mediaId: 1, url: '/api/v1/public/marketplace/covers/1'}), isPending: false}),
     useProviderOnboardingActions: () => ({
         upsertProfile: pm.upsertProfile,
         addDocument: pm.addDocument,
@@ -205,7 +206,7 @@ describe('Provider views branch coverage', () => {
 
         fireEvent.click(screen.getByTestId('lf-bad-cover'));
         fireEvent.click(screen.getByTestId('lf-save'));
-        expect(screen.getByRole('alert').textContent).toContain('http://');
+        expect(screen.getByRole('alert').textContent).toContain('không hợp lệ');
 
         pm.createListing.mutateAsync.mockRejectedValueOnce(new Error('Create boom')).mockResolvedValueOnce({});
         fireEvent.click(screen.getByTestId('lf-valid'));
@@ -297,7 +298,7 @@ describe('Provider views branch coverage', () => {
     it('enables "Gửi duyệt hồ sơ" only when the tax ID is set and every required type has a non-rejected document', async () => {
         const required = ['IDENTITY_CARD', 'PILOT_CERTIFICATE', 'UAV_REGISTRATION', 'INSURANCE_POLICY', 'PLATFORM_FEE_AGREEMENT'];
         const docs = required.map((code, i) => ({id: i + 1, documentType: code, title: code, status: i === 0 ? 'APPROVED' : 'PENDING'}));
-        const base = {id: 1, displayName: 'Sky', providerType: 'INDIVIDUAL', province: 'Hà Nội', serviceRadiusKm: 60, verificationStatus: 'DRAFT'};
+        const base = {id: 1, displayName: 'Sky', providerType: 'INDIVIDUAL', province: 'Hà Nội', serviceRadiusKm: 60, bankName: 'Vietcombank', bankAccountNumber: '1903123456', bankAccountHolder: 'SKY SURVEY', verificationStatus: 'DRAFT'};
 
         // One required type only has a rejected file -> still blocked, flagged for resubmission.
         pm.profileQuery = {isLoading: false, data: {...base, taxOrIdNumber: '001', documents: [...docs.slice(1), {id: 9, documentType: 'IDENTITY_CARD', title: 'x', status: 'REJECTED'}]}};

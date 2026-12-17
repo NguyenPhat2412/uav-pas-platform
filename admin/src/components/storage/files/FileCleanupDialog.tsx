@@ -74,7 +74,7 @@ export function FileCleanupDialog({onClose}: { onClose: () => void }) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="file-cleanup-title"
-                className="flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col rounded-overlay shadow-2xl outline-none"
+                className="flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col rounded-overlay shadow-2xl outline-none"
             >
                 <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 px-5 py-4">
                     <CardTitle id="file-cleanup-title" className="m-0 text-lg font-bold text-slate-900">
@@ -97,17 +97,17 @@ export function FileCleanupDialog({onClose}: { onClose: () => void }) {
                     <QueryState query={candidates}>
                         {phase === 'select' || phase === 'confirm' ? (
                             <>
-                                <p className="m-0 mb-3 text-[13px] text-slate-600">{t('admin.files.cleanup.intro')}</p>
+                                <p className="m-0 mb-3 text-[0.8125rem] text-slate-600">{t('admin.files.cleanup.intro')}</p>
                                 {candidates.data && candidates.data.total > candidates.data.shown && (
                                     <Alert variant="warning" className="mb-3 p-3 text-xs">
                                         {t('admin.files.cleanup.truncated', {shown: candidates.data.shown, total: candidates.data.total})}
                                     </Alert>
                                 )}
                                 {files.length === 0 ? (
-                                    <p className="py-8 text-center text-[13px] text-slate-500">{t('admin.files.cleanup.empty')}</p>
+                                    <p className="py-8 text-center text-[0.8125rem] text-slate-500">{t('admin.files.cleanup.empty')}</p>
                                 ) : (
                                     <>
-                                        <label className="flex items-center gap-2 border-b border-slate-100 pb-2 text-[13px] font-semibold text-slate-800">
+                                        <label className="flex items-center gap-2 border-b border-slate-100 pb-2 text-[0.8125rem] font-semibold text-slate-800">
                                             <input
                                                 type="checkbox"
                                                 checked={allChecked}
@@ -123,7 +123,7 @@ export function FileCleanupDialog({onClose}: { onClose: () => void }) {
                                         <ul className="m-0 list-none divide-y divide-slate-100 p-0">
                                             {files.map(file => (
                                                 <li key={file.id}>
-                                                    <label className="flex items-start gap-2 py-2 text-[13px]">
+                                                    <label className="flex items-start gap-2 py-2 text-[0.8125rem]">
                                                         <input
                                                             type="checkbox"
                                                             checked={chosen.has(file.id)}
@@ -146,7 +146,7 @@ export function FileCleanupDialog({onClose}: { onClose: () => void }) {
                             </>
                         ) : (
                             <div className="space-y-3" aria-live="polite">
-                                <div className="flex items-center gap-2 text-[13px] font-semibold text-slate-800">
+                                <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-slate-800">
                                     {phase === 'running' && <Spinner size="sm"/>}
                                     <span>
                                         {phase === 'running'
@@ -161,7 +161,7 @@ export function FileCleanupDialog({onClose}: { onClose: () => void }) {
                                     />
                                 </div>
                                 {failures.length > 0 && (
-                                    <Alert variant="error" className="p-3 text-[13px]" title={t('admin.files.cleanup.failed', {count: failures.length})}>
+                                    <Alert variant="error" className="p-3 text-[0.8125rem]" title={t('admin.files.cleanup.failed', {count: failures.length})}>
                                         <ul className="m-0 list-disc pl-5">
                                             {failures.map(f => (
                                                 <li key={f.file.id} className="break-words">{f.file.fileName}: {f.message}</li>
@@ -197,7 +197,7 @@ export function FileCleanupDialog({onClose}: { onClose: () => void }) {
                     )}
                     {phase === 'confirm' && (
                         <>
-                            <p role="alert" className="m-0 mr-auto basis-full text-[13px] font-semibold text-red-700 sm:basis-auto">
+                            <p role="alert" className="m-0 mr-auto basis-full text-[0.8125rem] font-semibold text-red-700 sm:basis-auto">
                                 {t('admin.files.cleanup.confirm', {count: picked.length, size: size(totalBytes(picked))})}
                             </p>
                             <Button type="button" variant="outline" size="sm" onClick={() => setPhase('select')} autoFocus>

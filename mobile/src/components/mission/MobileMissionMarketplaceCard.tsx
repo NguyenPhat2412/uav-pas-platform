@@ -176,7 +176,7 @@ export function MobileMissionMarketplaceCard({
 
             {!owned && mission.providerDisplayName ? (
                 <View style={styles.metaRow}>
-                    <Building2 size={15} color={colors.primary}/>
+                    <Building2 size={15} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.bold}>
                         {mission.providerDisplayName}
                     </AppText>
@@ -203,21 +203,21 @@ export function MobileMissionMarketplaceCard({
 
             {isRefundPending ? (
                 <View style={styles.alertDanger}>
-                    <AlertTriangle size={16} color={colors.danger}/>
+                    <AlertTriangle size={16} color={colors.danger} strokeWidth={1.5}/>
                     <AppText variant="caption" style={styles.dangerText}>
                         {t('mobile.sync.refundPendingTitle')} — {t('mobile.sync.refundPendingBody')}
                     </AppText>
                 </View>
             ) : escrowStatus === 'DISPUTED' ? (
                 <View style={styles.alertDanger}>
-                    <AlertTriangle size={16} color={colors.danger}/>
+                    <AlertTriangle size={16} color={colors.danger} strokeWidth={1.5}/>
                     <AppText variant="caption" style={styles.dangerText}>
                         {t('mobile.escrow.disputedNotice')}
                     </AppText>
                 </View>
             ) : escrowStatus === 'RELEASED' ? (
                 <View style={styles.alertSuccess}>
-                    <CheckCircle2 size={16} color={colors.primary}/>
+                    <CheckCircle2 size={16} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="caption" style={styles.primaryText}>
                         {t('mobile.escrow.releasedNotice')}
                     </AppText>
@@ -244,7 +244,7 @@ export function MobileMissionMarketplaceCard({
             {owned && isOpenRfq ? (
                 <View style={styles.rfqBlock}>
                     <View style={styles.metaRow}>
-                        <Megaphone size={15} color={colors.primary}/>
+                        <Megaphone size={15} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="small" style={styles.bold}>
                             {t('mobile.escrow.rfqBidsTitle', {
                                 count: bidsQuery.data?.length ?? 0,
@@ -267,11 +267,11 @@ export function MobileMissionMarketplaceCard({
                                     </AppText>
                                 </View>
                                 <View style={styles.metaRow}>
-                                    <Star size={13} color={colors.primary} fill={colors.primary}/>
+                                    <Star size={13} color={colors.primary} fill={colors.primary} strokeWidth={1.5}/>
                                     <AppText variant="caption">
                                         {Number(bid.providerRatingAvg || 0).toFixed(1)}
                                     </AppText>
-                                    <Award size={13} color={colors.primary}/>
+                                    <Award size={13} color={colors.primary} strokeWidth={1.5}/>
                                     <AppText variant="caption">
                                         {bid.providerCompletedMissionsCount}{' '}
                                         {t('mobile.marketplace.completedFlights')}
@@ -312,11 +312,11 @@ const styles = StyleSheet.create({
     stepItem: {flex: 1, gap: spacing.xs, minWidth: 0},
     stepBar: {height: 4, borderRadius: 2, backgroundColor: colors.border},
     stepBarActive: {backgroundColor: colors.primary},
-    stepActiveText: {color: colors.text, fontWeight: '700'},
+    stepActiveText: {color: colors.text, fontWeight: '600'},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, flexWrap: 'wrap'},
     flex: {flex: 1, minWidth: 0},
-    bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '700', flexShrink: 0},
+    bold: {fontWeight: '600', color: colors.text},
+    price: {color: colors.primary, fontWeight: '600', flexShrink: 0},
     amountBox: {
         flexDirection: 'row',
         alignItems: 'center',

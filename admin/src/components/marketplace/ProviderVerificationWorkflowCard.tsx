@@ -15,7 +15,7 @@ import {
     ShieldAlert,
     User,
 } from 'lucide-react';
-import {Card, CardContent} from '@/components/ui';
+import {Card, CardContent, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {
     ALL_PROVIDER_DOCUMENT_REQUIREMENTS,
     type DocumentRequirementLevel,
@@ -74,20 +74,20 @@ function stepStateFor(step: 1 | 2 | 3 | 4 | 5, status?: ProviderVerificationStat
 function RequirementPill({level, t}: { level: DocumentRequirementLevel; t: (key: string) => string }) {
     if (level === 'REQUIRED') {
         return (
-            <span className="inline-flex rounded-badge bg-rose-50 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-rose-700">
+            <span className="inline-flex rounded-badge bg-rose-50 px-2 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap text-rose-700">
                 {t('adminCommerce.marketplace.providers.docRequiredTag')}
             </span>
         );
     }
     if (level === 'CONDITIONAL') {
         return (
-            <span className="inline-flex rounded-badge bg-amber-50 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-amber-800">
+            <span className="inline-flex rounded-badge bg-amber-50 px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-amber-800">
                 {t('adminCommerce.marketplace.providers.docConditionalTag')}
             </span>
         );
     }
     return (
-        <span className="inline-flex rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-500">
+        <span className="inline-flex rounded-badge bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-slate-500">
             {t('adminCommerce.marketplace.providers.docOptionalTag')}
         </span>
     );
@@ -236,17 +236,17 @@ export function ProviderVerificationWorkflowCard({
                                     <div className="flex flex-wrap items-center justify-between gap-1">
                                         <strong className="text-xs font-semibold text-on-surface">{step.title}</strong>
                                         {state === 'current' && activeStatus && (
-                                            <span className="rounded-badge bg-primary px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white">
+                                            <span className="rounded-badge bg-primary px-1.5 py-0.5 text-[0.625rem] font-semibold whitespace-nowrap text-white">
                                                 {t('adminCommerce.marketplace.providers.workflowCurrentBadge')}
                                             </span>
                                         )}
                                         {state === 'blocked' && (
-                                            <span className="rounded-badge bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-danger">
+                                            <span className="rounded-badge bg-rose-100 px-1.5 py-0.5 text-[0.625rem] font-semibold whitespace-nowrap text-danger">
                                                 {t('adminCommerce.marketplace.providers.workflowBlockedBadge')}
                                             </span>
                                         )}
                                     </div>
-                                    <p className="m-0 text-[11px] leading-snug text-muted">{step.desc}</p>
+                                    <p className="m-0 text-[0.6875rem] leading-snug text-muted">{step.desc}</p>
                                 </div>
                             </div>
                         </li>
@@ -274,49 +274,47 @@ export function ProviderVerificationWorkflowCard({
                         </div>
                     </div>
 
-                    <div className="max-h-[360px] overflow-auto rounded-control border border-border bg-card">
-                        <table className="w-full border-collapse text-left text-xs">
-                            <thead className="sticky top-0 z-10 bg-surface-container-low">
-                                <tr className="border-b border-border text-muted">
-                                    <th className="px-3 py-2 font-semibold">
-                                        {isVi ? 'Loại giấy tờ (8 hạng mục)' : 'Document type (8 items)'}
-                                    </th>
-                                    <th className="px-3 py-2 font-semibold">
-                                        {isVi ? 'Mục đích thẩm định' : 'Verification scope'}
-                                    </th>
-                                    <th className="px-3 py-2 text-center font-semibold">
-                                        {t('adminCommerce.marketplace.providerType.INDIVIDUAL')}
-                                    </th>
-                                    <th className="px-3 py-2 text-center font-semibold">
-                                        {t('adminCommerce.marketplace.providerType.COMPANY')}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {ALL_PROVIDER_DOCUMENT_REQUIREMENTS.map(req => (
-                                    <tr key={req.code}>
-                                        <td className="px-3 py-2 font-semibold text-on-surface">
-                                            {docTypeLabel(req.code)}
-                                        </td>
-                                        <td className="px-3 py-2 text-muted">
-                                            {isVi ? req.purposeVi : req.purposeEn}
-                                        </td>
-                                        <td className="px-3 py-2 text-center">
-                                            <RequirementPill level={req.individual} t={t}/>
-                                        </td>
-                                        <td className="px-3 py-2 text-center">
-                                            <RequirementPill level={req.company} t={t}/>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    <SystemTable maxHeightClass="max-h-[22.5rem]">
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>
+                                    {isVi ? 'Loại giấy tờ (8 hạng mục)' : 'Document type (8 items)'}
+                                </SystemTableTh>
+                                <SystemTableTh>
+                                    {isVi ? 'Mục đích thẩm định' : 'Verification scope'}
+                                </SystemTableTh>
+                                <SystemTableTh align="center">
+                                    {t('adminCommerce.marketplace.providerType.INDIVIDUAL')}
+                                </SystemTableTh>
+                                <SystemTableTh align="center">
+                                    {t('adminCommerce.marketplace.providerType.COMPANY')}
+                                </SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {ALL_PROVIDER_DOCUMENT_REQUIREMENTS.map(req => (
+                                <SystemTableRow key={req.code}>
+                                    <SystemTableTd className="font-semibold text-on-surface">
+                                        {docTypeLabel(req.code)}
+                                    </SystemTableTd>
+                                    <SystemTableTd className="text-muted">
+                                        {isVi ? req.purposeVi : req.purposeEn}
+                                    </SystemTableTd>
+                                    <SystemTableTd align="center">
+                                        <RequirementPill level={req.individual} t={t}/>
+                                    </SystemTableTd>
+                                    <SystemTableTd align="center">
+                                        <RequirementPill level={req.company} t={t}/>
+                                    </SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
                 </div>
             )}
 
             {!compact && (
-                <p className="m-0 flex items-center gap-1.5 text-[11px] text-muted">
+                <p className="m-0 flex items-center gap-1.5 text-[0.6875rem] text-muted">
                     <Lock size={12} className="shrink-0 text-slate-500" aria-hidden="true"/>
                     <span>{t('adminCommerce.marketplace.providers.workflowEncryptionHint')}</span>
                 </p>

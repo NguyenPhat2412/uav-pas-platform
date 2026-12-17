@@ -58,7 +58,7 @@ export function StorageR2MigrationCard({
             footer={t('adminInfra.storage.pool.migrationFooter')}
         >
             <div className="space-y-3 p-4">
-                <p className="m-0 text-[13px] text-muted tabular-nums">
+                <p className="m-0 text-[0.8125rem] text-muted tabular-nums">
                     {t('adminInfra.storage.pool.migrationIntro', {
                         count: formatNumber(overview.r2PendingObjectCount),
                         size: formatBytes(overview.r2PendingBytes, formatNumber),
@@ -71,7 +71,7 @@ export function StorageR2MigrationCard({
                             id="migrate-batch-size"
                             value={String(batchSize)}
                             onChange={e => setBatchSize(Number(e.target.value))}
-                            className="h-10 text-[13px] tabular-nums"
+                            className="h-10 text-[0.8125rem] tabular-nums"
                         >
                             {[10, 25, 50, 100].map(n => (
                                 <option key={n} value={n}>
@@ -85,7 +85,7 @@ export function StorageR2MigrationCard({
                             id="migrate-target-drive"
                             value={targetNodeId}
                             onChange={e => setTargetNodeId(e.target.value)}
-                            className="h-10 text-[13px]"
+                            className="h-10 text-[0.8125rem]"
                         >
                             <option value="auto">{t('adminInfra.storage.pool.targetAuto')}</option>
                             {activeDrives.map(n => (
@@ -96,7 +96,7 @@ export function StorageR2MigrationCard({
                         </Select>
                     </FormField>
                     <div className="flex items-end pb-1.5">
-                        <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-on-surface">
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-on-surface">
                             <input
                                 type="checkbox"
                                 checked={deleteFromR2}

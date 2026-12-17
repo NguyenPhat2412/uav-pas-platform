@@ -6,6 +6,14 @@ import {useRouter, useSearchParams} from 'next/navigation';
 import {Copy, Eye, FolderOpen, PackageSearch, Plus, RotateCcw, Search} from 'lucide-react';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {Button, Status} from '@/components/customer/CustomerUi';
+import {
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {LoadingRows} from '@/components/data/WorkspaceState';
 import {OrderStatusBar} from '@/components/mission/customer/OrderStatusBar';
 import {IllustratedEmptyState} from '@/components/shared/IllustratedEmptyState';
@@ -168,87 +176,88 @@ function Missions() {
                 ) : (
                     <>
                         {!!range?.total && (
-                            <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-muted tabular-nums" role="status">
+                            <div className="pb-2 text-xs font-medium text-muted tabular-nums" role="status">
                                 {t('missions.range', {first: range.first, last: range.last, total: range.total})}
                             </div>
                         )}
-                        <div
-                            className={`max-h-[calc(100dvh-290px)] overflow-auto transition-opacity duration-150 ${
+                        <SystemTable
+                            label={t('nav.missions')}
+                            maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
+                            minWidthClass="min-w-[42rem]"
+                            className={`transition-opacity duration-150 ${
                                 query.isPlaceholderData ? 'opacity-65' : 'opacity-100'
                             }`}
                         >
-                            <table className="w-full min-w-[42rem] border-collapse bg-transparent text-left text-[0.8125rem]">
-                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[0.6875rem] text-slate-500">
-                                    <tr>
-                                        <th className="whitespace-nowrap px-[0.75rem] py-[0.625rem] font-bold">Mã đơn</th>
-                                        <th className="px-[0.75rem] py-[0.625rem] font-bold">Nhiệm vụ & Dự án</th>
-                                        <th className="whitespace-nowrap px-[0.75rem] py-[0.625rem] font-bold">Lịch bay</th>
-                                        <th className="whitespace-nowrap px-[0.75rem] py-[0.625rem] font-bold">Giá trị</th>
-                                        <th className="whitespace-nowrap px-[0.75rem] py-[0.625rem] font-bold">{t('common.status')}</th>
-                                        <th className="whitespace-nowrap px-[0.75rem] py-[0.625rem] text-right font-bold">{t('billingPage.actions')}</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border/70">
-                                    {items.map(mission => {
-                                        const slugHref = `/customer/missions/${toMissionSlug(mission)}`;
-                                        const thumbSrc = resolveEntityCoverImage(mission.title, mission.missionType);
-                                        return (
-                                            <tr key={mission.id} className="transition-colors hover:bg-slate-900/[0.03]">
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle font-mono text-xs font-bold text-primary tabular-nums">
-                                                    <Link href={slugHref} className="hover:underline">
-                                                        {mission.code}
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>Mã đơn</SystemTableTh>
+                                    <SystemTableTh>Nhiệm vụ & Dự án</SystemTableTh>
+                                    <SystemTableTh>Lịch bay</SystemTableTh>
+                                    <SystemTableTh>Giá trị</SystemTableTh>
+                                    <SystemTableTh>{t('common.status')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('billingPage.actions')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {items.map(mission => {
+                                    const slugHref = `/customer/missions/${toMissionSlug(mission)}`;
+                                    const thumbSrc = resolveEntityCoverImage(mission.title, mission.missionType);
+                                    return (
+                                        <SystemTableRow key={mission.id}>
+                                            <SystemTableTd className="whitespace-nowrap font-mono font-bold text-primary tabular-nums">
+                                                <Link href={slugHref} className="hover:underline">
+                                                    {mission.code}
+                                                </Link>
+                                            </SystemTableTd>
+                                            <SystemTableTd className="max-w-[20rem]">
+                                                <div className="flex min-w-0 items-center gap-2.5">
+                                                    <Link href={slugHref} className="relative h-9 w-9 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
+                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                        <img src={thumbSrc} alt={mission.title} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                                                     </Link>
-                                                </td>
-                                                <td className="max-w-[320px] px-3.5 py-2.5 align-middle">
-                                                    <div className="flex min-w-0 items-center gap-2.5">
-                                                        <Link href={slugHref} className="relative h-9 w-9 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
-                                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                            <img src={thumbSrc} alt={mission.title} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
-                                                        </Link>
-                                                        <div className="min-w-0">
-                                                            <Link href={slugHref} className="block truncate text-xs font-semibold text-slate-900 hover:text-primary" title={mission.title}>{mission.title}</Link>
-                                                            {mission.projectName && (
-                                                                <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-500">
-                                                                    <FolderOpen size={10} aria-hidden="true"/>
-                                                                    <span className="max-w-[200px] truncate">{mission.projectName}</span>
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs tabular-nums text-slate-600">{formatDate(mission.startTime)}</td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs font-bold tabular-nums text-slate-900">{mission.quotedSubtotalVnd != null ? formatVndCompact(mission.quotedSubtotalVnd) : '—'}</td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle"><Status value={mission.status}/></td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 text-right align-middle">
-                                                    <div className="inline-flex items-center justify-end gap-1.5">
-                                                        <Link href={slugHref} aria-label={t('marketplaceShop.homeViewDetails')} title={t('marketplaceShop.homeViewDetails')} className="inline-flex h-8 w-8 items-center justify-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary-hover">
-                                                            <Eye size={14} aria-hidden="true"/>
-                                                        </Link>
-                                                        {can('MISSION_CREATE') && (
-                                                            <Button
-                                                                variant="ghost"
-                                                                disabled={cloningId !== null}
-                                                                aria-label={cloningId === mission.id ? t('capabilities.clone.cloning') : t('capabilities.clone.action')}
-                                                                title={cloningId === mission.id ? t('capabilities.clone.cloning') : t('capabilities.clone.action')}
-                                                                className="h-8 w-8 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                                                onClick={async () => {
-                                                                    setCloningId(mission.id);
-                                                                    const cloned = await actions.clone.mutateAsync(mission.id).catch(() => null);
-                                                                    setCloningId(null);
-                                                                    if (cloned) router.push(`/customer/missions/${toMissionSlug(cloned)}`);
-                                                                }}
-                                                            >
-                                                                <Copy size={14} aria-hidden="true"/>
-                                                            </Button>
+                                                    <div className="min-w-0">
+                                                        <Link href={slugHref} className="block truncate text-xs font-semibold text-slate-900 hover:text-primary" title={mission.title}>{mission.title}</Link>
+                                                        {mission.projectName && (
+                                                            <span className="mt-0.5 inline-flex items-center gap-1 text-[0.6875rem] text-slate-500">
+                                                                <FolderOpen size={10} aria-hidden="true"/>
+                                                                <span className="max-w-[12.5rem] truncate">{mission.projectName}</span>
+                                                            </span>
                                                         )}
                                                     </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
+                                                </div>
+                                            </SystemTableTd>
+                                            <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-600">{formatDate(mission.startTime)}</SystemTableTd>
+                                            <SystemTableTd className="whitespace-nowrap font-bold tabular-nums text-slate-900">{mission.quotedSubtotalVnd != null ? formatVndCompact(mission.quotedSubtotalVnd) : '—'}</SystemTableTd>
+                                            <SystemTableTd className="whitespace-nowrap"><Status value={mission.status}/></SystemTableTd>
+                                            <SystemTableTd align="right" className="whitespace-nowrap">
+                                                <div className="inline-flex items-center justify-end gap-1.5">
+                                                    <Link href={slugHref} aria-label={t('marketplaceShop.homeViewDetails')} title={t('marketplaceShop.homeViewDetails')} className="inline-flex h-8 w-8 items-center justify-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary-hover">
+                                                        <Eye size={14} aria-hidden="true"/>
+                                                    </Link>
+                                                    {can('MISSION_CREATE') && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            disabled={cloningId !== null}
+                                                            aria-label={cloningId === mission.id ? t('capabilities.clone.cloning') : t('capabilities.clone.action')}
+                                                            title={cloningId === mission.id ? t('capabilities.clone.cloning') : t('capabilities.clone.action')}
+                                                            className="h-8 w-8 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                                                            onClick={async () => {
+                                                                setCloningId(mission.id);
+                                                                const cloned = await actions.clone.mutateAsync(mission.id).catch(() => null);
+                                                                setCloningId(null);
+                                                                if (cloned) router.push(`/customer/missions/${toMissionSlug(cloned)}`);
+                                                            }}
+                                                        >
+                                                            <Copy size={14} aria-hidden="true"/>
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            </SystemTableTd>
+                                        </SystemTableRow>
+                                    );
+                                })}
+                            </SystemTableBody>
+                        </SystemTable>
                     </>
                 )}
 

@@ -31,7 +31,7 @@ export function ProviderOnboardingWelcome({onStart}: {onStart: () => void}) {
         <GlassSurface style={styles.card} fallback={styles.fallback}>
             <View style={styles.hero}>
                 <View style={styles.emblem}>
-                    <Store size={28} color={colors.primary}/>
+                    <Store size={28} color={colors.primary} strokeWidth={1.5}/>
                 </View>
                 <AppText variant="heading" style={styles.headline}>
                     {t('mobile.provider.welcomeHeadline')}

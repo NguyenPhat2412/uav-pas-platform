@@ -274,10 +274,10 @@ export function AssistantWidget({
                         'max-w-[calc(100vw-2rem)] animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                         'transition-[width,height,opacity] duration-300 ease-out motion-reduce:transition-none',
                         !enabled && !info.isPending
-                            ? 'h-auto w-[310px]'
+                            ? 'h-auto w-[19.375rem]'
                             : expanded
-                                ? 'h-[calc(100dvh-9rem)] w-[680px]'
-                                : 'h-[430px] max-h-[calc(100dvh-9rem)] w-[330px]',
+                                ? 'h-[calc(100dvh-9rem)] w-[42.5rem]'
+                                : 'h-[26.875rem] max-h-[calc(100dvh-9rem)] w-[20.625rem]',
                         PANEL_AT[corner], PANEL_ORIGIN[corner], dragging && 'pointer-events-none opacity-0',
                     )}
                 >

@@ -99,7 +99,7 @@ export function MarketplaceFilterBar({
                         {mobileFiltersOpen ? <X size={14} aria-hidden="true"/> : <SlidersHorizontal size={14} aria-hidden="true"/>}
                         <span>{t('marketplaceShop.mobileFilterToggle')}</span>
                         {activeFilterCount > 0 && (
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white tabular-nums">
+                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-bold text-white tabular-nums">
                                 {activeFilterCount}
                             </span>
                         )}

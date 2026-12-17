@@ -266,7 +266,7 @@ export function MissionHandoverReviewCard({
                         onCheckedChange={val => patchOverrides({accepted: val})}
                         label={t('capabilities.review.acceptDeliverables')}
                     />
-                    <p className="m-0 text-[11.5px] text-slate-500">
+                    <p className="m-0 text-[0.7188rem] text-slate-500">
                         {isReviewedAccepted
                             ? t('marketplaceShop.reviewEscrowLocked')
                             : accepted

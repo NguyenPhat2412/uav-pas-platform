@@ -790,6 +790,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/ui/SystemTable.tsx",
+    "source": "customer",
+    "targets": [
+      "operations",
+      "admin"
+    ]
+  },
+  {
     "path": "components/ui/UavLoader.tsx",
     "source": "customer",
     "targets": [

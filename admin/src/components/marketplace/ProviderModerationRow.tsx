@@ -1,7 +1,7 @@
 'use client';
 
 import {CheckCircle2, Eye, MapPin, PauseCircle, Star, XCircle} from 'lucide-react';
-import {Button} from '@/components/ui';
+import {Button, SystemTableRow, SystemTableTd} from '@/components/ui';
 import {PROVIDER_MODERATION_ACTIONS, sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
 import {computeProviderDocumentChecklist} from '@/forms/provider-verification-checklist';
 import {useI18n} from '@/providers/I18nContext';
@@ -40,7 +40,7 @@ export function ProviderModerationActions({
     const iconCls = compact ? 'relative h-8 w-8 shrink-0 px-0' : 'whitespace-nowrap';
 
     return (
-        <div className="grid justify-items-end gap-1.5">
+        <div className={compact ? 'inline-flex items-center justify-end gap-1.5' : 'grid justify-items-end gap-1.5'}>
             <div className="flex items-center justify-end gap-1.5">
                 {actions.includes('VERIFIED') && (
                     <Button
@@ -87,7 +87,7 @@ export function ProviderModerationActions({
                     </Button>
                 )}
             </div>
-            {error && <p role="alert" className="m-0 text-[11px] font-semibold text-danger">{error}</p>}
+            {!compact && error && <p role="alert" className="m-0 text-[0.6875rem] font-semibold text-danger">{error}</p>}
         </div>
     );
 }
@@ -126,17 +126,17 @@ export function ProviderModerationRow({
     const hasActions = canModerate && (PROVIDER_MODERATION_ACTIONS[provider.verificationStatus]?.length ?? 0) > 0;
 
     return (
-        <tr className="border-b border-border/70 align-middle transition-colors hover:bg-slate-900/[0.03]">
-            <td className="py-3 pr-3 pl-1">
+        <SystemTableRow>
+            <SystemTableTd>
                 <div className="min-w-0 space-y-0.5">
                     <button
                         type="button"
                         onClick={onInspect}
-                        className="block max-w-xs truncate text-left text-[13px] font-semibold text-on-surface hover:text-primary cursor-pointer"
+                        className="block max-w-xs truncate text-left text-[0.8125rem] font-semibold text-on-surface hover:text-primary cursor-pointer"
                     >
                         {sanitizeMarketplaceText(provider.displayName)}
                     </button>
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] text-muted tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[0.7188rem] text-muted tabular-nums">
                         <span className="inline-flex items-center gap-1 whitespace-nowrap">
                             <MapPin size={12} aria-hidden="true"/>
                             {provider.province || '—'} · {t('adminCommerce.marketplace.providers.radiusKm', {km: provider.serviceRadiusKm ?? 0})}
@@ -146,24 +146,29 @@ export function ProviderModerationRow({
                             {Number(provider.ratingAvg ?? 0).toFixed(1)} · {provider.completedMissionsCount ?? 0}
                         </span>
                         {provider.taxOrIdNumber && (
-                            <span className="font-mono text-[11px] whitespace-nowrap">{provider.taxOrIdNumber}</span>
+                            <span className="font-mono text-[0.6875rem] whitespace-nowrap">{provider.taxOrIdNumber}</span>
                         )}
                     </div>
                     {provider.reviewNote && (
-                        <p className="m-0 max-w-sm truncate text-[11px] text-danger">
+                        <p className="m-0 max-w-sm truncate text-[0.6875rem] text-danger">
                             {sanitizeMarketplaceText(provider.reviewNote)}
                         </p>
                     )}
+                    {error && (
+                        <p role="alert" className="m-0 max-w-sm text-[0.6875rem] font-semibold text-danger">
+                            {error}
+                        </p>
+                    )}
                 </div>
-            </td>
-            <td className="px-3 py-3 whitespace-nowrap">
-                <span className="rounded-badge bg-surface-container-low px-2 py-0.5 text-[11.5px] font-medium text-on-surface">
+            </SystemTableTd>
+            <SystemTableTd className="whitespace-nowrap">
+                <span className="rounded-badge bg-surface-container-low px-2 py-0.5 text-[0.7188rem] font-medium text-on-surface">
                     {t(`adminCommerce.marketplace.providerType.${provider.providerType}`)}
                 </span>
-            </td>
-            <td className="px-3 py-3 whitespace-nowrap">
+            </SystemTableTd>
+            <SystemTableTd className="whitespace-nowrap">
                 <span
-                    className={`rounded-badge px-2 py-0.5 text-[11.5px] font-semibold ${
+                    className={`rounded-badge px-2 py-0.5 text-[0.7188rem] font-semibold ${
                         provider.verificationStatus === 'VERIFIED'
                             ? 'bg-slate-900 text-white'
                             : provider.verificationStatus === 'PENDING_REVIEW'
@@ -175,10 +180,10 @@ export function ProviderModerationRow({
                 >
                     {t(`adminCommerce.marketplace.providerStatus.${provider.verificationStatus}`)}
                 </span>
-            </td>
-            <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+            </SystemTableTd>
+            <SystemTableTd className="whitespace-nowrap tabular-nums">
                 <span
-                    className={`rounded-badge px-2 py-0.5 text-[11px] font-semibold ${
+                    className={`rounded-badge px-2 py-0.5 text-[0.6875rem] font-semibold ${
                         checklist.requiredMissing.length === 0
                             ? 'bg-slate-900 text-white'
                             : 'bg-amber-50 text-amber-800'
@@ -189,12 +194,12 @@ export function ProviderModerationRow({
                         total: checklist.requiredTotal,
                     })}
                 </span>
-            </td>
-            <td className="px-3 py-3 text-xs font-semibold whitespace-nowrap text-on-surface tabular-nums">
+            </SystemTableTd>
+            <SystemTableTd className="font-semibold whitespace-nowrap text-on-surface tabular-nums">
                 {feeDisplay}
-            </td>
-            <td className="py-3 pr-1 pl-3 text-right">
-                <div className="flex items-center justify-end gap-1.5">
+            </SystemTableTd>
+            <SystemTableTd align="right" className="whitespace-nowrap">
+                <div className="inline-flex items-center justify-end gap-1.5">
                     <Button
                         type="button"
                         size="sm"
@@ -220,7 +225,7 @@ export function ProviderModerationRow({
                         <span className="sr-only">{t('adminCommerce.marketplace.providers.awaitingResubmit')}</span>
                     ) : null}
                 </div>
-            </td>
-        </tr>
+            </SystemTableTd>
+        </SystemTableRow>
     );
 }

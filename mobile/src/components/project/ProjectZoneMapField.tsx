@@ -108,7 +108,7 @@ export function ProjectZoneMapField({
                             coordinates={coords}
                             strokeColor={airspaceMapTone.CORRIDOR.stroke}
                             fillColor={airspaceMapTone.CORRIDOR.fill}
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                         />
                     ) : null}
                     {coords.map((pt, idx) => (

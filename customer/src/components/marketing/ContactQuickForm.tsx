@@ -71,7 +71,7 @@ export function ContactQuickForm() {
                             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                             {t('publicSite.contact.sentBadge')}
                         </span>
-                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-extrabold text-slate-900">
+                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[0.6875rem] font-extrabold text-slate-900">
                             {t('publicSite.contact.sessionCodeLabel', {
                                 code: submittedSession.code,
                             })}
@@ -141,7 +141,7 @@ export function ContactQuickForm() {
                         className={inputCls}
                     />
                     {fieldErrors?.fullName && (
-                        <p className="mt-1 text-[11px] font-medium text-rose-700">
+                        <p className="mt-1 text-[0.6875rem] font-medium text-rose-700">
                             {fieldErrors.fullName}
                         </p>
                     )}
@@ -166,7 +166,7 @@ export function ContactQuickForm() {
                         className={inputCls}
                     />
                     {fieldErrors?.contactInfo && (
-                        <p className="mt-1 text-[11px] font-medium text-rose-700">
+                        <p className="mt-1 text-[0.6875rem] font-medium text-rose-700">
                             {fieldErrors.contactInfo}
                         </p>
                     )}
@@ -216,7 +216,7 @@ export function ContactQuickForm() {
                                             scopeTag: prev.scopeTag === tag ? '' : tag,
                                         }))
                                     }
-                                    className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                                    className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold transition-colors ${
                                         selected
                                             ? 'border-slate-900 bg-slate-900 text-white'
                                             : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'

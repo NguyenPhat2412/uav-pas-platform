@@ -179,7 +179,7 @@ export function ProjectListScreen() {
                                     <Image source={cover} style={styles.thumb} resizeMode="cover" accessibilityLabel={cleanName}/>
                                     {project.areaGeoJson ? (
                                         <View style={styles.zoneDot}>
-                                            <Radar size={10} color={colors.white}/>
+                                            <Radar size={10} color={colors.white} strokeWidth={1.5}/>
                                         </View>
                                     ) : null}
                                 </View>
@@ -188,10 +188,10 @@ export function ProjectListScreen() {
                                         <AppText variant="title" numberOfLines={2} style={styles.title}>
                                             {cleanName}
                                         </AppText>
-                                        <ChevronRight size={17} color={colors.muted}/>
+                                        <ChevronRight size={17} color={colors.muted} strokeWidth={1.5}/>
                                     </View>
                                     <View style={styles.metaRow}>
-                                        <MapPin size={12} color={colors.muted}/>
+                                        <MapPin size={12} color={colors.muted} strokeWidth={1.5}/>
                                         <AppText variant="caption" numberOfLines={1} style={styles.flex}>
                                             {project.province}
                                         </AppText>
@@ -205,7 +205,7 @@ export function ProjectListScreen() {
                                             accessibilityLabel={`${t('mobile.shop.projectAddServiceCta')} ${cleanName}`}
                                             onPress={() => router.navigate('/customer/services')}
                                             style={({pressed}) => [styles.addPill, pressed && styles.pressed]}>
-                                            <Plus size={12} color={colors.primary}/>
+                                            <Plus size={12} color={colors.primary} strokeWidth={1.5}/>
                                             <ScaledText style={styles.addPillText} numberOfLines={1}>
                                                 {t('mobile.shop.projectAddServiceCta')}
                                             </ScaledText>
@@ -258,8 +258,8 @@ const styles = StyleSheet.create({
         paddingVertical: spacing.xs6 + 2,
     },
     summaryText: {fontSize: 12.5, color: colors.textSecondary, fontWeight: '500'},
-    summaryStrong: {fontWeight: '800', color: colors.text},
-    summaryPrimary: {fontWeight: '800', color: colors.primary},
+    summaryStrong: {fontWeight: '600', color: colors.text},
+    summaryPrimary: {fontWeight: '600', color: colors.primary},
     controls: {gap: spacing.sm},
     projectCard: {padding: spacing.sm + 2, gap: 0},
     cardMain: {flexDirection: 'row', gap: spacing.md, alignItems: 'center'},
@@ -270,11 +270,11 @@ const styles = StyleSheet.create({
     title: {flex: 1, fontSize: 15, lineHeight: 20},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xxs},
     bottomRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginTop: spacing.xs6},
-    countsText: {flex: 1, minWidth: 0, fontSize: 12, fontWeight: '700', color: colors.slateDark},
+    countsText: {flex: 1, minWidth: 0, fontSize: 12, fontWeight: '600', color: colors.slateDark},
     addPill: {flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.control, backgroundColor: colors.primaryLight},
-    addPillText: {fontSize: 11.5, fontWeight: '700', color: colors.primary},
+    addPillText: {fontSize: 11.5, fontWeight: '600', color: colors.primary},
     recSection: {gap: spacing.sm, marginTop: spacing.xs},
-    viewAll: {color: colors.primary, fontWeight: '700'},
+    viewAll: {color: colors.primary, fontWeight: '600'},
     flex: {flex: 1, minWidth: 0},
     pressed: {opacity: 0.72},
 });

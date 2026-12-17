@@ -92,7 +92,7 @@ export function ProviderUavSelectField({
             </button>
 
             {selectedMeta && (
-                <p className="m-0 mt-1 line-clamp-1 text-[11px] font-normal text-slate-500">
+                <p className="m-0 mt-1 line-clamp-1 text-[0.6875rem] font-normal text-slate-500">
                     {selectedMeta}
                 </p>
             )}
@@ -146,7 +146,7 @@ export function ProviderUavSelectField({
                                             </strong>
                                             <span
                                                 className={cn(
-                                                    'rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap',
+                                                    'rounded-full px-2 py-0.5 text-[0.625rem] font-semibold whitespace-nowrap',
                                                     stateKey === 'FLYING'
                                                         ? 'bg-primary text-white'
                                                         : stateKey === 'MAINTENANCE'
@@ -158,7 +158,7 @@ export function ProviderUavSelectField({
                                             </span>
                                         </div>
                                         {meta && (
-                                            <span className="block line-clamp-1 text-[11px] text-slate-500">
+                                            <span className="block line-clamp-1 text-[0.6875rem] text-slate-500">
                                                 {meta}
                                             </span>
                                         )}

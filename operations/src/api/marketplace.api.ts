@@ -1,10 +1,10 @@
-import {apiClient, API_ROUTES} from '@/lib/api';
+import {apiClient, API_ROUTES, uploadPresignedBinary} from '@/lib/api';
 import {
     discardProviderDocumentUpload,
     getProviderDocumentDownloadUrl,
     uploadProviderDocumentFile,
 } from '@/api/provider-documents.api';
-import type {Mission, PageResponse, UavService} from '@/types/mission.types';
+import type {Mission, PageResponse, SignedMediaUrl, UavService} from '@/types/mission.types';
 import type {
     MarketplaceListing,
     MarketplaceListingFromTemplateInput,
@@ -68,6 +68,22 @@ export const marketplaceApi = {
         apiClient.patch<MarketplaceListing>(API_ROUTES.marketplace.providerListingPause(id)),
     deleteListing: (id: number) =>
         apiClient.delete<void>(API_ROUTES.marketplace.providerListingById(id)),
+    uploadListingCover: async (file: File): Promise<SignedMediaUrl> => {
+        const mime = file.type || 'image/jpeg';
+        const signed = await apiClient.post<SignedMediaUrl>(
+            API_ROUTES.marketplace.providerListingCoverUploadUrl,
+            {
+                originalName: file.name,
+                contentType: mime,
+                size: file.size,
+                type: 'IMAGE',
+            },
+        );
+        await uploadPresignedBinary(signed.url, file, mime);
+        return apiClient.post<SignedMediaUrl>(
+            API_ROUTES.marketplace.providerListingCoverUploadConfirm(signed.mediaId),
+        );
+    },
 
     // 3. Đội UAV & Thiết bị (/api/v1/marketplace/provider/fleet & /fleet/uavs)
     getMyFleet: () =>

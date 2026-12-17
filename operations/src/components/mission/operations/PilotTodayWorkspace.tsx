@@ -1,22 +1,30 @@
 'use client';
 
-import {useState} from 'react';
+import {Fragment, useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {
-    Calendar,
     CheckCircle2,
     ClipboardCheck,
     ExternalLink,
     FileUp,
     Gamepad2,
-    MapPin,
     PackageCheck,
     PlaneTakeoff,
     ShieldAlert,
 } from 'lucide-react';
 import {MissionPreflightCard} from '@/components/mission/operations/MissionPreflightCard';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
+import {
+    Button,
+    OptionalMark,
+    RequiredMark,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {
     extractActionableError,
     formatProviderConflictError,
@@ -181,7 +189,7 @@ export function PilotTodayWorkspace({
                                 onClick={() => setActiveTab(tab.key)}
                                 className={`inline-flex items-center gap-[0.375rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
                                     active
-                                        ? 'bg-card text-foreground shadow-xs'
+                                        ? 'bg-card text-foreground'
                                         : 'text-muted hover:text-foreground'
                                 }`}
                             >
@@ -211,220 +219,264 @@ export function PilotTodayWorkspace({
             {loading ? (
                 <div className="space-y-[0.75rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     {[1, 2].map(n => (
-                        <div key={n} className="h-[6rem] animate-pulse rounded-panel bg-slate-200/70"/>
+                        <div key={n} className="h-[4rem] animate-pulse rounded-panel bg-slate-200/70"/>
                     ))}
                 </div>
-            ) : visibleMissions.length === 0 ? (
-                <div className="rounded-panel border border-dashed border-border bg-card/60 px-[1.25rem] py-[1.75rem] text-center">
-                    <CheckCircle2 size={22} className="mx-auto text-slate-400" aria-hidden="true"/>
-                    <p className="m-0 mt-[0.5rem] text-[0.8125rem] text-muted">
-                        {t('opsMarketplace.pilotToday.empty')}
-                    </p>
-                </div>
             ) : (
-                <div className="space-y-[0.75rem]">
-                    {visibleMissions.map(mission => {
-                        const tab = classifyPilotTaskTab(mission);
-                        const preflightOpen = openPreflightId === mission.id;
-                        const completeOpen = openCompleteId === mission.id || tab === 'IN_FLIGHT';
-                        const uploadedFiles = uploadedNamesByMission[mission.id] ?? [];
+                <SystemTable
+                    label={t('opsMarketplace.pilotToday.title')}
+                    caption={t('opsMarketplace.pilotToday.title')}
+                    minWidthClass="min-w-[46rem]"
+                    isEmpty={visibleMissions.length === 0}
+                    empty={
+                        <div className="rounded-panel border border-dashed border-border bg-card px-[1.25rem] py-[1.75rem] text-center">
+                            <CheckCircle2 size={22} className="mx-auto text-slate-400" aria-hidden="true"/>
+                            <p className="m-0 mt-[0.5rem] text-[0.8125rem] text-muted">
+                                {t('opsMarketplace.pilotToday.empty')}
+                            </p>
+                        </div>
+                    }
+                    footer={
+                        <footer className="flex items-center justify-between border-t border-border/70 py-2.5 text-xs text-muted tabular-nums">
+                            <span>
+                                1–{visibleMissions.length} / {visibleMissions.length}
+                            </span>
+                        </footer>
+                    }
+                >
+                    <SystemTableHead>
+                        <tr>
+                            <SystemTableTh>{t('opsMissions.list.col.code')}</SystemTableTh>
+                            <SystemTableTh>{t('opsMissions.list.col.title')}</SystemTableTh>
+                            <SystemTableTh>{t('opsMissions.list.col.location')}</SystemTableTh>
+                            <SystemTableTh>{t('opsMissions.list.col.start')}</SystemTableTh>
+                            <SystemTableTh>{t('opsMissions.list.col.status')}</SystemTableTh>
+                            <SystemTableTh align="right">{t('opsMissions.overview.fleet.actions')}</SystemTableTh>
+                        </tr>
+                    </SystemTableHead>
+                    <SystemTableBody>
+                        {visibleMissions.map(mission => {
+                            const tab = classifyPilotTaskTab(mission);
+                            const preflightOpen = openPreflightId === mission.id;
+                            const completeOpen = openCompleteId === mission.id || tab === 'IN_FLIGHT';
+                            const uploadedFiles = uploadedNamesByMission[mission.id] ?? [];
+                            const hasExpanded = preflightOpen || (tab !== 'COMPLETED' && completeOpen);
 
-                        return (
-                            <article
-                                key={mission.id}
-                                className="space-y-[0.75rem] rounded-panel border border-border bg-card p-[1rem]"
-                            >
-                                <div className="flex flex-wrap items-start justify-between gap-[0.75rem]">
-                                    <div className="min-w-0">
-                                        <div className="flex flex-wrap items-center gap-[0.5rem]">
-                                            <span className="rounded-badge border border-border bg-background px-[0.5rem] py-[0.125rem] font-mono text-[0.75rem] font-semibold whitespace-nowrap text-foreground">
+                            return (
+                                <Fragment key={mission.id}>
+                                    <SystemTableRow>
+                                        <SystemTableTd className="whitespace-nowrap font-mono font-semibold text-foreground">
+                                            <Link
+                                                href={`/operations/missions/${mission.id}`}
+                                                className="text-foreground hover:text-primary hover:underline"
+                                            >
                                                 #{mission.code || mission.id}
-                                            </span>
-                                            <span className="rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold whitespace-nowrap text-foreground">
+                                            </Link>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="max-w-[22rem]">
+                                            <Link
+                                                href={`/operations/missions/${mission.id}`}
+                                                className="line-clamp-2 font-semibold text-foreground hover:text-primary"
+                                            >
+                                                {sanitizeMarketplaceText(mission.title)}
+                                            </Link>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="max-w-[12rem] text-muted">
+                                            <span className="line-clamp-1">{sanitizeMarketplaceText(mission.locationName)}</span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap tabular-nums text-muted">
+                                            {mission.requestedDate}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap">
+                                            <span className="inline-flex items-center rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-foreground">
                                                 {t(`opsMarketplace.pilotToday.tabs.${tab}`)}
                                             </span>
-                                        </div>
-                                        <h3 className="m-0 mt-[0.375rem] line-clamp-2 text-[0.9375rem] font-semibold text-foreground">
-                                            {sanitizeMarketplaceText(mission.title)}
-                                        </h3>
-                                        <div className="mt-[0.25rem] flex flex-wrap items-center gap-[0.75rem] text-[0.75rem] text-muted">
-                                            <span className="inline-flex items-center gap-[0.25rem] break-words">
-                                                <MapPin size={13} className="shrink-0 text-muted" aria-hidden="true"/>
-                                                <span>{sanitizeMarketplaceText(mission.locationName)}</span>
-                                            </span>
-                                            <span className="inline-flex items-center gap-[0.25rem] whitespace-nowrap">
-                                                <Calendar size={13} className="shrink-0" aria-hidden="true"/>
-                                                {mission.requestedDate}
-                                            </span>
-                                        </div>
-                                    </div>
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="whitespace-nowrap">
+                                            <div className="inline-flex items-center justify-end gap-1.5">
+                                                {tab !== 'COMPLETED' && (
+                                                    <button
+                                                        type="button"
+                                                        aria-label={t('opsMarketplace.pilotToday.preflightToggle')}
+                                                        title={t('opsMarketplace.pilotToday.preflightToggle')}
+                                                        aria-pressed={preflightOpen}
+                                                        onClick={() =>
+                                                            setOpenPreflightId(preflightOpen ? null : mission.id)
+                                                        }
+                                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-control border transition-colors ${
+                                                            preflightOpen
+                                                                ? 'border-foreground bg-slate-100 text-foreground'
+                                                                : 'border-border bg-card text-slate-600 hover:bg-[#fafafa] hover:text-foreground'
+                                                        }`}
+                                                    >
+                                                        <ClipboardCheck size={14} aria-hidden="true"/>
+                                                    </button>
+                                                )}
 
-                                    <div className="flex flex-wrap items-center gap-[0.5rem]">
-                                        {tab !== 'COMPLETED' && (
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    setOpenPreflightId(preflightOpen ? null : mission.id)
-                                                }
-                                                className={preflightOpen ? 'border-foreground bg-slate-100 text-foreground' : undefined}
-                                            >
-                                                <ClipboardCheck size={14} aria-hidden="true"/>
-                                                {t('opsMarketplace.pilotToday.preflightToggle')}
-                                            </Button>
-                                        )}
+                                                {tab === 'ACTIVE' && (
+                                                    <button
+                                                        type="button"
+                                                        disabled={busyMissionId === mission.id}
+                                                        aria-label={t('opsMarketplace.pilotToday.startSimulation')}
+                                                        title={t('opsMarketplace.pilotToday.startSimulation')}
+                                                        onClick={() => void handleStartSimulation(mission)}
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+                                                    >
+                                                        <PlaneTakeoff size={14} aria-hidden="true"/>
+                                                    </button>
+                                                )}
 
-                                        {tab === 'ACTIVE' && (
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                disabled={busyMissionId === mission.id}
-                                                onClick={() => void handleStartSimulation(mission)}
-                                            >
-                                                <PlaneTakeoff size={14} aria-hidden="true"/>
-                                                {t('opsMarketplace.pilotToday.startSimulation')}
-                                            </Button>
-                                        )}
+                                                {tab === 'IN_FLIGHT' && (
+                                                    <Link
+                                                        href={`/operations/simulation?missionId=${mission.id}${mission.uavId ? `&uavId=${mission.uavId}` : ''}`}
+                                                        aria-label={t('opsMarketplace.pilotToday.openSimulation')}
+                                                        title={t('opsMarketplace.pilotToday.openSimulation')}
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-control bg-slate-900 text-white transition-colors hover:bg-slate-800"
+                                                    >
+                                                        <Gamepad2 size={14} aria-hidden="true"/>
+                                                    </Link>
+                                                )}
 
-                                        {tab === 'IN_FLIGHT' && (
-                                            <Link
-                                                href={`/operations/simulation?missionId=${mission.id}${mission.uavId ? `&uavId=${mission.uavId}` : ''}`}
-                                                className="inline-flex min-h-[1.875rem] items-center gap-[0.375rem] rounded-control bg-slate-900 px-[0.75rem] py-[0.25rem] text-[0.75rem] font-semibold whitespace-nowrap text-white hover:bg-slate-800"
-                                            >
-                                                <Gamepad2 size={14} aria-hidden="true"/>
-                                                {t('opsMarketplace.pilotToday.openSimulation')}
-                                            </Link>
-                                        )}
+                                                {tab !== 'COMPLETED' && (
+                                                    <button
+                                                        type="button"
+                                                        aria-label={t('opsMarketplace.pilotToday.completeToggle')}
+                                                        title={t('opsMarketplace.pilotToday.completeToggle')}
+                                                        aria-pressed={completeOpen}
+                                                        onClick={() =>
+                                                            setOpenCompleteId(
+                                                                openCompleteId === mission.id ? null : mission.id,
+                                                            )
+                                                        }
+                                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-control border transition-colors ${
+                                                            completeOpen
+                                                                ? 'border-foreground bg-slate-100 text-foreground'
+                                                                : 'border-border bg-card text-slate-600 hover:bg-[#fafafa] hover:text-foreground'
+                                                        }`}
+                                                    >
+                                                        <PackageCheck size={14} aria-hidden="true"/>
+                                                    </button>
+                                                )}
 
-                                        {tab !== 'COMPLETED' && (
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setOpenCompleteId(
-                                                        openCompleteId === mission.id ? null : mission.id,
-                                                    )
-                                                }
-                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold whitespace-nowrap text-slate-700 hover:border-primary hover:text-primary"
-                                            >
-                                                <PackageCheck size={15} aria-hidden="true"/>
-                                                {t('opsMarketplace.pilotToday.completeToggle')}
-                                            </button>
-                                        )}
+                                                <Link
+                                                    href={`/operations/missions/${mission.id}`}
+                                                    aria-label={t('opsMarketplace.orders.card.openDetail')}
+                                                    title={t('opsMarketplace.orders.card.openDetail')}
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-border bg-card text-muted transition-colors hover:bg-[#fafafa] hover:text-foreground"
+                                                >
+                                                    <ExternalLink size={13} aria-hidden="true"/>
+                                                </Link>
+                                            </div>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
 
-                                        <Link
-                                            href={`/operations/missions/${mission.id}`}
-                                            aria-label={t('opsMarketplace.orders.card.openDetail')}
-                                            title={t('opsMarketplace.orders.card.openDetail')}
-                                            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-control border border-slate-200 bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-slate-600 hover:text-primary"
-                                        >
-                                            <ExternalLink size={13} aria-hidden="true"/>
-                                        </Link>
-                                    </div>
-                                </div>
+                                    {hasExpanded && (
+                                        <tr className="bg-[#fafafa]">
+                                            <td colSpan={6} className="p-0">
+                                                {preflightOpen && (
+                                                    <MissionPreflightCard
+                                                        embedded
+                                                        mission={mission}
+                                                        canSign={can('MISSION_STATUS_UPDATE') || can('MISSION_VIEW')}
+                                                        onSigned={onRefresh}
+                                                    />
+                                                )}
 
-                                {/* Checklist trước bay (dùng MissionPreflightCard sẵn có) */}
-                                {preflightOpen && (
-                                    <div className="pt-2">
-                                        <MissionPreflightCard
-                                            mission={mission}
-                                            canSign={can('MISSION_STATUS_UPDATE') || can('MISSION_VIEW')}
-                                            onSigned={onRefresh}
-                                        />
-                                    </div>
-                                )}
+                                                {tab !== 'COMPLETED' && completeOpen && (
+                                                    <div className="space-y-3 border-t border-border bg-[#fafafa] p-4">
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-dashed border-border-input bg-card px-3 text-xs font-semibold whitespace-nowrap text-foreground hover:border-primary hover:text-primary">
+                                                                <FileUp size={14} aria-hidden="true"/>
+                                                                <span>
+                                                                    {uploadingMissionId === mission.id
+                                                                        ? t('opsMarketplace.pilotToday.uploading')
+                                                                        : t('opsMarketplace.pilotToday.uploadDeliverable')}
+                                                                </span>
+                                                                <input
+                                                                    type="file"
+                                                                    accept={MEDIA_ACCEPT}
+                                                                    className="sr-only"
+                                                                    disabled={uploadingMissionId === mission.id}
+                                                                    onChange={e => {
+                                                                        const file = e.target.files?.[0];
+                                                                        if (file) void handleUploadDeliverable(mission, file);
+                                                                        e.target.value = '';
+                                                                    }}
+                                                                />
+                                                            </label>
 
-                                {/* Khối Hoàn thành kèm tải tài liệu bàn giao */}
-                                {tab !== 'COMPLETED' && completeOpen && (
-                                    <div className="space-y-3 rounded-panel border border-slate-200 bg-white p-4">
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-control border border-dashed border-primary bg-uav-red-light/50 px-3.5 text-xs font-semibold whitespace-nowrap text-primary hover:bg-uav-red-light">
-                                                <FileUp size={15} aria-hidden="true"/>
-                                                <span>
-                                                    {uploadingMissionId === mission.id
-                                                        ? t('opsMarketplace.pilotToday.uploading')
-                                                        : t('opsMarketplace.pilotToday.uploadDeliverable')}
-                                                </span>
-                                                <input
-                                                    type="file"
-                                                    accept={MEDIA_ACCEPT}
-                                                    className="sr-only"
-                                                    disabled={uploadingMissionId === mission.id}
-                                                    onChange={e => {
-                                                        const file = e.target.files?.[0];
-                                                        if (file) void handleUploadDeliverable(mission, file);
-                                                        e.target.value = '';
-                                                    }}
-                                                />
-                                            </label>
+                                                            {uploadedFiles.length > 0 && (
+                                                                <span className="text-xs font-semibold text-slate-700">
+                                                                    {t('opsMarketplace.pilotToday.uploadedFiles', {
+                                                                        count: uploadedFiles.length,
+                                                                    })}
+                                                                    : {uploadedFiles.join(', ')}
+                                                                </span>
+                                                            )}
+                                                        </div>
 
-                                            {uploadedFiles.length > 0 && (
-                                                <span className="text-xs font-semibold text-slate-700">
-                                                    {t('opsMarketplace.pilotToday.uploadedFiles', {
-                                                        count: uploadedFiles.length,
-                                                    })}
-                                                    : {uploadedFiles.join(', ')}
-                                                </span>
-                                            )}
-                                        </div>
+                                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                            <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                                                                <span>
+                                                                    {t('opsMarketplace.pilotToday.handoverNote')}
+                                                                    <RequiredMark/>
+                                                                </span>
+                                                                <input
+                                                                    className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-medium text-foreground outline-none focus:border-primary"
+                                                                    value={handoverNoteByMission[mission.id] ?? ''}
+                                                                    onChange={e =>
+                                                                        setHandoverNoteByMission(s => ({
+                                                                            ...s,
+                                                                            [mission.id]: e.target.value,
+                                                                        }))
+                                                                    }
+                                                                    placeholder={t('opsMarketplace.pilotToday.handoverPlaceholder')}
+                                                                />
+                                                            </label>
 
-                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                            <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                                <span>
-                                                    {t('opsMarketplace.pilotToday.handoverNote')}
-                                                    <RequiredMark/>
-                                                </span>
-                                                <input
-                                                    className="h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary"
-                                                    value={handoverNoteByMission[mission.id] ?? ''}
-                                                    onChange={e =>
-                                                        setHandoverNoteByMission(s => ({
-                                                            ...s,
-                                                            [mission.id]: e.target.value,
-                                                        }))
-                                                    }
-                                                    placeholder={t('opsMarketplace.pilotToday.handoverPlaceholder')}
-                                                />
-                                            </label>
+                                                            <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                                                                <span>
+                                                                    {t('opsMarketplace.pilotToday.equipmentCondition')}
+                                                                    <OptionalMark/>
+                                                                </span>
+                                                                <input
+                                                                    className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-medium text-foreground outline-none focus:border-primary"
+                                                                    value={
+                                                                        conditionByMission[mission.id] ??
+                                                                        t('opsMarketplace.pilotToday.equipmentConditionDefault')
+                                                                    }
+                                                                    onChange={e =>
+                                                                        setConditionByMission(s => ({
+                                                                            ...s,
+                                                                            [mission.id]: e.target.value,
+                                                                        }))
+                                                                    }
+                                                                />
+                                                            </label>
+                                                        </div>
 
-                                            <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                                <span>
-                                                    {t('opsMarketplace.pilotToday.equipmentCondition')}
-                                                    <OptionalMark/>
-                                                </span>
-                                                <input
-                                                    className="h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary"
-                                                    value={
-                                                        conditionByMission[mission.id] ??
-                                                        t('opsMarketplace.pilotToday.equipmentConditionDefault')
-                                                    }
-                                                    onChange={e =>
-                                                        setConditionByMission(s => ({
-                                                            ...s,
-                                                            [mission.id]: e.target.value,
-                                                        }))
-                                                    }
-                                                />
-                                            </label>
-                                        </div>
-
-                                        <div className="flex justify-end">
-                                            <Button
-                                                type="button"
-                                                disabled={busyMissionId === mission.id}
-                                                onClick={() => void handleCompleteMission(mission)}
-                                                className="min-h-10 whitespace-nowrap"
-                                            >
-                                                <PackageCheck size={15} className="mr-1.5 inline" aria-hidden="true"/>
-                                                {t('opsMarketplace.pilotToday.submitComplete')}
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )}
-                            </article>
-                        );
-                    })}
-                </div>
+                                                        <div className="flex justify-end">
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                disabled={busyMissionId === mission.id}
+                                                                onClick={() => void handleCompleteMission(mission)}
+                                                                className="whitespace-nowrap"
+                                                            >
+                                                                <PackageCheck size={14} className="mr-1.5 inline" aria-hidden="true"/>
+                                                                {t('opsMarketplace.pilotToday.submitComplete')}
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    )}
+                                </Fragment>
+                            );
+                        })}
+                    </SystemTableBody>
+                </SystemTable>
             )}
         </section>
     );

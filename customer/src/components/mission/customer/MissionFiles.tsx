@@ -1,6 +1,14 @@
 'use client';
 import {Download, FileText, Film, Image as ImageIcon, Paperclip} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
+import {
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {formatFileSize} from '@/lib/format';
 import type {MissionMedia} from '@/types/customer';
@@ -40,44 +48,46 @@ export function MissionFiles({items, downloading, onDownload}: {
             {t(`files.groups.${group.key}`)}
             <span className="text-xs font-semibold text-muted">{t('missionDetail.fileCount', {count: group.files.length})}</span>
         </h3>
-        <div className="max-h-[340px] overflow-auto rounded-control border border-border">
-            <table className="w-full min-w-[480px] border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] font-bold text-slate-500">
-                    <tr>
-                        <th className="px-3 py-2">{t('missions.titleColumn')}</th>
-                        <th className="whitespace-nowrap px-3 py-2">{t('missions.time')}</th>
-                        <th className="whitespace-nowrap px-3 py-2 text-right">{t('billingPage.actions')}</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                    {group.files.map(item => {
-                        const type = kind(item.media.contentType);
-                        const Icon = type.icon;
-                        const dlLabel = downloading === item.media.id ? t('missionDetail.downloading') : t('missionDetail.download');
-                        return <tr key={item.id} className="mission-file transition-colors hover:bg-slate-50">
-                            <td className="max-w-[320px] px-3 py-2">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <span className="grid size-7 shrink-0 place-items-center rounded-control bg-background text-muted" aria-hidden="true"><Icon size={14}/></span>
-                                    <div className="min-w-0">
-                                        <span className="block truncate font-semibold text-foreground" title={item.media.originalName}>{item.media.originalName}</span>
-                                        <span className="text-[11px] text-muted">{t(`files.kinds.${type.key}`)} · {size(item.media.size)}</span>
-                                    </div>
+        <SystemTable
+            label={t(`files.groups.${group.key}`)}
+            maxHeightClass="max-h-[21.25rem]"
+            minWidthClass="min-w-[30rem]"
+        >
+            <SystemTableHead>
+                <tr>
+                    <SystemTableTh>{t('missions.titleColumn')}</SystemTableTh>
+                    <SystemTableTh>{t('missions.time')}</SystemTableTh>
+                    <SystemTableTh align="right">{t('billingPage.actions')}</SystemTableTh>
+                </tr>
+            </SystemTableHead>
+            <SystemTableBody>
+                {group.files.map(item => {
+                    const type = kind(item.media.contentType);
+                    const Icon = type.icon;
+                    const dlLabel = downloading === item.media.id ? t('missionDetail.downloading') : t('missionDetail.download');
+                    return <SystemTableRow key={item.id} className="mission-file">
+                        <SystemTableTd className="max-w-[20rem]">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                                <span className="grid size-7 shrink-0 place-items-center rounded-control bg-background text-muted" aria-hidden="true"><Icon size={14}/></span>
+                                <div className="min-w-0">
+                                    <span className="block truncate font-semibold text-foreground" title={item.media.originalName}>{item.media.originalName}</span>
+                                    <span className="text-[0.6875rem] text-muted">{t(`files.kinds.${type.key}`)} · {size(item.media.size)}</span>
                                 </div>
-                            </td>
-                            <td className="whitespace-nowrap px-3 py-2 text-muted tabular-nums">
-                                {item.createdAt ? formatDate(item.createdAt, {dateStyle: 'short'}) : '—'}
-                            </td>
-                            <td className="whitespace-nowrap px-3 py-2 text-right">
-                                <Button variant="secondary" disabled={downloading !== null}
-                                        aria-label={dlLabel} title={dlLabel} className="h-8 w-8 p-0"
-                                        onClick={() => onDownload(item.media.id)}>
-                                    <Download size={14} aria-hidden="true"/>
-                                </Button>
-                            </td>
-                        </tr>;
-                    })}
-                </tbody>
-            </table>
-        </div>
+                            </div>
+                        </SystemTableTd>
+                        <SystemTableTd className="whitespace-nowrap text-muted tabular-nums">
+                            {item.createdAt ? formatDate(item.createdAt, {dateStyle: 'short'}) : '—'}
+                        </SystemTableTd>
+                        <SystemTableTd align="right" className="whitespace-nowrap">
+                            <Button variant="secondary" disabled={downloading !== null}
+                                    aria-label={dlLabel} title={dlLabel} className="h-8 w-8 p-0"
+                                    onClick={() => onDownload(item.media.id)}>
+                                <Download size={14} aria-hidden="true"/>
+                            </Button>
+                        </SystemTableTd>
+                    </SystemTableRow>;
+                })}
+            </SystemTableBody>
+        </SystemTable>
     </section>)}</div>;
 }

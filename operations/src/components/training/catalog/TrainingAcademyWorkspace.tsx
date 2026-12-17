@@ -176,31 +176,37 @@ export function TrainingAcademyWorkspace({
 
     const docFieldErrors = trainingDocumentFieldErrors(saveDocumentMutation.error);
 
-    return (
-        <div className="divide-y divide-border overflow-hidden rounded-panel border border-border bg-card">
-            {manage && (
-                <div className="flex flex-wrap items-center justify-end gap-[0.5rem] bg-card px-[1rem] py-[0.625rem]">
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className={`h-8 w-8 border-0 p-0 ${
-                            learnerPreview
-                                ? 'bg-slate-900/[0.08] text-foreground hover:bg-slate-900/[0.12]'
-                                : 'bg-transparent text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground'
-                        }`}
-                        onClick={() => setLearnerPreview(value => !value)}
-                        aria-pressed={learnerPreview}
-                        aria-label={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
-                        title={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
-                    >
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                    </Button>
+    const manageActions = manage ? (
+        <>
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className={`h-9 w-9 border-0 p-0 ${
+                    learnerPreview
+                        ? 'bg-slate-900/[0.08] text-foreground hover:bg-slate-900/[0.12]'
+                        : 'bg-transparent text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground'
+                }`}
+                onClick={() => setLearnerPreview(value => !value)}
+                aria-pressed={learnerPreview}
+                aria-label={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
+                title={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
+            >
+                <Eye className="h-4 w-4" aria-hidden="true" />
+            </Button>
 
-                    <Button type="button" variant="primary" size="sm" onClick={openCreateModal}>
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        Thêm tài liệu
-                    </Button>
+            <Button type="button" variant="primary" size="sm" className="h-9" onClick={openCreateModal}>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Thêm tài liệu
+            </Button>
+        </>
+    ) : null;
+
+    return (
+        <div className="space-y-4 bg-transparent">
+            {manage && learnerPreview && (
+                <div className="flex flex-wrap items-center justify-end gap-2 bg-transparent">
+                    {manageActions}
                 </div>
             )}
 
@@ -230,6 +236,7 @@ export function TrainingAcademyWorkspace({
                         searchQuery={searchQuery}
                         onSearchChange={setSearchQuery}
                         getCategoryLabel={getCategoryLabel}
+                        actions={manageActions}
                     />
 
                     <TrainingDocumentMasterDetail

@@ -152,7 +152,7 @@ export function SarCockpitScreen() {
                                     onPress={() => openAppleMaps(mission.lkpLatitude, mission.lkpLongitude, `${mission.missionCode} LKP`)}
                                     accessibilityRole="button"
                                     style={styles.mapLink}>
-                                    <ExternalLink size={14} color={colors.primary}/>
+                                    <ExternalLink size={14} color={colors.primary} strokeWidth={1.5}/>
                                     <AppText variant="caption" style={styles.linkText}>{t('mobile.missions.openMaps')}</AppText>
                                 </Pressable>
                             ) : undefined
@@ -172,7 +172,7 @@ export function SarCockpitScreen() {
                                     coordinates={searchPolygon}
                                     strokeColor={sarMapTone.searchStroke}
                                     fillColor={sarMapTone.searchFill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             )}
                             {hasDrift && (
@@ -181,7 +181,7 @@ export function SarCockpitScreen() {
                                     radius={mission.driftRadiusMeters!}
                                     strokeColor={sarMapTone.driftStroke}
                                     fillColor={sarMapTone.driftFill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             )}
                             {hasLkp && (

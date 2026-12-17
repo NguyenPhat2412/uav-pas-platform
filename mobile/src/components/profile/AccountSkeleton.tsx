@@ -3,7 +3,6 @@ import {ScrollView, StyleSheet, View} from 'react-native';
 import {Stack} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Card, CONTENT_WIDTH, Skeleton} from '@/components/ui';
-import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {colors, spacing} from '@/styles/tokens';
 
 /** Layout-matched skeleton for AccountScreen during auth hydration (zero flash/jump). */
@@ -17,25 +16,25 @@ export function AccountSkeleton() {
                 contentInsetAdjustmentBehavior="never"
                 automaticallyAdjustContentInsets={false}
                 contentContainerStyle={[styles.scrollContent, {paddingBottom: Math.max(insets.bottom + 96, 112)}]}>
-                <BrandGradientBox variant="brand" style={[styles.hero, {paddingTop: insets.top + spacing.sm}]}>
+                <View style={[styles.hero, {paddingTop: insets.top + spacing.sm}]}>
                     <View style={styles.topRow}>
-                        <Skeleton width={56} height={24} style={styles.heroPill}/>
+                        <Skeleton width={56} height={22} style={styles.heroPill}/>
                         <View style={styles.icons}>
-                            <Skeleton width={36} height={36} style={styles.heroCircle}/>
-                            <Skeleton width={36} height={36} style={styles.heroCircle}/>
+                            <Skeleton width={32} height={32} style={styles.heroCircle}/>
+                            <Skeleton width={32} height={32} style={styles.heroCircle}/>
                         </View>
                     </View>
                     <View style={styles.identity}>
-                        <Skeleton width={64} height={64} style={styles.heroAvatar}/>
+                        <Skeleton width={60} height={60} style={styles.heroAvatar}/>
                         <View style={styles.flex}>
-                            <Skeleton width="62%" height={18} style={styles.heroPill}/>
-                            <Skeleton width="48%" height={13} style={[styles.heroPill, styles.mt]}/>
-                            <Skeleton width={84} height={22} style={[styles.heroPill, styles.mt]}/>
+                            <Skeleton width="60%" height={16} style={styles.heroPill}/>
+                            <Skeleton width="46%" height={12} style={[styles.heroPill, styles.mt]}/>
+                            <Skeleton width={80} height={20} style={[styles.heroPill, styles.mt]}/>
                         </View>
                     </View>
-                </BrandGradientBox>
+                </View>
                 <View style={styles.body}>
-                    <Card style={styles.overlap}>
+                    <Card>
                         <Skeleton width={128} height={16}/>
                         <View style={styles.iconRow}>
                             {[0, 1, 2, 3, 4].map(idx => (
@@ -70,16 +69,15 @@ const styles = StyleSheet.create({
     root: {flex: 1, backgroundColor: colors.canvas},
     scrollContent: {gap: spacing.lg},
     body: {width: '100%', maxWidth: CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: spacing.lg, gap: spacing.lg},
-    hero: {paddingHorizontal: spacing.lg, paddingBottom: 38, gap: spacing.md, borderBottomLeftRadius: 24, borderBottomRightRadius: 24},
+    hero: {paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.md, backgroundColor: colors.canvas},
     topRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
     icons: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     identity: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     flex: {flex: 1},
     mt: {marginTop: spacing.xs6},
-    overlap: {marginTop: -24},
-    heroPill: {backgroundColor: colors.overlayLight, borderRadius: 8},
-    heroCircle: {backgroundColor: colors.overlayLight, borderRadius: 18},
-    heroAvatar: {backgroundColor: colors.overlayLight, borderRadius: 32},
+    heroPill: {borderRadius: 8},
+    heroCircle: {borderRadius: 10},
+    heroAvatar: {borderRadius: 30},
     iconRow: {flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs},
     iconCol: {flex: 1, alignItems: 'center', gap: spacing.xs},
     circle: {borderRadius: 20},

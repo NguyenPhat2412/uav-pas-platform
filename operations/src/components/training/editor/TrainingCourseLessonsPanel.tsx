@@ -127,7 +127,7 @@ export function TrainingCourseAdminPanel({
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={coverUrl} alt="Ảnh bìa khóa học" className="h-full w-full object-cover" />
                     ) : (
-                        <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-muted-foreground">
+                        <div className="flex h-full items-center justify-center px-3 text-center text-[0.6875rem] text-muted-foreground">
                             {coverUrl === undefined && !document.active
                                 ? 'Khóa học đang ẩn: ảnh bìa hiện sau khi tải ảnh mới'
                                 : 'Chưa có ảnh bìa'}
@@ -205,7 +205,7 @@ export function TrainingCourseAdminPanel({
                                               : 'bg-surface-variant/40'
                                     }`}
                                 >
-                                    <span className="w-8 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums" title="Thứ tự">
+                                    <span className="w-8 shrink-0 text-right text-[0.6875rem] text-muted-foreground tabular-nums" title="Thứ tự">
                                         {lesson.sortOrder}
                                     </span>
                                     <Icon className="h-4 w-4 shrink-0 text-muted" aria-label={LESSON_TYPE_LABELS[lesson.type]} />
@@ -218,7 +218,7 @@ export function TrainingCourseAdminPanel({
                                         <p className={`truncate text-sm font-medium ${lesson.active ? 'text-foreground' : 'text-muted-foreground line-through'}`}>
                                             {lesson.title}
                                         </p>
-                                        <p className="truncate text-[11px] text-muted-foreground">
+                                        <p className="truncate text-[0.6875rem] text-muted-foreground">
                                             {lesson.sectionTitle?.trim() || 'Nội dung'} · {LESSON_TYPE_LABELS[lesson.type]} · {lesson.durationMinutes} phút
                                             {(lesson.resources?.length ?? 0) > 0 && ` · ${lesson.resources?.length} tài liệu đính kèm`}
                                             {!lesson.active && ' · Đang ẩn'}
@@ -289,7 +289,7 @@ export function TrainingCourseAdminPanel({
                             <p className="truncate text-xs font-semibold text-foreground">
                                 Xem trực tiếp: {activePreviewLesson.title}
                             </p>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-[0.6875rem] text-muted-foreground">
                                 {LESSON_TYPE_LABELS[activePreviewLesson.type]} · {activePreviewLesson.durationMinutes} phút
                             </p>
                         </div>

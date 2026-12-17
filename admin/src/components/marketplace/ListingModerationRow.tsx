@@ -10,7 +10,8 @@ import {
     Store,
     XCircle,
 } from 'lucide-react';
-import {Button} from '@/components/ui';
+import {Button, SystemTableRow, SystemTableTd} from '@/components/ui';
+import {avatarSrc} from '@/components/shared/Avatar';
 import {
     formatMarketplaceVnd,
     LISTING_MODERATION_ACTIONS,
@@ -46,7 +47,7 @@ export function ListingModerationActions({
     const iconCls = compact ? 'relative h-8 w-8 shrink-0 px-0' : 'whitespace-nowrap';
 
     return (
-        <div className="grid justify-items-end gap-1.5">
+        <div className={compact ? 'inline-flex items-center justify-end gap-1.5' : 'grid justify-items-end gap-1.5'}>
             <div className="flex items-center justify-end gap-1.5">
                 {status === 'PUBLISHED' && (
                     <Button
@@ -108,7 +109,7 @@ export function ListingModerationActions({
                     </Button>
                 )}
             </div>
-            {error && <p role="alert" className="m-0 text-[11px] font-semibold text-danger">{error}</p>}
+            {!compact && error && <p role="alert" className="m-0 text-[0.6875rem] font-semibold text-danger">{error}</p>}
         </div>
     );
 }
@@ -135,18 +136,19 @@ export function ListingModerationRow({
     onModerate: (status: ListingModerationStatus) => void;
 }) {
     const {t} = useI18n();
-    const hasCover = Boolean(item.coverImageUrl && /^https?:\/\/|^\//i.test(item.coverImageUrl));
+    const rawCover = item.coverImageUrl?.trim();
+    const coverSrc = rawCover && /^https?:\/\/|^\//i.test(rawCover) ? avatarSrc(rawCover) : undefined;
     const inspectLabel = t('adminCommerce.marketplace.listings.inspectBtn');
     const hasActions = canModerate && (LISTING_MODERATION_ACTIONS[item.moderationStatus]?.length ?? 0) > 0;
 
     return (
-        <tr className="border-b border-border/70 align-middle transition-colors hover:bg-slate-900/[0.03]">
-            <td className="py-2.5 pr-3 pl-1">
+        <SystemTableRow>
+            <SystemTableTd>
                 <div className="flex min-w-0 items-center gap-2.5">
                     <div className="hidden h-8 w-11 shrink-0 overflow-hidden rounded-control border border-border bg-[var(--uav-color-primary-light)] sm:flex sm:items-center sm:justify-center">
-                        {hasCover && item.coverImageUrl ? (
+                        {coverSrc ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={item.coverImageUrl} alt={item.title} className="h-full w-full object-cover"/>
+                            <img src={coverSrc} alt={item.title} className="h-full w-full object-cover"/>
                         ) : (
                             <Boxes size={15} className="text-primary" aria-hidden="true"/>
                         )}
@@ -155,39 +157,44 @@ export function ListingModerationRow({
                         <button
                             type="button"
                             onClick={onInspect}
-                            className="block max-w-xs truncate text-left text-[13px] font-semibold text-on-surface hover:text-primary cursor-pointer"
+                            className="block max-w-xs truncate text-left text-[0.8125rem] font-semibold text-on-surface hover:text-primary cursor-pointer"
                         >
                             {sanitizeMarketplaceText(item.title)}
                         </button>
-                        <span className="inline-block rounded-badge bg-surface-container-low px-1.5 py-0.5 text-[10.5px] font-medium text-muted">
+                        <span className="inline-block rounded-badge bg-surface-container-low px-1.5 py-0.5 text-[0.6562rem] font-medium text-muted">
                             {t(`adminCommerce.marketplace.listingType.${item.listingType}`)}
                         </span>
+                        {error && (
+                            <p role="alert" className="m-0 max-w-xs text-[0.6875rem] font-semibold text-danger">
+                                {error}
+                            </p>
+                        )}
                     </div>
                 </div>
-            </td>
-            <td className="px-3 py-2.5">
+            </SystemTableTd>
+            <SystemTableTd>
                 <div className="space-y-0.5 text-xs">
                     <div className="inline-flex max-w-44 items-center gap-1 font-medium text-on-surface">
                         <Store size={12} className="shrink-0 text-muted" aria-hidden="true"/>
                         <span className="truncate">{sanitizeMarketplaceText(item.providerDisplayName)}</span>
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] text-muted tabular-nums">
+                    <div className="flex items-center gap-1 text-[0.6875rem] text-muted tabular-nums">
                         <MapPin size={11} aria-hidden="true"/>
-                        <span>{item.province || '—'} · {item.bookingCount} đơn</span>
+                        <span>{item.province || '—'} · {t('adminCommerce.marketplace.listings.bookingsCount', {count: item.bookingCount})}</span>
                     </div>
                 </div>
-            </td>
-            <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
-                <strong className="block text-[13px] font-bold text-primary">
+            </SystemTableTd>
+            <SystemTableTd className="whitespace-nowrap tabular-nums">
+                <strong className="block text-[0.8125rem] font-bold text-primary">
                     {formatMarketplaceVnd(Number(item.basePriceVnd))}
                 </strong>
-                <span className="text-[11px] text-muted">
+                <span className="text-[0.6875rem] text-muted">
                     {t(`adminCommerce.marketplace.pricingModel.${item.pricingModel}`)}
                 </span>
-            </td>
-            <td className="px-3 py-2.5 whitespace-nowrap">
+            </SystemTableTd>
+            <SystemTableTd className="whitespace-nowrap">
                 <span
-                    className={`rounded-badge px-2 py-0.5 text-[11.5px] font-semibold ${
+                    className={`rounded-badge px-2 py-0.5 text-[0.7188rem] font-semibold ${
                         item.moderationStatus === 'PUBLISHED'
                             ? 'bg-slate-900 text-white'
                             : item.moderationStatus === 'PENDING_REVIEW'
@@ -197,9 +204,9 @@ export function ListingModerationRow({
                 >
                     {t(`adminCommerce.marketplace.listingStatus.${item.moderationStatus}`)}
                 </span>
-            </td>
-            <td className="px-4 py-2.5 text-right">
-                <div className="flex items-center justify-end gap-1.5">
+            </SystemTableTd>
+            <SystemTableTd align="right" className="whitespace-nowrap">
+                <div className="inline-flex items-center justify-end gap-1.5">
                     <Button
                         type="button"
                         size="sm"
@@ -225,7 +232,7 @@ export function ListingModerationRow({
                         <span className="sr-only">{t('adminCommerce.marketplace.listings.awaitingResubmit')}</span>
                     ) : null}
                 </div>
-            </td>
-        </tr>
+            </SystemTableTd>
+        </SystemTableRow>
     );
 }

@@ -27,5 +27,5 @@ export function UserAvatar({size}: { size: number }) {
 const styles = StyleSheet.create({
     avatar: {backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden'},
     image: {width: '100%', height: '100%'},
-    initials: {color: colors.white, fontWeight: '700'},
+    initials: {color: colors.white, fontWeight: '600'},
 });

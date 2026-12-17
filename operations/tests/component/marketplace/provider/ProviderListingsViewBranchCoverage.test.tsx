@@ -31,14 +31,16 @@ vi.mock('@/components/marketplace/provider/ProviderListingEditorForm', () => ({
     ProviderListingEditorForm: (props: {
         editingId: number | 'new' | 'template';
         form: MarketplaceListingUpsertInput;
+        errorMessage?: string;
         onFormChange: (next: MarketplaceListingUpsertInput) => void;
         onCancel: () => void;
         onSave: (submit: boolean) => void;
     }) => (
         <div data-testid="listing-editor" data-editing={String(props.editingId)}>
+            {props.errorMessage && <div role="alert">{props.errorMessage}</div>}
             <button type="button" onClick={() => props.onFormChange({...props.form, title: ''})}>clear-title</button>
             <button type="button" onClick={() => props.onFormChange({...props.form, title: 'Valid Title', province: 'Đà Nẵng', coverImageUrl: 'ftp://bad.url'})}>set-bad-url</button>
-            <button type="button" onClick={() => props.onFormChange({...props.form, title: 'Valid Title', province: 'Đà Nẵng', coverImageUrl: 'https://cdn.example/img.jpg', summary: 'Sum', equipmentSpecs: 'Spec', deliverablesSummary: 'Deliv'})}>set-valid-form</button>
+            <button type="button" onClick={() => props.onFormChange({...props.form, title: 'Valid Title', province: 'Đà Nẵng', coverImageUrl: '/api/v1/public/marketplace/covers/9', summary: 'Sum', equipmentSpecs: 'Spec', deliverablesSummary: 'Deliv'})}>set-valid-form</button>
             <button type="button" onClick={() => props.onSave(true)}>save-submit</button>
             <button type="button" onClick={() => props.onSave(false)}>save-draft</button>
             <button type="button" onClick={props.onCancel}>cancel-editor</button>
@@ -47,13 +49,15 @@ vi.mock('@/components/marketplace/provider/ProviderListingEditorForm', () => ({
 }));
 
 vi.mock('@/components/marketplace/provider/ProviderListingGrid', () => ({
-    ProviderListingGrid: ({listings, onEdit, onTogglePause, onDelete}: {
+    ProviderListingGrid: ({listings, headerActions, onEdit, onTogglePause, onDelete}: {
         listings: MarketplaceListing[];
+        headerActions?: React.ReactNode;
         onEdit: (item: MarketplaceListing) => void;
         onTogglePause: (id: number) => void;
         onDelete: (id: number) => void;
     }) => (
         <div data-testid="listing-grid">
+            <div>{headerActions}</div>
             {listings.map(item => (
                 <div key={item.id}>
                     <button type="button" onClick={() => onEdit(item)}>edit-{item.id}</button>
@@ -153,7 +157,9 @@ describe('ProviderListingsView branch coverage', () => {
 
     it('covers custom create, validation guards, bad cover URL, create error, edit sparse & full listings, cancel, and mutation error banners', async () => {
         render(<ProviderListingsView />);
+        fireEvent.click(screen.getByText('opsMarketplace.listings.fromTemplateToggle'));
         expect(screen.getByText('opsMarketplace.listings.templatesEmpty')).toBeTruthy();
+        fireEvent.click(screen.getByLabelText('opsShared.state.close'));
 
         // Open custom create -> test empty title guard, bad URL guard, then save error, then save success
         fireEvent.click(screen.getByText('opsMarketplace.listings.customCreate'));
@@ -201,6 +207,7 @@ describe('ProviderListingsView branch coverage', () => {
         const {rerender} = render(<ProviderListingsView />);
         expect(screen.getByRole('alert').textContent).toContain('Pause failed');
 
+        fireEvent.click(screen.getByText('opsMarketplace.listings.fromTemplateToggle'));
         fireEvent.click(screen.getByText('opsMarketplace.listings.useTemplate'));
         fireEvent.click(screen.getByText('set-valid-form'));
         fireEvent.click(screen.getByText('save-submit'));

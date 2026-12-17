@@ -50,7 +50,7 @@ export function CustomerShopHeroBanner() {
                 }}
                 className="relative overflow-hidden rounded-panel border border-border bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:col-span-8"
             >
-                <div className="relative aspect-[16/7] min-h-[168px] w-full sm:min-h-[196px]">
+                <div className="relative aspect-[16/7] min-h-[10.5rem] w-full sm:min-h-[12.25rem]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={cdnAsset(slide.src)}
@@ -60,7 +60,7 @@ export function CustomerShopHeroBanner() {
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"/>
                     <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
                         <div className="flex min-w-0 flex-col gap-1">
-                            <span className="inline-flex w-fit max-w-full items-center gap-1 rounded-badge bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">
+                            <span className="inline-flex w-fit max-w-full items-center gap-1 rounded-badge bg-primary px-2 py-0.5 text-[0.6875rem] font-semibold text-white">
                                 <ShieldCheck size={12} className="shrink-0" aria-hidden="true"/>
                                 <span className="line-clamp-1">{t(slide.eyebrowKey)}</span>
                             </span>

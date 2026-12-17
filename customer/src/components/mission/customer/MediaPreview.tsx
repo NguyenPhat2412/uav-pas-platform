@@ -25,7 +25,7 @@ export function MediaPreview({items}: { items: MissionMedia[] }) {
 
     return (
         <>
-            <ul className="m-0 mb-4 grid list-none grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2.5 p-0" aria-label={t('media.previewLabel')}>
+            <ul className="m-0 mb-4 grid list-none grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2.5 p-0" aria-label={t('media.previewLabel')}>
                 {images.map((item, index) => {
                     const url = urls[index]?.data?.url;
                     return (
@@ -71,14 +71,14 @@ export function MediaPreview({items}: { items: MissionMedia[] }) {
                     >
                         <X size={20}/>
                     </Button>
-                    <div className="flex max-h-[calc(100dvh-80px)] w-full max-w-6xl flex-col items-center gap-4 overflow-y-auto md:flex-row md:items-start md:justify-center">
+                    <div className="flex max-h-[calc(100dvh-5rem)] w-full max-w-6xl flex-col items-center gap-4 overflow-y-auto md:flex-row md:items-start md:justify-center">
                         <div className="flex min-w-0 flex-col items-center gap-3">
                             <img
                                 src={urls[active].data!.url}
                                 alt={images[active].media.originalName}
                                 loading="lazy"
                                 decoding="async"
-                                className="max-h-[calc(100dvh-140px)] max-w-full rounded-panel object-contain"
+                                className="max-h-[calc(100dvh-8.75rem)] max-w-full rounded-panel object-contain"
                                 onClick={event => event.stopPropagation()}
                             />
                             <p className="m-0 text-sm">{images[active].media.originalName}</p>

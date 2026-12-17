@@ -51,7 +51,7 @@ export function OperationsMissionMapCard({
                 action={
                     hasPoint ? (
                         <Pressable onPress={onOpenMaps} accessibilityRole="button" style={styles.mapLink}>
-                            <ExternalLink size={14} color={colors.primary}/>
+                            <ExternalLink size={14} color={colors.primary} strokeWidth={1.5}/>
                             <AppText variant="caption" style={styles.linkText}>{t('mobile.missions.openMaps')}</AppText>
                         </Pressable>
                     ) : undefined
@@ -82,7 +82,7 @@ export function OperationsMissionMapCard({
                                     radius={zone.radiusMeters}
                                     strokeColor={tone.stroke}
                                     fillColor={tone.fill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             );
                         }
@@ -94,7 +94,7 @@ export function OperationsMissionMapCard({
                                     coordinates={poly}
                                     strokeColor={tone.stroke}
                                     fillColor={tone.fill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             );
                         }
@@ -105,7 +105,7 @@ export function OperationsMissionMapCard({
                             coordinates={corridorPolygon}
                             strokeColor={airspaceMapTone.CORRIDOR.stroke}
                             fillColor={airspaceMapTone.CORRIDOR.fill}
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                         />
                     )}
                     {flightCircle && (
@@ -114,7 +114,7 @@ export function OperationsMissionMapCard({
                             radius={flightCircle.radius}
                             strokeColor={airspaceMapTone.CORRIDOR.stroke}
                             fillColor={airspaceMapTone.CORRIDOR.fill}
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                         />
                     )}
                     {hasPoint && (
@@ -229,14 +229,14 @@ export function OperationsMissionMediaAndTimelineCards({
                     ) : (
                         mediaItems.map(item => (
                             <Pressable key={item.id} onPress={() => onOpenFile(item.media.id)} accessibilityRole="button" style={styles.fileRow}>
-                                <FileText size={18} color={colors.slate}/>
+                                <FileText size={18} color={colors.slate} strokeWidth={1.5}/>
                                 <View style={styles.flex}>
                                     <AppText numberOfLines={1}>{item.media.originalName}</AppText>
                                     <AppText variant="caption">
                                         {roleLabelMap[item.mediaRole] ?? item.mediaRole} · {formatFileSize(item.media.size, formatNumber)}
                                     </AppText>
                                 </View>
-                                <Download size={18} color={colors.primary}/>
+                                <Download size={18} color={colors.primary} strokeWidth={1.5}/>
                             </Pressable>
                         ))
                     )}

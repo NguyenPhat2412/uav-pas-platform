@@ -65,9 +65,10 @@ export function ProviderOnboardingAreaStep({
                 <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                     <span>
                         {t('opsMarketplace.onboarding.fields.bankName')}
-                        <OptionalMark/>
+                        <RequiredMark/>
                     </span>
                     <input
+                        required
                         className={INPUT_CLASS}
                         value={form.bankName ?? ''}
                         onChange={e => onFormChange(s => ({...s, bankName: e.target.value}))}
@@ -77,9 +78,10 @@ export function ProviderOnboardingAreaStep({
                 <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                     <span>
                         {t('opsMarketplace.onboarding.fields.bankAccountNumber')}
-                        <OptionalMark/>
+                        <RequiredMark/>
                     </span>
                     <input
+                        required
                         className={INPUT_CLASS}
                         value={form.bankAccountNumber ?? ''}
                         onChange={e => onFormChange(s => ({...s, bankAccountNumber: e.target.value}))}
@@ -89,9 +91,10 @@ export function ProviderOnboardingAreaStep({
                 <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                     <span>
                         {t('opsMarketplace.onboarding.fields.bankAccountHolder')}
-                        <OptionalMark/>
+                        <RequiredMark/>
                     </span>
                     <input
+                        required
                         className={INPUT_CLASS}
                         value={form.bankAccountHolder ?? ''}
                         onChange={e => onFormChange(s => ({...s, bankAccountHolder: e.target.value}))}

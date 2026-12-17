@@ -193,6 +193,6 @@ const styles = StyleSheet.create({
     row: {flexDirection: 'row', gap: spacing.xs},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
-    bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '700'},
+    bold: {fontWeight: '600', color: colors.text},
+    price: {color: colors.primary, fontWeight: '600'},
 });

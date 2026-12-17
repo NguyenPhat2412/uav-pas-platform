@@ -243,7 +243,7 @@ export function MissionBookingOptionsCard({
                                 }}
                             />
                             <View style={styles.escrowRow}>
-                                <ShieldCheck size={16} color={colors.primary}/>
+                                <ShieldCheck size={16} color={colors.primary} strokeWidth={1.5}/>
                                 <AppText variant="small" style={styles.flex}>
                                     {t('mobile.marketplace.estimatedEscrow')}
                                 </AppText>
@@ -302,6 +302,6 @@ const styles = StyleSheet.create({
     },
     escrowFallback: {backgroundColor: colors.glassSurfaceSelected},
     escrowRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    price: {color: colors.primary, fontWeight: '700'},
+    price: {color: colors.primary, fontWeight: '600'},
     flex: {flex: 1},
 });

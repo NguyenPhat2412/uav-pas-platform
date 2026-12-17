@@ -460,6 +460,10 @@ final class MarketplaceProviderOperations {
     static String validateOptionalHttpUrl(String raw, String field) {
         String trimmed = trimOrNull(raw);
         if (trimmed == null) return null;
+        if ("coverImageUrl".equals(field)
+                && trimmed.matches("^/api/v1/public/marketplace/covers/\\d+$")) {
+            return trimmed;
+        }
         try {
             URI uri = new URI(trimmed);
             String scheme = uri.getScheme();

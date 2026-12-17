@@ -135,7 +135,7 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                     }}
                     className="overflow-hidden rounded-panel border border-slate-200 bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                    <div className="relative aspect-[16/9] max-h-[360px] w-full overflow-hidden bg-uav-red-light">
+                    <div className="relative aspect-[16/9] max-h-[22.5rem] w-full overflow-hidden bg-uav-red-light">
                         {!imgFailed && activeSlide?.src ? (
                             <>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -199,7 +199,7 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                                 </span>
                                 <span className="text-xs font-medium text-muted">/ {unitLabel}</span>
                                 {Number(listing.securityDepositVnd) > 0 && (
-                                    <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                                    <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-700">
                                         Tiền cọc: {formatVndCompact(listing.securityDepositVnd)}
                                     </span>
                                 )}
@@ -231,7 +231,7 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                                 'Nghiệm thu & giải ngân',
                             ].map((stepText, i) => (
                                 <li key={stepText} className="flex min-w-0 items-center gap-2 text-xs font-medium text-foreground">
-                                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-slate-700 shadow-2xs tabular-nums">
+                                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[0.6875rem] font-semibold text-slate-700 shadow-2xs tabular-nums">
                                         {i + 1}
                                     </span>
                                     <span className="line-clamp-2 leading-tight">{stepText}</span>

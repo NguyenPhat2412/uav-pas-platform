@@ -23,7 +23,7 @@ export function ProviderVerificationStepper({
     const {t} = useI18n();
     return (
         <nav aria-label={t('opsMarketplace.onboarding.steps.navLabel')}>
-            <ol className="m-0 flex list-none items-center gap-[0.375rem] rounded-panel border border-border bg-card p-[0.375rem] sm:gap-[0.5rem]">
+            <ol className="m-0 flex list-none items-center gap-[0.375rem] bg-transparent p-0 sm:gap-[0.5rem]">
                 {STEP_KEYS.map((key, idx) => {
                     const id = (idx + 1) as OnboardingStep;
                     const active = step === id;
@@ -34,12 +34,12 @@ export function ProviderVerificationStepper({
                                 aria-current={active ? 'step' : undefined}
                                 disabled={id > 1 && !canNavigate}
                                 onClick={() => onSelect(id)}
-                                className={`flex min-h-[2.125rem] min-w-0 flex-1 cursor-pointer items-center justify-center gap-[0.5rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.75rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                className={`flex min-h-[2.125rem] min-w-0 flex-1 cursor-pointer items-center justify-center gap-[0.5rem] rounded-control border px-[0.625rem] py-[0.3125rem] text-[0.75rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                     active
-                                        ? 'bg-slate-900 text-white'
+                                        ? 'border-slate-900 bg-slate-900 text-white'
                                         : done[idx]
-                                          ? 'bg-slate-100 text-foreground'
-                                          : 'text-muted hover:bg-slate-100 hover:text-foreground'
+                                          ? 'border-border bg-card text-foreground hover:border-foreground/30'
+                                          : 'border-border bg-transparent text-muted hover:bg-card hover:text-foreground'
                                 }`}
                             >
                                 <span

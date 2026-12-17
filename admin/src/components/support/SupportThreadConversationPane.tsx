@@ -121,19 +121,19 @@ export function SupportThreadConversationPane({threadId, quickReplies, visitorTy
     const contactLink = thread ? resolveContactHref(thread.contactInfo) : null;
 
     return (
-        <section className="flex h-full min-h-[520px] flex-1 flex-col overflow-hidden bg-slate-50/40">
+        <section className="flex h-full min-h-[32.5rem] flex-1 flex-col overflow-hidden bg-slate-50/40">
             <QueryState query={detailQuery}>
                 {thread && <>
                     <header className="flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-2.5">
                         <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex items-center gap-2">
                                 <h2 className="m-0 truncate text-sm font-bold text-slate-900">{thread.fullName}</h2>
-                                <span className="shrink-0 text-[11px] font-semibold text-slate-400">{thread.code}</span>
-                                <span className={cn('shrink-0 rounded-badge px-1.5 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset', SUPPORT_STATUS_META[thread.status].badgeClass)}>
+                                <span className="shrink-0 text-[0.6875rem] font-semibold text-slate-400">{thread.code}</span>
+                                <span className={cn('shrink-0 rounded-badge px-1.5 py-0.5 text-[0.6562rem] font-semibold ring-1 ring-inset', SUPPORT_STATUS_META[thread.status].badgeClass)}>
                                     {SUPPORT_STATUS_META[thread.status].label}
                                 </span>
                             </div>
-                            <div className="flex items-center gap-2.5 truncate text-[11.5px] text-slate-500">
+                            <div className="flex items-center gap-2.5 truncate text-[0.7188rem] text-slate-500">
                                 {thread.organization && (
                                     <span className="inline-flex shrink-0 items-center gap-1">
                                         <Building2 size={12} className="text-slate-400"/>{thread.organization}
@@ -190,13 +190,13 @@ export function SupportThreadConversationPane({threadId, quickReplies, visitorTy
                             const receipt = resolveSupportMessageReceipt(messages, idx, 'ADMIN');
                             return (
                                 <div key={msg.clientKey ?? msg.id} className={cn('flex flex-col', isAdmin ? 'items-end' : 'items-start')}>
-                                    <div className="mb-1 flex items-center gap-2 px-1 text-[11px] text-slate-400">
+                                    <div className="mb-1 flex items-center gap-2 px-1 text-[0.6875rem] text-slate-400">
                                         <strong className={cn('font-semibold', isAdmin ? 'text-primary' : 'text-slate-600')}>{msg.senderName}</strong>
                                         <span>·</span>
                                         <time dateTime={msg.createdAt}>{formatSupportTime(msg.createdAt)}</time>
                                     </div>
                                     <div className={cn(
-                                        'max-w-[85%] rounded-panel px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap shadow-2xs transition-opacity',
+                                        'max-w-[85%] rounded-panel px-3.5 py-2.5 text-[0.8125rem] leading-relaxed whitespace-pre-wrap shadow-2xs transition-opacity',
                                         isAdmin ? 'rounded-tr-xs bg-primary text-primary-foreground' : 'rounded-tl-xs border border-slate-200 bg-white text-slate-800',
                                         msg.deliveryStatus === 'sending' && 'opacity-70',
                                     )}>
@@ -240,7 +240,7 @@ export function SupportThreadConversationPane({threadId, quickReplies, visitorTy
                                         </button>
                                         <button type="button" title={`Gửi ngay lập tức:\n${personalized}`}
                                                 onClick={() => sendMessage(personalized)}
-                                                className="border-l border-slate-100 bg-rose-50/70 px-1.5 py-1 text-[11px] font-bold text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer">
+                                                className="border-l border-slate-100 bg-rose-50/70 px-1.5 py-1 text-[0.6875rem] font-bold text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer">
                                             ⚡ Gửi ngay
                                         </button>
                                     </div>
@@ -253,7 +253,7 @@ export function SupportThreadConversationPane({threadId, quickReplies, visitorTy
                         <ErrorNotice error={replyMutation.error || statusMutation.error || deleteMutation.error}/>
                         <textarea ref={composerRef} rows={2} value={draft} onChange={handleDraftChange} onKeyDown={handleComposerKeyDown}
                                   placeholder={`Nhập phản hồi tới ${thread.fullName}... (Enter để gửi, Shift+Enter xuống dòng)`}
-                                  className="w-full resize-none rounded-control border border-slate-200 bg-slate-50/50 px-3 py-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"/>
+                                  className="w-full resize-none rounded-control border border-slate-200 bg-slate-50/50 px-3 py-2 text-[0.8125rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"/>
                         <div className="flex flex-wrap items-center justify-end gap-2">
                             <Button size="sm" variant="outline" disabled={!draft.trim()}
                                     leftIcon={<CheckCircle2 size={14}/>} onClick={() => sendMessage(draft, 'RESOLVED', true)}>

@@ -23,7 +23,7 @@ import {
 import type {MarketplaceListing} from '@/shared/types/marketplace.types';
 import {requiredPlanForListing, shortPlanTierLabel} from '@/shared/utils/plan-entitlement';
 import {cleanEntityName} from '@/utils/clean-text';
-import {colors, font, radius, spacing} from '@/styles/tokens';
+import {colors, font, iconStroke, radius, spacing} from '@/styles/tokens';
 
 /**
  * Shopee-style Flight Service Card:
@@ -71,15 +71,15 @@ export function MarketplaceListingCard({
                     />
                 ) : (
                     <View style={styles.coverFallback}>
-                        <CategoryIcon size={compact ? 28 : 34} color={colors.primary} strokeWidth={1.8}/>
+                        <CategoryIcon size={compact ? 28 : 34} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                 )}
 
                 <View style={[styles.topTag, isMall ? styles.mallTag : styles.kycTag]}>
                     {isMall ? (
-                        <ShieldCheck size={10} color={colors.white}/>
+                        <ShieldCheck size={10} color={colors.white} strokeWidth={1.5}/>
                     ) : (
-                        <CheckCircle2 size={10} color={colors.white}/>
+                        <CheckCircle2 size={10} color={colors.white} strokeWidth={1.5}/>
                     )}
                     <ScaledText style={styles.topTagText} numberOfLines={1}>
                         {isMall ? t('mobile.shop.mallTag') : t('mobile.shop.verifiedTag')}
@@ -88,7 +88,7 @@ export function MarketplaceListingCard({
 
                 {requiredPlan ? (
                     <View style={styles.crownTag}>
-                        <Crown size={10} color={colors.white}/>
+                        <Crown size={10} color={colors.white} strokeWidth={1.5}/>
                         <ScaledText style={styles.crownTagText} numberOfLines={1}>
                             {shortPlanTierLabel(requiredPlan)}
                         </ScaledText>
@@ -96,7 +96,7 @@ export function MarketplaceListingCard({
                 ) : null}
 
                 <View style={styles.slaPill}>
-                    <Clock3 size={10} color={colors.white}/>
+                    <Clock3 size={10} color={colors.white} strokeWidth={1.5}/>
                     <ScaledText style={styles.slaText} numberOfLines={1}>
                         {deliveryHours}h
                     </ScaledText>
@@ -126,7 +126,7 @@ export function MarketplaceListingCard({
 
                 <View style={styles.footerRow}>
                     <View style={styles.ratingInline}>
-                        <Star size={11} color={colors.primary} fill={colors.primary}/>
+                        <Star size={11} color={colors.primary} fill={colors.primary} strokeWidth={1.5}/>
                         <ScaledText style={styles.ratingText} numberOfLines={1}>
                             {reviewCount > 0 ? ratingAvg.toFixed(1) : '5.0'}
                         </ScaledText>
@@ -139,7 +139,7 @@ export function MarketplaceListingCard({
                 </View>
 
                 <View style={styles.locRow}>
-                    <MapPin size={11} color={colors.muted}/>
+                    <MapPin size={11} color={colors.muted} strokeWidth={iconStroke}/>
                     <AppText variant="caption" style={styles.locText} numberOfLines={1}>
                         {item.province}
                     </AppText>
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     },
     mallTag: {backgroundColor: colors.primary},
     kycTag: {backgroundColor: colors.overlayPill},
-    topTagText: {color: colors.white, fontSize: 10, fontWeight: '700'},
+    topTagText: {color: colors.white, fontSize: 10, fontWeight: '600'},
     crownTag: {
         position: 'absolute',
         top: 6,
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         backgroundColor: colors.overlayPill,
     },
-    crownTagText: {color: colors.white, fontSize: 9.5, fontWeight: '800'},
+    crownTagText: {color: colors.white, fontSize: 9.5, fontWeight: '600'},
     slaPill: {
         position: 'absolute',
         right: 6,
@@ -204,14 +204,14 @@ const styles = StyleSheet.create({
         borderRadius: radius.control,
         backgroundColor: colors.overlayPill,
     },
-    slaText: {color: colors.white, fontSize: 10, fontWeight: '700'},
+    slaText: {color: colors.white, fontSize: 10, fontWeight: '600'},
     body: {padding: spacing.md, gap: 5},
-    bodyCompact: {paddingHorizontal: 9, paddingVertical: 9, gap: spacing.xs},
-    titleFull: {fontSize: font.body, lineHeight: 20, fontWeight: '600'},
-    titleCompact: {fontSize: 13.5, lineHeight: 18, fontWeight: '600', minHeight: 36},
-    priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 1, marginTop: 1},
-    priceText: {fontSize: 15, color: colors.primary, fontWeight: '800', flexShrink: 1},
-    unitText: {fontSize: 11, color: colors.primary, fontWeight: '600'},
+    bodyCompact: {paddingHorizontal: 10, paddingVertical: 10, gap: spacing.xs},
+    titleFull: {fontSize: font.body, lineHeight: 19, fontWeight: '500'},
+    titleCompact: {fontSize: 13, lineHeight: 17.5, fontWeight: '500', minHeight: 35},
+    priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 2, marginTop: 1},
+    priceText: {fontSize: 14, color: colors.primary, fontWeight: '600', flexShrink: 1, fontVariant: ['tabular-nums']},
+    unitText: {fontSize: 11, color: colors.primary, fontWeight: '500'},
     footerRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -219,9 +219,9 @@ const styles = StyleSheet.create({
         gap: spacing.xs,
         marginTop: 1,
     },
-    ratingInline: {flexDirection: 'row', alignItems: 'center', gap: spacing.xxs},
-    ratingText: {fontSize: 11, color: colors.text, fontWeight: '700'},
-    bookedText: {fontSize: 11, color: colors.textSecondary, fontWeight: '500'},
+    ratingInline: {flexDirection: 'row', alignItems: 'center', gap: 3},
+    ratingText: {fontSize: 11, color: colors.text, fontWeight: '600', fontVariant: ['tabular-nums']},
+    bookedText: {fontSize: 11, color: colors.muted, fontWeight: '400', fontVariant: ['tabular-nums']},
     locRow: {
         flexDirection: 'row',
         alignItems: 'center',

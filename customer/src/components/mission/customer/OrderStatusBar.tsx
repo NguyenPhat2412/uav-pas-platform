@@ -63,7 +63,7 @@ export function OrderStatusBar({
                     >
                         <Layers size={16} aria-hidden="true"/>
                     </span>
-                    <span className="line-clamp-2 text-center text-[11px] leading-tight font-medium sm:text-xs sm:leading-4">
+                    <span className="line-clamp-2 text-center text-[0.6875rem] leading-tight font-medium sm:text-xs sm:leading-4">
                         {t('marketplaceShop.ordersAll')}
                     </span>
                 </button>
@@ -86,13 +86,13 @@ export function OrderStatusBar({
                         >
                             <Icon size={16} strokeWidth={1.8} aria-hidden="true"/>
                             {count > 0 && (
-                                <span className="absolute -top-1 -right-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold whitespace-nowrap text-white ring-2 ring-white tabular-nums">
+                                <span className="absolute -top-1 -right-1.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-none font-semibold whitespace-nowrap text-white ring-2 ring-white tabular-nums">
                                     {count > 99 ? '99+' : count}
                                 </span>
                             )}
                         </span>
                         <span
-                            className={`line-clamp-2 text-center text-[11px] leading-tight sm:text-xs sm:leading-4 ${
+                            className={`line-clamp-2 text-center text-[0.6875rem] leading-tight sm:text-xs sm:leading-4 ${
                                 selected ? 'font-semibold text-foreground' : 'font-medium text-slate-600'
                             }`}
                         >

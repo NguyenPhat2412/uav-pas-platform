@@ -117,6 +117,12 @@ export function useProviderListingActions() {
     return {createListing, updateListing, togglePause};
 }
 
+export function useUploadListingCover() {
+    return useMutation({
+        mutationFn: (file: File) => marketplaceApi.uploadListingCover(file),
+    });
+}
+
 export function useMyProviderFleet(enabled = true) {
     return useQuery({
         queryKey: ['marketplace', 'provider-fleet'],

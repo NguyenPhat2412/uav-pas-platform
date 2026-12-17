@@ -67,7 +67,7 @@ export function PlanCatalogDialog({
                     </div>
                 </Alert>
             ) : plans.length === 0 ? (
-                <p className="m-0 p-5 text-[13px] text-slate-500">{t('billingPage.noPlans')}</p>
+                <p className="m-0 p-5 text-[0.8125rem] text-slate-500">{t('billingPage.noPlans')}</p>
             ) : (
                 <ServicePlanCards
                     plans={plans}

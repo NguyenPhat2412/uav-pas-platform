@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {CheckCircle2, PlaneTakeoff, Plus, RefreshCw, ShieldAlert, Users, Wrench} from 'lucide-react';
-import {Alert, Button, OptionalMark, RequiredMark} from '@/components/ui';
+import {Alert, Button, ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderPilotCard} from '@/components/marketplace/provider/ProviderPilotCard';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
@@ -160,12 +160,12 @@ export function ProviderPilotsView() {
                     </div>
                 </div>
             ) : !profile && pilots.length === 0 && uavs.length === 0 ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="status">
                     <Users size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
                     </h2>
-                    <p className="m-0 mt-1 text-[13px] text-slate-600">
+                    <p className="m-0 mt-1 text-[0.8125rem] text-slate-600">
                         {t('opsMarketplace.common.requiredOnboardingDesc')}
                     </p>
                     <Link
@@ -176,7 +176,7 @@ export function ProviderPilotsView() {
                     </Link>
                 </div>
             ) : pilotsQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(pilotsQuery.error, t('opsMarketplace.common.retry'))}
@@ -207,7 +207,7 @@ export function ProviderPilotsView() {
                                         onClick={() => setFilter(item.key)}
                                         className={`inline-flex cursor-pointer items-center gap-[0.375rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
                                             active
-                                                ? 'bg-card text-foreground shadow-xs'
+                                                ? 'bg-card text-foreground'
                                                 : 'text-muted hover:text-foreground'
                                         }`}
                                     >
@@ -227,24 +227,54 @@ export function ProviderPilotsView() {
                         </Button>
                     </div>
 
-                    {errorMsg && (
+                    {!showForm && errorMsg && (
                         <Alert variant="error" className="py-3 text-xs font-semibold">
                             {errorMsg}
                         </Alert>
                     )}
 
-                    {showForm && (
-                        <form
-                            onSubmit={handleSavePilot}
-                            className="flex max-w-4xl flex-col gap-4 rounded-panel border border-border bg-card p-4 sm:p-5"
-                        >
-                            <h2 className="m-0 text-base font-semibold text-slate-900">
-                                {editingPilotId != null
-                                    ? t('opsMarketplace.fleet.pilots.edit')
-                                    : t('opsMarketplace.fleet.pilots.add')}
-                            </h2>
-
-                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    <ModalDialog
+                        open={showForm}
+                        onClose={() => {
+                            setErrorMsg('');
+                            setShowForm(false);
+                        }}
+                        title={
+                            editingPilotId != null
+                                ? t('opsMarketplace.fleet.pilots.edit')
+                                : t('opsMarketplace.fleet.pilots.add')
+                        }
+                        closeLabel={t('opsShared.state.close')}
+                        maxWidth="xl"
+                        footer={
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    onClick={() => {
+                                        setErrorMsg('');
+                                        setShowForm(false);
+                                    }}
+                                >
+                                    {t('opsMarketplace.common.cancel')}
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    form="provider-pilot-form"
+                                    disabled={createPilot.isPending || updatePilot.isPending}
+                                >
+                                    {t('opsMarketplace.common.save')}
+                                </Button>
+                            </>
+                        }
+                    >
+                        <form id="provider-pilot-form" onSubmit={handleSavePilot} className="flex flex-col gap-4">
+                            {errorMsg && (
+                                <Alert variant="error" className="py-2.5 text-xs font-semibold">
+                                    {errorMsg}
+                                </Alert>
+                            )}
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                                     <span>
                                         {t('opsMarketplace.fleet.pilots.fullName')}
@@ -340,17 +370,8 @@ export function ProviderPilotsView() {
                                     </select>
                                 </label>
                             </div>
-
-                            <div className="flex flex-wrap justify-end gap-2">
-                                <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
-                                    {t('opsMarketplace.common.cancel')}
-                                </Button>
-                                <Button type="submit" disabled={createPilot.isPending || updatePilot.isPending}>
-                                    {t('opsMarketplace.common.save')}
-                                </Button>
-                            </div>
                         </form>
-                    )}
+                    </ModalDialog>
 
                     {/* Lưới thẻ icon trạng thái Kỹ sư điều khiển */}
                     {filteredPilots.length === 0 ? (

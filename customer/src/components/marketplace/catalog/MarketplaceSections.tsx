@@ -10,12 +10,12 @@ export function MarketplaceTrustBar() {
     const {t} = useI18n();
     return (
         <section className="border-b border-slate-200 bg-slate-50/85 py-10 sm:py-12" aria-label={t('publicSite.trust.eyebrow')}>
-            <div className="mx-auto w-full max-w-[1380px] space-y-5 px-5 sm:px-8 lg:px-12">
+            <div className="mx-auto w-full max-w-[86.25rem] space-y-5 px-5 sm:px-8 lg:px-12">
                 <div className="text-center">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-primary">
                         {t('publicSite.trust.eyebrow')}
                     </span>
-                    <h2 className="m-0 mt-1 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+                    <h2 className="m-0 mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                         {t('publicSite.trust.title')}
                     </h2>
                 </div>
@@ -58,7 +58,7 @@ export function MarketplaceDiptychCta() {
                         <span className="inline-block rounded-control border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-primary">
                             {t('publicSite.diptych.buyerBadge')}
                         </span>
-                        <h2 className="m-0 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                        <h2 className="m-0 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                             {t('publicSite.diptych.buyerTitle')}
                         </h2>
                     </div>
@@ -85,7 +85,7 @@ export function MarketplaceDiptychCta() {
                             <span className="inline-block rounded-control bg-slate-900 px-3 py-1 text-xs font-bold text-white">
                                 {t('publicSite.diptych.sellerBadge')}
                             </span>
-                            <h2 className="m-0 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+                            <h2 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                                 {t('publicSite.diptych.sellerTitle')}
                             </h2>
                         </div>

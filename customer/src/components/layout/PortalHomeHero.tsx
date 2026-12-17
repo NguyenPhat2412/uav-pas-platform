@@ -63,7 +63,7 @@ export function PortalHomeHero<G extends string>({
     return (
         <div className="space-y-8 pb-2">
             <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 pt-4 text-center sm:pt-8">
-                <h1 className="m-0 text-[26px] font-semibold tracking-tight text-foreground sm:text-[32px]">{question}</h1>
+                <h1 className="m-0 text-[1.625rem] font-semibold tracking-tight text-foreground sm:text-[2rem]">{question}</h1>
                 <div className="w-full text-left">
                     <HeaderSearch variant="hero" items={allowed.map(toItem)} recent={recentItems} placeholder={placeholder}/>
                 </div>
@@ -145,7 +145,7 @@ export function PortalHomeRow({href, icon, label, meta}: {
         <li className="border-b border-border">
             <Link
                 href={href}
-                className={cn('group flex items-center gap-3 py-3 text-[14.5px] text-foreground transition-colors hover:text-primary')}
+                className={cn('group flex items-center gap-3 py-3 text-[0.9062rem] text-foreground transition-colors hover:text-primary')}
             >
                 <span className="shrink-0" aria-hidden="true">
                     {icon}

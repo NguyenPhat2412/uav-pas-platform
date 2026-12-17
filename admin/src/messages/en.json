@@ -22,7 +22,8 @@
     "actions": "Actions",
     "hideLesson": "Hide lesson",
     "showLesson": "Restore lesson",
-    "hideLessonConfirm": "Hide lesson \"{title}\"? Learners will no longer see it; you can restore it anytime."
+    "hideLessonConfirm": "Hide lesson \"{title}\"? Learners will no longer see it; you can restore it anytime.",
+    "search": "Search"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -235,6 +236,12 @@
       "short": "Apple",
       "loading": "Apple sign-in is still loading, please try again in a moment.",
       "notConfigured": "Apple sign-in is not configured."
+    },
+    "portalSelect": {
+      "title": "Select Portal",
+      "admin": "Admin Portal",
+      "operations": "Operations Portal",
+      "customer": "Customer Portal"
     }
   },
   "dashboard": {

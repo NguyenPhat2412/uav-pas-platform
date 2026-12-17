@@ -290,10 +290,10 @@ export function ProviderDocumentReviewList({
 
                 <div className="overflow-hidden rounded-panel border border-border bg-card">
                     <div className="hidden grid-cols-[10.5rem_minmax(0,1fr)_5.75rem_13.25rem] items-center gap-[0.625rem] border-b border-border bg-slate-50/80 px-[0.875rem] py-[0.5rem] text-[0.6875rem] font-semibold text-muted sm:grid">
-                        <span>Loại giấy tờ</span>
-                        <span>Tài liệu & số hiệu</span>
-                        <span>Trạng thái</span>
-                        <span className="text-right">Thao tác</span>
+                        <span>{t('adminCommerce.marketplace.providers.docCol.type')}</span>
+                        <span>{t('adminCommerce.marketplace.providers.docCol.document')}</span>
+                        <span>{t('adminCommerce.marketplace.providers.docCol.status')}</span>
+                        <span className="text-right">{t('adminCommerce.marketplace.providers.docCol.actions')}</span>
                     </div>
 
                     <div className="divide-y divide-border/70">

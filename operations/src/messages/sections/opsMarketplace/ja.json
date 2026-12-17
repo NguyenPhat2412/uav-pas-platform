@@ -99,6 +99,12 @@
         "viewAria": "{title} を表示",
         "deleteAria": "{title} を削除",
         "deleteConfirm": "ファイル「{title}」を削除しますか？元に戻せません。",
+        "col": {
+          "type": "書類",
+          "files": "提出ファイル",
+          "status": "ステータス",
+          "actions": "アップロード"
+        },
         "typeStatus": {
           "MISSING": "未提出",
           "PENDING": "審査待ち",
@@ -140,6 +146,7 @@
         "savedDraft": "下書きを保存しました。",
         "errorMissing": "チーム名／事業者名を入力してください。",
         "errorTaxIdRequired": "審査申請の前に、ステップ1で税番号／身分証番号を入力してください。",
+        "errorBankRequired": "審査申請の前に、ステップ1で銀行名・口座番号・口座名義人を入力してください。",
         "errorUrl": "ファイルURLは http:// または https:// で始めてください。",
         "saveFailed": "パートナー情報を保存できませんでした。もう一度お試しください。"
       },
@@ -216,9 +223,15 @@
       "templatesTitle": "UAV PAS 標準テンプレートから作成",
       "templatesEmpty": "利用可能なテンプレートがありません。",
       "useTemplate": "このテンプレートを使う",
+      "fromTemplateToggle": "テンプレートから作成",
       "customCreate": "カスタム作成",
       "myListingsTitle": "作成済みサービス一覧",
-      "empty": "出品サービスがありません。上のテンプレートから作成してください。",
+      "empty": "出品サービスがありません。新規作成または標準テンプレートから作成してください。",
+      "equipmentLabel": "使用機材:",
+      "depositLabel": "保証金",
+      "validationTitle": "保存する前にサービス名を入力してください。",
+      "validationProvince": "対応エリアの省・市を選択してください。",
+      "validationPrice": "基本単価は 50,000 VND 以上を入力してください。",
       "status": {
         "DRAFT": "下書き",
         "PENDING_REVIEW": "審査待ち",
@@ -239,17 +252,36 @@
       },
       "fields": {
         "title": "サービス名",
+        "titlePlaceholder": "例: 工業団地2D/3Dドローン測量",
         "summary": "概要",
+        "summaryLabel": "サービスカードに表示する短い概要",
+        "summaryPlaceholder": "例: 高解像度オルソ撮影、24時間以内に納品",
+        "description": "作業範囲・実施条件の詳細",
+        "descriptionPlaceholder": "測量手順、飛行安全基準、気象条件、検収方法を記入…",
         "listingType": "提供形態",
+        "missionType": "標準ミッション分類",
         "pricingModel": "課金単位",
         "basePriceVnd": "基本単価 (VND)",
         "minBookingUnits": "最小数量",
+        "securityDepositVnd": "保証金 (VND)",
         "province": "主要エリア",
         "serviceRadiusKm": "対応半径 (km)",
+        "onSiteHours": "展開目安 (時間)",
         "equipmentSpecs": "使用機材",
+        "equipmentPlaceholder": "例: DJI Matrice 350 + 光学センサー",
         "deliverablesSummary": "納品物",
+        "deliverablesPlaceholder": "例: GeoTIFF画像、DSM標高図、PDFレポート",
         "deliveryHours": "納品目安 (時間)",
-        "coverImageUrl": "カバー画像URL"
+        "coverImageUrl": "サービスカバー画像",
+        "chooseCover": "端末から画像を選択",
+        "changeCover": "画像を変更",
+        "removeCover": "画像を削除",
+        "uploadingCover": "画像をアップロード中…",
+        "coverHint": "JPG・PNG・WebP対応",
+        "coverPreview": "カタログ表示用カバー画像プレビュー",
+        "coverPreviewAlt": "サービスカバー画像",
+        "coverInvalidType": "JPG・PNG・WebP形式の画像のみ対応しています。",
+        "coverUploadFailed": "カバー画像をアップロードできませんでした。もう一度お試しください。"
       },
       "actions": {
         "createFromTemplate": "テンプレートから作成・申請",
@@ -260,8 +292,19 @@
         "edit": "編集",
         "delete": "削除",
         "bookings": "{count}件",
-        "moderationNote": "審査メモ: {note}"
-      }
+        "moderationNote": "審査メモ: {note}",
+        "viewPublic": "ウェブサイトで表示"
+      },
+      "col": {
+        "product": "商品・サービス",
+        "area": "エリア",
+        "price": "単価",
+        "channel": "公開状況",
+        "actions": "操作"
+      },
+      "channelLive": "Web・アプリ",
+      "searchPlaceholder": "商品・サービス・エリアを検索…",
+      "allStatuses": "ステータス: すべて"
     },
     "orders": {
       "title": "受注案件",

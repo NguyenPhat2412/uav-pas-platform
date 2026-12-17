@@ -50,7 +50,7 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
             >
                 <Bell size={18}/>
                 {unreadCount > 0 && (
-                    <span className={`absolute -right-1 -top-1 flex h-[18px] min-w-[18px] animate-pulse items-center justify-center rounded-panel bg-primary px-1 text-[10px] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
+                    <span className={`absolute -right-1 -top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pulse items-center justify-center rounded-panel bg-primary px-1 text-[0.625rem] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
@@ -59,7 +59,7 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
             {isOpen && (
                 <Card
                     variant="glass"
-                    className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-32px)] overflow-hidden rounded-overlay border-slate-200 bg-white/95 text-slate-800 shadow-2xl sm:w-96"
+                    className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-overlay border-slate-200 bg-white/95 text-slate-800 shadow-2xl sm:w-96"
                 >
                     <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -137,10 +137,10 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
                                             </p>
                                             {!item.isRead && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"/>}
                                         </div>
-                                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
+                                        <p className="mt-0.5 line-clamp-2 text-[0.6875rem] leading-relaxed text-slate-500">
                                             {item.message}
                                         </p>
-                                        <span className="mt-1 block text-[10px] text-slate-400">
+                                        <span className="mt-1 block text-[0.625rem] text-slate-400">
                                             {formatDate(item.createdAt, {hour: '2-digit', minute: '2-digit'})}
                                         </span>
                                     </div>

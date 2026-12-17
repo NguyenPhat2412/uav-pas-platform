@@ -73,7 +73,7 @@ export function AdminMonitoringCard({fleet, summaryLoaded}: { fleet: FleetSummar
 
     return <section className="min-w-0 rounded-panel border border-border bg-card">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
-            <h2 className="m-0 text-[15px] font-semibold tracking-tight text-foreground">{t('admin.dashboard.status.title')}</h2>
+            <h2 className="m-0 text-[0.9375rem] font-semibold tracking-tight text-foreground">{t('admin.dashboard.status.title')}</h2>
             {canHealth && health.data && <span className={cn('inline-flex items-center gap-1.5 rounded-badge px-2 py-0.5 text-xs font-semibold',
                 health.data.status === 'UP' ? 'bg-slate-100 text-foreground' : 'bg-primary text-white')}>
                 <span className={cn('h-2 w-2 rounded-full', health.data.status === 'UP' ? 'bg-slate-900' : 'bg-white')} aria-hidden="true"/>
@@ -86,7 +86,7 @@ export function AdminMonitoringCard({fleet, summaryLoaded}: { fleet: FleetSummar
                     <span className="flex-1 font-medium text-foreground">{row.label}</span>
                     <small className={cn('text-right text-xs', row.tone === 'down' || row.tone === 'warn' ? 'rounded-badge bg-primary px-1.5 py-0.5 font-semibold text-white' : 'font-semibold text-muted')}>{row.value}</small>
                 </>;
-                return <li key={row.key} className="border-b border-border/60 text-[13px] last:border-b-0">
+                return <li key={row.key} className="border-b border-border/60 text-[0.8125rem] last:border-b-0">
                     {row.href ? (
                         row.href.startsWith('/admin') ? (
                             <Link href={row.href} className="flex items-center gap-2.5 py-2.5 hover:text-primary">{body}</Link>
@@ -98,9 +98,9 @@ export function AdminMonitoringCard({fleet, summaryLoaded}: { fleet: FleetSummar
             })}
         </ul>
         {can('USER_PERMISSION_MANAGE') && <div className="flex flex-wrap gap-2 px-5 pb-4">
-            <Link href="/admin/system-health" className="inline-flex min-h-[36px] items-center rounded-control bg-primary px-3.5 text-xs font-semibold text-white transition hover:opacity-90">
+            <Link href="/admin/system-health" className="inline-flex min-h-[2.25rem] items-center rounded-control bg-primary px-3.5 text-xs font-semibold text-white transition hover:opacity-90">
                 {t('admin.dashboard.status.openHealth')}</Link>
-            <Link href="/admin/webhooks" className="inline-flex min-h-[36px] items-center rounded-control bg-slate-900/[0.05] px-3.5 text-xs font-semibold text-foreground transition hover:bg-slate-900/[0.09]">
+            <Link href="/admin/webhooks" className="inline-flex min-h-[2.25rem] items-center rounded-control bg-slate-900/[0.05] px-3.5 text-xs font-semibold text-foreground transition hover:bg-slate-900/[0.09]">
                 {t('admin.dashboard.status.manageIntegrations')}</Link>
         </div>}
     </section>;

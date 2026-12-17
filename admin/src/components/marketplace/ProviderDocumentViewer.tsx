@@ -168,7 +168,7 @@ function ViewerContent({
                         <h2 id={labelId} className="m-0 truncate text-sm font-bold text-foreground">
                             {sanitizeMarketplaceText(doc.title)}
                         </h2>
-                        <p className="m-0 truncate text-[11px] text-muted">{fileName}</p>
+                        <p className="m-0 truncate text-[0.6875rem] text-muted">{fileName}</p>
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">

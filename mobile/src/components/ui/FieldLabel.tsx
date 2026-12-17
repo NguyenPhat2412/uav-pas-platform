@@ -47,6 +47,6 @@ export function FieldLabel({label, required = false, optional = false}: {
 
 const styles = StyleSheet.create({
     label: {fontSize: font.small, fontWeight: '600', color: colors.text},
-    required: {color: colors.danger, fontWeight: '700'},
+    required: {color: colors.danger, fontWeight: '600'},
     optional: {color: colors.muted, fontWeight: '400'},
 });

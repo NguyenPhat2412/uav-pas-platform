@@ -18,7 +18,7 @@ export function CustomerBillingProfileCard({userId}: { userId: number }) {
             <span className="text-xs text-slate-500">{t('adminCommerce.profile.readOnly')}</span>
         </header>
         <QueryState query={query}>{p && (p.version === 0
-            ? <p className="text-[13px] text-slate-500">{t('adminCommerce.profile.empty')}</p>
+            ? <p className="text-[0.8125rem] text-slate-500">{t('adminCommerce.profile.empty')}</p>
             : <>
                 <Metadata items={[
                     [t('adminCommerce.profile.organizationName'), p.organizationName],

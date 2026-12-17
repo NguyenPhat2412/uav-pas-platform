@@ -47,7 +47,7 @@ export function AdminShellHeader({
                 >
                     <Menu size={18}/>
                 </button>
-                <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-muted">
+                <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-muted">
                     <span className="hidden 2xl:inline">UAV PAS</span>
                     <span className="hidden 2xl:inline text-slate-300">/</span>
                     <span className="hidden xl:inline">{activeNav ? t(`adminNavGroups.${activeNav.group}`) : t('shell.adminSection')}</span>

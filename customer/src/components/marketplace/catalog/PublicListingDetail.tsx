@@ -38,7 +38,7 @@ export function PublicListingDetail({slug}: { slug: string }) {
 
     if (query.isLoading) {
         return (
-            <div className="mx-auto max-w-[1200px] space-y-6 px-5 py-12 sm:px-8" role="status" aria-label={t('common.loading')}>
+            <div className="mx-auto max-w-[75rem] space-y-6 px-5 py-12 sm:px-8" role="status" aria-label={t('common.loading')}>
                 <div className="h-8 w-1/3 animate-pulse rounded-lg bg-slate-200"/>
                 <div className="h-64 animate-pulse rounded-3xl bg-slate-100"/>
                 <div className="h-44 animate-pulse rounded-2xl bg-slate-100"/>
@@ -48,8 +48,8 @@ export function PublicListingDetail({slug}: { slug: string }) {
 
     if (query.isError || !listing) {
         return (
-            <div className="mx-auto max-w-[900px] px-5 py-16 text-center" role="alert">
-                <h1 className="text-2xl font-black text-slate-900">{t('marketplaceShop.notFoundTitle')}</h1>
+            <div className="mx-auto max-w-[56.25rem] px-5 py-16 text-center" role="alert">
+                <h1 className="text-2xl font-semibold text-slate-900">{t('marketplaceShop.notFoundTitle')}</h1>
                 <p className="mt-2 text-sm text-slate-600">{t('marketplaceShop.notFoundDesc')}</p>
                 <Link
                     href="/services"
@@ -69,7 +69,7 @@ export function PublicListingDetail({slug}: { slug: string }) {
 
     return (
         <div className="bg-slate-50/60 py-10 sm:py-14">
-            <div className="mx-auto max-w-[1260px] space-y-8 px-5 sm:px-8">
+            <div className="mx-auto max-w-[78.75rem] space-y-8 px-5 sm:px-8">
                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-500">
                     <Link href="/services" className="whitespace-nowrap hover:text-primary">
                         {t('marketplaceShop.pubBackCatalog')}

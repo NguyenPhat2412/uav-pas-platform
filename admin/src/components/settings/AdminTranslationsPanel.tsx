@@ -5,7 +5,25 @@ import {Globe, Languages, Plus, Save, Search, Trash2} from 'lucide-react';
 import {AdminPage} from '@/components/layout/AdminPage';
 import {Pagination} from '@/components/data/Pagination';
 import {QueryState} from '@/components/data/WorkspaceState';
-import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input, Select, Textarea} from '@/components/ui';
+import {
+    Alert,
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    FormField,
+    Input,
+    Select,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+    Textarea,
+} from '@/components/ui';
 import {useAdminI18nMutations, useAdminI18nNamespaces, useAdminTranslations} from '@/hooks/useAdminI18n';
 import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {useI18n} from '@/providers/I18nContext';
@@ -112,7 +130,7 @@ function TranslationsWorkspace() {
             <Card className="border-slate-200 bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-                        <label className="relative min-w-[220px] max-w-sm flex-1">
+                        <label className="relative min-w-[13.75rem] max-w-sm flex-1">
                             <span className="sr-only">{t('common.search')}</span>
                             <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                             <input
@@ -226,75 +244,73 @@ function TranslationsWorkspace() {
 
             <div className="overflow-hidden bg-transparent">
                 <QueryState query={listQuery}>
-                    <div className="max-h-[calc(100dvh-280px)] overflow-auto">
-                        <table className="w-full min-w-[920px] border-collapse bg-transparent text-left text-xs">
-                            <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                                <tr>
-                                    <th className="w-[240px] px-4 py-3">Khóa & Phân vùng</th>
-                                    <th className="px-4 py-3">Tiếng Việt (VI)</th>
-                                    <th className="px-4 py-3">English (EN)</th>
-                                    <th className="px-4 py-3">日本語 (JA)</th>
-                                    <th className="w-[120px] px-4 py-3 text-right">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border/70">
-                                {rows.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
-                                            Không tìm thấy khóa ngôn ngữ phù hợp.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    rows.map(row => (
-                                        <tr key={row.translationKey} className="align-top transition-colors hover:bg-slate-900/[0.03]">
-                                            <td className="px-4 py-3.5">
-                                                <div className="flex items-center gap-1.5">
-                                                    <Globe size={13} className="shrink-0 text-primary" aria-hidden="true"/>
-                                                    <Badge variant="outline">{row.namespace}</Badge>
-                                                </div>
-                                                <code className="mt-1.5 block break-all font-mono text-[11px] font-semibold text-slate-900">
-                                                    {row.translationKey}
-                                                </code>
-                                            </td>
-                                            <td className="px-4 py-3.5 leading-relaxed text-slate-800">{row.vi || '—'}</td>
-                                            <td className="px-4 py-3.5 leading-relaxed text-slate-700">{row.en || '—'}</td>
-                                            <td className="px-4 py-3.5 leading-relaxed text-slate-700">{row.ja || '—'}</td>
-                                            <td className="px-4 py-3.5 text-right">
-                                                <div className="inline-flex items-center gap-1.5">
-                                                    <Button type="button" size="sm" variant="outline" onClick={() => openEdit(row)}>
-                                                        Sửa
-                                                    </Button>
-                                                    {row.id != null && (
-                                                        <Button
-                                                            type="button"
-                                                            size="sm"
-                                                            variant="ghost"
-                                                            disabled={remove.isPending}
-                                                            aria-label={`Xóa ${row.translationKey}`}
-                                                            onClick={() => {
-                                                                void confirmDialog(`Xóa bản dịch "${row.translationKey}"?`).then(async ok => {
-                                                                    if (!ok) return;
-                                                                    try {
-                                                                        await remove.mutateAsync(row.id!);
-                                                                        toast.success('Đã xóa bản dịch.');
-                                                                    } catch (err) {
-                                                                        toast.error(err instanceof Error ? err.message : 'Không thể xóa bản dịch.');
-                                                                    }
-                                                                });
-                                                            }}
-                                                        >
-                                                            <Trash2 size={14} className="text-danger"/>
-                                                        </Button>
-                                                    )}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                    <Pagination page={page} totalPages={totalPages} total={totalElements} onChange={setPage}/>
+                    <SystemTable
+                        minWidthClass="min-w-[57.5rem]"
+                        isEmpty={rows.length === 0}
+                        empty={
+                            <p className="rounded-panel border border-border bg-card px-4 py-10 text-center text-xs text-slate-500">
+                                Không tìm thấy khóa ngôn ngữ phù hợp.
+                            </p>
+                        }
+                        footer={<Pagination page={page} totalPages={totalPages} total={totalElements} onChange={setPage}/>}
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh className="w-[15rem]">Khóa & Phân vùng</SystemTableTh>
+                                <SystemTableTh>Tiếng Việt (VI)</SystemTableTh>
+                                <SystemTableTh>English (EN)</SystemTableTh>
+                                <SystemTableTh>日本語 (JA)</SystemTableTh>
+                                <SystemTableTh align="right" className="w-[7.5rem]">Thao tác</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {rows.map(row => (
+                                <SystemTableRow key={row.translationKey} className="align-top">
+                                    <SystemTableTd>
+                                        <div className="flex items-center gap-1.5">
+                                            <Globe size={13} className="shrink-0 text-primary" aria-hidden="true"/>
+                                            <Badge variant="outline">{row.namespace}</Badge>
+                                        </div>
+                                        <code className="mt-1.5 block break-all font-mono text-[0.6875rem] font-semibold text-slate-900">
+                                            {row.translationKey}
+                                        </code>
+                                    </SystemTableTd>
+                                    <SystemTableTd className="leading-relaxed text-slate-800">{row.vi || '—'}</SystemTableTd>
+                                    <SystemTableTd className="leading-relaxed text-slate-700">{row.en || '—'}</SystemTableTd>
+                                    <SystemTableTd className="leading-relaxed text-slate-700">{row.ja || '—'}</SystemTableTd>
+                                    <SystemTableTd align="right">
+                                        <div className="inline-flex items-center gap-1.5">
+                                            <Button type="button" size="sm" variant="outline" onClick={() => openEdit(row)}>
+                                                Sửa
+                                            </Button>
+                                            {row.id != null && (
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    disabled={remove.isPending}
+                                                    aria-label={`Xóa ${row.translationKey}`}
+                                                    onClick={() => {
+                                                        void confirmDialog(`Xóa bản dịch "${row.translationKey}"?`).then(async ok => {
+                                                            if (!ok) return;
+                                                            try {
+                                                                await remove.mutateAsync(row.id!);
+                                                                toast.success('Đã xóa bản dịch.');
+                                                            } catch (err) {
+                                                                toast.error(err instanceof Error ? err.message : 'Không thể xóa bản dịch.');
+                                                            }
+                                                        });
+                                                    }}
+                                                >
+                                                    <Trash2 size={14} className="text-danger"/>
+                                                </Button>
+                                            )}
+                                        </div>
+                                    </SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
                 </QueryState>
             </div>
         </div>

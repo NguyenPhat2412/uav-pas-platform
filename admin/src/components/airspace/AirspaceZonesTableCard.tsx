@@ -66,7 +66,7 @@ export function AirspaceZonesTableCard({
                     >
                         {t('capabilities.notam.scheduledBadge')}
                     </Badge>
-                    <span className="text-[11px] font-medium tabular-nums text-slate-600">
+                    <span className="text-[0.6875rem] font-medium tabular-nums text-slate-600">
                         {t('capabilities.notam.windowSummary', {
                             from: zone.effectiveFrom ? formatDate(zone.effectiveFrom) : '—',
                             until: zone.effectiveUntil ? formatDate(zone.effectiveUntil) : '—',

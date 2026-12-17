@@ -145,7 +145,7 @@ export function MissionFlightPlanSection({
                                     accessibilityRole="button"
                                     onPress={() => onApplySite(site)}
                                     style={({pressed}) => [styles.siteChipBody, pressed && styles.pressed]}>
-                                    <MapPinned size={13} color={colors.primary}/>
+                                    <MapPinned size={13} color={colors.primary} strokeWidth={1.5}/>
                                     <ScaledText style={styles.chipText} numberOfLines={1}>{site.name}</ScaledText>
                                 </Pressable>
                                 <Pressable
@@ -153,7 +153,7 @@ export function MissionFlightPlanSection({
                                     accessibilityLabel={t('capabilities.flightSites.deleteConfirm')}
                                     onPress={() => confirmDeleteSite(site)}
                                     style={({pressed}) => [styles.siteDeleteBtn, pressed && styles.pressed]}>
-                                    <Trash2 size={13} color={colors.muted}/>
+                                    <Trash2 size={13} color={colors.muted} strokeWidth={1.5}/>
                                 </Pressable>
                             </View>
                         ))}
@@ -216,7 +216,7 @@ export function MissionFlightPlanSection({
                                 coordinates={preservedPolygon}
                                 strokeColor={airspaceMapTone.CORRIDOR.stroke}
                                 fillColor={airspaceMapTone.CORRIDOR.fill}
-                                strokeWidth={2}
+                                strokeWidth={1.5}
                             />
                         )}
                         {preservedCircle && (
@@ -225,7 +225,7 @@ export function MissionFlightPlanSection({
                                 radius={preservedCircle.radius}
                                 strokeColor={airspaceMapTone.CORRIDOR.stroke}
                                 fillColor={airspaceMapTone.CORRIDOR.fill}
-                                strokeWidth={2}
+                                strokeWidth={1.5}
                             />
                         )}
                         {point && (

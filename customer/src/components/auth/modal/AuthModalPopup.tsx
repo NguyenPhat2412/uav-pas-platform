@@ -202,7 +202,7 @@ export function AuthModalPopup() {
                 if (e.target === e.currentTarget) closeModal();
             }}
         >
-            <div className="relative w-full max-w-[440px] overflow-hidden rounded-overlay border border-slate-200 bg-white text-slate-900 shadow-2xl">
+            <div className="relative w-full max-w-[27.5rem] overflow-hidden rounded-overlay border border-slate-200 bg-white text-slate-900 shadow-2xl">
                 <AuthModalTopBar view={view} staffGate={staffGate} onSwitchMode={switchView} onClose={closeModal}/>
 
                 <div className="p-6">
@@ -217,7 +217,7 @@ export function AuthModalPopup() {
                             <p className="m-0 mt-1 line-clamp-1 font-semibold text-slate-800">
                                 {bookingContext.title} · {bookingContext.unitsSummary}
                             </p>
-                            <p className="m-0 mt-1 flex items-center gap-1.5 text-[11px] text-slate-600">
+                            <p className="m-0 mt-1 flex items-center gap-1.5 text-[0.6875rem] text-slate-600">
                                 <Lock size={12} className="shrink-0 text-slate-700" aria-hidden="true"/>
                                 <span>
                                     {t('marketplaceShop.bookingAuthEscrow', {

@@ -247,7 +247,7 @@ export function OfflineConnectionOverlay() {
             <div className="m-auto w-full max-w-lg rounded-panel border border-slate-200 border-t-4 border-t-primary bg-white p-6 text-center shadow-sm sm:p-8">
                 <LostLinkDroneSvg/>
 
-                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-uav-red-light px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-uav-red-light px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-primary">
                     <ModeIcon size={13} aria-hidden="true"/>
                     {modeCopy.badge}
                 </p>

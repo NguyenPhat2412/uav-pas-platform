@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {Award, CheckCircle2, Clock, Download, FileCheck2, Layers, MapPin, Printer, ShieldCheck, SlidersHorizontal} from 'lucide-react';
-import {Button} from '@/components/ui';
+import {Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {sanitizeMarketplaceText} from '@/forms/marketplace-forms';
 import {useMissionInspectionReport} from '@/hooks/useCustomerMissions';
 import {displayLabel} from '@/lib/presentation';
@@ -28,9 +28,9 @@ export function MissionInspectionReportCard({
 
     if (reportQuery.isLoading) {
         return (
-            <section className="rounded-panel border border-border bg-card p-4 shadow-xs">
-                <div className="h-48 animate-pulse rounded-panel bg-slate-100" />
-            </section>
+            <Card className="p-4">
+                <div className="h-48 animate-pulse rounded-control bg-[#fafafa]" />
+            </Card>
         );
     }
 
@@ -70,21 +70,22 @@ export function MissionInspectionReportCard({
     const surfaceDeltaPct = Number((1.4 + (report.missionId % 5) * 0.6).toFixed(1));
 
     return (
-        <section
-            className="overflow-hidden rounded-panel border border-border bg-card shadow-xs print:border-slate-400 print:shadow-none"
+        <Card
+            className="min-w-0 print:border-slate-400"
+            role="region"
             aria-labelledby="mission-inspection-report-heading"
         >
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-slate-50/80 px-4 py-3.5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
                 <div className="flex items-center gap-2.5">
-                    <Award size={18} className="text-uav-blue" />
+                    <Award size={16} className="shrink-0 text-uav-blue" />
                     <div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <h3 id="mission-inspection-report-heading" className="m-0 text-sm font-bold text-foreground">
+                            <CardTitle id="mission-inspection-report-heading" className="m-0">
                                 {isEn
                                     ? 'Automated Mission Inspection Certificate & Geotagged Deliverables'
                                     : 'Chứng nhận Nghiệm thu Tự động & Bàn giao Định vị Geotag'}
-                            </h3>
-                            <span className="rounded-control border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800">
+                            </CardTitle>
+                            <span className="rounded-badge border border-border bg-card px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-foreground">
                                 {report.certificateCode}
                             </span>
                         </div>
@@ -113,61 +114,61 @@ export function MissionInspectionReportCard({
                         <Printer size={14} aria-hidden="true" />
                     </Button>
                 </div>
-            </header>
+            </CardHeader>
 
-            <div className="grid gap-5 p-4">
+            <CardContent className="grid gap-4">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                    <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                    <div className="rounded-control bg-[#fafafa] p-3">
+                        <span className="text-[0.6875rem] font-medium text-muted">
                             {isEn ? 'Quality Score' : 'Điểm Chất lượng Nghiệm thu'}
                         </span>
                         <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                            <strong className="text-lg font-extrabold text-slate-900">{qualityScorePct}%</strong>
-                            <span className="text-xs font-semibold text-slate-600">ISO/GNSS</span>
+                            <strong className="text-lg font-semibold text-foreground">{qualityScorePct}%</strong>
+                            <span className="text-xs font-semibold text-muted">ISO/GNSS</span>
                         </div>
                     </div>
-                    <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                    <div className="rounded-control bg-[#fafafa] p-3">
+                        <span className="text-[0.6875rem] font-medium text-muted">
                             {isEn ? 'Flight Path Distance' : 'Tổng Quãng đường Khảo sát'}
                         </span>
                         <div className="mt-1 flex items-baseline gap-1.5">
-                            <strong className="text-lg font-extrabold text-slate-900">
+                            <strong className="text-lg font-semibold text-foreground">
                                 {formatNumber(Math.round(report.totalDistanceMeters))} m
                             </strong>
                         </div>
                     </div>
-                    <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                    <div className="rounded-control bg-[#fafafa] p-3">
+                        <span className="text-[0.6875rem] font-medium text-muted">
                             {isEn ? 'Max Flight Altitude' : 'Độ cao Khảo sát Cực đại'}
                         </span>
                         <div className="mt-1">
-                            <strong className="text-lg font-extrabold text-slate-900">
+                            <strong className="text-lg font-semibold text-foreground">
                                 {formatNumber(Math.round(report.maxAltitudeMeters))} m AGL
                             </strong>
                         </div>
                     </div>
-                    <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                    <div className="rounded-control bg-[#fafafa] p-3">
+                        <span className="text-[0.6875rem] font-medium text-muted">
                             {isEn ? 'Waypoints Verified' : 'Điểm Waypoint Xác thực'}
                         </span>
                         <div className="mt-1">
-                            <strong className="text-lg font-extrabold text-slate-900">{report.waypointCount}</strong>
-                            <span className="ml-1 text-xs text-slate-500">pts</span>
+                            <strong className="text-lg font-semibold text-foreground">{report.waypointCount}</strong>
+                            <span className="ml-1 text-xs text-muted">pts</span>
                         </div>
                     </div>
-                    <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                    <div className="rounded-control bg-[#fafafa] p-3">
+                        <span className="text-[0.6875rem] font-medium text-muted">
                             {isEn ? 'Geotagged Deliverables' : 'Tệp Bàn giao Geotag'}
                         </span>
                         <div className="mt-1">
-                            <strong className="text-lg font-extrabold text-slate-900">{report.mediaCount}</strong>
-                            <span className="ml-1 text-xs text-slate-500">{isEn ? 'files' : 'tệp'}</span>
+                            <strong className="text-lg font-semibold text-foreground">{report.mediaCount}</strong>
+                            <span className="ml-1 text-xs text-muted">{isEn ? 'files' : 'tệp'}</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="rounded-panel border border-blue-200/80 bg-blue-50/40 px-4 py-3 text-xs leading-relaxed text-slate-700">
-                    <div className="mb-1 flex items-center gap-1.5 font-bold text-slate-900">
+                <div className="rounded-control bg-[#fafafa] px-3.5 py-3 text-xs leading-relaxed text-slate-700">
+                    <div className="mb-1 flex items-center gap-1.5 font-semibold text-foreground">
                         <ShieldCheck size={14} className="text-uav-blue" />
                         {isEn ? 'Executive Inspection Summary' : 'Tóm tắt Kết luận Nghiệm thu Kỹ thuật'}
                     </div>
@@ -179,44 +180,44 @@ export function MissionInspectionReportCard({
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-                    <div className="flex flex-col justify-between rounded-panel border border-slate-200 bg-slate-50/60 p-3.5">
+                    <div className="flex flex-col justify-between rounded-control bg-[#fafafa] p-3.5">
                         <div>
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                                     <SlidersHorizontal size={14} className="text-uav-blue" />
                                     {isEn
                                         ? 'Before / After Orthomosaic Change Detection'
                                         : 'Đối chiếu Biến động Trước / Sau (Change Detection)'}
                                 </span>
-                                <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                                <span className="rounded-full border border-border bg-card px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-slate-700">
                                     Δ {surfaceDeltaPct}% · {anomaliesCount} {isEn ? 'ROI regions' : 'vùng biến động'}
                                 </span>
                             </div>
 
-                            <div className="relative mt-2.5 h-48 overflow-hidden rounded-panel border border-slate-300 bg-slate-950 select-none">
+                            <div className="relative mt-2.5 h-48 overflow-hidden rounded-control border border-border bg-card select-none">
                                 <svg viewBox="0 0 600 220" className="h-full w-full" role="img" aria-label="Before and after orthomosaic inspection comparison">
                                     <defs>
                                         <pattern id={`grid-after-${missionId}`} width="30" height="30" patternUnits="userSpaceOnUse">
-                                            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1e293b" strokeWidth="1" />
+                                            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e5e7eb" strokeWidth="1" />
                                         </pattern>
                                     </defs>
-                                    <rect width="600" height="220" fill="#0f172a" />
+                                    <rect width="600" height="220" fill="#fafafa" />
                                     <rect width="600" height="220" fill={`url(#grid-after-${missionId})`} />
-                                    <polygon points="70,40 520,35 545,180 85,190" fill="#0284c7" fillOpacity="0.18" stroke="#38bdf8" strokeWidth="1.5" />
-                                    <polyline points="95,70 495,68 490,110 100,115 105,155 510,152" fill="none" stroke="#38bdf8" strokeDasharray="4 4" strokeWidth="1.5" />
-                                    <rect x="220" y="64" width="66" height="44" rx="4" fill="#ef4444" fillOpacity="0.24" stroke="#f87171" strokeWidth="1.8" />
-                                    <text x="226" y="58" fill="#fca5a5" fontSize="10" fontFamily="monospace">
+                                    <polygon points="70,40 520,35 545,180 85,190" fill="#0284c7" fillOpacity="0.10" stroke="#0284c7" strokeWidth="1.5" />
+                                    <polyline points="95,70 495,68 490,110 100,115 105,155 510,152" fill="none" stroke="#0284c7" strokeDasharray="4 4" strokeWidth="1.5" />
+                                    <rect x="220" y="64" width="66" height="44" rx="4" fill="#dc2626" fillOpacity="0.12" stroke="#dc2626" strokeWidth="1.6" />
+                                    <text x="226" y="58" fill="#b91c1c" fontSize="10" fontFamily="monospace">
                                         Δ1 +{surfaceDeltaPct}%
                                     </text>
-                                    <rect x="370" y="118" width="74" height="42" rx="4" fill="#f59e0b" fillOpacity="0.22" stroke="#fbbf24" strokeWidth="1.8" />
-                                    <text x="374" y="112" fill="#fde68a" fontSize="10" fontFamily="monospace">
+                                    <rect x="370" y="118" width="74" height="42" rx="4" fill="#d97706" fillOpacity="0.14" stroke="#d97706" strokeWidth="1.6" />
+                                    <text x="374" y="112" fill="#92400e" fontSize="10" fontFamily="monospace">
                                         GNSS-ROI #2
                                     </text>
 
                                     <g clipPath={`inset(0 ${100 - splitPct}% 0 0)`}>
-                                        <rect width="600" height="220" fill="#1e293b" />
-                                        <polygon points="70,40 520,35 545,180 85,190" fill="#475569" fillOpacity="0.25" stroke="#94a3b8" strokeWidth="1.5" />
-                                        <polyline points="95,70 495,68 490,110 100,115 105,155 510,152" fill="none" stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1.2" />
+                                        <rect width="600" height="220" fill="#f1f5f9" />
+                                        <polygon points="70,40 520,35 545,180 85,190" fill="#64748b" fillOpacity="0.14" stroke="#64748b" strokeWidth="1.5" />
+                                        <polyline points="95,70 495,68 490,110 100,115 105,155 510,152" fill="none" stroke="#64748b" strokeDasharray="3 3" strokeWidth="1.2" />
                                     </g>
 
                                     <line
@@ -224,23 +225,23 @@ export function MissionInspectionReportCard({
                                         y1={0}
                                         x2={(splitPct / 100) * 600}
                                         y2={220}
-                                        stroke="#f8fafc"
-                                        strokeWidth="2.5"
+                                        stroke="#0f172a"
+                                        strokeWidth="2"
                                     />
-                                    <circle cx={(splitPct / 100) * 600} cy={110} r="11" fill="#0f172a" stroke="#f8fafc" strokeWidth="2" />
+                                    <circle cx={(splitPct / 100) * 600} cy={110} r="10" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
                                 </svg>
 
-                                <span className="pointer-events-none absolute top-2 left-2.5 rounded bg-slate-900/85 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-200">
+                                <span className="pointer-events-none absolute top-2 left-2.5 rounded-badge border border-border bg-card/95 px-2 py-0.5 font-mono text-[0.625rem] font-semibold text-foreground">
                                     {isEn ? 'BASELINE PASS' : 'BẢN GỐC (TRƯỚC)'}
                                 </span>
-                                <span className="pointer-events-none absolute top-2 right-2.5 rounded bg-sky-950/90 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-300">
+                                <span className="pointer-events-none absolute top-2 right-2.5 rounded-badge border border-border bg-card/95 px-2 py-0.5 font-mono text-[0.625rem] font-semibold text-uav-blue">
                                     {isEn ? 'INSPECTION PASS (GNSS)' : 'BẢN NGHIỆM THU (SAU)'}
                                 </span>
                             </div>
                         </div>
 
                         <div className="mt-3 space-y-1.5">
-                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                            <div className="flex items-center justify-between text-[0.6875rem] font-semibold text-muted">
                                 <span>{isEn ? 'Slide to compare Baseline vs Inspection Pass' : 'Kéo thanh trượt để so sánh Trước / Sau'}</span>
                                 <span className="font-mono">{splitPct}%</span>
                             </div>
@@ -253,7 +254,7 @@ export function MissionInspectionReportCard({
                                 onChange={e => setSplitPct(Number(e.target.value))}
                                 className="h-2 w-full cursor-pointer accent-slate-900"
                             />
-                            <p className="m-0 text-xs text-slate-600">
+                            <p className="m-0 text-xs text-muted">
                                 {isEn
                                     ? `GNSS orthomosaic alignment verified across ${report.waypointCount} waypoints.`
                                     : `Đã đồng bộ lưới tọa độ GNSS qua ${report.waypointCount} điểm mốc khảo sát.`}
@@ -261,44 +262,44 @@ export function MissionInspectionReportCard({
                         </div>
                     </div>
 
-                    <div className="flex flex-col justify-between rounded-panel border border-slate-200 bg-slate-50/60 p-3.5">
+                    <div className="flex flex-col justify-between rounded-control bg-[#fafafa] p-3.5">
                         <div>
                             <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                                     <Layers size={14} className="text-uav-blue" />
                                     {isEn ? 'Geotagged Deliverable Pins (GNSS EXIF)' : 'Danh mục Tệp Bàn giao gắn Tọa độ Geotag'}
                                 </span>
-                                <span className="text-xs font-semibold text-slate-500">
+                                <span className="text-xs font-semibold text-muted">
                                     {pins.length} {isEn ? 'pins' : 'điểm'}
                                 </span>
                             </div>
 
                             {pins.length === 0 ? (
-                                <div className="mt-4 rounded-panel border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-xs text-slate-500">
+                                <div className="mt-4 rounded-control border border-dashed border-border bg-card px-4 py-8 text-center text-xs text-muted">
                                     {isEn
                                         ? 'No geotagged media deliverables attached to this mission yet.'
                                         : 'Chưa có tệp bàn giao gắn tọa độ nào được đính kèm cho nhiệm vụ này.'}
                                 </div>
                             ) : (
-                                <div className="mt-2.5 max-h-52 space-y-2 overflow-y-auto pr-1">
+                                <div className="mt-2.5 max-h-52 divide-y divide-border/70 overflow-y-auto rounded-control bg-card">
                                     {pins.map(pin => {
                                         const isSelected = activePin?.mediaId === pin.mediaId;
                                         return (
                                             <div
                                                 key={pin.mediaId}
                                                 onClick={() => setSelectedPinId(pin.mediaId)}
-                                                className={`flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-panel border px-3 py-2 text-xs transition-colors ${
+                                                className={`flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs transition-colors ${
                                                     isSelected
-                                                        ? 'border-slate-900 bg-white shadow-2xs'
-                                                        : 'border-slate-200 bg-white/80 hover:border-slate-300'
+                                                        ? 'bg-slate-100/80'
+                                                        : 'hover:bg-[#fafafa]'
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="flex items-center gap-1.5 font-bold text-slate-900">
+                                                    <div className="flex items-center gap-1.5 font-semibold text-foreground">
                                                         <FileCheck2 size={13} className="shrink-0 text-uav-blue" />
                                                         <span className="truncate">{sanitizeMarketplaceText(pin.fileName)}</span>
                                                     </div>
-                                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-500">
+                                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[0.6875rem] text-muted">
                                                         <span className="inline-flex items-center gap-0.5">
                                                             <MapPin size={11} />
                                                             {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)}
@@ -331,12 +332,12 @@ export function MissionInspectionReportCard({
                         </div>
 
                         {activePin && (
-                            <div className="mt-3 rounded-panel border border-slate-200 bg-white p-2.5 font-mono text-[11px] text-slate-700">
+                            <div className="mt-3 border-t border-border/70 pt-2.5 font-mono text-[0.6875rem] text-slate-700">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <strong className="text-slate-900">{activePin.fileName}</strong>
+                                    <strong className="text-foreground">{activePin.fileName}</strong>
                                     <span>{formatDate(activePin.uploadedAt, {dateStyle: 'short', timeStyle: 'short'})}</span>
                                 </div>
-                                <div className="mt-1 text-slate-500">
+                                <div className="mt-1 text-muted">
                                     WGS84: {activePin.latitude.toFixed(6)}°N, {activePin.longitude.toFixed(6)}°E · Altitude AGL:{' '}
                                     {activePin.altitudeMeters}m · WP #{activePin.waypointIndex}
                                 </div>
@@ -344,7 +345,7 @@ export function MissionInspectionReportCard({
                         )}
                     </div>
                 </div>
-            </div>
-        </section>
+            </CardContent>
+        </Card>
     );
 }

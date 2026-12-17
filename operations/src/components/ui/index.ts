@@ -16,3 +16,4 @@ export * from "@/components/ui/UavLoader";
 export * from "@/components/ui/ConfirmDialog";
 export * from "@/components/ui/ModalDialog";
 export * from "@/components/ui/PageSkeleton";
+export * from "@/components/ui/SystemTable";

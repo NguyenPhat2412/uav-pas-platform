@@ -9,11 +9,13 @@ import com.uav.platform.enums.ListingType;
 import com.uav.platform.enums.MissionType;
 import com.uav.platform.enums.PricingModel;
 import com.uav.platform.service.MarketplaceCatalogService;
+import com.uav.platform.service.ProviderDocumentMediaService;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.net.URI;
 
 @RestController
 @RequestMapping(ApiRoutes.Marketplace.PUBLIC_BASE)
@@ -29,6 +32,7 @@ import java.math.BigDecimal;
 public class MarketplacePublicController {
 
     private final MarketplaceCatalogService catalogService;
+    private final ProviderDocumentMediaService documentMediaService;
 
     @GetMapping(ApiRoutes.Marketplace.PUBLIC_LISTINGS)
     public ResponseEntity<PageResponse<MarketplaceListingResponse>> listListings(
@@ -85,5 +89,13 @@ public class MarketplacePublicController {
     @GetMapping(ApiRoutes.Marketplace.PUBLIC_PROVIDER_BY_SLUG)
     public ResponseEntity<MarketplaceStorefrontResponse> getStorefront(@PathVariable String slug) {
         return ResponseEntity.ok(catalogService.getPublicStorefrontBySlug(slug));
+    }
+
+    @GetMapping(ApiRoutes.Marketplace.PUBLIC_COVER_BY_MEDIA_ID)
+    public ResponseEntity<Void> getPublicCover(@PathVariable Long mediaId) {
+        return ResponseEntity.status(302)
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=300")
+                .location(URI.create(documentMediaService.publicCoverSignedUrl(mediaId)))
+                .build();
     }
 }

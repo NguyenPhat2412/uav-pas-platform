@@ -107,7 +107,7 @@ export function HomeScreen() {
             {insets.top > 0 ? (
                 <View
                     pointerEvents="none"
-                    style={[styles.statusBarGuard, {height: insets.top, backgroundColor: colors.primary}]}
+                    style={[styles.statusBarGuard, {height: insets.top, backgroundColor: colors.canvas}]}
                 />
             ) : null}
         </View>
@@ -116,16 +116,16 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
     root: {flex: 1, backgroundColor: colors.canvas},
-    scrollContent: {gap: spacing.lg},
+    scrollContent: {gap: spacing.md + 2},
     body: {
         width: '100%',
         maxWidth: CONTENT_WIDTH,
         alignSelf: 'center',
         paddingHorizontal: spacing.lg,
-        gap: spacing.lg,
+        gap: spacing.md + 4,
     },
     statusBarGuard: {position: 'absolute', top: 0, left: 0, right: 0},
     feedHead: {gap: spacing.xs},
-    viewAllLink: {color: colors.primary, fontWeight: '700'},
+    viewAllLink: {color: colors.primary, fontWeight: '500', fontSize: 12.5},
     pressed: {opacity: 0.72},
 });

@@ -4,9 +4,17 @@ import {useState} from 'react';
 import Link from 'next/link';
 import {Edit3, Eye, PauseCircle, PlayCircle, Plus} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
+import {
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {ProviderListingForm} from '@/components/marketplace/provider/ProviderListingForm';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
-import {useMyProviderListings, useMyProviderProfile, useProviderListingActions} from '@/hooks/useMarketplace';
+import {useMyProviderListings, useMyProviderProfile, useProviderListingActions, useUploadListingCover} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {
     extractActionableError,
@@ -23,6 +31,7 @@ export default function ProviderListingsView() {
     const profileQuery = useMyProviderProfile();
     const listingsQuery = useMyProviderListings(Boolean(profileQuery.data));
     const {createListing, updateListing, togglePause} = useProviderListingActions();
+    const uploadCover = useUploadListingCover();
 
     const profile = profileQuery.data;
     const listings = listingsQuery.data ?? [];
@@ -72,8 +81,12 @@ export default function ProviderListingsView() {
             return;
         }
         const trimmedCover = form.coverImageUrl?.trim() || undefined;
-        if (trimmedCover && !/^https?:\/\//i.test(trimmedCover)) {
-            setErrorMsg('Đường dẫn ảnh đại diện tin đăng (nếu nhập) phải bắt đầu bằng http:// hoặc https://.');
+        if (
+            trimmedCover &&
+            !/^https?:\/\//i.test(trimmedCover) &&
+            !trimmedCover.startsWith('/api/v1/public/marketplace/covers/')
+        ) {
+            setErrorMsg('Đường dẫn ảnh đại diện tin đăng không hợp lệ. Vui lòng chọn ảnh từ máy.');
             return;
         }
         try {
@@ -98,7 +111,7 @@ export default function ProviderListingsView() {
                 </div>
             ) : !profileQuery.isLoading && !profile ? (
                 <div className="rounded-panel border border-border bg-surface-container-low p-6 text-center" role="status">
-                    <h2 className="m-0 text-base font-extrabold text-slate-900">Chưa khởi tạo Hồ sơ Đối tác</h2>
+                    <h2 className="m-0 text-base font-semibold text-slate-900">Chưa khởi tạo Hồ sơ Đối tác</h2>
                     <Link href="/customer/provider/onboarding" className="mt-4 inline-flex h-10 items-center justify-center rounded-control bg-primary px-5 text-xs font-bold text-primary-foreground">
                         Đăng ký Đối tác →
                     </Link>
@@ -132,6 +145,7 @@ export default function ProviderListingsView() {
                             setForm={setForm}
                             defaultServiceRadiusKm={defaultServiceRadiusKm}
                             isSaving={createListing.isPending || updateListing.isPending}
+                            onUploadCover={file => uploadCover.mutateAsync(file)}
                             onSave={submit => void save(submit)}
                             onClose={() => setEditingId(null)}
                         />
@@ -142,91 +156,91 @@ export default function ProviderListingsView() {
                             Bạn chưa có tin đăng nào. Nhấn nút <strong>+</strong> ở góc trên để tạo tin đăng mới.
                         </div>
                     ) : (
-                        <div className="overflow-hidden rounded-panel border border-slate-200 bg-white">
-                            <div className="max-h-[calc(100dvh-250px)] overflow-auto">
-                                <table className="w-full min-w-[680px] border-collapse text-left text-xs">
-                                    <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] text-slate-500">
-                                        <tr>
-                                            <th className="px-3.5 py-2.5 font-bold">Dịch vụ</th>
-                                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">Loại & Khu vực</th>
-                                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">Đơn giá</th>
-                                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">Lượt đặt</th>
-                                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">Trạng thái</th>
-                                            <th className="whitespace-nowrap px-3.5 py-2.5 text-right font-bold">Thao tác</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100">
-                                        {listings.map(item => (
-                                            <tr key={item.id} className="transition-colors hover:bg-slate-50/70">
-                                                <td className="max-w-[280px] px-3.5 py-2.5 align-middle">
-                                                    <strong className="block truncate text-[13px] font-bold text-slate-900" title={item.title}>
-                                                        {item.title}
-                                                    </strong>
-                                                    {item.moderationNote && (
-                                                        <span className="mt-0.5 block truncate text-[11px] text-slate-500" title={item.moderationNote}>
-                                                            {item.moderationNote}
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-slate-600">
-                                                    <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
-                                                        {listingTypeLabel(item.listingType)}
-                                                    </span>
-                                                    <span className="ml-2">{item.province} · {item.serviceRadiusKm} km</span>
-                                                </td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle tabular-nums">
-                                                    <strong className="font-extrabold text-primary">{formatVndCompact(item.basePriceVnd)}</strong>
-                                                    <span className="ml-1 text-[11px] text-slate-500">/ {pricingUnitLabel(item.pricingModel)}</span>
-                                                </td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle font-semibold tabular-nums text-slate-700">
-                                                    {item.bookingCount}
-                                                </td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle">
-                                                    <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${item.moderationStatus === 'PUBLISHED' ? 'bg-slate-900 text-white' : item.moderationStatus === 'PENDING_REVIEW' ? 'bg-slate-200 text-slate-800' : item.moderationStatus === 'REJECTED' ? 'bg-rose-100 text-danger' : 'bg-slate-100 text-slate-700'}`}>
-                                                        {moderationStatusLabel(item.moderationStatus)}
-                                                    </span>
-                                                </td>
-                                                <td className="whitespace-nowrap px-3.5 py-2.5 text-right align-middle">
-                                                    <div className="inline-flex items-center justify-end gap-1.5">
-                                                        {item.moderationStatus === 'PUBLISHED' && (
-                                                            <Link
-                                                                href={`/services/${item.slug}`}
-                                                                target="_blank"
-                                                                aria-label={`Xem ${item.title}`}
-                                                                title="Xem công khai"
-                                                                className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary"
-                                                            >
-                                                                <Eye size={14} aria-hidden="true"/>
-                                                            </Link>
-                                                        )}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openEdit(item)}
-                                                            aria-label={`Sửa ${item.title}`}
-                                                            title="Chỉnh sửa"
-                                                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary"
-                                                        >
-                                                            <Edit3 size={14} aria-hidden="true"/>
-                                                        </button>
-                                                        {(item.moderationStatus === 'PUBLISHED' || item.moderationStatus === 'PAUSED') && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => togglePause.mutate(item.id)}
-                                                                aria-label={item.moderationStatus === 'PUBLISHED' ? 'Tạm ẩn' : 'Mở lại'}
-                                                                title={item.moderationStatus === 'PUBLISHED' ? 'Tạm ẩn' : 'Mở lại'}
-                                                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:bg-slate-50"
-                                                            >
-                                                                {item.moderationStatus === 'PUBLISHED' ? <PauseCircle size={14} aria-hidden="true"/> : <PlayCircle size={14} aria-hidden="true"/>}
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                        <SystemTable
+                            label="Quản lý Tin đăng Dịch vụ & Cho thuê Thiết bị"
+                            maxHeightClass="max-h-[calc(100dvh-15.625rem)]"
+                            minWidthClass="min-w-[42.5rem]"
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>Dịch vụ</SystemTableTh>
+                                    <SystemTableTh>Loại & Khu vực</SystemTableTh>
+                                    <SystemTableTh>Đơn giá</SystemTableTh>
+                                    <SystemTableTh>Lượt đặt</SystemTableTh>
+                                    <SystemTableTh>Trạng thái</SystemTableTh>
+                                    <SystemTableTh align="right">Thao tác</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {listings.map(item => (
+                                    <SystemTableRow key={item.id}>
+                                        <SystemTableTd className="max-w-[17.5rem]">
+                                            <strong className="block truncate text-[0.8125rem] font-bold text-slate-900" title={item.title}>
+                                                {item.title}
+                                            </strong>
+                                            {item.moderationNote && (
+                                                <span className="mt-0.5 block truncate text-[0.6875rem] text-slate-500" title={item.moderationNote}>
+                                                    {item.moderationNote}
+                                                </span>
+                                            )}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap text-slate-600">
+                                            <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-bold text-slate-700">
+                                                {listingTypeLabel(item.listingType)}
+                                            </span>
+                                            <span className="ml-2">{item.province} · {item.serviceRadiusKm} km</span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap tabular-nums">
+                                            <strong className="font-semibold text-primary">{formatVndCompact(item.basePriceVnd)}</strong>
+                                            <span className="ml-1 text-[0.6875rem] text-slate-500">/ {pricingUnitLabel(item.pricingModel)}</span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap font-semibold tabular-nums">
+                                            {item.bookingCount}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap">
+                                            <span className={`inline-block rounded-badge px-2.5 py-0.5 text-[0.6875rem] font-bold ${item.moderationStatus === 'PUBLISHED' ? 'bg-slate-900 text-white' : item.moderationStatus === 'PENDING_REVIEW' ? 'bg-slate-200 text-slate-800' : item.moderationStatus === 'REJECTED' ? 'bg-rose-100 text-danger' : 'bg-slate-100 text-slate-700'}`}>
+                                                {moderationStatusLabel(item.moderationStatus)}
+                                            </span>
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="whitespace-nowrap">
+                                            <div className="inline-flex items-center justify-end gap-1.5">
+                                                {item.moderationStatus === 'PUBLISHED' && (
+                                                    <Link
+                                                        href={`/services/${item.slug}`}
+                                                        target="_blank"
+                                                        aria-label={`Xem ${item.title}`}
+                                                        title="Xem công khai"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary"
+                                                    >
+                                                        <Eye size={14} aria-hidden="true"/>
+                                                    </Link>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEdit(item)}
+                                                    aria-label={`Sửa ${item.title}`}
+                                                    title="Chỉnh sửa"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:border-primary hover:text-primary"
+                                                >
+                                                    <Edit3 size={14} aria-hidden="true"/>
+                                                </button>
+                                                {(item.moderationStatus === 'PUBLISHED' || item.moderationStatus === 'PAUSED') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => togglePause.mutate(item.id)}
+                                                        aria-label={item.moderationStatus === 'PUBLISHED' ? 'Tạm ẩn' : 'Mở lại'}
+                                                        title={item.moderationStatus === 'PUBLISHED' ? 'Tạm ẩn' : 'Mở lại'}
+                                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-slate-200 text-slate-700 hover:bg-slate-50"
+                                                    >
+                                                        {item.moderationStatus === 'PUBLISHED' ? <PauseCircle size={14} aria-hidden="true"/> : <PlayCircle size={14} aria-hidden="true"/>}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     )}
                 </div>
             )}

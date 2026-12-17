@@ -418,7 +418,7 @@ describe('ProviderRfqSection & ProviderListingForm', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Huỷ'}));
     });
 
-    it('exercises every input, select, textarea, draft save, submit and close in ProviderListingForm', () => {
+    it('exercises every input, select, textarea, draft save, submit and close in ProviderListingForm', async () => {
         let state = initialListingForm('TP. Hồ Chí Minh', 80);
         const setForm = vi.fn((updater: unknown) => {
             if (typeof updater === 'function') {
@@ -427,6 +427,7 @@ describe('ProviderRfqSection & ProviderListingForm', () => {
         });
         const onSave = vi.fn();
         const onClose = vi.fn();
+        const onUploadCover = vi.fn().mockResolvedValue({mediaId: 77, url: '/api/v1/public/marketplace/covers/77'});
 
         const {container} = render(
             <ProviderListingForm
@@ -435,14 +436,22 @@ describe('ProviderRfqSection & ProviderListingForm', () => {
                 setForm={setForm as never}
                 defaultServiceRadiusKm={80}
                 isSaving={false}
+                onUploadCover={onUploadCover}
                 onSave={onSave}
                 onClose={onClose}
             />,
         );
 
         container.querySelectorAll('input').forEach((el, idx) => {
+            if (el.type === 'file') {
+                const img = new File(['abc'], 'cover.jpg', {type: 'image/jpeg'});
+                fireEvent.change(el, {target: {files: [img]}});
+                return;
+            }
             fireEvent.change(el, {target: {value: el.type === 'number' ? String(100 + idx) : `val-${idx}`}});
         });
+        await waitFor(() => expect(onUploadCover).toHaveBeenCalledTimes(1));
+        expect(state.coverImageUrl).toBe('/api/v1/public/marketplace/covers/77');
         container.querySelectorAll('select').forEach(el => {
             const opt = el.querySelectorAll('option')[0];
             if (opt) fireEvent.change(el, {target: {value: opt.value}});

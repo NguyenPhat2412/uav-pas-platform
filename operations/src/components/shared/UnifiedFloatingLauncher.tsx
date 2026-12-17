@@ -102,7 +102,7 @@ export function UnifiedFloatingLauncher() {
                             <span>{t('opsMarketplace.common.fabLiveSupport')}</span>
                         </span>
                         {unreadMessages > 0 && (
-                            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-white">
                                 {unreadMessages > 99 ? '99+' : unreadMessages}
                             </span>
                         )}
@@ -132,7 +132,7 @@ export function UnifiedFloatingLauncher() {
                     <Sparkles size={18} aria-hidden="true"/>
                 )}
                 {unreadMessages > 0 && !menuOpen && (
-                    <span className="absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                    <span className="absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white">
                         {unreadMessages > 99 ? '99+' : unreadMessages}
                     </span>
                 )}

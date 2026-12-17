@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Eraser, MapPin, Pentagon, Play, Undo2, Wand2} from 'lucide-react';
-import {Alert, Button, Card, CardContent, FormField, Input} from '@/components/ui';
+import {Alert, Button, Card, CardContent, CardHeader, FormField, Input} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {cn} from '@/lib/utils';
 import type {DrawMode} from '@/components/simulation/SimulationMap';
@@ -71,7 +71,7 @@ export function SimulationSetupCard({
 
     return (
         <Card>
-            <CardContent className="space-y-4 p-4">
+            <CardHeader className="px-4 py-2.5">
                 <div className="grid grid-cols-2 gap-1.5" role="tablist">
                     <ModeTabButton
                         active={drawMode === 'waypoints'}
@@ -86,8 +86,9 @@ export function SimulationSetupCard({
                         label={t('simulation.area')}
                     />
                 </div>
-
-                <p className="m-0 text-xs text-slate-500">
+            </CardHeader>
+            <CardContent className="space-y-4 p-4">
+                <p className="m-0 text-xs text-muted">
                     {t(drawMode === 'area' ? 'simulation.drawAreaHint' : 'simulation.drawRouteHint')}
                 </p>
 
@@ -170,7 +171,7 @@ export function SimulationSetupCard({
                 </div>
 
                 <div>
-                    <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <span className="mb-1.5 block text-[0.625rem] font-bold uppercase tracking-wider text-slate-500">
                         {t('simulation.timeScale')}
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -182,10 +183,10 @@ export function SimulationSetupCard({
                                 variant={params.timeScale === scale ? 'primary' : 'outline'}
                                 onClick={() => onChangeParams(p => ({...p, timeScale: scale}))}
                                 className={cn(
-                                    'h-8 text-xs font-bold tabular-nums',
+                                    'h-8 text-xs font-semibold tabular-nums',
                                     params.timeScale === scale
-                                        ? 'border border-primary bg-uav-red-light text-primary hover:bg-uav-red-light'
-                                        : 'text-slate-600',
+                                        ? 'border border-slate-900 bg-slate-900 text-white hover:bg-slate-900'
+                                        : 'border-border text-muted hover:text-foreground',
                                 )}
                             >
                                 {scale}x
@@ -205,7 +206,7 @@ export function SimulationSetupCard({
                     {t('simulation.start')}
                 </Button>
                 {!plannedRouteCount && (
-                    <p className="m-0 text-center text-[11px] text-slate-400">{t('simulation.needRoute')}</p>
+                    <p className="m-0 text-center text-[0.6875rem] text-slate-400">{t('simulation.needRoute')}</p>
                 )}
             </CardContent>
         </Card>
@@ -223,8 +224,10 @@ function ModeTabButton({active, onClick, icon, label}: {active: boolean; onClick
             onClick={onClick}
             leftIcon={<span aria-hidden="true">{icon}</span>}
             className={cn(
-                'text-xs font-bold',
-                active ? 'border-primary bg-uav-red-light text-primary hover:bg-uav-red-light' : 'text-slate-600',
+                'text-xs font-semibold',
+                active
+                    ? 'border-slate-900 bg-slate-900 text-white hover:bg-slate-900'
+                    : 'border-border bg-card text-muted hover:text-foreground',
             )}
         >
             {label}
@@ -236,7 +239,7 @@ function SimNumberField({id, label, value, min, max, step = 1, onChange}: {
     id: string; label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void;
 }) {
     return (
-        <FormField id={id} label={label} required labelClassName="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        <FormField id={id} label={label} required labelClassName="text-[0.625rem] font-bold uppercase tracking-wider text-slate-500">
             <Input
                 id={id}
                 type="number"

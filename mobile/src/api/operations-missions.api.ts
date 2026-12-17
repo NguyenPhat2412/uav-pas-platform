@@ -52,6 +52,11 @@ export const operationsMissionService = {
         apiClient.post<Mission>(API_ROUTES.missions.confirm(id)),
     reject: (id: number, reason: string) =>
         apiClient.post<Mission>(`${API_ROUTES.missions.reject(id)}?${buildQueryString({reason: missionEventNote(reason)})}`),
+    cancel: (id: number, reason?: string) =>
+        apiClient.post<Mission>(
+            API_ROUTES.missions.cancel(id),
+            reason?.trim() ? {reason: reason.trim()} : undefined,
+        ),
     ready: (id: number) =>
         apiClient.post<Mission>(API_ROUTES.missions.ready(id)),
     start: (id: number) =>

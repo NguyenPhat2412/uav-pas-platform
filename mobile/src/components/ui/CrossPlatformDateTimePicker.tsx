@@ -94,7 +94,7 @@ export function CrossPlatformDateTimePicker({
                 }}
                 style={styles.androidBtn}
             >
-                <Calendar size={14} color={colors.primary}/>
+                <Calendar size={14} color={colors.primary} strokeWidth={1.5}/>
                 <ScaledText style={styles.androidText}>{formatDateTime(validValue, mode)}</ScaledText>
             </Pressable>
             {androidStep !== null && (

@@ -115,15 +115,16 @@ vi.mock('@/components/assistant/widget/AssistantWidgetMessageList', () => ({
 
 vi.mock('@/components/assistant/widget/AssistantWidgetComposer', () => ({
     readMediaAttachments: (...args: unknown[]) => readMediaMock(...args),
-    AssistantWidgetComposer: ({draft, onDraftChange, onSelectMode, onAttachFiles, onRemoveAttachment, onSubmit}: {
+    AssistantWidgetComposer: ({draft, pending = [], onDraftChange, onSelectMode, onAttachFiles, onRemoveAttachment, onSubmit}: {
         draft: string;
+        pending?: unknown[];
         onDraftChange: (v: string) => void;
         onSelectMode: (m: 1 | 2) => void;
         onAttachFiles: (files: File[]) => void;
         onRemoveAttachment: (id: string) => void;
         onSubmit: () => void;
     }) => (
-        <div data-testid="aw-composer" data-draft={draft}>
+        <div data-testid="aw-composer" data-draft={draft} data-pending={String(pending.length)}>
             <button type="button" onClick={() => onDraftChange('draft msg')}>set-draft</button>
             <button type="button" onClick={() => onSelectMode(2)}>mode-2</button>
             <button type="button" onClick={() => onAttachFiles([new File(['txt'], 'a.txt', {type: 'text/plain'})])}>attach-ignored</button>
@@ -242,7 +243,10 @@ describe('AssistantWidget branch coverage', () => {
             return [{id: 'att-1', kind: 'image', name: 'a.png', src: 'data:img', thumb: 'data:thumb', data: 'b64'}];
         });
         fireEvent.click(screen.getByText('attach-img'));
-        await waitFor(() => expect(toastError).toHaveBeenCalledTimes(2));
+        await waitFor(() => {
+            expect(toastError).toHaveBeenCalledTimes(2);
+            expect(screen.getByTestId('aw-composer').getAttribute('data-pending')).toBe('1');
+        });
 
         // Submit empty draft WITH pending attachment -> attachmentOnly branch
         fireEvent.click(screen.getByText('ask-empty'));

@@ -80,7 +80,7 @@ export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewp
                                 </h4>
                                 <span
                                     className={cn(
-                                        'shrink-0 rounded-badge px-1.5 py-0.5 text-[10px] font-semibold tracking-wider whitespace-nowrap uppercase',
+                                        'shrink-0 rounded-badge px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-wider whitespace-nowrap uppercase',
                                         item.type === 'success' && 'bg-uav-blue-light text-uav-blue border border-blue-200',
                                         item.type === 'error' && 'bg-red-50 text-red-700 border border-red-200',
                                         item.type === 'warning' && 'bg-amber-50 text-amber-700 border border-amber-200',

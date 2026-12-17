@@ -195,7 +195,7 @@ export function MarketplaceListingDetailScreen() {
 
                     <View style={styles.metaRow}>
                         <View style={styles.metaItem}>
-                            <Star size={14} color={colors.primary} fill={colors.primary}/>
+                            <Star size={14} color={colors.primary} fill={colors.primary} strokeWidth={1.5}/>
                             <AppText variant="caption" style={styles.bold} numberOfLines={1}>
                                 {heroRatingLabel}
                             </AppText>
@@ -206,11 +206,11 @@ export function MarketplaceListingDetailScreen() {
                             </AppText>
                         ) : null}
                         <View style={styles.metaItem}>
-                            <MapPin size={13} color={colors.slate}/>
+                            <MapPin size={13} color={colors.slate} strokeWidth={1.5}/>
                             <AppText variant="caption" numberOfLines={1}>{listing.province} · {listing.serviceRadiusKm}km</AppText>
                         </View>
                         <View style={styles.metaItem}>
-                            <Clock3 size={13} color={colors.slate}/>
+                            <Clock3 size={13} color={colors.slate} strokeWidth={1.5}/>
                             <AppText variant="caption" numberOfLines={1}>{listing.deliverySlaHours ?? 48}h</AppText>
                         </View>
                     </View>
@@ -295,8 +295,8 @@ const styles = StyleSheet.create({
     heroCard: {marginTop: -18, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, gap: spacing.sm},
     badgeRow: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs},
     priceHeadRow: {flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs},
-    priceLarge: {fontSize: 28, fontWeight: '800', color: colors.primary},
-    priceUnit: {fontSize: 15, fontWeight: '700', color: colors.primary},
+    priceLarge: {fontSize: 28, fontWeight: '600', color: colors.primary},
+    priceUnit: {fontSize: 15, fontWeight: '600', color: colors.primary},
     titleText: {fontSize: 20, lineHeight: 26},
     metaRow: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xxs},
     metaItem: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
@@ -326,8 +326,8 @@ const styles = StyleSheet.create({
         borderColor: colors.primarySoftBorder,
     },
     planBannerText: {flex: 1, color: colors.primary, fontWeight: '600'},
-    bold: {fontWeight: '700', color: colors.text},
-    priceText: {color: colors.primary, fontWeight: '800'},
+    bold: {fontWeight: '600', color: colors.text},
+    priceText: {color: colors.primary, fontWeight: '600'},
     presetRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     presetChip: {minHeight: 38, justifyContent: 'center', borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface, paddingHorizontal: spacing.md, paddingVertical: spacing.sm},
     presetChipActive: {backgroundColor: colors.primary, borderColor: colors.primary},

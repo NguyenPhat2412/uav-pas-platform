@@ -36,6 +36,9 @@ describe('api/marketplace.api', () => {
             });
             if (url.endsWith('/provider/documents/upload-url')) return json({mediaId: 50, url: 'https://r2.test/kyc/50'});
             if (url === 'https://r2.test/kyc/50') return new Response(null, {status: 200});
+            if (url.endsWith('/provider/listings/cover-upload-url')) return json({mediaId: 60, url: 'https://r2.test/covers/60', operation: 'upload', expiresInSeconds: 300});
+            if (url === 'https://r2.test/covers/60') return new Response(null, {status: 200});
+            if (url.endsWith('/provider/listings/cover-upload/60/confirm')) return json({mediaId: 60, url: '/api/v1/public/marketplace/covers/60', operation: 'public', expiresInSeconds: 0});
             if (init.method === 'DELETE' || url.includes('/upload-confirm/')) return new Response(null, {status: 204});
             return json({ok: true});
         }));
@@ -52,6 +55,9 @@ describe('api/marketplace.api', () => {
         await marketplaceApi.updateListing(3, {title: 'Bay B'} as never);
         await marketplaceApi.toggleListingPause(3);
         await marketplaceApi.deleteListing(3);
+        const coverRes = await marketplaceApi.uploadListingCover(new File(['img'], 'cover.webp', {type: 'image/webp'}));
+        expect(coverRes.url).toBe('/api/v1/public/marketplace/covers/60');
+        expect(coverRes.operation).toBe('public');
         await marketplaceApi.getMyFleet();
         await marketplaceApi.registerUav({model: 'M350'} as never);
         await marketplaceApi.updateUav(4, {status: 'MAINTENANCE'} as never);
@@ -76,6 +82,9 @@ describe('api/marketplace.api', () => {
         expect(summary).toContain('DELETE /api/v1/marketplace/provider/documents/uploads/50');
         expect(summary).toContain('GET /api/v1/marketplace/provider/documents/1/download-url');
         expect(summary).toContain('POST /api/v1/marketplace/provider/listings/from-template');
+        expect(summary).toContain('POST /api/v1/marketplace/provider/listings/cover-upload-url');
+        expect(summary).toContain('PUT https://r2.test/covers/60');
+        expect(summary).toContain('POST /api/v1/marketplace/provider/listings/cover-upload/60/confirm');
         expect(summary).toContain('PATCH /api/v1/marketplace/provider/listings/3/pause');
         expect(summary).toContain('POST /api/v1/marketplace/provider/orders/7/respond');
         expect(summary).toContain('POST /api/v1/marketplace/provider/orders/7/assign');

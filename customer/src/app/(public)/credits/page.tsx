@@ -23,7 +23,7 @@ export default function CreditsPage() {
             title="Ảnh minh hoạ và giấy phép."
         >
             <div className="overflow-x-auto rounded-2xl border border-border">
-                <table className="w-full min-w-[640px] text-left text-sm">
+                <table className="w-full min-w-[40rem] text-left text-sm">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                         <tr>
                             <th className="px-4 py-3">Ảnh</th>

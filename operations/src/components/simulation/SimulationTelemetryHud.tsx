@@ -40,21 +40,21 @@ export function SimulationTelemetryHud({
 
     return (
         <Card>
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 px-4 py-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge status={state.mode} label={t(`simulation.modes.${state.mode}`)}/>
                     {state.missionCode && state.missionId != null && (
                         <Link href={`/operations/missions/${state.missionId}`} className="inline-flex no-underline">
                             <Badge
                                 variant="outline"
-                                className="border-slate-200 bg-slate-50 text-slate-700 hover:border-uav-blue hover:text-uav-blue"
+                                className="border-border bg-card text-foreground hover:border-uav-blue hover:text-uav-blue"
                             >
                                 {state.missionCode}
                             </Badge>
                         </Link>
                     )}
                 </div>
-                <span className="flex items-center gap-1 text-xs font-semibold tabular-nums text-slate-500">
+                <span className="flex items-center gap-1 text-xs font-semibold tabular-nums text-muted">
                     <Timer size={13} aria-hidden="true"/>
                     {minutes}:{String(seconds).padStart(2, '0')}
                 </span>
@@ -84,8 +84,8 @@ export function SimulationTelemetryHud({
                     <CommandButton icon={<Square size={14}/>} label={t('simulation.stop')} disabled={!canFly || busy} onClick={onStop} danger/>
                 </div>
 
-                <div className="space-y-1.5 border-t border-slate-100 pt-3">
-                    <h3 className="m-0 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="space-y-1.5 border-t border-border/70 pt-3">
+                    <h3 className="m-0 flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
                         <AlertTriangle size={13} className="text-amber-600" aria-hidden="true"/>
                         {t('simulation.faultInjection')}
                     </h3>
@@ -98,7 +98,7 @@ export function SimulationTelemetryHud({
                             onClick={onToggleGpsFault}
                             leftIcon={<Satellite size={13} aria-hidden="true"/>}
                             className={cn(
-                                'h-8 px-2 text-[11px] font-bold',
+                                'h-8 px-2 text-[0.6875rem] font-bold',
                                 state.gpsDegraded
                                     ? 'border-amber-300 bg-uav-amber-light text-amber-900 hover:bg-amber-100'
                                     : 'text-slate-700',
@@ -113,7 +113,7 @@ export function SimulationTelemetryHud({
                             disabled={!canFly || busy || !airborne}
                             onClick={onInjectBatteryDrop}
                             leftIcon={<Zap size={13} aria-hidden="true"/>}
-                            className="h-8 border-rose-200 px-2 text-[11px] font-bold text-primary hover:bg-uav-red-light"
+                            className="h-8 border-rose-200 px-2 text-[0.6875rem] font-bold text-primary hover:bg-uav-red-light"
                         >
                             {t('simulation.faultBattery')}
                         </Button>
@@ -121,7 +121,7 @@ export function SimulationTelemetryHud({
                 </div>
 
                 <div>
-                    <h3 className="m-0 mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <h3 className="m-0 mb-2 flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
                         <Radio size={13} aria-hidden="true"/>
                         {t('simulation.link.title')}
                     </h3>
@@ -130,7 +130,7 @@ export function SimulationTelemetryHud({
                         <TelemetryTile label={t('simulation.link.lost')} value={`${num(state.link.lossPct, 1)}%`} alert={state.link.lossPct > 10}/>
                         <TelemetryTile label={t('simulation.link.latency')} value={`${num(state.link.averageLatencyMs)} ms`}/>
                     </dl>
-                    <p className="m-0 mt-2 text-[11px] tabular-nums text-slate-400">
+                    <p className="m-0 mt-2 text-[0.6875rem] tabular-nums text-slate-400">
                         {t('simulation.link.config', {
                             loss: num(state.settings.packetLossPct),
                             latency: num(state.settings.latencyMs),
@@ -145,12 +145,12 @@ export function SimulationTelemetryHud({
 
 function TelemetryTile({icon, label, value, alert}: {icon?: React.ReactNode; label: string; value: string; alert?: boolean}) {
     return (
-        <div className={cn('rounded-control border px-2.5 py-2', alert ? 'border-rose-200 bg-uav-red-light' : 'border-slate-100 bg-slate-50/70')}>
-            <dt className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className={cn('rounded-control px-2.5 py-2', alert ? 'bg-uav-red-light' : 'bg-[#fafafa]')}>
+            <dt className="flex items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wider text-muted">
                 {icon && <span aria-hidden="true">{icon}</span>}
                 {label}
             </dt>
-            <dd className={cn('m-0 mt-0.5 text-xs font-extrabold tabular-nums', alert ? 'text-primary' : 'text-slate-900')}>
+            <dd className={cn('m-0 mt-0.5 text-xs font-semibold tabular-nums', alert ? 'text-primary' : 'text-foreground')}>
                 {value}
             </dd>
         </div>
@@ -169,7 +169,7 @@ function CommandButton({icon, label, onClick, disabled, danger}: {
             aria-label={label}
             onClick={onClick}
             disabled={disabled}
-            className="h-12 flex-col gap-0.5 px-1.5 text-[10px] font-bold"
+            className="h-12 flex-col gap-0.5 px-1.5 text-[0.625rem] font-bold"
         >
             <span aria-hidden="true">{icon}</span>
             <span>{label}</span>

@@ -4,7 +4,17 @@ import React, {useEffect, useId, useRef, useState} from 'react';
 import {Check, Copy, KeyRound, Plus, ShieldOff, TriangleAlert} from 'lucide-react';
 import {AdminPage} from '@/components/layout/AdminPage';
 import {QueryState} from '@/components/data/WorkspaceState';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
+import {
+    Button,
+    OptionalMark,
+    RequiredMark,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {stripFieldLabelMarker} from '@/components/shared/RequiredMark';
 import {useI18n} from '@/providers/I18nContext';
 import {cn} from '@/lib/utils';
@@ -46,7 +56,7 @@ function Modal({title, onClose, children}: { title: string; onClose: () => void;
                        event.preventDefault();
                        onClose();
                    }}
-                   className="m-auto w-[min(520px,calc(100vw-32px))] rounded-overlay border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-slate-900/40">
+                   className="m-auto w-[min(32.5rem,calc(100vw-2rem))] rounded-overlay border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-slate-900/40">
         <header className="border-b border-border px-5 py-4">
             <h2 id={labelId} className="m-0 text-base font-bold text-slate-900">{title}</h2>
         </header>
@@ -82,39 +92,43 @@ function AdminDeviceKeysContent() {
         </label>
 
         <QueryState query={query}>
-            {keys.length === 0
-                ? <div className="border-y border-dashed border-border bg-transparent p-8 text-center text-sm text-slate-500">
-                    <KeyRound className="mx-auto mb-2 text-slate-400" size={22} aria-hidden="true"/>{t('adminPlatform.deviceKeys.empty')}
-                </div>
-                : <div className="max-h-[calc(100dvh-280px)] overflow-auto bg-transparent">
-                    <table className="w-full min-w-[760px] bg-transparent text-left text-[13px]">
-                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-xs uppercase tracking-wide text-slate-500">
-                        <tr>
-                            <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.name')}</th>
-                            <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.key')}</th>
-                            <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.uav')}</th>
-                            <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.status')}</th>
-                            <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.lastUsed')}</th>
-                            <th scope="col" className="px-4 py-3">{t('adminPlatform.deviceKeys.columns.expires')}</th>
-                            <th scope="col" className="px-4 py-3"><span className="sr-only">{t('adminPlatform.deviceKeys.columns.actions')}</span></th>
-                        </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/70">
-                        {keys.map(k => <tr key={k.id} className={cn('transition-colors hover:bg-slate-900/[0.03]', k.status === 'REVOKED' && 'text-slate-400')}>
-                            <td className="px-4 py-3">
+            <SystemTable
+                minWidthClass="min-w-[47.5rem]"
+                isEmpty={keys.length === 0}
+                empty={
+                    <div className="border-y border-dashed border-border bg-transparent p-8 text-center text-sm text-slate-500">
+                        <KeyRound className="mx-auto mb-2 text-slate-400" size={22} aria-hidden="true"/>{t('adminPlatform.deviceKeys.empty')}
+                    </div>
+                }
+            >
+                <SystemTableHead>
+                    <tr>
+                        <SystemTableTh scope="col">{t('adminPlatform.deviceKeys.columns.name')}</SystemTableTh>
+                        <SystemTableTh scope="col">{t('adminPlatform.deviceKeys.columns.key')}</SystemTableTh>
+                        <SystemTableTh scope="col">{t('adminPlatform.deviceKeys.columns.uav')}</SystemTableTh>
+                        <SystemTableTh scope="col">{t('adminPlatform.deviceKeys.columns.status')}</SystemTableTh>
+                        <SystemTableTh scope="col">{t('adminPlatform.deviceKeys.columns.lastUsed')}</SystemTableTh>
+                        <SystemTableTh scope="col">{t('adminPlatform.deviceKeys.columns.expires')}</SystemTableTh>
+                        <SystemTableTh scope="col" align="right"><span className="sr-only">{t('adminPlatform.deviceKeys.columns.actions')}</span></SystemTableTh>
+                    </tr>
+                </SystemTableHead>
+                <SystemTableBody>
+                    {keys.map(k => (
+                        <SystemTableRow key={k.id} className={cn(k.status === 'REVOKED' && 'text-slate-400')}>
+                            <SystemTableTd>
                                 <div className="font-semibold text-slate-900">{k.name}</div>
                                 <div className="text-xs text-slate-500">{t('adminPlatform.deviceKeys.createdBy', {user: k.createdBy, date: date(k.createdAt)})}</div>
-                            </td>
-                            <td className="px-4 py-3 font-mono text-xs">{k.keyPrefix}…</td>
-                            <td className="px-4 py-3">{k.uavId ? (k.uavSerialNumber ?? `#${k.uavId}`) : <span className="text-amber-700">{t('adminPlatform.deviceKeys.anyUav')}</span>}</td>
-                            <td className="px-4 py-3">
+                            </SystemTableTd>
+                            <SystemTableTd className="font-mono">{k.keyPrefix}…</SystemTableTd>
+                            <SystemTableTd>{k.uavId ? (k.uavSerialNumber ?? `#${k.uavId}`) : <span className="text-amber-700">{t('adminPlatform.deviceKeys.anyUav')}</span>}</SystemTableTd>
+                            <SystemTableTd>
                                 <span className={cn('inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold', statusTone[k.status])}>
                                     {t(`adminPlatform.deviceKeys.status.${k.status}`)}
                                 </span>
-                            </td>
-                            <td className="px-4 py-3 tabular-nums">{k.lastUsedAt ? date(k.lastUsedAt) : t('adminPlatform.deviceKeys.never')}</td>
-                            <td className="px-4 py-3 tabular-nums">{k.expiresAt ? date(k.expiresAt) : t('adminPlatform.deviceKeys.noExpiry')}</td>
-                            <td className="px-4 py-3 text-right">
+                            </SystemTableTd>
+                            <SystemTableTd className="tabular-nums">{k.lastUsedAt ? date(k.lastUsedAt) : t('adminPlatform.deviceKeys.never')}</SystemTableTd>
+                            <SystemTableTd className="tabular-nums">{k.expiresAt ? date(k.expiresAt) : t('adminPlatform.deviceKeys.noExpiry')}</SystemTableTd>
+                            <SystemTableTd align="right">
                                 {k.status !== 'REVOKED' && (
                                     <Button
                                         size="sm"
@@ -127,11 +141,11 @@ function AdminDeviceKeysContent() {
                                         <ShieldOff size={14} aria-hidden="true"/>
                                     </Button>
                                 )}
-                            </td>
-                        </tr>)}
-                        </tbody>
-                    </table>
-                </div>}
+                            </SystemTableTd>
+                        </SystemTableRow>
+                    ))}
+                </SystemTableBody>
+            </SystemTable>
         </QueryState>
 
         {creating && <CreateKeyDialog uavs={uavQuery.data?.content ?? []}
@@ -162,7 +176,7 @@ function CreateKeyDialog({uavs, onClose, onCreated}: {
     const [draft, setDraft] = useState(emptyDeviceKeyCreateDraft);
     const create = useCreateDeviceKey({onSuccess: onCreated});
     const fieldErrors = deviceKeyFieldErrors(create.error);
-    const input = 'min-h-[40px] w-full rounded-control border border-border-input bg-slate-50 px-2.5 text-sm text-slate-900 focus:border-primary focus:outline-none aria-[invalid=true]:border-danger';
+    const input = 'min-h-[2.5rem] w-full rounded-control border border-border-input bg-slate-50 px-2.5 text-sm text-slate-900 focus:border-primary focus:outline-none aria-[invalid=true]:border-danger';
     return <Modal title={t('adminPlatform.deviceKeys.createTitle')} onClose={onClose}>
         <form noValidate className="flex flex-col gap-4" onSubmit={event => {
             event.preventDefault();
@@ -223,7 +237,7 @@ function ShowKeyDialog({created, onClose}: { created: CreatedDeviceKey; onClose:
         <div className="flex items-stretch gap-2">
             <input readOnly value={created.secret} aria-label={t('adminPlatform.deviceKeys.secretLabel')}
                    onFocus={e => e.currentTarget.select()}
-                   className="min-h-[40px] min-w-0 flex-1 rounded-control border border-border-input bg-slate-50 px-2.5 font-mono text-xs text-slate-900"/>
+                   className="min-h-[2.5rem] min-w-0 flex-1 rounded-control border border-border-input bg-slate-50 px-2.5 font-mono text-xs text-slate-900"/>
             <Button variant="outline" onClick={() => void copy()} leftIcon={copied ? <Check size={14}/> : <Copy size={14}/>}>
                 {copied ? t('adminPlatform.deviceKeys.copied') : t('adminPlatform.deviceKeys.copy')}
             </Button>

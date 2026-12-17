@@ -58,26 +58,26 @@ export function PlanUpgradeGate({
 
     return (
         <section className="mx-auto my-6 w-full max-w-2xl px-4 sm:px-6" aria-labelledby="plan-upgrade-gate-title">
-            <div className="overflow-hidden rounded-panel border border-border bg-white shadow-sm">
-                <div className="flex items-center gap-3 border-b border-border bg-slate-50 px-5 py-4">
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-panel bg-uav-red-light text-primary ring-1 ring-primary/20">
-                        <Crown size={22} className="text-primary" aria-hidden="true"/>
+            <div className="overflow-hidden rounded-panel border border-border bg-card">
+                <div className="flex items-center gap-3 border-b border-border bg-[#fafafa] px-5 py-4">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-primary/20 bg-uav-red-light text-primary">
+                        <Crown size={20} className="text-primary" aria-hidden="true"/>
                     </span>
                     <div className="min-w-0">
-                        <span className="inline-flex items-center gap-1 rounded-badge border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[11px] font-bold text-primary">
+                        <span className="inline-flex items-center gap-1 rounded-badge border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[0.6875rem] font-semibold text-primary">
                             <Crown size={11} className="text-primary" aria-hidden="true"/>
                             {t('planGate.crownLabel', {plan: requiredPlan})}
                         </span>
-                        <h2 id="plan-upgrade-gate-title" className="m-0 mt-1 text-lg font-bold text-slate-900">
+                        <h2 id="plan-upgrade-gate-title" className="m-0 mt-1 text-base font-semibold text-foreground">
                             {t('planGate.lockedTitle', {plan: requiredPlan})}
                         </h2>
                     </div>
                 </div>
 
                 <div className="space-y-4 p-5">
-                    <ul className="m-0 list-none space-y-2 rounded-panel border border-slate-100 bg-slate-50/70 p-3.5">
+                    <ul className="m-0 list-none divide-y divide-border/70 border-y border-border/70 py-1">
                         {benefits.map(item => (
-                            <li key={item} className="flex items-start gap-2 text-xs font-medium text-slate-700 sm:text-sm">
+                            <li key={item} className="flex items-start gap-2 py-2 text-xs font-medium text-slate-700 sm:text-sm">
                                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
                                 <span>{item}</span>
                             </li>
@@ -87,14 +87,14 @@ export function PlanUpgradeGate({
                     <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         <Link
                             href={`/customer/billing?plan=${requiredPlan}`}
-                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control bg-primary px-4 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover sm:text-sm"
+                            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-control bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover sm:text-sm"
                         >
                             <Crown size={15} className="text-primary-foreground" aria-hidden="true"/>
                             {t('planGate.upgradeCta', {plan: requiredPlan})}
                         </Link>
                         <Link
                             href="/customer/billing"
-                            className="inline-flex min-h-10 items-center justify-center rounded-control border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:text-sm"
+                            className="inline-flex min-h-9 items-center justify-center rounded-control border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:bg-[#fafafa] sm:text-sm"
                         >
                             {t('planGate.viewPlans')}
                         </Link>

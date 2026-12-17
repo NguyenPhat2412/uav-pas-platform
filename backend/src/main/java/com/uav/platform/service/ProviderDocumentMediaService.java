@@ -13,4 +13,10 @@ public interface ProviderDocumentMediaService {
     SignedMediaUrlResponse downloadUrl(Long documentId, String username);
 
     void discardUpload(Long mediaId, String username);
+
+    SignedMediaUrlResponse requestCoverUploadUrl(MediaUploadRequest request, String username);
+
+    SignedMediaUrlResponse confirmCoverUpload(Long mediaId, String username);
+
+    String publicCoverSignedUrl(Long mediaId);
 }

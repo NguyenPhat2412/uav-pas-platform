@@ -77,7 +77,7 @@ export function CustomerNavSidebar({
         requiredPlan && isRouteLocked(requiredPlan) ? (
             <span
                 title={t('planGate.crownLabel', {plan: requiredPlan})}
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-primary/25 bg-uav-red-light px-1.5 py-0.5 text-[10px] font-bold leading-none text-primary"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-primary/25 bg-uav-red-light px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-primary"
             >
                 <Crown size={11} className="text-primary" aria-hidden="true"/>
                 <span>{requiredPlan === 'ENTERPRISE' ? 'ENT' : 'PRO'}</span>
@@ -92,8 +92,8 @@ export function CustomerNavSidebar({
                 aria-hidden="true"
                 className={
                     compact
-                        ? 'absolute -top-1 -right-1 min-w-4 justify-center border-0 bg-primary px-1 py-0 text-[9.5px] leading-4 text-primary-foreground'
-                        : 'min-w-5 justify-center border-0 bg-primary px-1.5 py-0 text-[11px] leading-5 text-primary-foreground tabular-nums'
+                        ? 'absolute -top-1 -right-1 min-w-4 justify-center border-0 bg-primary px-1 py-0 text-[0.5938rem] leading-4 text-primary-foreground'
+                        : 'min-w-5 justify-center border-0 bg-primary px-1.5 py-0 text-[0.6875rem] leading-5 text-primary-foreground tabular-nums'
                 }
             >
                 {badgeText(count)}

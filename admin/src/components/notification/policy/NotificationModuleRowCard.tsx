@@ -2,7 +2,7 @@
 
 import React, {useEffect, useState} from 'react';
 import {Check, Lock, Send} from 'lucide-react';
-import {Badge, Button, Input, Select, Switch} from '@/components/ui';
+import {Badge, Button, Input, Select, Switch, SystemTableRow, SystemTableTd} from '@/components/ui';
 import {cn} from '@/lib/utils';
 import {
     pickLocalizedModuleCopy,
@@ -62,24 +62,19 @@ export function NotificationModuleRowCard({
     const channelMutedClass = policy.enabled ? '' : 'opacity-45';
 
     return (
-        <tr
-            className={cn(
-                'align-middle transition-colors hover:bg-slate-50/80',
-                !policy.enabled && 'bg-slate-50/50',
-            )}
-        >
-            <td className="max-w-[270px] py-3 pl-4 pr-3">
+        <SystemTableRow className={cn(!policy.enabled && 'bg-slate-50/50')}>
+            <SystemTableTd className="max-w-[16.875rem]">
                 <div className="flex items-center gap-1.5">
                     <span
                         className={cn(
-                            'truncate text-[13px] font-semibold text-on-surface',
+                            'truncate text-[0.8125rem] font-semibold text-on-surface',
                             !policy.enabled && 'text-slate-400',
                         )}
                         title={copy.name}
                     >
                         {copy.name}
                     </span>
-                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.625rem] font-medium text-slate-600">
                         {policy.moduleCode}
                     </span>
                     {policy.mandatory && (
@@ -97,9 +92,9 @@ export function NotificationModuleRowCard({
                         {copy.description}
                     </p>
                 )}
-            </td>
+            </SystemTableTd>
 
-            <td className="px-2 py-3 text-center">
+            <SystemTableTd align="center" className="px-2">
                 <div className="flex justify-center">
                     <Switch
                         checked={policy.enabled}
@@ -109,9 +104,9 @@ export function NotificationModuleRowCard({
                         title={t('notificationCenter.receiveModule')}
                     />
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className={cn('border-l border-slate-100 px-1.5 py-3 text-center', channelMutedClass)}>
+            <SystemTableTd align="center" className={cn('border-l border-slate-100 px-1.5', channelMutedClass)}>
                 <div
                     className="inline-flex items-center justify-center gap-1"
                     title={
@@ -135,9 +130,9 @@ export function NotificationModuleRowCard({
                         <Lock size={11} className="shrink-0 text-red-400" aria-hidden="true"/>
                     )}
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className={cn('px-1.5 py-3 text-center', channelMutedClass)}>
+            <SystemTableTd align="center" className={cn('px-1.5', channelMutedClass)}>
                 <div
                     className="inline-flex items-center justify-center gap-1"
                     title={
@@ -161,9 +156,9 @@ export function NotificationModuleRowCard({
                         <Lock size={11} className="shrink-0 text-red-400" aria-hidden="true"/>
                     )}
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className={cn('px-1.5 py-3 text-center', channelMutedClass)}>
+            <SystemTableTd align="center" className={cn('px-1.5', channelMutedClass)}>
                 <div className="flex justify-center">
                     <Switch
                         checked={policy.desktopOsEnabled}
@@ -173,9 +168,9 @@ export function NotificationModuleRowCard({
                         title={t('notificationCenter.channelDesktopOs')}
                     />
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className={cn('px-1.5 py-3 text-center', channelMutedClass)}>
+            <SystemTableTd align="center" className={cn('px-1.5', channelMutedClass)}>
                 <div className="flex justify-center">
                     <Switch
                         checked={policy.mobilePushEnabled}
@@ -185,9 +180,9 @@ export function NotificationModuleRowCard({
                         title={t('notificationCenter.channelMobilePush')}
                     />
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className={cn('border-r border-slate-100 px-1.5 py-3 text-center', channelMutedClass)}>
+            <SystemTableTd align="center" className={cn('border-r border-slate-100 px-1.5', channelMutedClass)}>
                 <div className="flex justify-center">
                     <Switch
                         checked={policy.emailEnabled}
@@ -197,9 +192,9 @@ export function NotificationModuleRowCard({
                         title={t('notificationCenter.channelEmail')}
                     />
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className={cn('px-3 py-3', channelMutedClass)}>
+            <SystemTableTd className={cn(channelMutedClass)}>
                 <Select
                     id={`severity-${policy.moduleCode}`}
                     aria-label={t('notificationCenter.severityLabel')}
@@ -216,9 +211,9 @@ export function NotificationModuleRowCard({
                         </option>
                     ))}
                 </Select>
-            </td>
+            </SystemTableTd>
 
-            <td className={cn('px-2.5 py-3', channelMutedClass)}>
+            <SystemTableTd className={cn('px-2.5', channelMutedClass)}>
                 <div className="flex items-center gap-1">
                     <div className="relative w-20">
                         <Input
@@ -237,7 +232,7 @@ export function NotificationModuleRowCard({
                             }}
                             className="h-8 w-full pr-6 font-mono text-xs tabular-nums"
                         />
-                        <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[11px] font-medium text-slate-400">
+                        <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[0.6875rem] font-medium text-slate-400">
                             s
                         </span>
                     </div>
@@ -256,9 +251,9 @@ export function NotificationModuleRowCard({
                         </Button>
                     )}
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className="px-2 py-3 text-center">
+            <SystemTableTd align="center" className="px-2">
                 <div className="flex justify-center">
                     <Switch
                         checked={policy.mandatory}
@@ -268,9 +263,9 @@ export function NotificationModuleRowCard({
                         title={t('notificationCenter.mandatoryToggle')}
                     />
                 </div>
-            </td>
+            </SystemTableTd>
 
-            <td className="py-3 pl-2 pr-4 text-center">
+            <SystemTableTd align="center">
                 {canEdit && (
                     <Button
                         type="button"
@@ -285,7 +280,7 @@ export function NotificationModuleRowCard({
                         <Send size={13} aria-hidden="true"/>
                     </Button>
                 )}
-            </td>
-        </tr>
+            </SystemTableTd>
+        </SystemTableRow>
     );
 }

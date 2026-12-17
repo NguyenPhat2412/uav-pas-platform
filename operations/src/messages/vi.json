@@ -103,7 +103,7 @@
     "providerOnboarding": "Đăng ký đối tác",
     "providerFleet": "Đội UAV đối tác",
     "providerPilots": "Kỹ sư điều khiển",
-    "providerListings": "Dịch vụ của tôi",
+    "providerListings": "Sản phẩm & Dịch vụ",
     "providerOrders": "Đơn được giao",
     "providerWallet": "Ví đối soát"
   },
@@ -231,6 +231,12 @@
       "short": "Apple",
       "loading": "Đang tải đăng nhập Apple, vui lòng thử lại sau giây lát.",
       "notConfigured": "Đăng nhập Apple chưa được cấu hình."
+    },
+    "portalSelect": {
+      "title": "Chọn cổng truy cập",
+      "admin": "Cổng Quản trị (Admin)",
+      "operations": "Cổng Điều hành (Operations)",
+      "customer": "Cổng Khách hàng (Customer)"
     }
   },
   "dashboard": {

@@ -82,7 +82,7 @@ export function ProviderKycReviewStep({form, documents, status, submitting, onSu
                             accessibilityRole="button"
                             accessibilityLabel={t('mobile.provider.prevStepBtn')}
                             style={({pressed}) => [styles.iconBack, pressed && styles.pressed]}>
-                            <ArrowLeft size={20} color={colors.text}/>
+                            <ArrowLeft size={20} color={colors.text} strokeWidth={1.5}/>
                         </Pressable>
                         <View
                             style={[
@@ -95,11 +95,11 @@ export function ProviderKycReviewStep({form, documents, status, submitting, onSu
                             ]}
                             accessibilityRole="alert">
                             {status === 'VERIFIED' ? (
-                                <CheckCircle2 size={18} color={colors.primary}/>
+                                <CheckCircle2 size={18} color={colors.primary} strokeWidth={1.5}/>
                             ) : status === 'SUSPENDED' ? (
-                                <ShieldAlert size={18} color={colors.danger}/>
+                                <ShieldAlert size={18} color={colors.danger} strokeWidth={1.5}/>
                             ) : (
-                                <Clock3 size={18} color={colors.warning}/>
+                                <Clock3 size={18} color={colors.warning} strokeWidth={1.5}/>
                             )}
                             <AppText
                                 variant="small"
@@ -119,7 +119,7 @@ export function ProviderKycReviewStep({form, documents, status, submitting, onSu
                             accessibilityRole="button"
                             accessibilityLabel={t('mobile.provider.prevStepBtn')}
                             style={({pressed}) => [styles.iconBack, pressed && styles.pressed]}>
-                            <ArrowLeft size={20} color={colors.text}/>
+                            <ArrowLeft size={20} color={colors.text} strokeWidth={1.5}/>
                         </Pressable>
                         <Button
                             icon={Send}

@@ -149,7 +149,7 @@ export function FleetMap({uavs, stations, selectedId, onSelect, labels}: {
     };
 
     return (
-        <div className="relative h-full min-h-[420px] w-full">
+        <div className="relative h-full min-h-[26.25rem] w-full">
             <MapLayerToolbar
                 variant="overlay"
                 basemap={basemap}
@@ -158,7 +158,7 @@ export function FleetMap({uavs, stations, selectedId, onSelect, labels}: {
                 onToggleStationRadius={() => setShowStationRadius(!showStationRadius)}
                 onResetView={resetView}
             />
-            <div ref={container} className="h-full min-h-[420px] w-full" role="region" aria-label={labels.aria}/>
+            <div ref={container} className="h-full min-h-[26.25rem] w-full" role="region" aria-label={labels.aria}/>
         </div>
     );
 }

@@ -141,7 +141,7 @@ export function StorageDriveNodeCard({
                             style={{transform: `scaleX(${pct / 100})`}}
                         />
                     </div>
-                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted tabular-nums">
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-muted tabular-nums">
                         <span>
                             UAV-PAS: {formatNumber(node.storedObjectCount)} {t('adminInfra.storage.pool.filesUnit')} (
                             {formatBytes(node.storedBytes, formatNumber)})
@@ -166,7 +166,7 @@ export function StorageDriveNodeCard({
                     return (
                         <span
                             key={clean}
-                            className="rounded-badge bg-surface-container-low px-2 py-0.5 text-[11px] font-medium text-muted"
+                            className="rounded-badge bg-surface-container-low px-2 py-0.5 text-[0.6875rem] font-medium text-muted"
                         >
                             {t(`adminInfra.storage.pool.routeTag.${clean}`)}
                         </span>

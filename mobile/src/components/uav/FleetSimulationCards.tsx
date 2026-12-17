@@ -48,7 +48,7 @@ export function SimulationSessionCard({
                     <View style={styles.flex}>
                         <AppText variant="caption" style={styles.code}>{state.missionCode}</AppText>
                     </View>
-                    <ChevronRight size={16} color={colors.primary}/>
+                    <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
 
@@ -168,7 +168,7 @@ export function SimulationRunLogCard({
                     accessibilityRole="button"
                     style={styles.missionBanner}>
                     <AppText variant="caption" style={[styles.code, styles.flex]}>{run.missionCode}</AppText>
-                    <ChevronRight size={16} color={colors.primary}/>
+                    <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
         </Card>
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     flex: {flex: 1},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     titleStack: {flex: 1, gap: spacing.xxs},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     pills: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     telemetryStrip: {
         flexDirection: 'row',

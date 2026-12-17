@@ -1,18 +1,22 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Alert, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Marker, Polyline, type default as MapView} from 'react-native-maps';
 import {SafeMapView} from '@/components/map/SafeMapView';
 import {
     BatteryCharging, CalendarCheck2, Check, CheckCircle2, Clock3, Gauge,
-    Hourglass, Navigation2, PackageCheck, Plane, Star, Wifi, type LucideIcon,
+    Hourglass, Navigation2, PackageCheck, Plane, Star, Wifi, XCircle, type LucideIcon,
 } from 'lucide-react-native';
 import {
-    AppText, Badge, Card, ErrorState, LoadingState, ScaledText, Screen, SectionTitle,
+    AppText, Badge, Button, Card, ErrorState, LoadingState, ScaledText, Screen, SectionTitle,
 } from '@/components/ui';
-import {useMissionDetail} from '@/hooks/useCustomerMissions';
+import {useMissionActions, useMissionDetail} from '@/hooks/useCustomerMissions';
 import {useOrderTracking} from '@/hooks/useOrders';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {useToast} from '@/providers/ToastContext';
+import {missionFormError} from '@/shared/forms/mission-form';
+import {canCancelCustomerOrder} from '@/shared/forms/project-form';
 import type {OrderStatusGroup} from '@/shared/types/project.types';
 import {cleanEntityName} from '@/utils/clean-text';
 import {formatTrackingLink, ORDER_STATUS_GROUPS, resolveOrderStatusGroup} from '@/utils/order-groups';
@@ -37,12 +41,15 @@ const MILESTONE_ICONS: Record<OrderStatusGroup, LucideIcon> = {
  */
 export function OrderTrackingScreen() {
     const {t, formatDate} = useI18n();
+    const {user, can} = useAuth();
+    const toast = useToast();
     const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
     const orderId = Number(id);
     const validId = Number.isSafeInteger(orderId) && orderId > 0;
     const trackingQuery = useOrderTracking(validId ? orderId : 0);
     const {detail} = useMissionDetail(validId ? orderId : 0);
+    const actions = useMissionActions();
     const mapRef = useRef<MapView | null>(null);
 
     const tracking = trackingQuery.data;
@@ -53,9 +60,7 @@ export function OrderTrackingScreen() {
     const hasCoords = isFinitePoint(rawLat, rawLng);
     const uavLat = hasCoords ? Number(rawLat) : 21.0285;
     const uavLng = hasCoords ? Number(rawLng) : 105.8542;
-    const headingDeg = Number.isFinite(tracking?.position?.headingDeg)
-        ? Number(tracking?.position?.headingDeg)
-        : 0;
+    const headingDeg = Number.isFinite(tracking?.position?.headingDeg) ? Number(tracking?.position?.headingDeg) : 0;
     const waypoints = useMemo(() => toLatLngList(tracking?.waypoints), [tracking?.waypoints]);
     const track = useMemo(() => toLatLngList(tracking?.track), [tracking?.track]);
 
@@ -67,10 +72,7 @@ export function OrderTrackingScreen() {
 
     const fitFlightBounds = () => {
         if (fitPoints.length >= 2) {
-            mapRef.current?.fitToCoordinates(fitPoints, {
-                edgePadding: {top: 40, right: 40, bottom: 40, left: 40},
-                animated: false,
-            });
+            mapRef.current?.fitToCoordinates(fitPoints, {edgePadding: {top: 40, right: 40, bottom: 40, left: 40}, animated: false});
         }
     };
 
@@ -102,14 +104,11 @@ export function OrderTrackingScreen() {
     const rawProgress = Number(tracking?.progressPct ?? 0);
     const progressVal = Number.isFinite(rawProgress) ? Math.max(0, Math.min(100, rawProgress)) : 0;
     const isFlightDoneAwaitingHandover =
-        (rawStatus === 'IN_PROGRESS' || rawStatus === 'IN_FLIGHT') &&
-        (progressVal >= 100 || tracking?.activeSimulation === false);
+        (rawStatus === 'IN_PROGRESS' || rawStatus === 'IN_FLIGHT') && (progressVal >= 100 || tracking?.activeSimulation === false);
 
     const activeGroup: OrderStatusGroup | null = isStoppedStatus
         ? null
-        : ((ORDER_STATUS_GROUPS.includes(tracking?.statusGroup as OrderStatusGroup)
-            ? (tracking?.statusGroup as OrderStatusGroup)
-            : null) ??
+        : ((ORDER_STATUS_GROUPS.includes(tracking?.statusGroup as OrderStatusGroup) ? (tracking?.statusGroup as OrderStatusGroup) : null) ??
           (mission ? resolveOrderStatusGroup(mission) : null) ??
           'PENDING');
     const activeIndex = activeGroup ? ORDER_STATUS_GROUPS.indexOf(activeGroup) : -1;
@@ -117,22 +116,33 @@ export function OrderTrackingScreen() {
     const milestoneLabels: Record<OrderStatusGroup, string> = {
         PENDING: t('mobile.overnight.orderPending'),
         SCHEDULED: t('mobile.overnight.orderScheduled'),
-        IN_FLIGHT: isFlightDoneAwaitingHandover
-            ? t('mobile.overnight.flightDoneAwaitingHandover')
-            : t('mobile.overnight.orderInFlight'),
+        IN_FLIGHT: isFlightDoneAwaitingHandover ? t('mobile.overnight.flightDoneAwaitingHandover') : t('mobile.overnight.orderInFlight'),
         DELIVERED: t('mobile.overnight.orderDelivered'),
         TO_REVIEW: t('mobile.overnight.orderToReview'),
     };
 
-    const showEtaTile =
-        !isFlightDoneAwaitingHandover &&
-        tracking?.etaMinutes != null &&
-        Math.round(tracking.etaMinutes) > 0;
+    const showEtaTile = !isFlightDoneAwaitingHandover && tracking?.etaMinutes != null && Math.round(tracking.etaMinutes) > 0;
+    const canCancelOrder =
+        (mission?.customerId === user?.id || can('MISSION_VIEW_ALL') || can('MISSION_CONFIRM')) &&
+        canCancelCustomerOrder(rawStatus) &&
+        can('MISSION_CANCEL');
+    const confirmCancel = () => Alert.alert(t('missionDetail.cancelQuestion'), t('missionDetail.cancelWarning'), [
+        {text: t('missionDetail.keepRequest'), style: 'cancel'},
+        {
+            text: t('missionDetail.confirmCancel'),
+            style: 'destructive',
+            onPress: () => actions.cancel.mutate(orderId, {
+                onSuccess: cancelled => {
+                    toast.show(cancelled?.billingStatus === 'REFUND_PENDING' ? t('mobile.sync.missionCancelledRefundToast') : t('mobile.sync.missionCancelledToast'), 'info');
+                    void Promise.all([trackingQuery.refetch(), detail.refetch()]);
+                },
+                onError: error => toast.show(missionFormError(error, t), 'error'),
+            }),
+        },
+    ]);
 
     return (
-        <Screen
-            onRefresh={handleRefresh}
-            refreshing={pullRefreshing}>
+        <Screen onRefresh={handleRefresh} refreshing={pullRefreshing}>
             <Card>
                 <View style={styles.headerRow}>
                     <AppText variant="caption" style={styles.code} numberOfLines={1}>
@@ -145,11 +155,7 @@ export function OrderTrackingScreen() {
                         color={isStoppedStatus ? colors.danger : isFlightDoneAwaitingHandover ? colors.slateDark : colors.primary}
                     />
                 </View>
-                {mission?.title ? (
-                    <AppText variant="title" numberOfLines={2}>
-                        {cleanEntityName(mission.title)}
-                    </AppText>
-                ) : null}
+                {mission?.title ? <AppText variant="title" numberOfLines={2}>{cleanEntityName(mission.title)}</AppText> : null}
 
                 {hasCoords ? (
                     <View style={styles.mapFrame}>
@@ -162,7 +168,7 @@ export function OrderTrackingScreen() {
                                 <Polyline
                                     coordinates={waypoints}
                                     strokeColor={colors.muted}
-                                    strokeWidth={2.5}
+                                    strokeWidth={1.5}
                                     lineDashPattern={[6, 5]}
                                 />
                             ) : null}
@@ -188,7 +194,7 @@ export function OrderTrackingScreen() {
                                 flat>
                                 <View style={styles.uavMarkerOuter}>
                                     <View style={{transform: [{rotate: `${headingDeg}deg`}]}}>
-                                        <Navigation2 size={14} color={colors.white} fill={colors.white}/>
+                                        <Navigation2 size={14} color={colors.white} fill={colors.white} strokeWidth={1.5}/>
                                     </View>
                                 </View>
                             </Marker>
@@ -197,6 +203,9 @@ export function OrderTrackingScreen() {
                 ) : (
                     <AppText variant="caption">{t('mobile.sync.noTelemetryCoords')}</AppText>
                 )}
+                {canCancelOrder ? (
+                    <Button size="sm" tone="ghost" icon={XCircle} label={t('mobile.missions.cancelShort')} loading={actions.cancel.isPending} onPress={confirmCancel} style={styles.cancelBtn}/>
+                ) : null}
             </Card>
 
             {trackingQuery.isError ? (
@@ -208,42 +217,26 @@ export function OrderTrackingScreen() {
             ) : tracking ? (
                 <View style={styles.kpiGrid}>
                     <Card style={styles.kpiTile}>
-                        <Gauge size={18} color={colors.primary}/>
-                        <AppText variant="caption" numberOfLines={1}>
-                            {t('mobile.overnight.trackingProgress')}
-                        </AppText>
-                        <ScaledText style={styles.kpiVal} numberOfLines={1}>
-                            {Math.round(progressVal)}%
-                        </ScaledText>
+                        <Gauge size={18} color={colors.primary} strokeWidth={1.5}/>
+                        <AppText variant="caption" numberOfLines={1}>{t('mobile.overnight.trackingProgress')}</AppText>
+                        <ScaledText style={styles.kpiVal} numberOfLines={1}>{Math.round(progressVal)}%</ScaledText>
                     </Card>
                     <Card style={styles.kpiTile}>
-                        <BatteryCharging size={18} color={colors.primary}/>
-                        <AppText variant="caption" numberOfLines={1}>
-                            {t('mobile.overnight.trackingBattery')}
-                        </AppText>
-                        <ScaledText style={styles.kpiVal} numberOfLines={1}>
-                            {tracking.battery != null ? `${Math.round(tracking.battery)}%` : '—'}
-                        </ScaledText>
+                        <BatteryCharging size={18} color={colors.primary} strokeWidth={1.5}/>
+                        <AppText variant="caption" numberOfLines={1}>{t('mobile.overnight.trackingBattery')}</AppText>
+                        <ScaledText style={styles.kpiVal} numberOfLines={1}>{tracking.battery != null ? `${Math.round(tracking.battery)}%` : '—'}</ScaledText>
                     </Card>
                     <Card style={styles.kpiTile}>
-                        <Wifi size={18} color={colors.primary}/>
-                        <AppText variant="caption" numberOfLines={1}>
-                            {t('mobile.overnight.trackingLink')}
-                        </AppText>
-                        <ScaledText style={styles.kpiVal} numberOfLines={1}>
-                            {formatTrackingLink(tracking.link)}
-                        </ScaledText>
+                        <Wifi size={18} color={colors.primary} strokeWidth={1.5}/>
+                        <AppText variant="caption" numberOfLines={1}>{t('mobile.overnight.trackingLink')}</AppText>
+                        <ScaledText style={styles.kpiVal} numberOfLines={1}>{formatTrackingLink(tracking.link)}</ScaledText>
                     </Card>
                     {showEtaTile ? (
                         <Card style={styles.kpiTile}>
-                            <Clock3 size={18} color={colors.primary}/>
-                            <AppText variant="caption" numberOfLines={1}>
-                                {t('mobile.overnight.trackingEta')}
-                            </AppText>
+                            <Clock3 size={18} color={colors.primary} strokeWidth={1.5}/>
+                            <AppText variant="caption" numberOfLines={1}>{t('mobile.overnight.trackingEta')}</AppText>
                             <ScaledText style={styles.kpiVal} numberOfLines={1}>
-                                {t('mobile.overnight.trackingMinutes', {
-                                    min: Math.max(1, Math.round(tracking.etaMinutes ?? 0)),
-                                })}
+                                {t('mobile.overnight.trackingMinutes', {min: Math.max(1, Math.round(tracking.etaMinutes ?? 0))})}
                             </ScaledText>
                         </Card>
                     ) : null}
@@ -311,7 +304,7 @@ export function OrderTrackingScreen() {
 
 const styles = StyleSheet.create({
     headerRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
-    code: {fontWeight: '700', color: colors.slateDark, flexShrink: 1},
+    code: {fontWeight: '600', color: colors.slateDark, flexShrink: 1},
     mapFrame: {
         height: 224, borderRadius: radius.card, overflow: 'hidden',
         borderWidth: 1, borderColor: colors.border, backgroundColor: colors.slateLight,
@@ -327,7 +320,7 @@ const styles = StyleSheet.create({
     },
     kpiGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     kpiTile: {flex: 1, minWidth: '30%', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm},
-    kpiVal: {fontSize: font.title, fontWeight: '700', color: colors.text},
+    kpiVal: {fontSize: font.title, fontWeight: '600', color: colors.text},
     stepRow: {flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm},
     railCol: {alignItems: 'center', width: 28},
     dotCircle: {
@@ -340,5 +333,6 @@ const styles = StyleSheet.create({
     railLineDone: {backgroundColor: colors.slate},
     stepTextCol: {flex: 1, paddingBottom: spacing.sm, justifyContent: 'center'},
     stepTitle: {fontSize: font.body, color: colors.textSecondary},
-    stepTitleCurrent: {color: colors.primary, fontWeight: '700'},
+    stepTitleCurrent: {color: colors.primary, fontWeight: '600'},
+    cancelBtn: {borderColor: colors.border, borderWidth: 1, backgroundColor: colors.surface},
 });

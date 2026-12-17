@@ -18,7 +18,7 @@ export function SupportMessageStatusRow({
     if (receipt.status === 'sending') {
         return (
             <View style={styles.row} accessibilityLiveRegion="polite">
-                <Clock size={12} color={colors.muted}/>
+                <Clock size={12} color={colors.muted} strokeWidth={1.5}/>
                 <ScaledText style={styles.mutedLabel}>{receipt.label}</ScaledText>
             </View>
         );
@@ -32,7 +32,7 @@ export function SupportMessageStatusRow({
                 accessibilityLabel={receipt.label}
                 style={({pressed}) => [styles.failedBtn, pressed && styles.pressed]}
             >
-                <AlertCircle size={12} color={colors.danger}/>
+                <AlertCircle size={12} color={colors.danger} strokeWidth={1.5}/>
                 <ScaledText style={styles.failedLabel}>{receipt.label}</ScaledText>
             </Pressable>
         );
@@ -41,7 +41,7 @@ export function SupportMessageStatusRow({
     if (receipt.status === 'sent') {
         return (
             <View style={styles.row}>
-                <Check size={12} color={colors.muted}/>
+                <Check size={12} color={colors.muted} strokeWidth={1.5}/>
                 <ScaledText style={styles.mutedLabel}>{receipt.label}</ScaledText>
             </View>
         );
@@ -54,7 +54,7 @@ export function SupportMessageStatusRow({
                 accessibilityRole="button"
                 style={({pressed}) => [styles.row, pressed && styles.pressed]}
             >
-                <CheckCheck size={13} color={colors.slate}/>
+                <CheckCheck size={13} color={colors.slate} strokeWidth={1.5}/>
                 <ScaledText style={styles.deliveredLabel}>
                     {expanded && receipt.detail ? receipt.detail : receipt.label}
                 </ScaledText>
@@ -71,7 +71,7 @@ export function SupportMessageStatusRow({
             <View style={styles.seenAvatar}>
                 <ScaledText style={styles.seenAvatarText}>{receipt.viewerInitials}</ScaledText>
             </View>
-            <CheckCheck size={13} color={colors.primary}/>
+            <CheckCheck size={13} color={colors.primary} strokeWidth={1.5}/>
             <ScaledText style={styles.seenLabel}>
                 {expanded && receipt.detail ? receipt.detail : receipt.label}
             </ScaledText>
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     },
     seenAvatarText: {
         fontSize: 8,
-        fontWeight: '800',
+        fontWeight: '600',
         color: colors.white,
     },
     failedBtn: {
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     },
     failedLabel: {
         fontSize: font.caption - 1,
-        fontWeight: '700',
+        fontWeight: '600',
         color: colors.danger,
     },
     pressed: {opacity: 0.72},

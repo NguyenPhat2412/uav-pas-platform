@@ -103,7 +103,7 @@
     "providerOnboarding": "パートナー登録",
     "providerFleet": "パートナーUAV機隊",
     "providerPilots": "操縦エンジニア",
-    "providerListings": "出品サービス",
+    "providerListings": "商品・サービス",
     "providerOrders": "受注案件",
     "providerWallet": "精算ウォレット"
   },
@@ -231,6 +231,12 @@
       "short": "Apple",
       "loading": "Apple ログインを読み込み中です。しばらくしてからもう一度お試しください。",
       "notConfigured": "Apple ログインは設定されていません。"
+    },
+    "portalSelect": {
+      "title": "ポータルを選択",
+      "admin": "管理ポータル (Admin)",
+      "operations": "運用ポータル (Operations)",
+      "customer": "顧客ポータル (Customer)"
     }
   },
   "dashboard": {

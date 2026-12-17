@@ -21,7 +21,7 @@ export default function OperationsRootNotFound() {
         links={[
             {href: '/operations/overview', label: 'Tổng quan điều hành'},
             {href: '/operations/dispatch/missions', label: 'Điều phối nhiệm vụ'},
-            {href: '/operations/sar-cockpit', label: 'Cứu hộ SAR AI'},
+            {href: '/operations/provider/listings', label: 'Sản phẩm & Dịch vụ'},
             {href: '/operations/uavs', label: 'Đội tàu bay UAV'},
             {href: '/operations/weather', label: 'Khí tượng bay'},
         ]}

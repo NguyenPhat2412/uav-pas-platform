@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {Linking, Platform} from 'react-native';
+import {Alert, Linking, Platform} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
@@ -99,7 +99,7 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
     const assigned = user?.id !== undefined && user.id === mission.operatorId;
     const controls = missionControls(mission, user?.id, can);
     const hasQuickActions =
-        controls.confirm || controls.reject || controls.accept || controls.ready ||
+        controls.confirm || controls.reject || controls.cancel || controls.accept || controls.ready ||
         controls.start || controls.complete || controls.fail || controls.forceFail || controls.conflict;
     const preflightApplicable =
         (assigned || can('MISSION_CONFIRM') || can('MISSION_VIEW_ALL')) &&
@@ -227,6 +227,7 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
                     readyLoading={actions.ready.isPending} startLoading={actions.start.isPending}
                     rejectLoading={actions.reject.isPending} conflictLoading={actions.reportConflict.isPending}
                     completeLoading={actions.complete.isPending} failLoading={actions.fail.isPending} forceFailLoading={actions.forceFail.isPending}
+                    cancelLoading={actions.cancel?.isPending}
                     onConfirm={() => actions.confirm.mutate(mission.id, {onSuccess: () => toast.show(t('mobile.ops.actions.confirmedToast'), 'success'), onError: showError})}
                     onAccept={() => actions.accept.mutate({id: mission.id, expectedVersion: mission.version}, {onSuccess: () => toast.show(t('mobile.ops.actions.acceptedToast'), 'success'), onError: showError})}
                     onReady={() => actions.ready.mutate(mission.id, {onSuccess: () => toast.show(t('mobile.ops.actions.readyToast'), 'success'), onError: showError})}
@@ -236,6 +237,10 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
                     onComplete={(completionNote, equipmentCondition, onDone) => actions.complete.mutate({id: mission.id, completionNote, equipmentCondition}, {onSuccess: () => { onDone(); toast.show(t('mobile.ops.actions.completedToast'), 'success'); }, onError: showError})}
                     onFail={(failureReason, failureNotes, onDone) => actions.fail.mutate({id: mission.id, failureReason, notes: failureNotes}, {onSuccess: () => { onDone(); toast.show(t('mobile.ops.actions.failedToast'), 'info'); }, onError: showError})}
                     onForceFail={(failureReason, failureNotes, onDone) => actions.forceFail.mutate({id: mission.id, reason: failureReason, notes: failureNotes}, {onSuccess: () => { onDone(); toast.show(t('mobile.ops.actions.failedToast'), 'info'); }, onError: showError})}
+                    onCancel={() => Alert.alert(t('opsMissions.detail.actions.cancel'), t('opsMissions.detail.cancelWarning'), [
+                        {text: t('missionDetail.keepRequest'), style: 'cancel'},
+                        {text: t('missionDetail.confirmCancel'), style: 'destructive', onPress: () => actions.cancel.mutate({id: mission.id}, {onSuccess: () => toast.show(t('mobile.sync.missionCancelledToast'), 'info'), onError: showError})},
+                    ])}
                 />
             )}
 

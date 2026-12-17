@@ -140,6 +140,19 @@ public class MarketplaceProviderController {
         return ResponseEntity.ok(providerService.listMyListings(auth.getName()));
     }
 
+    @PostMapping(ApiRoutes.Marketplace.LISTING_COVER_UPLOAD_URL)
+    public ResponseEntity<SignedMediaUrlResponse> requestListingCoverUploadUrl(
+            @Valid @RequestBody MediaUploadRequest request, Authentication auth) {
+        return ResponseEntity.status(201)
+                .body(documentMediaService.requestCoverUploadUrl(request, auth.getName()));
+    }
+
+    @PostMapping(ApiRoutes.Marketplace.LISTING_COVER_UPLOAD_CONFIRM)
+    public ResponseEntity<SignedMediaUrlResponse> confirmListingCoverUpload(
+            @PathVariable Long mediaId, Authentication auth) {
+        return ResponseEntity.ok(documentMediaService.confirmCoverUpload(mediaId, auth.getName()));
+    }
+
     @PostMapping(ApiRoutes.Marketplace.LISTINGS)
     public ResponseEntity<MarketplaceListingResponse> createListing(
             @Valid @RequestBody MarketplaceListingUpsertRequest request, Authentication auth) {

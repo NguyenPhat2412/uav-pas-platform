@@ -127,7 +127,7 @@ export function MissionMap({
     };
 
     return (
-        <div className="relative isolate h-[380px] rounded-b-none border-t border-rose-200 bg-white">
+        <div className="relative isolate h-[23.75rem] rounded-b-none border-t border-rose-200 bg-white">
             <MapLayerToolbar
                 variant="overlay"
                 basemap={basemap}

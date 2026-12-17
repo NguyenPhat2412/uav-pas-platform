@@ -39,6 +39,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                         ref={ref}
                         className={cn(
                             'h-[2.25rem] min-w-0 w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground placeholder:text-outline transition-colors duration-150 outline-none focus:border-primary focus:ring-2 focus:ring-ring/20',
+                            props.type === 'file' &&
+                                'py-1 pl-1.5 pr-3 leading-[1.625rem] file:mr-2.5 file:h-[1.625rem] file:cursor-pointer file:rounded-control file:border-0 file:bg-slate-100 file:px-2.5 file:py-0 file:text-xs file:font-medium file:leading-[1.625rem] file:text-foreground hover:file:bg-slate-200',
                             leftIcon && 'pl-[2.25rem]',
                             rightIcon && 'pr-[2.25rem]',
                             error && 'border-danger focus:border-danger focus:ring-danger/20',

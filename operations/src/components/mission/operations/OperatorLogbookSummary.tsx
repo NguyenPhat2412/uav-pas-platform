@@ -20,7 +20,7 @@ export function OperatorLogbookSummary() {
                 <div className="h-6 w-48 animate-pulse rounded bg-slate-200/70"/>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {[0, 1, 2, 3].map(idx => (
-                        <div key={idx} className="h-[88px] animate-pulse rounded-panel border border-border bg-slate-100/80"/>
+                        <div key={idx} className="h-[5.5rem] animate-pulse rounded-panel border border-border bg-slate-100/80"/>
                     ))}
                 </div>
             </section>

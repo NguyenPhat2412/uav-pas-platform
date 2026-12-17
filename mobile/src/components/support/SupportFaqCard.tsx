@@ -21,7 +21,7 @@ export function SupportFaqCard() {
     return (
         <Card style={styles.card}>
             <View style={styles.headRow}>
-                <HelpCircle size={18} color={colors.primary}/>
+                <HelpCircle size={18} color={colors.primary} strokeWidth={1.5}/>
                 <SectionTitle title={t('mobile.shop.supportFaqTitle')}/>
             </View>
             {faqs.map((item, idx) => {

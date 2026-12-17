@@ -226,6 +226,12 @@
       "short": "Apple",
       "loading": "Apple sign-in is still loading, please try again in a moment.",
       "notConfigured": "Apple sign-in is not configured."
+    },
+    "portalSelect": {
+      "title": "Select Portal",
+      "admin": "Admin Portal",
+      "operations": "Operations Portal",
+      "customer": "Customer Portal"
     }
   },
   "dashboard": {

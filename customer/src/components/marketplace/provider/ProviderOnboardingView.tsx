@@ -80,9 +80,17 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
             setStep(1);
             return;
         }
-        // Drafts may stay incomplete; review requires the tax / ID number (enforced by the backend too).
+        // Drafts may stay incomplete; review requires tax / ID and payout bank details (enforced by the backend too).
         if (submitForReview && !form.taxOrIdNumber?.trim()) {
             setErrorMsg('Vui lòng nhập Mã số thuế / CCCD ở Bước 1 trước khi gửi duyệt hồ sơ.');
+            return;
+        }
+        if (
+            submitForReview &&
+            (!form.bankName?.trim() || !form.bankAccountNumber?.trim() || !form.bankAccountHolder?.trim())
+        ) {
+            setErrorMsg('Vui lòng nhập đầy đủ Ngân hàng, Số tài khoản và Chủ tài khoản ở Bước 1 trước khi gửi duyệt hồ sơ.');
+            setStep(1);
             return;
         }
         try {
@@ -115,7 +123,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                                     aria-current={active ? 'step' : undefined}
                                     disabled={item.id > 1 && !profile}
                                     onClick={() => goTo(item.id)}
-                                    className={`flex min-h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 py-1.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:gap-2 sm:text-xs ${
+                                    className={`flex min-h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 py-1.5 text-[0.6875rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:gap-2 sm:text-xs ${
                                         active
                                             ? 'bg-primary text-white'
                                             : stepDone[idx]
@@ -124,7 +132,7 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                                     }`}
                                 >
                                     <span
-                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
+                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold tabular-nums ${
                                             active ? 'bg-white/20' : 'bg-white'
                                         }`}
                                     >
@@ -210,16 +218,16 @@ function OnboardingContent({profile}: { profile: ProviderProfile | null }) {
                         <h2 className="m-0 text-sm font-bold text-slate-900">Tài khoản ngân hàng nhận giải ngân</h2>
                         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                                <span>Ngân hàng<OptionalMark/></span>
-                                <input className={INPUT_CLASS} value={form.bankName ?? ''} onChange={e => setForm(s => ({...s, bankName: e.target.value}))} placeholder="Vietcombank, Techcombank..."/>
+                                <span>Ngân hàng<RequiredMark/></span>
+                                <input aria-required className={INPUT_CLASS} value={form.bankName ?? ''} onChange={e => setForm(s => ({...s, bankName: e.target.value}))} placeholder="Vietcombank, Techcombank..."/>
                             </label>
                             <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                                <span>Số tài khoản<OptionalMark/></span>
-                                <input className={INPUT_CLASS} value={form.bankAccountNumber ?? ''} onChange={e => setForm(s => ({...s, bankAccountNumber: e.target.value}))} placeholder="1903xxxxxxxx"/>
+                                <span>Số tài khoản<RequiredMark/></span>
+                                <input aria-required className={INPUT_CLASS} value={form.bankAccountNumber ?? ''} onChange={e => setForm(s => ({...s, bankAccountNumber: e.target.value}))} placeholder="1903xxxxxxxx"/>
                             </label>
                             <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
-                                <span>Chủ tài khoản (IN HOA)<OptionalMark/></span>
-                                <input className={INPUT_CLASS} value={form.bankAccountHolder ?? ''} onChange={e => setForm(s => ({...s, bankAccountHolder: e.target.value}))} placeholder="CONG TY CP SKYSURVEY"/>
+                                <span>Chủ tài khoản (IN HOA)<RequiredMark/></span>
+                                <input aria-required className={INPUT_CLASS} value={form.bankAccountHolder ?? ''} onChange={e => setForm(s => ({...s, bankAccountHolder: e.target.value}))} placeholder="CONG TY CP SKYSURVEY"/>
                             </label>
                         </div>
                     </div>

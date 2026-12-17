@@ -111,7 +111,7 @@ export function TrainingCourseScreen() {
                             <Pressable key={lesson.id} onPress={() => openLesson(lesson.id)} accessibilityRole="button" accessibilityLabel={lesson.title}
                                        style={({pressed}) => [styles.lesson, pressed && styles.pressed]}>
                                 <View style={[styles.lessonIcon, lesson.completed && styles.lessonIconDone]}>
-                                    {lesson.completed ? <CircleCheck size={18} color={colors.white}/> : <Icon size={18} color={colors.slateDark}/>}
+                                    {lesson.completed ? <CircleCheck size={18} color={colors.white} strokeWidth={1.5}/> : <Icon size={18} color={colors.slateDark}/>}
                                 </View>
                                 <View style={styles.flex}>
                                     <AppText numberOfLines={2}>{lesson.title}</AppText>
@@ -120,7 +120,7 @@ export function TrainingCourseScreen() {
                                         {lesson.durationMinutes > 0 ? ` · ${t('mobile.training.minutes', {minutes: lesson.durationMinutes})}` : ''}
                                     </AppText>
                                 </View>
-                                <ChevronRight size={18} color={colors.muted}/>
+                                <ChevronRight size={18} color={colors.muted} strokeWidth={1.5}/>
                             </Pressable>
                         );
                     })}

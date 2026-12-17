@@ -45,7 +45,11 @@ describe('components/marketplace/provider/ProviderWalletView (read-only wallet)'
             return json({message: 'Wallet unavailable'}, 503);
         }));
         renderWallet();
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Wallet unavailable'));
+        await waitFor(() => {
+            const alert = screen.getByRole('alert');
+            expect(alert.textContent).toContain('opsMarketplace.common.retry');
+            expect(alert.textContent).not.toContain('Wallet unavailable');
+        });
     });
 
     it('renders read-only balance cards, bank details, transactions, and payouts with zero mutation controls', async () => {

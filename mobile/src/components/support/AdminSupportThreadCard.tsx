@@ -198,7 +198,7 @@ export function AdminSupportThreadCard({threadId, onBack}: { threadId: number; o
                                         onPress={() => handleInstantSend(tpl)}
                                         accessibilityRole="button"
                                         style={({pressed}) => [styles.instantChip, pressed && styles.pressed]}>
-                                        <Zap size={13} color={colors.white}/>
+                                        <Zap size={13} color={colors.white} strokeWidth={1.5}/>
                                         <ScaledText style={styles.instantChipText}>{t('mobile.support.instantSend')}</ScaledText>
                                     </Pressable>
                                 </View>
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     visitorBubble: {backgroundColor: colors.slateLight},
     adminBubble: {backgroundColor: colors.primary},
     bubbleHeader: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
-    sender: {fontSize: font.caption, fontWeight: '700', color: colors.slateDark},
+    sender: {fontSize: font.caption, fontWeight: '600', color: colors.slateDark},
     timestamp: {fontSize: font.caption, color: colors.muted},
     adminMeta: {color: colors.primaryLight},
     adminText: {color: colors.white},
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
         borderRadius: radius.control,
         backgroundColor: colors.primary,
     },
-    instantChipText: {fontSize: font.caption, fontWeight: '700', color: colors.white},
+    instantChipText: {fontSize: font.caption, fontWeight: '600', color: colors.white},
     pressed: {opacity: 0.75},
     disabled: {opacity: 0.5},
 });

@@ -80,7 +80,7 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
                             disabled={markAll.isPending}
                             onPress={() => markAll.mutate(undefined, {onError: () => toast.show(t('notificationsShared.loadError'), 'error')})}
                             style={({pressed}) => [styles.markAllBrand, pressed && styles.pressed]}>
-                            <CheckCheck size={15} color={colors.white}/>
+                            <CheckCheck size={15} color={colors.primary} strokeWidth={1.5}/>
                             <ScaledText style={styles.markAllBrandText} numberOfLines={1}>
                                 {t('mobile.notifications.markAll')}
                             </ScaledText>
@@ -127,7 +127,7 @@ export function NotificationsScreen({portal = 'customer'}: { portal?: MobilePort
                                         </View>
                                         <View style={styles.end}>
                                             {!item.isRead && <View style={styles.dot}/>}
-                                            {target && <ChevronRight size={16} color={colors.muted}/>}
+                                            {target && <ChevronRight size={16} color={colors.muted} strokeWidth={1.5}/>}
                                         </View>
                                     </Pressable>
                                 );
@@ -156,10 +156,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.xs,
-        paddingHorizontal: spacing.sm,
+        paddingHorizontal: 10,
         paddingVertical: spacing.xs6,
-        borderRadius: 999,
-        backgroundColor: colors.overlayLight,
+        borderRadius: radius.control,
+        backgroundColor: colors.primaryLight,
     },
-    markAllBrandText: {color: colors.white, fontSize: 12, fontWeight: '700'},
+    markAllBrandText: {color: colors.primary, fontSize: 12, fontWeight: '500'},
 });

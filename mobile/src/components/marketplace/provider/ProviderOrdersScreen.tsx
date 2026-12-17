@@ -227,7 +227,7 @@ export function ProviderOrdersScreen() {
                                             <AppText variant="title" numberOfLines={2} style={styles.flex}>
                                                 {cleanEntityName(order.title)}
                                             </AppText>
-                                            <ChevronRight size={18} color={colors.muted}/>
+                                            <ChevronRight size={18} color={colors.muted} strokeWidth={1.5}/>
                                         </View>
                                         <AppText variant="caption" numberOfLines={1}>
                                             {cleanEntityName(order.locationName)} ·{' '}
@@ -349,8 +349,8 @@ export function ProviderOrdersScreen() {
 const styles = StyleSheet.create({
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     actionStack: {gap: spacing.xs, paddingTop: spacing.xs},
-    bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '800'},
+    bold: {fontWeight: '600', color: colors.text},
+    price: {color: colors.primary, fontWeight: '600'},
     flex: {flex: 1},
     orderHeaderTap: {gap: spacing.xs},
     viewDetailHint: {color: colors.primary, fontWeight: '600'},

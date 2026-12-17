@@ -110,7 +110,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                 id="portal-navigation"
                 className={cn(
                     'fixed inset-y-0 left-0 z-[60] flex flex-col border-r border-border bg-card px-2.5 py-2.5 transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[60px]' : 'w-[min(280px,85vw)] lg:w-[220px]',
+                    railCollapsed ? 'w-[3.75rem]' : 'w-[min(17.5rem,85vw)] lg:w-[13.75rem]',
                     open ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
                 )}
             >
@@ -123,12 +123,12 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                         {...flyout.tooltipTriggerProps('admin-brand', brandLabel)}
                     >
                         <span className="flex items-center justify-center bg-white p-0.5 rounded-control border border-border shadow-xs overflow-hidden shrink-0">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[26px] h-[26px] object-contain"/>
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[1.625rem] h-[1.625rem] object-contain"/>
                         </span>
                         {!railCollapsed && (
                             <span className="flex flex-col leading-tight truncate">
-                                <strong className="text-[13.5px] font-bold text-slate-800 truncate">UAV PAS</strong>
-                                <small className="text-[10.5px] text-slate-500 font-medium truncate">{t('shell.adminTitle')}</small>
+                                <strong className="text-[0.8438rem] font-bold text-slate-800 truncate">UAV PAS</strong>
+                                <small className="text-[0.6562rem] text-slate-500 font-medium truncate">{t('shell.adminTitle')}</small>
                             </span>
                         )}
                     </Link>
@@ -210,7 +210,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                             >
                                 <Menu size={18}/>
                             </button>
-                            <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-500">
+                            <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-slate-500">
                                 <span className="hidden xl:inline">UAV PAS</span>
                                 <span className="hidden xl:inline">/</span>
                                 <span className="hidden xl:inline">{t('shell.adminSection')}</span>

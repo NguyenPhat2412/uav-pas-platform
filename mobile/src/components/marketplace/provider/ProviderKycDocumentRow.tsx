@@ -78,7 +78,7 @@ export function ProviderKycDocumentRow({
                     />
                 ) : canOpen ? (
                     <View style={[styles.thumb, styles.fileIcon]}>
-                        <FileText size={20} color={colors.muted}/>
+                        <FileText size={20} color={colors.muted} strokeWidth={1.5}/>
                     </View>
                 ) : null}
                 <View style={styles.flex}>
@@ -86,7 +86,7 @@ export function ProviderKycDocumentRow({
                         <AppText variant="small" style={styles.bold} numberOfLines={1}>
                             {displayName}
                         </AppText>
-                        {canOpen ? <ExternalLink size={12} color={colors.muted}/> : null}
+                        {canOpen ? <ExternalLink size={12} color={colors.muted} strokeWidth={1.5}/> : null}
                     </View>
                     <AppText variant="caption">
                         {statusLabel}
@@ -112,7 +112,7 @@ export function ProviderKycDocumentRow({
                         )
                     }
                     style={({pressed}) => [styles.deleteBtn, pressed && styles.pressed]}>
-                    <Trash2 size={16} color={colors.danger}/>
+                    <Trash2 size={16} color={colors.danger} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
         </View>
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     flex: {flex: 1},
     docMain: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     titleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     danger: {color: colors.danger, fontWeight: '600'},
     thumb: {
         width: 44,

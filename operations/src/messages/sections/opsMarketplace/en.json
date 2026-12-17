@@ -99,6 +99,12 @@
         "viewAria": "View {title}",
         "deleteAria": "Delete {title}",
         "deleteConfirm": "Delete file \"{title}\"? This cannot be undone.",
+        "col": {
+          "type": "Document",
+          "files": "Uploaded files",
+          "status": "Status",
+          "actions": "Upload"
+        },
         "typeStatus": {
           "MISSING": "Not submitted",
           "PENDING": "Pending review",
@@ -140,6 +146,7 @@
         "savedDraft": "Partner profile draft saved.",
         "errorMissing": "Please enter the team / company name.",
         "errorTaxIdRequired": "Please enter the Tax ID / national ID in Step 1 before submitting for review.",
+        "errorBankRequired": "Please enter the Bank Name, Account Number, and Account Holder in Step 1 before submitting for review.",
         "errorUrl": "Evidence URL must start with http:// or https://.",
         "saveFailed": "Could not save the partner profile. Please try again."
       },
@@ -216,9 +223,15 @@
       "templatesTitle": "Quick Create from UAV PAS Templates",
       "templatesEmpty": "No service templates available.",
       "useTemplate": "Use template",
+      "fromTemplateToggle": "From template",
       "customCreate": "Custom service",
       "myListingsTitle": "My Service Listings",
-      "empty": "No service listings yet. Pick a template above to create one in a single step.",
+      "empty": "No service listings yet. Create a custom service or pick a standard template to begin.",
+      "equipmentLabel": "Equipment:",
+      "depositLabel": "Deposit",
+      "validationTitle": "Please enter a service title before saving.",
+      "validationProvince": "Please select a service province / city.",
+      "validationPrice": "Minimum listed unit price is 50,000 VND.",
       "status": {
         "DRAFT": "Draft",
         "PENDING_REVIEW": "Pending review",
@@ -239,17 +252,36 @@
       },
       "fields": {
         "title": "Service Title",
+        "titlePlaceholder": "e.g. Industrial park 2D/3D UAV mapping",
         "summary": "Short Summary",
+        "summaryLabel": "Short summary shown on the service card",
+        "summaryPlaceholder": "e.g. High-resolution orthophoto capture delivered within 24h",
+        "description": "Scope & operational requirements",
+        "descriptionPlaceholder": "Describe survey workflow, flight safety standards, weather limits, and acceptance terms…",
         "listingType": "Service Type",
+        "missionType": "Standard Mission Category",
         "pricingModel": "Pricing Unit",
         "basePriceVnd": "Unit Price (VND)",
         "minBookingUnits": "Min Units",
+        "securityDepositVnd": "Security Deposit (VND)",
         "province": "Primary Province",
         "serviceRadiusKm": "Radius (km)",
+        "onSiteHours": "Deployment time (hours)",
         "equipmentSpecs": "Equipment Specs",
+        "equipmentPlaceholder": "e.g. DJI Matrice 350 + optical sensor",
         "deliverablesSummary": "Deliverables",
+        "deliverablesPlaceholder": "e.g. GeoTIFF imagery, DSM elevation map, PDF report",
         "deliveryHours": "Turnaround (hours)",
-        "coverImageUrl": "Cover Image URL"
+        "coverImageUrl": "Service Cover Image",
+        "chooseCover": "Choose image from device",
+        "changeCover": "Change image",
+        "removeCover": "Remove image",
+        "uploadingCover": "Uploading image…",
+        "coverHint": "JPG, PNG or WebP",
+        "coverPreview": "Service cover preview shown on the catalog",
+        "coverPreviewAlt": "Service cover image",
+        "coverInvalidType": "Only JPG, PNG, or WebP images are supported.",
+        "coverUploadFailed": "Could not upload cover image. Please try again."
       },
       "actions": {
         "createFromTemplate": "Create from template & submit",
@@ -260,8 +292,19 @@
         "edit": "Edit",
         "delete": "Delete",
         "bookings": "{count} orders",
-        "moderationNote": "Review note: {note}"
-      }
+        "moderationNote": "Review note: {note}",
+        "viewPublic": "View on Website"
+      },
+      "col": {
+        "product": "Product / Service",
+        "area": "Area",
+        "price": "Price",
+        "channel": "Visibility",
+        "actions": "Actions"
+      },
+      "channelLive": "Web & App",
+      "searchPlaceholder": "Search products, services, area…",
+      "allStatuses": "Status: All"
     },
     "orders": {
       "title": "Assigned Orders",

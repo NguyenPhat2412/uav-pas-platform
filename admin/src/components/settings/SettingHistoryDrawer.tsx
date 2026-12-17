@@ -1,6 +1,6 @@
 'use client';
 
-import {Badge} from '@/components/ui';
+import {Badge, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {Drawer} from '@/components/data/Drawer';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {useSettingHistory} from '@/hooks/useSettings';
@@ -54,39 +54,37 @@ export function SettingHistoryDrawer({setting, title, onClose}: {
             </Badge>
             <QueryState query={query}>
                 {query.data && (
-                    query.data.length === 0 ? (
-                        <p className="text-sm text-slate-500">{t('adminPlatform.settings.historyEmpty')}</p>
-                    ) : (
-                        <div className="max-h-[60vh] overflow-auto rounded-panel border border-border">
-                            <table className="w-full border-collapse text-left text-xs">
-                                <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                                    <tr>
-                                        <th className="px-3 py-2">{t('admin.notifications.col.time')}</th>
-                                        <th className="px-3 py-2">{t('admin.files.col.owner')}</th>
-                                        <th className="px-3 py-2">{t('adminPlatform.settings.history')}</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 bg-card">
-                                    {query.data.map(entry => (
-                                        <tr key={entry.id} className="align-top hover:bg-slate-50/70">
-                                            <td className="px-3 py-2 whitespace-nowrap tabular-nums text-slate-500">
-                                                {formatDate(entry.changedAt, {dateStyle: 'medium', timeStyle: 'short'})}
-                                            </td>
-                                            <td className="px-3 py-2 whitespace-nowrap text-slate-600">
-                                                {entry.changedBy ?? '—'}
-                                            </td>
-                                            <td className="px-3 py-2 break-words text-slate-900">
-                                                <span className="text-slate-500 line-through">{shown(entry.oldValue)}</span>
-                                                <span aria-hidden="true"> → </span>
-                                                <span className="sr-only">{t('adminPlatform.settings.changedTo')}</span>
-                                                <span className="font-semibold">{shown(entry.newValue)}</span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )
+                    <SystemTable
+                        maxHeightClass="max-h-[60vh]"
+                        isEmpty={query.data.length === 0}
+                        empty={<p className="text-sm text-slate-500">{t('adminPlatform.settings.historyEmpty')}</p>}
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>{t('admin.notifications.col.time')}</SystemTableTh>
+                                <SystemTableTh>{t('admin.files.col.owner')}</SystemTableTh>
+                                <SystemTableTh>{t('adminPlatform.settings.history')}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {query.data.map(entry => (
+                                <SystemTableRow key={entry.id} className="align-top">
+                                    <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
+                                        {formatDate(entry.changedAt, {dateStyle: 'medium', timeStyle: 'short'})}
+                                    </SystemTableTd>
+                                    <SystemTableTd className="whitespace-nowrap text-slate-600">
+                                        {entry.changedBy ?? '—'}
+                                    </SystemTableTd>
+                                    <SystemTableTd className="break-words text-slate-900">
+                                        <span className="text-slate-500 line-through">{shown(entry.oldValue)}</span>
+                                        <span aria-hidden="true"> → </span>
+                                        <span className="sr-only">{t('adminPlatform.settings.changedTo')}</span>
+                                        <span className="font-semibold">{shown(entry.newValue)}</span>
+                                    </SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
                 )}
             </QueryState>
         </Drawer>

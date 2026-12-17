@@ -7,7 +7,7 @@ import {useMyQuota} from '@/hooks/useCustomerBilling';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {hasPlanAccess, type RequiredPlanTier} from '@/shared/utils/plan-entitlement';
-import {colors, radius, spacing} from '@/styles/tokens';
+import {colors, iconStroke, radius, spacing} from '@/styles/tokens';
 
 export interface MobilePlanUpgradeGateProps {
     requiredPlan: RequiredPlanTier;
@@ -67,7 +67,7 @@ export function MobilePlanUpgradeGate({
             <Card style={styles.card}>
                 <View style={styles.headerRow}>
                     <View style={styles.crownIconBox}>
-                        <Crown size={22} color={colors.primary}/>
+                        <Crown size={20} color={colors.primary} strokeWidth={iconStroke}/>
                     </View>
                     <View style={styles.headerTextCol}>
                         <Badge
@@ -82,20 +82,29 @@ export function MobilePlanUpgradeGate({
                     </View>
                 </View>
 
-                <View style={styles.benefitsBox}>
-                    {benefits.map(item => (
-                        <View key={item} style={styles.benefitRow}>
-                            <CheckCircle2 size={15} color={colors.primary}/>
-                            <AppText variant="small" style={styles.benefitText}>{item}</AppText>
-                        </View>
-                    ))}
-                </View>
+                <View style={styles.body}>
+                    <View style={styles.benefitsList}>
+                        {benefits.map((item, idx) => (
+                            <View key={item} style={[styles.benefitRow, idx > 0 && styles.benefitRowDivider]}>
+                                <CheckCircle2 size={15} color={colors.primary} strokeWidth={iconStroke}/>
+                                <AppText variant="small" style={styles.benefitText}>{item}</AppText>
+                            </View>
+                        ))}
+                    </View>
 
-                <Button
-                    label={t('planGate.upgradeCta', {plan: requiredPlan})}
-                    icon={Crown}
-                    onPress={() => router.push({pathname: '/customer/billing', params: {plan: requiredPlan}})}
-                />
+                    <View style={styles.actions}>
+                        <Button
+                            label={t('planGate.upgradeCta', {plan: requiredPlan})}
+                            icon={Crown}
+                            onPress={() => router.push({pathname: '/customer/billing', params: {plan: requiredPlan}})}
+                        />
+                        <Button
+                            label={t('planGate.viewPlans')}
+                            tone="secondary"
+                            onPress={() => router.push('/customer/billing')}
+                        />
+                    </View>
+                </View>
             </Card>
         </View>
     );
@@ -103,29 +112,51 @@ export function MobilePlanUpgradeGate({
 
 const styles = StyleSheet.create({
     wrap: {flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.canvas},
-    card: {borderColor: colors.primarySoftBorder, borderWidth: 1, gap: spacing.md},
-    headerRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
-    crownIconBox: {
-        width: 44,
-        height: 44,
-        borderRadius: radius.card,
-        backgroundColor: colors.primaryLight,
+    card: {
+        padding: 0,
+        gap: 0,
+        borderColor: colors.border,
         borderWidth: 1,
+        shadowOpacity: 0,
+        elevation: 0,
+    },
+    headerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        padding: spacing.lg,
+        backgroundColor: colors.canvas,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: colors.border,
+    },
+    crownIconBox: {
+        width: 40,
+        height: 40,
+        borderRadius: radius.control,
+        backgroundColor: colors.primaryLight,
+        borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.primarySoftBorder,
         alignItems: 'center',
         justifyContent: 'center',
     },
     headerTextCol: {flex: 1, gap: spacing.xs},
     title: {color: colors.text},
-    desc: {color: colors.textSecondary, lineHeight: 20},
-    benefitsBox: {
-        gap: spacing.sm,
-        padding: spacing.md,
-        borderRadius: radius.control,
-        backgroundColor: colors.canvas,
-        borderWidth: StyleSheet.hairlineWidth,
+    body: {padding: spacing.lg, gap: spacing.md},
+    benefitsList: {
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderBottomWidth: StyleSheet.hairlineWidth,
         borderColor: colors.border,
     },
-    benefitRow: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm},
+    benefitRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: spacing.sm,
+        paddingVertical: spacing.sm,
+    },
+    benefitRowDivider: {
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: colors.border,
+    },
     benefitText: {flex: 1, color: colors.slateDark},
+    actions: {gap: spacing.sm},
 });

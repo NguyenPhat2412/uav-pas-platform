@@ -9,7 +9,7 @@ import {SafeAreaView, useSafeAreaInsets, type Edge} from 'react-native-safe-area
 import {usePathname} from 'expo-router';
 import {AlertTriangle, Eye, EyeOff, Inbox, type LucideIcon} from 'lucide-react-native';
 import {GlassSurface, liquidGlass} from './Glass';
-import {cardShadow, colors, font, radius, spacing} from '@/styles/tokens';
+import {cardShadow, colors, font, iconStroke, radius, spacing} from '@/styles/tokens';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {OfflineBanner} from '@/components/shared/OfflineBanner';
 import {useI18n} from '@/providers/I18nContext';
@@ -24,12 +24,12 @@ export const CONTENT_WIDTH = 640;
 type TextVariant = 'display' | 'heading' | 'title' | 'body' | 'small' | 'caption';
 
 const TEXT: Record<TextVariant, TextStyle> = {
-    display: {fontSize: font.display, fontWeight: '700', color: colors.text},
-    heading: {fontSize: font.heading, fontWeight: '700', color: colors.text},
-    title: {fontSize: font.title, fontWeight: '600', color: colors.text},
-    body: {fontSize: font.body, color: colors.text},
-    small: {fontSize: font.small, color: colors.textSecondary},
-    caption: {fontSize: font.caption, color: colors.muted},
+    display: {fontSize: font.display, lineHeight: 32, fontWeight: '600', letterSpacing: -0.4, color: colors.text},
+    heading: {fontSize: font.heading, lineHeight: 24, fontWeight: '600', letterSpacing: -0.25, color: colors.text},
+    title: {fontSize: font.title, lineHeight: 21, fontWeight: '600', letterSpacing: -0.15, color: colors.text},
+    body: {fontSize: font.body, lineHeight: 21, fontWeight: '400', color: colors.text},
+    small: {fontSize: font.small, lineHeight: 18, fontWeight: '400', color: colors.textSecondary},
+    caption: {fontSize: font.caption, lineHeight: 16, fontWeight: '400', color: colors.muted},
 };
 
 /** fontSize and lineHeight of a style times the in-app text size (Account → Cỡ chữ); nothing to add at the normal size. */
@@ -185,7 +185,7 @@ const BUTTON: Record<ButtonTone, { background: string; text: string; border: str
 
 export function Button({label, onPress, tone = 'primary', size = 'md', loading = false, disabled = false, icon: Icon, style}: {
     label: string; onPress: () => void; tone?: ButtonTone; size?: 'md' | 'sm';
-    loading?: boolean; disabled?: boolean; icon?: ComponentType<{ size?: number; color?: string }>; style?: StyleProp<ViewStyle>;
+    loading?: boolean; disabled?: boolean; icon?: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>; style?: StyleProp<ViewStyle>;
 }) {
     const palette = BUTTON[tone];
     const inactive = disabled || loading;
@@ -196,7 +196,7 @@ export function Button({label, onPress, tone = 'primary', size = 'md', loading =
             accessibilityState={{disabled: inactive, busy: loading}}
             style={({pressed}) => [styles.button, compact && styles.buttonSm, {backgroundColor: palette.background, borderColor: palette.border},
                 inactive && styles.disabled, pressed && styles.pressed, style]}>
-            {loading ? <ActivityIndicator size="small" color={palette.text}/> : Icon ? <Icon size={compact ? 15 : 18} color={palette.text}/> : null}
+            {loading ? <ActivityIndicator size="small" color={palette.text}/> : Icon ? <Icon size={compact ? 14 : 16} color={palette.text} strokeWidth={iconStroke}/> : null}
             <ScaledText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={[styles.buttonText, compact && styles.buttonTextSm, {color: palette.text}]}>{label}</ScaledText>
         </Pressable>
     );
@@ -236,7 +236,7 @@ export function TextField({label, required, optional, error, hint, style, ...inp
                 {secure && (
                     <Pressable onPress={() => setHidden(value => !value)} style={styles.eye} accessibilityRole="button"
                                accessibilityLabel={t(hidden ? 'authShared.showPassword' : 'authShared.hidePassword')}>
-                        <EyeIcon size={20} color={colors.muted}/>
+                        <EyeIcon size={17} color={colors.muted} strokeWidth={iconStroke}/>
                     </Pressable>
                 )}
             </View>
@@ -254,7 +254,7 @@ export function Badge({label, background = colors.slateLight, color = colors.sla
 }) {
     return (
         <View style={[styles.badge, {backgroundColor: background}]}>
-            {Icon && <Icon size={12} color={color}/>}
+            {Icon && <Icon size={12} color={color} strokeWidth={iconStroke}/>}
             <ScaledText style={[styles.badgeText, {color}]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{label}</ScaledText>
         </View>
     );
@@ -279,7 +279,7 @@ export function LoadingState({label}: { label?: string }) {
 export function ErrorState({message, retryLabel, onRetry}: { message: string; retryLabel?: string; onRetry?: () => void }) {
     return (
         <View style={styles.state} accessibilityRole="alert">
-            <AlertTriangle size={28} color={colors.danger}/>
+            <AlertTriangle size={24} color={colors.danger} strokeWidth={iconStroke}/>
             <AppText variant="small" style={styles.center}>{message}</AppText>
             {onRetry && retryLabel ? <Button label={retryLabel} tone="secondary" onPress={onRetry}/> : null}
         </View>
@@ -289,7 +289,7 @@ export function ErrorState({message, retryLabel, onRetry}: { message: string; re
 export function EmptyState({message, icon: Icon = Inbox, action}: { message: string; icon?: LucideIcon; action?: ReactNode }) {
     return (
         <View style={styles.state}>
-            <Icon size={32} color={colors.muted}/>
+            <Icon size={26} color={colors.muted} strokeWidth={iconStroke}/>
             <AppText variant="small" style={styles.center}>{message}</AppText>
             {action}
         </View>
@@ -313,23 +313,23 @@ export const styles = StyleSheet.create({
     content: {flexGrow: 1, padding: spacing.md, paddingBottom: spacing.xxl},
     column: {width: '100%', alignSelf: 'center', gap: spacing.md},
     card: {
-        backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.md, borderWidth: StyleSheet.hairlineWidth,
+        backgroundColor: colors.surface, borderRadius: radius.card, padding: 14, borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.border, gap: spacing.sm, overflow: 'hidden', ...cardShadow,
     },
-    pressed: {opacity: 0.75},
+    pressed: {opacity: 0.72},
     disabled: {opacity: 0.5},
     button: {
-        minHeight: 44, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: spacing.md,
+        minHeight: 40, borderRadius: radius.control, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: spacing.md,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     },
-    buttonSm: {minHeight: 34, paddingHorizontal: 10, paddingVertical: spacing.xs, gap: spacing.xs6},
-    buttonText: {fontSize: 14, fontWeight: '600', flexShrink: 1},
-    buttonTextSm: {fontSize: font.small},
+    buttonSm: {minHeight: 32, paddingHorizontal: 10, paddingVertical: spacing.xs, gap: spacing.xs6},
+    buttonText: {fontSize: font.body, fontWeight: '500', flexShrink: 1},
+    buttonTextSm: {fontSize: font.small, fontWeight: '500'},
     field: {gap: spacing.xs},
-    label: {fontSize: font.small, fontWeight: '600', color: colors.text},
+    label: {fontSize: font.small, fontWeight: '500', color: colors.text},
     input: {
-        minHeight: 40, borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
-        paddingHorizontal: 11, fontSize: 14, color: colors.text,
+        minHeight: 38, borderRadius: radius.control, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.surface,
+        paddingHorizontal: 11, fontSize: font.body, color: colors.text,
     },
     inputFocused: {borderColor: colors.primary},
     inputSecure: {paddingRight: 40},

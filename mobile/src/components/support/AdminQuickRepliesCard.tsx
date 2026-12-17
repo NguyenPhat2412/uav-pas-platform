@@ -95,7 +95,7 @@ export function AdminQuickRepliesCard() {
                                     accessibilityRole="button"
                                     accessibilityLabel={`${t('mobile.support.deleteTemplateConfirm')} ${item.title}`}
                                     style={({pressed}) => [styles.deleteButton, pressed && styles.pressed]}>
-                                    <Trash2 size={16} color={colors.danger}/>
+                                    <Trash2 size={16} color={colors.danger} strokeWidth={1.5}/>
                                 </Pressable>
                             </View>
                             <AppText variant="small" numberOfLines={3}>{item.content}</AppText>

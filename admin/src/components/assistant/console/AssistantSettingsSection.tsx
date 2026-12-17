@@ -22,7 +22,7 @@ import {SuperheroLogo} from '@/components/assistant/widget/SuperheroLogo';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
 import {cn} from '@/lib/utils';
 
-const field = 'mt-1 w-full rounded-control border border-slate-300 bg-white px-3 py-2 text-[13px] font-normal text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+const field = 'mt-1 w-full rounded-control border border-slate-300 bg-white px-3 py-2 text-[0.8125rem] font-normal text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 /** Error codes from the gateway are open-ended (HTTP_502, …); unknown ones fall back to a generic line carrying the code. */
 function useErrorText() {
     const {t} = useI18n();
@@ -33,7 +33,7 @@ function useErrorText() {
     };
 }
 
-const label = 'block text-[12px] font-semibold uppercase tracking-wide text-slate-600';
+const label = 'block text-[0.75rem] font-semibold uppercase tracking-wide text-slate-600';
 
 /** Assistant connection, API key and the two AI modes; lives in the admin System settings page. */
 export function AssistantSettingsSection() {
@@ -124,7 +124,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
                 {settings.apiKeyConfigured && <button type="button" onClick={() => void disconnect()} disabled={save.isPending}
                                                       className="rounded-control inline-flex h-8 items-center gap-1.5 border border-rose-200 bg-white px-3 text-xs font-semibold text-primary hover:bg-uav-red-light disabled:opacity-60">
                     <Unplug size={13} aria-hidden="true"/>{t('admin.aiRouter.disconnect')}</button>}
-                <label className="flex items-center gap-2.5 border-t border-slate-200 pt-4 text-[13px] font-semibold text-slate-800">
+                <label className="flex items-center gap-2.5 border-t border-slate-200 pt-4 text-[0.8125rem] font-semibold text-slate-800">
                     <input type="checkbox" checked={draft.enabled} onChange={e => set({enabled: e.target.checked})} className="h-4 w-4 accent-primary"/>
                     {t('admin.aiRouter.enable')}</label>
             </fieldset>
@@ -138,7 +138,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
                     [1, draft.mode1Label, (v: string) => set({mode1Label: v}), draft.mode1Model, (v: string) => set({mode1Model: v}), fieldErrors?.mode1Label, fieldErrors?.mode1Model],
                     [2, draft.mode2Label, (v: string) => set({mode2Label: v}), draft.mode2Model, (v: string) => set({mode2Model: v}), fieldErrors?.mode2Label, fieldErrors?.mode2Model],
                 ] as const).map(([n, name, setName, model, setModel, labelErr, modelErr]) =>
-                    <div key={n} className="grid grid-cols-1 gap-3 border-l-2 border-l-uav-blue pl-3 sm:grid-cols-[160px_minmax(0,1fr)]">
+                    <div key={n} className="grid grid-cols-1 gap-3 border-l-2 border-l-uav-blue pl-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
                         <label className={label}>{t('admin.aiRouter.modeName', {n})}<RequiredMark/>
                             <input aria-required aria-invalid={Boolean(labelErr)} value={name} onChange={e => setName(e.target.value)} className={cn(field, labelErr && 'border-danger')}/>
                             {renderFieldError(labelErr)}</label>
@@ -156,7 +156,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3">
             <span className="text-xs text-slate-500">{t('admin.aiRouter.securityNote')}</span>
             <button type="submit" disabled={save.isPending || !canSubmitAiRouterSettings(draft)}
-                    className="rounded-control inline-flex h-9 items-center gap-1.5 bg-primary px-4 text-[13px] font-bold text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+                    className="rounded-control inline-flex h-9 items-center gap-1.5 bg-primary px-4 text-[0.8125rem] font-bold text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
                 <Save size={15} aria-hidden="true"/>{save.isPending ? t('admin.aiRouter.saving') : t('admin.aiRouter.save')}</button>
         </footer>
     </form>;

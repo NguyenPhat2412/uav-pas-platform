@@ -7,6 +7,7 @@ import {useReportMissions} from '@/hooks/useReports';
 import type {MissionOutcome as Outcome} from '@/types/admin';
 import type {Mission, MissionStatus} from '@/types/customer';
 import {useI18n} from '@/providers/I18nContext';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 
 const MONTHS = 6;
 
@@ -70,54 +71,56 @@ export function MissionCharts() {
     return <div className="grid grid-cols-1 gap-px border border-slate-200 bg-slate-200 [&>*]:border-0 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="min-w-0 rounded-panel border border-border bg-card pb-4" aria-labelledby="monthly-title">
             <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
-                <h2 id="monthly-title" className="text-[15px] font-bold tracking-tight text-foreground">{t('admin.charts.monthlyTitle')}</h2>
+                <h2 id="monthly-title" className="text-[0.9375rem] font-bold tracking-tight text-foreground">{t('admin.charts.monthlyTitle')}</h2>
                 <ul className="m-0 flex list-none flex-wrap gap-x-3.5 gap-y-1.5 p-0 text-xs text-muted">{outcomes.map(item => <li key={item.key} className="inline-flex items-center gap-1.5">
                     <span className="inline-block h-2.5 w-2.5 rounded-panel" style={{background: item.color}} aria-hidden="true"/>{t(item.label)}</li>)}</ul>
             </header>
-            <div className="flex h-[220px] items-stretch gap-3 border-b border-border px-5 pt-3" role="img"
+            <div className="flex h-[13.75rem] items-stretch gap-3 border-b border-border px-5 pt-3" role="img"
                  aria-label={t('admin.charts.monthlyAria', {months: MONTHS})}>
                 {months.map(month => <div key={month.key} className="relative flex flex-1 flex-col items-center justify-end gap-1.5 pb-1.5"
                                           onMouseEnter={() => setHover(month.key)}
                                           onMouseLeave={() => setHover(null)}>
-                    {hover === month.key && <div className="pointer-events-none absolute bottom-[calc(100%-40px)] z-10 grid min-w-[150px] gap-0.5 rounded-overlay border border-border bg-card px-2.5 py-2 text-xs text-foreground shadow-lg" role="tooltip">
+                    {hover === month.key && <div className="pointer-events-none absolute bottom-[calc(100%-2.5rem)] z-10 grid min-w-[9.375rem] gap-0.5 rounded-overlay border border-border bg-card px-2.5 py-2 text-xs text-foreground shadow-lg" role="tooltip">
                         <strong>{t('admin.charts.monthTotal', {month: month.label, total: month.total})}</strong>
                         {outcomes.map(item => <span key={item.key} className="flex items-center gap-1.5 text-muted"><i className="inline-block h-2.5 w-2.5 rounded-panel" style={{background: item.color}}/>{t(item.label)}: {month.counts[item.key]}</span>)}
                     </div>}
-                    <div className="flex min-h-0 w-[min(36px,100%)] flex-col-reverse gap-0.5 overflow-hidden rounded-t-none" style={{height: `${(month.total / peak) * 100}%`}}>
+                    <div className="flex min-h-0 w-[min(2.25rem,100%)] flex-col-reverse gap-0.5 overflow-hidden rounded-t-none" style={{height: `${(month.total / peak) * 100}%`}}>
                         {outcomes.map(item => month.counts[item.key] > 0 &&
                             <span key={item.key} className="min-h-[2px]" style={{flexGrow: month.counts[item.key], background: item.color}}/>)}
                     </div>
-                    <small className="text-[11px] text-muted">{month.label}</small>
+                    <small className="text-[0.6875rem] text-muted">{month.label}</small>
                 </div>)}
             </div>
-            <details className="px-5 pt-3 text-[13px]">
+            <details className="px-5 pt-3 text-[0.8125rem]">
                 <summary className="cursor-pointer text-muted hover:text-foreground">{t('admin.charts.viewTable')}</summary>
-                <div className="mt-2 max-h-[280px] overflow-auto">
-                <table className="w-full min-w-[560px] border-separate border-spacing-0 text-xs">
-                    <thead className="sticky top-0 z-10 bg-slate-50">
-                    <tr>
-                        <th className="border-b border-border px-3 py-2 text-left text-[11px] font-semibold text-slate-500">{t('admin.charts.month')}</th>
-                        {outcomes.map(item => <th key={item.key} className="border-b border-border px-3 py-2 text-left text-[11px] font-semibold text-slate-500">{t(item.label)}</th>)}
-                        <th className="border-b border-border px-3 py-2 text-left text-[11px] font-semibold text-slate-500">{t('admin.charts.total')}</th>
-                    </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">{months.map(month => <tr key={month.key} className="transition-colors hover:bg-background">
-                        <td className="px-3 py-2 text-foreground">{month.label}</td>
-                        {outcomes.map(item => <td key={item.key} className="px-3 py-2 tabular-nums text-foreground">{month.counts[item.key]}</td>)}
-                        <td className="px-3 py-2 font-semibold tabular-nums text-foreground">{month.total}</td>
-                    </tr>)}</tbody>
-                </table>
-                </div>
+                <SystemTable minWidthClass="min-w-[35rem]" maxHeightClass="max-h-[17.5rem]" className="mt-2">
+                    <SystemTableHead>
+                        <tr>
+                            <SystemTableTh>{t('admin.charts.month')}</SystemTableTh>
+                            {outcomes.map(item => <SystemTableTh key={item.key}>{t(item.label)}</SystemTableTh>)}
+                            <SystemTableTh>{t('admin.charts.total')}</SystemTableTh>
+                        </tr>
+                    </SystemTableHead>
+                    <SystemTableBody>
+                        {months.map(month => (
+                            <SystemTableRow key={month.key}>
+                                <SystemTableTd className="text-foreground">{month.label}</SystemTableTd>
+                                {outcomes.map(item => <SystemTableTd key={item.key} className="tabular-nums text-foreground">{month.counts[item.key]}</SystemTableTd>)}
+                                <SystemTableTd className="font-semibold tabular-nums text-foreground">{month.total}</SystemTableTd>
+                            </SystemTableRow>
+                        ))}
+                    </SystemTableBody>
+                </SystemTable>
             </details>
         </section>
         <section className="min-w-0 rounded-panel border border-border bg-card pb-4" aria-labelledby="type-title">
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4"><h2 id="type-title" className="text-[15px] font-bold tracking-tight text-foreground">{t('admin.charts.typeTitle')}</h2></header>
-            {types.length ? <ul className="m-0 grid list-none gap-3 px-5 pt-3">{types.map(item => <li key={item.type} className="grid grid-cols-[minmax(90px,140px)_1fr_auto] items-center gap-2.5 text-[13px]">
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4"><h2 id="type-title" className="text-[0.9375rem] font-bold tracking-tight text-foreground">{t('admin.charts.typeTitle')}</h2></header>
+            {types.length ? <ul className="m-0 grid list-none gap-3 px-5 pt-3">{types.map(item => <li key={item.type} className="grid grid-cols-[minmax(5.625rem,8.75rem)_1fr_auto] items-center gap-2.5 text-[0.8125rem]">
                 <span className="truncate text-muted">{displayLabel(item.type)}</span>
-                <span className="h-2.5 rounded-full bg-border"><span className="block h-full min-w-[4px] rounded-full bg-blue-600"
+                <span className="h-2.5 rounded-full bg-border"><span className="block h-full min-w-[0.25rem] rounded-full bg-blue-600"
                                                          style={{width: `${(item.count / typePeak) * 100}%`}}/></span>
                 <strong>{item.count}</strong>
-            </li>)}</ul> : <p className="m-0 px-5 py-3 text-[13px] text-muted">{t('admin.charts.empty')}</p>}
+            </li>)}</ul> : <p className="m-0 px-5 py-3 text-[0.8125rem] text-muted">{t('admin.charts.empty')}</p>}
         </section>
         {truncated && <p className="col-span-full m-0 text-xs text-slate-500">{t('admin.charts.truncated', {shown: list.length, total: missions.data.totalElements})}</p>}
     </div>;

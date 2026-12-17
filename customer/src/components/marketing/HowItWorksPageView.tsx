@@ -47,7 +47,7 @@ export function HowItWorksPageView() {
     return (
         <div className="bg-card text-foreground">
             <section className="border-b border-border bg-slate-50/70 py-10 sm:py-14">
-                <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-[80rem] space-y-6 px-4 sm:px-6 lg:px-8">
                     <div className="max-w-2xl space-y-2">
                         <p className="m-0 text-xs font-extrabold tracking-widest text-primary uppercase">
                             {t('publicSite.howItWorksPage.eyebrow')}
@@ -78,7 +78,7 @@ export function HowItWorksPageView() {
             <HomeSimulationHighlightSection hideCta/>
 
             <section className="py-10 sm:py-14">
-                <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-[80rem] space-y-8 px-4 sm:px-6 lg:px-8">
                     <div className="space-y-4">
                         <h2 className="m-0 text-xl font-black tracking-tight text-foreground sm:text-2xl">
                             {t('publicSite.howItWorksPage.stagesHeading')}

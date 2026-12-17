@@ -9,7 +9,7 @@ import {
     ShieldAlert,
     Sparkles,
 } from 'lucide-react';
-import {Alert, Button} from '@/components/ui';
+import {Alert, Button, ModalDialog} from '@/components/ui';
 import {ProviderListingEditorForm} from '@/components/marketplace/provider/ProviderListingEditorForm';
 import {ProviderListingGrid} from '@/components/marketplace/provider/ProviderListingGrid';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
@@ -49,6 +49,7 @@ export function ProviderListingsView() {
     const listings = listingsQuery.data ?? [];
 
     const [editingId, setEditingId] = useState<number | 'new' | 'template' | null>(null);
+    const [openTemplatePicker, setOpenTemplatePicker] = useState(false);
     const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
     const [form, setForm] = useState<MarketplaceListingUpsertInput>(() =>
         initialListingForm(profile?.province || 'Hà Nội', defaultServiceRadiusKm),
@@ -57,6 +58,7 @@ export function ProviderListingsView() {
 
     const openFromTemplate = (tpl: UavService) => {
         setErrorMsg('');
+        setOpenTemplatePicker(false);
         setSelectedTemplateId(tpl.id);
         setForm({
             ...listingFormFromTemplate(
@@ -71,6 +73,7 @@ export function ProviderListingsView() {
 
     const openCustomCreate = () => {
         setErrorMsg('');
+        setOpenTemplatePicker(false);
         setSelectedTemplateId(null);
         setForm(
             initialListingForm(
@@ -114,19 +117,19 @@ export function ProviderListingsView() {
         if (isSaving) return;
         setErrorMsg('');
         if (!form.title.trim()) {
-            setErrorMsg('Vui lòng nhập tên dịch vụ trước khi lưu.');
+            setErrorMsg(t('opsMarketplace.listings.validationTitle'));
             return;
         }
         if (!form.province.trim()) {
-            setErrorMsg('Vui lòng chọn Tỉnh / Thành phố phục vụ.');
+            setErrorMsg(t('opsMarketplace.listings.validationProvince'));
             return;
         }
         if (!Number.isFinite(Number(form.basePriceVnd)) || Number(form.basePriceVnd) < 50000) {
-            setErrorMsg('Đơn giá niêm yết tối thiểu là 50.000 đ.');
+            setErrorMsg(t('opsMarketplace.listings.validationPrice'));
             return;
         }
         const trimmedCover = form.coverImageUrl?.trim() || undefined;
-        if (trimmedCover && !/^https?:\/\//i.test(trimmedCover)) {
+        if (trimmedCover && !/^(https?:\/\/|\/api\/)/i.test(trimmedCover)) {
             setErrorMsg(t('opsMarketplace.onboarding.actions.errorUrl'));
             return;
         }
@@ -174,6 +177,27 @@ export function ProviderListingsView() {
         }
     };
 
+    const createButtons = (
+        <>
+            <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                    setErrorMsg('');
+                    setOpenTemplatePicker(true);
+                }}
+            >
+                <Sparkles size={14} aria-hidden="true"/>
+                {t('opsMarketplace.listings.fromTemplateToggle')}
+            </Button>
+            <Button type="button" size="sm" onClick={openCustomCreate}>
+                <Plus size={14} aria-hidden="true"/>
+                {t('opsMarketplace.listings.customCreate')}
+            </Button>
+        </>
+    );
+
     return (
         <ProviderStudioShell
             title={t('opsMarketplace.listings.title')}
@@ -181,11 +205,6 @@ export function ProviderListingsView() {
         >
             {profileQuery.isLoading || (Boolean(profile) && listingsQuery.isLoading) ? (
                 <div className="w-full space-y-[1rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        {[1, 2, 3].map(n => (
-                            <div key={n} className="h-28 animate-pulse rounded-panel bg-slate-200/70"/>
-                        ))}
-                    </div>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {[1, 2].map(n => (
                             <div key={n} className="h-44 animate-pulse rounded-panel bg-slate-200/70"/>
@@ -193,12 +212,12 @@ export function ProviderListingsView() {
                     </div>
                 </div>
             ) : !profile ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="status">
                     <Boxes size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
                     </h2>
-                    <p className="m-0 mt-1 text-[13px] text-slate-600">
+                    <p className="m-0 mt-1 text-[0.8125rem] text-slate-600">
                         {t('opsMarketplace.common.requiredOnboardingDesc')}
                     </p>
                     <Link
@@ -209,7 +228,7 @@ export function ProviderListingsView() {
                     </Link>
                 </div>
             ) : listingsQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(listingsQuery.error, t('opsMarketplace.common.retry'))}
@@ -220,49 +239,71 @@ export function ProviderListingsView() {
                     </Button>
                 </div>
             ) : (
-                <div className="flex w-full flex-col gap-5">
-                    {/* Khối 1: Mẫu dịch vụ chuẩn (/listings/from-template) */}
-                    <section className="flex flex-col gap-3">
-                        <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
-                            <div className="flex items-center gap-[0.5rem]">
-                                <Sparkles size={16} className="text-muted" aria-hidden="true"/>
-                                <h2 className="m-0 text-[0.9375rem] font-semibold text-foreground">
-                                    {t('opsMarketplace.listings.templatesTitle')}
-                                </h2>
-                            </div>
-                            <Button
-                                type="button"
-                                size="sm"
-                                onClick={openCustomCreate}
-                            >
-                                <Plus size={14} aria-hidden="true"/>
-                                {t('opsMarketplace.listings.customCreate')}
-                            </Button>
-                        </div>
+                <div className="flex w-full flex-col gap-4">
+                    {(togglePause.isError || deleteListing.isError || (editingId === null && errorMsg)) && (
+                        <Alert variant="error" className="py-3 text-xs font-semibold">
+                            {errorMsg ||
+                                extractActionableError(
+                                    togglePause.error ?? deleteListing.error,
+                                    t('opsMarketplace.common.retry'),
+                                )}
+                        </Alert>
+                    )}
 
+                    {/* Danh sách dịch vụ của tôi ở ngay đầu trang */}
+                    <ProviderListingGrid
+                        listings={listings}
+                        disabled={isMutating}
+                        headerActions={createButtons}
+                        emptyAction={createButtons}
+                        onEdit={openEdit}
+                        onTogglePause={id => {
+                            if (togglePause.isPending) return;
+                            togglePause.mutate(id);
+                        }}
+                        onDelete={id => void (async () => {
+                            if (deleteListing.isPending) return;
+                            if (await confirmDialog({
+                                description: t('opsMarketplace.common.deleteConfirm'),
+                                confirmLabel: t('opsMarketplace.common.delete'),
+                                cancelLabel: t('opsMarketplace.common.cancel'),
+                            })) deleteListing.mutate(id);
+                        })()}
+                    />
+
+                    {/* Popup chọn mẫu dịch vụ chuẩn (/listings/from-template) */}
+                    <ModalDialog
+                        open={openTemplatePicker}
+                        onClose={() => setOpenTemplatePicker(false)}
+                        title={t('opsMarketplace.listings.templatesTitle')}
+                        closeLabel={t('opsShared.state.close')}
+                        maxWidth="3xl"
+                    >
                         {templates.length === 0 ? (
-                            <p className="m-0 text-[0.75rem] text-muted">{t('opsMarketplace.listings.templatesEmpty')}</p>
+                            <p className="m-0 py-6 text-center text-xs text-muted">
+                                {t('opsMarketplace.listings.templatesEmpty')}
+                            </p>
                         ) : (
-                            <div className="grid grid-cols-1 gap-[0.75rem] sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {templates.map(tpl => (
                                     <div
                                         key={tpl.id}
-                                        className="flex flex-col justify-between rounded-panel border border-border bg-card p-[1rem]"
+                                        className="flex flex-col justify-between rounded-panel border border-border bg-card p-3.5"
                                     >
-                                        <div className="space-y-[0.375rem]">
-                                            <div className="flex items-center justify-between gap-[0.5rem]">
-                                                <span className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control bg-slate-100 text-slate-600">
-                                                    <Boxes size={15} aria-hidden="true"/>
+                                        <div className="space-y-1.5">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-control bg-slate-100 text-slate-600">
+                                                    <Boxes size={14} aria-hidden="true"/>
                                                 </span>
-                                                <span className="rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-medium whitespace-nowrap text-muted">
+                                                <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-muted">
                                                     {displayLabel(tpl.code)}
                                                 </span>
                                             </div>
-                                            <h3 className="m-0 line-clamp-2 text-[0.875rem] font-semibold text-foreground">
+                                            <h3 className="m-0 line-clamp-2 text-sm font-semibold text-foreground">
                                                 {sanitizeEntityName(serviceName(tpl))}
                                             </h3>
                                             {tpl.description && (
-                                                <p className="m-0 line-clamp-1 text-[0.75rem] text-muted">
+                                                <p className="m-0 line-clamp-2 text-xs text-muted">
                                                     {tpl.description}
                                                 </p>
                                             )}
@@ -273,7 +314,7 @@ export function ProviderListingsView() {
                                             size="sm"
                                             variant="outline"
                                             onClick={() => openFromTemplate(tpl)}
-                                            className="mt-[0.75rem] w-full"
+                                            className="mt-3 w-full"
                                         >
                                             <Plus size={14} aria-hidden="true"/>
                                             {t('opsMarketplace.listings.useTemplate')}
@@ -282,50 +323,24 @@ export function ProviderListingsView() {
                                 ))}
                             </div>
                         )}
-                    </section>
+                    </ModalDialog>
 
-                    {(errorMsg || togglePause.isError || deleteListing.isError) && (
-                        <Alert variant="error" className="py-3 text-xs font-semibold">
-                            {errorMsg ||
-                                extractActionableError(
-                                    togglePause.error ?? deleteListing.error,
-                                    t('opsMarketplace.common.retry'),
-                                )}
-                        </Alert>
-                    )}
-
-                    {/* Form Tạo từ mẫu / Sửa dịch vụ */}
+                    {/* Popup Tạo / Sửa dịch vụ */}
                     {editingId !== null && (
                         <ProviderListingEditorForm
                             editingId={editingId}
                             form={form}
                             defaultServiceRadiusKm={defaultServiceRadiusKm}
-                            isPending={
-                                createListing.isPending ||
-                                createFromTemplate.isPending ||
-                                updateListing.isPending
-                            }
+                            isPending={isSaving}
+                            errorMessage={errorMsg}
                             onFormChange={setForm}
-                            onCancel={() => setEditingId(null)}
+                            onCancel={() => {
+                                setErrorMsg('');
+                                setEditingId(null);
+                            }}
                             onSave={submitForReview => void handleSave(submitForReview)}
                         />
                     )}
-
-                    {/* Khối 2: Danh sách dịch vụ của tôi */}
-                    <ProviderListingGrid
-                        listings={listings}
-                        disabled={isMutating}
-                        onEdit={openEdit}
-                        onTogglePause={id => {
-                            if (togglePause.isPending) return;
-                            togglePause.mutate(id);
-                        }}
-                        onDelete={id => void (async () => {
-                            if (deleteListing.isPending) return;
-                            if (await confirmDialog({description: t('opsMarketplace.common.deleteConfirm'), confirmLabel: t('opsMarketplace.common.delete'), cancelLabel: t('opsMarketplace.common.cancel')})) deleteListing.mutate(id);
-                        })()}
-                    />
-
                 </div>
             )}
         </ProviderStudioShell>

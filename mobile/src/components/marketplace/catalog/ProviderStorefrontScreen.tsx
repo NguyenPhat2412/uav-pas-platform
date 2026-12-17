@@ -13,10 +13,9 @@ import {
     Screen,
     SectionTitle,
 } from '@/components/ui';
-import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {usePublicProvider} from '@/hooks/useMarketplaceCatalog';
 import {useI18n} from '@/providers/I18nContext';
-import {cardShadow, colors, radius, spacing} from '@/styles/tokens';
+import {colors, iconStroke, radius, spacing} from '@/styles/tokens';
 
 export function ProviderStorefrontScreen() {
     const {t, formatNumber} = useI18n();
@@ -68,24 +67,24 @@ export function ProviderStorefrontScreen() {
         <Screen
             onRefresh={() => void handleRefresh()}
             refreshing={pullRefreshing}>
-            <BrandGradientBox variant="brand" style={styles.shopBanner}>
+            <Card style={styles.shopBanner}>
                 <View style={styles.topRow}>
                     <View style={styles.iconCircle}>
-                        <Store size={24} color={colors.primary}/>
+                        <Store size={20} color={colors.primary} strokeWidth={iconStroke}/>
                     </View>
                     <View style={styles.flex}>
-                        <AppText variant="heading" style={styles.shopTitle}>
+                        <AppText variant="title" style={styles.shopTitle}>
                             {provider.displayName}
                         </AppText>
                         <View style={styles.metaRow}>
                             <Badge
                                 icon={CheckCircle2}
                                 label={t('mobile.marketplace.verifiedPartnerBadge')}
-                                background={colors.overlayLight}
-                                color={colors.white}
+                                background={colors.primaryLight}
+                                color={colors.primary}
                             />
                             <View style={styles.metaChip}>
-                                <MapPin size={13} color={colors.headerSubWhite}/>
+                                <MapPin size={12} color={colors.muted} strokeWidth={iconStroke}/>
                                 <AppText variant="caption" style={styles.shopSub}>
                                     {provider.province} · {provider.serviceRadiusKm} km
                                 </AppText>
@@ -102,7 +101,7 @@ export function ProviderStorefrontScreen() {
 
                 <View style={styles.statsRow}>
                     <View style={styles.statBox}>
-                        <Star size={15} color={colors.primary} fill={colors.primary}/>
+                        <Star size={14} color={colors.primary} fill={colors.primary} strokeWidth={iconStroke}/>
                         <AppText variant="title">
                             {provider.reviewCount > 0 ? Number(provider.ratingAvg).toFixed(1) : '—'}
                         </AppText>
@@ -111,7 +110,7 @@ export function ProviderStorefrontScreen() {
                         </AppText>
                     </View>
                     <View style={styles.statBox}>
-                        <Award size={15} color={colors.primary}/>
+                        <Award size={14} color={colors.primary} strokeWidth={iconStroke}/>
                         <AppText variant="title">
                             {formatNumber(provider.completedMissionsCount)}
                         </AppText>
@@ -120,7 +119,7 @@ export function ProviderStorefrontScreen() {
                         </AppText>
                     </View>
                 </View>
-            </BrandGradientBox>
+            </Card>
 
             <SectionTitle title={t('mobile.marketplace.storefrontListings', {count: listings.length})}/>
             {listings.length === 0 ? (
@@ -155,30 +154,30 @@ export function ProviderStorefrontScreen() {
 }
 
 const styles = StyleSheet.create({
-    shopBanner: {borderRadius: radius.sheet, padding: spacing.lg, gap: spacing.md, ...cardShadow},
+    shopBanner: {padding: spacing.lg, gap: spacing.md},
     topRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
     iconCircle: {
-        width: 52,
-        height: 52,
-        borderRadius: radius.card,
+        width: 44,
+        height: 44,
+        borderRadius: radius.control,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: colors.white,
+        backgroundColor: colors.primaryLight,
     },
-    shopTitle: {color: colors.white},
-    shopSub: {color: colors.headerSubWhite},
-    shopBio: {color: colors.headerSubWhite},
+    shopTitle: {color: colors.text},
+    shopSub: {color: colors.muted},
+    shopBio: {color: colors.textSecondary},
     metaRow: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs},
     metaChip: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     statsRow: {flexDirection: 'row', gap: spacing.sm},
     statBox: {
         flex: 1,
-        backgroundColor: colors.surface,
+        backgroundColor: colors.surfaceSubtle,
         borderRadius: radius.control,
         padding: spacing.sm,
         alignItems: 'center',
         gap: spacing.xxs,
     },
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     flex: {flex: 1},
 });

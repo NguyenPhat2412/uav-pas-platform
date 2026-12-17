@@ -174,6 +174,24 @@ export const mobileMarketplaceApi = {
 
     listMyListings: (signal?: AbortSignal) =>
         apiClient.get<MarketplaceListing[]>(API_ROUTES.marketplace.providerListings, {signal}),
+    uploadListingCover: async (asset: ProviderDocumentUploadAsset): Promise<{mediaId: number; url: string}> => {
+        const blob = await readLocalBlob(asset.uri);
+        const mime = asset.mimeType || blob.type || 'image/jpeg';
+        const signed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerListingCoverUploadUrl,
+            {
+                originalName: asset.fileName,
+                contentType: mime,
+                size: blob.size,
+                type: 'IMAGE',
+            },
+        );
+        await uploadToSignedUrl(signed.url, blob, mime);
+        const confirmed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerListingCoverUploadConfirm(signed.mediaId),
+        );
+        return {mediaId: confirmed.mediaId ?? signed.mediaId, url: confirmed.url};
+    },
     createListing: (payload: MarketplaceListingUpsertInput) =>
         apiClient.post<MarketplaceListing>(API_ROUTES.marketplace.providerListings, payload),
     createListingFromTemplate: (payload: CreateListingFromTemplateInput) =>

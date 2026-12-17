@@ -51,7 +51,7 @@ export function SlaMaintenanceRiskTable({
                         <div className="font-mono text-xs font-bold text-slate-900">
                             {row.original.serialNumber}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[0.6875rem] text-slate-500">
                             {row.original.model}
                             {row.original.stationName ? ` · ${row.original.stationName}` : ''}
                         </div>
@@ -86,7 +86,7 @@ export function SlaMaintenanceRiskTable({
                                   })
                                 : '—'}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[0.6875rem] text-slate-500">
                             {row.original.daysSinceMaintenance != null
                                 ? t('capabilities.sla.daysAgo', {days: row.original.daysSinceMaintenance})
                                 : t('capabilities.sla.neverMaintained')}
@@ -109,7 +109,7 @@ export function SlaMaintenanceRiskTable({
                                 status={badgeStatus}
                                 label={`${t(`capabilities.sla.riskLevels.${riskKey}`)} · ${row.original.riskScore}`}
                             />
-                            <div className="mt-1 max-w-xs text-[11px] text-slate-600">
+                            <div className="mt-1 max-w-xs text-[0.6875rem] text-slate-600">
                                 {row.original.recommendation}
                             </div>
                         </div>
@@ -142,7 +142,7 @@ export function SlaMaintenanceRiskTable({
                             </Button>
                         );
                     }
-                    return <span className="text-[11px] text-slate-400">—</span>;
+                    return <span className="text-[0.6875rem] text-slate-400">—</span>;
                 },
             },
         ],

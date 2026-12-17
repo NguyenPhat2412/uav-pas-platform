@@ -98,7 +98,7 @@ export function TrainingPdfToolbar({
                 <span aria-live="polite">
                     / {loading ? '…' : pageCount}
                     {!loading && spread.length > 1 && (
-                        <span className="ml-1 text-[11px] text-muted-foreground">
+                        <span className="ml-1 text-[0.6875rem] text-muted-foreground">
                             (Mở {pdfSpreadLabel(spread)})
                         </span>
                     )}
@@ -252,7 +252,7 @@ export function TrainingPdfThumbnailStrip({
                         }`}
                     >
                         <PdfThumbnail doc={doc} pageNumber={pageNumber} root={stripRef} />
-                        <span className="absolute right-0.5 bottom-0.5 rounded-badge bg-white/90 px-1 text-[10px] text-muted tabular-nums">
+                        <span className="absolute right-0.5 bottom-0.5 rounded-badge bg-white/90 px-1 text-[0.625rem] text-muted tabular-nums">
                             {pageNumber}
                         </span>
                     </button>

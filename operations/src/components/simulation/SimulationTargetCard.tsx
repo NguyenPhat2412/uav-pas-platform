@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {FastForward, Play} from 'lucide-react';
-import {Alert, Button, Card, CardContent, FormField, Select} from '@/components/ui';
+import {Alert, Button, Card, CardContent, CardHeader, OptionalMark, RequiredMark, Select} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 
 export interface SimulationTargetCardProps {
@@ -41,26 +41,28 @@ export function SimulationTargetCard({
     return (
         <>
             <Card>
-                <CardContent className="p-4">
-                    <FormField
-                        id="sim-uav"
-                        label="UAV"
-                        required
-                        labelClassName="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                <CardHeader className="flex-row items-center justify-between px-4 py-2.5">
+                    <label
+                        htmlFor="sim-uav"
+                        className="text-xs font-semibold text-foreground"
                     >
-                        <Select
-                            id="sim-uav"
-                            value={uavId ?? ''}
-                            onChange={e => onSelectUav(Number(e.target.value))}
-                            className="h-9 text-sm"
-                        >
-                            {fleet.map(u => (
-                                <option key={u.id} value={u.id}>
-                                    {u.serialNumber} · {u.model}
-                                </option>
-                            ))}
-                        </Select>
-                    </FormField>
+                        UAV
+                        <RequiredMark/>
+                    </label>
+                </CardHeader>
+                <CardContent className="p-4">
+                    <Select
+                        id="sim-uav"
+                        value={uavId ?? ''}
+                        onChange={e => onSelectUav(Number(e.target.value))}
+                        className="h-9 text-sm"
+                    >
+                        {fleet.map(u => (
+                            <option key={u.id} value={u.id}>
+                                {u.serialNumber} · {u.model}
+                            </option>
+                        ))}
+                    </Select>
                     {!isLoadingUavs && !fleet.length && (
                         <Alert variant="warning" className="mt-3 px-3 py-2 text-xs">
                             {t('simulation.noUav')}
@@ -71,31 +73,32 @@ export function SimulationTargetCard({
 
             {canViewMissions && missions.length > 0 && (
                 <Card>
-                    <CardContent className="space-y-2.5 p-4">
-                        <FormField
-                            id="sim-mission-rehearse"
-                            optional
-                            label={
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                                    <FastForward size={13} className="text-uav-blue" aria-hidden="true"/>
-                                    {t('simulation.rehearseTitle')}
-                                </span>
-                            }
+                    <CardHeader className="flex-row items-center justify-between px-4 py-2.5">
+                        <label
+                            htmlFor="sim-mission-rehearse"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground"
                         >
-                            <Select
-                                id="sim-mission-rehearse"
-                                value={selectedMissionId}
-                                onChange={e => onSelectMission(e.target.value ? Number(e.target.value) : '')}
-                                className="h-9 text-xs"
-                            >
-                                <option value="">{t('simulation.rehearseSelectPlaceholder')}</option>
-                                {missions.map(m => (
-                                    <option key={m.id} value={m.id}>
-                                        {m.code} · {m.title}
-                                    </option>
-                                ))}
-                            </Select>
-                        </FormField>
+                            <FastForward size={13} className="text-uav-blue" aria-hidden="true"/>
+                            <span>
+                                {t('simulation.rehearseTitle')}
+                                <OptionalMark/>
+                            </span>
+                        </label>
+                    </CardHeader>
+                    <CardContent className="space-y-2.5 p-4">
+                        <Select
+                            id="sim-mission-rehearse"
+                            value={selectedMissionId}
+                            onChange={e => onSelectMission(e.target.value ? Number(e.target.value) : '')}
+                            className="h-9 text-xs"
+                        >
+                            <option value="">{t('simulation.rehearseSelectPlaceholder')}</option>
+                            {missions.map(m => (
+                                <option key={m.id} value={m.id}>
+                                    {m.code} · {m.title}
+                                </option>
+                            ))}
+                        </Select>
                         <Button
                             type="button"
                             size="sm"
@@ -103,7 +106,7 @@ export function SimulationTargetCard({
                             onClick={onRehearseMission}
                             disabled={!canFly || selectedMissionId === '' || busy}
                             leftIcon={<Play size={14} aria-hidden="true"/>}
-                            className="w-full bg-uav-blue text-xs font-bold hover:bg-uav-blue-hover"
+                            className="w-full bg-uav-blue text-xs font-semibold hover:bg-uav-blue-hover"
                         >
                             {t('simulation.rehearseAction')}
                         </Button>

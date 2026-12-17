@@ -105,7 +105,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
     const brandLabel = `UAV PAS · ${t('shell.adminTitle')}`;
 
     const renderUnreadPill = () => (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white tabular-nums">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[0.625rem] font-semibold leading-none text-white tabular-nums">
             <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white"/>
             {unreadSupport > 99 ? '99+' : unreadSupport}
         </span>

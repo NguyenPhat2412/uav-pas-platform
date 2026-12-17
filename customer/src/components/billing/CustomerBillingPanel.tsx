@@ -105,11 +105,11 @@ export default function CustomerBillingPage() {
                                     <Badge variant="primary" className="rounded-none border-rose-200 bg-uav-red-light normal-case tracking-normal">
                                         {t('billingPage.currentPlan')}
                                     </Badge>
-                                    <span className="text-[11px] text-slate-500">
+                                    <span className="text-[0.6875rem] text-slate-500">
                                         {t('billingPage.cycleEnds', {date: formatDate(quota.cycleEnd)})}
                                     </span>
                                 </div>
-                                <CardTitle className="mt-0.5 mb-0 text-lg font-extrabold leading-snug text-slate-900">
+                                <CardTitle className="mt-0.5 mb-0 text-lg font-semibold leading-snug text-slate-900">
                                     {planName(quota.planName)}
                                 </CardTitle>
                             </CardHeader>
@@ -124,13 +124,13 @@ export default function CustomerBillingPage() {
                         <Card className="flex flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-900 bg-white">
                             <CardContent className="p-4 pb-0">
                                 <div className="mb-1.5 flex items-center justify-between">
-                                    <span className="text-[11px] font-bold text-slate-500">{t('billingPage.hoursUsed')}</span>
+                                    <span className="text-[0.6875rem] font-bold text-slate-500">{t('billingPage.hoursUsed')}</span>
                                     <span className="text-xs font-bold tabular-nums text-primary">
                                         {t('billingPage.percentUsed', {percent: usagePercent})}
                                     </span>
                                 </div>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-2xl font-extrabold tabular-nums text-slate-900">{quota.flightHoursUsed}h</span>
+                                    <span className="text-2xl font-semibold tabular-nums text-slate-900">{quota.flightHoursUsed}h</span>
                                     <span className="text-xs font-semibold text-slate-500">
                                         {t('billingPage.hoursTotal', {limit: quota.flightHoursLimit})}
                                     </span>
@@ -160,8 +160,8 @@ export default function CustomerBillingPage() {
                                             variant="secondary"
                                             className={
                                                 currentPlan?.allowSarAi
-                                                    ? 'border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[11px] text-primary normal-case tracking-normal'
-                                                    : 'border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600 normal-case tracking-normal'
+                                                    ? 'border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[0.6875rem] text-primary normal-case tracking-normal'
+                                                    : 'border border-slate-200 bg-slate-100 px-2 py-0.5 text-[0.6875rem] text-slate-600 normal-case tracking-normal'
                                             }
                                         >
                                             {currentPlan ? t(currentPlan.allowSarAi ? 'billingPage.yes' : 'billingPage.no') : '—'}

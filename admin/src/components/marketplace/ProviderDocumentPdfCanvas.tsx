@@ -188,7 +188,7 @@ function PdfPageCanvas({
                 className="block rounded-control bg-white shadow-sm ring-1 ring-border/80"
             />
             {totalPages > 1 && (
-                <figcaption className="text-[11px] font-medium text-muted tabular-nums">
+                <figcaption className="text-[0.6875rem] font-medium text-muted tabular-nums">
                     Trang {pageNumber} / {totalPages}
                 </figcaption>
             )}

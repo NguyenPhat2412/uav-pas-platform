@@ -96,7 +96,7 @@ export function OperationsMissionOverviewSection({
                             </div>
                             <h1
                                 id="mission-title"
-                                className="my-[0.375rem] break-words text-[1.25rem] font-semibold leading-tight tracking-tight text-foreground md:text-[1.5rem]"
+                                className="my-[0.375rem] break-words text-base font-semibold leading-snug tracking-tight text-foreground sm:text-lg"
                             >
                                 {sanitizeEntityName(mission.title)}
                             </h1>
@@ -117,10 +117,11 @@ export function OperationsMissionOverviewSection({
                     )}
 
                     <MissionRequestDetails mission={mission} />
-                    {weatherSlot}
                 </CardContent>
 
-                <CardFooter className="flex-col items-stretch justify-between gap-[0.75rem] bg-background px-[1.25rem] py-[0.75rem] md:flex-row md:items-center">
+                {weatherSlot}
+
+                <CardFooter className="flex-col items-stretch justify-between gap-[0.75rem] bg-[#fafafa] px-[1.25rem] py-[0.75rem] md:flex-row md:items-center">
                     <p className="m-0 max-w-[70ch] text-sm text-muted">{missionHint(mission.status)}</p>
                     <div className="flex w-full flex-wrap items-center gap-2.5 md:w-auto">
                         {controls.submit && (
@@ -241,10 +242,10 @@ export function OperationsMissionOverviewSection({
 
             {showMap && (
                 <Card className="min-w-0" id="flight-map">
-                    <CardHeader className="px-5 py-4 md:px-6 md:py-5">
-                        <CardTitle className="text-lg font-bold text-foreground">{t('missionMonitor.mapTitle')}</CardTitle>
+                    <CardHeader>
+                        <CardTitle>{t('missionMonitor.mapTitle')}</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-5 md:p-6">
+                    <CardContent>
                         <MissionMonitoring mission={mission} />
                     </CardContent>
                 </Card>

@@ -19,7 +19,7 @@ export function HomeSimulationHighlightSection({hideCta = false}: { hideCta?: bo
             aria-labelledby="home-sim-heading"
             className="border-b border-slate-200 bg-white py-9 sm:py-11"
         >
-            <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-[80rem] px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-7 lg:grid-cols-12 lg:gap-8">
                     {/* Lightweight SVG Grid-Sweep Flight Path Illustration */}
                     <div className="lg:col-span-6">
@@ -72,7 +72,7 @@ export function HomeSimulationHighlightSection({hideCta = false}: { hideCta?: bo
                                 <circle cx="332" cy="126" r="10" fill="var(--primary)" stroke="#ffffff" strokeWidth="2.5"/>
                                 <polygon points="332,119 337,131 332,128 327,131" fill="#ffffff"/>
                             </svg>
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium text-slate-600">
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[0.6875rem] font-medium text-slate-600">
                                 <span className="inline-flex items-center gap-3">
                                     <span className="inline-flex items-center gap-1.5">
                                         <span className="inline-block h-0.5 w-3.5 bg-primary" aria-hidden="true"/>

@@ -2,7 +2,21 @@
 
 import Link from 'next/link';
 import {Download, Eye, FileText, Mail, MessageCircleMore, QrCode} from 'lucide-react';
-import {Badge, Button, Card, CardContent, CardHeader, CardTitle, StatusBadge} from '@/components/ui';
+import {
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    StatusBadge,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {openPublicSupportWidget} from '@/hooks/usePublicSupport';
 import {planName} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
@@ -54,7 +68,7 @@ export function CustomerBillingInvoicesCard({
 
     return (
         <Card data-testid={testId} className="flex-1 rounded-none border-0 bg-transparent shadow-none">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-border bg-transparent px-0 py-[0.625rem]">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-0 bg-transparent px-0 pb-[0.625rem] pt-0">
                 <CardTitle className="m-0 flex items-center gap-2 text-[0.875rem] font-bold text-foreground">
                     <FileText size={15} className="text-slate-500" aria-hidden="true" />
                     {t('billingPage.invoiceHistory')}
@@ -65,60 +79,78 @@ export function CustomerBillingInvoicesCard({
             </CardHeader>
 
             <CardContent className="p-0">
-                <div className="max-h-[calc(100dvh-19rem)] overflow-auto">
-                    <table className="w-full min-w-[44rem] border-collapse bg-transparent text-left text-[0.8125rem]">
-                        <thead className="sticky top-0 z-10 bg-background">
-                        <tr className="border-b border-border text-[0.6875rem] text-slate-500">
-                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.invoiceNo')}</th>
-                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.description')}</th>
-                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.issuedOn')}</th>
-                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.dueDate')}</th>
-                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('billingPage.amount')}</th>
-                            <th className="whitespace-nowrap px-3.5 py-2.5 font-bold">{t('common.status')}</th>
-                            <th className="whitespace-nowrap px-3.5 py-2.5 text-right font-bold">{t('billingPage.actions')}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {invoices.map((inv) => (
-                            <tr
-                                key={inv.id}
-                                className={`border-b border-border/70 transition-colors hover:bg-slate-900/[0.03] ${highlightedInvoiceId === inv.id ? 'uav-realtime-flash' : ''}`}
+                <SystemTable
+                    label={t('billingPage.invoiceHistory')}
+                    maxHeightClass="max-h-[calc(100dvh-19rem)]"
+                    minWidthClass="min-w-[44rem]"
+                    isEmpty={invoices.length === 0 && !isLoading && !hasError}
+                    empty={
+                        <div role="status" className="flex flex-col items-center justify-center gap-2.5 rounded-panel border border-border bg-card px-5 py-10 text-center">
+                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-uav-red-light text-primary">
+                                <FileText size={20} aria-hidden="true" />
+                            </span>
+                            <p className="m-0 text-sm text-slate-600">{t('billingPage.noInvoices')}</p>
+                            <Link
+                                href="/customer/services"
+                                className="inline-flex min-h-9 items-center justify-center rounded-control border border-slate-200 bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-primary transition-colors hover:bg-slate-50"
                             >
-                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle font-extrabold tabular-nums text-slate-900">
+                                {t('marketplaceShop.exploreCatalogCta')}
+                            </Link>
+                        </div>
+                    }
+                >
+                    <SystemTableHead>
+                        <tr>
+                            <SystemTableTh>{t('billingPage.invoiceNo')}</SystemTableTh>
+                            <SystemTableTh>{t('billingPage.description')}</SystemTableTh>
+                            <SystemTableTh>{t('billingPage.issuedOn')}</SystemTableTh>
+                            <SystemTableTh>{t('billingPage.dueDate')}</SystemTableTh>
+                            <SystemTableTh>{t('billingPage.amount')}</SystemTableTh>
+                            <SystemTableTh>{t('common.status')}</SystemTableTh>
+                            <SystemTableTh align="right">{t('billingPage.actions')}</SystemTableTh>
+                        </tr>
+                    </SystemTableHead>
+                    <SystemTableBody>
+                        {invoices.map((inv) => (
+                            <SystemTableRow
+                                key={inv.id}
+                                className={highlightedInvoiceId === inv.id ? 'uav-realtime-flash' : undefined}
+                            >
+                                <SystemTableTd className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
                                     {onSelectInvoice ? (
                                         <button
                                             type="button"
                                             onClick={() => onSelectInvoice(inv)}
-                                            className="cursor-pointer font-extrabold text-primary hover:underline"
+                                            className="cursor-pointer font-semibold text-primary hover:underline"
                                         >
                                             {inv.code}
                                         </button>
                                     ) : (
                                         inv.code
                                     )}
-                                </td>
-                                <td className="max-w-[260px] truncate px-3.5 py-2.5 align-middle text-xs text-slate-700" title={inv.missionTitle ?? (inv.planName ? planName(inv.planName) : inv.notes ?? '—')}>
+                                </SystemTableTd>
+                                <SystemTableTd className="max-w-[16.25rem] truncate" title={inv.missionTitle ?? (inv.planName ? planName(inv.planName) : inv.notes ?? '—')}>
                                     {inv.missionTitle ?? (inv.planName ? planName(inv.planName) : inv.notes ?? '—')}
-                                </td>
-                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs tabular-nums text-slate-500">{formatDate(inv.createdAt)}</td>
-                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs tabular-nums text-slate-500">{formatDate(inv.dueDate)}</td>
-                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle font-extrabold tabular-nums text-slate-900">
+                                </SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">{formatDate(inv.createdAt)}</SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">{formatDate(inv.dueDate)}</SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
                                     {formatCurrency(inv.amount)}
-                                </td>
-                                <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-xs text-slate-700">
+                                </SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap">
                                     <StatusBadge
                                         status={inv.status === 'PAID' ? 'COMPLETED' : inv.status}
                                         label={t(`billingPage.status.${inv.status}`)}
                                         className={inv.status === 'PAID' ? 'border-slate-900 bg-slate-900 text-white [&>span]:bg-white' : undefined}
                                     />
                                     {inv.lastEmailedTo && (
-                                        <span className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+                                        <span className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-slate-500">
                                             <Mail size={10} className="shrink-0 text-slate-500" aria-hidden="true" />
                                             <span>{t('billingPage.emailedTo', {email: inv.lastEmailedTo})}</span>
                                         </span>
                                     )}
-                                </td>
-                                <td className="whitespace-nowrap px-3.5 py-2.5 text-right align-middle">
+                                </SystemTableTd>
+                                <SystemTableTd align="right" className="whitespace-nowrap">
                                     <div className="inline-flex items-center justify-end gap-1.5">
                                         {inv.status === 'PENDING' && transferEnabled ? (
                                             <Button
@@ -185,26 +217,11 @@ export function CustomerBillingInvoicesCard({
                                             <Download size={14} aria-hidden="true" />
                                         </Button>
                                     </div>
-                                </td>
-                            </tr>
+                                </SystemTableTd>
+                            </SystemTableRow>
                         ))}
-                        </tbody>
-                    </table>
-                </div>
-                {invoices.length === 0 && !isLoading && !hasError && (
-                    <div role="status" className="flex flex-col items-center justify-center gap-2.5 px-5 py-10 text-center">
-                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-uav-red-light text-primary">
-                            <FileText size={20} aria-hidden="true" />
-                        </span>
-                        <p className="m-0 text-sm text-slate-600">{t('billingPage.noInvoices')}</p>
-                        <Link
-                            href="/customer/services"
-                            className="inline-flex min-h-9 items-center justify-center rounded-control border border-slate-200 bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-primary transition-colors hover:bg-slate-50"
-                        >
-                            {t('marketplaceShop.exploreCatalogCta')}
-                        </Link>
-                    </div>
-                )}
+                    </SystemTableBody>
+                </SystemTable>
             </CardContent>
         </Card>
     );

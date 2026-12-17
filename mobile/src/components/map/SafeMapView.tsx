@@ -27,7 +27,7 @@ export const SafeMapView = forwardRef<MapView, MapViewProps>(function SafeMapVie
         );
         return (
             <View style={[styles.fallback, props.style]}>
-                <MapPin size={22} color={colors.primary}/>
+                <MapPin size={22} color={colors.primary} strokeWidth={1.5}/>
                 {hasCoords && reg ? (
                     <ScaledText style={styles.coords}>
                         {reg.latitude.toFixed(5)}, {reg.longitude.toFixed(5)}

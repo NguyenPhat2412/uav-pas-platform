@@ -1,14 +1,19 @@
 'use client';
 
-import {useState, type Dispatch, type SetStateAction} from 'react';
+import {useRef, useState, type Dispatch, type SetStateAction} from 'react';
+import {Image as ImageIcon, Loader2, Trash2} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
+import {resolveListingCoverUrl} from '@/components/marketplace/catalog/MarketplaceListingCard';
 import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
-import {formatVndCompact, LISTING_TYPE_OPTIONS, PRICING_MODEL_OPTIONS} from '@/forms/marketplace-forms';
+import {extractActionableError, formatVndCompact, LISTING_TYPE_OPTIONS, PRICING_MODEL_OPTIONS} from '@/forms/marketplace-forms';
 import {missionTypes} from '@/forms/mission-form';
 import {displayLabel} from '@/lib/presentation';
 import type {ListingType, MarketplaceListingUpsertInput, PricingModel} from '@/types/marketplace.types';
 import type {MissionType} from '@/types/mission.types';
+
+const ALLOWED_COVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_COVER_BYTES = 5_000_000;
 
 const INPUT_CLASS =
     'h-9 w-full rounded-control border border-border-input bg-card px-3 text-[0.8125rem] text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-ring/20';
@@ -19,6 +24,7 @@ export function ProviderListingForm({
     setForm,
     defaultServiceRadiusKm,
     isSaving,
+    onUploadCover,
     onSave,
     onClose,
 }: {
@@ -27,10 +33,40 @@ export function ProviderListingForm({
     setForm: Dispatch<SetStateAction<MarketplaceListingUpsertInput>>;
     defaultServiceRadiusKm: number;
     isSaving: boolean;
+    onUploadCover?: (file: File) => Promise<{mediaId: number; url: string}>;
     onSave: (submitForReview: boolean) => void;
     onClose: () => void;
 }) {
     const [numDrafts, setNumDrafts] = useState<Partial<Record<'basePriceVnd' | 'minBookingUnits' | 'securityDepositVnd' | 'serviceRadiusKm' | 'onSiteSlaHours' | 'deliverySlaHours', string>>>({});
+    const [isUploadingCover, setIsUploadingCover] = useState(false);
+    const [coverError, setCoverError] = useState('');
+    const coverInputRef = useRef<HTMLInputElement | null>(null);
+    const coverPreviewSrc = resolveListingCoverUrl(form.coverImageUrl);
+
+    const handleCoverChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file || !onUploadCover || isUploadingCover) return;
+        const mime = (file.type || '').toLowerCase();
+        if (!ALLOWED_COVER_TYPES.has(mime)) {
+            setCoverError('Ảnh đại diện chỉ hỗ trợ định dạng JPG, PNG hoặc WebP.');
+            return;
+        }
+        if (file.size < 1 || file.size > MAX_COVER_BYTES) {
+            setCoverError('Ảnh đại diện vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn.');
+            return;
+        }
+        setCoverError('');
+        setIsUploadingCover(true);
+        try {
+            const uploaded = await onUploadCover(file);
+            setForm(s => ({...s, coverImageUrl: uploaded.url}));
+        } catch (err) {
+            setCoverError(extractActionableError(err, 'Không thể tải ảnh đại diện lên. Vui lòng thử lại.'));
+        } finally {
+            setIsUploadingCover(false);
+        }
+    };
 
     const bindNum = (
         field: 'basePriceVnd' | 'minBookingUnits' | 'securityDepositVnd' | 'serviceRadiusKm' | 'onSiteSlaHours' | 'deliverySlaHours',
@@ -79,10 +115,58 @@ export function ProviderListingForm({
                     <input required className={INPUT_CLASS} value={form.title} onChange={e => setForm(s => ({...s, title: e.target.value}))} placeholder="VD: Khảo sát địa hình UAV Matrice 350"/>
                 </label>
 
-                <label className="grid gap-1 text-xs font-medium text-foreground">
-                    <span>Ảnh đại diện (URL)<OptionalMark/></span>
-                    <input type="url" className={INPUT_CLASS} value={form.coverImageUrl ?? ''} onChange={e => setForm(s => ({...s, coverImageUrl: e.target.value}))} placeholder="https://..."/>
-                </label>
+                <div className="grid gap-1 text-xs font-medium text-foreground">
+                    <span>Ảnh đại diện<OptionalMark/></span>
+                    <input
+                        ref={coverInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        disabled={isSaving || isUploadingCover}
+                        onChange={e => void handleCoverChange(e)}
+                    />
+                    <div className="flex h-9 items-center gap-2">
+                        {coverPreviewSrc && (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                                src={coverPreviewSrc}
+                                alt="Xem trước ảnh đại diện"
+                                className="h-9 w-12 shrink-0 rounded-control border border-border object-cover"
+                            />
+                        )}
+                        <button
+                            type="button"
+                            disabled={isSaving || isUploadingCover}
+                            onClick={() => coverInputRef.current?.click()}
+                            className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-input bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isUploadingCover ? (
+                                <Loader2 size={14} className="animate-spin" aria-hidden="true"/>
+                            ) : (
+                                <ImageIcon size={14} aria-hidden="true"/>
+                            )}
+                            <span>{isUploadingCover ? 'Đang tải ảnh…' : coverPreviewSrc ? 'Đổi ảnh' : 'Chọn ảnh từ máy'}</span>
+                        </button>
+                        {coverPreviewSrc && (
+                            <button
+                                type="button"
+                                disabled={isSaving || isUploadingCover}
+                                aria-label="Xoá ảnh đại diện"
+                                title="Xoá ảnh đại diện"
+                                onClick={() => {
+                                    setCoverError('');
+                                    setForm(s => ({...s, coverImageUrl: ''}));
+                                }}
+                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border-input bg-card text-slate-600 transition-colors hover:border-danger hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <Trash2 size={14} aria-hidden="true"/>
+                            </button>
+                        )}
+                    </div>
+                    {coverError && (
+                        <p className="m-0 text-[0.6875rem] font-medium text-danger" role="alert">{coverError}</p>
+                    )}
+                </div>
 
                 <label className="grid gap-1 text-xs font-medium text-foreground">
                     <span>Hình thức cung ứng<RequiredMark/></span>
@@ -109,7 +193,7 @@ export function ProviderListingForm({
                     <span className="flex items-center justify-between gap-2">
                         <span>Đơn giá niêm yết (VNĐ)<RequiredMark/></span>
                         {Number(form.basePriceVnd) > 0 && (
-                            <span className="text-[11px] font-semibold text-primary tabular-nums">{formatVndCompact(Number(form.basePriceVnd))}</span>
+                            <span className="text-[0.6875rem] font-semibold text-primary tabular-nums">{formatVndCompact(Number(form.basePriceVnd))}</span>
                         )}
                     </span>
                     <input required type="number" min={50000} step={50000} className={`${INPUT_CLASS} tabular-nums`} {...bindNum('basePriceVnd', 500000, 50000)}/>
@@ -124,7 +208,7 @@ export function ProviderListingForm({
                     <span className="flex items-center justify-between gap-2">
                         <span>Tiền cọc (VNĐ)<OptionalMark/></span>
                         {Number(form.securityDepositVnd) > 0 && (
-                            <span className="text-[11px] font-medium text-muted tabular-nums">{formatVndCompact(Number(form.securityDepositVnd))}</span>
+                            <span className="text-[0.6875rem] font-medium text-muted tabular-nums">{formatVndCompact(Number(form.securityDepositVnd))}</span>
                         )}
                     </span>
                     <input type="number" min={0} step={100000} className={`${INPUT_CLASS} tabular-nums`} {...bindNum('securityDepositVnd', 0, 0)}/>
@@ -175,8 +259,8 @@ export function ProviderListingForm({
             </div>
 
             <div className="flex flex-wrap justify-end gap-2.5 border-t border-border/70 pt-3">
-                <Button type="button" variant="secondary" onClick={() => onSave(false)}>Lưu nháp</Button>
-                <Button type="submit" disabled={isSaving}>Lưu & Gửi duyệt hiển thị</Button>
+                <Button type="button" variant="secondary" disabled={isSaving || isUploadingCover} onClick={() => onSave(false)}>Lưu nháp</Button>
+                <Button type="submit" disabled={isSaving || isUploadingCover}>Lưu & Gửi duyệt hiển thị</Button>
             </div>
         </form>
         </ModalDialog>

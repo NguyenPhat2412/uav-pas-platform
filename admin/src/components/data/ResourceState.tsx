@@ -2,7 +2,16 @@
 import type {ReactNode} from 'react';
 import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {EmptyState, ErrorNotice} from '@/components/data/WorkspaceState';
-import {Button, Spinner} from '@/components/ui';
+import {
+    Button,
+    Spinner,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 
 export {ErrorNotice};
@@ -19,36 +28,32 @@ export function ResourceState({query, children}: {
     return children;
 }
 
-export function DataTable({headers, rows}: { headers: string[]; rows: ReactNode[][] }) {
+export function DataTable({headers, rows, emptyAction}: { headers: string[]; rows: ReactNode[][]; emptyAction?: ReactNode }) {
     const {t} = useI18n();
-    if (!rows.length) {
-        return (
-            <div className="border-y border-border bg-transparent p-6">
-                <EmptyState title={t('opsShared.state.noMatchingData')} detail={t('opsShared.state.noMatchingDetail')}/>
-            </div>
-        );
-    }
     return (
-        <div className="max-h-[calc(100dvh-280px)] overflow-auto bg-transparent" tabIndex={0} aria-label={t('opsShared.state.dataTable')}>
-            <table className="w-full min-w-[680px] border-collapse bg-transparent text-left text-xs">
-                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <tr>{headers.map(h => <th key={h} className="px-3 py-2 whitespace-nowrap">{h}</th>)}</tr>
-                </thead>
-                <tbody className="divide-y divide-border/70">
-                    {rows.length ? (
-                        rows.map((row, i) => (
-                            <tr key={i} className="hover:bg-slate-900/[0.03] transition-colors">
-                                {row.map((cell, j) => <td key={j} className="px-3 py-2 text-xs text-slate-700">{cell}</td>)}
-                            </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan={headers.length} className="px-4 py-10 text-center text-secondary">{t('opsShared.state.empty')}</td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
-        </div>
+        <SystemTable
+            label={t('opsShared.state.dataTable')}
+            minWidthClass="min-w-[42.5rem]"
+            isEmpty={!rows.length}
+            empty={
+                <EmptyState
+                    title={t('opsShared.state.noMatchingData')}
+                    detail={t('opsShared.state.noMatchingDetail')}
+                    action={emptyAction}
+                />
+            }
+        >
+            <SystemTableHead>
+                <tr>{headers.map(h => <SystemTableTh key={h}>{h}</SystemTableTh>)}</tr>
+            </SystemTableHead>
+            <SystemTableBody>
+                {rows.map((row, i) => (
+                    <SystemTableRow key={i}>
+                        {row.map((cell, j) => <SystemTableTd key={j}>{cell}</SystemTableTd>)}
+                    </SystemTableRow>
+                ))}
+            </SystemTableBody>
+        </SystemTable>
     );
 }
 
@@ -86,10 +91,13 @@ export function Pagination({page, pages, onPage}: { page: number; pages?: number
 
 export function Detail({title, onClose, children}: { title: string; onClose: () => void; children: ReactNode }) {
     const {t} = useI18n();
-    return <section aria-label={title} className="space-y-4 rounded-panel border border-blue-200 bg-blue-50/30 p-5">
-        <div className="flex items-center justify-between gap-4"><h2 className="text-lg font-semibold">{title}</h2>
-            <Button size="sm" variant="outline" onClick={onClose}>{t('opsShared.state.closeDetail')}</Button></div>
-        {children}</section>;
+    return <section aria-label={title} className="overflow-hidden rounded-panel border border-border bg-card">
+        <div className="flex items-center justify-between gap-4 border-b border-border bg-[#fafafa] px-4 py-3">
+            <h2 className="m-0 text-sm font-semibold text-foreground">{title}</h2>
+            <Button size="sm" variant="outline" onClick={onClose}>{t('opsShared.state.closeDetail')}</Button>
+        </div>
+        <div className="space-y-4 p-4">{children}</div>
+    </section>;
 }
 
-export const selectClass = 'h-9 min-w-0 rounded-control border border-border-input bg-transparent px-3 text-sm focus:bg-background';
+export const selectClass = 'h-9 min-w-0 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15';

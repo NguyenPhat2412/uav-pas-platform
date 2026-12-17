@@ -286,6 +286,21 @@
         "unsuspendBtn": "ロック解除",
         "awaitingResubmit": "パートナーの再申請待ち",
         "drawerTitle": "パートナー詳細 · {name}",
+        "bio": "紹介",
+        "col": {
+          "partner": "パートナー",
+          "type": "種別",
+          "status": "ステータス",
+          "dossier": "書類",
+          "commission": "手数料",
+          "actions": "操作"
+        },
+        "docCol": {
+          "type": "書類種別",
+          "document": "書類名・番号",
+          "status": "ステータス",
+          "actions": "操作"
+        },
         "sectionProfile": "法務・運航プロファイル",
         "sectionDocs": "提出済み確認書類",
         "sectionModerate": "審査判定",
@@ -441,6 +456,13 @@
         "rejectBtn": "却下",
         "inspectBtn": "詳細",
         "drawerTitle": "サービス詳細 · {title}",
+        "col": {
+          "service": "サービス",
+          "partner": "パートナー",
+          "price": "単価",
+          "status": "ステータス",
+          "actions": "操作"
+        },
         "customerMaskHint": "顧客には UAV PAS ブランドと認証バッジのみ表示され、チーム名は管理者のみ閲覧できます。"
       },
       "dispatch": {
@@ -504,7 +526,16 @@
         "providerStatus": "チーム応答",
         "assignedUav": "割当機体",
         "assignedPilot": "担当操縦士",
-        "drawerTitle": "注文詳細 · {code}"
+        "drawerTitle": "注文詳細 · {code}",
+        "col": {
+          "order": "注文",
+          "customer": "顧客",
+          "provider": "パートナー",
+          "flightDate": "飛行日",
+          "value": "金額",
+          "status": "ステータス",
+          "details": "詳細"
+        }
       },
       "stats": {
         "pageTitle": "マーケット統計",
@@ -549,7 +580,15 @@
         "noteInputLabel": "照合メモ",
         "notePlaceholder": "却下理由または経理メモ…",
         "approveBtn": "振込済みを確定",
-        "rejectBtn": "却下して残高戻し"
+        "rejectBtn": "却下して残高戻し",
+        "col": {
+          "code": "申請コード",
+          "partner": "パートナー",
+          "bank": "受取銀行",
+          "amount": "金額",
+          "status": "ステータス",
+          "process": "処理"
+        }
       },
       "projects": {
         "pageTitle": "顧客プロジェクト・定期契約",
@@ -595,7 +634,15 @@
         "cancelConfirmTitle": "サービス契約の解約",
         "cancelConfirmDesc": "プロジェクト {code} の「{title}」を解約しますか？次回以降の自動発注は停止されます。",
         "cancelledToast": "サービス契約を解約しました。",
-        "cancelError": "サービス契約を解約できませんでした。"
+        "cancelError": "サービス契約を解約できませんでした。",
+        "col": {
+          "project": "プロジェクト",
+          "customer": "顧客",
+          "region": "エリア",
+          "plansAndFlights": "契約 / 注文",
+          "status": "ステータス",
+          "actions": "操作"
+        }
       }
     }
   }

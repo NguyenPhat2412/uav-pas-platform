@@ -217,7 +217,7 @@ export function ProviderOnboardingScreen() {
                             accessibilityRole="button"
                             accessibilityLabel={t('mobile.provider.prevStepBtn')}
                             style={({pressed}) => [styles.iconBack, pressed && styles.pressed]}>
-                            <ArrowLeft size={20} color={colors.text}/>
+                            <ArrowLeft size={20} color={colors.text} strokeWidth={1.5}/>
                         </Pressable>
                         <Button icon={ArrowRight} style={styles.flex}
                                 label={t('mobile.provider.nextStepBtn')} onPress={() => goTo(3)}/>

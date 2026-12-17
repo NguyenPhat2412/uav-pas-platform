@@ -57,7 +57,7 @@ export function InfrastructureOverview() {
                                 <Icon size={17}/>
                             </span>
                             <span className="min-w-0 flex-1">
-                                <strong className="flex items-center gap-2 text-[13px] font-semibold text-slate-900">
+                                <strong className="flex items-center gap-2 text-[0.8125rem] font-semibold text-slate-900">
                                     <span className="truncate">{t(`adminInfra.nav.${card.key}`)}</span>
                                     {card.tone && <span className={cn('h-2 w-2 shrink-0 rounded-full', toneDotClass(card.tone))} aria-hidden="true"/>}
                                 </strong>
@@ -72,7 +72,7 @@ export function InfrastructureOverview() {
             <Panel id="runbook" title={t('adminInfra.overview.runbookTitle')} icon={Terminal}>
                 <ul className="m-0 divide-y divide-slate-100 px-4">
                     {runbook.map(item => (
-                        <li key={item} className="grid gap-1 py-2 text-xs sm:grid-cols-[200px_minmax(0,1fr)]">
+                        <li key={item} className="grid gap-1 py-2 text-xs sm:grid-cols-[12.5rem_minmax(0,1fr)]">
                             <strong className="font-semibold text-slate-800">{t(`adminInfra.overview.runbook.${item}.title`)}</strong>
                             <span className="text-slate-500">{t(`adminInfra.overview.runbook.${item}.how`)}</span>
                         </li>

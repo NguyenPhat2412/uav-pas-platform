@@ -67,7 +67,7 @@ export function ProviderDirectOrderCard({
                             {providerOrderStatusLabel(mission.providerResponseStatus)}
                         </span>
                     </div>
-                    <h3 className="m-0 mt-1 text-base font-extrabold text-slate-900">{mission.title}</h3>
+                    <h3 className="m-0 mt-1 text-base font-semibold text-slate-900">{mission.title}</h3>
                     <p className="m-0 mt-0.5 text-xs text-slate-600">
                         Khách hàng: <strong>{mission.customerName || 'Khách hàng'}</strong> · Địa điểm: {mission.locationName}
                     </p>
@@ -80,7 +80,7 @@ export function ProviderDirectOrderCard({
                     <Status value={mission.status}/>
                     {mission.quotedSubtotalVnd != null && (
                         <div className="mt-1.5">
-                            <strong className="text-base font-black text-primary">
+                            <strong className="text-base font-semibold text-primary">
                                 {formatVndCompact(mission.quotedSubtotalVnd)}
                             </strong>
                             {mission.bookingUnits != null && (

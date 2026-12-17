@@ -101,8 +101,8 @@ export function Metadata({items}: { items: [string, ReactNode][] }) {
         <dl className="m-0 grid grid-cols-2 content-start self-start gap-x-5 gap-y-3 border-y border-border/70 py-3.5 sm:grid-cols-3">
             {items.map(([label, value]) => (
                 <div key={label} className="min-w-0">
-                    <dt className="text-[11px] font-medium text-slate-500">{label}</dt>
-                    <dd className="m-0 mt-0.5 break-words text-[13px] font-semibold text-slate-900">{value ?? '—'}</dd>
+                    <dt className="text-[0.6875rem] font-medium text-slate-500">{label}</dt>
+                    <dd className="m-0 mt-0.5 break-words text-[0.8125rem] font-semibold text-slate-900">{value ?? '—'}</dd>
                 </div>
             ))}
         </dl>

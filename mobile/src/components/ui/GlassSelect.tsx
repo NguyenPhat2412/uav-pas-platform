@@ -194,7 +194,7 @@ export function GlassSelectField<T extends string>({
                         {current?.badge && inlineBadge ? (
                             <Badge label={current.badge} background={colors.primaryLight} color={colors.primary}/>
                         ) : null}
-                        <ChevronDown size={18} color={colors.slate}/>
+                        <ChevronDown size={18} color={colors.slate} strokeWidth={1.5}/>
                     </View>
                 </GlassSurface>
             </Pressable>
@@ -221,7 +221,7 @@ export function GlassSelectField<T extends string>({
                                     accessibilityRole="button"
                                     accessibilityLabel={t('common.close')}
                                     style={styles.closeBtn}>
-                                    <X size={18} color={colors.slateDark}/>
+                                    <X size={18} color={colors.slateDark} strokeWidth={1.5}/>
                                 </Pressable>
                             </View>
                             <ScrollView contentContainerStyle={styles.sheetScroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     iconBubbleSelected: {backgroundColor: colors.primaryLight},
     optionTitle: {flex: 1, fontSize: font.small, fontWeight: '600', color: colors.text},
     optionTitleBento: {fontSize: font.small, fontWeight: '600', color: colors.text},
-    optionTitleSelected: {color: colors.primary, fontWeight: '700'},
+    optionTitleSelected: {color: colors.primary, fontWeight: '600'},
     triggerGlass: {borderRadius: radius.control, paddingHorizontal: 11, paddingVertical: 9, borderWidth: 1},
     triggerRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     triggerBody: {flex: 1, gap: spacing.xs},

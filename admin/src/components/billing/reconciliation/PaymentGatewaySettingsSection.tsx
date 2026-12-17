@@ -116,7 +116,7 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
                 </div>
             </header>
 
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_200px]">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_12.5rem]">
                 <div className="flex flex-col gap-3.5">
                     <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                         <Select id="gateway-bank-preset" label="Ngân hàng NAPAS" optional
@@ -195,8 +195,8 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
                         <div className="grid gap-2 sm:grid-cols-2">
                             <div className="flex items-center justify-between gap-2 rounded-control border border-slate-200 bg-white px-2.5 py-1.5">
                                 <div className="min-w-0">
-                                    <span className="block text-[10.5px] font-bold text-slate-500">SePay Banking Webhook</span>
-                                    <code className="block truncate text-[11.5px] text-slate-800">{config.sepayWebhookPath}</code>
+                                    <span className="block text-[0.6562rem] font-bold text-slate-500">SePay Banking Webhook</span>
+                                    <code className="block truncate text-[0.7188rem] text-slate-800">{config.sepayWebhookPath}</code>
                                 </div>
                                 <Button type="button" variant="ghost" size="sm" onClick={() => void copyEndpoint(config.sepayWebhookPath, 'SePay Webhook')}
                                         aria-label="Sao chép URL SePay Webhook" className="h-7 w-7 shrink-0 p-0 text-slate-500 hover:text-primary">
@@ -205,8 +205,8 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
                             </div>
                             <div className="flex items-center justify-between gap-2 rounded-control border border-slate-200 bg-white px-2.5 py-1.5">
                                 <div className="min-w-0">
-                                    <span className="block text-[10.5px] font-bold text-slate-500">Payment Provider HMAC IPN</span>
-                                    <code className="block truncate text-[11.5px] text-slate-800">{config.ipnWebhookPath}</code>
+                                    <span className="block text-[0.6562rem] font-bold text-slate-500">Payment Provider HMAC IPN</span>
+                                    <code className="block truncate text-[0.7188rem] text-slate-800">{config.ipnWebhookPath}</code>
                                 </div>
                                 <Button type="button" variant="ghost" size="sm" onClick={() => void copyEndpoint(config.ipnWebhookPath, 'HMAC IPN')}
                                         aria-label="Sao chép URL HMAC IPN" className="h-7 w-7 shrink-0 p-0 text-slate-500 hover:text-primary">
@@ -225,10 +225,10 @@ function GatewayForm({config, onSaved}: { config: PaymentGatewayConfig; onSaved?
                     ) : (
                         <div className="flex h-40 w-40 flex-col items-center justify-center gap-1.5 rounded-control border border-dashed border-slate-300 bg-white p-3 text-slate-400">
                             <QrCode size={28}/>
-                            <span className="text-[11px] leading-snug">Lưu BIN + Số TK + Chủ TK để xem trước mã VietQR</span>
+                            <span className="text-[0.6875rem] leading-snug">Lưu BIN + Số TK + Chủ TK để xem trước mã VietQR</span>
                         </div>
                     )}
-                    <span className="text-[11px] font-semibold text-slate-600">
+                    <span className="text-[0.6875rem] font-semibold text-slate-600">
                         {config.bankTransferConfigured ? `${config.bankName || config.bankBin} · ${config.accountNumber}` : 'Xem trước QR mẫu 100.000 ₫'}
                     </span>
                 </div>

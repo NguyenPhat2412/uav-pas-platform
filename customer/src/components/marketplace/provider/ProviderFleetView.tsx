@@ -4,7 +4,17 @@ import {useState} from 'react';
 import Link from 'next/link';
 import {Cpu, Plane, Plus} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
-import {ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
+import {
+    ModalDialog,
+    OptionalMark,
+    RequiredMark,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {useMyProviderFleet, useMyProviderProfile, useProviderFleetActions} from '@/hooks/useMarketplace';
 import {EQUIPMENT_CATEGORY_OPTIONS, extractActionableError, initialEquipmentForm, initialUavForm} from '@/forms/marketplace-forms';
@@ -93,7 +103,7 @@ export default function ProviderFleetView() {
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                         <section className="overflow-hidden rounded-panel border border-slate-200 bg-white">
                             <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
-                                <h2 className="m-0 flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                                <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-slate-900">
                                     <Plane size={16} className="text-primary" aria-hidden="true"/>
                                     Tàu bay UAV ({uavs.length})
                                 </h2>
@@ -105,36 +115,38 @@ export default function ProviderFleetView() {
                             {uavs.length === 0 ? (
                                 <p className="m-0 p-4 text-xs text-slate-500">Chưa có tàu bay UAV nào được đăng ký.</p>
                             ) : (
-                                <div className="max-h-[calc(100dvh-260px)] overflow-auto">
-                                    <table className="w-full border-collapse text-left text-xs">
-                                        <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] text-slate-500">
-                                            <tr>
-                                                <th className="px-3.5 py-2 font-bold">Model</th>
-                                                <th className="px-3.5 py-2 font-bold">Số Serial</th>
-                                                <th className="px-3.5 py-2 font-bold">Hãng</th>
-                                                <th className="px-3.5 py-2 text-right font-bold">Trạng thái</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100">
-                                            {uavs.map(uav => (
-                                                <tr key={uav.id} className="hover:bg-slate-50/70">
-                                                    <td className="px-3.5 py-2 font-bold text-slate-900">{uav.model}</td>
-                                                    <td className="px-3.5 py-2 font-mono text-slate-600">{uav.serialNumber}</td>
-                                                    <td className="px-3.5 py-2 text-slate-500">{uav.manufacturer}</td>
-                                                    <td className="px-3.5 py-2 text-right">
-                                                        <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-800">{displayLabel(uav.status)}</span>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <SystemTable
+                                    label="Tàu bay UAV"
+                                    maxHeightClass="max-h-[calc(100dvh-16.25rem)]"
+                                    className="rounded-none border-0"
+                                >
+                                    <SystemTableHead>
+                                        <tr>
+                                            <SystemTableTh>Model</SystemTableTh>
+                                            <SystemTableTh>Số Serial</SystemTableTh>
+                                            <SystemTableTh>Hãng</SystemTableTh>
+                                            <SystemTableTh align="right">Trạng thái</SystemTableTh>
+                                        </tr>
+                                    </SystemTableHead>
+                                    <SystemTableBody>
+                                        {uavs.map(uav => (
+                                            <SystemTableRow key={uav.id}>
+                                                <SystemTableTd className="font-bold text-slate-900">{uav.model}</SystemTableTd>
+                                                <SystemTableTd className="font-mono text-slate-600">{uav.serialNumber}</SystemTableTd>
+                                                <SystemTableTd className="text-slate-500">{uav.manufacturer}</SystemTableTd>
+                                                <SystemTableTd align="right">
+                                                    <span className="rounded-badge border border-slate-200 bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-bold text-slate-800">{displayLabel(uav.status)}</span>
+                                                </SystemTableTd>
+                                            </SystemTableRow>
+                                        ))}
+                                    </SystemTableBody>
+                                </SystemTable>
                             )}
                         </section>
 
                         <section className="overflow-hidden rounded-panel border border-slate-200 bg-white">
                             <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
-                                <h2 className="m-0 flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                                <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-slate-900">
                                     <Cpu size={16} className="text-slate-700" aria-hidden="true"/>
                                     Cảm biến & Thiết bị ({equipment.length})
                                 </h2>
@@ -146,26 +158,28 @@ export default function ProviderFleetView() {
                             {equipment.length === 0 ? (
                                 <p className="m-0 p-4 text-xs text-slate-500">Chưa có thiết bị hoặc phụ kiện nào.</p>
                             ) : (
-                                <div className="max-h-[calc(100dvh-260px)] overflow-auto">
-                                    <table className="w-full border-collapse text-left text-xs">
-                                        <thead className="sticky top-0 z-10 border-b border-border bg-slate-50 text-[11px] text-slate-500">
-                                            <tr>
-                                                <th className="px-3.5 py-2 font-bold">Thiết bị</th>
-                                                <th className="px-3.5 py-2 font-bold">Nhóm</th>
-                                                <th className="px-3.5 py-2 text-right font-bold">Khả dụng</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100">
-                                            {equipment.map(eq => (
-                                                <tr key={eq.id} className="hover:bg-slate-50/70">
-                                                    <td className="px-3.5 py-2 font-bold text-slate-900">{eq.name}</td>
-                                                    <td className="px-3.5 py-2 text-slate-500">{EQUIPMENT_CATEGORY_OPTIONS.find(c => c.value === eq.type)?.label ?? eq.type}</td>
-                                                    <td className="px-3.5 py-2 text-right font-semibold tabular-nums text-slate-700">{eq.availableQuantity}/{eq.quantity}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <SystemTable
+                                    label="Cảm biến & Thiết bị"
+                                    maxHeightClass="max-h-[calc(100dvh-16.25rem)]"
+                                    className="rounded-none border-0"
+                                >
+                                    <SystemTableHead>
+                                        <tr>
+                                            <SystemTableTh>Thiết bị</SystemTableTh>
+                                            <SystemTableTh>Nhóm</SystemTableTh>
+                                            <SystemTableTh align="right">Khả dụng</SystemTableTh>
+                                        </tr>
+                                    </SystemTableHead>
+                                    <SystemTableBody>
+                                        {equipment.map(eq => (
+                                            <SystemTableRow key={eq.id}>
+                                                <SystemTableTd className="font-bold text-slate-900">{eq.name}</SystemTableTd>
+                                                <SystemTableTd className="text-slate-500">{EQUIPMENT_CATEGORY_OPTIONS.find(c => c.value === eq.type)?.label ?? eq.type}</SystemTableTd>
+                                                <SystemTableTd align="right" className="font-semibold tabular-nums">{eq.availableQuantity}/{eq.quantity}</SystemTableTd>
+                                            </SystemTableRow>
+                                        ))}
+                                    </SystemTableBody>
+                                </SystemTable>
                             )}
                         </section>
                     </div>

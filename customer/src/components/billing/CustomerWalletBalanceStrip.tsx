@@ -23,7 +23,7 @@ function WalletBalanceContent() {
                 <span className="inline-flex items-center gap-1.5 font-bold text-slate-700">
                     <Wallet size={14} className="text-primary" aria-hidden="true"/>
                     Số dư ví khả dụng:
-                    <strong className="text-sm font-extrabold tabular-nums text-slate-900">
+                    <strong className="text-sm font-semibold tabular-nums text-slate-900">
                         {formatCurrency(Number(wallet.availableBalanceVnd ?? 0))}
                     </strong>
                 </span>

@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {BadgeCheck, Clock, FileEdit, Layers, PauseCircle, Search, ShieldCheck, Store, XCircle} from 'lucide-react';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableTh} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -77,13 +78,15 @@ export function AdminMarketplaceProviders() {
             rawNote: noteById[provider.id] ?? provider.reviewNote ?? undefined,
         });
         if (!checked.ok) {
-            setRowError({
-                id: provider.id,
-                text:
-                    checked.code === 'INVALID_FEE_RATE'
-                        ? t('adminCommerce.marketplace.providers.errInvalidFee')
-                        : t('adminCommerce.marketplace.providers.errNoteRequired'),
-            });
+            const msg =
+                checked.code === 'INVALID_FEE_RATE'
+                    ? t('adminCommerce.marketplace.providers.errInvalidFee')
+                    : t('adminCommerce.marketplace.providers.errNoteRequired');
+            if (selectedProviderId === provider.id) {
+                setRowError({id: provider.id, text: msg});
+            } else {
+                toast.error(msg);
+            }
             return;
         }
         moderate.mutate(
@@ -92,11 +95,14 @@ export function AdminMarketplaceProviders() {
                 onSuccess: () => {
                     toast.success(t('adminCommerce.marketplace.providers.moderatedToast', {name: provider.displayName}));
                 },
-                onError: err =>
-                    setRowError({
-                        id: provider.id,
-                        text: toUserFacingAdminError(err, t('adminCommerce.marketplace.providers.updateError')),
-                    }),
+                onError: err => {
+                    const msg = toUserFacingAdminError(err, t('adminCommerce.marketplace.providers.updateError'));
+                    if (selectedProviderId === provider.id) {
+                        setRowError({id: provider.id, text: msg});
+                    } else {
+                        toast.error(msg);
+                    }
+                },
             },
         );
     };
@@ -175,42 +181,44 @@ export function AdminMarketplaceProviders() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`relative max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            <table className="w-full min-w-[820px] border-collapse bg-transparent text-left text-[13px]">
-                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                    <tr>
-                                        <th className="py-2.5 pr-3 pl-1">Đối tác</th>
-                                        <th className="px-3 py-2.5">Loại</th>
-                                        <th className="px-3 py-2.5">Trạng thái</th>
-                                        <th className="px-3 py-2.5">Hồ sơ</th>
-                                        <th className="px-3 py-2.5">Chiết khấu</th>
-                                        <th className="py-2.5 pr-1 pl-3 text-right">Thao tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {providers.map(p => (
-                                        <ProviderModerationRow
-                                            key={p.id}
-                                            provider={p}
-                                            defaultFeePct={configuredDefaultFeePct}
-                                            noteValue={noteById[p.id] ?? p.reviewNote ?? ''}
-                                            feeValue={
-                                                feePctById[p.id] ??
-                                                (p.commissionRateOverride != null ? String(Number(p.commissionRateOverride) * 100) : '')
-                                            }
-                                            canModerate={canModerate}
-                                            isPending={moderate.isPending}
-                                            error={rowError?.id === p.id && selectedProviderId !== p.id ? rowError.text : undefined}
-                                            onNoteChange={val => setNoteById(s => ({...s, [p.id]: val}))}
-                                            onFeeChange={val => setFeePctById(s => ({...s, [p.id]: val}))}
-                                            onInspect={() => setSelectedProviderId(p.id)}
-                                            onOpenDoc={doc => openDoc(p.id, doc)}
-                                            onModerate={nextStatus => handleModerate(p, nextStatus)}
-                                        />
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                        <SystemTable
+                            minWidthClass="min-w-[51.25rem]"
+                            maxHeightClass="max-h-[calc(100dvh-16.5625rem)]"
+                            className={`relative transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.providers.col.partner')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.providers.col.type')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.providers.col.status')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.providers.col.dossier')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.providers.col.commission')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.marketplace.providers.col.actions')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {providers.map(p => (
+                                    <ProviderModerationRow
+                                        key={p.id}
+                                        provider={p}
+                                        defaultFeePct={configuredDefaultFeePct}
+                                        noteValue={noteById[p.id] ?? p.reviewNote ?? ''}
+                                        feeValue={
+                                            feePctById[p.id] ??
+                                            (p.commissionRateOverride != null ? String(Number(p.commissionRateOverride) * 100) : '')
+                                        }
+                                        canModerate={canModerate}
+                                        isPending={moderate.isPending}
+                                        error={rowError?.id === p.id && selectedProviderId !== p.id ? rowError.text : undefined}
+                                        onNoteChange={val => setNoteById(s => ({...s, [p.id]: val}))}
+                                        onFeeChange={val => setFeePctById(s => ({...s, [p.id]: val}))}
+                                        onInspect={() => setSelectedProviderId(p.id)}
+                                        onOpenDoc={doc => openDoc(p.id, doc)}
+                                        onModerate={nextStatus => handleModerate(p, nextStatus)}
+                                    />
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     )}
                     <MarketplacePagination
                         page={page}

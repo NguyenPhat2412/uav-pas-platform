@@ -3,7 +3,7 @@ import {useMemo, useState} from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {Plus} from 'lucide-react';
-import {Button, Input, StatusBadge} from '@/components/ui';
+import {Button, Input, ModalDialog, StatusBadge} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {useUav, useUavHistory, useUavMutations} from '@/hooks/useUavs';
 import {useCollection} from '@/hooks/useCollection';
@@ -14,7 +14,7 @@ import {UavHealthAnalyticsSection} from '@/components/uav/UavHealthAnalyticsSect
 
 const UavModelViewer = dynamic(
     () => import('@/components/visuals/UavModelViewer').then(m => m.UavModelViewer),
-    {ssr: false, loading: () => <div className="h-[320px] animate-pulse rounded-panel bg-slate-100/80"/>},
+    {ssr: false, loading: () => <div className="h-[20rem] animate-pulse rounded-panel bg-slate-100/80"/>},
 );
 import {Pagination} from "@/components/data/ResourceState";
 import {UavLifecyclePanel} from "@/components/uav/UavLifecyclePanel";
@@ -125,26 +125,52 @@ export function UavPanel() {
             </div>
         },
     ];
+    const addUavAction = can('UAV_CREATE') ? (
+        <Button size="sm" leftIcon={<Plus size={15}/>} onClick={() => setOpenCreate(true)}>
+            {t('opsAssets.uav.add')}
+        </Button>
+    ) : undefined;
     return <div className="space-y-5">
-        {can('UAV_CREATE') && (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-                <Button size="sm" leftIcon={<Plus size={15}/>}
-                        onClick={() => setOpenCreate(value => !value)}>{openCreate ? t('opsAssets.uav.closeForm') : t('opsAssets.uav.add')}</Button>
-            </div>
-        )}
         <UavHealthAnalyticsSection onSelectUav={(id, nextTab) => openUav(id, nextTab)} />
-        {openCreate && can('UAV_CREATE') &&
-            <form noValidate className="space-y-4 border-y border-border bg-transparent py-4" onSubmit={async event => {
-                event.preventDefault();
-                if (create.isPending) return;
-                try {
-                    await create.mutateAsync(toUavCreatePayload(form));
-                    setForm(emptyUavCreateDraft());
-                    setOpenCreate(false);
-                    await query.refetch();
-                } catch { /* visible below */
-                }
-            }}>
+        <ModalDialog
+            open={openCreate && can('UAV_CREATE')}
+            onClose={() => setOpenCreate(false)}
+            title={t('opsAssets.uav.add')}
+            closeLabel={t('opsShared.state.close')}
+            maxWidth="lg"
+            footer={
+                <>
+                    <Button size="sm" variant="secondary" type="button" onClick={() => setOpenCreate(false)}>
+                        {t('opsAssets.uav.closeForm')}
+                    </Button>
+                    <Button
+                        size="sm"
+                        type="submit"
+                        form="uav-create-form"
+                        disabled={create.isPending || !canSubmitUavCreate(form)}
+                        isLoading={create.isPending}
+                    >
+                        {t('opsAssets.uav.create')}
+                    </Button>
+                </>
+            }
+        >
+            <form
+                id="uav-create-form"
+                noValidate
+                className="space-y-4"
+                onSubmit={async event => {
+                    event.preventDefault();
+                    if (create.isPending) return;
+                    try {
+                        await create.mutateAsync(toUavCreatePayload(form));
+                        setForm(emptyUavCreateDraft());
+                        setOpenCreate(false);
+                        await query.refetch();
+                    } catch { /* visible below */
+                    }
+                }}
+            >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="uav-model">{t('opsAssets.uav.model')}<RequiredMark/></label><Input id="uav-model" aria-required
                                                                                                  error={createFieldErrors?.model}
@@ -161,7 +187,7 @@ export function UavPanel() {
                                                                                                         ...form,
                                                                                                         serialNumber: e.target.value
                                                                                                     })}/></div>
-                    <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="uav-maker">{t('opsAssets.uav.manufacturer')}<RequiredMark/></label><Input id="uav-maker"
+                    <div className="flex flex-col gap-1.5 sm:col-span-2"><label className="text-xs font-semibold text-slate-700" htmlFor="uav-maker">{t('opsAssets.uav.manufacturer')}<RequiredMark/></label><Input id="uav-maker"
                                                                                                       aria-required
                                                                                                       error={createFieldErrors?.manufacturer}
                                                                                                       value={form.manufacturer}
@@ -170,9 +196,10 @@ export function UavPanel() {
                                                                                                           manufacturer: e.target.value
                                                                                                       })}/></div>
                 </div>
-                <div className="mt-6 flex flex-wrap justify-end"><Button size="sm" type="submit" disabled={create.isPending || !canSubmitUavCreate(form)} isLoading={create.isPending}>{t('opsAssets.uav.create')}</Button></div>
-                {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}</form>}
-        <QueryState query={query}><DataTable label={t('opsAssets.uav.tableLabel')} data={rows} columns={columns} filters={[{
+                {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}
+            </form>
+        </ModalDialog>
+        <QueryState query={query}><DataTable label={t('opsAssets.uav.tableLabel')} data={rows} columns={columns} actions={addUavAction} emptyAction={addUavAction} filters={[{
             column: 'status',
             label: t('opsAssets.uav.status'),
             options: options(rows.map(row => row.status))
@@ -202,7 +229,7 @@ export function UavPanel() {
                 {show3d ? (
                     <UavModelViewer serial={detail.data.serialNumber} model={detail.data.model} status={detail.data.status}/>
                 ) : (
-                    <div className="flex min-h-[112px] items-center justify-center rounded-panel border border-dashed border-border bg-transparent p-5 text-center text-xs text-slate-500">
+                    <div className="flex min-h-[7rem] items-center justify-center rounded-panel border border-dashed border-border bg-transparent p-5 text-center text-xs text-slate-500">
                         {t('opsAssets.uav.modelOnDemand')}
                     </div>
                 )}

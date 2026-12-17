@@ -97,12 +97,12 @@ function SlidesLesson({slides, onReachedEnd}: { slides: TrainingLessonSlide[]; o
             )}
             <View style={styles.slideNav}>
                 <Pressable onPress={() => go(index - 1)} disabled={index === 0} accessibilityRole="button" hitSlop={8} style={index === 0 && styles.disabled}>
-                    <ChevronLeft size={24} color={colors.slateDark}/>
+                    <ChevronLeft size={24} color={colors.slateDark} strokeWidth={1.5}/>
                 </Pressable>
                 <AppText variant="small">{slideCounter(index, slides.length)}</AppText>
                 <Pressable onPress={() => go(index + 1)} disabled={isLastSlide(index, slides.length)} accessibilityRole="button" hitSlop={8}
                            style={isLastSlide(index, slides.length) && styles.disabled}>
-                    <ChevronRight size={24} color={colors.slateDark}/>
+                    <ChevronRight size={24} color={colors.slateDark} strokeWidth={1.5}/>
                 </Pressable>
             </View>
         </View>
@@ -118,7 +118,7 @@ function OpenRow({icon: Icon, title, detail, url}: { icon: typeof FileText; titl
                 <AppText numberOfLines={2}>{title}</AppText>
                 {detail ? <AppText variant="caption">{detail}</AppText> : null}
             </View>
-            <ExternalLink size={16} color={colors.muted}/>
+            <ExternalLink size={16} color={colors.muted} strokeWidth={1.5}/>
         </Pressable>
     );
 }

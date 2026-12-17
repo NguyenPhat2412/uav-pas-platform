@@ -183,7 +183,7 @@ export function AuthModalPopup() {
                 if (e.target === e.currentTarget) closeModal();
             }}
         >
-            <div className="relative w-full max-w-[440px] overflow-hidden rounded-overlay border border-slate-200 bg-white text-slate-900 shadow-2xl">
+            <div className="relative w-full max-w-[27.5rem] overflow-hidden rounded-overlay border border-slate-200 bg-white text-slate-900 shadow-2xl">
                 <AuthModalTopBar view={view} onSwitchMode={switchView} onClose={closeModal}/>
 
                 <div className="p-6">

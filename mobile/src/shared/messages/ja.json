@@ -226,6 +226,12 @@
       "short": "Apple",
       "loading": "Apple ログインを読み込み中です。しばらくしてからもう一度お試しください。",
       "notConfigured": "Apple ログインは設定されていません。"
+    },
+    "portalSelect": {
+      "title": "ポータルを選択",
+      "admin": "管理ポータル (Admin)",
+      "operations": "運用ポータル (Operations)",
+      "customer": "顧客ポータル (Customer)"
     }
   },
   "dashboard": {

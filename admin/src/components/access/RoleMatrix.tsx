@@ -170,7 +170,7 @@ export function RoleMatrix({initialView = 'matrix'}: { initialView?: MatrixView 
                 <div className="min-w-0 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-panel border border-border bg-card px-3.5 py-2.5">
                         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                            <label className="relative min-w-[200px] max-w-xs flex-1">
+                            <label className="relative min-w-[12.5rem] max-w-xs flex-1">
                                 <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" aria-hidden="true"/>
                                 <span className="sr-only">{t('admin.access.matrix.search')}</span>
                                 <input
@@ -260,24 +260,24 @@ export function RoleMatrix({initialView = 'matrix'}: { initialView?: MatrixView 
                         <EmptyState title={t('admin.access.matrix.empty')}/>
                     ) : view === 'matrix' ? (
                         <div className="overflow-hidden rounded-panel border border-border bg-card">
-                            <div className="max-h-[calc(100dvh-210px)] overflow-auto" tabIndex={0} aria-label={t('admin.access.matrix.table')}>
-                                <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-xs">
+                            <div className="max-h-[calc(100dvh-13.125rem)] overflow-auto" tabIndex={0} aria-label={t('admin.access.matrix.table')}>
+                                <table className="w-full min-w-[47.5rem] border-separate border-spacing-0 text-left text-xs">
                                     <thead>
                                     <tr>
-                                        <th className="sticky left-0 top-0 z-30 min-w-[300px] border-b border-r border-border bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                        <th className="sticky left-0 top-0 z-30 min-w-[18.75rem] border-b border-r border-border bg-slate-50 px-4 py-3 text-[0.6875rem] font-bold uppercase tracking-wide text-slate-500">
                                             Quyền chức năng &amp; mô tả
                                         </th>
                                         {roles.map(r => {
                                             const meta = ROLE_META[r.role];
                                             const count = countRoleGranted(r.role);
                                             return (
-                                                <th key={r.role} className="sticky top-0 z-20 min-w-[140px] border-b border-border bg-slate-50 px-3 py-2.5 text-center align-top">
+                                                <th key={r.role} className="sticky top-0 z-20 min-w-[8.75rem] border-b border-border bg-slate-50 px-3 py-2.5 text-center align-top">
                                                     <span className="inline-flex items-center justify-center gap-1 text-xs font-bold text-slate-900">
                                                         {meta?.locked && <Lock size={12} className="text-primary" aria-hidden="true"/>}
                                                         {meta?.label ?? displayLabel(r.role)}
                                                     </span>
-                                                    <span className="mt-0.5 block text-[11px] font-normal text-slate-500">{meta?.scope ?? 'Vai trò'}</span>
-                                                    <span className="mt-0.5 block text-[11px] font-semibold tabular-nums text-slate-700">{count} quyền</span>
+                                                    <span className="mt-0.5 block text-[0.6875rem] font-normal text-slate-500">{meta?.scope ?? 'Vai trò'}</span>
+                                                    <span className="mt-0.5 block text-[0.6875rem] font-semibold tabular-nums text-slate-700">{count} quyền</span>
                                                 </th>
                                             );
                                         })}
@@ -293,11 +293,11 @@ export function RoleMatrix({initialView = 'matrix'}: { initialView?: MatrixView 
                                                         <button
                                                             type="button"
                                                             onClick={() => setCollapsed(prev => ({...prev, [meta.key]: !prev[meta.key]}))}
-                                                            className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#ab2523]"
+                                                            className="inline-flex cursor-pointer items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wide text-[#ab2523]"
                                                         >
                                                             {isFolded ? <ChevronRight size={14} aria-hidden="true"/> : <ChevronDown size={14} aria-hidden="true"/>}
                                                             <span>{meta.title}</span>
-                                                            <span className="ml-1 rounded-badge bg-[#fdf2f2] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#ab2523]">
+                                                            <span className="ml-1 rounded-badge bg-[#fdf2f2] px-1.5 py-0.5 text-[0.625rem] font-bold tabular-nums text-[#ab2523]">
                                                                 {items.length} quyền
                                                             </span>
                                                         </button>
@@ -316,7 +316,7 @@ export function RoleMatrix({initialView = 'matrix'}: { initialView?: MatrixView 
                                                                     className="inline-flex cursor-pointer items-center gap-1.5 disabled:cursor-not-allowed"
                                                                 >
                                                                     <MatrixCheckbox state={state} locked={locked}/>
-                                                                    <span className="text-[11px] font-semibold tabular-nums text-slate-600">
+                                                                    <span className="text-[0.6875rem] font-semibold tabular-nums text-slate-600">
                                                                         {grantedInGroup}/{items.length}
                                                                     </span>
                                                                 </button>
@@ -331,11 +331,11 @@ export function RoleMatrix({initialView = 'matrix'}: { initialView?: MatrixView 
                                                             <td className="sticky left-0 z-10 border-b border-border/60 border-r border-r-border/60 bg-white px-4 py-2.5 group-hover:bg-slate-50/70">
                                                                 <div className="flex items-center justify-between gap-2">
                                                                     <strong className="font-semibold text-slate-900">{permissionLabel(p.code, p.description)}</strong>
-                                                                    <span className="shrink-0 rounded-badge border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                                                                    <span className="shrink-0 rounded-badge border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[0.625rem] font-medium text-slate-500">
                                                                         {meta.scope}
                                                                     </span>
                                                                 </div>
-                                                                {desc && <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{desc}</span>}
+                                                                {desc && <span className="mt-0.5 block text-[0.6875rem] leading-snug text-slate-500">{desc}</span>}
                                                             </td>
                                                             {roles.map(r => {
                                                                 const locked = Boolean(ROLE_META[r.role]?.locked);

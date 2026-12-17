@@ -191,7 +191,7 @@ describe('UavPanel branch coverage', () => {
         expect(screen.queryByTestId('uav-3d')).toBeNull();
 
         // Open create form -> shows generic ErrorNotice (no field errors)
-        fireEvent.click(screen.getByText('opsAssets.uav.add'));
+        fireEvent.click(screen.getAllByText('opsAssets.uav.add')[0]);
         expect(screen.getByRole('alert')).toBeTruthy();
 
         // Select unknown UAV id (99) via health analytics -> slug falls back to '99' when detail.data is absent

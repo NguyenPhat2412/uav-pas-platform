@@ -82,14 +82,14 @@ function ProviderForm({settings}: { settings: WeatherProviderSettings }) {
                        aria-invalid={Boolean(fieldErrors?.apiKey)} className={cn(field, 'font-mono', fieldErrors?.apiKey && 'border-danger')}/>
                 {fieldErrors?.apiKey
                     ? <span className="mt-1 block text-xs font-normal text-danger">{fieldErrors.apiKey}</span>
-                    : <span className="mt-1 block truncate text-[11px] font-normal text-muted">
+                    : <span className="mt-1 block truncate text-[0.6875rem] font-normal text-muted">
                         {settings.apiKeyConfigured ? t('weather.provider.keyStored') : t('weather.provider.keyMissing')}</span>}
             </label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-slate-900/[0.03] px-3.5 py-2.5">
             <div className="min-w-0">
                 <p className="m-0 text-xs font-semibold text-foreground">{t('weather.provider.block')}</p>
-                <p className="m-0 text-[11px] text-muted">{t('weather.provider.blockHint')}</p>
+                <p className="m-0 text-[0.6875rem] text-muted">{t('weather.provider.blockHint')}</p>
             </div>
             <Switch checked={draft.enforcePreflightBlock} onCheckedChange={next => set({enforcePreflightBlock: next})} aria-label={t('weather.provider.block')}/>
         </div>

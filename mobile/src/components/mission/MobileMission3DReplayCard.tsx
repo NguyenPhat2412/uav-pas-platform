@@ -133,8 +133,8 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
                 <View style={styles.chartBox}>
                     <Svg width="100%" height={chartH} viewBox={`0 0 ${chartW} ${chartH}`}>
                         <Line x1={8} y1={chartH - 8} x2={chartW - 8} y2={chartH - 8} stroke={colors.border} strokeWidth={1}/>
-                        <Polyline points={terrainPoints} fill="none" stroke={colors.warning} strokeWidth={2}/>
-                        <Polyline points={flightPoints} fill="none" stroke={colors.primary} strokeWidth={2.5}/>
+                        <Polyline points={terrainPoints} fill="none" stroke={colors.warning} strokeWidth={1.5}/>
+                        <Polyline points={flightPoints} fill="none" stroke={colors.primary} strokeWidth={1.5}/>
                         <Line x1={cursorX} y1={6} x2={cursorX} y2={chartH - 8} stroke={colors.slateDark} strokeWidth={1} strokeDasharray="3,3"/>
                         <Circle cx={cursorX} cy={Math.max(6, Math.min(chartH - 6, cursorY))} r={5} fill={colors.primary} stroke={colors.white} strokeWidth={1.5}/>
                     </Svg>
@@ -184,7 +184,7 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
 
                 <View style={styles.speedRow}>
                     <View style={styles.speedLabel}>
-                        <Compass size={14} color={colors.slate}/>
+                        <Compass size={14} color={colors.slate} strokeWidth={1.5}/>
                         <AppText variant="caption">
                             {safeIdx + 1}/{samples.length}
                         </AppText>
@@ -206,7 +206,7 @@ export function MobileMission3DReplayCard({missionId, portal}: Props) {
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     kpiRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     kpiItem: {
         flex: 1,

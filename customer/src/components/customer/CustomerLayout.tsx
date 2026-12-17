@@ -108,7 +108,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
                                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-primary/10 p-1">
                                         <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={20} height={20} className="h-5 w-5 object-contain"/>
                                     </span>
-                                    <span className="text-[14px] font-semibold tracking-tight text-foreground">UAV PAS</span>
+                                    <span className="text-[0.875rem] font-semibold tracking-tight text-foreground">UAV PAS</span>
                                 </Link>
                             </div>
 
@@ -123,7 +123,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
                                             href={item.href}
                                             aria-current={active ? 'page' : undefined}
                                             className={cn(
-                                                'relative inline-flex shrink-0 items-center rounded-control px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors',
+                                                'relative inline-flex shrink-0 items-center rounded-control px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors',
                                                 active
                                                     ? 'bg-slate-900/[0.06] font-semibold text-foreground'
                                                     : 'text-slate-600 hover:bg-slate-900/[0.04] hover:text-foreground',
@@ -133,7 +133,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
                                             {active && (
                                                 <span
                                                     aria-hidden="true"
-                                                    className="absolute inset-x-2.5 -bottom-[11px] h-[2px] rounded-full bg-primary"
+                                                    className="absolute inset-x-2.5 -bottom-[0.6875rem] h-[2px] rounded-full bg-primary"
                                                 />
                                             )}
                                         </Link>

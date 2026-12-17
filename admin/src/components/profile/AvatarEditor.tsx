@@ -106,7 +106,7 @@ export function AvatarEditor({name, variant = 'card'}: { name: string; variant?:
         <Card className="rounded-none bg-white" aria-labelledby="avatar-editor-title">
             <CardHeader className="flex-row items-center gap-2 space-y-0">
                 <ImagePlus size={17} className="text-primary" aria-hidden="true"/>
-                <CardTitle id="avatar-editor-title" className="text-[15px] font-bold text-slate-900">
+                <CardTitle id="avatar-editor-title" className="text-[0.9375rem] font-bold text-slate-900">
                     {t('avatar.title')}
                 </CardTitle>
             </CardHeader>

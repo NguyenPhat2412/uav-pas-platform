@@ -85,7 +85,7 @@ export function MobileSupportContactCard() {
             {zaloPhone ? (
                 <View style={styles.channelRow}>
                     <View style={[styles.iconBox, styles.iconBoxPrimary]}>
-                        <MessageCircle size={18} color={colors.primary}/>
+                        <MessageCircle size={18} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                     <View style={styles.channelInfo}>
                         <AppText variant="caption">{t('mobile.support.zaloLabel')}</AppText>
@@ -93,7 +93,7 @@ export function MobileSupportContactCard() {
                     </View>
                     <Pressable onPress={handleOpenZalo} accessibilityRole="button" accessibilityLabel={t('mobile.support.chatZalo')}
                                style={({pressed}) => [styles.actionPill, styles.actionPrimary, pressed && styles.pressed]}>
-                        <MessageCircle size={14} color={colors.white}/>
+                        <MessageCircle size={14} color={colors.white} strokeWidth={1.5}/>
                         <ScaledText style={styles.actionPrimaryText}>{t('mobile.support.chatZalo')}</ScaledText>
                     </Pressable>
                 </View>
@@ -102,7 +102,7 @@ export function MobileSupportContactCard() {
             {hotline ? (
                 <View style={styles.channelRow}>
                     <View style={[styles.iconBox, styles.iconBoxPrimary]}>
-                        <PhoneCall size={18} color={colors.primary}/>
+                        <PhoneCall size={18} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                     <View style={styles.channelInfo}>
                         <AppText variant="caption">{t('mobile.support.hotlineLabel')}</AppText>
@@ -110,7 +110,7 @@ export function MobileSupportContactCard() {
                     </View>
                     <Pressable onPress={handleCallHotline} accessibilityRole="button" accessibilityLabel={t('mobile.support.callNow')}
                                style={({pressed}) => [styles.actionPill, styles.actionSecondary, pressed && styles.pressed]}>
-                        <PhoneCall size={14} color={colors.primary}/>
+                        <PhoneCall size={14} color={colors.primary} strokeWidth={1.5}/>
                         <ScaledText style={styles.actionSecondaryText}>{t('mobile.support.callNow')}</ScaledText>
                     </Pressable>
                 </View>
@@ -119,7 +119,7 @@ export function MobileSupportContactCard() {
             {email ? (
                 <View style={styles.channelRow}>
                     <View style={styles.iconBox}>
-                        <Mail size={18} color={colors.slateDark}/>
+                        <Mail size={18} color={colors.slateDark} strokeWidth={1.5}/>
                     </View>
                     <View style={styles.channelInfo}>
                         <AppText variant="caption">{t('mobile.support.emailLabel')}</AppText>
@@ -127,7 +127,7 @@ export function MobileSupportContactCard() {
                     </View>
                     <Pressable onPress={handleSendEmail} accessibilityRole="button" accessibilityLabel={t('mobile.support.sendEmail')}
                                style={({pressed}) => [styles.actionPill, styles.actionSecondary, pressed && styles.pressed]}>
-                        <Mail size={14} color={colors.primary}/>
+                        <Mail size={14} color={colors.primary} strokeWidth={1.5}/>
                         <ScaledText style={styles.actionSecondaryText}>{t('mobile.support.sendEmail')}</ScaledText>
                     </Pressable>
                 </View>
@@ -136,7 +136,7 @@ export function MobileSupportContactCard() {
             {address ? (
                 <View style={styles.channelRow}>
                     <View style={styles.iconBox}>
-                        <MapPin size={18} color={colors.slateDark}/>
+                        <MapPin size={18} color={colors.slateDark} strokeWidth={1.5}/>
                     </View>
                     <View style={styles.channelInfo}>
                         <AppText variant="caption">{t('mobile.support.addressLabel')}</AppText>
@@ -167,8 +167,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.control, borderWidth: 1,
     },
     actionPrimary: {backgroundColor: colors.primary, borderColor: colors.primary},
-    actionPrimaryText: {fontSize: font.caption, fontWeight: '700', color: colors.white},
+    actionPrimaryText: {fontSize: font.caption, fontWeight: '600', color: colors.white},
     actionSecondary: {backgroundColor: colors.primaryLight, borderColor: colors.primary},
-    actionSecondaryText: {fontSize: font.caption, fontWeight: '700', color: colors.primary},
+    actionSecondaryText: {fontSize: font.caption, fontWeight: '600', color: colors.primary},
     pressed: {opacity: 0.75},
 });

@@ -41,7 +41,7 @@ import {useMyQuota} from '@/hooks/useUserQuota';
 import {OPERATIONS_RECENT_PAGES_KEY, rememberRecentPage} from '@/lib/recent-pages';
 import {hasPlanAccess, type RequiredPlanTier} from '@/utils/plan-entitlement';
 
-// Cấu hình routes của Sidebar Điều hành (bao gồm /sar-cockpit [key: 'sar'], /notifications, v.v.)
+// Cấu hình routes của Sidebar Điều hành (bao gồm /provider/listings, /notifications, v.v.)
 // được tách riêng và quản lý tập trung tại `@/config/sidebar-routes.ts`.
 const nav = OPERATIONS_SIDEBAR_ROUTES;
 const navGroups = OPERATIONS_SIDEBAR_GROUPS;
@@ -97,7 +97,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
         return (
             <span
                 title={t('planGate.crownLabel', {plan: requiredPlan})}
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-800"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-badge border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-amber-800"
             >
                 <Crown size={11} className="fill-amber-400 text-amber-600" aria-hidden="true"/>
                 <span>{requiredPlan === 'ENTERPRISE' ? 'ENT' : 'PRO'}</span>

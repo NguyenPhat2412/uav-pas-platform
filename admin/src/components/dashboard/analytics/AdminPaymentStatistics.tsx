@@ -2,7 +2,19 @@
 
 import Link from 'next/link';
 import {AlertTriangle, ArrowRight} from 'lucide-react';
-import {Badge, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
+import {
+    Badge,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {BarList, ColumnChart, Delta, Legend, SegmentBar, seriesColors} from '@/components/dashboard/analytics/AdminCharts';
 import {useAdminPaymentStatistics} from '@/hooks/useAdminDashboard';
@@ -170,7 +182,7 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
                     {review.pendingCount === 0 && review.refundedCount === 0 ? (
                         <p className="text-sm text-primary/70">{t(`${P}.noReview`)}</p>
                     ) : (
-                        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[13px]">
+                        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[0.8125rem]">
                             <Stat term={t(`${P}.review.pending`)} value={`${review.pendingCount} · ${vnd(review.pendingAmount)}`} strong />
                             <Stat term={t(`${P}.review.refunded`)} value={`${review.refundedCount} · ${vnd(review.refundedAmount)}`} />
                             <Stat term={t(`${P}.review.mismatch`)} value={String(review.mismatchCount)} />
@@ -180,32 +192,31 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
                 </Panel>
 
                 <Panel title={t(`${P}.topTitle`)} wide>
-                    {data.topCustomers.length === 0 ? (
-                        <p className="text-sm text-primary/70">{t(`${P}.empty`)}</p>
-                    ) : (
-                        <div className="max-h-[360px] overflow-auto">
-                            <table className="w-full min-w-[420px] text-left text-[13px]">
-                                <thead className="sticky top-0 z-10 bg-card text-xs text-muted">
-                                    <tr className="border-b border-border">
-                                        <th className="py-2 font-semibold">{t(`${P}.col.customer`)}</th>
-                                        <th className="py-2 text-right font-semibold">{t(`${P}.col.count`)}</th>
-                                        <th className="py-2 text-right font-semibold">{t(`${P}.col.paid`)}</th>
-                                        <th className="py-2 text-right font-semibold">{t(`${P}.col.outstanding`)}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {data.topCustomers.map(c => (
-                                        <tr key={c.userId} className="border-b border-border/60 last:border-0">
-                                            <td className="py-2 font-medium text-foreground">{c.name}</td>
-                                            <td className="py-2 text-right tabular-nums text-muted">{c.paidCount}</td>
-                                            <td className="py-2 text-right font-semibold tabular-nums text-foreground">{vnd(c.paid)}</td>
-                                            <td className="py-2 text-right tabular-nums text-muted">{c.outstanding > 0 ? vnd(c.outstanding) : '—'}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                    <SystemTable
+                        minWidthClass="min-w-[26.25rem]"
+                        maxHeightClass="max-h-[22.5rem]"
+                        isEmpty={data.topCustomers.length === 0}
+                        empty={<p className="text-sm text-primary/70">{t(`${P}.empty`)}</p>}
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>{t(`${P}.col.customer`)}</SystemTableTh>
+                                <SystemTableTh align="right">{t(`${P}.col.count`)}</SystemTableTh>
+                                <SystemTableTh align="right">{t(`${P}.col.paid`)}</SystemTableTh>
+                                <SystemTableTh align="right">{t(`${P}.col.outstanding`)}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {data.topCustomers.map(c => (
+                                <SystemTableRow key={c.userId}>
+                                    <SystemTableTd className="font-medium text-foreground">{c.name}</SystemTableTd>
+                                    <SystemTableTd align="right" className="tabular-nums text-muted">{c.paidCount}</SystemTableTd>
+                                    <SystemTableTd align="right" className="font-semibold tabular-nums text-foreground">{vnd(c.paid)}</SystemTableTd>
+                                    <SystemTableTd align="right" className="tabular-nums text-muted">{c.outstanding > 0 ? vnd(c.outstanding) : '—'}</SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
                 </Panel>
             </div>
             <p className="m-0 px-1 text-xs leading-relaxed text-muted">{t(`${P}.definitions`)}</p>
@@ -217,7 +228,7 @@ function Panel({title, aside, wide, children}: {title: string; aside?: React.Rea
     return (
         <Card className={`min-w-0 rounded-panel border border-border bg-card${wide ? ' col-span-full' : ''}`}>
             <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-                <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">{title}</CardTitle>
+                <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">{title}</CardTitle>
                 {aside}
             </CardHeader>
             <CardContent className="p-5">{children}</CardContent>

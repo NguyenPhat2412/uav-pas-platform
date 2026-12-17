@@ -233,7 +233,7 @@ function FlightMap({mission, fix, sim, center}: { mission: Mission; fix: UavTele
 
     if (!center) return <p className="m-0 rounded-panel border border-dashed border-border px-4 py-8 text-center text-sm text-muted">{t('missionMonitor.noLocation')}</p>;
     return (
-        <div className="relative isolate h-[360px] overflow-hidden rounded-panel border border-border">
+        <div className="relative isolate h-[22.5rem] overflow-hidden rounded-panel border border-border">
             <MapLayerToolbar
                 variant="overlay"
                 basemap={basemap}
@@ -248,7 +248,7 @@ function FlightMap({mission, fix, sim, center}: { mission: Mission; fix: UavTele
 function Stat({icon, label, value, hint, tone}: { icon: React.ReactNode; label: string; value: string; hint?: string; tone?: string }) {
     return <div className="rounded-panel border border-border bg-background p-3.5">
         <dt className="flex items-center gap-1.5 text-xs text-muted"><span className="text-slate-400" aria-hidden="true">{icon}</span>{label}</dt>
-        <dd className={cn('m-0 mt-1 text-xl font-extrabold tabular-nums', tone ?? 'text-foreground')}>{value}</dd>
+        <dd className={cn('m-0 mt-1 text-xl font-semibold tabular-nums', tone ?? 'text-foreground')}>{value}</dd>
         {hint && <dd className="m-0 mt-0.5 text-xs text-muted">{hint}</dd>}
     </div>;
 }

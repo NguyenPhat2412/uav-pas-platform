@@ -52,10 +52,10 @@ export function SmartDispatchCard({
 
     return (
         <Card className="min-w-0">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 px-5 py-4 md:px-6">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
                 <div className="min-w-0">
-                    <CardTitle className="inline-flex items-center gap-2 text-lg font-bold text-foreground">
-                        <Sparkles size={18} className="text-primary" aria-hidden="true" />
+                    <CardTitle className="inline-flex items-center gap-2">
+                        <Sparkles size={16} className="text-primary" aria-hidden="true" />
                         {t('capabilities.smartDispatch.title')}
                     </CardTitle>
                 </div>
@@ -73,7 +73,7 @@ export function SmartDispatchCard({
                 )}
             </CardHeader>
 
-            <CardContent className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4 md:p-6">
+            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <CandidateTile
                     label={t('capabilities.smartDispatch.stationLabel')}
                     scoreText={
@@ -200,7 +200,7 @@ function CandidateTile({
     meta?: ReactNode;
 }) {
     return (
-        <Card variant="surface" className="grid gap-1.5 border-border bg-slate-50/70 p-3.5">
+        <div className="grid gap-1.5 rounded-control bg-[#fafafa] p-3">
             <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</span>
                 {scoreText && (
@@ -221,6 +221,6 @@ function CandidateTile({
             ) : (
                 <div className="text-xs text-muted">{emptyText}</div>
             )}
-        </Card>
+        </div>
     );
 }

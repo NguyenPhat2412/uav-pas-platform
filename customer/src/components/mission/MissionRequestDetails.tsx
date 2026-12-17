@@ -8,7 +8,7 @@ export function MissionRequestDetails({mission}: { mission: RequestDetails }) {
 
     return (
         <div className="mt-5 border-t border-border pt-4">
-            <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-x-6 gap-y-4">
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13.75rem),1fr))] gap-x-6 gap-y-4">
                 <div className="min-w-0">
                     <dt className="mb-1 text-xs font-semibold text-muted">{t('missionShared.requestedDate')}</dt>
                     <dd className="m-0 break-words text-sm leading-relaxed text-foreground">

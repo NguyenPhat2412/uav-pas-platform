@@ -122,7 +122,7 @@ export function MobileUavHealthAnalyticsCard({selectedUavId, onSelectUav}: Props
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     kpiRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
     kpiBox: {

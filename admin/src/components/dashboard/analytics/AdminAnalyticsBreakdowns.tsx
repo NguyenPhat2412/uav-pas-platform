@@ -45,7 +45,7 @@ export function AdminAnalyticsBreakdowns({
             {missionsVisible && (
                 <Card className="min-w-0 rounded-panel border border-border bg-card">
                     <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-                        <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">
+                        <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                             {t('admin.analytics.statusTitle')}
                         </CardTitle>
                         <Badge variant="default" size="sm">
@@ -61,7 +61,7 @@ export function AdminAnalyticsBreakdowns({
             {missionsVisible && (
                 <Card className="min-w-0 rounded-panel border border-border bg-card">
                     <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-                        <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">
+                        <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                             {t('admin.analytics.stationTitle')}
                         </CardTitle>
                         <Badge variant="default" size="sm">
@@ -78,7 +78,7 @@ export function AdminAnalyticsBreakdowns({
                                 format={v => t('admin.analytics.hours', {value: v})}
                             />
                         ) : (
-                            <p className="m-0 text-[13px] text-muted">{t('admin.analytics.noFlights')}</p>
+                            <p className="m-0 text-[0.8125rem] text-muted">{t('admin.analytics.noFlights')}</p>
                         )}
                     </CardContent>
                 </Card>
@@ -87,7 +87,7 @@ export function AdminAnalyticsBreakdowns({
             {fleetTotal > 0 && (
                 <Card className="min-w-0 rounded-panel border border-border bg-card">
                     <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-                        <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">
+                        <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                             {t('admin.analytics.fleetTitle')}
                         </CardTitle>
                         <Badge variant="default" size="sm" className="tabular-nums">
@@ -98,13 +98,13 @@ export function AdminAnalyticsBreakdowns({
                         <ul className="m-0 flex list-none flex-col gap-3 p-0">
                             {Object.entries(data.fleet).map(([state, count]) => (
                                 <li key={state}>
-                                    <div className="mb-1.5 flex justify-between gap-2 text-[13px]">
+                                    <div className="mb-1.5 flex justify-between gap-2 text-[0.8125rem]">
                                         <span className="truncate text-muted">{displayLabel(state)}</span>
                                         <strong className="tabular-nums text-foreground">
                                             {count}/{fleetTotal}
                                         </strong>
                                     </div>
-                                    <span className="flex h-[7px] gap-0.5 overflow-hidden rounded-full bg-slate-100">
+                                    <span className="flex h-[0.4375rem] gap-0.5 overflow-hidden rounded-full bg-slate-100">
                                         <span
                                             className="rounded-panel"
                                             style={{
@@ -123,7 +123,7 @@ export function AdminAnalyticsBreakdowns({
             {billingVisible && (
                 <Card id="admin-revenue-quota" className="min-w-0 rounded-panel border border-border bg-card">
                     <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-                        <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">
+                        <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                             {t('admin.analytics.revenueTitle')}
                         </CardTitle>
                         <Legend
@@ -154,7 +154,7 @@ export function AdminAnalyticsBreakdowns({
                 <Card className="min-w-0 rounded-panel border border-border bg-card">
                     <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
                         <div className="flex items-center gap-2">
-                            <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">
+                            <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                                 {t('admin.analytics.quotaTitle')}
                             </CardTitle>
                             {data.quotaWarnings.length > 0 && (
@@ -174,13 +174,13 @@ export function AdminAnalyticsBreakdowns({
                                     const ratio = Math.min(1, q.used / q.limit);
                                     return (
                                         <li key={q.username}>
-                                            <div className="mb-1.5 flex justify-between gap-2 text-[13px]">
+                                            <div className="mb-1.5 flex justify-between gap-2 text-[0.8125rem]">
                                                 <span className="truncate font-medium text-foreground">{q.username}</span>
                                                 <strong className="tabular-nums text-foreground">
                                                     {t('admin.analytics.quotaUsage', {used: q.used, limit: q.limit})}
                                                 </strong>
                                             </div>
-                                            <span className="flex h-[7px] gap-0.5 overflow-hidden rounded-full bg-slate-100">
+                                            <span className="flex h-[0.4375rem] gap-0.5 overflow-hidden rounded-full bg-slate-100">
                                                 <span
                                                     className="rounded-panel"
                                                     style={{
@@ -194,7 +194,7 @@ export function AdminAnalyticsBreakdowns({
                                 })}
                             </ul>
                         ) : (
-                            <p className="m-0 text-[13px] text-muted">{t('admin.analytics.quotaEmpty')}</p>
+                            <p className="m-0 text-[0.8125rem] text-muted">{t('admin.analytics.quotaEmpty')}</p>
                         )}
                     </CardContent>
                 </Card>
@@ -203,7 +203,7 @@ export function AdminAnalyticsBreakdowns({
             {webhooksVisible && (
                 <Card className="min-w-0 rounded-panel border border-border bg-card">
                     <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-                        <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">
+                        <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                             {t('admin.analytics.webhookTitle')}
                         </CardTitle>
                         <Link href="/admin/webhooks" className="text-xs font-semibold text-primary hover:underline">
@@ -217,7 +217,7 @@ export function AdminAnalyticsBreakdowns({
                                     const total = w.success + w.failed;
                                     return (
                                         <li key={w.name}>
-                                            <div className="mb-1.5 flex justify-between gap-2 text-[13px]">
+                                            <div className="mb-1.5 flex justify-between gap-2 text-[0.8125rem]">
                                                 <span className="truncate text-muted">{w.name}</span>
                                                 <strong className="tabular-nums text-foreground">
                                                     {t('admin.analytics.webhookRate', {
@@ -226,7 +226,7 @@ export function AdminAnalyticsBreakdowns({
                                                     })}
                                                 </strong>
                                             </div>
-                                            <span className="flex h-[7px] gap-0.5 overflow-hidden rounded-panel bg-slate-100">
+                                            <span className="flex h-[0.4375rem] gap-0.5 overflow-hidden rounded-panel bg-slate-100">
                                                 <span style={{flexGrow: w.success, background: '#52525b'}} />
                                                 <span style={{flexGrow: w.failed, background: '#c43a4a'}} />
                                             </span>
@@ -235,7 +235,7 @@ export function AdminAnalyticsBreakdowns({
                                 })}
                             </ul>
                         ) : (
-                            <p className="m-0 text-[13px] text-muted">{t('admin.analytics.webhookEmpty')}</p>
+                            <p className="m-0 text-[0.8125rem] text-muted">{t('admin.analytics.webhookEmpty')}</p>
                         )}
                     </CardContent>
                 </Card>

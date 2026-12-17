@@ -286,6 +286,21 @@
         "unsuspendBtn": "Unlock",
         "awaitingResubmit": "Waiting for the partner to resubmit",
         "drawerTitle": "Partner dossier · {name}",
+        "bio": "About",
+        "col": {
+          "partner": "Partner",
+          "type": "Type",
+          "status": "Status",
+          "dossier": "Dossier",
+          "commission": "Commission",
+          "actions": "Actions"
+        },
+        "docCol": {
+          "type": "Document type",
+          "document": "Document & number",
+          "status": "Status",
+          "actions": "Actions"
+        },
         "sectionProfile": "Legal & operational details",
         "sectionDocs": "Submitted verification documents",
         "sectionModerate": "Moderation decision",
@@ -441,6 +456,13 @@
         "rejectBtn": "Reject",
         "inspectBtn": "Details",
         "drawerTitle": "Service details · {title}",
+        "col": {
+          "service": "Service",
+          "partner": "Partner",
+          "price": "Unit price",
+          "status": "Status",
+          "actions": "Actions"
+        },
         "customerMaskHint": "Customers only see the UAV PAS brand and verified badge; fleet team names are visible to admins only."
       },
       "dispatch": {
@@ -504,7 +526,16 @@
         "providerStatus": "Team response",
         "assignedUav": "Assigned UAV",
         "assignedPilot": "Assigned pilot",
-        "drawerTitle": "Order · {code}"
+        "drawerTitle": "Order · {code}",
+        "col": {
+          "order": "Order",
+          "customer": "Customer",
+          "provider": "Partner",
+          "flightDate": "Flight date",
+          "value": "Value",
+          "status": "Status",
+          "details": "Details"
+        }
       },
       "stats": {
         "pageTitle": "Marketplace Analytics",
@@ -549,7 +580,15 @@
         "noteInputLabel": "Reconciliation note",
         "notePlaceholder": "Rejection reason or accounting note…",
         "approveBtn": "Confirm transfer",
-        "rejectBtn": "Reject & refund"
+        "rejectBtn": "Reject & refund",
+        "col": {
+          "code": "Code",
+          "partner": "Partner",
+          "bank": "Receiving bank",
+          "amount": "Amount",
+          "status": "Status",
+          "process": "Process"
+        }
       },
       "projects": {
         "pageTitle": "Customer Projects & Subscriptions",
@@ -595,7 +634,15 @@
         "cancelConfirmTitle": "Cancel service subscription",
         "cancelConfirmDesc": "End subscription \"{title}\" under project {code}? Future recurring runs will stop.",
         "cancelledToast": "Cancelled project subscription.",
-        "cancelError": "Could not cancel this subscription."
+        "cancelError": "Could not cancel this subscription.",
+        "col": {
+          "project": "Project",
+          "customer": "Customer",
+          "region": "Region",
+          "plansAndFlights": "Plans / Flights",
+          "status": "Status",
+          "actions": "Actions"
+        }
       }
     }
   }

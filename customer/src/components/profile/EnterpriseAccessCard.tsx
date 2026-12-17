@@ -30,7 +30,7 @@ export function EnterpriseAccessCard() {
                     <ChevronDown size={14} className="shrink-0 text-slate-400" aria-hidden="true"/>
                 </summary>
                 <ul className="m-0 mt-2.5 flex max-h-44 list-none flex-wrap gap-1.5 overflow-auto border-t border-border/70 p-0 pt-2.5">
-                    {permissions.map(code => <li key={code} className="rounded-badge border border-border bg-white px-2 py-0.5 text-[11px] text-slate-700" title={code}>{permissionLabel(code)}</li>)}
+                    {permissions.map(code => <li key={code} className="rounded-badge border border-border bg-white px-2 py-0.5 text-[0.6875rem] text-slate-700" title={code}>{permissionLabel(code)}</li>)}
                 </ul>
             </details>
         </div>

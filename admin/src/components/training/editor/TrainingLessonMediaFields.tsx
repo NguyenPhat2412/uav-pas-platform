@@ -130,7 +130,7 @@ export function TrainingLessonMediaFields({
                                             // eslint-disable-next-line @next/next/no-img-element
                                             <img src={slide.previewUrl} alt="" className="h-full w-full object-cover" />
                                         ) : (
-                                            <span className="text-[10px] text-muted-foreground">#{slide.assetId}</span>
+                                            <span className="text-[0.625rem] text-muted-foreground">#{slide.assetId}</span>
                                         )}
                                     </div>
                                     <Input
@@ -164,7 +164,7 @@ export function TrainingLessonMediaFields({
                         <span className="font-semibold text-foreground">
                             Nội dung (Markdown: ### tiêu đề, - danh sách, | bảng |) <RequiredMark />
                         </span>
-                        <Button type="button" variant="ghost" size="sm" onClick={() => setArticlePreview(value => !value)} className="h-6 px-2 text-[11px]">
+                        <Button type="button" variant="ghost" size="sm" onClick={() => setArticlePreview(value => !value)} className="h-6 px-2 text-[0.6875rem]">
                             {articlePreview ? 'Sửa' : 'Xem trước'}
                         </Button>
                     </div>
@@ -219,7 +219,7 @@ export function TrainingLessonMediaFields({
                                 onBusyChange={onUploadBusy}
                                 onUploaded={(asset, file) => onPatch({documentAssetId: asset.assetId, documentFileName: file.name})}
                             />
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-[0.6875rem] text-muted-foreground">
                                 Học viên đọc PDF từng trang ngay trong trình phát, có nút mở tab mới và tải xuống.
                             </p>
                         </div>
@@ -239,7 +239,7 @@ export function TrainingLessonMediaFields({
                                 className="text-xs"
                             />
                             {!fieldErrors?.documentUrl && (
-                                <span className="mt-1 block text-[11px] text-muted-foreground">
+                                <span className="mt-1 block text-[0.6875rem] text-muted-foreground">
                                     Chia sẻ tài liệu ở chế độ “Bất kỳ ai có đường liên kết đều xem được” để học viên mở được.
                                 </span>
                             )}

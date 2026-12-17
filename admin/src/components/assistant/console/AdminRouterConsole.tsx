@@ -82,7 +82,7 @@ function RouterFrame({tabs}: { tabs: ReactNode }) {
                     <span className="truncate font-mono">{url}</span>
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="hidden text-[11px] text-slate-500 lg:inline">{t('admin.aiRouter.frameHint')}</span>
+                    <span className="hidden text-[0.6875rem] text-slate-500 lg:inline">{t('admin.aiRouter.frameHint')}</span>
                     <a href={url} target="_blank" rel="noopener noreferrer"
                        className="inline-flex h-8 items-center rounded-control border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                         {t('admin.aiRouter.openNewTab')}</a>

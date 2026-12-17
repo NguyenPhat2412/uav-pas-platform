@@ -19,6 +19,7 @@ import {
     useProviderPilotActions,
     useProviderPilots,
     useServiceTemplates,
+    useUploadListingCover,
 } from '@/hooks/useMarketplace';
 
 const wsListeners = new Set<(frame: OperationsRealtimeFrame) => void>();
@@ -121,6 +122,9 @@ describe('hooks/useMarketplace', () => {
             const url = String(input);
             if (url.endsWith('/documents/upload-url')) return json({mediaId: 33, url: 'https://r2.test/doc/33'});
             if (url === 'https://r2.test/doc/33') return new Response(null, {status: 200});
+            if (url.endsWith('/listings/cover-upload-url')) return json({mediaId: 44, url: 'https://r2.test/cover/44', operation: 'upload', expiresInSeconds: 300});
+            if (url === 'https://r2.test/cover/44') return new Response(null, {status: 200});
+            if (url.endsWith('/listings/cover-upload/44/confirm')) return json({mediaId: 44, url: '/api/v1/public/marketplace/covers/44', operation: 'public', expiresInSeconds: 0});
             if (init.method === 'DELETE' || url.includes('/upload-confirm/')) return new Response(null, {status: 204});
             return json({id: 1, url: 'https://r2.test/dl'});
         }));
@@ -131,6 +135,7 @@ describe('hooks/useMarketplace', () => {
         const {result} = renderHook(() => ({
             onboarding: useProviderOnboardingActions(),
             listings: useProviderListingActions(),
+            uploadCover: useUploadListingCover(),
             fleet: useProviderFleetActions(),
             pilots: useProviderPilotActions(),
             orders: useProviderOrderActions(),
@@ -149,6 +154,8 @@ describe('hooks/useMarketplace', () => {
             await result.current.listings.updateListing.mutateAsync({id: 3, payload: {title: 'L2'} as never});
             await result.current.listings.togglePause.mutateAsync(3);
             await result.current.listings.deleteListing.mutateAsync(3);
+            const cover = await result.current.uploadCover.mutateAsync(new File(['img'], 'cover.png', {type: 'image/png'}));
+            expect(cover.url).toBe('/api/v1/public/marketplace/covers/44');
 
             await result.current.fleet.registerUav.mutateAsync({model: 'M350'} as never);
             await result.current.fleet.updateUav.mutateAsync({id: 4, payload: {status: 'AVAILABLE'} as never});

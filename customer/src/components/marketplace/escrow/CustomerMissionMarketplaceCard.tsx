@@ -61,7 +61,7 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                             </span>
                         )}
                     </div>
-                    {mission.listingTitle && <p className="m-0 text-sm font-extrabold text-slate-900">Gói dịch vụ: {mission.listingTitle}</p>}
+                    {mission.listingTitle && <p className="m-0 text-sm font-semibold text-slate-900">Gói dịch vụ: {mission.listingTitle}</p>}
                     <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                         <ShieldCheck size={13} className="text-primary" aria-hidden="true"/>
                         Đối tác đã xác minh · Điều phối bởi nền tảng UAV PAS
@@ -77,7 +77,7 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                             <span className="block text-xs font-bold uppercase text-slate-400">
                                 {missionInvoice ? `Hóa đơn ${missionInvoice.code}` : 'Tạm tính'}
                             </span>
-                            <strong className="text-sm font-black text-primary">
+                            <strong className="text-sm font-semibold text-primary">
                                 {formatVndCompact(missionInvoice ? missionInvoice.amount : mission.quotedSubtotalVnd)}
                             </strong>
                             {mission.bookingUnits != null && mission.unitPriceSnapshotVnd != null && (

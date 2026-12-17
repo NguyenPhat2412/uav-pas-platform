@@ -62,7 +62,7 @@ function SettingsPickerRow<T extends string>({
                     <ScaledText numberOfLines={1} style={styles.pickerValue}>
                         {current?.label ?? ''}
                     </ScaledText>
-                    <ChevronRight size={17} color={colors.muted}/>
+                    <ChevronRight size={17} color={colors.muted} strokeWidth={1.5}/>
                 </View>
             </Pressable>
 
@@ -87,7 +87,7 @@ function SettingsPickerRow<T extends string>({
                                     accessibilityRole="button"
                                     accessibilityLabel={t('common.close')}
                                     style={({pressed}) => [styles.closeBtn, pressed && styles.pressed]}>
-                                    <X size={18} color={colors.slateDark}/>
+                                    <X size={18} color={colors.slateDark} strokeWidth={1.5}/>
                                 </Pressable>
                             </View>
                             <ScrollView contentContainerStyle={styles.sheetScroll} showsVerticalScrollIndicator={false}>

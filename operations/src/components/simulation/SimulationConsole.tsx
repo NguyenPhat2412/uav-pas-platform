@@ -24,7 +24,7 @@ import type {LatLng, SimCommand, SimEventLevel, SimulationState, SurveyPlan} fro
 const SimulationMap = dynamic(() => import('@/components/simulation/SimulationMap').then(m => m.SimulationMap), {ssr: false});
 const UavModelViewer = dynamic(
     () => import('@/components/visuals/UavModelViewer').then(m => m.UavModelViewer),
-    {ssr: false, loading: () => <div className="h-[340px] animate-pulse rounded-panel border border-border bg-slate-100/70"/>},
+    {ssr: false, loading: () => <div className="h-[21.25rem] animate-pulse rounded-control bg-[#fafafa]"/>},
 );
 
 const EVENT_LEVEL_TONE: Record<SimEventLevel, string> = {
@@ -228,9 +228,9 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
             )}
 
             {selectedMissionId !== '' && (
-                <section className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-border bg-card px-[1rem] py-[0.75rem]">
+                <section className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-border bg-card px-[1rem] py-[0.625rem]">
                     <div className="flex flex-wrap items-center gap-[0.625rem] min-w-0">
-                        <span className="inline-flex items-center gap-[0.375rem] rounded-badge border border-border bg-background px-[0.5rem] py-[0.125rem] text-[0.75rem] font-semibold whitespace-nowrap text-foreground">
+                        <span className="inline-flex items-center gap-[0.375rem] rounded-badge border border-border bg-[#fafafa] px-[0.5rem] py-[0.125rem] text-[0.75rem] font-semibold whitespace-nowrap text-foreground">
                             <PlaneTakeoff size={13} aria-hidden="true"/>
                             {t('opsMarketplace.simulation.orderBannerBadge')}
                         </span>
@@ -239,7 +239,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                                 ? `${boundMission.code} · ${boundMission.title}`
                                 : t('opsMarketplace.simulation.orderCode', {code: selectedMissionId})}
                         </strong>
-                        <span className="inline-flex items-center gap-[0.25rem] rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.75rem] font-medium whitespace-nowrap text-muted">
+                        <span className="inline-flex items-center gap-[0.25rem] rounded-badge bg-slate-900/[0.04] px-[0.5rem] py-[0.125rem] text-[0.75rem] font-medium whitespace-nowrap text-muted">
                             <Wifi size={12} className="text-foreground" aria-hidden="true"/>
                             {t('opsMarketplace.simulation.linkStatus')}:{' '}
                             {active
@@ -269,7 +269,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                 </section>
             )}
 
-            <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+            <div className="grid gap-4 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
                 <aside className="space-y-4">
                     <SimulationTargetCard
                         fleet={fleet}
@@ -321,7 +321,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                 </aside>
 
                 <div className="space-y-4">
-                    <div className="h-[560px]">
+                    <div className="h-[35rem]">
                         <SimulationMap
                             state={active}
                             draftRoute={active ? [] : plannedRoute}
@@ -332,7 +332,7 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                             onPick={pick}
                         />
                     </div>
-                    <div ref={modelAnchorRef} className="min-h-[340px]">
+                    <div ref={modelAnchorRef} className="min-h-[21.25rem] rounded-panel border border-border bg-card p-4">
                         {modelInView ? (
                             <UavModelViewer
                                 serial={selectedUav?.serialNumber ?? active?.uavCode ?? 'UAV-350-GNSS'}
@@ -340,18 +340,18 @@ export function SimulationConsole({initialMissionId}: { initialMissionId?: numbe
                                 status={active && active.mode !== 'LANDED' ? 'IN_USE' : (selectedUav?.status ?? 'AVAILABLE')}
                             />
                         ) : (
-                            <div className="h-[340px] animate-pulse rounded-panel border border-border bg-slate-100/70" aria-hidden="true"/>
+                            <div className="h-[21.25rem] animate-pulse rounded-control bg-[#fafafa]" aria-hidden="true"/>
                         )}
                     </div>
                     {active && (
                         <Card>
                             <CardHeader className="px-4 py-2.5">
-                                <CardTitle className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                                <CardTitle className="flex items-center gap-2 text-xs font-semibold text-foreground">
                                     <ScrollText size={15} className="text-primary" aria-hidden="true"/>
                                     {t('simulation.events')}
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="p-4 pt-2.5">
+                            <CardContent className="p-4">
                                 <ol className="m-0 max-h-48 list-none space-y-1 overflow-y-auto p-0 text-xs">
                                     {active.events.map((e, i) => (
                                         <li key={`${e.at}-${i}`} className="flex gap-2">

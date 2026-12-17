@@ -106,10 +106,10 @@ function HomeColumn({title, count, href, empty, children}: {
 }) {
     const heading = <>
         <span>{title}</span>
-        {count !== undefined && <span className="rounded-badge bg-primary px-2 py-0.5 text-[11px] font-bold text-white">{count}</span>}
+        {count !== undefined && <span className="rounded-badge bg-primary px-2 py-0.5 text-[0.6875rem] font-bold text-white">{count}</span>}
         {href && <ChevronRight size={14} aria-hidden="true"/>}
     </>;
-    return <section className="min-w-0 min-h-[270px] rounded-panel border border-border bg-card p-4">
+    return <section className="min-w-0 min-h-[16.875rem] rounded-panel border border-border bg-card p-4">
         <h2 className="m-0 mb-2 border-b border-border/70 pb-2 text-xs font-semibold uppercase tracking-wider text-foreground">
             {href ? (
                 href.startsWith('/admin') ? (
@@ -125,11 +125,11 @@ function HomeColumn({title, count, href, empty, children}: {
 }
 
 function HomeRow({href, icon, label, meta}: { href: string; icon: ReactNode; label: ReactNode; meta?: string }) {
-    const rowClass = cn('group flex items-center gap-2.5 py-2 text-[13px] font-medium text-foreground transition-colors hover:text-primary');
+    const rowClass = cn('group flex items-center gap-2.5 py-2 text-[0.8125rem] font-medium text-foreground transition-colors hover:text-primary');
     const content = <>
         <span className="shrink-0" aria-hidden="true">{icon}</span>
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        {meta && <span className="shrink-0 text-[11px] text-muted">{meta}</span>}
+        {meta && <span className="shrink-0 text-[0.6875rem] text-muted">{meta}</span>}
         <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-slate-300 transition-colors group-hover:text-primary"/>
     </>;
     return <li>

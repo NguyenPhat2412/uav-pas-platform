@@ -650,6 +650,7 @@ public final class ApiRoutes {
         public static final String PUBLIC_LISTINGS = "/listings";
         public static final String PUBLIC_LISTING_BY_SLUG = "/listings/{slug}";
         public static final String PUBLIC_PROVIDER_BY_SLUG = "/providers/{slug}";
+        public static final String PUBLIC_COVER_BY_MEDIA_ID = "/covers/{mediaId}";
 
         public static final String PROVIDER_BASE = API_V1_PREFIX + "/marketplace/provider";
         public static final String ME = "/me";
@@ -661,6 +662,9 @@ public final class ApiRoutes {
         public static final String DOCUMENT_BY_ID = "/documents/{id}";
         public static final String DOCUMENT_DOWNLOAD_URL = "/documents/{id}/download-url";
         public static final String LISTINGS = "/listings";
+        public static final String LISTING_COVER_UPLOAD_URL = "/listings/cover-upload-url";
+        public static final String LISTING_COVER_UPLOAD_CONFIRM =
+                "/listings/cover-upload/{mediaId}/confirm";
         public static final String LISTINGS_FROM_TEMPLATE = "/listings/from-template";
         public static final String LISTING_BY_ID = "/listings/{id}";
         public static final String LISTING_PAUSE = "/listings/{id}/pause";

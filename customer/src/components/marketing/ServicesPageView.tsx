@@ -31,7 +31,7 @@ export function ServicesPageView() {
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/35"/>
                 </div>
 
-                <div className="relative mx-auto flex min-h-[300px] w-full max-w-[1380px] flex-col justify-end px-4 py-10 sm:min-h-[340px] sm:px-6 sm:py-12 lg:px-8">
+                <div className="relative mx-auto flex min-h-[18.75rem] w-full max-w-[86.25rem] flex-col justify-end px-4 py-10 sm:min-h-[21.25rem] sm:px-6 sm:py-12 lg:px-8">
                     <div className="max-w-2xl space-y-3">
                         <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-900/80 px-3 py-1 text-xs font-semibold tracking-wide text-slate-100 backdrop-blur-xs">
                             <Sparkles size={13} aria-hidden="true"/>
@@ -59,11 +59,11 @@ export function ServicesPageView() {
                 </div>
             </section>
 
-            <Suspense fallback={<section aria-busy="true" className="min-h-[920px] border-b border-slate-200 bg-white py-6 sm:py-12"/>}>
+            <Suspense fallback={<section aria-busy="true" className="min-h-[57.5rem] border-b border-slate-200 bg-white py-6 sm:py-12"/>}>
                 <PublicMarketplaceCatalog/>
             </Suspense>
 
-            <section className="mx-auto w-full max-w-[1380px] space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+            <section className="mx-auto w-full max-w-[86.25rem] space-y-10 px-4 py-10 sm:px-6 lg:px-8">
                 <MarketplaceTrustBar/>
                 <MarketplaceDiptychCta/>
             </section>

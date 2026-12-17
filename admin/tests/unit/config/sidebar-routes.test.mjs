@@ -25,7 +25,7 @@ test('unified navigation: each portal sidebar lists only its own pages', () => {
     );
 
     const operationsHrefs = OPERATIONS_SIDEBAR_ROUTES.map(item => item.href);
-    for (const href of ['/operations/overview', '/operations/sar-cockpit', '/operations/dispatch/missions', '/operations/stations', '/operations/uavs'])
+    for (const href of ['/operations/overview', '/operations/provider/listings', '/operations/dispatch/missions', '/operations/stations', '/operations/uavs'])
         assert.ok(operationsHrefs.includes(href), `operations sidebar keeps ${href}`);
     const customerHrefs = CUSTOMER_SIDEBAR_ROUTES.map(item => item.href);
     for (const href of ['/customer/dashboard', '/customer/missions'])

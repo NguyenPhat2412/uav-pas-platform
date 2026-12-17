@@ -38,14 +38,14 @@ export function HomeHeroSection() {
 
     return (
         <section className="border-b border-slate-200 bg-white py-8 sm:py-12">
-            <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-7 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+            <div className="mx-auto grid w-full max-w-[80rem] grid-cols-1 items-center gap-7 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
                 <div className="space-y-4 lg:col-span-7">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-uav-red-light px-3 py-1 text-xs font-bold text-primary">
                         <ShieldCheck size={14} aria-hidden="true"/>
                         {t('publicSite.homeRedesign.heroEyebrow')}
                     </span>
 
-                    <h1 className="m-0 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[40px] lg:leading-[1.14]">
+                    <h1 className="m-0 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.5rem] lg:leading-[1.14]">
                         {t('publicSite.homeRedesign.heroTitle')}
                     </h1>
 

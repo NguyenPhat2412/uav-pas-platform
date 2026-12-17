@@ -13,6 +13,8 @@ import {useI18n} from '@/providers/I18nContext';
 import type {ListingType, MarketplaceListing, PricingModel} from '@/types/marketplace.types';
 import {requiredPlanForListing, shortPlanTierLabel} from '@/utils/plan-entitlement';
 
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/+$/, '');
+
 const BANNED_LOGO_IMAGE_PATTERN =
     /usgs-plum-island-team|data-collection-corridor|managed-ops-command|step-01-select-service|usgs-yosemite-preflight/i;
 
@@ -43,6 +45,14 @@ export function localizeOfficialListingTitle(rawTitle: string, locale: string): 
     return clean;
 }
 
+/** Resolves uploaded API cover paths (/api/v1/public/marketplace/covers/...) against the API origin; static assets use CDN. */
+export function resolveListingCoverUrl(url?: string | null): string | undefined {
+    const trimmed = url?.trim();
+    if (!trimmed) return undefined;
+    if (trimmed.startsWith('/api/')) return `${API_BASE}${trimmed}`;
+    return cdnAsset(trimmed);
+}
+
 /**
  * Resolves a listing's cover image when present and free of third-party organization logos.
  * When `useMissionFallback` is true (EXP-3 treatment), maps missing covers to curated mission photography.
@@ -57,7 +67,8 @@ export function resolveListingPhoto(
         (/^https?:\/\//i.test(customUrl) || customUrl.startsWith('/')) &&
         !BANNED_LOGO_IMAGE_PATTERN.test(customUrl)
     ) {
-        return {src: cdnAsset(customUrl), alt: sanitizeMarketplaceName(listing.title)};
+        const src = resolveListingCoverUrl(customUrl);
+        if (src) return {src, alt: sanitizeMarketplaceName(listing.title)};
     }
     if (useMissionFallback) {
         const src = cdnAsset(MISSION_FALLBACK_PHOTO[listing.missionType] ?? '/images/hero-slides/uav-hero-1.webp');
@@ -141,14 +152,14 @@ export function MarketplaceListingCard({
                     )}
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-950/75 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-950/75 px-2 py-0.5 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
                                 <CheckCircle2 size={11} className="text-white" aria-hidden="true"/>
                                 <span>Mall</span>
                             </span>
                             {requiredPlan && (
                                 <span
                                     title={t('planGate.crownLabel', {plan: requiredPlan})}
-                                    className="inline-flex items-center gap-1 rounded-badge border border-white/15 bg-slate-900/90 px-2 py-0.5 text-[10.5px] font-bold text-white shadow-xs backdrop-blur-xs"
+                                    className="inline-flex items-center gap-1 rounded-badge border border-white/15 bg-slate-900/90 px-2 py-0.5 text-[0.6562rem] font-bold text-white shadow-xs backdrop-blur-xs"
                                 >
                                     <Crown size={11} className="text-white" aria-hidden="true"/>
                                     <span>{shortPlanTierLabel(requiredPlan)}</span>
@@ -156,12 +167,12 @@ export function MarketplaceListingCard({
                             )}
                         </div>
                         {item.deliverySlaHours != null ? (
-                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-950/75 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs tabular-nums">
+                            <span className="inline-flex items-center gap-1 rounded-badge bg-slate-950/75 px-2 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-xs tabular-nums">
                                 <Clock3 size={11} aria-hidden="true"/>
                                 {item.deliverySlaHours}h
                             </span>
                         ) : (
-                            <span className="rounded-badge bg-slate-950/75 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+                            <span className="rounded-badge bg-slate-950/75 px-2 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-xs">
                                 {typeText(item.listingType)}
                             </span>
                         )}
@@ -184,7 +195,7 @@ export function MarketplaceListingCard({
                             <MapPin size={12} className="shrink-0 text-slate-400" aria-hidden="true"/>
                             {item.province}
                         </span>
-                        <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600">
+                        <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[0.6562rem] font-medium text-slate-600">
                             {typeText(item.listingType)}
                         </span>
                     </div>
@@ -193,7 +204,7 @@ export function MarketplaceListingCard({
                         <span className="text-base font-bold text-primary">
                             {formatVndCompact(item.basePriceVnd)}
                         </span>
-                        <span className="text-[11px] text-slate-500">/ {unitText(item.pricingModel)}</span>
+                        <span className="text-[0.6875rem] text-slate-500">/ {unitText(item.pricingModel)}</span>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
@@ -204,7 +215,7 @@ export function MarketplaceListingCard({
                                 : t('publicSite.catalog.newListing')}
                         </span>
                         {badge.verified && (
-                            <span className="truncate text-[11px] font-medium text-slate-500">
+                            <span className="truncate text-[0.6875rem] font-medium text-slate-500">
                                 {t('publicSite.catalog.verifiedPartner')}
                             </span>
                         )}

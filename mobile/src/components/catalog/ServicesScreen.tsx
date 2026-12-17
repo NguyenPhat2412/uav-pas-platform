@@ -236,7 +236,7 @@ export function ServicesScreen() {
                         <ScaledText numberOfLines={1} style={styles.sortInlineText}>
                             {sortShortLabel}
                         </ScaledText>
-                        <ChevronDown size={13} color={colors.primary}/>
+                        <ChevronDown size={13} color={colors.primary} strokeWidth={1.5}/>
                     </Pressable>
                 }
             />
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
         borderRadius: 999,
         backgroundColor: colors.primaryLight,
     },
-    sortInlineText: {fontSize: 11.5, fontWeight: '700', color: colors.primary},
+    sortInlineText: {fontSize: 11.5, fontWeight: '600', color: colors.primary},
     gridFiltering: {opacity: 0.55},
     assistantBtn: {width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'},
     assistantBtnFallback: {backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},

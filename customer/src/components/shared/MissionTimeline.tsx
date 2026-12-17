@@ -23,7 +23,7 @@ export function MissionTimeline({events, showActor = false}: { events: TimelineE
                     {visible.map((event, index) => (
                         <li className="relative space-y-1" key={event.id}>
                             <span
-                                className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-card ${
+                                className={`absolute -left-[1.3125rem] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-card ${
                                     index === 0 ? 'bg-primary' : 'bg-slate-300'
                                 }`}
                                 aria-hidden="true"
@@ -37,7 +37,7 @@ export function MissionTimeline({events, showActor = false}: { events: TimelineE
                                 </div>
                                 {eventNote(event) && <p className="text-xs leading-relaxed text-slate-600">{eventNote(event)}</p>}
                                 {showActor && event.actor && (
-                                    <small className="block text-[11px] font-medium text-slate-400">
+                                    <small className="block text-[0.6875rem] font-medium text-slate-400">
                                         {t('missionShared.performedBy', {actor: event.actor})}
                                     </small>
                                 )}

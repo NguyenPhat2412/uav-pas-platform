@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import React, {useEffect, useRef, useState} from 'react';
 import type {Control, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
 import {MapLayerToolbar} from '@/components/shared/MapLayerToolbar';
-import {Badge, Card} from '@/components/ui';
+import {Badge, Card, CardHeader} from '@/components/ui';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import type {AirspaceZone} from '@/types/airspace.types';
 import type {LatLng, SimulationState} from '@/types/simulation.types';
@@ -192,10 +192,10 @@ export function SimulationMap({state, draftRoute, draftArea, drawMode, airspaceZ
         }).addTo(group);
     }, [ready, state]);
 
-    return <Card className="flex h-full min-h-[420px] flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+    return <Card className="flex h-full min-h-[26.25rem] flex-col">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 px-3 py-2">
             {airspaceBadgeLabel
-                ? <Badge variant="outline" className="border-slate-200 bg-slate-50 font-semibold normal-case tracking-normal text-slate-600">
+                ? <Badge variant="outline" className="border-border bg-card font-semibold normal-case tracking-normal text-foreground">
                     {airspaceBadgeLabel}
                 </Badge>
                 : <span/>}
@@ -205,7 +205,7 @@ export function SimulationMap({state, draftRoute, draftArea, drawMode, airspaceZ
                 onBasemapChange={setBasemap}
                 onResetView={() => map.current?.setView(state ? state.home : config.defaultCenter, 15)}
             />
-        </div>
+        </CardHeader>
         <div ref={container} className={drawMode === 'none' ? 'relative z-0 flex-1' : 'relative z-0 flex-1 cursor-crosshair'}/>
     </Card>;
 }

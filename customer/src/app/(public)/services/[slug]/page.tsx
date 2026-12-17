@@ -33,28 +33,28 @@ export default async function ServiceDetail({params}: { params: Promise<{ slug: 
                 {/* Technical Specifications Grid */}
                 <div className="grid grid-cols-2 gap-3.5 rounded-panel border border-slate-200 bg-white p-5 shadow-xs sm:grid-cols-3 lg:grid-cols-6">
                     <div className="rounded-control border border-slate-100 bg-slate-50/70 p-3">
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Độ phân giải ảnh</span>
-                        <span className="mt-1 block text-sm font-extrabold text-slate-900 tabular-nums">{detail.bestGsd}</span>
+                        <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">Độ phân giải ảnh</span>
+                        <span className="mt-1 block text-sm font-semibold text-slate-900 tabular-nums">{detail.bestGsd}</span>
                     </div>
                     <div className="rounded-control border border-slate-100 bg-slate-50/70 p-3">
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Trần bay nhiệm vụ</span>
-                        <span className="mt-1 block text-sm font-extrabold text-slate-900 tabular-nums">{detail.altitudeRange}</span>
+                        <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">Trần bay nhiệm vụ</span>
+                        <span className="mt-1 block text-sm font-semibold text-slate-900 tabular-nums">{detail.altitudeRange}</span>
                     </div>
                     <div className="rounded-control border border-slate-100 bg-slate-50/70 p-3">
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Phạm vi bao phủ</span>
-                        <span className="mt-1 block text-sm font-extrabold text-slate-900 tabular-nums">{detail.maxArea}</span>
+                        <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">Phạm vi bao phủ</span>
+                        <span className="mt-1 block text-sm font-semibold text-slate-900 tabular-nums">{detail.maxArea}</span>
                     </div>
                     <div className="rounded-control border border-slate-100 bg-slate-50/70 p-3">
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kháng gió tối đa</span>
-                        <span className="mt-1 block text-sm font-extrabold text-slate-900 tabular-nums">{detail.maxWind}</span>
+                        <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">Kháng gió tối đa</span>
+                        <span className="mt-1 block text-sm font-semibold text-slate-900 tabular-nums">{detail.maxWind}</span>
                     </div>
                     <div className="rounded-control border border-slate-100 bg-slate-50/70 p-3">
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Thời gian chuẩn bị</span>
-                        <span className="mt-1 block text-sm font-extrabold text-primary tabular-nums">{detail.onSiteSla}</span>
+                        <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">Thời gian chuẩn bị</span>
+                        <span className="mt-1 block text-sm font-semibold text-primary tabular-nums">{detail.onSiteSla}</span>
                     </div>
                     <div className="rounded-control border border-slate-100 bg-slate-50/70 p-3">
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Thời gian bàn giao</span>
-                        <span className="mt-1 block text-sm font-extrabold text-uav-blue tabular-nums">{detail.deliverySla}</span>
+                        <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">Thời gian bàn giao</span>
+                        <span className="mt-1 block text-sm font-semibold text-uav-blue tabular-nums">{detail.deliverySla}</span>
                     </div>
                 </div>
 
@@ -96,17 +96,17 @@ export default async function ServiceDetail({params}: { params: Promise<{ slug: 
                 {/* 3 Concise Operational Cards */}
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                     <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">01 · Đối tượng phù hợp</span>
+                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-primary">01 · Đối tượng phù hợp</span>
                         <h2 className="text-base font-bold text-foreground">Khách hàng & đơn vị sử dụng</h2>
                         <p className="text-xs leading-relaxed text-slate-600">{detail.audience}</p>
                     </article>
                     <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-uav-blue">02 · Cấu hình bản đồ</span>
+                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-uav-blue">02 · Cấu hình bản đồ</span>
                         <h2 className="text-base font-bold text-foreground">Gợi ý thông số bay</h2>
                         <p className="text-xs leading-relaxed text-slate-600">{detail.example}</p>
                     </article>
                     <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">03 · Nghiệm thu</span>
+                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">03 · Nghiệm thu</span>
                         <h2 className="text-base font-bold text-foreground">Quy trình bàn giao kết quả</h2>
                         <p className="text-xs leading-relaxed text-slate-600">{detail.output}</p>
                     </article>

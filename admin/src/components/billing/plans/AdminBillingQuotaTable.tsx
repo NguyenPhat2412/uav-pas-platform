@@ -37,7 +37,7 @@ export function AdminBillingQuotaTable({quotas, onEdit}: AdminBillingQuotaTableP
                         <strong className="block font-semibold text-slate-900">
                             {row.original.fullName ?? row.original.username}
                         </strong>
-                        <span className="text-[11px] tabular-nums text-slate-400">
+                        <span className="text-[0.6875rem] tabular-nums text-slate-400">
                             @{row.original.username}
                         </span>
                     </div>

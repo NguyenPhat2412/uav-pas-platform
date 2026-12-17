@@ -61,7 +61,7 @@ function AccountDeletionSheetBody({onClose}: { onClose: () => void }) {
                 <View style={styles.header}>
                     <View style={styles.headerTitle}>
                         <View style={styles.dangerIcon}>
-                            <Trash2 size={16} color={colors.danger}/>
+                            <Trash2 size={16} color={colors.danger} strokeWidth={1.5}/>
                         </View>
                         <AppText variant="title" numberOfLines={1}>
                             {t('mobile.account.accountDeletion.title')}
@@ -72,7 +72,7 @@ function AccountDeletionSheetBody({onClose}: { onClose: () => void }) {
                         accessibilityRole="button"
                         accessibilityLabel={t('common.close')}
                         style={({pressed}) => [styles.closeButton, pressed && styles.pressed]}>
-                        <X size={20} color={colors.slateDark}/>
+                        <X size={20} color={colors.slateDark} strokeWidth={1.5}/>
                     </Pressable>
                 </View>
 
@@ -124,7 +124,7 @@ function AccountDeletionSheetBody({onClose}: { onClose: () => void }) {
 
                             {!policy.enabled || !policy.eligible ? (
                                 <View style={styles.ineligibleBox} accessibilityRole="alert">
-                                    <AlertTriangle size={18} color={colors.warning}/>
+                                    <AlertTriangle size={18} color={colors.warning} strokeWidth={1.5}/>
                                     <AppText variant="small" style={styles.ineligibleText}>
                                         {policy.ineligibleReason || t('mobile.account.accountDeletion.disabledFallback')}
                                     </AppText>

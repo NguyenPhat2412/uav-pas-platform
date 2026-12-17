@@ -59,7 +59,7 @@ export function CreateInvoiceDialog({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4" role="presentation"
              onMouseDown={e => e.target === e.currentTarget && onClose()}>
             <form ref={dialogRef} noValidate role="dialog" aria-modal="true" aria-labelledby="create-invoice-title" onSubmit={e => void submit(e)}
-                  className="flex max-h-[calc(100dvh-32px)] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-panel bg-white p-6 shadow-2xl">
+                  className="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-panel bg-white p-6 shadow-2xl">
                 <header className="flex items-center justify-between">
                     <h2 id="create-invoice-title" className="text-lg font-bold">{t('admin.invoices.createTitle')}</h2>
                     <Button type="button" variant="ghost" size="sm" onClick={onClose} aria-label={t('admin.invoices.cancel')} className="h-8 w-8 p-0 text-slate-400">
@@ -76,7 +76,7 @@ export function CreateInvoiceDialog({
                         </div>
                     ) : <>
                         <Input autoFocus value={keyword} onChange={e => setKeyword(e.target.value)}
-                               placeholder={t('admin.invoices.customerSearch')} aria-label={t('admin.invoices.customer')} className="h-10 text-[13px]"/>
+                               placeholder={t('admin.invoices.customerSearch')} aria-label={t('admin.invoices.customer')} className="h-10 text-[0.8125rem]"/>
                         {users.data?.content.length ? (
                             <ul className="max-h-48 overflow-y-auto rounded-control border border-slate-200">
                                 {users.data.content.map(u => (
@@ -95,17 +95,17 @@ export function CreateInvoiceDialog({
                     </>}
                 </FormField>
                 <Input id="invoice-amount" label={t('admin.invoices.amount')} required error={fieldErrors?.amount} type="number" step="1000" inputMode="numeric"
-                       value={draft.amount} onChange={e => setDraft(f => ({...f, amount: e.target.value}))} className="h-10 text-[13px] tabular-nums"/>
+                       value={draft.amount} onChange={e => setDraft(f => ({...f, amount: e.target.value}))} className="h-10 text-[0.8125rem] tabular-nums"/>
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Select id="invoice-plan" label={t('admin.invoices.plan')} optional error={fieldErrors?.planId}
-                            value={draft.planId} onChange={e => setDraft(f => ({...f, planId: e.target.value}))} className="h-10 text-[13px]">
+                            value={draft.planId} onChange={e => setDraft(f => ({...f, planId: e.target.value}))} className="h-10 text-[0.8125rem]">
                         <option value="">{t('admin.invoices.none')}</option>
                         {plans.data?.map(p => <option key={p.id} value={p.id}>{planName(p.name)}</option>)}
                     </Select>
                     <div>
                         <Input id="invoice-mission" label={t('admin.invoices.missionId')} optional error={fieldErrors?.missionId} type="number"
                                list="recent-invoice-missions" placeholder={t('admin.invoices.missionPlaceholder')}
-                               value={draft.missionId} onChange={e => setDraft(f => ({...f, missionId: e.target.value}))} className="h-10 text-[13px]"/>
+                               value={draft.missionId} onChange={e => setDraft(f => ({...f, missionId: e.target.value}))} className="h-10 text-[0.8125rem]"/>
                         <datalist id="recent-invoice-missions">
                             {missions.data?.content.map(m => <option key={m.id} value={m.id}>{`${m.code} — ${m.title}`}</option>)}
                         </datalist>
@@ -180,7 +180,7 @@ export function ConfirmBankTransferDialog({
                     </div>
                     <div className="flex justify-between gap-2">
                         <dt className="text-slate-500">Số tiền đối soát</dt>
-                        <dd className="m-0 text-sm font-extrabold tabular-nums text-primary">{formatCurrency(invoice.amount)}</dd>
+                        <dd className="m-0 text-sm font-semibold tabular-nums text-primary">{formatCurrency(invoice.amount)}</dd>
                     </div>
                 </dl>
 
@@ -190,12 +190,12 @@ export function ConfirmBankTransferDialog({
                            value={reference} onChange={e => setReference(e.target.value)}
                            className="h-10 font-mono text-xs font-semibold"/>
                     <button type="button" onClick={() => setReference(suggestedRef)}
-                            className="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
+                            className="text-[0.6875rem] font-semibold text-primary hover:underline cursor-pointer">
                         Điền nhanh mã chứng từ nội bộ: {suggestedRef}
                     </button>
                 </div>
 
-                <p className="m-0 text-[11.5px] leading-relaxed text-slate-500">
+                <p className="m-0 text-[0.7188rem] leading-relaxed text-slate-500">
                     Sau khi xác nhận, hóa đơn chuyển sang trạng thái <strong>ĐÃ THANH TOÁN</strong>, cấp hạn mức gói cước và cập nhật tức thì tới màn hình khách hàng.
                 </p>
 
@@ -217,7 +217,7 @@ export function PaymentGatewayModal({onClose}: { onClose: () => void }) {
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4" role="presentation"
              onMouseDown={e => e.target === e.currentTarget && onClose()}>
             <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Cấu hình cổng thanh toán VietQR" tabIndex={-1}
-                 className="max-h-[calc(100dvh-32px)] w-full max-w-4xl overflow-y-auto rounded-panel bg-white shadow-2xl">
+                 className="max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto rounded-panel bg-white shadow-2xl">
                 <div className="flex items-center justify-between border-b border-slate-100 px-6 py-3.5">
                     <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
                         <Landmark size={17} className="text-primary"/> Thiết lập nhanh Cổng Thanh toán VietQR & Webhook

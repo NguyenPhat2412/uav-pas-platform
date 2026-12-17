@@ -38,7 +38,7 @@ export function ListingSpecsAndReviews({
                 <SectionTitle title={t('mobile.overnight.whatYouGetTitle')}/>
                 {checklistItems.map((item, idx) => (
                     <View key={idx} style={styles.checkRow}>
-                        <CheckCircle2 size={15} color={colors.primary}/>
+                        <CheckCircle2 size={15} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="caption" style={styles.checkText} numberOfLines={2}>
                             {item}
                         </AppText>
@@ -135,8 +135,8 @@ const styles = StyleSheet.create({
     specsBody: {gap: spacing.xs, paddingTop: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border},
     badgeRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
     sectionBlock: {gap: spacing.xs, paddingBottom: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border},
-    bold: {fontWeight: '700', color: colors.text},
-    depositVal: {fontWeight: '700', color: colors.primary},
+    bold: {fontWeight: '600', color: colors.text},
+    depositVal: {fontWeight: '600', color: colors.primary},
     rentalMetaGrid: {
         backgroundColor: colors.slateLight,
         borderRadius: radius.control,

@@ -41,7 +41,7 @@ export function ListingStickyActionBar({
                 accessibilityLabel={t('mobile.shop.chatAdvisorBtn')}
                 onPress={onChatPress}
                 style={({pressed}) => [styles.iconAction, pressed && styles.pressed]}>
-                <MessageSquareText size={19} color={colors.slateDark}/>
+                <MessageSquareText size={19} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="caption" style={styles.iconLabel} numberOfLines={1}>
                     {t('mobile.shop.chatAdvisorBtn')}
                 </AppText>
@@ -53,7 +53,7 @@ export function ListingStickyActionBar({
                     accessibilityLabel={t('mobile.shop.visitShopBtn')}
                     onPress={onShopPress}
                     style={({pressed}) => [styles.iconAction, styles.iconDivider, pressed && styles.pressed]}>
-                    <Store size={19} color={colors.slateDark}/>
+                    <Store size={19} color={colors.slateDark} strokeWidth={1.5}/>
                     <AppText variant="caption" style={styles.iconLabel} numberOfLines={1}>
                         {t('mobile.shop.visitShopBtn')}
                     </AppText>
@@ -66,7 +66,7 @@ export function ListingStickyActionBar({
                     accessibilityLabel={t('planGate.upgradeCta', {plan: upgradePlan})}
                     onPress={onUpgradePress}
                     style={({pressed}) => [styles.upgradeBtn, pressed && styles.pressed]}>
-                    <Crown size={18} color={colors.primary}/>
+                    <Crown size={18} color={colors.primary} strokeWidth={1.5}/>
                     <View style={styles.checkoutTextCol}>
                         <ScaledText
                             style={styles.upgradeTitle}
@@ -90,7 +90,7 @@ export function ListingStickyActionBar({
                     accessibilityLabel={`${t('mobile.overnight.subscribeForProjectBtn')} ${priceLabel}`}
                     onPress={onCheckoutPress}
                     style={({pressed}) => [styles.checkoutBtn, pressed && styles.pressed]}>
-                    <FolderKanban size={18} color={colors.white}/>
+                    <FolderKanban size={18} color={colors.white} strokeWidth={1.5}/>
                     <View style={styles.checkoutTextCol}>
                         <ScaledText
                             style={styles.checkoutTitle}
@@ -164,10 +164,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.xs6,
     },
-    upgradeTitle: {color: colors.primary, fontSize: font.small, fontWeight: '800', lineHeight: 16},
+    upgradeTitle: {color: colors.primary, fontSize: font.small, fontWeight: '600', lineHeight: 16},
     upgradeSub: {color: colors.textSecondary, fontSize: font.caption, fontWeight: '600', lineHeight: 15},
     checkoutTextCol: {alignItems: 'flex-start', flexShrink: 1},
-    checkoutTitle: {color: colors.white, fontSize: font.small, fontWeight: '700', lineHeight: 16},
-    checkoutPrice: {color: colors.primaryLight, fontSize: font.caption, fontWeight: '700', lineHeight: 15},
+    checkoutTitle: {color: colors.white, fontSize: font.small, fontWeight: '600', lineHeight: 16},
+    checkoutPrice: {color: colors.primaryLight, fontSize: font.caption, fontWeight: '600', lineHeight: 15},
     pressed: {opacity: 0.78},
 });

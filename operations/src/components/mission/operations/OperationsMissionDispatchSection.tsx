@@ -99,12 +99,12 @@ export function OperationsMissionDispatchSection({
         <>
             {resources.some(r => controls[r.key]) && (
                 <Card className="min-w-0">
-                    <CardHeader className="px-5 py-4 md:px-6 md:py-5">
-                        <CardTitle className="text-lg font-bold text-foreground">
+                    <CardHeader>
+                        <CardTitle>
                             {t('opsMissions.detail.resources.title')}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 md:p-6">
+                    <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {resources
                             .filter(r => controls[r.key])
                             .map(r => (

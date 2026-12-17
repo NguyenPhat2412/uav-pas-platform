@@ -217,7 +217,7 @@ export function ProviderKycDrawer({
                                     {provider.bio && (
                                         <tr className="transition-colors hover:bg-slate-50/60">
                                             <th className="w-[11rem] whitespace-nowrap bg-slate-50/70 px-[0.875rem] py-[0.625rem] align-top text-[0.75rem] font-medium text-muted sm:w-[13rem]">
-                                                Giới thiệu
+                                                {t('adminCommerce.marketplace.providers.bio')}
                                             </th>
                                             <td className="px-[0.875rem] py-[0.625rem] align-top text-[0.8125rem] font-normal leading-relaxed text-muted">
                                                 {sanitizeMarketplaceText(provider.bio)}

@@ -75,7 +75,7 @@ function StudioMenuRow({
             {badge ? (
                 <Badge label={badge} background={colors.primaryLight} color={colors.primary}/>
             ) : null}
-            <ChevronRight size={17} color={colors.muted}/>
+            <ChevronRight size={17} color={colors.muted} strokeWidth={1.5}/>
         </Pressable>
     );
 }
@@ -168,7 +168,7 @@ export function ProviderHubScreen() {
             <GlassSurface style={styles.heroGlass} fallback={styles.heroFallback}>
                 <View style={styles.topRow}>
                     <View style={styles.heroIcon}>
-                        <Building2 size={22} color={colors.primary}/>
+                        <Building2 size={22} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                     <View style={styles.flex}>
                         <AppText variant="heading" numberOfLines={1}>
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     dangerText: {color: colors.danger, fontWeight: '600'},
     kpiRow: {flexDirection: 'row', gap: spacing.sm},
     kpiCard: {flex: 1, gap: spacing.xxs},
-    price: {color: colors.primary, fontWeight: '700'},
+    price: {color: colors.primary, fontWeight: '600'},
     menuCard: {
         borderRadius: radius.card,
         borderWidth: StyleSheet.hairlineWidth,

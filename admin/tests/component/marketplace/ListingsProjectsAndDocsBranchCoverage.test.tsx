@@ -95,15 +95,18 @@ vi.mock('@/components/marketplace/ListingModerationRow', () => ({
 }));
 
 vi.mock('@/components/marketplace/ListingModerationDrawer', () => ({
-    ListingModerationDrawer: ({onNoteChange, onFeaturedChange, onModerate, onClose}: {
+    ListingModerationDrawer: ({error, onNoteChange, onFeaturedChange, onModerate, onClose}: {
+        error?: string;
         onNoteChange: (v: string) => void;
         onFeaturedChange: (v: boolean) => void;
-        onModerate: (s: 'PUBLISHED') => void;
+        onModerate: (s: 'PUBLISHED' | 'REJECTED') => void;
         onClose: () => void;
     }) => (
         <div role="dialog">
+            {error && <p role="alert">{error}</p>}
             <button type="button" onClick={() => onNoteChange('Drawer note')}>drawer-note</button>
             <button type="button" onClick={() => onFeaturedChange(false)}>drawer-feat</button>
+            <button type="button" onClick={() => onModerate('REJECTED')}>drawer-rej</button>
             <button type="button" onClick={() => onModerate('PUBLISHED')}>drawer-pub</button>
             <button type="button" onClick={onClose}>drawer-close</button>
         </div>
@@ -152,9 +155,15 @@ describe('AdminMarketplaceListings branch coverage', () => {
         state.listingsQuery = {isLoading: false, isError: false, isPlaceholderData: true, error: null, refetch: vi.fn(), data: {content: [item], size: 20, totalElements: 1}};
         rerender(<AdminMarketplaceListings/>);
 
-        // Reject without note -> localError
+        // Reject without note from row -> toast error
         fireEvent.click(screen.getByText('reject-listing'));
+        expect(toastMock.error).toHaveBeenLastCalledWith(expect.stringContaining('errNoteRequired'));
+
+        // Open drawer without note -> reject surfaces alert in drawer
+        fireEvent.click(screen.getByText('inspect-listing'));
+        fireEvent.click(screen.getByText('drawer-rej'));
         expect(screen.getByRole('alert').textContent).toContain('errNoteRequired');
+        fireEvent.click(screen.getByText('drawer-close'));
 
         // Set note & featured, then publish -> triggers onSuccess toast
         fireEvent.click(screen.getByText('set-note'));
@@ -163,23 +172,25 @@ describe('AdminMarketplaceListings branch coverage', () => {
         fireEvent.click(screen.getByText('publish-listing'));
         expect(toastMock.success).toHaveBeenCalled();
 
-        // Open drawer and exercise drawer callbacks
+        // Open drawer and exercise drawer callbacks + drawer mutation error
         fireEvent.click(screen.getByText('inspect-listing'));
         fireEvent.click(screen.getByText('drawer-note'));
         fireEvent.click(screen.getByText('drawer-feat'));
         fireEvent.click(screen.getByText('drawer-pub'));
-        fireEvent.click(screen.getByText('drawer-close'));
-
-        // Backend 409 (Error) vs non-Error lands on the row that was moderated
         state.moderateListing.mutate.mockImplementation((_args: unknown, opts: {onError?: (e: unknown) => void}) =>
             opts.onError?.(new Error('Không thể chuyển tin đăng')));
-        fireEvent.click(screen.getByText('publish-listing'));
+        fireEvent.click(screen.getByText('drawer-pub'));
         expect(screen.getByRole('alert').textContent).toContain('Không thể chuyển tin đăng');
+        fireEvent.click(screen.getByText('drawer-close'));
+
+        // Backend 409 (Error) vs non-Error from row surfaces via toast.error
+        fireEvent.click(screen.getByText('publish-listing'));
+        expect(toastMock.error).toHaveBeenLastCalledWith(expect.stringContaining('Không thể chuyển tin đăng'));
 
         state.moderateListing.mutate.mockImplementation((_args: unknown, opts: {onError?: (e: unknown) => void}) =>
             opts.onError?.('raw-mod'));
         fireEvent.click(screen.getByText('publish-listing'));
-        expect(screen.getByRole('alert').textContent).toContain('updateError');
+        expect(toastMock.error).toHaveBeenLastCalledWith(expect.stringContaining('updateError'));
 
         // Status tab click
         fireEvent.click(screen.getAllByRole('tab')[1]);

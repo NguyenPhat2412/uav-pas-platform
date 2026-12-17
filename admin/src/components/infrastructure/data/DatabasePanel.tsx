@@ -3,6 +3,7 @@
 import {Database, Gauge, Table2} from 'lucide-react';
 import {useI18n} from '@/providers/I18nContext';
 import {QueryState} from '@/components/data/WorkspaceState';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {cn} from '@/lib/utils';
 import type {DatabaseStatus} from '@/types/infrastructure.types';
 import {formatBytes, Panel, Stat, StatGrid} from '@/components/infrastructure/runtime/InfraUi';
@@ -56,26 +57,24 @@ function Body({data}: { data: DatabaseStatus }) {
             )}
 
             <Panel id="tables" title={t('adminInfra.database.tables')} icon={Table2}>
-                <div className="max-h-[380px] overflow-auto">
-                    <table className="w-full min-w-[420px] border-collapse text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-border bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
+                <SystemTable minWidthClass="min-w-[26.25rem]" maxHeightClass="max-h-[23.75rem]" className="rounded-none border-0">
+                    <SystemTableHead>
                         <tr>
-                            <th className="px-4 py-2.5">{t('adminInfra.database.colTable')}</th>
-                            <th className="px-4 py-2.5 text-right">{t('adminInfra.database.colSize')}</th>
-                            <th className="px-4 py-2.5 text-right">{t('adminInfra.database.colRows')}</th>
+                            <SystemTableTh>{t('adminInfra.database.colTable')}</SystemTableTh>
+                            <SystemTableTh align="right">{t('adminInfra.database.colSize')}</SystemTableTh>
+                            <SystemTableTh align="right">{t('adminInfra.database.colRows')}</SystemTableTh>
                         </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
+                    </SystemTableHead>
+                    <SystemTableBody>
                         {data.largestTables.map(row => (
-                            <tr key={row.name} className="transition-colors hover:bg-slate-900/[0.02]">
-                                <td className="px-4 py-2 font-mono text-slate-800">{row.name}</td>
-                                <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-slate-700">{formatBytes(row.totalBytes, formatNumber)}</td>
-                                <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-slate-600">{formatNumber(row.rowEstimate)}</td>
-                            </tr>
+                            <SystemTableRow key={row.name}>
+                                <SystemTableTd className="font-mono text-slate-800">{row.name}</SystemTableTd>
+                                <SystemTableTd align="right" className="whitespace-nowrap tabular-nums text-slate-700">{formatBytes(row.totalBytes, formatNumber)}</SystemTableTd>
+                                <SystemTableTd align="right" className="whitespace-nowrap tabular-nums text-slate-600">{formatNumber(row.rowEstimate)}</SystemTableTd>
+                            </SystemTableRow>
                         ))}
-                        </tbody>
-                    </table>
-                </div>
+                    </SystemTableBody>
+                </SystemTable>
             </Panel>
         </>
     );

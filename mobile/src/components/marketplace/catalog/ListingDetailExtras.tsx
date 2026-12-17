@@ -43,7 +43,7 @@ export function ListingProviderCard({
             accessibilityLabel={listing.providerDisplayName || t('mobile.marketplace.providerCardTitle')}>
             <View style={styles.providerRow}>
                 <View style={styles.providerIconBox}>
-                    <Store size={19} color={colors.primary}/>
+                    <Store size={19} color={colors.primary} strokeWidth={1.5}/>
                 </View>
                 <View style={styles.flex}>
                     <AppText variant="caption">{t('mobile.marketplace.providerCardTitle')}</AppText>
@@ -62,7 +62,7 @@ export function ListingProviderCard({
                         <AppText variant="caption" style={styles.shopCtaText}>
                             {t('mobile.marketplace.viewStorefrontBtn')}
                         </AppText>
-                        <ChevronRight size={16} color={colors.primary}/>
+                        <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                 ) : null}
             </View>
@@ -89,7 +89,7 @@ export function ListingStickyTopBar({
                 accessibilityLabel={t('common.back')}
                 onPress={onBack}
                 style={({pressed}) => [styles.stickyNavBtn, pressed && styles.pressed]}>
-                <ChevronLeft size={21} color={colors.text}/>
+                <ChevronLeft size={21} color={colors.text} strokeWidth={1.5}/>
             </Pressable>
             <AppText variant="title" style={styles.stickyTopTitle} numberOfLines={1}>
                 {title}
@@ -99,7 +99,7 @@ export function ListingStickyTopBar({
                 accessibilityLabel={t('mobile.overnight.reportShareBtn')}
                 onPress={onShare}
                 style={({pressed}) => [styles.stickyNavBtn, pressed && styles.pressed]}>
-                <Share2 size={18} color={colors.text}/>
+                <Share2 size={18} color={colors.text} strokeWidth={1.5}/>
             </Pressable>
         </View>
     );
@@ -107,7 +107,7 @@ export function ListingStickyTopBar({
 
 const styles = StyleSheet.create({
     flex: {flex: 1},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     depositBox: {
         backgroundColor: colors.slateLight,
         borderRadius: radius.control,
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
         gap: spacing.xxs,
     },
     depositTopRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
-    depositPrice: {color: colors.slateDark, fontWeight: '800'},
+    depositPrice: {color: colors.slateDark, fontWeight: '600'},
     providerCard: {padding: spacing.md},
     providerRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     providerIconBox: {
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     shopCtaRow: {flexDirection: 'row', alignItems: 'center', gap: 2},
-    shopCtaText: {color: colors.primary, fontWeight: '700'},
+    shopCtaText: {color: colors.primary, fontWeight: '600'},
     stickyTopBar: {
         position: 'absolute',
         top: 0,

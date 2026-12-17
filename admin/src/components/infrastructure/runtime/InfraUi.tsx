@@ -68,7 +68,7 @@ export function Panel({id, title, icon: Icon, tone, badge, action, children}: {
             <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
                 <div className="flex min-w-0 items-center gap-2">
                     <Icon size={15} className="shrink-0 text-slate-500" aria-hidden="true"/>
-                    <h3 id={`infra-${id}`} className="m-0 truncate text-[13px] font-semibold text-slate-900">{title}</h3>
+                    <h3 id={`infra-${id}`} className="m-0 truncate text-[0.8125rem] font-semibold text-slate-900">{title}</h3>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                     {badge && s && BadgeIcon && (
@@ -107,12 +107,12 @@ export function StatGrid({children, cols = 4}: { children: React.ReactNode; cols
 export function Stat({label, value, hint, warn}: { label: string; value: React.ReactNode; hint?: React.ReactNode; warn?: boolean }) {
     return (
         <div className="min-w-0 bg-card px-4 py-3">
-            <span className="block truncate text-[11px] font-semibold text-slate-500">{label}</span>
+            <span className="block truncate text-[0.6875rem] font-semibold text-slate-500">{label}</span>
             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                 <strong className={cn('whitespace-nowrap text-base font-bold tracking-tight tabular-nums sm:text-lg', warn ? 'text-warning' : 'text-slate-900')}>
                     {value}
                 </strong>
-                {hint && <span className="truncate text-[11px] tabular-nums text-slate-500">{hint}</span>}
+                {hint && <span className="truncate text-[0.6875rem] tabular-nums text-slate-500">{hint}</span>}
             </div>
         </div>
     );

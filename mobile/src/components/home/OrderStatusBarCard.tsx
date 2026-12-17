@@ -14,7 +14,7 @@ import {AppText, Card, ErrorState, ScaledText, SectionTitle, Skeleton} from '@/c
 import {useCustomerOrderSummary} from '@/hooks/useOrders';
 import {useI18n} from '@/providers/I18nContext';
 import type {OrderStatusGroup} from '@/shared/types/project.types';
-import {colors, spacing} from '@/styles/tokens';
+import {colors, iconStroke, radius, spacing} from '@/styles/tokens';
 
 interface StatusItem {
     group: OrderStatusGroup;
@@ -91,7 +91,7 @@ export function OrderStatusBarCard() {
                         <AppText variant="caption" style={styles.allText} numberOfLines={1}>
                             {t('mobile.shop.viewAllBtn')}
                         </AppText>
-                        <ChevronRight size={14} color={colors.primary}/>
+                        <ChevronRight size={14} color={colors.primary} strokeWidth={iconStroke}/>
                     </Pressable>
                 }
             />
@@ -106,7 +106,7 @@ export function OrderStatusBarCard() {
                             onPress={() => openOrders(item.group)}
                             style={({pressed}) => [styles.cell, pressed && styles.pressed]}>
                             <View style={styles.iconWrap}>
-                                <Icon size={21} color={colors.slateDark} strokeWidth={1.85}/>
+                                <Icon size={18} color={colors.slateDark} strokeWidth={iconStroke}/>
                                 {item.count > 0 && (
                                     <View style={styles.badge}>
                                         <ScaledText style={styles.badgeText} numberOfLines={1}>
@@ -134,25 +134,25 @@ export function OrderStatusBarCard() {
 const styles = StyleSheet.create({
     card: {padding: spacing.md, gap: spacing.md},
     allBtn: {flexDirection: 'row', alignItems: 'center', gap: spacing.xxs},
-    allText: {color: colors.primary, fontWeight: '700'},
+    allText: {color: colors.primary, fontWeight: '500'},
     row: {flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between'},
     skeletonCol: {flex: 1, alignItems: 'center', gap: spacing.xs6},
     cell: {flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.xs6, paddingHorizontal: spacing.xxs},
     iconWrap: {
-        width: 42,
-        height: 42,
-        borderRadius: 21,
-        backgroundColor: colors.slateLight,
+        width: 38,
+        height: 38,
+        borderRadius: radius.control + 2,
+        backgroundColor: colors.surfaceSubtle,
         alignItems: 'center',
         justifyContent: 'center',
     },
     badge: {
         position: 'absolute',
-        top: -4,
-        right: -5,
-        minWidth: 18,
-        height: 18,
-        borderRadius: 9,
+        top: -3,
+        right: -4,
+        minWidth: 16,
+        height: 16,
+        borderRadius: 8,
         paddingHorizontal: spacing.xs,
         backgroundColor: colors.primary,
         borderWidth: 1.5,
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    badgeText: {color: colors.white, fontSize: 10, fontWeight: '700'},
-    cellLabel: {fontSize: 11, fontWeight: '600', color: colors.text, textAlign: 'center'},
+    badgeText: {color: colors.white, fontSize: 9.5, fontWeight: '600'},
+    cellLabel: {fontSize: 11, fontWeight: '500', color: colors.text, textAlign: 'center'},
     pressed: {opacity: 0.72},
 });

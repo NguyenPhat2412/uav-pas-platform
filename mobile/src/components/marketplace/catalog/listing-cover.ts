@@ -9,6 +9,7 @@ import {
     Zap,
     type LucideIcon,
 } from 'lucide-react-native';
+import {getApiBaseUrl} from '@/config/env';
 import {
     iconNameForMissionType,
     type ServiceCategoryIconName,
@@ -87,6 +88,9 @@ export function resolveListingCoverSource(
     }
     for (const [token, asset] of BUNDLED_COVERS) {
         if (raw.includes(token)) return asset;
+    }
+    if (raw.startsWith('/api/')) {
+        return {uri: `${getApiBaseUrl()}${raw}`};
     }
     if (/^https?:\/\//i.test(raw)) {
         return {uri: raw};

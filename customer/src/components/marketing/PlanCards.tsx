@@ -114,19 +114,19 @@ export function PlanCards({detailed = false}: { detailed?: boolean }) {
                                 <p className="m-0 mt-1 text-xs text-slate-500">{t('publicSite.pricing.monthlySuffix')}</p>
                                 <dl className="m-0 mt-3 grid grid-cols-2 gap-2 text-xs tabular-nums">
                                     <div className="rounded-control bg-slate-50 px-3 py-2">
-                                        <dt className="text-[11px] font-semibold text-slate-500">
+                                        <dt className="text-[0.6875rem] font-semibold text-slate-500">
                                             {t('publicSite.pricing.quotaLabel')}
                                         </dt>
                                         <dd className="m-0 font-extrabold text-foreground">{plan.quota}</dd>
                                     </div>
                                     <div className="rounded-control bg-slate-50 px-3 py-2">
-                                        <dt className="text-[11px] font-semibold text-slate-500">
+                                        <dt className="text-[0.6875rem] font-semibold text-slate-500">
                                             {t('publicSite.pricing.fleetLabel')}
                                         </dt>
                                         <dd className="m-0 font-extrabold text-uav-blue">{plan.fleet}</dd>
                                     </div>
                                     <div className="col-span-2 rounded-control bg-uav-red-light/50 px-3 py-2">
-                                        <dt className="text-[11px] font-semibold text-slate-600">
+                                        <dt className="text-[0.6875rem] font-semibold text-slate-600">
                                             {t('publicSite.homeRedesign.pricingFeeLabel')}
                                         </dt>
                                         <dd className="m-0 font-extrabold text-primary">{plan.feeRate}</dd>

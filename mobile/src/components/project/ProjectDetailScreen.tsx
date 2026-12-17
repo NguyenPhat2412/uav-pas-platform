@@ -150,11 +150,11 @@ export function ProjectDetailScreen() {
                                 coordinates={polygon}
                                 strokeColor={airspaceMapTone.CORRIDOR.stroke}
                                 fillColor={airspaceMapTone.CORRIDOR.fill}
-                                strokeWidth={2.5}
+                                strokeWidth={1.5}
                             />
                         </SafeMapView>
                         <View style={styles.zonePill}>
-                            <Radar size={12} color={colors.white}/>
+                            <Radar size={12} color={colors.white} strokeWidth={1.5}/>
                             <AppText variant="caption" style={styles.zonePillText}>
                                 {t('mobile.shop.projectZoneBadge')}
                             </AppText>
@@ -169,7 +169,7 @@ export function ProjectDetailScreen() {
                         {cleanName}
                     </AppText>
                     <View style={styles.metaRow}>
-                        <MapPin size={14} color={colors.primary}/>
+                        <MapPin size={14} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="caption" numberOfLines={1}>
                             {project.province}
                         </AppText>
@@ -230,10 +230,10 @@ export function ProjectDetailScreen() {
                                     </View>
                                     <View style={styles.subTitleRow}>
                                         <AppText variant="title" numberOfLines={2} style={[styles.subTitle, styles.flex]}>{subTitle}</AppText>
-                                        {openSubListing ? <ChevronRight size={17} color={colors.muted}/> : null}
+                                        {openSubListing ? <ChevronRight size={17} color={colors.muted} strokeWidth={1.5}/> : null}
                                     </View>
                                     <View style={styles.metaRow}>
-                                        <CalendarClock size={12} color={colors.slate}/>
+                                        <CalendarClock size={12} color={colors.slate} strokeWidth={1.5}/>
                                         <AppText variant="caption" numberOfLines={1}>{formatDate(sub.startDate, {dateStyle: 'medium'})}</AppText>
                                     </View>
                                     {sub.estimatedTotalVnd != null ? (
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
     mapFrame: {height: 170, backgroundColor: colors.slateLight},
     heroImg: {width: '100%', height: 164, backgroundColor: colors.slateLight},
     zonePill: {position: 'absolute', right: spacing.sm, top: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.control, backgroundColor: colors.overlayPill},
-    zonePillText: {color: colors.white, fontWeight: '700', fontSize: 11},
+    zonePillText: {color: colors.white, fontWeight: '600', fontSize: 11},
     heroBody: {padding: spacing.lg, gap: spacing.sm},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     subCard: {padding: spacing.md, gap: spacing.sm},
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     subTitle: {marginTop: spacing.xs, fontSize: 15, lineHeight: 20},
     subTitleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     rowBetween: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
-    price: {color: colors.primary, fontWeight: '800', marginTop: spacing.xxs},
+    price: {color: colors.primary, fontWeight: '600', marginTop: spacing.xxs},
     actionRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
     pressed: {opacity: 0.75},

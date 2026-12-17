@@ -18,6 +18,7 @@ import {
 import {displayLabel} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 import {useI18n} from '@/providers/I18nContext';
+import {StationLocationPicker} from '@/components/station/StationLocationPicker';
 
 export type StationDraft = ReturnType<typeof emptyStationDraft>;
 export type StationErrors = ReturnType<typeof stationFieldErrors>;
@@ -27,13 +28,11 @@ export function StationFormFields({
     draft,
     errors,
     onChange,
-    showPlaceholders = false,
 }: {
     idPrefix: string;
     draft: StationDraft;
     errors: StationErrors;
     onChange: (next: StationDraft) => void;
-    showPlaceholders?: boolean;
 }) {
     const {t} = useI18n();
     const fieldClass = (err?: string) => cn('h-11 px-3 text-sm', err && 'border-danger');
@@ -81,28 +80,18 @@ export function StationFormFields({
                     className={fieldClass(errors?.description)}
                 />
             </FormField>
-            <FormField id={`${idPrefix}-lat`} label={t('opsAssets.station.latitude')} optional error={errors?.latitude}>
-                <Input
-                    id={`${idPrefix}-lat`}
-                    type="number"
-                    step="any"
-                    placeholder={showPlaceholders ? '21.0285' : undefined}
-                    aria-invalid={Boolean(errors?.latitude)}
-                    value={draft.latitude}
-                    onChange={e => onChange({...draft, latitude: e.target.value})}
-                    className={fieldClass(errors?.latitude)}
-                />
-            </FormField>
-            <FormField id={`${idPrefix}-lng`} label={t('opsAssets.station.longitude')} optional error={errors?.longitude}>
-                <Input
-                    id={`${idPrefix}-lng`}
-                    type="number"
-                    step="any"
-                    placeholder={showPlaceholders ? '105.8048' : undefined}
-                    aria-invalid={Boolean(errors?.longitude)}
-                    value={draft.longitude}
-                    onChange={e => onChange({...draft, longitude: e.target.value})}
-                    className={fieldClass(errors?.longitude)}
+            <FormField
+                id={`${idPrefix}-location`}
+                label={t('opsAssets.station.coordinates')}
+                optional
+                error={errors?.latitude || errors?.longitude}
+                className="col-span-full"
+            >
+                <StationLocationPicker
+                    id={`${idPrefix}-location`}
+                    latitude={draft.latitude}
+                    longitude={draft.longitude}
+                    onChange={(latitude, longitude) => onChange({...draft, latitude, longitude})}
                 />
             </FormField>
         </div>

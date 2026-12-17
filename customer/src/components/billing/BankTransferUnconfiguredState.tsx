@@ -43,7 +43,7 @@ export function BankTransferUnconfiguredState({
                     </Badge>
                 </div>
                 {invoice && (
-                    <strong className="text-base font-extrabold tabular-nums text-slate-900">
+                    <strong className="text-base font-semibold tabular-nums text-slate-900">
                         {formattedAmount}
                     </strong>
                 )}

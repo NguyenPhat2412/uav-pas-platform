@@ -102,7 +102,7 @@ export function ChartTooltip({
             role="tooltip"
             style={{left: `${leftPct}%`}}
             className={cn(
-                'pointer-events-none absolute top-2 z-20 grid min-w-[165px] -translate-x-1/2 gap-1 rounded-overlay border-rose-200 bg-white/95 px-3 py-2 text-xs text-primary shadow-lg backdrop-blur-xs',
+                'pointer-events-none absolute top-2 z-20 grid min-w-[10.3125rem] -translate-x-1/2 gap-1 rounded-overlay border-rose-200 bg-white/95 px-3 py-2 text-xs text-primary shadow-lg backdrop-blur-xs',
                 className,
             )}
         >
@@ -199,7 +199,7 @@ export function Delta({
         );
     }
     return (
-        <small className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] font-semibold text-primary">
+        <small className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[0.6875rem] font-semibold text-primary">
             <Icon size={12} className="shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap tabular-nums">{pct}</span>
             <span className="whitespace-nowrap font-normal text-primary/70">{label}</span>

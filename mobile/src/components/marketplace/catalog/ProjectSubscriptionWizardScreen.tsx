@@ -216,19 +216,19 @@ export function ProjectSubscriptionWizardScreen() {
                                         accessibilityState={{checked: chosen}}
                                         onPress={() => handleSelectProject(proj)}
                                         style={[styles.projectOption, chosen && styles.projectOptionChosen]}>
-                                        <FolderKanban size={20} color={chosen ? colors.primary : colors.slate}/>
+                                        <FolderKanban size={20} color={chosen ? colors.primary : colors.slate} strokeWidth={1.5}/>
                                         <View style={styles.flex}>
                                             <AppText variant="title" numberOfLines={1}>
                                                 {cleanEntityName(proj.name)}
                                             </AppText>
                                             <View style={styles.metaRow}>
-                                                <MapPin size={12} color={colors.slate}/>
+                                                <MapPin size={12} color={colors.slate} strokeWidth={1.5}/>
                                                 <AppText variant="caption" numberOfLines={1}>
                                                     {proj.province}
                                                 </AppText>
                                             </View>
                                         </View>
-                                        {chosen ? <CheckCircle2 size={18} color={colors.primary}/> : null}
+                                        {chosen ? <CheckCircle2 size={18} color={colors.primary} strokeWidth={1.5}/> : null}
                                     </Pressable>
                                 );
                             })

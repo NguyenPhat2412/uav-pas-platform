@@ -94,9 +94,9 @@ describe('notification-policy-form', () => {
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'PERMIT', referenceType: 'PERMIT', referenceId: null})).toBe('/customer/missions');
         expect(resolveNotificationPortalHref('customer', {moduleCode: 'SYSTEM', referenceType: null, referenceId: null})).toBe('/customer/notifications');
 
-        expect(resolveNotificationPortalHref('operations', {moduleCode: 'SAR', referenceType: 'SAR', referenceId: 9})).toBe('/operations/sar-cockpit');
+        expect(resolveNotificationPortalHref('operations', {moduleCode: 'SAR', referenceType: 'SAR', referenceId: 9})).toBe('/operations/overview');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'MISSION', referenceType: 'MISSION', referenceId: 9})).toBe('/operations/missions/9');
-        expect(resolveNotificationPortalHref('operations', {moduleCode: 'AIRSPACE', referenceType: 'AIRSPACE', referenceId: 3})).toBe('/operations/sar-cockpit');
+        expect(resolveNotificationPortalHref('operations', {moduleCode: 'AIRSPACE', referenceType: 'AIRSPACE', referenceId: 3})).toBe('/operations/overview');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'MAINTENANCE', referenceType: 'REPAIR', referenceId: null})).toBe('/operations/maintenance');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'OTHER', referenceType: null, referenceId: null})).toBe('/operations/notifications');
 

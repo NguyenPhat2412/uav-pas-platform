@@ -146,7 +146,7 @@ function LostRouteDroneGraphic() {
                     d="M 14 122 C 60 122, 70 70, 120 72"
                     fill="none"
                     stroke={colors.inputBorder}
-                    strokeWidth={2}
+                    strokeWidth={1.5}
                     strokeDasharray="5 6"
                     strokeLinecap="round"
                 />
@@ -154,18 +154,18 @@ function LostRouteDroneGraphic() {
                     d="M 188 66 C 216 60, 238 78, 250 104"
                     fill="none"
                     stroke={colors.border}
-                    strokeWidth={2}
+                    strokeWidth={1.5}
                     strokeDasharray="2 7"
                     strokeLinecap="round"
                 />
-                <Circle cx={14} cy={122} r={5} fill={colors.surface} stroke={colors.muted} strokeWidth={2}/>
+                <Circle cx={14} cy={122} r={5} fill={colors.surface} stroke={colors.muted} strokeWidth={1.5}/>
                 <Circle
                     cx={254}
                     cy={112}
                     r={15}
                     fill={colors.surface}
                     stroke={colors.primary}
-                    strokeWidth={2}
+                    strokeWidth={1.5}
                     strokeDasharray="4 4"
                 />
                 <SvgText x={254} y={118} textAnchor="middle" fontSize={16} fontWeight="700" fill={colors.primary}>
@@ -180,8 +180,8 @@ function LostRouteDroneGraphic() {
                     <Rect x={140} y={52} width={28} height={18} rx={6} fill={colors.slateDark}/>
                     <Circle cx={154} cy={61} r={4} fill={colors.surface}/>
                     <Circle cx={154} cy={61} r={1.8} fill={colors.primary}/>
-                    <Line x1={146} y1={70} x2={142} y2={80} stroke={colors.slate} strokeWidth={2.5} strokeLinecap="round"/>
-                    <Line x1={162} y1={70} x2={166} y2={80} stroke={colors.slate} strokeWidth={2.5} strokeLinecap="round"/>
+                    <Line x1={146} y1={70} x2={142} y2={80} stroke={colors.slate} strokeWidth={1.5} strokeLinecap="round"/>
+                    <Line x1={162} y1={70} x2={166} y2={80} stroke={colors.slate} strokeWidth={1.5} strokeLinecap="round"/>
                 </G>
             </Svg>
         </View>
@@ -251,7 +251,7 @@ export function AppForbiddenView({detail, fallbackHref = '/operations/missions'}
     return (
         <Card style={styles.forbiddenCard}>
             <View style={styles.forbiddenIcon}>
-                <ShieldAlert size={24} color={colors.warning}/>
+                <ShieldAlert size={24} color={colors.warning} strokeWidth={1.5}/>
             </View>
             <AppText variant="title" style={styles.text}>{t('errorPage.forbiddenTitle')}</AppText>
             <AppText variant="small" style={styles.text}>{detail ?? t('errorPage.forbiddenDetail')}</AppText>

@@ -87,7 +87,7 @@ export function CustomerShopCatalogView() {
         <div className="flex flex-1 flex-col gap-4">
             {/* Borderless Linear Search & Filter Toolbar */}
             <div className="flex flex-wrap items-center gap-2">
-                <label className="relative min-w-[200px] max-w-md flex-1">
+                <label className="relative min-w-[12.5rem] max-w-md flex-1">
                     <span className="sr-only">{t('common.search')}</span>
                     <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input

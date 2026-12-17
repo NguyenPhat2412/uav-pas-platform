@@ -37,7 +37,7 @@ export function AuthLayout({title, subtitle, children}: { title: string; subtitl
                     accessibilityRole="button"
                     onPress={() => router.replace('/customer/home')}
                     style={({pressed}) => [styles.guestBtn, pressed && styles.pressed]}>
-                    <Compass size={16} color={colors.slateDark}/>
+                    <Compass size={16} color={colors.slateDark} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.guestText}>
                         {t('mobile.shop.browseAsGuest')}
                     </AppText>

@@ -2,7 +2,7 @@
 
 import React, {useState} from 'react';
 import {Bell, ChevronUp, Lock, SlidersHorizontal} from 'lucide-react';
-import {Alert, Badge, Button, Card, Switch} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardHeader, Switch} from '@/components/ui';
 import {
     useUserNotificationPreferenceActions,
     useUserNotificationPreferences,
@@ -56,13 +56,13 @@ export function UserNotificationPreferencesCard() {
     const rows = query.data ?? [];
 
     return (
-        <Card variant="machined" className="p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <Card>
+            <CardHeader className={`flex-row flex-wrap items-center justify-between gap-3 ${expanded ? '' : 'border-b-0'}`}>
                 <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
                         <Bell size={16} aria-hidden="true"/>
                     </span>
-                    <span className="text-sm font-bold text-on-surface">
+                    <span className="text-sm font-semibold text-foreground">
                         {t('notificationCenter.prefsTitle')}
                     </span>
                 </div>
@@ -90,10 +90,10 @@ export function UserNotificationPreferencesCard() {
                         {expanded ? <ChevronUp size={15} aria-hidden="true"/> : <SlidersHorizontal size={14} aria-hidden="true"/>}
                     </button>
                 </div>
-            </div>
+            </CardHeader>
 
             {expanded && (
-                <div className="mt-3 border-t border-border pt-3">
+                <div className="p-4">
                     {query.isPending ? (
                         <div role="status" aria-busy="true" className="space-y-2">
                             {[0, 1, 2].map(i => (
@@ -120,7 +120,7 @@ export function UserNotificationPreferencesCard() {
                                         className="flex items-center justify-between gap-4 px-3.5 py-3"
                                     >
                                         <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                            <span className="text-[13px] font-semibold text-on-surface">
+                                            <span className="text-[0.8125rem] font-semibold text-on-surface">
                                                 {copy.name}
                                             </span>
                                             {row.mandatory && (

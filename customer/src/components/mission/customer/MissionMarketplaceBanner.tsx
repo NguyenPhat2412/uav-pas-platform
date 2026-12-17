@@ -40,7 +40,7 @@ export function MissionMarketplaceBanner({
                 <div className="uav-bezel-core p-4">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1">
-                            <span className="inline-block rounded-badge bg-slate-900 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            <span className="inline-block rounded-badge bg-slate-900 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white">
                                 Đặt thuê từ Sàn UAV · {listingTypeLabel(activeListing.listingType)}
                             </span>
                             <h3 className="m-0 text-base font-semibold text-on-surface">{activeListing.title}</h3>

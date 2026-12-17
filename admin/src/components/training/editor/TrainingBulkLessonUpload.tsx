@@ -161,7 +161,7 @@ export function TrainingBulkLessonUpload({
                     <Files className="h-4 w-4 text-muted" aria-hidden />
                     Thêm nhiều bài từ tệp
                 </h3>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[0.6875rem] text-muted-foreground">
                     Mỗi video, mỗi PDF thành một bài; các ảnh thả cùng lúc thành một bài slide.
                 </span>
             </div>
@@ -186,7 +186,7 @@ export function TrainingBulkLessonUpload({
                 <Button type="button" variant="outline" size="sm" disabled={running} onClick={() => inputRef.current?.click()}>
                     Chọn tệp
                 </Button>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[0.6875rem] text-muted-foreground">
                     Video MP4/WebM tối đa 500 MB · PDF tối đa 50 MB · ảnh PNG/JPEG/WebP tối đa 10 MB
                 </span>
                 <input
@@ -204,7 +204,7 @@ export function TrainingBulkLessonUpload({
             </div>
 
             {rejected.length > 0 && (
-                <ul className="space-y-1 text-[11px] text-danger" role="alert">
+                <ul className="space-y-1 text-[0.6875rem] text-danger" role="alert">
                     {rejected.map(entry => <li key={entry.key}>{entry.name}: {BULK_REJECT_MESSAGES[entry.reason]}</li>)}
                 </ul>
             )}

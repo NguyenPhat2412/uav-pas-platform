@@ -61,5 +61,5 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: colors.border,
     },
-    toggleText: {flex: 1, color: colors.text, fontWeight: '700'},
+    toggleText: {flex: 1, color: colors.text, fontWeight: '600'},
 });

@@ -29,7 +29,7 @@ export function CustomerMissionRfqBids({
     return (
         <div className="mt-4 rounded-panel border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="m-0 flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+                <h2 className="m-0 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
                     <Gavel size={15} className="text-primary" aria-hidden="true"/>
                     Phương án điều phối ({bids.length})
                 </h2>
@@ -60,7 +60,7 @@ export function CustomerMissionRfqBids({
                         >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div>
-                                    <span className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-900">
+                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900">
                                         <ShieldCheck size={13} className="text-primary" aria-hidden="true"/>
                                         Đối tác đã xác minh #{idx + 1}
                                     </span>
@@ -73,7 +73,7 @@ export function CustomerMissionRfqBids({
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <strong className="block text-sm font-black text-primary">
+                                    <strong className="block text-sm font-semibold text-primary">
                                         {formatVndCompact(bid.proposedPriceVnd)}
                                     </strong>
                                     {bid.estimatedDeliveryHours != null && (

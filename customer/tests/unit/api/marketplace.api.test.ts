@@ -53,6 +53,8 @@ describe('marketplaceApi', () => {
             if (u.pathname.endsWith('/provider/me') && (init.method ?? 'GET') === 'GET') {
                 return new Response(null, {status: 204});
             }
+            if (u.pathname.endsWith('/cover-upload-url')) return json({mediaId: 12, url: 'https://r2.test/cover'});
+            if (u.pathname.endsWith('/cover-upload/12/confirm')) return json({mediaId: 12, url: '/api/v1/public/marketplace/covers/12'});
             if (u.pathname.endsWith('/upload-url')) return json({mediaId: 5, url: 'https://r2.test/kyc'});
             if (u.host === 'r2.test') return new Response(null, {status: 200});
             return json({});
@@ -66,6 +68,8 @@ describe('marketplaceApi', () => {
         await marketplaceApi.discardDocumentUpload(5);
         await marketplaceApi.getDocumentDownloadUrl(9);
         await marketplaceApi.listMyListings();
+        const cover = await marketplaceApi.uploadListingCover(new File(['img'], 'cover.jpg', {type: 'image/jpeg'}));
+        expect(cover).toEqual({mediaId: 12, url: '/api/v1/public/marketplace/covers/12'});
         await marketplaceApi.createListing({title: 'A', listingType: 'SERVICE', missionType: 'AREA_INSPECTION', pricingModel: 'PER_HOUR', basePriceVnd: 1000000, province: 'HN'});
         await marketplaceApi.updateListing(3, {title: 'B', listingType: 'SERVICE', missionType: 'AREA_INSPECTION', pricingModel: 'PER_HOUR', basePriceVnd: 1200000, province: 'HN'});
         await marketplaceApi.toggleListingPause(3);

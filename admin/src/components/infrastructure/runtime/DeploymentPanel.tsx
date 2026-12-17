@@ -1,7 +1,7 @@
 'use client';
 
 import {GitCommitHorizontal, History, Lock, Server} from 'lucide-react';
-import {Badge} from '@/components/ui';
+import {Badge, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {QueryState} from '@/components/data/WorkspaceState';
 import type {DeploymentInfo, TlsCertificateInfo} from '@/types/infrastructure.types';
@@ -95,40 +95,40 @@ function Body({data, checkedAt}: { data: DeploymentInfo; checkedAt: string }) {
             </div>
 
             <Panel id="migrations" title={t('adminInfra.deployment.migrations', {count: data.migrations.length})} icon={History}>
-                {data.migrations.length === 0 ? (
-                    <p className="m-0 px-4 py-6 text-center text-xs text-slate-500">{t('adminInfra.deployment.noMigrations')}</p>
-                ) : (
-                    <div className="max-h-[360px] overflow-auto">
-                        <table className="w-full min-w-[560px] border-collapse text-left text-xs">
-                            <thead className="sticky top-0 z-10 border-b border-border bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
-                            <tr>
-                                <th className="px-4 py-2.5">{t('adminInfra.deployment.colVersion')}</th>
-                                <th className="px-4 py-2.5">{t('adminInfra.deployment.colDescription')}</th>
-                                <th className="px-4 py-2.5">{t('adminInfra.deployment.colInstalled')}</th>
-                                <th className="px-4 py-2.5 text-right">{t('adminInfra.deployment.colDuration')}</th>
-                                <th className="px-4 py-2.5 text-right">{t('adminInfra.deployment.colResult')}</th>
-                            </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                            {data.migrations.map((m, i) => (
-                                <tr key={`${m.version}-${i}`} className="transition-colors hover:bg-slate-900/[0.02]">
-                                    <td className="whitespace-nowrap px-4 py-2 font-mono tabular-nums text-slate-800">{m.version ?? '—'}</td>
-                                    <td className="px-4 py-2 text-slate-700">{m.description}</td>
-                                    <td className="whitespace-nowrap px-4 py-2 tabular-nums text-slate-600">{date(m.installedOn)}</td>
-                                    <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-slate-600">
-                                        {m.executionTimeMs == null ? '—' : `${formatNumber(m.executionTimeMs)} ms`}
-                                    </td>
-                                    <td className="whitespace-nowrap px-4 py-2 text-right">
-                                        <Badge variant={m.success ? 'success' : 'error'} size="sm">
-                                            {t(m.success ? 'adminInfra.deployment.ok' : 'adminInfra.deployment.failed')}
-                                        </Badge>
-                                    </td>
-                                </tr>
-                            ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
+                <SystemTable
+                    minWidthClass="min-w-[35rem]"
+                    maxHeightClass="max-h-[22.5rem]"
+                    className="rounded-none border-0"
+                    isEmpty={data.migrations.length === 0}
+                    empty={<p className="m-0 px-4 py-6 text-center text-xs text-slate-500">{t('adminInfra.deployment.noMigrations')}</p>}
+                >
+                    <SystemTableHead>
+                        <tr>
+                            <SystemTableTh>{t('adminInfra.deployment.colVersion')}</SystemTableTh>
+                            <SystemTableTh>{t('adminInfra.deployment.colDescription')}</SystemTableTh>
+                            <SystemTableTh>{t('adminInfra.deployment.colInstalled')}</SystemTableTh>
+                            <SystemTableTh align="right">{t('adminInfra.deployment.colDuration')}</SystemTableTh>
+                            <SystemTableTh align="right">{t('adminInfra.deployment.colResult')}</SystemTableTh>
+                        </tr>
+                    </SystemTableHead>
+                    <SystemTableBody>
+                        {data.migrations.map((m, i) => (
+                            <SystemTableRow key={`${m.version}-${i}`}>
+                                <SystemTableTd className="whitespace-nowrap font-mono tabular-nums text-slate-800">{m.version ?? '—'}</SystemTableTd>
+                                <SystemTableTd className="text-slate-700">{m.description}</SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-600">{date(m.installedOn)}</SystemTableTd>
+                                <SystemTableTd align="right" className="whitespace-nowrap tabular-nums text-slate-600">
+                                    {m.executionTimeMs == null ? '—' : `${formatNumber(m.executionTimeMs)} ms`}
+                                </SystemTableTd>
+                                <SystemTableTd align="right" className="whitespace-nowrap">
+                                    <Badge variant={m.success ? 'success' : 'error'} size="sm">
+                                        {t(m.success ? 'adminInfra.deployment.ok' : 'adminInfra.deployment.failed')}
+                                    </Badge>
+                                </SystemTableTd>
+                            </SystemTableRow>
+                        ))}
+                    </SystemTableBody>
+                </SystemTable>
             </Panel>
         </>
     );

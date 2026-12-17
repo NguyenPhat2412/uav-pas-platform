@@ -28,7 +28,7 @@ export function IllustrativeFooterNote() {
     const {t} = useI18n();
     return (
         <View style={styles.footer}>
-            <Info size={13} color={colors.muted}/>
+            <Info size={13} color={colors.muted} strokeWidth={1.5}/>
             <AppText variant="caption" style={styles.footerText}>
                 {t('mobile.overnight.illustrativeFooterNote')}
             </AppText>

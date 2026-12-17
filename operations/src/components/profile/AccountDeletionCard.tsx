@@ -83,10 +83,10 @@ export function AccountDeletionCard() {
     return (
         <>
             <Card aria-labelledby="account-deletion-title">
-                <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+                <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                         <Trash2 size={16} className="text-danger" aria-hidden="true"/>
-                        <CardTitle id="account-deletion-title" className="m-0 text-sm font-bold text-slate-900">
+                        <CardTitle id="account-deletion-title" className="m-0">
                             {t('accountDeletion.title')}
                         </CardTitle>
                     </div>
@@ -142,7 +142,7 @@ export function AccountDeletionCard() {
                         aria-labelledby="account-deletion-dialog-title"
                         tabIndex={-1}
                         onClick={e => e.stopPropagation()}
-                        className="w-full max-w-md rounded-panel border border-slate-200 bg-white p-5 shadow-xl outline-none"
+                        className="w-full max-w-md rounded-overlay border border-border bg-card p-5 shadow-xl outline-none"
                     >
                         <div className="mb-3 flex items-start justify-between gap-3">
                             <div className="flex items-center gap-2">

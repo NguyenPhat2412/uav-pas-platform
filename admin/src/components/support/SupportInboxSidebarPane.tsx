@@ -52,7 +52,7 @@ export function SupportInboxSidebarPane({
     ];
 
     return (
-        <aside className="hidden xl:flex xl:w-[292px] shrink-0 flex-col border-l border-border bg-white">
+        <aside className="hidden xl:flex xl:w-[18.25rem] shrink-0 flex-col border-l border-border bg-white">
             <div className="grid grid-cols-2 border-b border-border px-2">
                 <button
                     type="button"
@@ -96,7 +96,7 @@ export function SupportInboxSidebarPane({
                                         type="button"
                                         onClick={() => onStatusTabChange(active ? 'ALL' : item.id)}
                                         className={cn(
-                                            'flex items-center justify-between gap-1.5 rounded-control border px-2.5 py-2 text-left text-[11.5px] font-medium transition-colors cursor-pointer',
+                                            'flex items-center justify-between gap-1.5 rounded-control border px-2.5 py-2 text-left text-[0.7188rem] font-medium transition-colors cursor-pointer',
                                             active
                                                 ? 'border-primary bg-rose-50/70 text-primary'
                                                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
@@ -107,7 +107,7 @@ export function SupportInboxSidebarPane({
                                             <span className="truncate">{item.label}</span>
                                         </span>
                                         {typeof item.count === 'number' && (
-                                            <span className="shrink-0 text-[11px] font-bold tabular-nums text-slate-400">
+                                            <span className="shrink-0 text-[0.6875rem] font-bold tabular-nums text-slate-400">
                                                 {item.count}
                                             </span>
                                         )}
@@ -141,7 +141,7 @@ export function SupportInboxSidebarPane({
                                 <Zap size={13} className="text-primary" aria-hidden="true"/>
                                 Mẫu trả lời nhanh
                             </span>
-                            <span className="text-[11px] font-semibold tabular-nums text-slate-400">
+                            <span className="text-[0.6875rem] font-semibold tabular-nums text-slate-400">
                                 {quickReplies.length} mẫu
                             </span>
                         </div>
@@ -165,13 +165,13 @@ export function SupportInboxSidebarPane({
                                 </span>
                                 <div className="min-w-0">
                                     <div className="truncate font-bold text-slate-900">{activeThread.fullName}</div>
-                                    <div className="text-[11px] text-slate-400">{activeThread.code}</div>
+                                    <div className="text-[0.6875rem] text-slate-400">{activeThread.code}</div>
                                 </div>
                             </div>
                             <div className="flex items-center justify-between gap-2">
                                 <dt className="text-slate-500">Trạng thái</dt>
                                 <dd className="m-0">
-                                    <span className={cn('rounded-badge px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset', SUPPORT_STATUS_META[activeThread.status].badgeClass)}>
+                                    <span className={cn('rounded-badge px-2 py-0.5 text-[0.6875rem] font-semibold ring-1 ring-inset', SUPPORT_STATUS_META[activeThread.status].badgeClass)}>
                                         {SUPPORT_STATUS_META[activeThread.status].label}
                                     </span>
                                 </dd>

@@ -120,7 +120,7 @@ export function AirspaceOverviewMap({
                     <MapLayerToolbar basemap={basemap} onBasemapChange={setBasemap} />
                 </div>
             </CardHeader>
-            <div ref={containerRef} className="h-[340px] w-full bg-slate-100" />
+            <div ref={containerRef} className="h-[21.25rem] w-full bg-slate-100" />
         </Card>
     );
 }
@@ -266,7 +266,7 @@ export function AirspaceDraftMap({
                     <MapLayerToolbar basemap={basemap} onBasemapChange={setBasemap} />
                 </div>
             </CardHeader>
-            <div ref={containerRef} className="h-[260px] w-full cursor-crosshair bg-slate-100" />
+            <div ref={containerRef} className="h-[16.25rem] w-full cursor-crosshair bg-slate-100" />
             <AirspaceDraftFooter draft={draft} onChange={onChange} />
         </Card>
     );

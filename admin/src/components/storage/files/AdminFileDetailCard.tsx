@@ -51,11 +51,11 @@ export function AdminFileSummaryCard({data}: { data: StoredFileSummary }) {
             {modules.length > 0 && (
                 <Card>
                     <CardContent className="px-4 py-3">
-                        <h3 className="m-0 mb-2.5 text-[13px] font-bold text-slate-900">{t('admin.files.byModule')}</h3>
+                        <h3 className="m-0 mb-2.5 text-[0.8125rem] font-bold text-slate-900">{t('admin.files.byModule')}</h3>
                         <ul className="m-0 grid list-none gap-x-6 gap-y-2.5 p-0 md:grid-cols-2">
                             {modules.map(m => (
                                 <li key={m.module} className="min-w-0">
-                                    <div className="flex items-center justify-between gap-3 text-[13px]">
+                                    <div className="flex items-center justify-between gap-3 text-[0.8125rem]">
                                         <span className="truncate font-semibold text-slate-800">{t(`admin.files.module.${m.module}`)}</span>
                                         <Badge variant="outline" size="sm" className="tabular-nums normal-case">
                                             {size(m.bytes)}
@@ -116,11 +116,11 @@ export function AdminFileDeleteDialog({file, onClose, onDeleted}: {
                 <h2 id="file-delete-title" className="m-0 text-lg font-bold text-slate-900">
                     {t('admin.files.confirmTitle')}
                 </h2>
-                <p id="file-delete-body" className="m-0 break-words text-[13px] text-slate-600">
+                <p id="file-delete-body" className="m-0 break-words text-[0.8125rem] text-slate-600">
                     {t('admin.files.confirmBody', {name: file.fileName, size: formatFileSize(file.sizeBytes, formatNumber)})}
                 </p>
                 {remove.error && (
-                    <Alert variant="error" className="p-3 text-[13px]">
+                    <Alert variant="error" className="p-3 text-[0.8125rem]">
                         {remove.error.message || t('admin.files.deleteFailed')}
                     </Alert>
                 )}

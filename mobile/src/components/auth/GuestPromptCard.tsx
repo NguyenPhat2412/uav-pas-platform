@@ -65,7 +65,7 @@ export function GuestPromptCard({
                 <Card style={styles.sellerCard} onPress={() => router.push('/login')}>
                     <View style={styles.sellerTop}>
                         <View style={styles.sellerIcon}>
-                            <Store size={16} color={colors.white}/>
+                            <Store size={16} color={colors.white} strokeWidth={1.5}/>
                         </View>
                         <AppText variant="caption" style={styles.sellerBadge}>
                             {t('mobile.shop.sellerCardBadge')}
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    sellerBadge: {color: colors.primarySoftBorder, fontWeight: '700', letterSpacing: 0.4},
+    sellerBadge: {color: colors.primarySoftBorder, fontWeight: '600', letterSpacing: 0.4},
     sellerTitle: {color: colors.white},
     sellerDesc: {color: colors.border},
 });

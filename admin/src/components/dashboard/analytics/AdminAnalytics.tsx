@@ -85,7 +85,7 @@ export function AdminAnalytics() {
                             type="button"
                             aria-pressed={days === range}
                             onClick={() => setDays(range)}
-                            className={`h-7 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-colors ${
+                            className={`h-7 cursor-pointer rounded-[0.375rem] px-3 text-xs font-semibold transition-colors ${
                                 days === range
                                     ? 'bg-card text-foreground shadow-2xs'
                                     : 'text-muted hover:text-foreground'
@@ -189,7 +189,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
                     <Card id="admin-daily-trend" className="col-span-full min-w-0 rounded-panel border border-border bg-card">
                         <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
                             <div className="flex flex-wrap items-center gap-2.5">
-                                <CardTitle className="text-[15px] font-semibold tracking-tight text-foreground">
+                                <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                                     {t('admin.analytics.dailyTitle')}
                                 </CardTitle>
                                 <Badge variant="default" size="sm" className="tabular-nums">
@@ -223,7 +223,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
                                             aria-pressed={dailyMode === id}
                                             onClick={() => setDailyMode(id)}
                                             leftIcon={<Icon size={13} aria-hidden="true" />}
-                                            className="h-7 px-2.5 py-1 text-[11.5px]"
+                                            className="h-7 px-2.5 py-1 text-[0.7188rem]"
                                         >
                                             {label}
                                         </Button>

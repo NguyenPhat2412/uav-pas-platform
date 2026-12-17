@@ -71,17 +71,17 @@ export default async function SolutionDetail({params}: { params: Promise<{ slug:
 
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                     <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">01 · Kịch bản thực tế</span>
+                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-primary">01 · Kịch bản thực tế</span>
                         <h2 className="text-base font-bold text-foreground">Tình huống sử dụng</h2>
                         <p className="text-xs leading-relaxed text-slate-600">{detail.useCase}</p>
                     </article>
                     <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-uav-blue">02 · Luồng điều phối</span>
+                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-uav-blue">02 · Luồng điều phối</span>
                         <h2 className="text-base font-bold text-foreground">Quy trình vận hành trên UAV PAS</h2>
                         <p className="text-xs leading-relaxed text-slate-600">{detail.workflow}</p>
                     </article>
                     <article className="rounded-panel border border-slate-200 bg-white p-5 shadow-xs space-y-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">03 · An toàn & Kỹ thuật</span>
+                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">03 · An toàn & Kỹ thuật</span>
                         <h2 className="text-base font-bold text-foreground">Phạm vi & Lưu ý vận hành</h2>
                         <p className="text-xs leading-relaxed text-slate-600">{detail.limitation}</p>
                     </article>

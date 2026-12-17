@@ -3,7 +3,17 @@
 import {useState} from 'react';
 import {Gavel, Send} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
-import {ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
+import {
+    ModalDialog,
+    OptionalMark,
+    RequiredMark,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {
     bidStatusLabel,
     extractActionableError,
@@ -57,44 +67,46 @@ export function ProviderRfqSection({
                     Hiện chưa có yêu cầu bổ sung nào đang chờ điều phối.
                 </div>
             ) : (
-                <div className="max-h-[340px] overflow-auto rounded-panel border border-slate-200 bg-white">
-                    <table className="w-full min-w-[600px] border-collapse text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500">
-                            <tr>
-                                <th className="whitespace-nowrap px-3.5 py-2">Mã & Loại</th>
-                                <th className="px-3.5 py-2">Nhiệm vụ & Địa điểm</th>
-                                <th className="whitespace-nowrap px-3.5 py-2">Thời gian</th>
-                                <th className="whitespace-nowrap px-3.5 py-2 text-right">Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {rfqs.map(rfq => (
-                                <tr key={rfq.id} className="transition-colors hover:bg-slate-50">
-                                    <td className="whitespace-nowrap px-3.5 py-2.5 align-middle">
-                                        <span className="block font-mono font-bold text-primary">{rfq.code}</span>
-                                        <span className="text-[11px] text-slate-500">{displayLabel(rfq.missionType)}</span>
-                                    </td>
-                                    <td className="max-w-[300px] px-3.5 py-2.5 align-middle">
-                                        <strong className="block truncate text-slate-900" title={rfq.title}>{rfq.title}</strong>
-                                        <span className="block truncate text-[11px] text-slate-500">{rfq.locationName}</span>
-                                        {rfq.description && <p className="m-0 mt-0.5 line-clamp-1 text-[11px] text-slate-500">{rfq.description}</p>}
-                                    </td>
-                                    <td className="whitespace-nowrap px-3.5 py-2.5 align-middle text-slate-600 tabular-nums">{formatDate(rfq.startTime)}</td>
-                                    <td className="whitespace-nowrap px-3.5 py-2.5 text-right align-middle">
-                                        <Button
-                                            onClick={() => setBiddingMissionId(rfq.id)}
-                                            aria-label="Gửi phương án thực hiện"
-                                            title="Gửi phương án thực hiện"
-                                            className="h-8 w-8 p-0"
-                                        >
-                                            <Gavel size={14} aria-hidden="true"/>
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                <SystemTable
+                    label="Yêu cầu bổ sung chờ điều phối"
+                    maxHeightClass="max-h-[21.25rem]"
+                    minWidthClass="min-w-[37.5rem]"
+                >
+                    <SystemTableHead>
+                        <tr>
+                            <SystemTableTh>Mã & Loại</SystemTableTh>
+                            <SystemTableTh>Nhiệm vụ & Địa điểm</SystemTableTh>
+                            <SystemTableTh>Thời gian</SystemTableTh>
+                            <SystemTableTh align="right">Thao tác</SystemTableTh>
+                        </tr>
+                    </SystemTableHead>
+                    <SystemTableBody>
+                        {rfqs.map(rfq => (
+                            <SystemTableRow key={rfq.id}>
+                                <SystemTableTd className="whitespace-nowrap">
+                                    <span className="block font-mono font-bold text-primary">{rfq.code}</span>
+                                    <span className="text-[0.6875rem] text-slate-500">{displayLabel(rfq.missionType)}</span>
+                                </SystemTableTd>
+                                <SystemTableTd className="max-w-[18.75rem]">
+                                    <strong className="block truncate text-slate-900" title={rfq.title}>{rfq.title}</strong>
+                                    <span className="block truncate text-[0.6875rem] text-slate-500">{rfq.locationName}</span>
+                                    {rfq.description && <p className="m-0 mt-0.5 line-clamp-1 text-[0.6875rem] text-slate-500">{rfq.description}</p>}
+                                </SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap text-slate-600 tabular-nums">{formatDate(rfq.startTime)}</SystemTableTd>
+                                <SystemTableTd align="right" className="whitespace-nowrap">
+                                    <Button
+                                        onClick={() => setBiddingMissionId(rfq.id)}
+                                        aria-label="Gửi phương án thực hiện"
+                                        title="Gửi phương án thực hiện"
+                                        className="h-8 w-8 p-0"
+                                    >
+                                        <Gavel size={14} aria-hidden="true"/>
+                                    </Button>
+                                </SystemTableTd>
+                            </SystemTableRow>
+                        ))}
+                    </SystemTableBody>
+                </SystemTable>
             )}
 
             <ModalDialog
@@ -165,42 +177,45 @@ export function ProviderRfqSection({
 
             {myBids.length > 0 && (
                 <section className="overflow-hidden rounded-panel border border-slate-200 bg-white">
-                    <h3 className="m-0 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-extrabold text-slate-900">
+                    <h3 className="m-0 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-semibold text-slate-900">
                         Phương án bạn đã gửi ({myBids.length})
                     </h3>
-                    <div className="max-h-[340px] overflow-auto">
-                        <table className="w-full min-w-[540px] border-collapse text-left text-xs">
-                            <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500">
-                                <tr>
-                                    <th className="whitespace-nowrap px-3.5 py-2">Mã nhiệm vụ</th>
-                                    <th className="px-3.5 py-2">Phương án</th>
-                                    <th className="whitespace-nowrap px-3.5 py-2 text-right">Đề xuất</th>
-                                    <th className="whitespace-nowrap px-3.5 py-2 text-right">Trạng thái</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {myBids.map(bid => (
-                                    <tr key={bid.id} className="transition-colors hover:bg-slate-50">
-                                        <td className="whitespace-nowrap px-3.5 py-2.5 align-middle font-mono font-bold text-primary">
-                                            {bid.missionCode}
-                                        </td>
-                                        <td className="max-w-[280px] px-3.5 py-2.5 align-middle">
-                                            <strong className="block truncate text-slate-900">{bid.missionTitle}</strong>
-                                            <span className="block truncate text-[11px] text-slate-500">{bid.proposalNote}</span>
-                                        </td>
-                                        <td className="whitespace-nowrap px-3.5 py-2.5 text-right align-middle font-black text-primary tabular-nums">
-                                            {formatVndCompact(bid.proposedPriceVnd)}
-                                        </td>
-                                        <td className="whitespace-nowrap px-3.5 py-2.5 text-right align-middle">
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
-                                                {bidStatusLabel(bid.status)}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    <SystemTable
+                        label="Phương án bạn đã gửi"
+                        maxHeightClass="max-h-[21.25rem]"
+                        minWidthClass="min-w-[33.75rem]"
+                        className="rounded-none border-0"
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>Mã nhiệm vụ</SystemTableTh>
+                                <SystemTableTh>Phương án</SystemTableTh>
+                                <SystemTableTh align="right">Đề xuất</SystemTableTh>
+                                <SystemTableTh align="right">Trạng thái</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {myBids.map(bid => (
+                                <SystemTableRow key={bid.id}>
+                                    <SystemTableTd className="whitespace-nowrap font-mono font-bold text-primary">
+                                        {bid.missionCode}
+                                    </SystemTableTd>
+                                    <SystemTableTd className="max-w-[17.5rem]">
+                                        <strong className="block truncate text-slate-900">{bid.missionTitle}</strong>
+                                        <span className="block truncate text-[0.6875rem] text-slate-500">{bid.proposalNote}</span>
+                                    </SystemTableTd>
+                                    <SystemTableTd align="right" className="whitespace-nowrap font-semibold text-primary tabular-nums">
+                                        {formatVndCompact(bid.proposedPriceVnd)}
+                                    </SystemTableTd>
+                                    <SystemTableTd align="right" className="whitespace-nowrap">
+                                        <span className="rounded-badge bg-slate-100 px-2.5 py-0.5 text-[0.6875rem] font-bold text-slate-700">
+                                            {bidStatusLabel(bid.status)}
+                                        </span>
+                                    </SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
                 </section>
             )}
         </div>

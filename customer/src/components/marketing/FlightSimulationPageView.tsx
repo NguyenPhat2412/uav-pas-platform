@@ -27,7 +27,7 @@ export function FlightSimulationPageView() {
     return (
         <div className="bg-card text-foreground">
             <section className="border-b border-slate-200 bg-slate-50/70 py-10 sm:py-14">
-                <div className="mx-auto w-full max-w-[1280px] space-y-4 px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-[80rem] space-y-4 px-4 sm:px-6 lg:px-8">
                     <span className="inline-flex items-center rounded-full bg-uav-red-light px-3 py-1 text-xs font-bold text-primary">
                         {t('publicSite.simulationPage.badge')}
                     </span>
@@ -55,7 +55,7 @@ export function FlightSimulationPageView() {
             <HomeSimulationHighlightSection/>
 
             <section className="py-10 sm:py-14">
-                <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-[80rem] space-y-10 px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         {capabilities.map(({icon: Icon, title}) => (
                             <article key={title} className="flex items-center gap-3 rounded-panel border border-slate-200 bg-white p-5 shadow-2xs">

@@ -99,6 +99,12 @@
         "viewAria": "Xem {title}",
         "deleteAria": "Xoá {title}",
         "deleteConfirm": "Xoá tệp \"{title}\"? Thao tác không thể hoàn tác.",
+        "col": {
+          "type": "Giấy tờ",
+          "files": "Tệp đính kèm",
+          "status": "Trạng thái",
+          "actions": "Tải lên"
+        },
         "typeStatus": {
           "MISSING": "Chưa nộp",
           "PENDING": "Chờ duyệt",
@@ -140,6 +146,7 @@
         "savedDraft": "Đã lưu bản nháp hồ sơ đối tác.",
         "errorMissing": "Vui lòng nhập Tên đội bay / Đơn vị.",
         "errorTaxIdRequired": "Vui lòng nhập Mã số thuế / CCCD ở Bước 1 trước khi gửi duyệt hồ sơ.",
+        "errorBankRequired": "Vui lòng nhập đầy đủ Ngân hàng, Số tài khoản và Chủ tài khoản ở Bước 1 trước khi gửi duyệt hồ sơ.",
         "errorUrl": "Liên kết tệp phải bắt đầu bằng http:// hoặc https://.",
         "saveFailed": "Không thể lưu hồ sơ đối tác. Vui lòng thử lại."
       },
@@ -216,9 +223,15 @@
       "templatesTitle": "Tạo nhanh từ mẫu dịch vụ UAV PAS",
       "templatesEmpty": "Chưa có mẫu dịch vụ nào từ hệ thống.",
       "useTemplate": "Dùng mẫu này",
+      "fromTemplateToggle": "Tạo từ mẫu chuẩn",
       "customCreate": "Tạo dịch vụ tự chọn",
       "myListingsTitle": "Danh sách dịch vụ đã tạo",
-      "empty": "Bạn chưa đăng dịch vụ nào. Chọn một mẫu phía trên để tạo trong 1 bước.",
+      "empty": "Bạn chưa đăng dịch vụ nào. Tạo dịch vụ mới hoặc chọn từ mẫu chuẩn để bắt đầu.",
+      "equipmentLabel": "Thiết bị:",
+      "depositLabel": "Cọc",
+      "validationTitle": "Vui lòng nhập tên dịch vụ trước khi lưu.",
+      "validationProvince": "Vui lòng chọn Tỉnh / Thành phố phục vụ.",
+      "validationPrice": "Đơn giá niêm yết tối thiểu là 50.000 đ.",
       "status": {
         "DRAFT": "Bản nháp",
         "PENDING_REVIEW": "Chờ duyệt",
@@ -239,17 +252,36 @@
       },
       "fields": {
         "title": "Tên dịch vụ",
+        "titlePlaceholder": "VD: Khảo sát bản đồ 2D/3D UAV khu công nghiệp",
         "summary": "Mô tả ngắn",
+        "summaryLabel": "Tóm tắt ngắn hiển thị trên thẻ dịch vụ",
+        "summaryPlaceholder": "VD: Bay chụp ảnh trực giao độ phân giải cao, bàn giao trong 24h",
+        "description": "Mô tả chi tiết phạm vi & điều kiện triển khai",
+        "descriptionPlaceholder": "Mô tả quy trình khảo sát, tiêu chuẩn an toàn bay, điều kiện thời tiết và hình thức nghiệm thu…",
         "listingType": "Loại dịch vụ",
+        "missionType": "Nhóm nhiệm vụ chuẩn",
         "pricingModel": "Đơn vị tính",
         "basePriceVnd": "Đơn giá (VNĐ)",
         "minBookingUnits": "Số lượng tối thiểu",
+        "securityDepositVnd": "Tiền cọc ký quỹ (VNĐ)",
         "province": "Khu vực chính",
         "serviceRadiusKm": "Bán kính (km)",
+        "onSiteHours": "Thời gian triển khai (giờ)",
         "equipmentSpecs": "Thiết bị sử dụng",
+        "equipmentPlaceholder": "VD: DJI Matrice 350 + cảm biến quang học",
         "deliverablesSummary": "Kết quả bàn giao",
+        "deliverablesPlaceholder": "VD: Ảnh GeoTIFF, bản đồ độ cao DSM, báo cáo PDF",
         "deliveryHours": "Thời gian bàn giao (giờ)",
-        "coverImageUrl": "Ảnh bìa (URL)"
+        "coverImageUrl": "Ảnh bìa dịch vụ",
+        "chooseCover": "Chọn ảnh từ máy",
+        "changeCover": "Đổi ảnh khác",
+        "removeCover": "Xoá ảnh",
+        "uploadingCover": "Đang tải ảnh lên…",
+        "coverHint": "JPG, PNG hoặc WebP",
+        "coverPreview": "Xem trước ảnh bìa dịch vụ hiển thị trên sàn",
+        "coverPreviewAlt": "Ảnh bìa dịch vụ",
+        "coverInvalidType": "Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.",
+        "coverUploadFailed": "Không thể tải ảnh bìa lên. Vui lòng thử lại."
       },
       "actions": {
         "createFromTemplate": "Tạo từ mẫu & gửi duyệt",
@@ -260,8 +292,19 @@
         "edit": "Sửa",
         "delete": "Xoá",
         "bookings": "{count} đơn",
-        "moderationNote": "Ghi chú duyệt: {note}"
-      }
+        "moderationNote": "Ghi chú duyệt: {note}",
+        "viewPublic": "Xem trên Website"
+      },
+      "col": {
+        "product": "Sản phẩm / Dịch vụ",
+        "area": "Khu vực",
+        "price": "Đơn giá",
+        "channel": "Hiển thị",
+        "actions": "Thao tác"
+      },
+      "channelLive": "Web & App",
+      "searchPlaceholder": "Tìm sản phẩm, dịch vụ, khu vực…",
+      "allStatuses": "Trạng thái: Tất cả"
     },
     "orders": {
       "title": "Đơn được giao",

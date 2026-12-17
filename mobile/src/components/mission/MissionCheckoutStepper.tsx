@@ -60,7 +60,7 @@ export function MissionCheckoutStepper({
                                     done && styles.dotDone,
                                 ]}>
                                 {done ? (
-                                    <Check size={11} color={colors.white}/>
+                                    <Check size={11} color={colors.white} strokeWidth={1.5}/>
                                 ) : (
                                     <AppText
                                         variant="caption"
@@ -89,7 +89,7 @@ export function MissionCheckoutStepper({
                                 size={12}
                                 color={done ? colors.primary : colors.muted}
                                 style={styles.arrow}
-                            />
+                             strokeWidth={1.5}/>
                         ) : null}
                     </React.Fragment>
                 );
@@ -134,7 +134,7 @@ export function MissionCheckoutSummaryCard({
 
             {listing ? (
                 <View style={styles.row}>
-                    <Store size={15} color={colors.slateDark}/>
+                    <Store size={15} color={colors.slateDark} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.flex} numberOfLines={1}>
                         {listing.title} · {units} {unitLabel}
                     </AppText>
@@ -142,14 +142,14 @@ export function MissionCheckoutSummaryCard({
             ) : null}
 
             <View style={styles.row}>
-                <MapPin size={15} color={colors.slateDark}/>
+                <MapPin size={15} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="small" style={styles.flex}>
                     {form.locationName.trim() || t('mobile.shop.summaryLocationUnset')}
                 </AppText>
             </View>
 
             <View style={styles.row}>
-                <CalendarClock size={15} color={colors.slateDark}/>
+                <CalendarClock size={15} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="small" style={styles.flex}>
                     {formatDate(form.startTime, {dateStyle: 'medium', timeStyle: 'short'})}
                 </AppText>
@@ -201,10 +201,10 @@ const styles = StyleSheet.create({
     },
     dotActive: {backgroundColor: colors.primary},
     dotDone: {backgroundColor: colors.primary},
-    dotNum: {fontSize: 11, fontWeight: '700', color: colors.slateDark},
+    dotNum: {fontSize: 11, fontWeight: '600', color: colors.slateDark},
     dotNumActive: {color: colors.white},
     stepLabel: {fontSize: font.caption, fontWeight: '600', color: colors.slateDark, flexShrink: 1},
-    stepLabelActive: {color: colors.white, fontWeight: '700'},
+    stepLabelActive: {color: colors.white, fontWeight: '600'},
     summaryCard: {
         backgroundColor: colors.surface,
         borderColor: colors.primarySoftBorder,
@@ -226,8 +226,8 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: colors.border,
     },
-    bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '700'},
+    bold: {fontWeight: '600', color: colors.text},
+    price: {color: colors.primary, fontWeight: '600'},
     flex: {flex: 1},
     pressed: {opacity: 0.75},
 });

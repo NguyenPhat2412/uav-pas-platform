@@ -96,10 +96,10 @@ export function PublicSupportChatPanel({
             role="dialog"
             aria-label="Hỗ trợ & Điều phối UAV PAS"
             className={cn(
-                'fixed right-5 z-50 flex w-[min(350px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-2xl animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
+                'fixed right-5 z-50 flex w-[min(21.875rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-2xl animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                 isPortal
-                    ? 'bottom-20 max-h-[min(460px,calc(100dvh-6rem))]'
-                    : 'bottom-24 max-h-[min(460px,calc(100dvh-7rem))]',
+                    ? 'bottom-20 max-h-[min(28.75rem,calc(100dvh-6rem))]'
+                    : 'bottom-24 max-h-[min(28.75rem,calc(100dvh-7rem))]',
             )}
         >
             <div className="flex items-center justify-between gap-2 bg-slate-950 px-3.5 py-2.5 text-white">
@@ -108,7 +108,7 @@ export function PublicSupportChatPanel({
                         <Image src="/uav-pas-logo.svg" alt="" width={24} height={24} className="h-6 w-6 object-contain" />
                     </div>
                     <div className="flex min-w-0 items-center gap-1.5">
-                        <h2 className="truncate text-xs font-extrabold tracking-tight text-white">Hỗ trợ UAV PAS</h2>
+                        <h2 className="truncate text-xs font-semibold tracking-tight text-white">Hỗ trợ UAV PAS</h2>
                         <span
                             title={wsConnected ? 'Trực tuyến' : 'Đang đồng bộ'}
                             className={cn(
@@ -117,7 +117,7 @@ export function PublicSupportChatPanel({
                             )}
                         />
                         {session?.code && (
-                            <span className="rounded-badge bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
+                            <span className="rounded-badge bg-white/15 px-1.5 py-0.5 text-[0.625rem] font-bold text-rose-200">
                                 {session.code}
                             </span>
                         )}
@@ -171,7 +171,7 @@ export function PublicSupportChatPanel({
                 />
             ) : (
                 <>
-                    <div className="border-b border-slate-200 bg-rose-50/60 px-4 py-2 text-[11px] font-medium text-slate-700">
+                    <div className="border-b border-slate-200 bg-rose-50/60 px-4 py-2 text-[0.6875rem] font-medium text-slate-700">
                         Tin nhắn đã chuyển tới Quản trị viên — phản hồi sẽ hiển thị trực tiếp tại đây.
                     </div>
 
@@ -190,7 +190,7 @@ export function PublicSupportChatPanel({
                                     return (
                                         <div key={msg.clientKey ?? msg.id} className={cn('flex flex-col', isAdmin ? 'items-start' : 'items-end')}>
                                             {isAdmin && (
-                                                <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">
+                                                <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-0.5 text-[0.625rem] font-bold text-white">
                                                     <ShieldCheck className="h-3 w-3 text-rose-300" aria-hidden="true" />
                                                     Quản trị viên · Admin
                                                 </span>
@@ -206,7 +206,7 @@ export function PublicSupportChatPanel({
                                             >
                                                 {msg.content}
                                             </div>
-                                            <span className="mt-1 text-[10px] text-slate-400">
+                                            <span className="mt-1 text-[0.625rem] text-slate-400">
                                                 {isAdmin ? msg.senderName : 'Bạn'} · {formatChatTime(msg.createdAt)}
                                             </span>
                                             <SupportMessageStatusRow
@@ -223,7 +223,7 @@ export function PublicSupportChatPanel({
 
                                 {isAdminTyping && (
                                     <div className="flex flex-col items-start" role="status" aria-live="polite">
-                                        <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2 text-[11px] font-medium text-slate-600 shadow-2xs">
+                                        <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2 text-[0.6875rem] font-medium text-slate-600 shadow-2xs">
                                             <span className="inline-flex items-center gap-1" aria-hidden="true">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
                                                 <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce [animation-delay:150ms]" />
@@ -247,13 +247,13 @@ export function PublicSupportChatPanel({
                                         onReplyDraftChange(chip);
                                         replyInputRef.current?.focus();
                                     }}
-                                    className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
+                                    className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[0.625rem] font-semibold text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
                                 >
                                     {chip}
                                 </button>
                             ))}
                         </div>
-                        {errorText && <p role="alert" className="text-[11px] font-medium text-rose-700">{errorText}</p>}
+                        {errorText && <p role="alert" className="text-[0.6875rem] font-medium text-rose-700">{errorText}</p>}
                         <div className="flex items-center gap-2">
                             <input
                                 ref={replyInputRef}

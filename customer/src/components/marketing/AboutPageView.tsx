@@ -28,7 +28,7 @@ export function AboutPageView() {
 
     return (
         <div className="bg-card text-foreground">
-            <section className="relative flex min-h-[320px] w-full items-end overflow-hidden py-12 text-white">
+            <section className="relative flex min-h-[20rem] w-full items-end overflow-hidden py-12 text-white">
                 <Image
                     src={scenes.rentalFleet.src}
                     alt={t('publicSite.aboutPage.heroImageAlt')}
@@ -38,7 +38,7 @@ export function AboutPageView() {
                     preload
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/30"/>
-                <div className="relative z-10 mx-auto w-full max-w-[1280px] space-y-3 px-4 sm:px-6 lg:px-8">
+                <div className="relative z-10 mx-auto w-full max-w-[80rem] space-y-3 px-4 sm:px-6 lg:px-8">
                     <p className="m-0 text-xs font-extrabold tracking-widest text-rose-400 uppercase">
                         {t('publicSite.aboutPage.eyebrow')}
                     </p>
@@ -49,7 +49,7 @@ export function AboutPageView() {
             </section>
 
             <section className="py-10 sm:py-14">
-                <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-[80rem] space-y-10 px-4 sm:px-6 lg:px-8">
                     <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
                         <h2 className="m-0 text-lg font-extrabold text-slate-900">
                             {t('publicSite.aboutPage.scopeHeading')}

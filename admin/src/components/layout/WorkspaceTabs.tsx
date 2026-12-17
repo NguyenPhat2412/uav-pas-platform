@@ -19,7 +19,7 @@ interface TabLabel {
     icon: LucideIcon;
 }
 
-const menuItemClass = 'block w-full rounded-control px-3 py-1.5 text-left text-[13px] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
+const menuItemClass = 'block w-full rounded-control px-3 py-1.5 text-left text-[0.8125rem] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
 
 const edgeButton = 'absolute top-0 z-10 flex h-full w-9 items-center justify-center text-slate-500 hover:text-slate-900';
 
@@ -136,7 +136,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
                         return (
                             <div key={tab.href} role="presentation"
                                  className={cn(
-                                     'group relative flex h-8 shrink-0 items-center rounded-t-lg border border-b-0 text-[12.5px] transition-colors',
+                                     'group relative flex h-8 shrink-0 items-center rounded-t-lg border border-b-0 text-[0.7812rem] transition-colors',
                                      active
                                          ? 'border-border bg-background font-semibold text-slate-900 after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-background before:absolute before:inset-x-2 before:top-0 before:h-0.5 before:rounded-full before:bg-primary'
                                          : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',

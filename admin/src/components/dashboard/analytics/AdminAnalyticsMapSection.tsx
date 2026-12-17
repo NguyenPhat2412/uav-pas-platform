@@ -116,7 +116,7 @@ export function AdminAnalyticsMapSection({
                     <MapPin size={17} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                     <div className="flex flex-col gap-0.5">
                         <div className="flex flex-wrap items-center gap-2">
-                            <CardTitle className="m-0 text-[15px] font-semibold tracking-tight text-foreground">
+                            <CardTitle className="m-0 text-[0.9375rem] font-semibold tracking-tight text-foreground">
                                 {t('admin.analytics.mapTitle')}
                             </CardTitle>
                             <Badge variant="default" size="sm" className="tabular-nums">
@@ -180,7 +180,7 @@ export function AdminAnalyticsMapSection({
             </div>
 
             {allMapPoints.length ? (
-                <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
+                <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-[minmax(0,1fr)_20rem] lg:divide-x lg:divide-y-0">
                     <div ref={mapAnchorRef} className="relative min-w-0">
                         {mapInView ? (
                             <MissionMap
@@ -190,7 +190,7 @@ export function AdminAnalyticsMapSection({
                                 onSelect={setSelectedMissionCode}
                             />
                         ) : (
-                            <div className="h-[425px] w-full animate-pulse bg-slate-100/70" aria-hidden="true" />
+                            <div className="h-[26.5625rem] w-full animate-pulse bg-slate-100/70" aria-hidden="true" />
                         )}
                         {activeMissionPoint && (
                             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-slate-50/70 px-4 py-2.5 text-xs">
@@ -200,7 +200,7 @@ export function AdminAnalyticsMapSection({
                                     <Badge variant="outline" size="sm" className="bg-card">
                                         {activeMissionPoint.label}
                                     </Badge>
-                                    <span className="font-mono text-[11px] tabular-nums text-muted">
+                                    <span className="font-mono text-[0.6875rem] tabular-nums text-muted">
                                         ({activeMissionPoint.latitude.toFixed(4)}, {activeMissionPoint.longitude.toFixed(4)})
                                     </span>
                                 </div>
@@ -211,7 +211,7 @@ export function AdminAnalyticsMapSection({
                         )}
                     </div>
 
-                    <aside className="flex max-h-[425px] flex-col bg-card" aria-label="Danh sách tọa độ nhiệm vụ">
+                    <aside className="flex max-h-[26.5625rem] flex-col bg-card" aria-label="Danh sách tọa độ nhiệm vụ">
                         <div className="flex items-center justify-between border-b border-border/70 bg-slate-50/60 px-3.5 py-2.5 text-xs">
                             <strong className="font-semibold tracking-wide text-foreground uppercase">Tọa độ Nhiệm vụ</strong>
                             <span className="font-medium tabular-nums text-muted">{filteredMapPoints.length} mục</span>
@@ -225,7 +225,7 @@ export function AdminAnalyticsMapSection({
                                             type="button"
                                             onClick={() => setSelectedMissionCode(pt.code)}
                                             className={cn(
-                                                'flex w-full cursor-pointer items-center justify-between gap-2 border-l-[3px] px-3.5 py-2.5 text-left text-xs transition-colors',
+                                                'flex w-full cursor-pointer items-center justify-between gap-2 border-l-[0.1875rem] px-3.5 py-2.5 text-left text-xs transition-colors',
                                                 selected
                                                     ? 'border-l-primary bg-uav-red-light/50 font-semibold text-foreground'
                                                     : 'border-l-transparent bg-card text-foreground hover:bg-slate-50',
@@ -236,7 +236,7 @@ export function AdminAnalyticsMapSection({
                                                     <Navigation size={12} className="shrink-0 text-muted" aria-hidden="true" />
                                                     <span className="font-mono font-semibold text-foreground">{pt.code}</span>
                                                 </div>
-                                                <span className="mt-0.5 block font-mono text-[11px] tabular-nums text-muted">
+                                                <span className="mt-0.5 block font-mono text-[0.6875rem] tabular-nums text-muted">
                                                     {pt.latitude.toFixed(4)}, {pt.longitude.toFixed(4)}
                                                 </span>
                                             </div>
@@ -251,7 +251,7 @@ export function AdminAnalyticsMapSection({
                     </aside>
                 </div>
             ) : (
-                <p className="m-0 p-6 text-[13px] text-muted">{t('admin.analytics.mapEmpty')}</p>
+                <p className="m-0 p-6 text-[0.8125rem] text-muted">{t('admin.analytics.mapEmpty')}</p>
             )}
         </Card>
     );

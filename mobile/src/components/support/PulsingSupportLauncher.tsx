@@ -178,6 +178,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    badgeText: {fontSize: font.caption - 1, fontWeight: '800', color: colors.white},
+    badgeText: {fontSize: font.caption - 1, fontWeight: '600', color: colors.white},
     pressed: {transform: [{scale: 0.94}]},
 });

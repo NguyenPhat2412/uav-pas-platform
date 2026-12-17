@@ -84,7 +84,7 @@ export function EnterpriseProfilePanel({hideTwoFactor = false}: { hideTwoFactor?
                             <dl className="m-0 grid gap-4 sm:grid-cols-2">
                                 {BILLING_PROFILE_FIELD_KEYS.map(k => (
                                     <div key={k} className={k === 'billingAddress' || k === 'billingEmail' ? 'sm:col-span-2' : undefined}>
-                                        <dt className="text-[13px] text-slate-500">{t(`enterprise.field.${k}`)}</dt>
+                                        <dt className="text-[0.8125rem] text-slate-500">{t(`enterprise.field.${k}`)}</dt>
                                         <dd className="mb-0 mt-1 break-words font-semibold text-card-foreground">
                                             {profile[k] || (k === 'billingEmail' ? t('enterprise.billingEmailDefault') : t('enterprise.empty'))}
                                         </dd>

@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {Boxes, CheckCircle2, Clock, Layers, PauseCircle, Search, XCircle} from 'lucide-react';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableTh} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -48,7 +49,9 @@ export function AdminMarketplaceListings() {
             featured: featuredById[item.id] ?? item.featured,
         });
         if (!checked.ok) {
-            setRowError({id: item.id, text: t('adminCommerce.marketplace.listings.errNoteRequired')});
+            const msg = t('adminCommerce.marketplace.listings.errNoteRequired');
+            if (selectedListingId === item.id) setRowError({id: item.id, text: msg});
+            else toast.error(msg);
             return;
         }
         moderate.mutate(
@@ -57,11 +60,11 @@ export function AdminMarketplaceListings() {
                 onSuccess: () => {
                     toast.success(t('adminCommerce.marketplace.listings.moderatedToast', {title: item.title}));
                 },
-                onError: err =>
-                    setRowError({
-                        id: item.id,
-                        text: toUserFacingAdminError(err, t('adminCommerce.marketplace.listings.updateError')),
-                    }),
+                onError: err => {
+                    const msg = toUserFacingAdminError(err, t('adminCommerce.marketplace.listings.updateError'));
+                    if (selectedListingId === item.id) setRowError({id: item.id, text: msg});
+                    else toast.error(msg);
+                },
             },
         );
     };
@@ -139,36 +142,38 @@ export function AdminMarketplaceListings() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`relative max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            <table className="w-full min-w-[780px] border-collapse bg-transparent text-left text-[13px]">
-                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                    <tr>
-                                        <th className="py-2.5 pr-3 pl-1">Dịch vụ</th>
-                                        <th className="px-3 py-2.5">Đối tác</th>
-                                        <th className="px-3 py-2.5">Đơn giá</th>
-                                        <th className="px-3 py-2.5">Trạng thái</th>
-                                        <th className="py-2.5 pr-1 pl-3 text-right">Thao tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {listings.map(item => (
-                                        <ListingModerationRow
-                                            key={item.id}
-                                            item={item}
-                                            noteValue={noteById[item.id] ?? item.moderationNote ?? ''}
-                                            isFeatured={featuredById[item.id] ?? item.featured}
-                                            canModerate={canModerate}
-                                            isPending={moderate.isPending}
-                                            error={rowError?.id === item.id && selectedListingId !== item.id ? rowError.text : undefined}
-                                            onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
-                                            onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
-                                            onInspect={() => setSelectedListingId(item.id)}
-                                            onModerate={nextStatus => handleModerate(item, nextStatus)}
-                                        />
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                        <SystemTable
+                            minWidthClass="min-w-[48.75rem]"
+                            maxHeightClass="max-h-[calc(100dvh-16.5625rem)]"
+                            className={`relative transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.service')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.partner')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.price')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.status')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.marketplace.listings.col.actions')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {listings.map(item => (
+                                    <ListingModerationRow
+                                        key={item.id}
+                                        item={item}
+                                        noteValue={noteById[item.id] ?? item.moderationNote ?? ''}
+                                        isFeatured={featuredById[item.id] ?? item.featured}
+                                        canModerate={canModerate}
+                                        isPending={moderate.isPending}
+                                        error={rowError?.id === item.id && selectedListingId !== item.id ? rowError.text : undefined}
+                                        onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
+                                        onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
+                                        onInspect={() => setSelectedListingId(item.id)}
+                                        onModerate={nextStatus => handleModerate(item, nextStatus)}
+                                    />
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     )}
                     <MarketplacePagination
                         page={page}

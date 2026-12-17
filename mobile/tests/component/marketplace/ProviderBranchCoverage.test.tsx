@@ -3,6 +3,7 @@ import {beforeEach, describe, expect, test, vi} from 'vitest';
 import {fireEvent, screen, waitFor} from '@testing-library/react';
 import {Alert, Linking} from 'react-native';
 import {ProviderListingsScreen} from '@/components/marketplace/provider/ProviderListingsScreen';
+import {validateListingFormInput} from '@/components/marketplace/provider/ProviderListingDetailsFields';
 import {ProviderFleetScreen} from '@/components/marketplace/provider/ProviderFleetScreen';
 import {ProviderOrdersScreen} from '@/components/marketplace/provider/ProviderOrdersScreen';
 import {ProviderOrderAssignBox} from '@/components/marketplace/provider/ProviderOrderAssignBox';
@@ -33,6 +34,12 @@ const h = vi.hoisted(() => ({
     orders: {} as Record<string, unknown>,
     wallet: {} as Record<string, unknown>,
     mutations: {} as Record<string, ReturnType<typeof m>>,
+    pickKycPhoto: vi.fn(),
+}));
+
+vi.mock('@/components/marketplace/provider/kycFilePicker', () => ({
+    pickKycPhoto: () => h.pickKycPhoto(),
+    pickKycPdf: vi.fn(),
 }));
 
 vi.mock('@/providers/AuthContext', () => import('../_setup/auth-mock'));
@@ -132,6 +139,8 @@ describe('Provider studio branch coverage', () => {
         h.mutations.updateListing = makeMutBoth();
         h.mutations.createListingFromTemplate = makeMutBoth();
         h.mutations.deleteListing = makeMutBoth();
+        h.mutations.uploadListingCover = m({mediaId: 77, url: '/api/v1/public/marketplace/covers/77'});
+        h.pickKycPhoto.mockResolvedValue({uri: 'file:///cover.jpg', fileName: 'cover.jpg', mimeType: 'image/jpeg', fileSize: 1024});
 
         renderWithProviders(<ProviderListingsScreen/>);
 
@@ -143,15 +152,22 @@ describe('Provider studio branch coverage', () => {
         fireEvent.click(screen.getByRole('button', {name: /gửi duyệt gói dịch vụ/i}));
         expect(toast.show).toHaveBeenCalled();
 
-        // Select WET_LEASE card so securityDeposit input appears, fill textboxes, submit create (lines 145-154, 261)
+        // Validate cover URL rules directly (accepts uploaded /api/v1/public/marketplace/covers/... and https://, rejects ftp://)
+        expect(validateListingFormInput({
+            title: 'Gói UAV', listingType: 'WET_LEASE', missionType: 'AREA_INSPECTION', pricingModel: 'PER_HOUR',
+            basePriceVnd: 250000, province: 'Hà Nội', coverImageUrl: 'ftp://bad-url',
+        })).toBe('mobile.provider.coverImageHttpsRequired');
+        expect(validateListingFormInput({
+            title: 'Gói UAV', listingType: 'WET_LEASE', missionType: 'AREA_INSPECTION', pricingModel: 'PER_HOUR',
+            basePriceVnd: 250000, province: 'Hà Nội', coverImageUrl: '/api/v1/public/marketplace/covers/77',
+        })).toBeNull();
+
+        // Select WET_LEASE card so securityDeposit input appears, fill textboxes, upload cover photo, submit draft
         const radios = screen.queryAllByRole('radio');
         if (radios[1]) fireEvent.click(radios[1]);
         const boxes = screen.getAllByRole('textbox');
         boxes.forEach((box, idx) => {
-            const ph = box.getAttribute('placeholder') ?? '';
-            if (ph === 'https://...') {
-                fireEvent.change(box, {target: {value: 'ftp://bad-url'}});
-            } else if (idx === 0) {
+            if (idx === 0) {
                 fireEvent.change(box, {target: {value: 'Gói thuê UAV cao cấp'}});
             } else if (idx === 2 || idx === 4) {
                 fireEvent.change(box, {target: {value: '250000'}});
@@ -159,14 +175,11 @@ describe('Provider studio branch coverage', () => {
                 fireEvent.change(box, {target: {value: '24'}});
             }
         });
-        // Cover image must be https://
-        fireEvent.click(screen.getByRole('button', {name: /gửi duyệt gói dịch vụ/i}));
-        expect(toast.show).toHaveBeenCalledWith(expect.stringContaining('https://'), 'error');
-        expect(h.mutations.createListing.mutate).not.toHaveBeenCalled();
-        fireEvent.change(screen.getByPlaceholderText('https://...'), {target: {value: 'https://cdn.example.com/c.jpg'}});
+        fireEvent.click(screen.getByRole('button', {name: /chọn ảnh bìa/i}));
+        await waitFor(() => expect(h.mutations.uploadListingCover.mutateAsync).toHaveBeenCalledTimes(1));
         fireEvent.click(screen.getByRole('button', {name: /lưu nháp/i}));
         expect(h.mutations.createListing.mutate).toHaveBeenLastCalledWith(
-            expect.objectContaining({submitForReview: false, coverImageUrl: 'https://cdn.example.com/c.jpg', onSiteSlaHours: 24}),
+            expect.objectContaining({submitForReview: false, coverImageUrl: '/api/v1/public/marketplace/covers/77', onSiteSlaHours: 24}),
             expect.anything(),
         );
 

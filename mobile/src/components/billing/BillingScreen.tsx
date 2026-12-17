@@ -74,7 +74,7 @@ export function BillingScreen() {
         <Screen refreshing={refreshing} onRefresh={() => void handleRefresh()}>
             <Card>
                 <View style={styles.row}>
-                    <Gauge size={20} color={colors.primary}/>
+                    <Gauge size={20} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="title" style={styles.flex}>{t('billingPage.currentPlan')}</AppText>
                     {current && <Badge label={planName(current.planName)}/>}
                 </View>
@@ -93,7 +93,7 @@ export function BillingScreen() {
             {lastSettledInvoice?.status === 'PAID' ? (
                 <Card style={styles.settledCard}>
                     <View style={styles.row}>
-                        <CheckCircle2 size={20} color={colors.primary}/>
+                        <CheckCircle2 size={20} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="small" style={styles.settledText}>
                             {t('mobile.billing.paidConfirmed', {code: lastSettledInvoice.invoiceCode})}
                         </AppText>
@@ -141,7 +141,7 @@ export function BillingScreen() {
                                                     <AppText variant="caption">{t('billingPage.dueDate')}: {formatDate(invoice.dueDate, {dateStyle: 'medium'})}</AppText>
                                                 </View>
                                                 <AppText variant="title">{formatCurrency(invoice.amount)}</AppText>
-                                                <ChevronRight size={18} color={colors.muted}/>
+                                                <ChevronRight size={18} color={colors.muted} strokeWidth={1.5}/>
                                             </View>
                                         </Card>
                                     );
@@ -201,7 +201,7 @@ export function BillingScreen() {
                                     <View style={styles.planBenefits}>
                                         {benefits.map(item => (
                                             <View key={item} style={styles.benefitRow}>
-                                                <CheckCircle2 size={14} color={colors.primary}/>
+                                                <CheckCircle2 size={14} color={colors.primary} strokeWidth={1.5}/>
                                                 <AppText variant="caption" style={styles.benefitText}>{item}</AppText>
                                             </View>
                                         ))}
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     flex: {flex: 1},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     escrowRow: {flexDirection: 'row', alignItems: 'center'},
-    code: {fontWeight: '700', letterSpacing: 0.5, flex: 1},
+    code: {fontWeight: '600', letterSpacing: 0.5, flex: 1},
     bar: {height: 8, borderRadius: 4, backgroundColor: colors.slateLight, overflow: 'hidden'},
     barFill: {height: 8, borderRadius: 4, backgroundColor: colors.primary},
     barDanger: {backgroundColor: colors.danger},
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     settledCard: {borderColor: colors.primary, backgroundColor: colors.primaryLight},
     settledText: {flex: 1, fontWeight: '600', color: colors.primary},
     planToggle: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', paddingVertical: spacing.xxs},
-    planToggleText: {color: colors.primary, fontWeight: '700'},
+    planToggleText: {color: colors.primary, fontWeight: '600'},
     planBenefits: {
         backgroundColor: colors.surface,
         borderRadius: radius.control,

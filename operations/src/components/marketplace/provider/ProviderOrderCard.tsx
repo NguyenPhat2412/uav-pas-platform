@@ -156,7 +156,7 @@ export function ProviderOrderCard({
                         href={`/operations/missions/${mission.id}`}
                         aria-label={t('opsMarketplace.orders.card.openDetail')}
                         title={t('opsMarketplace.orders.card.openDetail')}
-                        className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-control border border-slate-200 text-slate-600 hover:border-primary hover:text-primary"
+                        className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-control border border-border bg-card text-muted hover:border-primary hover:text-primary"
                     >
                         <ExternalLink size={14} aria-hidden="true"/>
                     </Link>
@@ -165,7 +165,7 @@ export function ProviderOrderCard({
 
             {/* Khu vực Chọn UAV 2 dòng + Kỹ sư (cho tab Chờ nhận & Chờ bay) */}
             {showAssignment && (
-                <div className="mt-4 grid grid-cols-1 items-start gap-3 rounded-panel bg-slate-50 p-3.5 sm:grid-cols-2">
+                <div className="mt-3.5 grid grid-cols-1 items-start gap-3 rounded-control bg-[#fafafa] p-3.5 sm:grid-cols-2">
                     <div className="grid gap-1 text-xs font-semibold text-slate-700">
                         <span>
                             {t('opsMarketplace.orders.card.selectUav')}
@@ -220,7 +220,7 @@ export function ProviderOrderCard({
                         variant="outline"
                         disabled={responding}
                         onClick={onToggleReject}
-                        className="min-h-10 border-slate-300 bg-white text-xs whitespace-nowrap text-slate-800 hover:border-primary hover:text-primary"
+                        className="min-h-10 border-border bg-card text-xs whitespace-nowrap text-foreground hover:border-primary hover:text-primary"
                     >
                         <XCircle size={14} className="mr-1 inline" aria-hidden="true"/>
                         {t('opsMarketplace.orders.card.reject')}
@@ -241,9 +241,9 @@ export function ProviderOrderCard({
 
             {/* Ô nhập lý do từ chối */}
             {tab === 'PENDING_ACCEPT' && canDecline && rejecting && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-panel border border-rose-200 bg-rose-50/60 p-3">
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border bg-[#fafafa] px-3 py-3">
                     <input
-                        className="h-10 flex-1 rounded-control border border-rose-200 bg-white px-3 text-xs text-slate-900"
+                        className="h-10 flex-1 rounded-control border border-border-input bg-card px-3 text-xs text-foreground outline-none focus:border-primary"
                         value={rejectReason}
                         onChange={e => onRejectReasonChange(e.target.value)}
                         placeholder={t('opsMarketplace.orders.card.rejectReasonPlaceholder')}
@@ -270,7 +270,7 @@ export function ProviderOrderCard({
                             variant="outline"
                             disabled={!hasAssignmentChanged || !selectedUavId || assigning}
                             onClick={onAssign}
-                            className="min-h-11 border-slate-300 bg-white text-xs whitespace-nowrap text-slate-800 hover:border-primary hover:text-primary"
+                            className="min-h-11 border-border bg-card text-xs whitespace-nowrap text-foreground hover:border-primary hover:text-primary"
                         >
                             <UserCheck size={14} className="mr-1.5 inline" aria-hidden="true"/>
                             {t('opsMarketplace.orders.card.assign')}
@@ -307,7 +307,7 @@ export function ProviderOrderCard({
 
             {/* Tab Đã bàn giao */}
             {tab === 'DELIVERED' && mission.completionNote && (
-                <div className="mt-3 rounded-panel bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                <div className="mt-3 rounded-control bg-[#fafafa] px-3.5 py-2.5 text-xs text-slate-700">
                     <strong>{t('opsMarketplace.orders.card.handoverNote')}:</strong> {mission.completionNote}
                 </div>
             )}

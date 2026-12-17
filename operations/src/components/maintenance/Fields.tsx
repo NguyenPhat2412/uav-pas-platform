@@ -6,6 +6,7 @@ import {OptionalMark, RequiredMark} from "@/components/shared/RequiredMark";
 import {useI18n} from '@/providers/I18nContext';
 
 export const fieldClass = 'h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
+export const toolbarSelectClass = 'h-9 min-w-0 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15';
 
 export function UavField({value, onChange, uavs, disabled, locked, canRead}: {
     value: string;

@@ -45,7 +45,7 @@ export function PushDeviceCard() {
     return (
         <GlassSurface style={styles.glassCard} fallback={[ui.card, styles.glassCard]}>
             <View style={styles.row}>
-                <Smartphone size={18} color={colors.primary}/>
+                <Smartphone size={18} color={colors.primary} strokeWidth={1.5}/>
                 <AppText variant="body" numberOfLines={1} style={styles.title}>
                     {t('mobile.push.title')}
                 </AppText>

@@ -136,7 +136,7 @@ export function SavedFlightSitesBar({form, onApply}: SavedFlightSitesBarProps) {
                                 id="saved-flight-site-name"
                                 label={t('capabilities.flightSites.nameLabel')}
                                 required
-                                className="min-w-[220px] flex-1"
+                                className="min-w-[13.75rem] flex-1"
                             >
                                 <Input
                                     id="saved-flight-site-name"
@@ -192,7 +192,7 @@ export function SavedFlightSitesBar({form, onApply}: SavedFlightSitesBarProps) {
                                         <MapPin size={12} className="shrink-0" aria-hidden="true" />
                                         {site.locationName}
                                     </p>
-                                    <p className="m-0 mt-1 text-[11px] text-slate-500">
+                                    <p className="m-0 mt-1 text-[0.6875rem] text-slate-500">
                                         {displayLabel(site.defaultMissionType)}
                                         {site.flightPlan?.altitudeAglMeters
                                             ? ` · ${site.flightPlan.altitudeAglMeters} m AGL`

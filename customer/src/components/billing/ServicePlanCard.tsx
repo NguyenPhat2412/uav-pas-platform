@@ -16,7 +16,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
 }) {
     const {t, formatCurrency} = useI18n();
     return (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-px bg-slate-200">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-px bg-slate-200">
             {plans.map(plan => {
                 // A visual editorial highlight, independent of the customer's subscribed plan.
                 const featured = plan.active && plan.code === 'PRO';
@@ -80,7 +80,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                 </div>
                             </div>
                             <div>
-                                <span className="text-[11px] font-bold tracking-wider text-slate-500">{plan.code}</span>
+                                <span className="text-[0.6875rem] font-bold tracking-wider text-slate-500">{plan.code}</span>
                                 <CardTitle className="mt-1 mb-0 text-xl font-bold leading-snug text-card-foreground">
                                     {planName(plan.name)}
                                 </CardTitle>
@@ -88,7 +88,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                         </CardHeader>
                         <CardContent className="flex flex-1 flex-col gap-5 p-5 pt-4">
                             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                                <strong className="whitespace-nowrap text-2xl font-extrabold leading-tight tabular-nums text-primary sm:text-3xl">
+                                <strong className="whitespace-nowrap text-2xl font-semibold leading-tight tabular-nums text-primary sm:text-3xl">
                                     {formatCurrency(plan.price)}
                                 </strong>
                                 <span className="whitespace-nowrap text-xs text-slate-500">
@@ -96,7 +96,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                 </span>
                             </div>
                             <dl className="mt-auto mb-0 grid gap-3.5 border-t border-border pt-4">
-                                <div className="flex items-center justify-between gap-3 text-[13px]">
+                                <div className="flex items-center justify-between gap-3 text-[0.8125rem]">
                                     <dt className="flex items-center gap-2 text-slate-600">
                                         <Clock3 size={16} aria-hidden="true" className="shrink-0 text-primary"/>
                                         {t('planCard.monthlyHours')}
@@ -105,7 +105,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                         {t('planCard.hours', {hours: plan.maxMonthlyFlightHours})}
                                     </dd>
                                 </div>
-                                <div className="flex items-center justify-between gap-3 text-[13px]">
+                                <div className="flex items-center justify-between gap-3 text-[0.8125rem]">
                                     <dt className="flex items-center gap-2 text-slate-600">
                                         <UavIcon size={16} aria-hidden="true" className="shrink-0 text-primary"/>
                                         {t('planCard.concurrentUavs')}
@@ -114,7 +114,7 @@ export function ServicePlanCards({plans, currentPlanCode, highlightedPlanCode, o
                                         {plan.maxConcurrentUavs} UAV
                                     </dd>
                                 </div>
-                                <div className="flex items-center justify-between gap-3 text-[13px]">
+                                <div className="flex items-center justify-between gap-3 text-[0.8125rem]">
                                     <dt className="flex items-center gap-2 text-slate-600">
                                         <Radar size={16} aria-hidden="true" className="shrink-0 text-primary"/>
                                         SAR / AI

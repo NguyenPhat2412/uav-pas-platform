@@ -2,7 +2,7 @@
 
 import {useMemo, useState} from 'react';
 import {Plus} from 'lucide-react';
-import {Button, Card, CardContent, StatusBadge} from '@/components/ui';
+import {Button, ModalDialog, StatusBadge} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {useStationMutations} from '@/hooks/useStations';
 import {useCollection} from '@/hooks/useCollection';
@@ -114,53 +114,67 @@ export function StationPanel() {
         },
     ];
 
+    const createAction = can('STATION_CREATE') ? (
+        <Button size="sm" leftIcon={<Plus size={15}/>} onClick={() => setOpenCreate(true)}>
+            {t('opsAssets.station.create')}
+        </Button>
+    ) : undefined;
+
     return (
         <div className="space-y-5">
-            {can('STATION_CREATE') && (
-                <div className="flex justify-end">
-                    <Button size="sm" leftIcon={<Plus size={15}/>} onClick={() => setOpenCreate(value => !value)}>
-                        {openCreate ? t('opsAssets.shared.closeForm') : t('opsAssets.station.create')}
-                    </Button>
-                </div>
-            )}
-
-            {openCreate && (
-                <Card className="border-border bg-card">
-                    <CardContent className="p-[1rem]">
-                        <form
-                            noValidate
-                            className="space-y-4"
-                            onSubmit={async event => {
-                                event.preventDefault();
-                                if (create.isPending) return;
-                                try {
-                                    await create.mutateAsync(toStationPayload(form));
-                                    setForm(emptyStationDraft());
-                                    setOpenCreate(false);
-                                    await query.refetch();
-                                } catch { /* Shown below. */ }
-                            }}
-                        >
-                            <StationFormFields idPrefix="station" draft={form} errors={createFieldErrors} onChange={setForm} showPlaceholders/>
-                            <div className="mt-6 flex flex-wrap justify-end">
-                                <Button size="sm" type="submit" disabled={create.isPending || !canSubmitStation(form)} isLoading={create.isPending}>
-                                    {t('opsAssets.station.create')}
-                                </Button>
-                            </div>
-                            {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}
-                        </form>
-                    </CardContent>
-                </Card>
-            )}
-
             <QueryState query={query}>
                 <DataTable
                     label={t('opsAssets.station.tableLabel')}
                     data={rows}
                     columns={columns}
+                    actions={createAction}
+                    emptyAction={createAction}
                     filters={[{column: 'status', label: t('opsAssets.shared.status'), options: options(rows.map(row => row.status))}]}
                 />
             </QueryState>
+
+            <ModalDialog
+                open={openCreate && can('STATION_CREATE')}
+                onClose={() => setOpenCreate(false)}
+                title={t('opsAssets.station.create')}
+                closeLabel={t('opsShared.state.close')}
+                maxWidth="xl"
+                footer={
+                    <>
+                        <Button size="sm" variant="secondary" type="button" onClick={() => setOpenCreate(false)}>
+                            {t('opsAssets.station.cancel')}
+                        </Button>
+                        <Button
+                            size="sm"
+                            type="submit"
+                            form="station-create-form"
+                            disabled={create.isPending || !canSubmitStation(form)}
+                            isLoading={create.isPending}
+                        >
+                            {t('opsAssets.station.create')}
+                        </Button>
+                    </>
+                }
+            >
+                <form
+                    id="station-create-form"
+                    noValidate
+                    className="space-y-4"
+                    onSubmit={async event => {
+                        event.preventDefault();
+                        if (create.isPending) return;
+                        try {
+                            await create.mutateAsync(toStationPayload(form));
+                            setForm(emptyStationDraft());
+                            setOpenCreate(false);
+                            await query.refetch();
+                        } catch { /* Shown below. */ }
+                    }}
+                >
+                    <StationFormFields idPrefix="station" draft={form} errors={createFieldErrors} onChange={setForm}/>
+                    {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}
+                </form>
+            </ModalDialog>
 
             {selected && (
                 <StationFormDrawer

@@ -245,12 +245,12 @@ export function ProviderOrdersView() {
                     </div>
                 </div>
             ) : !profile && orders.length === 0 && uavs.length === 0 ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="status">
                     <PackageCheck size={28} className="mx-auto text-primary" aria-hidden="true"/>
-                    <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
+                    <h2 className="m-0 mt-2 text-base font-semibold text-foreground">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
                     </h2>
-                    <p className="m-0 mt-1 text-[13px] text-slate-600">
+                    <p className="m-0 mt-1 text-[0.8125rem] text-muted">
                         {t('opsMarketplace.common.requiredOnboardingDesc')}
                     </p>
                     <Link
@@ -261,9 +261,9 @@ export function ProviderOrdersView() {
                     </Link>
                 </div>
             ) : ordersQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
-                    <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
+                    <p className="m-0 mt-2 text-sm font-semibold text-foreground">
                         {extractActionableError(ordersQuery.error, t('opsMarketplace.common.retry'))}
                     </p>
                     <Button type="button" variant="secondary" className="mt-4" onClick={() => void ordersQuery.refetch()}>
@@ -283,7 +283,7 @@ export function ProviderOrdersView() {
                     )}
 
                     {filteredOrders.length === 0 ? (
-                        <div className="rounded-panel border border-dashed border-border bg-card/60 px-[1.25rem] py-[1.75rem] text-center">
+                        <div className="rounded-panel border border-dashed border-border bg-card px-[1.25rem] py-[1.75rem] text-center">
                             <PackageCheck size={22} className="mx-auto text-slate-400" aria-hidden="true"/>
                             <p className="m-0 mt-[0.5rem] text-[0.8125rem] text-muted">{t('opsMarketplace.orders.empty')}</p>
                         </div>

@@ -57,7 +57,11 @@ describe('components/marketplace/provider/ProviderFleetView', () => {
             return json({message: 'Fleet unavailable'}, 500);
         }));
         renderFleet();
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Fleet unavailable'));
+        await waitFor(() => {
+            const alert = screen.getByRole('alert');
+            expect(alert.textContent).toContain('opsMarketplace.common.retry');
+            expect(alert.textContent).not.toContain('Fleet unavailable');
+        });
     });
 
     it('filters by status tab, registers a UAV, edits, toggles status, and reports delete error', async () => {

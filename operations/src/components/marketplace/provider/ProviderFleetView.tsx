@@ -13,7 +13,7 @@ import {
     Trash2,
     Wrench,
 } from 'lucide-react';
-import {Alert, Button, OptionalMark, RequiredMark} from '@/components/ui';
+import {Alert, Button, ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {
     useMyProviderFleet,
@@ -155,12 +155,12 @@ export function ProviderFleetView() {
                     </div>
                 </div>
             ) : !profile && uavs.length === 0 ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="status">
                     <Plane size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
                     </h2>
-                    <p className="m-0 mt-1 text-[13px] text-slate-600">
+                    <p className="m-0 mt-1 text-[0.8125rem] text-slate-600">
                         {t('opsMarketplace.common.requiredOnboardingDesc')}
                     </p>
                     <Link
@@ -171,7 +171,7 @@ export function ProviderFleetView() {
                     </Link>
                 </div>
             ) : fleetQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-panel border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(fleetQuery.error, t('opsMarketplace.common.retry'))}
@@ -202,7 +202,7 @@ export function ProviderFleetView() {
                                         onClick={() => setFilter(item.key)}
                                         className={`inline-flex cursor-pointer items-center gap-[0.375rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
                                             active
-                                                ? 'bg-card text-foreground shadow-xs'
+                                                ? 'bg-card text-foreground'
                                                 : 'text-muted hover:text-foreground'
                                         }`}
                                     >
@@ -222,24 +222,54 @@ export function ProviderFleetView() {
                         </Button>
                     </div>
 
-                    {errorMsg && (
+                    {!showForm && errorMsg && (
                         <Alert variant="error" className="py-3 text-xs font-semibold">
                             {errorMsg}
                         </Alert>
                     )}
 
-                    {showForm && (
-                        <form
-                            onSubmit={handleSaveUav}
-                            className="flex max-w-4xl flex-col gap-4 rounded-panel border border-border bg-card p-4 sm:p-5"
-                        >
-                            <h2 className="m-0 text-base font-semibold text-slate-900">
-                                {editingUavId != null
-                                    ? t('opsMarketplace.fleet.uavs.edit')
-                                    : t('opsMarketplace.fleet.uavs.add')}
-                            </h2>
-
-                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <ModalDialog
+                        open={showForm}
+                        onClose={() => {
+                            setErrorMsg('');
+                            setShowForm(false);
+                        }}
+                        title={
+                            editingUavId != null
+                                ? t('opsMarketplace.fleet.uavs.edit')
+                                : t('opsMarketplace.fleet.uavs.add')
+                        }
+                        closeLabel={t('opsShared.state.close')}
+                        maxWidth="xl"
+                        footer={
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    onClick={() => {
+                                        setErrorMsg('');
+                                        setShowForm(false);
+                                    }}
+                                >
+                                    {t('opsMarketplace.common.cancel')}
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    form="provider-uav-form"
+                                    disabled={registerUav.isPending || updateUav.isPending}
+                                >
+                                    {t('opsMarketplace.common.save')}
+                                </Button>
+                            </>
+                        }
+                    >
+                        <form id="provider-uav-form" onSubmit={handleSaveUav} className="flex flex-col gap-4">
+                            {errorMsg && (
+                                <Alert variant="error" className="py-2.5 text-xs font-semibold">
+                                    {errorMsg}
+                                </Alert>
+                            )}
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                                     <span>
                                         {t('opsMarketplace.fleet.uavs.model')}
@@ -303,17 +333,8 @@ export function ProviderFleetView() {
                                     </select>
                                 </label>
                             </div>
-
-                            <div className="flex flex-wrap justify-end gap-2">
-                                <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
-                                    {t('opsMarketplace.common.cancel')}
-                                </Button>
-                                <Button type="submit" disabled={registerUav.isPending || updateUav.isPending}>
-                                    {t('opsMarketplace.common.save')}
-                                </Button>
-                            </div>
                         </form>
-                    )}
+                    </ModalDialog>
 
                     {/* Lưới thẻ icon trạng thái UAV */}
                     {filteredUavs.length === 0 ? (
@@ -339,7 +360,7 @@ export function ProviderFleetView() {
                                 return (
                                     <article
                                         key={uav.id}
-                                        className="flex flex-col justify-between rounded-panel border border-slate-200 bg-white p-4 shadow-2xs"
+                                        className="flex flex-col justify-between rounded-panel border border-border bg-card p-4"
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex items-start gap-3 min-w-0">
@@ -381,7 +402,7 @@ export function ProviderFleetView() {
                                             </span>
                                         </div>
 
-                                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
                                             <div className="flex items-center gap-1">
                                                 {([
                                                     {code: 'AVAILABLE' as const, key: 'READY' as const},

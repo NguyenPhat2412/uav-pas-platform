@@ -3,7 +3,16 @@ import Link from 'next/link';
 import {History, MapPin, Plane, Users} from 'lucide-react';
 import {auditDetail, displayLabel, formatDate} from "@/lib/presentation";
 import {useAuth} from '@/providers/AuthContext';
-import {KpiCard, MetricStrip} from "@/components/ui";
+import {
+    KpiCard,
+    MetricStrip,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from "@/components/ui";
 import {EmptyState, QueryState} from "@/components/data/WorkspaceState";
 import {useAdminDashboardSummary} from '@/hooks/useAdminDashboard';
 import {useAdminAudit} from '@/hooks/useAdminAudit';
@@ -37,41 +46,51 @@ export function Dashboard() {
     ] : [];
     const auditPanel = can('AUDIT_VIEW') && <QueryState query={audit}>
         <section className="min-w-0 overflow-hidden rounded-panel border border-border bg-card">
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5"><h2 className="m-0 text-[15px] font-semibold tracking-tight text-foreground">{t('admin.dashboard.audit.title')}</h2><Link
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5"><h2 className="m-0 text-[0.9375rem] font-semibold tracking-tight text-foreground">{t('admin.dashboard.audit.title')}</h2><Link
                 href="/admin/audit-logs" className="text-xs font-semibold text-primary hover:underline">{t('admin.dashboard.audit.viewAll')}</Link>
             </header>
-            {audit.data?.content.length ?
-                <div className="max-h-[360px] overflow-auto" tabIndex={0} aria-label={t('admin.dashboard.audit.title')}>
-                    <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
-                        <thead>
-                        <tr>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50/80 px-4 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-wider text-muted">{t('admin.auditTable.time')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50/80 px-4 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-wider text-muted">{t('admin.auditTable.actor')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50/80 px-4 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-wider text-muted">{t('admin.auditTable.action')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50/80 px-4 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-wider text-muted">{t('admin.auditTable.entity')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50/80 px-4 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-wider text-muted">{t('admin.auditTable.details')}</th>
-                        </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/60">{audit.data.content.map(log => <tr key={log.id} className="transition-colors hover:bg-slate-50/70">
-                            <td data-label={t('admin.auditTable.time')} className="px-4 py-3 align-top text-xs text-muted tabular-nums">
+            <SystemTable
+                label={t('admin.dashboard.audit.title')}
+                tabIndex={0}
+                minWidthClass="min-w-[35rem]"
+                maxHeightClass="max-h-[22.5rem]"
+                className="rounded-none border-0"
+                isEmpty={!audit.data?.content.length}
+                empty={<EmptyState title={t('admin.dashboard.audit.emptyTitle')} detail={t('admin.dashboard.audit.emptyDetail')}/>}
+            >
+                <SystemTableHead>
+                    <tr>
+                        <SystemTableTh>{t('admin.auditTable.time')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.auditTable.actor')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.auditTable.action')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.auditTable.entity')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.auditTable.details')}</SystemTableTh>
+                    </tr>
+                </SystemTableHead>
+                <SystemTableBody>
+                    {(audit.data?.content ?? []).map(log => (
+                        <SystemTableRow key={log.id}>
+                            <SystemTableTd data-label={t('admin.auditTable.time')} className="align-top text-muted tabular-nums whitespace-nowrap">
                                 <time dateTime={log.createdAt}>{formatDate(log.createdAt)}</time>
-                            </td>
-                            <td data-label={t('admin.auditTable.actor')} className="px-4 py-3 align-top text-[13px]"><span
-                                className="font-semibold text-foreground">{log.actorUsername || t('admin.auditTable.system')}</span></td>
-                            <td data-label={t('admin.auditTable.action')} className="px-4 py-3 align-top"><span
-                                className="inline-block whitespace-nowrap rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-semibold text-foreground">{displayLabel(log.action)}</span></td>
-                            <td data-label={t('admin.auditTable.entity')} className="px-4 py-3 align-top text-[13px] text-foreground">{displayLabel(log.entityType)} · {log.entityId}</td>
-                            <td data-label={t('admin.auditTable.details')} className="max-w-[320px] px-4 py-3 align-top text-[13px] text-muted">{auditDetail(log.details)}</td>
-                        </tr>)}</tbody>
-                    </table>
-                </div> : <EmptyState title={t('admin.dashboard.audit.emptyTitle')}
-                                     detail={t('admin.dashboard.audit.emptyDetail')}/>}
+                            </SystemTableTd>
+                            <SystemTableTd data-label={t('admin.auditTable.actor')} className="align-top">
+                                <span className="font-semibold text-foreground">{log.actorUsername || t('admin.auditTable.system')}</span>
+                            </SystemTableTd>
+                            <SystemTableTd data-label={t('admin.auditTable.action')} className="align-top">
+                                <span className="inline-block whitespace-nowrap rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-semibold text-foreground">{displayLabel(log.action)}</span>
+                            </SystemTableTd>
+                            <SystemTableTd data-label={t('admin.auditTable.entity')} className="align-top text-foreground">{displayLabel(log.entityType)} · {log.entityId}</SystemTableTd>
+                            <SystemTableTd data-label={t('admin.auditTable.details')} className="max-w-[20rem] align-top text-muted">{auditDetail(log.details)}</SystemTableTd>
+                        </SystemTableRow>
+                    ))}
+                </SystemTableBody>
+            </SystemTable>
         </section>
     </QueryState>;
     return <div className="flex flex-col gap-5">
         <QueryState query={summary}>{summary.data &&
             <MetricStrip>{cards.map(card => <KpiCard key={card.label} {...card} />)}</MetricStrip>}</QueryState>
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21.25rem]">
             <div className="min-w-0">
                 {auditPanel}
             </div>

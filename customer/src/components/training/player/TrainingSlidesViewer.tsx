@@ -144,7 +144,7 @@ export function SlidesLesson({
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={item.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                             ) : (
-                                <span className="text-[11px] text-white/60">{slideIndex + 1}</span>
+                                <span className="text-[0.6875rem] text-white/60">{slideIndex + 1}</span>
                             )}
                         </button>
                     ))}

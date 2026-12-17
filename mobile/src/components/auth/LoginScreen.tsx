@@ -73,7 +73,7 @@ export function LoginScreen() {
                 accessibilityState={{expanded: showStaffForm}}
                 onPress={() => setShowStaffForm(prev => !prev)}
                 style={({pressed}) => [styles.staffToggle, pressed && styles.pressed]}>
-                <KeyRound size={15} color={colors.slateDark}/>
+                <KeyRound size={15} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="caption" style={styles.staffToggleLabel} numberOfLines={1}>
                     {showStaffForm
                         ? t('mobile.overnight.hideStaffLoginToggle')

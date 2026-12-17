@@ -124,17 +124,21 @@ function MissionDetail({id}: {id: string}) {
 
     if (!validMissionId) {
         return (
-            <div className="flex min-h-screen items-center justify-center p-6">
-                <p role="alert" className="text-danger">{t('opsMissions.detail.errors.loadFailed')}</p>
-            </div>
+            <OperationsPage permission="MISSION_VIEW" activeResource="assigned-missions">
+                <div className="flex min-h-[16rem] items-center justify-center rounded-panel border border-border bg-card p-6">
+                    <p role="alert" className="m-0 text-sm text-danger">{t('opsMissions.detail.errors.loadFailed')}</p>
+                </div>
+            </OperationsPage>
         );
     }
 
     if (isLoading || !isAuthenticated || !permissionsReady || !mission || mission.id !== missionId) {
         return (
-            <div className="flex min-h-screen items-center justify-center">
-                {error ? <p role="alert" className="text-danger">{errorText}</p> : <UavLoader label={t('opsMissions.detail.loading')} />}
-            </div>
+            <OperationsPage permission="MISSION_VIEW" activeResource="assigned-missions">
+                <div className="flex min-h-[16rem] items-center justify-center rounded-panel border border-border bg-card p-6">
+                    {error ? <p role="alert" className="m-0 text-sm text-danger">{errorText}</p> : <UavLoader label={t('opsMissions.detail.loading')} />}
+                </div>
+            </OperationsPage>
         );
     }
 
@@ -216,7 +220,7 @@ function MissionDetail({id}: {id: string}) {
                     errorText={errorText} mutationErrorRef={mutationError} sectionErrors={data.sectionErrors}
                     canRehearse={permissionsReady && can('UAV_UPDATE') && (mission.latitude != null || mission.flightPlan != null)}
                     rehearsing={rehearseMission.isPending}
-                    weatherSlot={weatherRelevant ? <PreflightWeatherCard className="mt-5" assessment={weather.data} isPending={weather.isPending} isError={weather.isError} /> : null}
+                    weatherSlot={weatherRelevant ? <PreflightWeatherCard embedded assessment={weather.data} isPending={weather.isPending} isError={weather.isError} /> : null}
                     confirmSlot={confirmation && controls[confirmation] ? (
                         <OperationsMissionConfirmSection
                             key={`${confirmation}-${confirmSession}`} missionId={mission.id} missions={missions}

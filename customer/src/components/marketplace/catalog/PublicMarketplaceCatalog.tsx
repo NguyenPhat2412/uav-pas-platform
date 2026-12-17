@@ -93,14 +93,14 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
 
     return (
         <section className={mode === 'public' ? 'border-b border-slate-200 bg-white py-6 sm:py-12' : 'border-b border-slate-200 bg-white p-4 sm:p-5'}>
-            <div className={mode === 'public' ? 'mx-auto w-full max-w-[1380px] space-y-4 px-4 sm:space-y-5 sm:px-6 lg:px-8' : 'space-y-5'}>
+            <div className={mode === 'public' ? 'mx-auto w-full max-w-[86.25rem] space-y-4 px-4 sm:space-y-5 sm:px-6 lg:px-8' : 'space-y-5'}>
                 <div className={compactMobile ? 'hidden flex-wrap items-end justify-between gap-4 sm:flex' : 'flex flex-wrap items-end justify-between gap-4'}>
                     <div className="max-w-3xl space-y-1.5">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
                             <Sparkles size={14} aria-hidden="true"/>
                             {t('publicSite.catalog.eyebrow')}
                         </span>
-                        <h2 className="m-0 text-xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                        <h2 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                             {t('publicSite.catalog.title')}
                         </h2>
                     </div>
@@ -168,7 +168,7 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
                 </div>
 
                 {query.isLoading ? (
-                    <div className="grid min-h-[680px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={t('common.loading')}>
+                    <div className="grid min-h-[42.5rem] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={t('common.loading')}>
                         {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
                             <div key={idx} className="h-80 animate-pulse rounded-panel border border-slate-200 bg-slate-100/70"/>
                         ))}

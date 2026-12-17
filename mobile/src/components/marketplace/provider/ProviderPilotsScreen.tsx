@@ -226,7 +226,7 @@ export function ProviderPilotsScreen() {
                             </View>
                             {pilot.licenseNumber ? (
                                 <View style={styles.metaRow}>
-                                    <Award size={14} color={colors.primary}/>
+                                    <Award size={14} color={colors.primary} strokeWidth={1.5}/>
                                     <AppText variant="caption" numberOfLines={1}>
                                         {pilot.licenseNumber}
                                         {pilot.specialization ? ` · ${pilot.specialization}` : ''}
@@ -235,7 +235,7 @@ export function ProviderPilotsScreen() {
                             ) : null}
                             {pilot.assignedUavModel ? (
                                 <View style={styles.metaRow}>
-                                    <Plane size={14} color={colors.slate}/>
+                                    <Plane size={14} color={colors.slate} strokeWidth={1.5}/>
                                     <AppText variant="caption" numberOfLines={1}>
                                         {cleanEntityName(pilot.assignedUavModel)}
                                     </AppText>

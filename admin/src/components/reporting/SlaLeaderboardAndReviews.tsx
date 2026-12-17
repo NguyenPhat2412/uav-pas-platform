@@ -42,7 +42,7 @@ export function SlaLeaderboardAndReviews({
                 cell: ({row}) => (
                     <div>
                         <div className="font-semibold text-slate-900">{row.original.fullName}</div>
-                        <div className="font-mono text-[11px] text-slate-500">@{row.original.username}</div>
+                        <div className="font-mono text-[0.6875rem] text-slate-500">@{row.original.username}</div>
                     </div>
                 ),
             },
@@ -142,7 +142,7 @@ export function SlaLeaderboardAndReviews({
                                 <div key={rev.reviewId} className="rounded-control bg-slate-50/80 p-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="min-w-0">
-                                            <span className="font-mono text-[11px] font-bold text-slate-600">
+                                            <span className="font-mono text-[0.6875rem] font-bold text-slate-600">
                                                 {rev.missionCode ?? `#${rev.missionId ?? rev.reviewId}`}
                                             </span>
                                             {rev.missionTitle && (
@@ -168,7 +168,7 @@ export function SlaLeaderboardAndReviews({
                                     {rev.comment && (
                                         <p className="m-0 mt-1.5 text-xs text-slate-700">{rev.comment}</p>
                                     )}
-                                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-slate-500">
                                         <span>{rev.customerName ?? '—'}</span>
                                         {rev.updatedAt && <span>{formatDate(rev.updatedAt)}</span>}
                                     </div>

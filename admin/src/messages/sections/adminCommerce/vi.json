@@ -286,6 +286,21 @@
         "unsuspendBtn": "Mở khoá",
         "awaitingResubmit": "Chờ đối tác gửi duyệt lại",
         "drawerTitle": "Hồ sơ đối tác · {name}",
+        "bio": "Giới thiệu",
+        "col": {
+          "partner": "Đối tác",
+          "type": "Loại",
+          "status": "Trạng thái",
+          "dossier": "Hồ sơ",
+          "commission": "Chiết khấu",
+          "actions": "Thao tác"
+        },
+        "docCol": {
+          "type": "Loại giấy tờ",
+          "document": "Tài liệu & số hiệu",
+          "status": "Trạng thái",
+          "actions": "Thao tác"
+        },
         "sectionProfile": "Pháp lý & năng lực vận hành",
         "sectionDocs": "Giấy tờ xác minh đã nộp",
         "sectionModerate": "Quyết định thẩm định",
@@ -441,6 +456,13 @@
         "rejectBtn": "Từ chối",
         "inspectBtn": "Chi tiết",
         "drawerTitle": "Chi tiết dịch vụ · {title}",
+        "col": {
+          "service": "Dịch vụ",
+          "partner": "Đối tác",
+          "price": "Đơn giá",
+          "status": "Trạng thái",
+          "actions": "Thao tác"
+        },
         "customerMaskHint": "Khách hàng chỉ thấy thương hiệu UAV PAS và huy hiệu xác minh; tên đội bay chỉ hiển thị cho quản trị viên."
       },
       "dispatch": {
@@ -504,7 +526,16 @@
         "providerStatus": "Phản hồi đội bay",
         "assignedUav": "UAV phân công",
         "assignedPilot": "Kỹ sư bay",
-        "drawerTitle": "Đơn hàng · {code}"
+        "drawerTitle": "Đơn hàng · {code}",
+        "col": {
+          "order": "Đơn hàng",
+          "customer": "Khách hàng",
+          "provider": "Đối tác",
+          "flightDate": "Ngày bay",
+          "value": "Giá trị",
+          "status": "Trạng thái",
+          "details": "Chi tiết"
+        }
       },
       "stats": {
         "pageTitle": "Thống kê sàn dịch vụ",
@@ -549,7 +580,15 @@
         "noteInputLabel": "Ghi chú đối soát",
         "notePlaceholder": "Lý do từ chối hoặc ghi chú kế toán…",
         "approveBtn": "Xác nhận đã chuyển",
-        "rejectBtn": "Từ chối & hoàn ví"
+        "rejectBtn": "Từ chối & hoàn ví",
+        "col": {
+          "code": "Mã lệnh",
+          "partner": "Đối tác",
+          "bank": "Ngân hàng nhận",
+          "amount": "Số tiền",
+          "status": "Trạng thái",
+          "process": "Xử lý"
+        }
       },
       "projects": {
         "pageTitle": "Dự án & Gói đăng ký",
@@ -595,7 +634,15 @@
         "cancelConfirmTitle": "Huỷ gói đăng ký dịch vụ",
         "cancelConfirmDesc": "Xác nhận kết thúc gói \"{title}\" của dự án {code}? Các kỳ tự động tiếp theo sẽ dừng lại.",
         "cancelledToast": "Đã huỷ gói đăng ký dịch vụ.",
-        "cancelError": "Không thể huỷ gói đăng ký này."
+        "cancelError": "Không thể huỷ gói đăng ký này.",
+        "col": {
+          "project": "Dự án",
+          "customer": "Khách hàng",
+          "region": "Khu vực",
+          "plansAndFlights": "Gói / Chuyến",
+          "status": "Trạng thái",
+          "actions": "Thao tác"
+        }
       }
     }
   }

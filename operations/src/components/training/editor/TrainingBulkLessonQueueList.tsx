@@ -79,7 +79,7 @@ export function TrainingBulkLessonQueueList({
                                 onChange={event => onRenameItem(item.key, event.target.value)}
                                 className="text-xs"
                             />
-                            <span className="w-20 shrink-0 text-right text-[11px] text-muted-foreground">
+                            <span className="w-20 shrink-0 text-right text-[0.6875rem] text-muted-foreground">
                                 {LESSON_TYPE_LABELS[item.type]}
                                 {item.type === 'SLIDES' && ` · ${item.files.length}`}
                             </span>
@@ -103,7 +103,7 @@ export function TrainingBulkLessonQueueList({
                                     const percent = Math.round(entry.fraction * 100);
                                     return (
                                         <li key={entry.key} className="space-y-0.5">
-                                            <div className="flex justify-between gap-2 text-[11px] text-muted">
+                                            <div className="flex justify-between gap-2 text-[0.6875rem] text-muted">
                                                 <span className="truncate">
                                                     {entry.file.name} · {formatFileSize(entry.file.size)}
                                                 </span>
@@ -121,13 +121,13 @@ export function TrainingBulkLessonQueueList({
                                             >
                                                 <div className="h-full bg-slate-700 transition-[width]" style={{width: `${percent}%`}} />
                                             </div>
-                                            {entry.error && <p className="text-[11px] text-danger">{entry.error}</p>}
+                                            {entry.error && <p className="text-[0.6875rem] text-danger">{entry.error}</p>}
                                         </li>
                                     );
                                 })}
                             </ul>
                         )}
-                        {item.error && <p className="pl-6 text-[11px] text-danger" role="alert">{item.error}</p>}
+                        {item.error && <p className="pl-6 text-[0.6875rem] text-danger" role="alert">{item.error}</p>}
                     </li>
                 );
             })}

@@ -29,8 +29,8 @@ const round = (value: number) => Math.round(value * 1e4) / 1e4;
 const samePoint = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
     round(a.lat) === round(b.lat) && round(a.lng) === round(b.lng);
 const chip = (active: boolean) => cn(
-    'inline-flex h-[2rem] shrink-0 cursor-pointer items-center justify-center gap-[0.375rem] rounded-control border px-[0.625rem] text-[0.75rem] font-semibold transition-colors',
-    active ? 'border-foreground bg-slate-900 text-white' : 'border-border-input bg-card text-foreground/80 hover:bg-slate-50 hover:text-foreground',
+    'inline-flex h-[2rem] shrink-0 cursor-pointer items-center justify-center gap-[0.375rem] rounded-control border-0 px-[0.625rem] text-[0.75rem] font-semibold transition-colors',
+    active ? 'bg-slate-900 text-white' : 'bg-slate-900/[0.04] text-foreground/80 hover:bg-slate-900/[0.07] hover:text-foreground',
 );
 
 function SkyIcon({data, size}: { data?: WeatherAssessment; size: number }) {
@@ -84,8 +84,8 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
         const selected = samePoint(place, current);
         return {
             ...place,
-            node: <span className={cn('flex flex-col items-center rounded-control border bg-white/95 px-2 py-1 shadow-md',
-                selected ? 'border-primary ring-2 ring-primary/30' : 'border-white')}>
+            node: <span className={cn('flex flex-col items-center rounded-control border bg-card/95 px-2 py-1',
+                selected ? 'border-primary ring-2 ring-primary/30' : 'border-border')}>
                 <SkyIcon data={data} size={24}/>
                 <span className="text-xs font-bold tabular-nums text-slate-800">{data?.temperatureC == null ? '—' : `${Math.round(data.temperatureC)}°`}</span>
             </span>,
@@ -129,7 +129,7 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
 
     return (
         <div className="space-y-3">
-            <section className="space-y-2 rounded-panel border border-border bg-card p-3" aria-label={t('weather.workspace.filters')}>
+            <section className="space-y-2 bg-transparent" aria-label={t('weather.workspace.filters')}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label={t('weather.workspace.place')}>
                         {allPlaces.map((place, index) => {
@@ -138,7 +138,7 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
                             return (
                                 <button key={place.key} type="button" aria-pressed={active} className={chip(active)} onClick={() => setPoint(place)}>
                                     <SkyIcon data={data} size={16}/>
-                                    <span className="max-w-[130px] truncate">{place.label}</span>
+                                    <span className="max-w-[8.125rem] truncate">{place.label}</span>
                                     {data?.temperatureC != null && (
                                         <span className="text-[0.6875rem] font-semibold tabular-nums opacity-75">{Math.round(data.temperatureC)}°</span>
                                     )}
@@ -176,7 +176,7 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
                         </button>
                         <input type="date" aria-label={t('weather.workspace.pickDate')} min={minDateIso} max={maxDateIso} value={selectedDateIso}
                                onChange={event => event.target.value && selectDay(dayOffsetFromIso(event.target.value, baseDate))}
-                               className="h-8 rounded-control border border-border bg-white px-2 text-xs font-semibold tabular-nums text-slate-700"/>
+                               className="h-8 rounded-control border-0 bg-slate-900/[0.04] px-2.5 text-xs font-semibold tabular-nums text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"/>
                         <button type="button" disabled={dayOffset >= WEATHER_MAX_DAY_OFFSET} onClick={() => selectDay(dayOffset + 1)}
                                 aria-label={t('weather.workspace.nextDay')} title={t('weather.workspace.nextDay')}
                                 className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:opacity-40">
@@ -212,7 +212,7 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
                                    setCustomAt(next);
                                    if (next) setDayOffset(dayOffsetFromIso(next, baseDate));
                                }}
-                               className="h-8 shrink-0 rounded-control border border-border bg-white px-2 text-xs text-slate-800"/>
+                               className="h-8 shrink-0 rounded-control border-0 bg-slate-900/[0.04] px-2.5 text-xs font-medium tabular-nums text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"/>
                     )}
                 </div>
 
@@ -221,11 +221,11 @@ export function FlightWeatherWorkspace({showStations = false}: { showStations?: 
 
             <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
                 <section className="min-w-0 overflow-hidden rounded-panel border border-border bg-card" aria-label={t('weather.workspace.map')}>
-                    <WeatherPointMap className="h-[320px] w-full lg:h-[456px]" point={current} places={mapPlaces}
+                    <WeatherPointMap className="h-[20rem] w-full lg:h-[28.5rem]" point={current} places={mapPlaces}
                                      onPick={(lat, lng, label) => setPoint({lat, lng, label: label ?? t('weather.workspace.pickedPoint')})}/>
-                    <p className="m-0 flex items-center gap-1.5 border-t border-border px-3 py-2 text-xs text-slate-500">
+                    <p className="m-0 flex items-center gap-1.5 border-t border-border bg-[#fafafa] px-3 py-2 text-xs text-muted">
                         <MapPin size={13} className="shrink-0 text-primary" aria-hidden="true"/>
-                        <strong className="truncate font-semibold text-slate-800">{current.label}</strong>
+                        <strong className="truncate font-semibold text-foreground">{current.label}</strong>
                     </p>
                 </section>
 

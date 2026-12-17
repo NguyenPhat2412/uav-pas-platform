@@ -19,7 +19,7 @@ export function MatrixCheckbox({
         <span
             aria-hidden="true"
             className={cn(
-                'inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-[4px] border transition-colors',
+                'inline-flex h-[1.0625rem] w-[1.0625rem] shrink-0 items-center justify-center rounded-[0.25rem] border transition-colors',
                 locked
                     ? 'border-slate-200 bg-slate-100 text-slate-400'
                     : state === 'none'
@@ -78,7 +78,7 @@ export function RoleFocusedView({
                         >
                             {meta?.locked && <Lock size={12} aria-hidden="true"/>}
                             <span>{meta?.label ?? displayLabel(r.role)}</span>
-                            <span className={cn('rounded-badge px-1.5 py-0.5 text-[10px] tabular-nums', selected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600')}>
+                            <span className={cn('rounded-badge px-1.5 py-0.5 text-[0.625rem] tabular-nums', selected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600')}>
                                 {countRoleGranted(r.role)}
                             </span>
                         </button>
@@ -92,12 +92,12 @@ export function RoleFocusedView({
                     return (
                         <section key={meta.key} className="overflow-hidden rounded-panel border border-border bg-card">
                             <header className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90 px-4 py-2.5">
-                                <span className="text-[11px] font-bold uppercase tracking-wide text-primary">{meta.title}</span>
+                                <span className="text-[0.6875rem] font-bold uppercase tracking-wide text-primary">{meta.title}</span>
                                 <button
                                     type="button"
                                     disabled={locked || saving}
                                     onClick={() => onToggleGroup(activeRole.role, items)}
-                                    className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold tabular-nums text-slate-600 disabled:cursor-not-allowed"
+                                    className="inline-flex cursor-pointer items-center gap-1.5 text-[0.6875rem] font-semibold tabular-nums text-slate-600 disabled:cursor-not-allowed"
                                 >
                                     <MatrixCheckbox state={groupState} locked={locked}/>
                                     {count}/{items.length}
@@ -120,7 +120,7 @@ export function RoleFocusedView({
                                                 </span>
                                                 <span className="min-w-0 flex-1">
                                                     <strong className="block text-xs font-semibold text-slate-900">{permissionLabel(p.code, p.description)}</strong>
-                                                    {desc && <span className="block text-[11px] text-slate-500">{desc}</span>}
+                                                    {desc && <span className="block text-[0.6875rem] text-slate-500">{desc}</span>}
                                                 </span>
                                             </button>
                                         </li>

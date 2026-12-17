@@ -175,7 +175,7 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
                 ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500">
                         <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
-                        <span className="px-4 text-center text-[11px] font-medium">{trainingCategoryLabel(portal, course.category)}</span>
+                        <span className="px-4 text-center text-[0.6875rem] font-medium">{trainingCategoryLabel(portal, course.category)}</span>
                     </div>
                 )}
                 {course.isMandatory && (
@@ -188,7 +188,7 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
                 <h2 className="line-clamp-2 text-sm leading-snug font-semibold text-foreground">{course.title}</h2>
                 {course.summary && <p className="line-clamp-1 text-xs text-muted">{course.summary}</p>}
                 {!empty && (
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[0.6875rem] text-muted-foreground">
                         {course.lessonCount} bài · {course.estimatedMinutes} phút
                         {(course.documentCount ?? 0) > 0 && ` · ${course.documentCount} tài liệu`}
                     </p>
@@ -206,7 +206,7 @@ function EmptyCourseNote({manage}: {manage: boolean}) {
     return (
         <div className="space-y-0.5">
             <Badge>Chưa có bài học</Badge>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[0.6875rem] text-muted-foreground">
                 {manage ? 'Thêm video, PDF hoặc tài liệu trong Đào tạo (mục Bài học của khóa).' : 'Nội dung sẽ sớm được cập nhật.'}
             </p>
         </div>
@@ -221,7 +221,7 @@ function CourseProgress({cta, percent}: {cta: CourseCallToAction; percent: numbe
                     <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-variant" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ">
                         <div className="h-full bg-slate-700" style={{width: `${percent}%`}} />
                     </div>
-                    <span className="text-[11px] font-medium text-muted">{percent}%</span>
+                    <span className="text-[0.6875rem] font-medium text-muted">{percent}%</span>
                 </div>
             )}
             {cta === 'done' ? (

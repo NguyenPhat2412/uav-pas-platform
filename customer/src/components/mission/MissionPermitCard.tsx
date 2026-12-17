@@ -184,13 +184,13 @@ export function MissionPermitCard({
 
     return (
         <Card id={id} className={cn('min-w-0', className)} role="region" aria-labelledby={titleId}>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 bg-slate-50/70 px-4 py-3.5 md:px-5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
                 <div className="flex flex-wrap items-center gap-2.5">
                     <CardTitle
                         id={titleId}
-                        className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 md:text-base"
+                        className="inline-flex items-center gap-2"
                     >
-                        <FileCheck2 size={18} aria-hidden="true" className="text-slate-600" />
+                        <FileCheck2 size={16} aria-hidden="true" className="text-muted" />
                         {t('permit.title')}
                     </CardTitle>
                     <PermitStatusBadge status={status} />
@@ -211,7 +211,7 @@ export function MissionPermitCard({
                 )}
             </CardHeader>
 
-            <CardContent className="grid gap-4 p-4 md:p-5">
+            <CardContent className="grid gap-4">
                 {(status === 'PENDING' || status === 'REJECTED') && (
                     <Alert
                         role="status"

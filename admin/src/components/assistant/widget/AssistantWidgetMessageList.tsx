@@ -73,7 +73,7 @@ export function AssistantWidgetMessageList({
                         <SuperheroLogo size={34}/>
                         <div className="min-w-0 flex-1">
                             <p className="m-0 text-xs font-bold text-slate-900">{t('admin.assistant.offTitle')}</p>
-                            <p className="m-0 mt-0.5 text-[11px] leading-snug text-slate-500">
+                            <p className="m-0 mt-0.5 text-[0.6875rem] leading-snug text-slate-500">
                                 {t(showAdminConfigHint ? 'admin.assistant.offBody' : 'admin.assistant.offBodyUser')}
                             </p>
                         </div>
@@ -112,7 +112,7 @@ export function AssistantWidgetMessageList({
                                         size="sm"
                                         onClick={() => onAsk(question)}
                                         disabled={isSending}
-                                        className="h-auto w-full justify-start border-slate-200 bg-white px-2.5 py-1 text-left text-[12.5px] font-normal leading-5 text-slate-700 hover:border-primary hover:bg-uav-red-light hover:text-primary"
+                                        className="h-auto w-full justify-start border-slate-200 bg-white px-2.5 py-1 text-left text-[0.7812rem] font-normal leading-5 text-slate-700 hover:border-primary hover:bg-uav-red-light hover:text-primary"
                                     >
                                         {question}
                                     </Button>

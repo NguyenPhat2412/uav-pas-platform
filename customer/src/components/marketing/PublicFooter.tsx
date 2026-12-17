@@ -14,7 +14,7 @@ export function PublicFooter() {
 
     return (
         <footer className="border-t border-border bg-background pt-14 pb-8 text-sm text-slate-600">
-            <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-8 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-12 lg:px-12">
+            <div className="mx-auto grid w-full max-w-[86.25rem] grid-cols-1 gap-8 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-12 lg:px-12">
                 {/* Col 1: Brand & platform overview (5 cols) */}
                 <div className="space-y-3.5 lg:col-span-5">
                     <Link className="inline-flex items-center gap-2.5 text-base font-extrabold tracking-wider text-foreground" href="/">
@@ -27,7 +27,7 @@ export function PublicFooter() {
                         />
                         <div className="flex flex-col leading-tight">
                             <span>UAV PAS</span>
-                            <span className="text-[11px] font-semibold tracking-normal text-primary">
+                            <span className="text-[0.6875rem] font-semibold tracking-normal text-primary">
                                 {t('publicFooter.university')}
                             </span>
                         </div>
@@ -92,7 +92,7 @@ export function PublicFooter() {
                 </div>
             </div>
 
-            <div className="mx-auto mt-10 flex w-full max-w-[1380px] flex-wrap items-center justify-between gap-4 border-t border-border px-5 pt-6 pb-16 text-xs text-slate-500 sm:px-8 sm:pr-20 sm:pb-6 lg:px-12 lg:pr-24">
+            <div className="mx-auto mt-10 flex w-full max-w-[86.25rem] flex-wrap items-center justify-between gap-4 border-t border-border px-5 pt-6 pb-16 text-xs text-slate-500 sm:px-8 sm:pr-20 sm:pb-6 lg:px-12 lg:pr-24">
                 <span>{t('publicFooter.copyright', {year})}</span>
                 <div className="flex items-center gap-4">
                     <LanguageSelect

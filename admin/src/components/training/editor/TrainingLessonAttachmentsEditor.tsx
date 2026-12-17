@@ -37,7 +37,7 @@ export function TrainingLessonAttachmentsEditor({
                     <Paperclip className="h-3.5 w-3.5 text-muted" />
                     Tài liệu đính kèm <OptionalMark />
                 </p>
-                <span className="text-[11px] text-muted-foreground">Học viên tải về từ tab “Tài liệu” và danh sách bài.</span>
+                <span className="text-[0.6875rem] text-muted-foreground">Học viên tải về từ tab “Tài liệu” và danh sách bài.</span>
             </div>
             <TrainingAssetUpload
                 kind="resource"
@@ -79,7 +79,7 @@ export function TrainingLessonAttachmentsEditor({
                                     className="text-xs"
                                 />
                                 {size && (
-                                    <span className="hidden w-16 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums sm:inline">
+                                    <span className="hidden w-16 shrink-0 text-right text-[0.6875rem] text-muted-foreground tabular-nums sm:inline">
                                         {size}
                                     </span>
                                 )}

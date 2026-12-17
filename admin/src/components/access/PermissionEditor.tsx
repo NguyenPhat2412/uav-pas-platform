@@ -3,7 +3,7 @@ import {displayLabel, permissionLabel} from "@/lib/presentation";
 import {useState} from 'react';
 import Link from 'next/link';
 import {useAuth} from '@/providers/AuthContext';
-import {Alert, Button} from "@/components/ui";
+import {Alert, Button, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from "@/components/ui";
 import {QueryState} from "@/components/data/WorkspaceState";
 import {useAdminReferenceData} from '@/hooks/useAdminUsers';
 import {usePermissionChanges, useUserPermissionOverrides} from '@/hooks/useAccess';
@@ -42,8 +42,8 @@ export function TemplateEditor() {
     const {t} = useI18n();
     const template = templates.data?.find(item => item.role === role) ?? templates.data?.[0];
     return <QueryState query={permissions}><QueryState query={templates}>
-        <div className="space-y-5"><label className="flex max-w-md flex-col gap-1.5 text-[13px] font-semibold text-foreground">{t('admin.access.roleTemplate')}<select
-            className="min-h-[44px] w-full rounded-control border border-border-input bg-card px-2.5 py-2 text-sm font-normal text-foreground"
+        <div className="space-y-5"><label className="flex max-w-md flex-col gap-1.5 text-[0.8125rem] font-semibold text-foreground">{t('admin.access.roleTemplate')}<select
+            className="min-h-[2.75rem] w-full rounded-control border border-border-input bg-card px-2.5 py-2 text-sm font-normal text-foreground"
             value={template?.role ?? ''} onChange={e => {
             const nextRole = e.target.value;
             void (async () => {
@@ -87,7 +87,7 @@ function Matrix({permissions, template, target, values}: {
     const result = mutation.data;
     const modules = [...new Set(permissions.map(p => p.code.split('_')[0]))].sort((a, b) => a.localeCompare(b));
     return <section className="space-y-4"><h2
-        className="text-[15px] font-semibold">{target ? t('admin.access.effectiveMatrix') : t('admin.access.rolePermissions')}</h2><p
+        className="text-[0.9375rem] font-semibold">{target ? t('admin.access.effectiveMatrix') : t('admin.access.rolePermissions')}</h2><p
         className="text-xs text-slate-500">{t('admin.access.overrideHint')}</p>
         {target?.status !== 'ACTIVE' && target &&
             <Alert variant="warning">{t('admin.access.inactiveWarning', {status: displayLabel(target.status).toLowerCase()})}</Alert>}
@@ -102,8 +102,8 @@ function Matrix({permissions, template, target, values}: {
                                                                                           }
                                                                                       })}>{t('admin.access.reloadActual')}</Button></Alert>}
         {reload.error && <Alert variant="error">{t('admin.access.reloadFailed')}</Alert>}
-        <div className="flex flex-wrap items-center gap-2 rounded-panel border border-border bg-card p-4"><label className="flex min-h-[44px] min-w-[160px] max-w-[320px] flex-1 items-center gap-2 rounded-panel border border-border-input bg-card px-2.5 text-muted focus-within:outline-2 focus-within:outline-primary"><span
-            className="sr-only">{t('admin.access.filterLabel')}</span><input className="min-h-[42px] w-full min-w-0 bg-transparent text-sm text-foreground outline-none" placeholder={t('admin.access.filterPlaceholder')} value={filter}
+        <div className="flex flex-wrap items-center gap-2 rounded-panel border border-border bg-card p-4"><label className="flex min-h-[2.75rem] min-w-[10rem] max-w-[20rem] flex-1 items-center gap-2 rounded-panel border border-border-input bg-card px-2.5 text-muted focus-within:outline-2 focus-within:outline-primary"><span
+            className="sr-only">{t('admin.access.filterLabel')}</span><input className="min-h-[2.625rem] w-full min-w-0 bg-transparent text-sm text-foreground outline-none" placeholder={t('admin.access.filterPlaceholder')} value={filter}
                                                        onChange={e => setFilter(e.target.value)}/></label><span
             role="status">{t('admin.access.unsavedCount', {count: changes.length})}</span><Button
             disabled={!dirty || mutation.isPending || !!result} isLoading={mutation.isPending}
@@ -118,42 +118,53 @@ function Matrix({permissions, template, target, values}: {
         {modules.map(module => {
             const rows = permissions.filter(p => p.code.startsWith(module + '_') && (p.code + ' ' + permissionLabel(p.code, p.description)).toLowerCase().includes(filter.toLowerCase()));
             return rows.length > 0 && <section key={module} className="min-w-0 overflow-hidden bg-transparent"><h3
-                className="flex min-h-[44px] items-center justify-between py-2.5 text-[15px] font-semibold text-foreground">{displayLabel(module)}</h3>
-                <div className="max-h-[640px] overflow-auto" tabIndex={0} aria-label={t('admin.access.moduleTable', {module})}>
-                    <table className="w-full min-w-[560px] border-separate border-spacing-0 bg-transparent text-sm">
-                        <thead>
+                className="flex min-h-[2.75rem] items-center justify-between py-2.5 text-[0.9375rem] font-semibold text-foreground">{displayLabel(module)}</h3>
+                <SystemTable
+                    label={t('admin.access.moduleTable', {module})}
+                    tabIndex={0}
+                    minWidthClass="min-w-[35rem]"
+                    maxHeightClass="max-h-[40rem]"
+                >
+                    <SystemTableHead>
                         <tr>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.permission')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.fromRole')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{dirty ? t('admin.access.col.expected') : t('admin.access.col.effective')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.col.source')}</th>
-                            <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{target ? t('admin.access.col.override') : t('admin.access.col.grant')}</th>
+                            <SystemTableTh>{t('admin.access.col.permission')}</SystemTableTh>
+                            <SystemTableTh>{t('admin.access.col.fromRole')}</SystemTableTh>
+                            <SystemTableTh>{dirty ? t('admin.access.col.expected') : t('admin.access.col.effective')}</SystemTableTh>
+                            <SystemTableTh>{t('admin.access.col.source')}</SystemTableTh>
+                            <SystemTableTh>{target ? t('admin.access.col.override') : t('admin.access.col.grant')}</SystemTableTh>
                         </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/70">{rows.map(p => {
+                    </SystemTableHead>
+                    <SystemTableBody>
+                        {rows.map(p => {
                             const value = p.code in draft ? draft[p.code] : (values[p.code] ?? (target ? null : false));
                             const effective = permissionState(p.code, template?.permissions, target ? value : undefined, !target || target.status === 'ACTIVE', t);
                             const allowed = target ? effective.allowed : value;
-                            return <tr key={p.code} className="transition-colors hover:bg-slate-900/[0.03]">
-                                <td className="px-4 py-3.5 align-middle text-foreground"><strong className="font-semibold text-foreground">{p.code}</strong><span
-                                    className="mt-0.5 block text-xs text-muted">{permissionLabel(p.code, p.description)}</span></td>
-                                <td className="px-4 py-3.5 align-middle text-foreground">{template ? (template.permissions.includes(p.code) ? t('admin.access.allow') : t('admin.access.deny')) : t('admin.access.undetermined')}</td>
-                                <td className="px-4 py-3.5 align-middle text-foreground">{allowed === null ? t('admin.access.undetermined') : allowed ? t('admin.access.allow') : t('admin.access.deny')}</td>
-                                <td className="px-4 py-3.5 align-middle text-foreground">{target ? effective.source : t('admin.access.source.template')}</td>
-                                <td className="px-4 py-3.5 align-middle text-foreground"><select aria-label={target ? t('admin.access.selectOverride', {code: p.code}) : t('admin.access.selectTemplate', {code: p.code})}
-                                            className="min-h-[44px] rounded-control border border-border-input bg-card px-3 py-2 text-sm text-foreground disabled:opacity-55" disabled={mutation.isPending || !!result}
-                                            value={value === null ? 'inherit' : String(value)}
-                                            onChange={e => setDraft(d => ({
-                                                ...d,
-                                                [p.code]: e.target.value === 'inherit' ? null : e.target.value === 'true'
-                                            }))}>{target && <option value="inherit">{t('admin.access.fromRole')}</option>}
-                                    <option value="true">{t('admin.access.allow')}</option>
-                                    <option value="false">{t('admin.access.deny')}</option>
-                                </select></td>
-                            </tr>;
-                        })}</tbody>
-                    </table>
-                </div>
+                            return (
+                                <SystemTableRow key={p.code}>
+                                    <SystemTableTd className="text-foreground">
+                                        <strong className="font-semibold text-foreground">{p.code}</strong>
+                                        <span className="mt-0.5 block text-xs text-muted">{permissionLabel(p.code, p.description)}</span>
+                                    </SystemTableTd>
+                                    <SystemTableTd className="text-foreground">{template ? (template.permissions.includes(p.code) ? t('admin.access.allow') : t('admin.access.deny')) : t('admin.access.undetermined')}</SystemTableTd>
+                                    <SystemTableTd className="text-foreground">{allowed === null ? t('admin.access.undetermined') : allowed ? t('admin.access.allow') : t('admin.access.deny')}</SystemTableTd>
+                                    <SystemTableTd className="text-foreground">{target ? effective.source : t('admin.access.source.template')}</SystemTableTd>
+                                    <SystemTableTd className="text-foreground">
+                                        <select aria-label={target ? t('admin.access.selectOverride', {code: p.code}) : t('admin.access.selectTemplate', {code: p.code})}
+                                                className="min-h-[2.75rem] rounded-control border border-border-input bg-card px-3 py-2 text-sm text-foreground disabled:opacity-55" disabled={mutation.isPending || !!result}
+                                                value={value === null ? 'inherit' : String(value)}
+                                                onChange={e => setDraft(d => ({
+                                                    ...d,
+                                                    [p.code]: e.target.value === 'inherit' ? null : e.target.value === 'true'
+                                                }))}>{target && <option value="inherit">{t('admin.access.fromRole')}</option>}
+                                            <option value="true">{t('admin.access.allow')}</option>
+                                            <option value="false">{t('admin.access.deny')}</option>
+                                        </select>
+                                    </SystemTableTd>
+                                </SystemTableRow>
+                            );
+                        })}
+                    </SystemTableBody>
+                </SystemTable>
             </section>;
         })}
         <Link className="text-primary underline" href="/admin/audit-logs">{t('admin.access.auditLink')}</Link></section>;

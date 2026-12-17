@@ -55,7 +55,7 @@ export function MissionProgress({status}: { status: MissionStatus }) {
                         key={step.label}
                         className={`relative flex min-w-0 flex-1 flex-row items-center gap-2 text-left sm:flex-col sm:text-center ${
                             index > 0
-                                ? `sm:before:absolute sm:before:top-3.5 sm:before:right-[calc(50%+18px)] sm:before:left-[calc(-50%+18px)] sm:before:h-0.5 sm:before:content-[''] ${
+                                ? `sm:before:absolute sm:before:top-3.5 sm:before:right-[calc(50%+1.125rem)] sm:before:left-[calc(-50%+1.125rem)] sm:before:h-0.5 sm:before:content-[''] ${
                                       state === 'upcoming' ? 'sm:before:bg-border' : 'sm:before:bg-slate-800'
                                   }`
                                 : ''

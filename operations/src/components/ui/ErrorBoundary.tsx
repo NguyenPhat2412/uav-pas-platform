@@ -10,7 +10,7 @@ function ErrorFallback({title, message, onReset}: { title?: string; message?: st
     const {t} = useI18n();
     return (
         <div
-            className="rounded-panel border border-l-4 border-red-200 border-l-primary bg-red-50/60 p-6 text-center text-slate-800 flex flex-col items-center justify-center min-h-[220px]">
+            className="rounded-panel border border-l-4 border-red-200 border-l-primary bg-red-50/60 p-6 text-center text-slate-800 flex flex-col items-center justify-center min-h-[13.75rem]">
             <div
                 className="w-12 h-12 rounded-panel bg-uav-red-light border border-red-200 text-primary flex items-center justify-center mb-3">
                 <AlertTriangle size={24}/>

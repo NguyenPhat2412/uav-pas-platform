@@ -134,4 +134,41 @@ class MarketplaceProviderDocumentsWebTest {
 
         verify(documentMediaService).discardUpload(88L, "alice");
     }
+
+    @Test
+    void listingCoverUploadAndConfirmRequireAuthAndDelegateToSignedInUser() throws Exception {
+        String coverUploadUrl = BASE + ApiRoutes.Marketplace.LISTING_COVER_UPLOAD_URL;
+        String coverConfirmUrl = BASE + "/listings/cover-upload/120/confirm";
+
+        mvc.perform(
+                        post(coverUploadUrl)
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(VALID_UPLOAD))
+                .andExpect(status().isUnauthorized());
+
+        when(documentMediaService.requestCoverUploadUrl(any(), eq("alice")))
+                .thenReturn(
+                        new com.uav.platform.dto.response.SignedMediaUrlResponse(
+                                120L, "https://r2.example/put", "upload", 900));
+        mvc.perform(
+                        post(coverUploadUrl)
+                                .with(user("alice"))
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(VALID_UPLOAD))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.mediaId").value(120))
+                .andExpect(jsonPath("$.operation").value("upload"));
+
+        when(documentMediaService.confirmCoverUpload(120L, "alice"))
+                .thenReturn(
+                        new com.uav.platform.dto.response.SignedMediaUrlResponse(
+                                120L, "/api/v1/public/marketplace/covers/120", "public", 0));
+        mvc.perform(post(coverConfirmUrl).with(user("alice")).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mediaId").value(120))
+                .andExpect(jsonPath("$.url").value("/api/v1/public/marketplace/covers/120"))
+                .andExpect(jsonPath("$.operation").value("public"));
+    }
 }

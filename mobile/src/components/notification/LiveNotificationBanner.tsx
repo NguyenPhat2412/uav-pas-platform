@@ -172,7 +172,7 @@ export function LiveNotificationBanner() {
                             <AppText variant="caption" style={styles.openText}>
                                 {t('notificationCenter.popupOpen')}
                             </AppText>
-                            <ChevronRight size={13} color={colors.primary}/>
+                            <ChevronRight size={13} color={colors.primary} strokeWidth={1.5}/>
                         </View>
                     </View>
                     <AppText variant="title" numberOfLines={1} style={styles.title}>
@@ -192,7 +192,7 @@ export function LiveNotificationBanner() {
                     onPress={dismiss}
                     style={styles.closeBtn}
                 >
-                    <X size={16} color={colors.muted}/>
+                    <X size={16} color={colors.muted} strokeWidth={1.5}/>
                 </Pressable>
             </View>
         </Animated.View>
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.danger,
     },
     badgeText: {
-        fontWeight: '700',
+        fontWeight: '600',
         color: colors.slateDark,
     },
     badgeTextCritical: {
@@ -267,11 +267,11 @@ const styles = StyleSheet.create({
         gap: spacing.xxs,
     },
     openText: {
-        fontWeight: '700',
+        fontWeight: '600',
         color: colors.primary,
     },
     title: {
-        fontWeight: '700',
+        fontWeight: '600',
         color: colors.text,
     },
     content: {

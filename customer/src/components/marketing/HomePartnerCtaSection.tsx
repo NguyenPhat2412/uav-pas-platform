@@ -19,7 +19,7 @@ export function HomePartnerCtaSection() {
             aria-labelledby="home-partner-heading"
             className="bg-background py-9 sm:py-12"
         >
-            <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-[80rem] px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-7 lg:flex-row lg:items-center">
                     <div className="space-y-3">
                         <h2 id="home-partner-heading" className="m-0 text-lg font-extrabold text-slate-900 sm:text-2xl">

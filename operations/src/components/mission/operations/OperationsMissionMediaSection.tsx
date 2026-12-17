@@ -37,16 +37,16 @@ export function OperationsMissionMediaSection({
 
     return (
         <Card className="min-w-0" id="media">
-            <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 px-5 py-4 md:px-6 md:py-5">
-                <CardTitle className="text-lg font-bold text-foreground">
+            <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
+                <CardTitle>
                     {t('opsMissions.detail.media.title')}
                 </CardTitle>
-                <Badge variant="outline" className="bg-background px-2.5 py-1 text-xs normal-case text-muted">
+                <Badge variant="outline" className="bg-card px-2.5 py-0.5 text-xs normal-case text-muted">
                     {t('opsMissions.detail.media.count', {count: media.length})}
                 </Badge>
             </CardHeader>
 
-            <CardContent className="p-5 md:p-6">
+            <CardContent>
                 {canUpload && (
                     <>
                         <div className="mb-3">
@@ -97,10 +97,10 @@ export function OperationsMissionMediaSection({
                         {t('opsMissions.detail.media.noPermission')}
                     </p>
                 ) : media.length ? (
-                    <ul className="m-0 grid list-none gap-3 p-0">
+                    <ul className="m-0 divide-y divide-border/70 list-none p-0">
                         {media.map(item => (
                             <li
-                                className="mission-file flex items-center justify-between gap-3 rounded-panel border border-border p-3 md:gap-4 md:p-4"
+                                className="mission-file flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 md:gap-4"
                                 key={item.id}
                             >
                                 <div className="grid min-w-0 gap-1.5">

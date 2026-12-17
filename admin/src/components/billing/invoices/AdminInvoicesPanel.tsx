@@ -10,7 +10,18 @@ import {
 import {Pagination} from '@/components/data/Pagination';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {FilterSelect} from '@/components/shared/FilterSelect';
-import {Alert, Badge, Button, StatusBadge} from '@/components/ui';
+import {
+    Alert,
+    Badge,
+    Button,
+    StatusBadge,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {
     useAdminBillingRealtime,
     useAdminInvoices,
@@ -92,7 +103,7 @@ export function AdminInvoicesPanel() {
                         <Badge variant="outline" size="sm">GTGT {Math.round(gateway.vatRate * 1000) / 10}%</Badge>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                        <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-slate-500">
                             <Radio size={12} className={cn(wsConnected ? 'text-primary' : 'text-slate-400')}/>
                             {wsConnected ? 'Đồng bộ thời gian thực' : 'Đang kết nối lại'}
                         </span>
@@ -137,109 +148,113 @@ export function AdminInvoicesPanel() {
             {notice && <Alert variant="info" role="status">{notice}</Alert>}
 
             <div className="bg-transparent">
-                <QueryState query={query}>{query.data && <>
-                    {query.data.content.length ? (
-                        <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('admin.invoices.table')}>
-                            <table className="w-full min-w-[760px] table-fixed border-collapse bg-transparent text-left text-[13px]">
-                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-semibold uppercase tracking-wide text-slate-500 [&_th]:whitespace-nowrap">
-                                <tr>
-                                    <th className="w-[172px] px-3 py-2.5">{t('admin.invoices.col.code')} / {t('admin.invoices.col.customer')}</th>
-                                    <th className="px-3 py-2.5">{t('admin.invoices.col.item')}</th>
-                                    <th className="w-[116px] px-3 py-2.5 text-right">{t('admin.invoices.col.amount')}</th>
-                                    <th className="w-[132px] px-3 py-2.5">{t('admin.invoices.col.status')}</th>
-                                    <th className="w-[92px] px-3 py-2.5">{t('admin.invoices.col.dueAndPaid')}</th>
-                                    <th className="sticky right-0 w-[180px] bg-background px-3 py-2.5 text-right">{t('admin.invoices.col.actions')}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {query.data.content.map(inv => (
-                                    <tr key={inv.id} className="group border-b border-border/70 align-top hover:bg-slate-900/[0.03]">
-                                            <td className="px-3 py-2.5">
-                                                <span className="block truncate font-mono text-xs font-semibold text-slate-900">{inv.code}</span>
-                                                <span className="mt-0.5 block truncate text-xs text-slate-600">@{inv.username}</span>
-                                                {inv.notes && (
-                                                    <span className="mt-0.5 block truncate font-sans text-[11px] font-normal text-slate-400" title={inv.notes}>
-                                                        {inv.notes}
-                                                    </span>
-                                                )}
-                                                {inv.lastEmailedTo && (
-                                                    <span
-                                                        className="mt-0.5 flex items-center gap-1 text-[11px] font-normal text-slate-500"
-                                                        title={inv.lastEmailedAt ? formatDate(inv.lastEmailedAt, {dateStyle: 'short', timeStyle: 'short'}) : undefined}
-                                                    >
-                                                        <Mail size={11} className="shrink-0 text-uav-blue" aria-hidden="true"/>
-                                                        <span className="truncate">{t('admin.invoices.emailedTo', {email: inv.lastEmailedTo})}</span>
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2.5 text-slate-600">
-                                                <span className="line-clamp-2">{inv.missionTitle || (inv.planName ? planName(inv.planName) : '—')}</span>
-                                            </td>
-                                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
-                                                <span>{formatCurrency(inv.amount)}</span>
-                                            </td>
-                                            <td className="px-3 py-2.5">
-                                                <div className="flex flex-wrap items-center gap-1">
-                                                    <StatusBadge
-                                                        status={inv.status === 'PAID' ? 'COMPLETED' : inv.status}
-                                                        label={t(`admin.invoices.status.${inv.status}`)}
-                                                        className={inv.status === 'PAID' ? 'border-slate-900 bg-slate-900 text-white [&>span]:bg-white' : undefined}
-                                                    />
-                                                    {isOverdue(inv) && (
-                                                        <Badge variant="error" size="sm" icon={<AlertTriangle size={12} aria-hidden="true"/>}>
-                                                            {t('admin.invoices.overdue')}
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="whitespace-nowrap px-3 py-2.5 text-xs tabular-nums">
-                                                <span className={cn('block', isOverdue(inv) ? 'font-semibold text-red-700' : 'text-slate-700')}>{date(inv.dueDate)}</span>
-                                                {inv.paidAt && <span className="mt-0.5 block text-[11px] text-slate-500">{date(inv.paidAt)}</span>}
-                                            </td>
-                                            <td className="sticky right-0 bg-background px-3 py-2.5 text-right">
-                                                <div className="flex flex-wrap items-center justify-end gap-1">
-                                                    {inv.status === 'PENDING' && (
-                                                        <Button type="button" variant="primary" size="sm"
-                                                                onClick={() => setConfirmingInvoice(inv)} className="h-7 whitespace-nowrap px-2 text-xs">
-                                                            {t('admin.invoices.confirm')}
-                                                        </Button>
-                                                    )}
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        isLoading={sendInvoiceEmail.isPending && sendInvoiceEmail.variables === inv.id}
-                                                        leftIcon={<Mail size={13} aria-hidden="true"/>}
-                                                        onClick={() => sendInvoiceEmail.mutate(inv.id)}
-                                                        aria-label={t('admin.invoices.sendEmailAria', {code: inv.code})}
-                                                        title={t('admin.invoices.sendEmailAria', {code: inv.code})}
-                                                        className="h-7 w-7 shrink-0 justify-center border-0 bg-transparent px-0 text-xs text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                                    />
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        isLoading={downloadReceipt.isPending && downloadReceipt.variables?.id === inv.id}
-                                                        leftIcon={<Download size={13} aria-hidden="true"/>}
-                                                        onClick={() => downloadReceipt.mutate({id: inv.id, code: inv.code})}
-                                                        aria-label={t('admin.invoices.downloadPdfAria', {code: inv.code})}
-                                                        title={t('admin.invoices.downloadPdfAria', {code: inv.code})}
-                                                        className="h-7 w-7 shrink-0 justify-center border-0 bg-transparent px-0 text-xs text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                                    />
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ) : (
-                            <p className="px-6 py-12 text-center text-[13px] text-slate-500">
+                <QueryState query={query}>{query.data && (
+                    <SystemTable
+                        label={t('admin.invoices.table')}
+                        tabIndex={0}
+                        minWidthClass="min-w-[47.5rem]"
+                        maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
+                        fixedLayout
+                        isEmpty={!query.data.content.length}
+                        empty={
+                            <p className="px-6 py-12 text-center text-[0.8125rem] text-slate-500">
                                 {t(filter === 'ALL' ? 'admin.invoices.empty' : 'admin.invoices.emptyFilter')}
                             </p>
-                        )}
-                    <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
-                </>}</QueryState>
+                        }
+                        footer={<Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>}
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh className="w-[10.75rem]">{t('admin.invoices.col.code')} / {t('admin.invoices.col.customer')}</SystemTableTh>
+                                <SystemTableTh>{t('admin.invoices.col.item')}</SystemTableTh>
+                                <SystemTableTh align="right" className="w-[7.25rem]">{t('admin.invoices.col.amount')}</SystemTableTh>
+                                <SystemTableTh className="w-[8.25rem]">{t('admin.invoices.col.status')}</SystemTableTh>
+                                <SystemTableTh className="w-[5.75rem]">{t('admin.invoices.col.dueAndPaid')}</SystemTableTh>
+                                <SystemTableTh align="right" className="sticky right-0 w-[11.25rem] bg-[#fafafa]">{t('admin.invoices.col.actions')}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {query.data.content.map(inv => (
+                                <SystemTableRow key={inv.id} className="group align-top">
+                                    <SystemTableTd>
+                                        <span className="block truncate font-mono text-xs font-semibold text-slate-900">{inv.code}</span>
+                                        <span className="mt-0.5 block truncate text-xs text-slate-600">@{inv.username}</span>
+                                        {inv.notes && (
+                                            <span className="mt-0.5 block truncate font-sans text-[0.6875rem] font-normal text-slate-400" title={inv.notes}>
+                                                {inv.notes}
+                                            </span>
+                                        )}
+                                        {inv.lastEmailedTo && (
+                                            <span
+                                                className="mt-0.5 flex items-center gap-1 text-[0.6875rem] font-normal text-slate-500"
+                                                title={inv.lastEmailedAt ? formatDate(inv.lastEmailedAt, {dateStyle: 'short', timeStyle: 'short'}) : undefined}
+                                            >
+                                                <Mail size={11} className="shrink-0 text-uav-blue" aria-hidden="true"/>
+                                                <span className="truncate">{t('admin.invoices.emailedTo', {email: inv.lastEmailedTo})}</span>
+                                            </span>
+                                        )}
+                                    </SystemTableTd>
+                                    <SystemTableTd className="text-slate-600">
+                                        <span className="line-clamp-2">{inv.missionTitle || (inv.planName ? planName(inv.planName) : '—')}</span>
+                                    </SystemTableTd>
+                                    <SystemTableTd align="right" className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
+                                        <span>{formatCurrency(inv.amount)}</span>
+                                    </SystemTableTd>
+                                    <SystemTableTd>
+                                        <div className="flex flex-wrap items-center gap-1">
+                                            <StatusBadge
+                                                status={inv.status === 'PAID' ? 'COMPLETED' : inv.status}
+                                                label={t(`admin.invoices.status.${inv.status}`)}
+                                                className={inv.status === 'PAID' ? 'border-slate-900 bg-slate-900 text-white [&>span]:bg-white' : undefined}
+                                            />
+                                            {isOverdue(inv) && (
+                                                <Badge variant="error" size="sm" icon={<AlertTriangle size={12} aria-hidden="true"/>}>
+                                                    {t('admin.invoices.overdue')}
+                                                </Badge>
+                                            )}
+                                        </div>
+                                    </SystemTableTd>
+                                    <SystemTableTd className="whitespace-nowrap tabular-nums">
+                                        <span className={cn('block', isOverdue(inv) ? 'font-semibold text-red-700' : 'text-slate-700')}>{date(inv.dueDate)}</span>
+                                        {inv.paidAt && <span className="mt-0.5 block text-[0.6875rem] text-slate-500">{date(inv.paidAt)}</span>}
+                                    </SystemTableTd>
+                                    <SystemTableTd align="right" className="sticky right-0 bg-card">
+                                        <div className="flex flex-wrap items-center justify-end gap-1">
+                                            {inv.status === 'PENDING' && (
+                                                <Button type="button" variant="primary" size="sm"
+                                                        onClick={() => setConfirmingInvoice(inv)} className="h-7 whitespace-nowrap px-2 text-xs">
+                                                    {t('admin.invoices.confirm')}
+                                                </Button>
+                                            )}
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                isLoading={sendInvoiceEmail.isPending && sendInvoiceEmail.variables === inv.id}
+                                                leftIcon={<Mail size={13} aria-hidden="true"/>}
+                                                onClick={() => sendInvoiceEmail.mutate(inv.id)}
+                                                aria-label={t('admin.invoices.sendEmailAria', {code: inv.code})}
+                                                title={t('admin.invoices.sendEmailAria', {code: inv.code})}
+                                                className="h-7 w-7 shrink-0 justify-center border-0 bg-transparent px-0 text-xs text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                isLoading={downloadReceipt.isPending && downloadReceipt.variables?.id === inv.id}
+                                                leftIcon={<Download size={13} aria-hidden="true"/>}
+                                                onClick={() => downloadReceipt.mutate({id: inv.id, code: inv.code})}
+                                                aria-label={t('admin.invoices.downloadPdfAria', {code: inv.code})}
+                                                title={t('admin.invoices.downloadPdfAria', {code: inv.code})}
+                                                className="h-7 w-7 shrink-0 justify-center border-0 bg-transparent px-0 text-xs text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                                            />
+                                        </div>
+                                    </SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
+                )}</QueryState>
             </div>
 
             {creating && (

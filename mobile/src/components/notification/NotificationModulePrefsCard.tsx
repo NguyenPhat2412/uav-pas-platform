@@ -59,7 +59,7 @@ export function NotificationModulePrefsCard() {
     return (
         <GlassSurface style={styles.glassCard} fallback={[ui.card, styles.glassCard]}>
             <View style={styles.header}>
-                <Bell size={18} color={colors.primary}/>
+                <Bell size={18} color={colors.primary} strokeWidth={1.5}/>
                 <AppText variant="title" style={styles.headerTitle} numberOfLines={1}>
                     {t('nav.notifications')}
                 </AppText>
@@ -81,7 +81,7 @@ export function NotificationModulePrefsCard() {
                                 </AppText>
                                 {row.mandatory ? (
                                     <View style={styles.mandatoryBadge}>
-                                        <Lock size={10} color={colors.primary}/>
+                                        <Lock size={10} color={colors.primary} strokeWidth={1.5}/>
                                         <ScaledText style={styles.mandatoryText} numberOfLines={1}>
                                             {t('notificationCenter.mandatoryBadge')}
                                         </ScaledText>
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     headerTitle: {
         flex: 1,
         fontSize: 16,
-        fontWeight: '700',
+        fontWeight: '600',
     },
     list: {
         borderTopWidth: StyleSheet.hairlineWidth,
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     },
     mandatoryText: {
         fontSize: 10.5,
-        fontWeight: '700',
+        fontWeight: '600',
         color: colors.primary,
     },
 });

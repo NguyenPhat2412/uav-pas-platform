@@ -110,8 +110,8 @@ export function PricingPageView() {
                         {shapeVi(t('publicSite.pricing.compHeading'))}
                     </h2>
                     <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
-                        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-                            <thead className="border-b border-border bg-slate-50 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                        <table className="w-full min-w-[42.5rem] border-collapse text-left text-sm">
+                            <thead className="border-b border-border bg-slate-50 text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600">
                                 <tr>
                                     <th className="whitespace-nowrap px-4 py-3.5 sm:px-5">{t('publicSite.pricing.colFeature')}</th>
                                     <th className="whitespace-nowrap px-4 py-3.5 tabular-nums sm:px-5">

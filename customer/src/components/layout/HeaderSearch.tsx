@@ -123,7 +123,7 @@ export function HeaderSearch({items, variant = 'header', tone = 'light', placeho
                         }
                     }}
                 />
-                {variant === 'header' && <kbd className={`hidden rounded px-1.5 py-0.5 text-[10px] font-medium xl:inline ${isDark ? 'bg-white/12 text-white/75' : 'bg-slate-900/[0.06] text-slate-500'}`}>⌘K</kbd>}
+                {variant === 'header' && <kbd className={`hidden rounded px-1.5 py-0.5 text-[0.625rem] font-medium xl:inline ${isDark ? 'bg-white/12 text-white/75' : 'bg-slate-900/[0.06] text-slate-500'}`}>⌘K</kbd>}
                 {inHero && <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
                     <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge bg-white px-1.5 text-xs font-medium text-slate-500 shadow-2xs">⌘</kbd>
                     <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-badge bg-white px-1.5 text-xs font-medium text-slate-500 shadow-2xs">K</kbd>
@@ -145,7 +145,7 @@ export function HeaderSearch({items, variant = 'header', tone = 'light', placeho
                             onMouseEnter={() => setActive(index)}
                         >
                             <span className="font-semibold">{item.label}</span>
-                            {item.group && <span className="text-[11px] text-muted">{item.group}</span>}
+                            {item.group && <span className="text-[0.6875rem] text-muted">{item.group}</span>}
                         </li>
                     )) : (
                         <li className="px-3 py-2 text-sm text-muted">{t('shell.search.empty')}</li>
@@ -155,15 +155,15 @@ export function HeaderSearch({items, variant = 'header', tone = 'light', placeho
             {/* Hero panel: a titled list (recent pages, or matches) with a keyboard hint footer. */}
             {showList && inHero && (
                 <div className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.08)]">
-                    <p className="m-0 px-5 pb-1 pt-4 text-[13px] font-medium text-muted">{typing ? t('shell.search.results') : t('shell.search.recent')}</p>
-                    <ul id={listId} role="listbox" className="m-0 max-h-[360px] list-none overflow-y-auto px-2 pb-2">
+                    <p className="m-0 px-5 pb-1 pt-4 text-[0.8125rem] font-medium text-muted">{typing ? t('shell.search.results') : t('shell.search.recent')}</p>
+                    <ul id={listId} role="listbox" className="m-0 max-h-[22.5rem] list-none overflow-y-auto px-2 pb-2">
                         {list.length ? list.map((item, index) => (
                             <li
                                 key={item.href}
                                 id={`${listId}-${index}`}
                                 role="option"
                                 aria-selected={index === active}
-                                className={`flex cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-[15px] ${index === active ? 'bg-slate-50' : ''}`}
+                                className={`flex cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-[0.9375rem] ${index === active ? 'bg-slate-50' : ''}`}
                                 onMouseDown={event => {
                                     event.preventDefault();
                                     go(item);
@@ -181,7 +181,7 @@ export function HeaderSearch({items, variant = 'header', tone = 'light', placeho
                             <li className="px-3 py-2.5 text-sm text-muted">{t('shell.search.empty')}</li>
                         )}
                     </ul>
-                    <div className="flex items-center gap-4 border-t border-slate-100 bg-slate-50 px-5 py-2.5 text-[13px] text-muted" aria-hidden="true">
+                    <div className="flex items-center gap-4 border-t border-slate-100 bg-slate-50 px-5 py-2.5 text-[0.8125rem] text-muted" aria-hidden="true">
                         <span className="inline-flex items-center gap-1.5">
                             <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-badge border border-slate-200 bg-white"><ArrowUp size={13}/></kbd>
                             <kbd className="inline-flex h-6 w-6 items-center justify-center rounded-badge border border-slate-200 bg-white"><ArrowDown size={13}/></kbd>

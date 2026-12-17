@@ -39,8 +39,8 @@ export function CustomerAccountMenu({name, tone = 'light'}: { name: string; tone
             >
                 <Avatar name={name} avatarUrl={user?.avatarUrl}/>
                 <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-                    <strong className={cn('max-w-[150px] truncate text-xs font-bold', isDark ? 'text-white' : 'text-slate-900')}>{name}</strong>
-                    <small className={cn('truncate text-[11px] font-medium', isDark ? 'text-white/75' : 'text-slate-500')}>{displayLabel(user?.role)}</small>
+                    <strong className={cn('max-w-[9.375rem] truncate text-xs font-bold', isDark ? 'text-white' : 'text-slate-900')}>{name}</strong>
+                    <small className={cn('truncate text-[0.6875rem] font-medium', isDark ? 'text-white/75' : 'text-slate-500')}>{displayLabel(user?.role)}</small>
                 </span>
                 <ChevronDown size={15} className={cn('transition-transform', isDark ? 'text-white/75' : 'text-slate-400', open && 'rotate-180')} aria-hidden="true"/>
             </Button>

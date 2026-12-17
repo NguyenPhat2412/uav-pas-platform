@@ -6,7 +6,15 @@ import {useRouter} from 'next/navigation';
 import {AlertCircle, Bell, Check, CheckCheck, CheckCircle2, Info, ShieldAlert, SlidersHorizontal} from 'lucide-react';
 import {PageGuard} from "@/components/customer/CustomerLayout";
 import {Button, Panel} from "@/components/customer/CustomerUi";
-import {PageSkeleton} from "@/components/ui";
+import {
+    PageSkeleton,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from "@/components/ui";
 import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
 import {type NotificationItem, useNotifications} from '@/hooks/useNotifications';
 import {useI18n} from '@/providers/I18nContext';
@@ -46,7 +54,7 @@ export default function CustomerNotificationsPage() {
         <PageGuard permission={null}>
             {loading && <PageSkeleton label={t('notificationsPage.loading')} rows={4}/>}
             {error && (
-                <div role="alert" className="border-b border-rose-200 bg-rose-50 px-4 py-3 text-danger text-[13px] flex items-center justify-between gap-3 flex-wrap">
+                <div role="alert" className="border-b border-rose-200 bg-rose-50 px-4 py-3 text-danger text-[0.8125rem] flex items-center justify-between gap-3 flex-wrap">
                     <span>{error}</span>
                     <button
                         type="button"
@@ -110,30 +118,33 @@ export default function CustomerNotificationsPage() {
                         )}
                     </div>
                 ) : (
-                    <div className="max-h-[calc(100dvh-230px)] overflow-auto" tabIndex={0} aria-label={t('notificationsPage.recent')}>
-                        <table className="w-full min-w-[37.5rem] border-separate border-spacing-0 bg-transparent text-left text-[0.8125rem]">
-                            <thead>
+                    <SystemTable
+                        label={t('notificationsPage.recent')}
+                        maxHeightClass="max-h-[calc(100dvh-14.375rem)]"
+                        minWidthClass="min-w-[37.5rem]"
+                    >
+                        <SystemTableHead>
                             <tr>
-                                <th className="sticky top-0 z-10 w-[3.5rem] border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-center text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                <SystemTableTh align="center" className="w-[3.5rem]">
                                     {t('notificationsPage.colType')}
-                                </th>
-                                <th className="sticky top-0 z-10 border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                </SystemTableTh>
+                                <SystemTableTh>
                                     {t('notificationsPage.colContent')}
-                                </th>
-                                <th className="sticky top-0 z-10 w-[10rem] whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                </SystemTableTh>
+                                <SystemTableTh className="w-[10rem]">
                                     {t('notificationsPage.colTime')}
-                                </th>
-                                <th className="sticky top-0 z-10 w-[5.5rem] whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.625rem] text-right text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+                                </SystemTableTh>
+                                <SystemTableTh align="right" className="w-[5.5rem]">
                                     {t('notificationsPage.colStatus')}
-                                </th>
+                                </SystemTableTh>
                             </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border/70">
+                        </SystemTableHead>
+                        <SystemTableBody>
                             {visibleItems.map(item => {
                                 const badge = getBadgeStyle(item.type);
                                 const clickable = !item.isRead || Boolean(resolveNotificationClickHref('customer', item));
                                 return (
-                                    <tr
+                                    <SystemTableRow
                                         key={item.id}
                                         role="button"
                                         tabIndex={busy ? -1 : 0}
@@ -145,15 +156,15 @@ export default function CustomerNotificationsPage() {
                                             }
                                         }}
                                         onClick={() => openItem(item)}
-                                        className={`transition-colors duration-150 ${
+                                        className={`duration-150 ${
                                             !item.isRead
                                                 ? 'cursor-pointer bg-primary/[0.04] hover:bg-primary/[0.08]'
                                                 : clickable
                                                   ? 'cursor-pointer bg-transparent hover:bg-slate-900/[0.03]'
-                                                  : 'cursor-default bg-transparent'
+                                                  : 'cursor-default bg-transparent hover:bg-transparent'
                                         }`}
                                     >
-                                        <td className="px-3 py-2.5 text-center align-middle">
+                                        <SystemTableTd align="center">
                                             <span
                                                 title={badge.label}
                                                 aria-label={badge.label}
@@ -164,19 +175,19 @@ export default function CustomerNotificationsPage() {
                                                 {item.type === 'SUCCESS' && <CheckCircle2 size={14} aria-hidden="true"/>}
                                                 {item.type === 'INFO' && <Info size={14} aria-hidden="true"/>}
                                             </span>
-                                        </td>
-                                        <td className="max-w-[460px] px-3 py-2.5 align-middle">
-                                            <div className={`truncate text-[13px] ${!item.isRead ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="max-w-[28.75rem]">
+                                            <div className={`truncate text-[0.8125rem] ${!item.isRead ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>
                                                 {item.title}
                                             </div>
                                             <p className="m-0 mt-0.5 truncate text-xs text-slate-500" title={item.message}>
                                                 {item.message}
                                             </p>
-                                        </td>
-                                        <td className="whitespace-nowrap px-3 py-2.5 align-middle text-xs tabular-nums text-slate-500">
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
                                             {formatDate(item.createdAt)}
-                                        </td>
-                                        <td className="px-3 py-2.5 text-right align-middle">
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right">
                                             {!item.isRead ? (
                                                 <button
                                                     type="button"
@@ -200,13 +211,12 @@ export default function CustomerNotificationsPage() {
                                                     <CheckCheck size={14} aria-hidden="true"/>
                                                 </span>
                                             )}
-                                        </td>
-                                    </tr>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
                                 );
                             })}
-                            </tbody>
-                        </table>
-                    </div>
+                        </SystemTableBody>
+                    </SystemTable>
                 )}
             </Panel>
         </PageGuard>

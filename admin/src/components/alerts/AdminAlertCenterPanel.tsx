@@ -6,6 +6,7 @@ import {AlertTriangle, ChevronRight, CircleAlert, Info} from 'lucide-react';
 import {AdminPage} from '@/components/layout/AdminPage';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {FilterSelect} from '@/components/shared/FilterSelect';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
@@ -56,38 +57,42 @@ function AlertCenterContent() {
         </div>
 
         <QueryState query={query}>
-            {items.length === 0
-                ? <p className="border-y border-border bg-transparent px-4 py-8 text-center text-sm text-slate-500" role="status">
-                    {query.data?.items.length ? t('adminPlatform.alerts.noneMatching') : t('adminPlatform.alerts.none')}
-                </p>
-                : <div className="max-h-[calc(100dvh-280px)] overflow-auto bg-transparent">
-                    <table className="w-full min-w-[720px] border-collapse bg-transparent text-left text-[13px]">
-                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                        <tr>
-                            <th className="w-32 px-3 py-2.5">{t('adminPlatform.alerts.filters.severity')}</th>
-                            <th className="px-3 py-2.5">{t('adminPlatform.alerts.title')}</th>
-                            <th className="w-40 px-3 py-2.5">{t('adminPlatform.alerts.filters.source')}</th>
-                            <th className="w-40 px-3 py-2.5">{t('admin.notifications.col.time')}</th>
-                            <th className="w-28 px-3 py-2.5 text-right">{t('admin.notifications.col.actions')}</th>
-                        </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/70">
-                        {items.map(alert => {
-                            const style = severityStyle[alert.severity] ?? severityStyle.INFO;
-                            const Icon = style.icon;
-                            return <tr key={alert.id} className="align-middle hover:bg-slate-900/[0.03]">
-                                <td className={cn('border-l-[3px] px-3 py-2.5 whitespace-nowrap', style.stripe)}>
+            <SystemTable
+                minWidthClass="min-w-[45rem]"
+                isEmpty={items.length === 0}
+                empty={
+                    <p className="border-y border-border bg-transparent px-4 py-8 text-center text-sm text-slate-500" role="status">
+                        {query.data?.items.length ? t('adminPlatform.alerts.noneMatching') : t('adminPlatform.alerts.none')}
+                    </p>
+                }
+            >
+                <SystemTableHead>
+                    <tr>
+                        <SystemTableTh className="w-32">{t('adminPlatform.alerts.filters.severity')}</SystemTableTh>
+                        <SystemTableTh>{t('adminPlatform.alerts.title')}</SystemTableTh>
+                        <SystemTableTh className="w-40">{t('adminPlatform.alerts.filters.source')}</SystemTableTh>
+                        <SystemTableTh className="w-40">{t('admin.notifications.col.time')}</SystemTableTh>
+                        <SystemTableTh align="right" className="w-28">{t('admin.notifications.col.actions')}</SystemTableTh>
+                    </tr>
+                </SystemTableHead>
+                <SystemTableBody>
+                    {items.map(alert => {
+                        const style = severityStyle[alert.severity] ?? severityStyle.INFO;
+                        const Icon = style.icon;
+                        return (
+                            <SystemTableRow key={alert.id}>
+                                <SystemTableTd className={cn('border-l-[0.1875rem] whitespace-nowrap', style.stripe)}>
                                     <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold', style.chip)}>
                                         <Icon size={13} aria-hidden="true"/>
                                         {t(`adminPlatform.alerts.severity.${alert.severity}`)}
                                     </span>
-                                </td>
-                                <td className="px-3 py-2.5 text-slate-900">{message(alert)}</td>
-                                <td className="px-3 py-2.5 text-xs text-slate-600">{t(`adminPlatform.alerts.sources.${alert.source}`)}</td>
-                                <td className="px-3 py-2.5 text-xs whitespace-nowrap tabular-nums text-slate-500">
+                                </SystemTableTd>
+                                <SystemTableTd className="text-slate-900">{message(alert)}</SystemTableTd>
+                                <SystemTableTd className="text-slate-600">{t(`adminPlatform.alerts.sources.${alert.source}`)}</SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
                                     {alert.since ? t('adminPlatform.alerts.since', {time: formatDate(alert.since, {dateStyle: 'short', timeStyle: 'short'})}) : '—'}
-                                </td>
-                                <td className="px-3 py-2.5 text-right">
+                                </SystemTableTd>
+                                <SystemTableTd align="right">
                                     {alert.href.startsWith('/admin') ? (
                                         <Link href={alert.href} className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
                                             {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
@@ -97,12 +102,12 @@ function AlertCenterContent() {
                                             {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
                                         </a>
                                     )}
-                                </td>
-                            </tr>;
-                        })}
-                        </tbody>
-                    </table>
-                </div>}
+                                </SystemTableTd>
+                            </SystemTableRow>
+                        );
+                    })}
+                </SystemTableBody>
+            </SystemTable>
         </QueryState>
     </div>;
 }

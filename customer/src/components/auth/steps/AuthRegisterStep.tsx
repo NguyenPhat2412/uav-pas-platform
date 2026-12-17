@@ -64,7 +64,7 @@ export function AuthRegisterStep({
         <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
             {/* Subtitle centred under the title so the heading block reads as one balanced unit. */}
             <div className="space-y-1 text-center">
-                <h2 id="auth-modal-title" className="text-lg font-extrabold tracking-tight text-slate-900">
+                <h2 id="auth-modal-title" className="text-lg font-semibold tracking-tight text-slate-900">
                     Đăng ký tài khoản mới
                 </h2>
                 <p className="m-0 text-xs leading-5 text-slate-500 text-balance">

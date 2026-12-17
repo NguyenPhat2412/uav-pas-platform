@@ -15,6 +15,14 @@ import {
     Trash2,
 } from 'lucide-react';
 import {confirmDialog} from '@/providers/ConfirmContext';
+import {
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {DOCUMENT_TYPE_OPTIONS, extractActionableError} from '@/forms/marketplace-forms';
 import {
     docTypeStatus,
@@ -73,7 +81,7 @@ const PHASE_LABEL: Record<KycUploadPhase, string> = {
 };
 
 const ACTION_BUTTON_CLASS =
-    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60';
+    'inline-flex h-8 cursor-pointer items-center gap-1 rounded-control border border-border-input bg-card px-2.5 text-[0.75rem] font-semibold whitespace-nowrap text-foreground transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60';
 
 /**
  * Step 2 of the provider onboarding: one row per document type with status, upload actions
@@ -199,14 +207,12 @@ export function ProviderDocumentsSection({
             status === 'APPROVED' ? CheckCircle2 : status === 'REJECTED' ? AlertCircle : status === 'PENDING' ? Clock : CircleDashed;
 
         return (
-            <li
+            <SystemTableRow
                 key={code}
-                className={`space-y-2.5 rounded-control border bg-card p-3.5 text-xs ${
-                    status === 'REJECTED' ? 'border-rose-300' : status === 'MISSING' && required ? 'border-primary/25' : 'border-border'
-                }`}
+                className={status === 'REJECTED' ? 'bg-danger/[0.03]' : undefined}
             >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-start gap-2">
+                <SystemTableTd className="min-w-[14rem] align-top">
+                    <div className="flex items-start gap-2">
                         <StatusIcon
                             size={15}
                             aria-hidden="true"
@@ -214,147 +220,174 @@ export function ProviderDocumentsSection({
                                 status === 'APPROVED' ? 'text-slate-900' : status === 'REJECTED' ? 'text-danger' : 'text-primary'
                             }`}
                         />
-                        <div className="min-w-0">
-                            <div className="font-semibold leading-snug text-slate-900">{label}</div>
-                            <span className={`text-[10px] font-semibold ${required ? 'text-primary' : 'text-slate-500'}`}>
+                        <div className="min-w-0 space-y-0.5">
+                            <div className="font-semibold leading-snug text-foreground">{label}</div>
+                            <span className={`inline-block text-[0.6875rem] font-medium ${required ? 'text-primary' : 'text-muted'}`}>
                                 {required ? 'Bắt buộc' : 'Không bắt buộc'}
                             </span>
+                            {rejectedNote && (
+                                <p className="m-0 flex items-start gap-1 rounded-badge bg-rose-50 px-2 py-0.5 text-[0.6875rem] font-medium text-danger">
+                                    <MessageSquareWarning size={12} className="mt-0.5 shrink-0" aria-hidden="true"/>
+                                    <span>Lý do từ chối: {rejectedNote}</span>
+                                </p>
+                            )}
                         </div>
                     </div>
-                    <span className={`shrink-0 rounded-badge px-2 py-0.5 text-[11px] font-bold ${STATUS_BADGE[status].className}`}>
+                </SystemTableTd>
+
+                <SystemTableTd className="min-w-[14rem] align-top">
+                    <div className="space-y-1.5">
+                        {phase && (
+                            <div role="status" className="space-y-1">
+                                <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-foreground">
+                                    <Loader2 size={12} className="animate-spin" aria-hidden="true"/>
+                                    {PHASE_LABEL[phase]}
+                                </span>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                    <div className={`h-full rounded-full bg-primary transition-[width] duration-300 ${phase === 'UPLOADING' ? 'w-1/2' : 'w-5/6'}`}/>
+                                </div>
+                            </div>
+                        )}
+                        {rowErrors[code] && (
+                            <p className="m-0 text-[0.6875rem] font-semibold text-danger" role="alert">{rowErrors[code]}</p>
+                        )}
+                        {docs.length > 0 ? (
+                            <ul className="m-0 list-none space-y-1.5 p-0">
+                                {docs.map(doc => {
+                                    const href = safeHttpUrl(freshUrls[doc.id] || doc.downloadUrl || doc.fileUrl);
+                                    const canOpen = Boolean(doc.mediaAssetId || href);
+                                    return (
+                                        <li key={doc.id} className="flex items-center justify-between gap-2">
+                                            <div className="flex min-w-0 items-center gap-2">
+                                                {href && isImageDocument(doc, href) ? (
+                                                    // eslint-disable-next-line @next/next/no-img-element
+                                                    <img
+                                                        src={href}
+                                                        alt={doc.title}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        onError={() => void retryThumbOnce(doc)}
+                                                        className="h-8 w-8 shrink-0 rounded-control border border-border object-cover"
+                                                    />
+                                                ) : (
+                                                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
+                                                        <FileText size={14} aria-label="PDF"/>
+                                                    </span>
+                                                )}
+                                                <div className="min-w-0">
+                                                    <div className="max-w-[13rem] truncate font-medium text-foreground">{doc.originalFileName || doc.title}</div>
+                                                    <div className="text-[0.6875rem] text-muted">
+                                                        {FILE_STATUS_LABEL[doc.status]}
+                                                        {doc.documentNumber ? ` · Số: ${doc.documentNumber}` : ''}
+                                                    </div>
+                                                    {doc.status === 'REJECTED' && doc.reviewerNote && (
+                                                        <div className="text-[0.6875rem] font-medium text-danger">{doc.reviewerNote}</div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-1">
+                                                {canOpen && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void openDocument(doc, href)}
+                                                        aria-label={`Xem ${doc.title}`}
+                                                        title={`Xem ${doc.title}`}
+                                                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
+                                                    >
+                                                        <Eye size={14} aria-hidden="true"/>
+                                                    </button>
+                                                )}
+                                                {/* APPROVED documents are locked server-side (409 DOCUMENT_LOCKED). */}
+                                                {doc.status !== 'APPROVED' && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void deleteDocument(doc)}
+                                                        aria-label={`Xoá ${doc.title}`}
+                                                        title={`Xoá ${doc.title}`}
+                                                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger"
+                                                    >
+                                                        <Trash2 size={14} aria-hidden="true"/>
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : !phase && !rowErrors[code] ? (
+                            <span className="text-muted">—</span>
+                        ) : null}
+                    </div>
+                </SystemTableTd>
+
+                <SystemTableTd className="whitespace-nowrap align-top">
+                    <span className={`inline-block rounded-badge px-2 py-0.5 text-[0.6875rem] font-semibold ${STATUS_BADGE[status].className}`}>
                         {STATUS_BADGE[status].label}
                     </span>
-                </div>
+                </SystemTableTd>
 
-                {rejectedNote && (
-                    <p className="m-0 flex items-start gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-medium text-danger">
-                        <MessageSquareWarning size={12} className="mt-0.5 shrink-0" aria-hidden="true"/>
-                        <span>Lý do từ chối: {rejectedNote}</span>
-                    </p>
-                )}
-
-                {canUpload && (
-                    <div className="flex flex-wrap items-center gap-2">
-                        {status === 'REJECTED' && <strong className="text-[11px] font-bold text-danger">Nộp lại:</strong>}
-                        {KYC_TYPES_WITH_NUMBER.has(code) && (
-                            <input
-                                aria-label={`Số hiệu ${label}`}
-                                className="h-9 w-40 rounded-control border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 outline-none focus:border-primary"
-                                value={numbers[code] ?? ''}
-                                disabled={Boolean(phase)}
-                                onChange={e => setNumbers(prev => ({...prev, [code]: e.target.value}))}
-                                placeholder="Số hiệu (không bắt buộc)"
-                            />
-                        )}
-                        {(['IMAGE', 'PDF'] as const).map(kind => (
-                            <span key={kind}>
+                <SystemTableTd align="right" className="whitespace-nowrap align-top">
+                    {canUpload ? (
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            {status === 'REJECTED' && <strong className="text-[0.6875rem] font-bold text-danger">Nộp lại:</strong>}
+                            {KYC_TYPES_WITH_NUMBER.has(code) && (
                                 <input
-                                    ref={el => {
-                                        inputsRef.current[`${code}-${kind}`] = el;
-                                    }}
-                                    type="file"
-                                    accept={KYC_ACCEPT[kind]}
-                                    aria-label={`${kind === 'IMAGE' ? 'Ảnh' : 'Tệp PDF'} ${label}`}
-                                    className="hidden"
-                                    onChange={e => void handleFile(code, kind, e)}
-                                />
-                                <button
-                                    type="button"
+                                    aria-label={`Số hiệu ${label}`}
+                                    className="h-8 w-[8.5rem] rounded-control border border-border-input bg-card px-2 text-xs text-foreground outline-none focus:border-primary"
+                                    value={numbers[code] ?? ''}
                                     disabled={Boolean(phase)}
-                                    onClick={() => inputsRef.current[`${code}-${kind}`]?.click()}
-                                    aria-label={`${kind === 'IMAGE' ? 'Tải ảnh' : 'Chọn tệp PDF'} – ${label}`}
-                                    className={ACTION_BUTTON_CLASS}
-                                >
-                                    {kind === 'IMAGE' ? <ImageIcon size={14} aria-hidden="true"/> : <FileText size={14} aria-hidden="true"/>}
-                                    {kind === 'IMAGE' ? 'Tải ảnh' : 'Chọn tệp PDF'}
-                                </button>
-                            </span>
-                        ))}
-                    </div>
-                )}
-
-                {phase && (
-                    <div role="status" className="space-y-1">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
-                            <Loader2 size={12} className="animate-spin" aria-hidden="true"/>
-                            {PHASE_LABEL[phase]}
-                        </span>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                            <div className={`h-full rounded-full bg-primary transition-[width] duration-300 ${phase === 'UPLOADING' ? 'w-1/2' : 'w-5/6'}`}/>
+                                    onChange={e => setNumbers(prev => ({...prev, [code]: e.target.value}))}
+                                    placeholder="Số hiệu (không bắt buộc)"
+                                />
+                            )}
+                            {(['IMAGE', 'PDF'] as const).map(kind => (
+                                <span key={kind}>
+                                    <input
+                                        ref={el => {
+                                            inputsRef.current[`${code}-${kind}`] = el;
+                                        }}
+                                        type="file"
+                                        accept={KYC_ACCEPT[kind]}
+                                        aria-label={`${kind === 'IMAGE' ? 'Ảnh' : 'Tệp PDF'} ${label}`}
+                                        className="hidden"
+                                        onChange={e => void handleFile(code, kind, e)}
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={Boolean(phase)}
+                                        onClick={() => inputsRef.current[`${code}-${kind}`]?.click()}
+                                        aria-label={`${kind === 'IMAGE' ? 'Tải ảnh' : 'Chọn tệp PDF'} – ${label}`}
+                                        className={ACTION_BUTTON_CLASS}
+                                    >
+                                        {kind === 'IMAGE' ? <ImageIcon size={13} aria-hidden="true"/> : <FileText size={13} aria-hidden="true"/>}
+                                        {kind === 'IMAGE' ? 'Tải ảnh' : 'Chọn tệp PDF'}
+                                    </button>
+                                </span>
+                            ))}
                         </div>
-                    </div>
-                )}
-                {rowErrors[code] && (
-                    <p className="m-0 text-[11px] font-semibold text-danger" role="alert">{rowErrors[code]}</p>
-                )}
-
-                {docs.length > 0 && (
-                    <ul className="m-0 list-none space-y-1.5 border-t border-slate-100 p-0 pt-2.5">
-                        {docs.map(doc => {
-                            const href = safeHttpUrl(freshUrls[doc.id] || doc.downloadUrl || doc.fileUrl);
-                            const canOpen = Boolean(doc.mediaAssetId || href);
-                            return (
-                                <li key={doc.id} className="flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                        {href && isImageDocument(doc, href) ? (
-                                            // eslint-disable-next-line @next/next/no-img-element
-                                            <img
-                                                src={href}
-                                                alt={doc.title}
-                                                loading="lazy"
-                                                decoding="async"
-                                                onError={() => void retryThumbOnce(doc)}
-                                                className="h-10 w-10 shrink-0 rounded-control border border-slate-200 object-cover"
-                                            />
-                                        ) : (
-                                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
-                                                <FileText size={16} aria-label="PDF"/>
-                                            </span>
-                                        )}
-                                        <div className="min-w-0">
-                                            <div className="truncate font-semibold text-slate-900">{doc.originalFileName || doc.title}</div>
-                                            <div className="text-[11px] text-slate-500">
-                                                {FILE_STATUS_LABEL[doc.status]}
-                                                {doc.documentNumber ? ` · Số: ${doc.documentNumber}` : ''}
-                                            </div>
-                                            {doc.status === 'REJECTED' && doc.reviewerNote && (
-                                                <div className="text-[11px] font-medium text-danger">{doc.reviewerNote}</div>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        {canOpen && (
-                                            <button
-                                                type="button"
-                                                onClick={() => void openDocument(doc, href)}
-                                                aria-label={`Xem ${doc.title}`}
-                                                title={`Xem ${doc.title}`}
-                                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-foreground"
-                                            >
-                                                <Eye size={14} aria-hidden="true"/>
-                                            </button>
-                                        )}
-                                        {/* APPROVED documents are locked server-side (409 DOCUMENT_LOCKED). */}
-                                        {doc.status !== 'APPROVED' && (
-                                            <button
-                                                type="button"
-                                                onClick={() => void deleteDocument(doc)}
-                                                aria-label={`Xoá ${doc.title}`}
-                                                title={`Xoá ${doc.title}`}
-                                                className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-500 hover:bg-rose-50 hover:text-danger"
-                                            >
-                                                <Trash2 size={14} aria-hidden="true"/>
-                                            </button>
-                                        )}
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                )}
-            </li>
+                    ) : (
+                        <span className="text-muted">—</span>
+                    )}
+                </SystemTableTd>
+            </SystemTableRow>
         );
     };
+
+    const renderTable = (codes: ProviderDocumentType[], required: boolean, label: string) => (
+        <SystemTable label={label} minWidthClass="min-w-[44rem]" maxHeightClass="max-h-none">
+            <SystemTableHead>
+                <tr>
+                    <SystemTableTh>Giấy tờ</SystemTableTh>
+                    <SystemTableTh>Tệp đính kèm</SystemTableTh>
+                    <SystemTableTh>Trạng thái</SystemTableTh>
+                    <SystemTableTh align="right">Tải lên</SystemTableTh>
+                </tr>
+            </SystemTableHead>
+            <SystemTableBody>
+                {codes.map(code => renderRow(code, required))}
+            </SystemTableBody>
+        </SystemTable>
+    );
 
     return (
         <section className="space-y-4 rounded-panel border border-border bg-card p-5 sm:p-6">
@@ -377,18 +410,16 @@ export function ProviderDocumentsSection({
                 </p>
             )}
 
-            <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0">
-                {requiredDocTypes(providerType).map(code => renderRow(code, true))}
-            </ul>
+            {renderTable(requiredDocTypes(providerType), true, 'Giấy tờ bắt buộc')}
 
-            <details className="group rounded-control border border-border bg-background/70" open={optionalHasDocs}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-bold text-slate-800">
+            <details className="group space-y-2.5" open={optionalHasDocs}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-control border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground">
                     Giấy tờ khác (không bắt buộc)
                     <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true"/>
                 </summary>
-                <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-3 pt-0">
-                    {optional.map(code => renderRow(code, false))}
-                </ul>
+                <div className="pt-1">
+                    {renderTable(optional, false, 'Giấy tờ khác (không bắt buộc)')}
+                </div>
             </details>
         </section>
     );

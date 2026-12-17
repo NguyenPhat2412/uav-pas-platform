@@ -60,11 +60,11 @@ export function PasswordChangeCard({variant = 'card'}: { variant?: 'card' | 'but
                     {t('admin.profile.password.submit')}
                 </Button>
             ) : (
-                <Card className="rounded-none border-0 bg-white" aria-labelledby="password-title">
-                    <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+                <Card aria-labelledby="password-title">
+                    <CardHeader className="flex-row items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                             <KeyRound size={16} className="text-primary" aria-hidden="true"/>
-                            <CardTitle id="password-title" className="text-sm font-bold text-slate-900">
+                            <CardTitle id="password-title">
                                 {t('admin.profile.password.title')}
                             </CardTitle>
                         </div>
@@ -164,7 +164,7 @@ export function PasswordChangeCard({variant = 'card'}: { variant?: 'card' | 'but
                         <p className="m-0 text-xs text-slate-500">{t('admin.profile.password.hint')}</p>
                         {change.error && !fieldErrors && <ErrorNotice error={change.error}/>}
 
-                        <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+                        <div className="flex justify-end gap-2.5 border-t border-border/70 pt-4">
                             <Button type="button" variant="outline" size="sm" onClick={handleClose} disabled={change.isPending}>
                                 {t('common.cancel')}
                             </Button>

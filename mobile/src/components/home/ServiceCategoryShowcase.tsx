@@ -18,7 +18,7 @@ import {
     type ServiceCategoryDef,
     type ServiceCategoryIconName,
 } from '@/shared/lib/marketplace/service-categories';
-import {categoryPalette, colors, font, radius, spacing} from '@/styles/tokens';
+import {categoryPalette, colors, font, iconStroke, spacing} from '@/styles/tokens';
 
 const CATEGORY_ICONS: Record<ServiceCategoryIconName, LucideIcon> = {
     Sparkles,
@@ -79,7 +79,7 @@ export function ServiceCategoryShowcase() {
                             onPress={() => handleOpenCategory(cat)}
                             style={({pressed}) => [styles.cell, pressed && styles.pressed]}>
                             <View style={[styles.iconTile, {backgroundColor: tone.bg}]}>
-                                <Icon size={21} color={tone.fg} strokeWidth={2}/>
+                                <Icon size={18} color={tone.fg} strokeWidth={iconStroke}/>
                             </View>
                             <AppText
                                 variant="caption"
@@ -99,19 +99,19 @@ export function ServiceCategoryShowcase() {
 
 const styles = StyleSheet.create({
     card: {paddingVertical: spacing.md, paddingHorizontal: spacing.xs},
-    grid: {flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md},
+    grid: {flexDirection: 'row', flexWrap: 'wrap', rowGap: 10},
     cell: {width: '33.33%', alignItems: 'center', gap: spacing.xs6, paddingHorizontal: spacing.xs},
     iconTile: {
-        width: 48,
-        height: 48,
-        borderRadius: radius.sheet,
+        width: 40,
+        height: 40,
+        borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',
     },
     label: {
         textAlign: 'center',
         fontSize: font.caption,
-        fontWeight: '600',
+        fontWeight: '500',
         color: colors.text,
     },
     pressed: {opacity: 0.72},

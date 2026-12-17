@@ -107,6 +107,6 @@ export function AdminSettingsTabContent() {
 const styles = StyleSheet.create({
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs},
-    bold: {fontWeight: '700', color: colors.text, flex: 1},
+    bold: {fontWeight: '600', color: colors.text, flex: 1},
     flex: {flex: 1},
 });

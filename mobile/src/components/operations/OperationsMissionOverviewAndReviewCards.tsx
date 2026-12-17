@@ -61,13 +61,13 @@ export function OperationsMissionOverviewCards({
                     {assignedUavLabel && <Badge icon={Cpu} label={assignedUavLabel}/>}
                 </View>
                 <View style={styles.metaRow}>
-                    <CalendarClock size={16} color={colors.muted}/>
+                    <CalendarClock size={16} color={colors.muted} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.flex}>
                         {formatDate(mission.startTime)} → {formatDate(mission.expectedEndTime, {timeStyle: 'short'})}
                     </AppText>
                 </View>
                 <View style={styles.metaRow}>
-                    <MapPin size={16} color={colors.muted}/>
+                    <MapPin size={16} color={colors.muted} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.flex}>{mission.locationName || '—'}</AppText>
                 </View>
                 {assignedOperatorLabel && (
@@ -191,7 +191,7 @@ export function OperationsCustomerReviewSummaryCard({review}: { review?: Mission
 const styles = StyleSheet.create({
     flex: {flex: 1},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
-    code: {fontWeight: '700', color: colors.slate},
+    code: {fontWeight: '600', color: colors.slate},
     pills: {flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap'},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     warningText: {color: colors.danger, fontWeight: '600'},

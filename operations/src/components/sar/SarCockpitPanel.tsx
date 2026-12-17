@@ -34,7 +34,7 @@ export function SarCockpitPanel() {
     const [chosenId, setChosenId] = useState<number | null>(null);
     const mission = missions.find(m => m.missionId === chosenId) ?? missions[0] ?? null;
 
-    if (missionsQuery.isPending) return <div className="flex min-h-[320px] items-center justify-center"><Spinner label={t('opsShared.sar.cockpit.loading')}/></div>;
+    if (missionsQuery.isPending) return <div className="flex min-h-[20rem] items-center justify-center"><Spinner label={t('opsShared.sar.cockpit.loading')}/></div>;
     if (missionsQuery.isError) return (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-danger/30 bg-danger/10 p-[0.875rem] text-[0.8125rem] text-danger">
             <span>{t('opsShared.sar.cockpit.loadError')}</span>
@@ -111,7 +111,7 @@ function MissionCockpit({mission, missions, onChoose, canOperate}: {
     };
 
     return <div className="space-y-[1rem]">
-        <div className="flex flex-col gap-[0.75rem] rounded-panel border border-border bg-card p-[1rem] lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-[0.75rem] bg-transparent pb-[0.25rem] lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
                 <div className="mb-[0.375rem] flex flex-wrap items-center gap-[0.5rem]">
                     {(mission.priority === 'HIGH' || mission.priority === 'URGENT') &&
@@ -122,7 +122,7 @@ function MissionCockpit({mission, missions, onChoose, canOperate}: {
                     {missions.length > 1 ? <label className="flex items-center gap-[0.375rem] text-[0.75rem] text-muted">
                         <span className="sr-only">{t('opsShared.sar.cockpit.chooseMission')}</span>
                         <select value={mission.missionId} onChange={e => onChoose(Number(e.target.value))}
-                                className="h-[1.875rem] rounded-control border border-border-input bg-card px-[0.5rem] text-[0.75rem] font-medium tabular-nums text-foreground">
+                                className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium tabular-nums text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15">
                             {missions.map(m => <option key={m.missionId} value={m.missionId}>{m.missionCode} · {m.missionTitle}</option>)}
                         </select>
                     </label> : <span className="text-[0.75rem] font-semibold tabular-nums text-muted">{mission.missionCode}</span>}
@@ -169,11 +169,13 @@ function MissionCockpit({mission, missions, onChoose, canOperate}: {
             </ErrorBoundary>
         </div>
 
-        <UavModelViewer
-            serial={mission.uavSerialNumber ?? 'UAV-350-GNSS'}
-            model={mission.uavModel ?? 'Enterprise GNSS Quadcopter'}
-            status="IN_USE"
-        />
+        <div className="rounded-panel border border-border bg-card p-4">
+            <UavModelViewer
+                serial={mission.uavSerialNumber ?? 'UAV-350-GNSS'}
+                model={mission.uavModel ?? 'Enterprise GNSS Quadcopter'}
+                status="IN_USE"
+            />
+        </div>
     </div>;
 }
 

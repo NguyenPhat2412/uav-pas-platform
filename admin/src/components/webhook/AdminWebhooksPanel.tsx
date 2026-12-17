@@ -2,7 +2,20 @@
 
 import React, {useState} from 'react';
 import {RotateCw, Send} from 'lucide-react';
-import {Alert, Badge, Button, Card, Spinner, StatusBadge} from '@/components/ui';
+import {
+    Alert,
+    Badge,
+    Button,
+    Card,
+    Spinner,
+    StatusBadge,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {AdminPage} from '@/components/layout/AdminPage';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -109,65 +122,66 @@ function WebhooksContent() {
                             </Badge>
                         </div>
                         {retryDelivery.error && <ErrorNotice error={retryDelivery.error}/>}
-                        {logs.length === 0 ? (
-                            <p className="py-5 text-sm text-slate-500">{t('admin.webhooks.noDeliveries')}</p>
-                        ) : (
-                            <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('admin.webhooks.logTable')}>
-                                <table className="w-full min-w-[760px] border-separate border-spacing-0 bg-transparent text-left text-sm">
-                                    <thead>
-                                    <tr>
-                                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-500">{t('admin.webhooks.col.destination')}</th>
-                                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-500">{t('admin.webhooks.col.event')}</th>
-                                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-500">{t('admin.webhooks.col.status')}</th>
-                                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-500">HTTP</th>
-                                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-500">{t('admin.webhooks.col.attempts')}</th>
-                                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-left text-xs font-semibold text-slate-500">{t('admin.webhooks.col.time')}</th>
-                                        <th className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-4 py-3 text-right text-xs font-semibold text-slate-500">{t('admin.webhooks.col.actions')}</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border/70">
-                                    {logs.map(log => (
-                                        <tr key={log.id} className="transition-colors hover:bg-slate-900/[0.03]">
-                                            <td className="px-4 py-3.5 align-middle text-foreground">{log.subscriptionName}</td>
-                                            <td className="px-4 py-3.5 align-middle text-foreground">
-                                                {log.eventType}
-                                                <div className="text-xs text-slate-500">{log.eventId ?? t('admin.webhooks.legacyEvent')}</div>
-                                            </td>
-                                            <td className="px-4 py-3.5 align-middle">
-                                                <StatusBadge
-                                                    status={log.deliveryStatus === 'DELIVERED' ? 'COMPLETED' : log.deliveryStatus === 'RETRYING' ? 'PENDING' : log.deliveryStatus}
-                                                    label={statusLabel(log.deliveryStatus, t)}
-                                                />
-                                            </td>
-                                            <td className="px-4 py-3.5 align-middle tabular-nums text-foreground">{log.responseStatusCode ?? t('admin.webhooks.noResponse')}</td>
-                                            <td className="px-4 py-3.5 align-middle tabular-nums text-foreground">{log.retryCount}</td>
-                                            <td className="px-4 py-3.5 align-middle tabular-nums text-foreground">{formatDate(log.attemptedAt)}</td>
-                                            <td className="px-4 py-3.5 text-right align-middle">
-                                                {log.deliveryStatus === 'FAILED' && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        disabled={retryDelivery.isPending}
-                                                        aria-label={t('adminCommerce.webhooks.retry')}
-                                                        title={t('adminCommerce.webhooks.retry')}
-                                                        className="ml-auto h-8 w-8 shrink-0 px-0"
-                                                        onClick={() => void (async () => {
-                                                            if (await confirmDialog(t('adminCommerce.webhooks.retryConfirm', {event: log.eventType, name: log.subscriptionName}))) {
-                                                                retryDelivery.mutate(log.id);
-                                                            }
-                                                        })()}
-                                                    >
-                                                        <RotateCw size={13} aria-hidden="true"/>
-                                                    </Button>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
+                        <SystemTable
+                            label={t('admin.webhooks.logTable')}
+                            tabIndex={0}
+                            minWidthClass="min-w-[47.5rem]"
+                            maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
+                            isEmpty={logs.length === 0}
+                            empty={<p className="py-5 text-sm text-slate-500">{t('admin.webhooks.noDeliveries')}</p>}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('admin.webhooks.col.destination')}</SystemTableTh>
+                                    <SystemTableTh>{t('admin.webhooks.col.event')}</SystemTableTh>
+                                    <SystemTableTh>{t('admin.webhooks.col.status')}</SystemTableTh>
+                                    <SystemTableTh>HTTP</SystemTableTh>
+                                    <SystemTableTh>{t('admin.webhooks.col.attempts')}</SystemTableTh>
+                                    <SystemTableTh>{t('admin.webhooks.col.time')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('admin.webhooks.col.actions')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {logs.map(log => (
+                                    <SystemTableRow key={log.id}>
+                                        <SystemTableTd className="text-foreground">{log.subscriptionName}</SystemTableTd>
+                                        <SystemTableTd className="text-foreground">
+                                            {log.eventType}
+                                            <div className="text-xs text-slate-500">{log.eventId ?? t('admin.webhooks.legacyEvent')}</div>
+                                        </SystemTableTd>
+                                        <SystemTableTd>
+                                            <StatusBadge
+                                                status={log.deliveryStatus === 'DELIVERED' ? 'COMPLETED' : log.deliveryStatus === 'RETRYING' ? 'PENDING' : log.deliveryStatus}
+                                                label={statusLabel(log.deliveryStatus, t)}
+                                            />
+                                        </SystemTableTd>
+                                        <SystemTableTd className="tabular-nums text-foreground">{log.responseStatusCode ?? t('admin.webhooks.noResponse')}</SystemTableTd>
+                                        <SystemTableTd className="tabular-nums text-foreground">{log.retryCount}</SystemTableTd>
+                                        <SystemTableTd className="tabular-nums text-foreground">{formatDate(log.attemptedAt)}</SystemTableTd>
+                                        <SystemTableTd align="right">
+                                            {log.deliveryStatus === 'FAILED' && (
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    disabled={retryDelivery.isPending}
+                                                    aria-label={t('adminCommerce.webhooks.retry')}
+                                                    title={t('adminCommerce.webhooks.retry')}
+                                                    className="ml-auto h-8 w-8 shrink-0 px-0"
+                                                    onClick={() => void (async () => {
+                                                        if (await confirmDialog(t('adminCommerce.webhooks.retryConfirm', {event: log.eventType, name: log.subscriptionName}))) {
+                                                            retryDelivery.mutate(log.id);
+                                                        }
+                                                    })()}
+                                                >
+                                                    <RotateCw size={13} aria-hidden="true"/>
+                                                </Button>
+                                            )}
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     </section>
                 </>
             )}

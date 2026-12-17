@@ -34,7 +34,7 @@ export function ProjectPackagePromoCard() {
                         {t('mobile.overnight.projectPromoStep1')} · {t('mobile.overnight.projectPromoStep2')} · {t('mobile.overnight.projectPromoStep3')}
                     </AppText>
                 </View>
-                <ChevronRight size={18} color={colors.primary}/>
+                <ChevronRight size={18} color={colors.primary} strokeWidth={1.5}/>
             </Pressable>
         </Card>
     );
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     card: {padding: spacing.sm, borderColor: colors.primarySoftBorder, backgroundColor: colors.primaryLight},
     inner: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     thumb: {width: 56, height: 56, borderRadius: radius.control, backgroundColor: colors.slateLight},
-    title: {color: colors.text, fontWeight: '700'},
+    title: {color: colors.text, fontWeight: '600'},
     stepsLine: {color: colors.slateDark, marginTop: spacing.xxs, fontWeight: '500'},
     flex: {flex: 1},
     pressed: {opacity: 0.78},

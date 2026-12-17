@@ -123,14 +123,14 @@ export function ProviderProfileStep({
                 <View style={styles.row}>
                     <View style={styles.flex}>
                         <TextField
-                            label={t('mobile.provider.bankNameLabel')} optional
+                            label={t('mobile.provider.bankNameLabel')} required
                             value={form.bankName ?? ''}
                             onChangeText={val => set('bankName', val)}
                         />
                     </View>
                     <View style={styles.flex}>
                         <TextField
-                            label={t('mobile.provider.bankAccountLabel')} optional
+                            label={t('mobile.provider.bankAccountLabel')} required
                             keyboardType="number-pad"
                             value={form.bankAccountNumber ?? ''}
                             onChangeText={val => set('bankAccountNumber', val)}
@@ -138,7 +138,7 @@ export function ProviderProfileStep({
                     </View>
                 </View>
                 <TextField
-                    label={t('mobile.provider.bankHolderLabel')} optional
+                    label={t('mobile.provider.bankHolderLabel')} required
                     autoCapitalize="characters"
                     value={form.bankAccountHolder ?? ''}
                     onChangeText={val => set('bankAccountHolder', val)}
@@ -181,7 +181,7 @@ export function ProviderProfileStep({
                         accessibilityRole="button"
                         accessibilityLabel={t('mobile.provider.prevStepBtn')}
                         style={({pressed}) => [styles.iconBack, pressed && styles.pressed]}>
-                        <ArrowLeft size={20} color={colors.text}/>
+                        <ArrowLeft size={20} color={colors.text} strokeWidth={1.5}/>
                     </Pressable>
                 ) : null}
                 <Button

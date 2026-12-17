@@ -55,7 +55,7 @@ export function CustomerShopCategoryStrip({
                             <ServiceCategoryIcon name={cat.icon} size={18}/>
                         </span>
                         <span
-                            className={`line-clamp-2 text-center text-[11px] leading-tight sm:text-xs sm:leading-4 ${
+                            className={`line-clamp-2 text-center text-[0.6875rem] leading-tight sm:text-xs sm:leading-4 ${
                                 selected ? 'font-semibold text-foreground' : 'font-medium text-slate-600'
                             }`}
                         >

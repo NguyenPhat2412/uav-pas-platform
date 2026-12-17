@@ -9,7 +9,6 @@ import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatus
 import {
     AppText, Badge, Button, Card, ChipGroup, ErrorState, FieldLabel, LoadingState, ScaledText, Screen, SectionTitle, TextField,
 } from '@/components/ui';
-import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {signInErrorText} from '@/forms/sign-in-flow';
 import {useAssistantInfo} from '@/hooks/useAssistant';
 import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
@@ -21,7 +20,7 @@ import type {SupportChatMessage, SupportThreadStatus, SupportTopic} from '@/shar
 import {mergeMessagesWithOutbox, resolveSupportMessageReceipt, type ResolvedMessageReceipt} from '@/shared/utils/message-status';
 import {formatSupportTime, formatSupportTopic, SUPPORT_TOPIC_OPTIONS} from '@/shared/utils/support-format';
 import {cleanEntityName} from '@/utils/clean-text';
-import {cardShadow, colors, font, radius, spacing} from '@/styles/tokens';
+import {colors, font, iconStroke, radius, spacing} from '@/styles/tokens';
 
 const TOPIC_CHIPS = SUPPORT_TOPIC_OPTIONS.map(option => ({value: option.value, label: option.label}));
 
@@ -154,26 +153,23 @@ export function PublicSupportSheetScreen() {
     return (
         <Screen onRefresh={() => void handleRefresh()} refreshing={refreshing} contentStyle={styles.scrollClearance}>
             {showAiEntry && (
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('mobile.shop.aiSupportOpenBtn')}
+                <Card
+                    style={styles.aiCompact}
                     onPress={() => router.push('/customer/assistant')}
-                    style={({pressed}) => [pressed && styles.pressed]}>
-                    <BrandGradientBox variant="brand" style={styles.aiCompact}>
-                        <View style={styles.aiMascotBox}>
-                            <AssistantMascot size={26}/>
-                        </View>
-                        <View style={styles.flex}>
-                            <AppText variant="title" style={styles.aiTitle} numberOfLines={1}>
-                                {t('mobile.shop.aiSupportCardTitle')}
-                            </AppText>
-                            <AppText variant="caption" style={styles.aiDesc} numberOfLines={1}>
-                                {t('mobile.shop.aiSupportOpenBtn')}
-                            </AppText>
-                        </View>
-                        <ChevronRight size={20} color={colors.white}/>
-                    </BrandGradientBox>
-                </Pressable>
+                    accessibilityLabel={t('mobile.shop.aiSupportOpenBtn')}>
+                    <View style={styles.aiMascotBox}>
+                        <AssistantMascot size={24}/>
+                    </View>
+                    <View style={styles.flex}>
+                        <AppText variant="title" style={styles.aiTitle} numberOfLines={1}>
+                            {t('mobile.shop.aiSupportCardTitle')}
+                        </AppText>
+                        <AppText variant="caption" style={styles.aiDesc} numberOfLines={1}>
+                            {t('mobile.shop.aiSupportOpenBtn')}
+                        </AppText>
+                    </View>
+                    <ChevronRight size={17} color={colors.muted} strokeWidth={iconStroke}/>
+                </Card>
             )}
 
             {!hydrated || (Boolean(visitorToken) && isLoading && !session) ? (
@@ -274,10 +270,10 @@ export function PublicSupportSheetScreen() {
 const styles = StyleSheet.create({
     flex: {flex: 1},
     scrollClearance: {paddingBottom: spacing.xxl},
-    aiCompact: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.card, padding: spacing.md, ...cardShadow},
-    aiMascotBox: {width: 42, height: 42, borderRadius: radius.control, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center'},
-    aiTitle: {color: colors.white, fontWeight: '700', fontSize: 15},
-    aiDesc: {color: colors.headerSubWhite, marginTop: 1},
+    aiCompact: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md},
+    aiMascotBox: {width: 38, height: 38, borderRadius: radius.control, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center'},
+    aiTitle: {color: colors.text, fontWeight: '600', fontSize: font.body},
+    aiDesc: {color: colors.muted, marginTop: 1},
     senderSummary: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: radius.control, backgroundColor: colors.slateLight},
     topicSection: {gap: spacing.xs},
     errorText: {color: colors.danger},

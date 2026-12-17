@@ -23,11 +23,11 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
         const variants = {
             default:
-                'bg-card text-card-foreground border border-border rounded-panel shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden',
+                'bg-card text-card-foreground border border-border rounded-panel overflow-hidden',
             surface:
-                'bg-surface-container-low border border-border/80 rounded-panel overflow-hidden',
+                'bg-[#fafafa] border border-border rounded-panel overflow-hidden',
             glass:
-                'bg-card/90 backdrop-blur-md border border-border/80 rounded-panel shadow-[0_4px_16px_rgba(15,23,42,0.06)] overflow-hidden',
+                'bg-card/95 backdrop-blur-md border border-border rounded-panel overflow-hidden',
         };
 
         return (
@@ -41,7 +41,7 @@ Card.displayName = 'Card';
 
 export const CardHeader = React.forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
     ({className, ...props}, ref) => (
-        <div ref={ref} className={cn('flex flex-col gap-[0.25rem] border-b border-border/80 px-[1rem] py-[0.75rem]', className)} {...props} />
+        <div ref={ref} className={cn('flex flex-col gap-[0.25rem] border-b border-border bg-[#fafafa] px-[1rem] py-[0.75rem]', className)} {...props} />
     )
 );
 CardHeader.displayName = 'CardHeader';

@@ -73,7 +73,7 @@ function Body({data, checkedAt}: {
                 <OverallIcon size={28} className={overall.text} aria-hidden="true"/>
                 <div className="min-w-0 flex-1">
                     <h2 className={cn('m-0 text-lg font-bold', overall.text)}>{t(`admin.health.overall.${data.status}`)}</h2>
-                    <p className="m-0 text-[13px] text-slate-600">
+                    <p className="m-0 text-[0.8125rem] text-slate-600">
                         {problems.length
                             ? t('admin.health.problems', {list: problems.map(c => label(`component.${c.key}`)).join(', ')})
                             : t('admin.health.allGood')}
@@ -93,14 +93,14 @@ function Body({data, checkedAt}: {
                         <Card key={c.key} className={cn('border-l-4', s.stripe)} aria-labelledby={`health-${c.key}`}>
                             <CardHeader className="flex-row items-center gap-2 space-y-0 px-4 py-3">
                                 <Icon size={17} className="text-slate-500" aria-hidden="true"/>
-                                <CardTitle id={`health-${c.key}`} className="m-0 flex-1 text-[14px] font-bold text-slate-900">
+                                <CardTitle id={`health-${c.key}`} className="m-0 flex-1 text-[0.875rem] font-bold text-slate-900">
                                     {label(`component.${c.key}`)}
                                 </CardTitle>
                                 <Badge variant={s.badge} size="sm" icon={<StatusIcon size={12} aria-hidden="true"/>}>
                                     {label(`status.${c.status}`)}
                                 </Badge>
                             </CardHeader>
-                            <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 px-4 py-3 text-[13px]">
+                            <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 px-4 py-3 text-[0.8125rem]">
                                 {c.latencyMs != null && (
                                     <>
                                         <dt className="text-slate-500">{t('admin.health.latency')}</dt>
@@ -129,7 +129,7 @@ function Body({data, checkedAt}: {
             <Card aria-labelledby="health-runtime">
                 <CardHeader className="flex-row items-center gap-2 space-y-0 px-4 py-3">
                     <Cpu size={17} className="text-slate-500" aria-hidden="true"/>
-                    <CardTitle id="health-runtime" className="m-0 text-[14px] font-bold text-slate-900">
+                    <CardTitle id="health-runtime" className="m-0 text-[0.875rem] font-bold text-slate-900">
                         {t('admin.health.runtime')}
                     </CardTitle>
                 </CardHeader>

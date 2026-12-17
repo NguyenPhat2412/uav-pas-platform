@@ -2,7 +2,22 @@
 
 import {useState, type FormEvent} from 'react';
 import {Search, X} from 'lucide-react';
-import {Alert, Button, Card, CardContent, FormField, Input, Select, StatusBadge} from '@/components/ui';
+import {
+    Alert,
+    Button,
+    Card,
+    CardContent,
+    FormField,
+    Input,
+    Select,
+    StatusBadge,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {Pagination} from '@/components/data/Pagination';
 import {QueryState} from '@/components/data/WorkspaceState';
@@ -54,26 +69,26 @@ export function AdminTransactionsPanel() {
                                 value={draft.q ?? ''}
                                 onChange={e => set('q')(e.target.value)}
                                 placeholder={t('adminCommerce.tx.keywordPlaceholder')}
-                                className="h-9 text-[13px]"
+                                className="h-9 text-[0.8125rem]"
                             />
                         </FormField>
                         <FormField id="tx-status" label={t('adminCommerce.tx.status')} optional={false}>
-                            <Select id="tx-status" value={draft.status ?? ''} onChange={e => set('status')(e.target.value)} className="h-9 text-[13px]">
+                            <Select id="tx-status" value={draft.status ?? ''} onChange={e => set('status')(e.target.value)} className="h-9 text-[0.8125rem]">
                                 <option value="">{t('adminCommerce.common.all')}</option>
                                 {statuses.map(s => <option key={s} value={s}>{t(`adminCommerce.txStatus.${s}`)}</option>)}
                             </Select>
                         </FormField>
                         <FormField id="tx-gateway" label={t('adminCommerce.tx.gateway')} optional={false}>
-                            <Select id="tx-gateway" value={draft.gateway ?? ''} onChange={e => set('gateway')(e.target.value)} className="h-9 text-[13px]">
+                            <Select id="tx-gateway" value={draft.gateway ?? ''} onChange={e => set('gateway')(e.target.value)} className="h-9 text-[0.8125rem]">
                                 <option value="">{t('adminCommerce.common.all')}</option>
                                 {gateways.map(g => <option key={g} value={g}>{t(`adminCommerce.gateway.${g}`)}</option>)}
                             </Select>
                         </FormField>
                         <FormField id="tx-from" label={t('adminCommerce.tx.from')} optional={false}>
-                            <Input id="tx-from" type="date" value={draft.from ?? ''} max={draft.to} onChange={e => set('from')(e.target.value)} className="h-9 text-[13px]"/>
+                            <Input id="tx-from" type="date" value={draft.from ?? ''} max={draft.to} onChange={e => set('from')(e.target.value)} className="h-9 text-[0.8125rem]"/>
                         </FormField>
                         <FormField id="tx-to" label={t('adminCommerce.tx.to')} optional={false}>
-                            <Input id="tx-to" type="date" value={draft.to ?? ''} min={draft.from} onChange={e => set('to')(e.target.value)} className="h-9 text-[13px]"/>
+                            <Input id="tx-to" type="date" value={draft.to ?? ''} min={draft.from} onChange={e => set('to')(e.target.value)} className="h-9 text-[0.8125rem]"/>
                         </FormField>
                         <FormField id="tx-invoice-id" label={t('adminCommerce.tx.invoiceId')} optional={false}>
                             <Input
@@ -82,7 +97,7 @@ export function AdminTransactionsPanel() {
                                 pattern="[0-9]*"
                                 value={draft.invoiceId ?? ''}
                                 onChange={e => set('invoiceId')(e.target.value.replace(/\D/g, ''))}
-                                className="h-9 text-[13px]"
+                                className="h-9 text-[0.8125rem]"
                             />
                         </FormField>
                         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-5 lg:justify-end">
@@ -100,53 +115,52 @@ export function AdminTransactionsPanel() {
             <div className="bg-transparent">
                 <QueryState query={query}>
                     {query.data && (
-                        <>
-                            {query.data.content.length ? (
-                                <div className="max-h-[calc(100dvh-290px)] overflow-auto" tabIndex={0} aria-label={t('adminCommerce.tx.table')}>
-                                    <table className="w-full min-w-[900px] border-collapse bg-transparent text-left text-[13px]">
-                                        <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                        <tr>
-                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.time')}</th>
-                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.code')}</th>
-                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.invoice')}</th>
-                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.customer')}</th>
-                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.gateway')}</th>
-                                            <th className="px-4 py-3 text-right">{t('adminCommerce.tx.col.amount')}</th>
-                                            <th className="px-4 py-3">{t('adminCommerce.tx.col.status')}</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        {query.data.content.map(tx => (
-                                            <tr
-                                                key={tx.id}
-                                                tabIndex={0}
-                                                onClick={() => setSelected(tx)}
-                                                onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && setSelected(tx)}
-                                                aria-label={t('adminCommerce.tx.open', {code: tx.transactionCode})}
-                                                className="cursor-pointer border-b border-border/70 align-top hover:bg-slate-900/[0.03] focus:bg-slate-900/[0.04] focus:outline-none"
-                                            >
-                                                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">{date(tx.createdAt)}</td>
-                                                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">{tx.transactionCode}</td>
-                                                    <td className="px-4 py-3 font-mono text-xs text-slate-700">{tx.invoiceCode ?? '—'}</td>
-                                                    <td className="px-4 py-3 text-slate-800">
-                                                        {tx.customerName || (tx.username ? `@${tx.username}` : '—')}
-                                                        {tx.customerName && tx.username && <span className="block text-xs text-slate-500">@{tx.username}</span>}
-                                                    </td>
-                                                    <td className="px-4 py-3 text-slate-600">{label('gateway', tx.gatewayName)}</td>
-                                                    <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-900">{formatCurrency(tx.amount)}</td>
-                                                    <td className="px-4 py-3">
-                                                        <StatusBadge status={tx.status === 'SUCCESS' ? 'COMPLETED' : tx.status} label={label('txStatus', tx.status)}/>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                ) : (
-                                    <p className="px-6 py-12 text-center text-[13px] text-slate-500">{t('adminCommerce.tx.empty')}</p>
-                                )}
-                            <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
-                        </>
+                        <SystemTable
+                            label={t('adminCommerce.tx.table')}
+                            tabIndex={0}
+                            minWidthClass="min-w-[56.25rem]"
+                            maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
+                            isEmpty={!query.data.content.length}
+                            empty={<p className="px-6 py-12 text-center text-[0.8125rem] text-slate-500">{t('adminCommerce.tx.empty')}</p>}
+                            footer={<Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('adminCommerce.tx.col.time')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.tx.col.code')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.tx.col.invoice')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.tx.col.customer')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.tx.col.gateway')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.tx.col.amount')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.tx.col.status')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {query.data.content.map(tx => (
+                                    <SystemTableRow
+                                        key={tx.id}
+                                        tabIndex={0}
+                                        onClick={() => setSelected(tx)}
+                                        onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && setSelected(tx)}
+                                        aria-label={t('adminCommerce.tx.open', {code: tx.transactionCode})}
+                                        className="cursor-pointer align-top focus:bg-slate-900/[0.04] focus:outline-none"
+                                    >
+                                        <SystemTableTd className="whitespace-nowrap text-slate-500">{date(tx.createdAt)}</SystemTableTd>
+                                        <SystemTableTd className="font-mono font-semibold text-slate-900">{tx.transactionCode}</SystemTableTd>
+                                        <SystemTableTd className="font-mono text-slate-700">{tx.invoiceCode ?? '—'}</SystemTableTd>
+                                        <SystemTableTd className="text-slate-800">
+                                            {tx.customerName || (tx.username ? `@${tx.username}` : '—')}
+                                            {tx.customerName && tx.username && <span className="block text-xs text-slate-500">@{tx.username}</span>}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="text-slate-600">{label('gateway', tx.gatewayName)}</SystemTableTd>
+                                        <SystemTableTd align="right" className="font-semibold tabular-nums text-slate-900">{formatCurrency(tx.amount)}</SystemTableTd>
+                                        <SystemTableTd>
+                                            <StatusBadge status={tx.status === 'SUCCESS' ? 'COMPLETED' : tx.status} label={label('txStatus', tx.status)}/>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     )}
                 </QueryState>
             </div>
@@ -181,7 +195,7 @@ export function AdminTransactionsPanel() {
                                 {selected.rawCallback}
                             </pre>
                         ) : (
-                            <p className="text-[13px] text-slate-500">{t('adminCommerce.tx.detail.noRaw')}</p>
+                            <p className="text-[0.8125rem] text-slate-500">{t('adminCommerce.tx.detail.noRaw')}</p>
                         )}
                     </section>
                 </Drawer>

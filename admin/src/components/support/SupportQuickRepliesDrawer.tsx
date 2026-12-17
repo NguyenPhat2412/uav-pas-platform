@@ -91,7 +91,7 @@ export function SupportQuickRepliesDrawer({open, onClose}: SupportQuickRepliesDr
                             value={title}
                             onChange={e => setTitle(e.target.value)}
                             placeholder="VD: Chào & tiếp nhận khảo sát GIS"
-                            className="mt-1 h-9 w-full rounded-control border border-border bg-white px-3 text-[13px] font-normal text-slate-900 focus:border-primary focus:outline-none"
+                            className="mt-1 h-9 w-full rounded-control border border-border bg-white px-3 text-[0.8125rem] font-normal text-slate-900 focus:border-primary focus:outline-none"
                         />
                     </label>
                     <label className="sm:col-span-4 block text-xs font-semibold text-slate-700">
@@ -99,7 +99,7 @@ export function SupportQuickRepliesDrawer({open, onClose}: SupportQuickRepliesDr
                         <select
                             value={topic}
                             onChange={e => setTopic(e.target.value)}
-                            className="mt-1 h-9 w-full rounded-control border border-border bg-white px-2.5 text-[13px] font-normal text-slate-900 focus:border-primary focus:outline-none"
+                            className="mt-1 h-9 w-full rounded-control border border-border bg-white px-2.5 text-[0.8125rem] font-normal text-slate-900 focus:border-primary focus:outline-none"
                         >
                             {SUPPORT_TOPIC_OPTIONS.map(opt => (
                                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -113,7 +113,7 @@ export function SupportQuickRepliesDrawer({open, onClose}: SupportQuickRepliesDr
                             type="number"
                             value={sortOrder}
                             onChange={e => setSortOrder(e.target.value)}
-                            className="mt-1 h-9 w-full rounded-control border border-border bg-white px-2.5 text-[13px] font-normal text-slate-900 focus:border-primary focus:outline-none"
+                            className="mt-1 h-9 w-full rounded-control border border-border bg-white px-2.5 text-[0.8125rem] font-normal text-slate-900 focus:border-primary focus:outline-none"
                         />
                     </label>
                 </div>
@@ -126,7 +126,7 @@ export function SupportQuickRepliesDrawer({open, onClose}: SupportQuickRepliesDr
                         <button
                             type="button"
                             onClick={handleInsertNameToken}
-                            className="inline-flex items-center gap-1 rounded-control border border-rose-200 bg-white px-2 py-0.5 text-[11px] font-bold text-primary hover:bg-rose-50 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-control border border-rose-200 bg-white px-2 py-0.5 text-[0.6875rem] font-bold text-primary hover:bg-rose-50 cursor-pointer"
                         >
                             <Sparkles size={12}/> Chèn {'{name}'}
                         </button>
@@ -137,7 +137,7 @@ export function SupportQuickRepliesDrawer({open, onClose}: SupportQuickRepliesDr
                         value={content}
                         onChange={e => setContent(e.target.value)}
                         placeholder="Xin chào {name}, đội ngũ kỹ sư UAV PAS đã nhận được yêu cầu khảo sát của Quý đơn vị..."
-                        className="mt-1 w-full rounded-control border border-border bg-white p-3 text-[13px] text-slate-900 focus:border-primary focus:outline-none"
+                        className="mt-1 w-full rounded-control border border-border bg-white p-3 text-[0.8125rem] text-slate-900 focus:border-primary focus:outline-none"
                     />
                 </div>
 
@@ -168,11 +168,11 @@ export function SupportQuickRepliesDrawer({open, onClose}: SupportQuickRepliesDr
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <strong className="text-[13px] font-semibold text-foreground">{item.title}</strong>
-                                                <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                                                <strong className="text-[0.8125rem] font-semibold text-foreground">{item.title}</strong>
+                                                <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-slate-700">
                                                     {formatSupportTopic(item.topic)}
                                                 </span>
-                                                <span className="text-[11px] text-muted">#{item.sortOrder}</span>
+                                                <span className="text-[0.6875rem] text-muted">#{item.sortOrder}</span>
                                             </div>
                                             <p className="m-0 mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-muted">
                                                 {item.content}

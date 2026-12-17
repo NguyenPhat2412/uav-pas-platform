@@ -189,11 +189,11 @@ export function TrainingLessonEditorModal({
 
                 <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
                     {uploading ? (
-                        <span className="mr-auto text-[11px] text-muted" role="status">
+                        <span className="mr-auto text-[0.6875rem] text-muted" role="status">
                             Đang tải tệp lên. Chờ xong rồi mới lưu hoặc đóng.
                         </span>
                     ) : (
-                        attempted && problem && <span className="mr-auto text-[11px] text-danger">{problem}</span>
+                        attempted && problem && <span className="mr-auto text-[0.6875rem] text-danger">{problem}</span>
                     )}
                     <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={locked}>
                         Huỷ

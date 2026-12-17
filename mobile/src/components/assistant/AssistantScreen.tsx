@@ -46,13 +46,13 @@ function Bubble({
             </View>
             {mine && item.status === 'sending' ? (
                 <View style={styles.statusRow}>
-                    <Clock size={12} color={colors.muted}/>
+                    <Clock size={12} color={colors.muted} strokeWidth={1.5}/>
                     <ScaledText style={styles.statusMuted}>{t('mobile.sync.assistantSending')}</ScaledText>
                 </View>
             ) : null}
             {mine && item.status === 'failed' ? (
                 <Pressable onPress={onRetry} accessibilityRole="button" style={({pressed}) => [styles.failedBtn, pressed && styles.pressed]}>
-                    <AlertCircle size={12} color={colors.danger}/>
+                    <AlertCircle size={12} color={colors.danger} strokeWidth={1.5}/>
                     <ScaledText style={styles.failedText}>{t('mobile.sync.assistantFailedRetry')}</ScaledText>
                 </Pressable>
             ) : null}
@@ -60,12 +60,12 @@ function Bubble({
                 hasAssistantReply ? (
                     <View style={styles.statusRow}>
                         <View style={styles.aiBadge}><ScaledText style={styles.aiBadgeText}>AI</ScaledText></View>
-                        <CheckCheck size={13} color={colors.primary}/>
+                        <CheckCheck size={13} color={colors.primary} strokeWidth={1.5}/>
                         <ScaledText style={styles.statusSeen}>{t('mobile.sync.assistantSeen')}</ScaledText>
                     </View>
                 ) : (
                     <View style={styles.statusRow}>
-                        <Check size={12} color={colors.muted}/>
+                        <Check size={12} color={colors.muted} strokeWidth={1.5}/>
                         <ScaledText style={styles.statusMuted}>{t('mobile.sync.assistantSent')}</ScaledText>
                     </View>
                 )
@@ -159,7 +159,7 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
             title: t('admin.assistant.title'),
             headerRight: thread.messages.length ? ({tintColor}) => (
                 <Pressable onPress={handleClear} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('admin.assistant.clear')}>
-                    <Trash2 size={20} color={tintColor ?? colors.primary}/>
+                    <Trash2 size={20} color={tintColor ?? colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : undefined,
         }}/>
@@ -243,7 +243,7 @@ export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | '
                     <Pressable onPress={() => ask(draft)} disabled={!draft.trim() || chat.isPending} accessibilityRole="button"
                                accessibilityLabel={t('admin.assistant.send')}
                                style={[styles.send, (!draft.trim() || chat.isPending) && styles.sendDisabled]}>
-                        <ArrowUp size={20} color={colors.white}/>
+                        <ArrowUp size={20} color={colors.white} strokeWidth={1.5}/>
                     </Pressable>
                 </View>
             </View>
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     centerText: {textAlign: 'center'},
     thread: {padding: spacing.lg, gap: spacing.md, flexGrow: 1},
     hello: {alignItems: 'center', gap: spacing.sm, paddingTop: spacing.lg},
-    faqTitle: {alignSelf: 'flex-start', marginTop: spacing.lg, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5},
+    faqTitle: {alignSelf: 'flex-start', marginTop: spacing.lg, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5},
     faq: {
         alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: radius.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
         borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
@@ -292,12 +292,12 @@ const styles = StyleSheet.create({
         width: 15, height: 15, borderRadius: 8, backgroundColor: colors.slateDark,
         borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
     },
-    aiBadgeText: {fontSize: 7, fontWeight: '800', color: colors.white},
+    aiBadgeText: {fontSize: 7, fontWeight: '600', color: colors.white},
     failedBtn: {
         flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
         paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.control, backgroundColor: colors.dangerLight,
     },
-    failedText: {fontSize: font.caption - 1, fontWeight: '700', color: colors.danger},
+    failedText: {fontSize: font.caption - 1, fontWeight: '600', color: colors.danger},
     composer: {
         gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, backgroundColor: colors.surface,
         borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border,

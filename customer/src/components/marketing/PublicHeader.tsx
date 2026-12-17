@@ -201,7 +201,7 @@ export function PublicHeader() {
                 }
             }}
         >
-            <div className="relative mx-auto flex min-h-[72px] w-full max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-8">
+            <div className="relative mx-auto flex min-h-[4.5rem] w-full max-w-[86.25rem] items-center justify-between gap-3 px-4 sm:px-6 xl:px-8">
                 <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="UAV PAS">
                     <Image
                         src="/uav-pas-logo.svg"
@@ -209,13 +209,13 @@ export function PublicHeader() {
                         width={42}
                         height={42}
                         priority
-                        className="size-[42px] shrink-0 rounded-full bg-white p-0.5 object-contain shadow-2xs ring-1 ring-slate-200"
+                        className="size-[2.625rem] shrink-0 rounded-full bg-white p-0.5 object-contain shadow-2xs ring-1 ring-slate-200"
                     />
                     <span className="border-l border-slate-200 pl-3">
-                        <span className="hidden whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.14em] text-slate-500 2xl:block">
+                        <span className="hidden whitespace-nowrap text-[0.5938rem] font-semibold uppercase tracking-[0.14em] text-slate-500 2xl:block">
                             {t('publicHeader.tagline')}
                         </span>
-                        <span className="block whitespace-nowrap text-[17px] font-extrabold tracking-tight text-slate-900">
+                        <span className="block whitespace-nowrap text-[1.0625rem] font-extrabold tracking-tight text-slate-900">
                             UAV<span className="text-primary">PAS</span>
                         </span>
                     </span>

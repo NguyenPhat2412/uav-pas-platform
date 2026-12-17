@@ -21,7 +21,7 @@ const quickPortals = [
 export default function ContactPage() {
     return (
         <section className="py-10 sm:py-16">
-            <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
+            <div className="mx-auto w-full max-w-[86.25rem] px-5 sm:px-8 lg:px-12">
                 {/* 50/50 Split-Screen Command Desk Right Above the Fold */}
                 <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-border bg-card shadow-lg lg:grid-cols-12">
                     {/* Left Visual Dark Panel (45%) */}
@@ -37,10 +37,10 @@ export default function ContactPage() {
                         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/90 to-slate-950"/>
 
                         <div className="relative z-10 space-y-6">
-                            <p className="text-xs font-extrabold uppercase tracking-widest text-rose-400">
+                            <p className="text-xs font-semibold uppercase tracking-widest text-rose-400">
                                 Liên hệ &amp; Hỗ trợ điều phối
                             </p>
-                            <h1 className="text-2xl font-black tracking-tight text-white sm:text-4xl leading-tight">
+                            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl leading-tight">
                                 {keepVietnamesePhrases('Tư vấn dịch vụ bay và hỗ trợ điều phối nhiệm vụ.')}
                             </h1>
 
@@ -48,7 +48,7 @@ export default function ContactPage() {
                         </div>
 
                         <div className="relative z-10 mt-8 border-t border-white/15 pt-5 space-y-2.5">
-                            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">
                                 Mở nhanh cổng làm việc
                             </span>
                             <div className="flex flex-wrap gap-2">
@@ -68,10 +68,10 @@ export default function ContactPage() {
                     {/* Right Instant Form Panel (55%) */}
                     <div className="flex flex-col justify-center bg-white p-8 sm:p-10 lg:col-span-7 space-y-6">
                         <div className="space-y-1.5">
-                            <span className="text-xs font-extrabold uppercase tracking-widest text-primary">
+                            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
                                 Gửi yêu cầu nhanh
                             </span>
-                            <h2 className="text-2xl font-black tracking-tight text-slate-900">
+                            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
                                 Gửi yêu cầu tư vấn &amp; điều phối
                             </h2>
                         </div>

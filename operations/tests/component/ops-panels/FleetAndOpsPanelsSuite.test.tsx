@@ -299,14 +299,17 @@ describe('FleetAndOpsPanelsSuite', () => {
         const {container} = render(<StationPanel/>);
         expect(screen.getByText('ST-HN')).toBeTruthy();
 
-        // Create station
+        // Create station via modal dialog with interactive location picker (no raw lat/lng number inputs)
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.station.create'}));
+        expect(screen.getByRole('dialog')).toBeTruthy();
+        expect(screen.getByTestId('station-location-picker')).toBeTruthy();
+        expect(container.querySelector('#station-lat')).toBeNull();
+        expect(container.querySelector('#station-lng')).toBeNull();
         fireEvent.change(container.querySelector('#station-code')!, {target: {value: 'ST-DN'}});
         fireEvent.change(container.querySelector('#station-name')!, {target: {value: 'Trạm Đà Nẵng'}});
         fireEvent.change(container.querySelector('#station-address')!, {target: {value: 'Đà Nẵng'}});
-        fireEvent.change(container.querySelector('#station-lat')!, {target: {value: '16.05'}});
-        fireEvent.change(container.querySelector('#station-lng')!, {target: {value: '108.2'}});
-        fireEvent.click(screen.getAllByRole('button', {name: 'opsAssets.station.create'})[0]);
+        const stationCreateBtns = screen.getAllByRole('button', {name: 'opsAssets.station.create'});
+        fireEvent.click(stationCreateBtns[stationCreateBtns.length - 1]);
         await waitFor(() => expect(createStationAsync).toHaveBeenCalled());
 
         // Open station detail drawer
@@ -331,10 +334,11 @@ describe('FleetAndOpsPanelsSuite', () => {
     it('exercises MediaPanel (upload, confirm, reupload, preview, delete, filters)', async () => {
         const {container} = render(<MediaPanel/>);
 
-        // Upload new file
+        // Upload new file via upload modal
+        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.media.uploadAction'}));
         const uploadInput = container.querySelector('#media-upload-file') as HTMLInputElement;
         fireEvent.change(uploadInput, {target: {files: [new File(['img'], 'new.png', {type: 'image/png'})]}});
-        fireEvent.submit(container.querySelector('form')!);
+        fireEvent.submit(container.querySelector('#media-upload-form')!);
         await waitFor(() => expect(uploadMediaAsync).toHaveBeenCalled());
 
         // Preview confirmed image
@@ -365,14 +369,16 @@ describe('FleetAndOpsPanelsSuite', () => {
             </div>,
         );
 
-        // Create equipment
+        // Create equipment via modal
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.equipment.create'}));
         fireEvent.change(container.querySelector('#equipment-name')!, {target: {value: 'Bộ sạc BS65'}});
         fireEvent.change(container.querySelector('#equipment-serial')!, {target: {value: 'CHG-01'}});
-        fireEvent.click(screen.getAllByRole('button', {name: 'opsAssets.equipment.create'})[0]);
+        const equipCreateBtns = screen.getAllByRole('button', {name: 'opsAssets.equipment.create'});
+        fireEvent.click(equipCreateBtns[equipCreateBtns.length - 1]);
         await waitFor(() => expect(createEquipAsync).toHaveBeenCalled());
 
-        // Record inventory transfer movement
+        // Record inventory transfer movement via modal
+        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.equipment.recordMovement'}));
         fireEvent.change(container.querySelector('#movement-equipment')!, {target: {value: '30'}});
         fireEvent.change(container.querySelector('#movement-action')!, {target: {value: 'transfer'}});
         fireEvent.change(container.querySelector('#movement-quantity')!, {target: {value: '2'}});

@@ -38,8 +38,8 @@ export function CustomerAccountMenu({name}: { name: string }) {
             >
                 <Avatar name={name} avatarUrl={user?.avatarUrl}/>
                 <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-                    <strong className="max-w-[150px] truncate text-xs font-bold text-slate-900">{name}</strong>
-                    <small className="truncate text-[11px] font-medium text-slate-500">{displayLabel(user?.role)}</small>
+                    <strong className="max-w-[9.375rem] truncate text-xs font-bold text-slate-900">{name}</strong>
+                    <small className="truncate text-[0.6875rem] font-medium text-slate-500">{displayLabel(user?.role)}</small>
                 </span>
                 <ChevronDown size={15} className={cn('text-slate-400 transition-transform', open && 'rotate-180')} aria-hidden="true"/>
             </Button>

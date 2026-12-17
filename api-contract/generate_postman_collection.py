@@ -214,6 +214,7 @@ ENDPOINT_METADATA = {
     # 25. Public Marketplace
     ("GET", "/api/v1/public/marketplace/listings"): ("Danh mục dịch vụ trên chợ công khai (Browse Public Listings)", "Tìm kiếm, lọc dịch vụ theo danh mục, tỉnh/thành, từ khoá (ẩn danh tên đội bay, trả providerBadge)."),
     ("GET", "/api/v1/public/marketplace/listings/:slug"): ("Chi tiết dịch vụ công khai (Get Listing Detail)", "Xem thông tin gói dịch vụ, sản phẩm bàn giao và huy hiệu đối tác xác minh."),
+    ("GET", "/api/v1/public/marketplace/covers/:mediaId"): ("Chuyển hướng ảnh bìa dịch vụ công khai (Get Public Listing Cover)", "Chuyển hướng 302 tới signed download URL của ảnh bìa dịch vụ đã xác nhận (public, max-age=300)."),
 
     # 26. Fleet Partner Workspace (Operations)
     ("GET", "/api/v1/marketplace/provider/me"): ("Hồ sơ đội bay đối tác của tôi (Get My Provider Profile)", "Xem hồ sơ năng lực và trạng thái thẩm định KYC của đội bay."),
@@ -221,6 +222,8 @@ ENDPOINT_METADATA = {
     ("PATCH", "/api/v1/marketplace/provider/me"): ("Cập nhật hồ sơ đội bay (Update Provider Profile)", "Chỉnh sửa thông tin liên hệ, bán kính phục vụ và tài khoản đối soát."),
     ("GET", "/api/v1/marketplace/provider/listings"): ("Danh sách dịch vụ của đội bay (List My Listings)", "Quản lý danh sách tin đăng dịch vụ thuộc đội bay."),
     ("POST", "/api/v1/marketplace/provider/listings"): ("Tạo tin đăng dịch vụ mới (Create Provider Listing)", "Tạo mới gói dịch vụ của đội bay."),
+    ("POST", "/api/v1/marketplace/provider/listings/cover-upload-url"): ("Lấy Presigned URL tải ảnh bìa dịch vụ (Request Listing Cover Upload URL)", "Cấp phát presigned PUT URL để tải ảnh bìa dịch vụ (JPG/PNG/WebP tối đa 5 MB)."),
+    ("POST", "/api/v1/marketplace/provider/listings/cover-upload/:mediaId/confirm"): ("Xác nhận tải xong ảnh bìa dịch vụ (Confirm Listing Cover Upload)", "Xác nhận tệp ảnh bìa đã tải lên storage thuộc quyền sở hữu đối tác và trả về đường dẫn ảnh công khai."),
     ("POST", "/api/v1/marketplace/provider/listings/from-template"): ("Tạo dịch vụ nhanh từ mẫu chuẩn (Create Listing From Template)", "Tạo gói dịch vụ nhanh dựa trên danh mục mẫu chuẩn của nền tảng."),
     ("DELETE", "/api/v1/marketplace/provider/listings/:id"): ("Xoá mềm dịch vụ của đội bay (Delete Provider Listing)", "Ẩn và xoá mềm tin đăng dịch vụ của đội bay."),
     ("GET", "/api/v1/marketplace/provider/fleet/uavs"): ("Danh sách tàu bay của đội (List Fleet UAVs)", "Lấy danh sách UAV thuộc đội bay kèm trạng thái sẵn sàng/đang bay/bảo trì."),

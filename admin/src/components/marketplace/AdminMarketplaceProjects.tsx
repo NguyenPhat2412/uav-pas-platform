@@ -12,7 +12,7 @@ import {
     User,
 } from 'lucide-react';
 import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
-import {Button} from '@/components/ui';
+import {Button, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -143,99 +143,97 @@ export function AdminMarketplaceProjects() {
                         />
                     ) : (
                         <>
-                            <div className="relative max-h-[calc(100dvh-265px)] overflow-auto">
-                                <table className="w-full min-w-[780px] border-collapse bg-transparent text-left text-[13px]">
-                                    <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                        <tr>
-                                            <th className="py-2.5 pr-3 pl-1">Dự án</th>
-                                            <th className="px-3 py-2.5">Khách hàng</th>
-                                            <th className="px-3 py-2.5">Khu vực</th>
-                                            <th className="px-3 py-2.5">Gói / Chuyến</th>
-                                            <th className="px-3 py-2.5">Trạng thái</th>
-                                            <th className="py-2.5 pr-1 pl-3 text-right">Thao tác</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {projects.map(project => {
-                                            const customerDisplay =
-                                                sanitizeMarketplaceText(project.customerFullName) ||
-                                                project.customerUsername ||
-                                                (project.customerId ? `#${project.customerId}` : '—');
-                                            return (
-                                                <tr key={project.id} className="border-b border-border/70 align-middle transition-colors hover:bg-slate-900/[0.03]">
-                                                    <td className="py-2.5 pr-3 pl-1">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="rounded-badge bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] font-semibold whitespace-nowrap text-white">
-                                                                {project.code}
-                                                            </span>
-                                                            <strong className="max-w-60 truncate text-[13px] font-semibold text-on-surface">
-                                                                {sanitizeMarketplaceText(project.name)}
-                                                            </strong>
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-3 py-2.5 text-xs">
-                                                        <span className="inline-flex max-w-44 items-center gap-1 font-medium text-on-surface">
-                                                            <User size={12} className="shrink-0 text-muted" aria-hidden="true"/>
-                                                            <span className="truncate">{customerDisplay}</span>
+                            <SystemTable minWidthClass="min-w-[48.75rem]" maxHeightClass="max-h-[calc(100dvh-16.5625rem)]" className="relative">
+                                <SystemTableHead>
+                                    <tr>
+                                        <SystemTableTh>{t('adminCommerce.marketplace.projects.col.project')}</SystemTableTh>
+                                        <SystemTableTh>{t('adminCommerce.marketplace.projects.col.customer')}</SystemTableTh>
+                                        <SystemTableTh>{t('adminCommerce.marketplace.projects.col.region')}</SystemTableTh>
+                                        <SystemTableTh>{t('adminCommerce.marketplace.projects.col.plansAndFlights')}</SystemTableTh>
+                                        <SystemTableTh>{t('adminCommerce.marketplace.projects.col.status')}</SystemTableTh>
+                                        <SystemTableTh align="right">{t('adminCommerce.marketplace.projects.col.actions')}</SystemTableTh>
+                                    </tr>
+                                </SystemTableHead>
+                                <SystemTableBody>
+                                    {projects.map(project => {
+                                        const customerDisplay =
+                                            sanitizeMarketplaceText(project.customerFullName) ||
+                                            project.customerUsername ||
+                                            (project.customerId ? `#${project.customerId}` : '—');
+                                        return (
+                                            <SystemTableRow key={project.id}>
+                                                <SystemTableTd>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="rounded-badge bg-slate-900 px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold whitespace-nowrap text-white">
+                                                            {project.code}
                                                         </span>
-                                                    </td>
-                                                    <td className="px-3 py-2.5 text-xs whitespace-nowrap text-muted">
-                                                        {project.province ? (
-                                                            <span className="inline-flex items-center gap-1">
-                                                                <MapPin size={12} aria-hidden="true"/>{project.province}
-                                                            </span>
-                                                        ) : '—'}
-                                                    </td>
-                                                    <td className="px-3 py-2.5 text-xs whitespace-nowrap text-muted tabular-nums">
-                                                        <span className="inline-flex items-center gap-2.5">
-                                                            <span className="inline-flex items-center gap-1">
-                                                                <Layers size={12} aria-hidden="true"/>
-                                                                {t('adminCommerce.marketplace.projects.activeSubsBadge', {count: project.activeSubscriptionCount ?? 0})}
-                                                            </span>
-                                                            <span className="inline-flex items-center gap-1">
-                                                                <ClipboardList size={12} aria-hidden="true"/>
-                                                                {t('adminCommerce.marketplace.projects.missionsBadge', {count: project.missionCount ?? 0})}
-                                                            </span>
+                                                        <strong className="max-w-60 truncate text-[0.8125rem] font-semibold text-on-surface">
+                                                            {sanitizeMarketplaceText(project.name)}
+                                                        </strong>
+                                                    </div>
+                                                </SystemTableTd>
+                                                <SystemTableTd>
+                                                    <span className="inline-flex max-w-44 items-center gap-1 font-medium text-on-surface">
+                                                        <User size={12} className="shrink-0 text-muted" aria-hidden="true"/>
+                                                        <span className="truncate">{customerDisplay}</span>
+                                                    </span>
+                                                </SystemTableTd>
+                                                <SystemTableTd className="whitespace-nowrap text-muted">
+                                                    {project.province ? (
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <MapPin size={12} aria-hidden="true"/>{project.province}
                                                         </span>
-                                                    </td>
-                                                    <td className="px-3 py-2.5 whitespace-nowrap">
-                                                        <span className={`rounded-badge px-2 py-0.5 text-[11.5px] font-semibold ${
-                                                            project.status === 'ACTIVE' ? 'bg-slate-100 text-on-surface' : 'bg-amber-100 text-amber-800'
-                                                        }`}>
-                                                            {project.status === 'ACTIVE'
-                                                                ? t('adminCommerce.marketplace.projects.statusActive')
-                                                                : t('adminCommerce.marketplace.projects.statusArchived')}
+                                                    ) : '—'}
+                                                </SystemTableTd>
+                                                <SystemTableTd className="whitespace-nowrap text-muted tabular-nums">
+                                                    <span className="inline-flex items-center gap-2.5">
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <Layers size={12} aria-hidden="true"/>
+                                                            {t('adminCommerce.marketplace.projects.activeSubsBadge', {count: project.activeSubscriptionCount ?? 0})}
                                                         </span>
-                                                    </td>
-                                                    <td className="py-2.5 pr-1 pl-3 text-right">
-                                                        <div className="flex items-center justify-end gap-1.5">
-                                                            <Link
-                                                                href={`/admin/marketplace/orders?projectId=${project.id}`}
-                                                                aria-label={t('adminCommerce.marketplace.projects.viewOrdersBtn')}
-                                                                title={t('adminCommerce.marketplace.projects.viewOrdersBtn')}
-                                                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
-                                                            >
-                                                                <ClipboardList size={14} aria-hidden="true"/>
-                                                            </Link>
-                                                            <Button
-                                                                type="button"
-                                                                size="sm"
-                                                                variant="ghost"
-                                                                aria-label={t('adminCommerce.marketplace.projects.inspectBtn')}
-                                                                title={t('adminCommerce.marketplace.projects.inspectBtn')}
-                                                                onClick={() => setSelectedProject(project)}
-                                                                className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                                            >
-                                                                <Eye size={14} aria-hidden="true"/>
-                                                            </Button>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <ClipboardList size={12} aria-hidden="true"/>
+                                                            {t('adminCommerce.marketplace.projects.missionsBadge', {count: project.missionCount ?? 0})}
+                                                        </span>
+                                                    </span>
+                                                </SystemTableTd>
+                                                <SystemTableTd className="whitespace-nowrap">
+                                                    <span className={`rounded-badge px-2 py-0.5 text-[0.7188rem] font-semibold ${
+                                                        project.status === 'ACTIVE' ? 'bg-slate-100 text-on-surface' : 'bg-amber-100 text-amber-800'
+                                                    }`}>
+                                                        {project.status === 'ACTIVE'
+                                                            ? t('adminCommerce.marketplace.projects.statusActive')
+                                                            : t('adminCommerce.marketplace.projects.statusArchived')}
+                                                    </span>
+                                                </SystemTableTd>
+                                                <SystemTableTd align="right">
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        <Link
+                                                            href={`/admin/marketplace/orders?projectId=${project.id}`}
+                                                            aria-label={t('adminCommerce.marketplace.projects.viewOrdersBtn')}
+                                                            title={t('adminCommerce.marketplace.projects.viewOrdersBtn')}
+                                                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
+                                                        >
+                                                            <ClipboardList size={14} aria-hidden="true"/>
+                                                        </Link>
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            aria-label={t('adminCommerce.marketplace.projects.inspectBtn')}
+                                                            title={t('adminCommerce.marketplace.projects.inspectBtn')}
+                                                            onClick={() => setSelectedProject(project)}
+                                                            className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                                                        >
+                                                            <Eye size={14} aria-hidden="true"/>
+                                                        </Button>
+                                                    </div>
+                                                </SystemTableTd>
+                                            </SystemTableRow>
+                                        );
+                                    })}
+                                </SystemTableBody>
+                            </SystemTable>
                             <MarketplacePagination
                                 page={page}
                                 size={20}

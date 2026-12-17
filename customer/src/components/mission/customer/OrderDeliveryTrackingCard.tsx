@@ -141,7 +141,7 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                     <dl className={`m-0 grid gap-2 tabular-nums sm:gap-2.5 ${showEta ? 'grid-cols-3' : 'grid-cols-2'}`}>
                         {showEta && (
                             <div className="rounded-control border border-slate-200 bg-white p-2.5">
-                                <dt className="flex items-center gap-1 text-[11px] leading-tight text-slate-500 sm:text-xs">
+                                <dt className="flex items-center gap-1 text-[0.6875rem] leading-tight text-slate-500 sm:text-xs">
                                     <Clock3 size={13} className="shrink-0 text-primary" aria-hidden="true"/>
                                     <span className="line-clamp-2">{t('marketplaceShop.trackingEta')}</span>
                                 </dt>
@@ -151,7 +151,7 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                             </div>
                         )}
                         <div className="rounded-control border border-slate-200 bg-white p-2.5">
-                            <dt className="flex items-center gap-1 text-[11px] leading-tight text-slate-500 sm:text-xs">
+                            <dt className="flex items-center gap-1 text-[0.6875rem] leading-tight text-slate-500 sm:text-xs">
                                 <Battery size={13} className="shrink-0 text-slate-700" aria-hidden="true"/>
                                 <span className="line-clamp-2">{t('marketplaceShop.trackingBattery')}</span>
                             </dt>
@@ -160,7 +160,7 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                             </dd>
                         </div>
                         <div className="rounded-control border border-slate-200 bg-white p-2.5">
-                            <dt className="flex items-center gap-1 text-[11px] leading-tight text-slate-500 sm:text-xs">
+                            <dt className="flex items-center gap-1 text-[0.6875rem] leading-tight text-slate-500 sm:text-xs">
                                 <Radio size={13} className="shrink-0 text-slate-700" aria-hidden="true"/>
                                 <span className="line-clamp-2">{t('marketplaceShop.trackingLink')}</span>
                             </dt>

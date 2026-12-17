@@ -818,6 +818,9 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         if (trimmed == null) {
             return null;
         }
+        if (trimmed.matches("^/api/v1/public/marketplace/covers/\\d+$")) {
+            return trimmed;
+        }
         try {
             URI uri = new URI(trimmed);
             String scheme = uri.getScheme();

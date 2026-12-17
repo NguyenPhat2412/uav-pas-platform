@@ -99,7 +99,7 @@ export function MissionScheduleWeatherCard({
             {recommendedWindows.length > 0 && (
                 <View style={styles.windowsSection}>
                     <View style={styles.windowsHeader}>
-                        <CloudSun size={15} color={colors.slateDark}/>
+                        <CloudSun size={15} color={colors.slateDark} strokeWidth={1.5}/>
                         <AppText variant="small" style={styles.dateLabel}>
                             {t('mobile.missions.safeWindowsTitle')}
                         </AppText>

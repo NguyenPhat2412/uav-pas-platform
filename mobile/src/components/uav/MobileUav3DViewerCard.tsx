@@ -87,7 +87,7 @@ export function MobileUav3DViewerCard({
                     onPress={() => setExploded(prev => !prev)}
                     accessibilityRole="button"
                     style={[styles.modeBtn, exploded && styles.modeBtnActive]}>
-                    <Layers size={14} color={exploded ? colors.white : colors.slateDark}/>
+                    <Layers size={14} color={exploded ? colors.white : colors.slateDark} strokeWidth={1.5}/>
                     <AppText variant="caption" style={exploded ? styles.modeTextActive : styles.modeText}>
                         Tách bộ phận
                     </AppText>
@@ -96,7 +96,7 @@ export function MobileUav3DViewerCard({
                     onPress={() => setXray(prev => !prev)}
                     accessibilityRole="button"
                     style={[styles.modeBtn, xray && styles.modeBtnActive]}>
-                    <Eye size={14} color={xray ? colors.white : colors.slateDark}/>
+                    <Eye size={14} color={xray ? colors.white : colors.slateDark} strokeWidth={1.5}/>
                     <AppText variant="caption" style={xray ? styles.modeTextActive : styles.modeText}>
                         Xem bên trong
                     </AppText>
@@ -167,18 +167,18 @@ export function MobileUav3DViewerCard({
                             rx={8}
                             fill={xray ? colors.surface : colors.slateDark}
                             stroke={colors.primary}
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                         />
                         {/* Dual GNSS Antennas (rises in Exploded mode) */}
-                        <Line x1={130} y1={68 - spread} x2={130} y2={46 - spread} stroke={colors.primary} strokeWidth={2.5}/>
-                        <Line x1={150} y1={68 - spread} x2={150} y2={46 - spread} stroke={colors.primary} strokeWidth={2.5}/>
+                        <Line x1={130} y1={68 - spread} x2={130} y2={46 - spread} stroke={colors.primary} strokeWidth={1.5}/>
+                        <Line x1={150} y1={68 - spread} x2={150} y2={46 - spread} stroke={colors.primary} strokeWidth={1.5}/>
                         <Circle cx={130} cy={44 - spread} r={4} fill={colors.primary}/>
                         <Circle cx={150} cy={44 - spread} r={4} fill={colors.primary}/>
 
                         {/* Gimbal Turret & Landing Skids (lowers in Exploded mode) */}
                         <Circle cx={140} cy={114 + spread} r={10} fill={colors.primary} stroke={colors.white} strokeWidth={1.5}/>
-                        <Line x1={108} y1={102 + spread} x2={98} y2={132 + spread} stroke={colors.slate} strokeWidth={2.5}/>
-                        <Line x1={172} y1={102 + spread} x2={182} y2={132 + spread} stroke={colors.slate} strokeWidth={2.5}/>
+                        <Line x1={108} y1={102 + spread} x2={98} y2={132 + spread} stroke={colors.slate} strokeWidth={1.5}/>
+                        <Line x1={172} y1={102 + spread} x2={182} y2={132 + spread} stroke={colors.slate} strokeWidth={1.5}/>
                     </G>
 
                     {/* Interactive Component Hotspot Dots */}
@@ -192,7 +192,7 @@ export function MobileUav3DViewerCard({
                                 r={active ? 7 : 5}
                                 fill={active ? colors.primary : colors.warning}
                                 stroke={colors.white}
-                                strokeWidth={2}
+                                strokeWidth={1.5}
                                 onPress={() => setSelectedHotspot(spot)}
                             />
                         );
@@ -229,9 +229,9 @@ export function MobileUav3DViewerCard({
 
             <View style={styles.specBox}>
                 <View style={styles.specHeader}>
-                    <ShieldCheck size={16} color={colors.primary}/>
+                    <ShieldCheck size={16} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.specTitle}>{selectedHotspot.label}</AppText>
-                    <Zap size={14} color={colors.warning}/>
+                    <Zap size={14} color={colors.warning} strokeWidth={1.5}/>
                 </View>
                 <AppText variant="caption">{selectedHotspot.detail}</AppText>
             </View>
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
         borderColor: colors.primary,
     },
     modeText: {color: colors.slateDark, fontWeight: '600'},
-    modeTextActive: {color: colors.white, fontWeight: '700'},
+    modeTextActive: {color: colors.white, fontWeight: '600'},
     viewport: {
         borderRadius: radius.control,
         borderWidth: 1,
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     },
     specTitle: {
         flex: 1,
-        fontWeight: '700',
+        fontWeight: '600',
         color: colors.text,
     },
 });

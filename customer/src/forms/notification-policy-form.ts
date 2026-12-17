@@ -112,11 +112,11 @@ export function resolveNotificationPortalHref(
     }
 
     if (area === 'operations') {
-        if (ref === 'SAR') return '/operations/sar-cockpit';
+        if (ref === 'SAR') return '/operations/overview';
         if (ref === 'MISSION' || ref === 'PERMIT') {
             return id ? `/operations/missions/${id}` : '/operations/assigned-missions';
         }
-        if (ref === 'AIRSPACE') return '/operations/sar-cockpit';
+        if (ref === 'AIRSPACE') return '/operations/overview';
         if (ref === 'MAINTENANCE' || ref === 'REPAIR') return '/operations/maintenance';
         if (ref === 'LISTING') return '/operations/provider/listings';
         if (ref === 'PAYOUT' || ref === 'ESCROW') return '/operations/provider/wallet';

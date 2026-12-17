@@ -68,15 +68,15 @@ export function OperationsMissionHandoverSection({
                 : t('opsMissions.detail.outcome.billingNone');
 
     return (
-        <div className="grid grid-cols-1 gap-px border border-slate-200 bg-slate-200 [&>*]:border-0 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-            <div className="grid gap-5">
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <div className="grid gap-4">
                 <Card className="min-w-0" id="resources">
-                    <CardHeader className="px-5 py-4 md:px-6 md:py-5">
-                        <CardTitle className="text-lg font-bold text-foreground">
+                    <CardHeader>
+                        <CardTitle>
                             {t('opsMissions.detail.assigned.title')}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-5 md:p-6">
+                    <CardContent>
                         <dl className="m-0 grid gap-4">
                             <HandoverInfo label={t('opsMissions.detail.resources.station')} value={stationValue} />
                             <HandoverInfo label="UAV" value={uavValue} />
@@ -99,12 +99,12 @@ export function OperationsMissionHandoverSection({
 
                 {(mission.status === 'FAILED' || mission.status === 'COMPLETED') && (
                     <Card className="min-w-0" role="region" aria-labelledby="mission-outcome-title">
-                        <CardHeader className="px-5 py-4 md:px-6 md:py-5">
-                            <CardTitle id="mission-outcome-title" className="text-lg font-bold text-foreground">
+                        <CardHeader>
+                            <CardTitle id="mission-outcome-title">
                                 {t('opsMissions.detail.outcome.title')}
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="p-5 md:p-6">
+                        <CardContent>
                             <dl className="m-0 grid gap-4">
                                 {mission.status === 'FAILED' ? (
                                     <>
@@ -146,12 +146,12 @@ export function OperationsMissionHandoverSection({
             </div>
 
             <Card className="min-w-0" id="timeline">
-                <CardHeader className="px-5 py-4 md:px-6 md:py-5">
-                    <CardTitle className="text-lg font-bold text-foreground">
+                <CardHeader>
+                    <CardTitle>
                         {t('opsMissions.detail.timeline.title')}
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="p-5 md:p-6">
+                <CardContent>
                     {readTimeline ? (
                         <MissionTimeline events={events} showActor />
                     ) : (

@@ -44,82 +44,73 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
     const meta = PORTAL_META[portal];
 
     return (
-        <div className="bg-card">
-            <div className="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-                {embedded ? (
-                    <p className="text-sm text-muted">Danh mục khóa học như {meta.audience} nhìn thấy.</p>
-                ) : (
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{meta.title}</h1>
-                        {courses.length > 0 && (
-                            <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-medium text-muted">
-                                Đã hoàn thành <strong className="text-foreground">{completed}/{courses.length}</strong> khóa
-                            </span>
-                        )}
-                    </div>
-                )}
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative w-full sm:w-64">
-                        <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            type="search"
-                            value={search}
-                            onChange={event => setSearch(event.target.value)}
-                            placeholder="Tìm khóa học"
-                            aria-label="Tìm khóa học"
-                            className="h-9 border-0 bg-slate-900/[0.04] pr-8 pl-8 text-xs hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
-                        />
-                        {search && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setSearch('')}
-                                aria-label="Xóa từ khóa"
-                                className="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2 px-0"
-                            >
-                                <X className="h-3.5 w-3.5" />
-                            </Button>
-                        )}
-                    </div>
-                    <FilterSelect label="Chủ đề" value={category} onChange={setCategory} options={categoryOptions} />
+        <div className="space-y-4 bg-transparent">
+            <div className="flex flex-wrap items-center gap-2 bg-transparent">
+                <div className="relative min-w-[12.5rem] max-w-sm flex-1">
+                    <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <Input
+                        type="search"
+                        value={search}
+                        onChange={event => setSearch(event.target.value)}
+                        placeholder="Tìm khóa học"
+                        aria-label="Tìm khóa học"
+                        className="h-9 border-0 bg-slate-900/[0.04] pr-8 pl-8 text-xs hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
+                    />
+                    {search && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSearch('')}
+                            aria-label="Xóa từ khóa"
+                            className="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2 px-0"
+                        >
+                            <X className="h-3.5 w-3.5" />
+                        </Button>
+                    )}
                 </div>
+                <FilterSelect label="Chủ đề" value={category} onChange={setCategory} options={categoryOptions} />
+                {embedded ? (
+                    <p className="m-0 ml-auto text-xs text-muted">Danh mục khóa học như {meta.audience} nhìn thấy.</p>
+                ) : courses.length > 0 ? (
+                    <span className="ml-auto rounded-badge border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted">
+                        Đã hoàn thành <strong className="text-foreground">{completed}/{courses.length}</strong> khóa
+                    </span>
+                ) : null}
             </div>
 
-            <div className="p-5">
-                {query.error ? (
-                    <ErrorNotice error={query.error} />
-                ) : query.isPending ? (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" role="status" aria-label="Đang tải khóa học">
-                        {[0, 1, 2, 3].map(index => (
-                            <div key={index} className="overflow-hidden rounded-panel border border-border">
-                                <div className="aspect-video animate-pulse bg-surface-variant" />
-                                <div className="space-y-2 p-3">
-                                    <div className="h-4 w-3/4 animate-pulse rounded-badge bg-surface-variant" />
-                                    <div className="h-3 w-1/2 animate-pulse rounded-badge bg-surface-variant" />
-                                </div>
+            {query.error ? (
+                <ErrorNotice error={query.error} />
+            ) : query.isPending ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" role="status" aria-label="Đang tải khóa học">
+                    {[0, 1, 2, 3].map(index => (
+                        <div key={index} className="overflow-hidden rounded-panel border border-border bg-card">
+                            <div className="aspect-video animate-pulse bg-[#fafafa]" />
+                            <div className="space-y-2 p-3">
+                                <div className="h-4 w-3/4 animate-pulse rounded-badge bg-slate-200/70" />
+                                <div className="h-3 w-1/2 animate-pulse rounded-badge bg-slate-200/70" />
                             </div>
-                        ))}
-                    </div>
-                ) : visible.length === 0 ? (
-                    <div className="flex flex-col items-center gap-1 py-14 text-center">
-                        <p className="text-sm font-semibold text-foreground">
-                            {courses.length === 0 ? 'Chưa có khóa học' : 'Không có khóa học phù hợp'}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                            {courses.length === 0 ? 'Khóa học mới sẽ hiện ở đây.' : 'Thử bỏ bộ lọc hoặc đổi từ khóa.'}
-                        </p>
-                    </div>
-                ) : (
-                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                        {visible.map(course => (
-                            <li key={course.id}>
-                                <CourseCard course={course} href={courseHref(course.slug)} portal={portal} manage={manage} />
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : visible.length === 0 ? (
+                <div className="flex flex-col items-center gap-1 rounded-panel border border-border bg-card py-14 text-center">
+                    <p className="text-sm font-semibold text-foreground">
+                        {courses.length === 0 ? 'Chưa có khóa học' : 'Không có khóa học phù hợp'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                        {courses.length === 0 ? 'Khóa học mới sẽ hiện ở đây.' : 'Thử bỏ bộ lọc hoặc đổi từ khóa.'}
+                    </p>
+                </div>
+            ) : (
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                    {visible.map(course => (
+                        <li key={course.id}>
+                            <CourseCard course={course} href={courseHref(course.slug)} portal={portal} manage={manage} />
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }
@@ -132,21 +123,21 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
     return (
         <Link
             href={href}
-            className="group flex h-full flex-col overflow-hidden rounded-panel border border-border bg-card transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/40"
+            className="group flex h-full flex-col overflow-hidden rounded-panel border border-border bg-card transition-colors hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/40"
         >
-            <div className="relative aspect-video overflow-hidden border-b border-border bg-surface-variant">
+            <div className="relative aspect-video overflow-hidden border-b border-border bg-[#fafafa]">
                 {course.coverUrl ? (
                     // Signed storage URLs change on every request, so next/image optimisation would not help.
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={course.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                 ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500">
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#fafafa] text-slate-500">
                         <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
-                        <span className="px-4 text-center text-[11px] font-medium">{trainingCategoryLabel(portal, course.category)}</span>
+                        <span className="px-4 text-center text-[0.6875rem] font-medium">{trainingCategoryLabel(portal, course.category)}</span>
                     </div>
                 )}
                 {course.isMandatory && (
-                    <Badge className="absolute top-2 left-2 bg-card/95 text-foreground shadow-sm">
+                    <Badge className="absolute top-2 left-2 border border-border bg-card text-foreground">
                         Bắt buộc
                     </Badge>
                 )}
@@ -155,7 +146,7 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
                 <h2 className="line-clamp-2 text-sm leading-snug font-semibold text-foreground">{course.title}</h2>
                 {course.summary && <p className="line-clamp-1 text-xs text-muted">{course.summary}</p>}
                 {!empty && (
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[0.6875rem] text-muted-foreground">
                         {course.lessonCount} bài · {course.estimatedMinutes} phút
                         {(course.documentCount ?? 0) > 0 && ` · ${course.documentCount} tài liệu`}
                     </p>
@@ -173,7 +164,7 @@ function EmptyCourseNote({manage}: {manage: boolean}) {
     return (
         <div className="space-y-0.5">
             <Badge>Chưa có bài học</Badge>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[0.6875rem] text-muted-foreground">
                 {manage ? 'Thêm video, PDF hoặc tài liệu trong Đào tạo (mục Bài học của khóa).' : 'Nội dung sẽ sớm được cập nhật.'}
             </p>
         </div>
@@ -185,10 +176,10 @@ function CourseProgress({cta, percent}: {cta: CourseCallToAction; percent: numbe
         <>
             {cta === 'continue' && (
                 <div className="mb-2 flex items-center gap-2">
-                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-variant" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ">
+                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200/80" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ">
                         <div className="h-full bg-slate-700" style={{width: `${percent}%`}} />
                     </div>
-                    <span className="text-[11px] font-medium text-muted">{percent}%</span>
+                    <span className="text-[0.6875rem] font-medium text-muted">{percent}%</span>
                 </div>
             )}
             {cta === 'done' ? (

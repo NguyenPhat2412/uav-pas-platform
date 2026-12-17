@@ -192,19 +192,19 @@ export function TrendChart({
                             key={`${label}-${i}`}
                             onMouseEnter={() => setHover(i)}
                             className={cn(
-                                'group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end rounded-t-[4px] transition-colors',
+                                'group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end rounded-t-[0.25rem] transition-colors',
                                 hover === i ? 'bg-rose-100/70' : 'hover:bg-rose-50/70',
                             )}
                         >
-                            <div className="flex h-full w-full max-w-[28px] flex-col items-center justify-end rounded-t-[4px] bg-rose-50/50 px-0.5">
+                            <div className="flex h-full w-full max-w-[1.75rem] flex-col items-center justify-end rounded-t-[0.25rem] bg-rose-50/50 px-0.5">
                                 {total > 0 ? (
-                                    <div className="flex h-full w-full flex-col-reverse items-stretch justify-start overflow-hidden rounded-t-[3px]">
+                                    <div className="flex h-full w-full flex-col-reverse items-stretch justify-start overflow-hidden rounded-t-[0.1875rem]">
                                         {activeSegments.map((seg, segIdx) => (
                                             <span
                                                 key={seg.key}
                                                 className={cn(
                                                     'block w-full transition-opacity',
-                                                    segIdx === activeSegments.length - 1 && 'rounded-t-[3px]',
+                                                    segIdx === activeSegments.length - 1 && 'rounded-t-[0.1875rem]',
                                                     segIdx > 0 && 'border-b border-white/60',
                                                 )}
                                                 style={{

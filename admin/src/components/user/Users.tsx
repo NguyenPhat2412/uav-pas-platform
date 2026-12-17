@@ -11,7 +11,22 @@ import {type User, type UserRole, type UserStatus} from '@/types/admin';
 import {useAuth} from '@/providers/AuthContext';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {EmptyState, ErrorNotice, PermissionGate, QueryState} from '@/components/data/WorkspaceState';
-import {Alert, Badge, Button, Card, CardContent, FormField, PasswordInput, StatusBadge} from '@/components/ui';
+import {
+    Alert,
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    FormField,
+    PasswordInput,
+    StatusBadge,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {Metadata} from '@/components/data/Drawer';
 import {Pagination} from '@/components/data/Pagination';
 import {PermissionEditor} from '@/components/access/PermissionEditor';
@@ -45,7 +60,7 @@ export function UserAvatar({user, size = 36}: { user: Pick<User, 'username' | 'f
     const hue = avatarHue(user.username);
     return (
         <span
-            className="inline-flex flex-none items-center justify-center overflow-hidden rounded-full text-[13px] font-bold"
+            className="inline-flex flex-none items-center justify-center overflow-hidden rounded-full text-[0.8125rem] font-bold"
             aria-hidden="true"
             style={{width: size, height: size, background: `hsl(${hue} 70% 94%)`, color: `hsl(${hue} 55% 32%)`}}
         >
@@ -130,65 +145,65 @@ export function Users({onSelect}: { onSelect?: (user: User) => void }) {
                     </div>
                 )}
                 <QueryState query={query}>
-                    {query.data?.content.length ? (
-                        <div className="max-h-[640px] overflow-auto" tabIndex={0} aria-label={t('admin.users.table')}>
-                            <table className="w-full border-separate border-spacing-0 bg-transparent text-sm">
-                                <thead>
-                                <tr>
-                                    {manage && (
-                                        <th className="sticky top-0 z-10 w-8 border-y border-border bg-background px-2 py-3 text-center">
-                                            <input type="checkbox" checked={allSelected} aria-label={t('admin.users.bulk.selectPage')} onChange={() => setSelected(allSelected ? new Set() : new Set(pageIds))}/>
-                                        </th>
-                                    )}
-                                    {['user', 'email', 'role', 'status', 'created', 'actions'].map(col => (
-                                        <th key={col} className="sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-2.5 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">
-                                            {t(`admin.users.col.${col}`)}
-                                        </th>
-                                    ))}
-                                </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border/70">
-                                {query.data.content.map(u => (
-                                    <tr key={u.id} className={cn('transition-colors hover:bg-slate-900/[0.03]', selected.has(u.id) && 'bg-red-50/50')}>
-                                        {manage && (
-                                            <td className="w-8 px-2 py-2.5 text-center align-middle">
-                                                {u.id !== me?.id && <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggle(u.id)} aria-label={t('admin.users.bulk.selectRow', {name: u.username})}/>}
-                                            </td>
-                                        )}
-                                        <td data-label={t('admin.users.col.user')} className="max-w-[185px] px-2.5 py-2.5 align-middle text-foreground">
-                                            <div className="flex items-center gap-2">
-                                                <UserAvatar user={u} size={30}/>
-                                                <div className="flex min-w-0 flex-col">
-                                                    <strong className="truncate font-semibold text-foreground">{u.fullName || u.username}</strong>
-                                                    <span className="mt-0.5 block truncate text-xs text-muted">@{u.username}</span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td data-label={t('admin.users.col.email')} className="max-w-[155px] truncate px-2.5 py-2.5 align-middle text-xs text-foreground" title={u.email}>{u.email}</td>
-                                        <td data-label={t('admin.users.col.role')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-foreground">
-                                            <Badge variant={roleBadgeVariants[u.role] ?? 'default'}>{displayLabel(u.role)}</Badge>
-                                        </td>
-                                        <td data-label={t('admin.users.col.status')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-foreground">
-                                            <div className="flex flex-wrap gap-1">
-                                                {!u.locked && <StatusBadge status={u.status}/>}
-                                                {u.locked && <Badge variant="error" icon={<Lock size={11} aria-hidden="true"/>}>{t('admin.users.lockedBadge')}</Badge>}
-                                            </div>
-                                        </td>
-                                        <td data-label={t('admin.users.col.created')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-xs text-foreground tabular-nums">{formatDate(u.createdAt)}</td>
-                                        <td data-label={t('admin.users.col.actions')} className="whitespace-nowrap px-2.5 py-2.5 align-middle text-foreground">
-                                            {onSelect
-                                                ? <Button size="sm" variant="outline" onClick={() => onSelect(u)}>{t('admin.users.select')}</Button>
-                                                : <Link className="text-xs font-semibold text-primary hover:underline" href={`/admin/users/${toUserSlug(u)}`}>{t('admin.users.details')}</Link>}
-                                        </td>
-                                    </tr>
+                    <SystemTable
+                        label={t('admin.users.table')}
+                        tabIndex={0}
+                        maxHeightClass="max-h-[40rem]"
+                        isEmpty={!query.data?.content.length}
+                        empty={<EmptyState title={t('admin.users.emptyTitle')} detail={status || keyword || role ? t('admin.users.emptyDetail') : undefined}/>}
+                        footer={query.data ? <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/> : undefined}
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                {manage && (
+                                    <SystemTableTh align="center" className="w-8 px-2">
+                                        <input type="checkbox" checked={allSelected} aria-label={t('admin.users.bulk.selectPage')} onChange={() => setSelected(allSelected ? new Set() : new Set(pageIds))}/>
+                                    </SystemTableTh>
+                                )}
+                                {['user', 'email', 'role', 'status', 'created', 'actions'].map(col => (
+                                    <SystemTableTh key={col}>
+                                        {t(`admin.users.col.${col}`)}
+                                    </SystemTableTh>
                                 ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <EmptyState title={t('admin.users.emptyTitle')} detail={status || keyword || role ? t('admin.users.emptyDetail') : undefined}/>
-                    )}
-                    {query.data && <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>}
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {(query.data?.content ?? []).map(u => (
+                                <SystemTableRow key={u.id} className={cn(selected.has(u.id) && 'bg-red-50/50')}>
+                                    {manage && (
+                                        <SystemTableTd align="center" className="w-8 px-2">
+                                            {u.id !== me?.id && <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggle(u.id)} aria-label={t('admin.users.bulk.selectRow', {name: u.username})}/>}
+                                        </SystemTableTd>
+                                    )}
+                                    <SystemTableTd data-label={t('admin.users.col.user')} className="max-w-[11.5625rem] text-foreground">
+                                        <div className="flex items-center gap-2">
+                                            <UserAvatar user={u} size={30}/>
+                                            <div className="flex min-w-0 flex-col">
+                                                <strong className="truncate font-semibold text-foreground">{u.fullName || u.username}</strong>
+                                                <span className="mt-0.5 block truncate text-xs text-muted">@{u.username}</span>
+                                            </div>
+                                        </div>
+                                    </SystemTableTd>
+                                    <SystemTableTd data-label={t('admin.users.col.email')} className="max-w-[9.6875rem] truncate text-foreground" title={u.email}>{u.email}</SystemTableTd>
+                                    <SystemTableTd data-label={t('admin.users.col.role')} className="whitespace-nowrap text-foreground">
+                                        <Badge variant={roleBadgeVariants[u.role] ?? 'default'}>{displayLabel(u.role)}</Badge>
+                                    </SystemTableTd>
+                                    <SystemTableTd data-label={t('admin.users.col.status')} className="whitespace-nowrap text-foreground">
+                                        <div className="flex flex-wrap gap-1">
+                                            {!u.locked && <StatusBadge status={u.status}/>}
+                                            {u.locked && <Badge variant="error" icon={<Lock size={11} aria-hidden="true"/>}>{t('admin.users.lockedBadge')}</Badge>}
+                                        </div>
+                                    </SystemTableTd>
+                                    <SystemTableTd data-label={t('admin.users.col.created')} className="whitespace-nowrap text-foreground tabular-nums">{formatDate(u.createdAt)}</SystemTableTd>
+                                    <SystemTableTd data-label={t('admin.users.col.actions')} className="whitespace-nowrap text-foreground">
+                                        {onSelect
+                                            ? <Button size="sm" variant="outline" onClick={() => onSelect(u)}>{t('admin.users.select')}</Button>
+                                            : <Link className="text-xs font-semibold text-primary hover:underline" href={`/admin/users/${toUserSlug(u)}`}>{t('admin.users.details')}</Link>}
+                                    </SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
                 </QueryState>
             </div>
             {creating && <UserFormDrawer onClose={() => setCreating(false)} onCreated={name => { setCreating(false); setNotice(t('admin.users.create.done', {name})); }}/>}
@@ -256,7 +271,7 @@ function PasswordReset({user}: { user: User }) {
             <CardContent className="space-y-3">
                 <h2 className="font-semibold text-foreground">{t('admin.users.reset.title')}</h2>
                 <form noValidate className="flex flex-wrap items-end gap-3" onSubmit={e => void submit(e)}>
-                    <FormField id="admin-reset-password" label={t('admin.users.reset.newPassword')} required className="w-auto min-w-[240px] max-w-sm flex-1">
+                    <FormField id="admin-reset-password" label={t('admin.users.reset.newPassword')} required className="w-auto min-w-[15rem] max-w-sm flex-1">
                         <PasswordInput id="admin-reset-password" required aria-required autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className="text-sm"/>
                     </FormField>
                     <Button type="submit" variant="outline" isLoading={resetPassword.isPending} disabled={!canSubmitAdminPasswordReset(password)} className="h-12">

@@ -137,9 +137,9 @@ export function PreflightSafetyCard({
 
             <View style={[styles.gateBanner, gate.allowed ? styles.gateReady : styles.gateBlocked]}>
                 {gate.allowed ? (
-                    <CheckCircle2 size={18} color={colors.slateDark}/>
+                    <CheckCircle2 size={18} color={colors.slateDark} strokeWidth={1.5}/>
                 ) : (
-                    <ShieldAlert size={18} color={colors.warning}/>
+                    <ShieldAlert size={18} color={colors.warning} strokeWidth={1.5}/>
                 )}
                 <AppText variant="small" style={styles.flex}>
                     {gate.allowed

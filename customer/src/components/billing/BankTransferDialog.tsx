@@ -73,11 +73,11 @@ export function BankTransferDialog({
                 aria-modal="true"
                 aria-labelledby="bank-transfer-title"
                 tabIndex={-1}
-                className="flex max-h-[calc(100dvh-24px)] w-full max-w-[820px] flex-col overflow-hidden rounded-dialog bg-card text-card-foreground shadow-2xl"
+                className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[51.25rem] flex-col overflow-hidden rounded-dialog bg-card text-card-foreground shadow-2xl"
             >
                 <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <h2 id="bank-transfer-title" className="m-0 flex items-center gap-2 text-base font-extrabold text-slate-900">
+                        <h2 id="bank-transfer-title" className="m-0 flex items-center gap-2 text-base font-semibold text-slate-900">
                             <Landmark size={18} className="shrink-0 text-primary" aria-hidden="true" />
                             <span className="truncate">{t('payment.title')}</span>
                         </h2>
@@ -104,7 +104,7 @@ export function BankTransferDialog({
                 {unconfigured ? (
                     <BankTransferUnconfiguredState invoiceId={invoiceId} invoice={invoice} onClose={onClose} />
                 ) : query.isPending ? (
-                    <div className="grid gap-0 md:grid-cols-[260px_minmax(0,1fr)]">
+                    <div className="grid gap-0 md:grid-cols-[16.25rem_minmax(0,1fr)]">
                         <Spinner size="sm" label={t('payment.loading')} className="sr-only" />
                         <div className="flex flex-col items-center justify-center gap-3 border-b border-border bg-slate-50 p-5 md:border-b-0 md:border-r">
                             <div className="h-48 w-48 animate-pulse rounded-card bg-slate-200" />

@@ -20,7 +20,7 @@ export function ContactDirectChannels() {
 
     return (
         <div className="space-y-3 border-t border-white/15 pt-5 text-xs">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">
                 Kênh liên hệ nhanh
             </span>
 
@@ -37,7 +37,7 @@ export function ContactDirectChannels() {
                                 <ZaloBrandIcon className="h-4 w-4" />
                             </span>
                             <span className="min-w-0">
-                                <span className="block text-[10px] font-semibold text-slate-300">Zalo trực tuyến</span>
+                                <span className="block text-[0.625rem] font-semibold text-slate-300">Zalo trực tuyến</span>
                                 <span className="block truncate text-xs font-extrabold tabular-nums">{zaloDisplay}</span>
                             </span>
                         </span>
@@ -54,7 +54,7 @@ export function ContactDirectChannels() {
                         <MessageCircleMore className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                        <span className="block text-[10px] font-semibold text-rose-200">Chat trực tiếp</span>
+                        <span className="block text-[0.625rem] font-semibold text-rose-200">Chat trực tiếp</span>
                         <span className="block truncate text-xs font-extrabold">Nhắn Admin ngay</span>
                     </span>
                 </button>
@@ -68,7 +68,7 @@ export function ContactDirectChannels() {
                             <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                            <span className="block text-[10px] font-semibold text-slate-300">Hotline điều phối</span>
+                            <span className="block text-[0.625rem] font-semibold text-slate-300">Hotline điều phối</span>
                             <span className="block truncate text-xs font-extrabold tabular-nums">{hotlineDisplay}</span>
                         </span>
                     </a>
@@ -83,7 +83,7 @@ export function ContactDirectChannels() {
                             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                            <span className="block text-[10px] font-semibold text-slate-300">Email hỗ trợ</span>
+                            <span className="block text-[0.625rem] font-semibold text-slate-300">Email hỗ trợ</span>
                             <span className="block truncate text-xs font-extrabold">{email}</span>
                         </span>
                     </a>

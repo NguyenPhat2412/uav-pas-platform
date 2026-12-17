@@ -38,7 +38,7 @@ function StarRow({
                                 size={18}
                                 color={active ? colors.primary : colors.inputBorder}
                                 fill={active ? colors.primary : 'transparent'}
-                            />
+                             strokeWidth={1.5}/>
                         </Pressable>
                     );
                 })}

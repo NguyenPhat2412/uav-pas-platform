@@ -66,7 +66,7 @@ export function AirspaceDraftFooter({
                             className="h-6 border-0 bg-transparent p-0 accent-slate-900 focus:outline-none"
                         />
                     </div>
-                    <span className="w-14 text-right font-mono text-[11px] tabular-nums">
+                    <span className="w-14 text-right font-mono text-[0.6875rem] tabular-nums">
                         {draft.radiusMeters || 0} m
                     </span>
                 </div>

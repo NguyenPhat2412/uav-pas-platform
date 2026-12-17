@@ -189,6 +189,7 @@ vi.mock('@/hooks/useMarketplace', () => ({
         updateListing: {mutateAsync: mocks.mutateAsync, isPending: false},
         togglePause: {mutateAsync: mocks.mutateAsync, mutate: mocks.mutate, isPending: false},
     }),
+    useUploadListingCover: () => ({mutateAsync: mocks.mutateAsync, isPending: false}),
     useProviderOrders: () => mocks.ordersQuery,
     useOpenRfqMissions: () => mocks.rfqQuery,
     useMySubmittedBids: () => mocks.bidsQuery,

@@ -446,12 +446,20 @@ class BatchAMediaExamCoverageTest {
         provider.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
         when(providerProfiles.findById(5L)).thenReturn(Optional.of(provider));
 
-        // PROVIDER_DOCUMENT write: owner active -> ok; non-owner -> denied; suspended -> denied
+        // PROVIDER_DOCUMENT & MARKETPLACE_LISTING_COVER write: owner active -> ok; non-owner ->
+        // denied; suspended -> denied
         service.requireLink("PROVIDER_DOCUMENT", "5", "owner", true);
+        service.requireLink("MARKETPLACE_LISTING_COVER", "5", "owner", true);
         assertThatThrownBy(() -> service.requireLink("PROVIDER_DOCUMENT", "5", "other", true))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(
+                        () -> service.requireLink("MARKETPLACE_LISTING_COVER", "5", "other", true))
                 .isInstanceOf(AccessDeniedException.class);
         provider.setVerificationStatus(ProviderVerificationStatus.SUSPENDED);
         assertThatThrownBy(() -> service.requireLink("PROVIDER_DOCUMENT", "5", "owner", true))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(
+                        () -> service.requireLink("MARKETPLACE_LISTING_COVER", "5", "owner", true))
                 .isInstanceOf(AccessDeniedException.class);
         provider.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
 
@@ -563,10 +571,12 @@ class BatchAMediaExamCoverageTest {
         IProviderDocumentDao documents = mock(IProviderDocumentDao.class);
         IMediaAssetDao mediaAssets = mock(IMediaAssetDao.class);
         MediaService mediaService = mock(MediaService.class);
+        com.uav.platform.service.ObjectStorageService storage =
+                mock(com.uav.platform.service.ObjectStorageService.class);
 
         ProviderDocumentMediaServiceImpl service =
                 new ProviderDocumentMediaServiceImpl(
-                        users, providers, documents, mediaAssets, mediaService);
+                        users, providers, documents, mediaAssets, mediaService, storage);
 
         // Missing user -> unauthorized
         when(users.findByUsername("ghost")).thenReturn(Optional.empty());

@@ -130,7 +130,7 @@ export function FleetUavCard({
                         <AppText variant="caption" style={styles.code}>{uav.activeMission.code}</AppText>
                         <AppText variant="small" numberOfLines={1}>{uav.activeMission.title}</AppText>
                     </View>
-                    <ChevronRight size={16} color={colors.primary}/>
+                    <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
         </Card>
@@ -166,11 +166,11 @@ export function FleetStationCard({station}: { station: FleetStation }) {
             {station.status ? <AppText variant="caption">{station.status}</AppText> : null}
             {hasCoords && (
                 <Pressable onPress={openMaps} accessibilityRole="button" style={styles.mapLink}>
-                    <MapPin size={14} color={colors.muted}/>
+                    <MapPin size={14} color={colors.muted} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.flex}>
                         {station.latitude!.toFixed(5)}, {station.longitude!.toFixed(5)}
                     </AppText>
-                    <ExternalLink size={14} color={colors.primary}/>
+                    <ExternalLink size={14} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             )}
         </Card>
@@ -267,9 +267,9 @@ export function RepairOrderCard({
                         accessibilityState={{checked: inspectionPassed}}
                         style={styles.checkRow}>
                         {inspectionPassed ? (
-                            <CheckSquare size={20} color={colors.primary}/>
+                            <CheckSquare size={20} color={colors.primary} strokeWidth={1.5}/>
                         ) : (
-                            <Square size={20} color={colors.slate}/>
+                            <Square size={20} color={colors.slate} strokeWidth={1.5}/>
                         )}
                         <AppText variant="small" style={styles.flex}>
                             {t('mobile.ops.maintenance.inspectionPassedCheck')}
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     selectedCard: {borderColor: colors.primary, borderWidth: 1.5},
     uavBodyTap: {gap: spacing.sm},
     pressed: {opacity: 0.78},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     pills: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     telemetryStrip: {
         flexDirection: 'row',

@@ -1,7 +1,7 @@
 'use client';
 
 import {AlertCircle, CheckCircle2, Landmark, ListChecks} from 'lucide-react';
-import {OptionalMark} from '@/components/ui';
+import {OptionalMark, SystemTable, SystemTableBody, SystemTableRow, SystemTableTd} from '@/components/ui';
 import {ProviderModerationActions} from '@/components/marketplace/ProviderModerationRow';
 import {PROVIDER_MODERATION_ACTIONS} from '@/forms/admin-marketplace-form';
 import type {ProviderVerificationReadiness} from '@/forms/provider-verification-checklist';
@@ -64,38 +64,36 @@ export function ProviderVerifyStep({
                 <h3 className="m-0 text-[0.875rem] font-semibold text-foreground">
                     {t('adminCommerce.marketplace.providers.review.summaryTitle')}
                 </h3>
-                <div className="overflow-hidden rounded-panel border border-border bg-card">
-                    <table className="w-full border-collapse text-left text-[0.8125rem]">
-                        <tbody className="divide-y divide-border/70">
-                            {summaryRows.map(row => (
-                                <tr key={row.key}>
-                                    <td className="px-[0.875rem] py-[0.625rem] font-medium text-foreground">
-                                        <span className="inline-flex items-center gap-[0.5rem]">
-                                            {row.icon}
-                                            <span>{row.label}</span>
-                                        </span>
-                                    </td>
-                                    <td className="px-[0.875rem] py-[0.625rem] text-right whitespace-nowrap">
-                                        <span
-                                            className={`inline-flex items-center gap-[0.375rem] rounded-badge border px-[0.5rem] py-[0.125rem] text-[0.75rem] font-semibold tabular-nums ${
-                                                row.ok
-                                                    ? 'border-slate-900 bg-slate-900 text-white'
-                                                    : 'border-[#ab2523]/30 bg-[#fdf2f2] text-[#ab2523]'
-                                            }`}
-                                        >
-                                            {row.ok ? (
-                                                <CheckCircle2 size={12} aria-hidden="true"/>
-                                            ) : (
-                                                <AlertCircle size={12} aria-hidden="true"/>
-                                            )}
-                                            {row.value}
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                <SystemTable maxHeightClass="">
+                    <SystemTableBody>
+                        {summaryRows.map(row => (
+                            <SystemTableRow key={row.key}>
+                                <SystemTableTd className="font-medium text-foreground">
+                                    <span className="inline-flex items-center gap-[0.5rem]">
+                                        {row.icon}
+                                        <span>{row.label}</span>
+                                    </span>
+                                </SystemTableTd>
+                                <SystemTableTd align="right" className="whitespace-nowrap">
+                                    <span
+                                        className={`inline-flex items-center gap-[0.375rem] rounded-badge border px-[0.5rem] py-[0.125rem] text-[0.75rem] font-semibold tabular-nums ${
+                                            row.ok
+                                                ? 'border-slate-900 bg-slate-900 text-white'
+                                                : 'border-[#ab2523]/30 bg-[#fdf2f2] text-[#ab2523]'
+                                        }`}
+                                    >
+                                        {row.ok ? (
+                                            <CheckCircle2 size={12} aria-hidden="true"/>
+                                        ) : (
+                                            <AlertCircle size={12} aria-hidden="true"/>
+                                        )}
+                                        {row.value}
+                                    </span>
+                                </SystemTableTd>
+                            </SystemTableRow>
+                        ))}
+                    </SystemTableBody>
+                </SystemTable>
 
                 {status !== 'VERIFIED' && (readiness.canVerify ? (
                     <p className="m-0 text-[0.75rem] text-muted">{t('adminCommerce.marketplace.providers.review.readyHint')}</p>

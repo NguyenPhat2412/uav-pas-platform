@@ -70,7 +70,7 @@ export function UsersToolbar({
                             role="tab"
                             aria-selected={active}
                             className={cn(
-                                'h-auto whitespace-nowrap rounded-none border-b-2 px-2.5 pb-2.5 pt-2 text-[13px] hover:bg-transparent',
+                                'h-auto whitespace-nowrap rounded-none border-b-2 px-2.5 pb-2.5 pt-2 text-[0.8125rem] hover:bg-transparent',
                                 active
                                     ? 'border-b-primary font-semibold text-primary'
                                     : 'border-b-transparent font-medium text-muted hover:text-foreground',
@@ -93,7 +93,7 @@ export function UsersToolbar({
                     onSearchSubmit();
                 }}
             >
-                <div className="min-w-[160px] max-w-[320px] flex-1">
+                <div className="min-w-[10rem] max-w-[20rem] flex-1">
                     <Input
                         aria-label={t('admin.users.search')}
                         leftIcon={<Search size={16} aria-hidden="true"/>}
@@ -107,7 +107,7 @@ export function UsersToolbar({
                 <Button type="submit" size="sm" variant="outline">
                     {t('admin.users.searchButton')}
                 </Button>
-                <div className="w-auto min-w-[160px] max-w-[200px]">
+                <div className="w-auto min-w-[10rem] max-w-[12.5rem]">
                     <Select
                         aria-label={t('admin.users.role')}
                         value={role ?? ''}
@@ -146,7 +146,7 @@ export function UsersToolbar({
 
             {manage && selectedCount > 0 && (
                 <div
-                    className="mx-4 mt-3 flex flex-wrap items-center gap-2.5 rounded-panel bg-uav-red-light px-3.5 py-2.5 text-[13px]"
+                    className="mx-4 mt-3 flex flex-wrap items-center gap-2.5 rounded-panel bg-uav-red-light px-3.5 py-2.5 text-[0.8125rem]"
                     role="region"
                     aria-label={t('admin.users.bulk.region')}
                 >

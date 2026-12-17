@@ -349,6 +349,9 @@ export const API_ROUTES = {
         providerDocumentDownloadUrl: (id: string | number) =>
             `/api/v1/marketplace/provider/documents/${id}/download-url`,
         providerListings: '/api/v1/marketplace/provider/listings',
+        providerListingCoverUploadUrl: '/api/v1/marketplace/provider/listings/cover-upload-url',
+        providerListingCoverUploadConfirm: (mediaId: string | number) =>
+            `/api/v1/marketplace/provider/listings/cover-upload/${mediaId}/confirm`,
         providerListingById: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}`,
         providerListingPause: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}/pause`,
         providerFleet: '/api/v1/marketplace/provider/fleet',

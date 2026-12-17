@@ -49,8 +49,12 @@ test('operations src contains zero console.log calls and zero raw Tailwind round
 
 test('operations duplicate alias routes redirect to canonical routes and simulation order route enforces PRO paywall', () => {
     assert.match(
+        read('src/app/(operations)/operations/(portal)/sar-cockpit/page.tsx'),
+        /redirect\(['"]\/operations\/provider\/listings['"]\)/,
+    );
+    assert.match(
         read('src/app/(operations)/operations/(portal)/flight-ops/page.tsx'),
-        /redirect\(['"]\/operations\/sar-cockpit['"]\)/,
+        /redirect\(['"]\/operations\/provider\/listings['"]\)/,
     );
     assert.match(
         read('src/app/(operations)/operations/(portal)/dispatch/page.tsx'),

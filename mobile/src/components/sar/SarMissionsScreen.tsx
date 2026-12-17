@@ -56,11 +56,11 @@ function SarMissionCard({item, onPress}: { item: SarCockpitMission; onPress: () 
 
             <View style={styles.titleRow}>
                 <AppText variant="title" numberOfLines={2} style={styles.flex}>{item.missionTitle}</AppText>
-                <ChevronRight size={18} color={colors.muted}/>
+                <ChevronRight size={18} color={colors.muted} strokeWidth={1.5}/>
             </View>
 
             <View style={styles.metaRow}>
-                <Crosshair size={14} color={colors.primary}/>
+                <Crosshair size={14} color={colors.primary} strokeWidth={1.5}/>
                 <AppText variant="small">
                     {t('mobile.ops.sar.lkpLabel')}:{' '}
                     {isFinitePoint(item.lkpLatitude, item.lkpLongitude)
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     list: {padding: spacing.lg, gap: spacing.md, flexGrow: 1, width: '100%', maxWidth: CONTENT_WIDTH, alignSelf: 'center'},
     topRow: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     badges: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap'},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     titleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     pillsRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap', marginTop: spacing.xxs},

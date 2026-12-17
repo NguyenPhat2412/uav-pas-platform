@@ -67,7 +67,8 @@ describe('MediaPanel branch coverage', () => {
     it('covers upload failure & incompleteUploadId cleanup on confirm/delete, link resource inputs, reupload, delete attached error, and video/pdf/image preview close', async () => {
         render(<MediaPanel />);
 
-        // Link resource select -> shows resourceId input & visibility select
+        // Open upload modal -> link resource select -> shows resourceId input & visibility select
+        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.media.uploadAction'}));
         fireEvent.change(screen.getByDisplayValue('opsAssets.media.ownFile'), {target: {value: 'MISSION'}});
         fireEvent.change(screen.getByLabelText(/opsAssets\.media\.resourceId/), {target: {value: '42'}});
         fireEvent.change(screen.getByDisplayValue('opsAssets.media.visibility.PRIVATE'), {target: {value: 'PUBLIC'}});
@@ -82,6 +83,9 @@ describe('MediaPanel branch coverage', () => {
         fireEvent.change(fileInput, {target: {files: [new File(['x'], 'test.jpg', {type: 'image/jpeg'})]}});
         fireEvent.submit(fileInput.closest('form')!);
         await waitFor(() => expect(screen.getByRole('status').textContent).toBe('opsAssets.media.stage.failed'));
+
+        // Close upload modal before interacting with table rows
+        fireEvent.click(screen.getByLabelText('opsShared.state.close'));
 
         // Delete the incomplete asset (id=3) -> clears incompleteUploadId & sets deletedIncomplete stage
         const deleteBtns = screen.getAllByText('opsAssets.media.delete');

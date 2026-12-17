@@ -43,7 +43,7 @@ export function ProviderOrderInFlightSection({
     const noteErrorId = `handover-note-error-${mission.id}`;
 
     return (
-        <div className="mt-[0.875rem] space-y-[0.75rem] rounded-panel border border-border bg-background p-[0.875rem]">
+        <div className="mt-[0.875rem] space-y-[0.75rem] rounded-control bg-[#fafafa] p-[0.875rem]">
             <div className="flex flex-wrap items-center gap-[0.5rem]">
                 <Link
                     href={`/operations/simulation?missionId=${mission.id}${mission.uavId ? `&uavId=${mission.uavId}` : ''}`}
@@ -52,7 +52,7 @@ export function ProviderOrderInFlightSection({
                     <Gamepad2 size={14} aria-hidden="true"/>
                     {t('opsMarketplace.orders.card.openSimulation')}
                 </Link>
-                <label className="inline-flex min-h-[2rem] cursor-pointer items-center gap-[0.375rem] rounded-control border border-dashed border-border-input bg-card px-[0.75rem] text-[0.75rem] font-semibold whitespace-nowrap text-foreground hover:bg-slate-50">
+                <label className="inline-flex min-h-[2rem] cursor-pointer items-center gap-[0.375rem] rounded-control border border-dashed border-border-input bg-card px-[0.75rem] text-[0.75rem] font-semibold whitespace-nowrap text-foreground hover:bg-[#fafafa]">
                     <FileUp size={15} aria-hidden="true"/>
                     <span>
                         {uploading

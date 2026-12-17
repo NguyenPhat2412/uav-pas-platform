@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {CheckCircle2, Clock, Landmark, Layers, Wallet, XCircle} from 'lucide-react';
-import {Alert, Button} from '@/components/ui';
+import {Alert, Button, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -67,7 +67,7 @@ export function AdminMarketplacePayouts() {
             label:
                 status === '' && query.data?.totalElements != null
                     ? t('adminCommerce.marketplace.payouts.allStatuses', {count: query.data.totalElements})
-                    : t('common.all'),
+                    : t('adminCommerce.common.all'),
             icon: <Layers size={14} aria-hidden="true"/>,
         },
         {value: 'PENDING', label: t('adminCommerce.marketplace.payouts.statusPending'), icon: <Clock size={14} aria-hidden="true"/>},
@@ -129,114 +129,116 @@ export function AdminMarketplacePayouts() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`relative max-h-[calc(100dvh-265px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            <table className="w-full min-w-[880px] border-collapse bg-transparent text-left text-[13px]">
-                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                    <tr>
-                                        <th className="py-2.5 pr-3 pl-1">Mã lệnh</th>
-                                        <th className="px-3 py-2.5">Đối tác</th>
-                                        <th className="px-3 py-2.5">Ngân hàng nhận</th>
-                                        <th className="px-3 py-2.5 text-right">Số tiền</th>
-                                        <th className="px-3 py-2.5">Trạng thái</th>
-                                        <th className="py-2.5 pr-1 pl-3 text-right">Xử lý</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {payouts.map(po => (
-                                        <tr key={po.id} className="border-b border-border/70 align-middle transition-colors hover:bg-slate-900/[0.03]">
-                                            <td className="py-2.5 pr-3 pl-1 font-mono text-xs font-semibold whitespace-nowrap text-on-surface">
-                                                {po.code}
-                                            </td>
-                                            <td className="px-3 py-2.5">
-                                                <strong className="block max-w-44 truncate text-[13px] font-semibold text-on-surface">
-                                                    {sanitizeMarketplaceText(po.providerDisplayName)}
-                                                </strong>
-                                                {po.providerNote && (
-                                                    <span className="block max-w-44 truncate text-[11px] text-muted">{po.providerNote}</span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2.5 text-xs text-muted tabular-nums">
-                                                <span className="inline-flex items-center gap-1 font-medium text-on-surface">
-                                                    <Landmark size={12} className="shrink-0 text-muted" aria-hidden="true"/>
-                                                    {po.bankName} · {po.bankAccountNumber}
+                        <SystemTable
+                            minWidthClass="min-w-[55rem]"
+                            maxHeightClass="max-h-[calc(100dvh-16.5625rem)]"
+                            className={`relative transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.payouts.col.code')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.payouts.col.partner')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.payouts.col.bank')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.marketplace.payouts.col.amount')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.payouts.col.status')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.marketplace.payouts.col.process')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {payouts.map(po => (
+                                    <SystemTableRow key={po.id}>
+                                        <SystemTableTd className="font-mono font-semibold whitespace-nowrap text-on-surface">
+                                            {po.code}
+                                        </SystemTableTd>
+                                        <SystemTableTd>
+                                            <strong className="block max-w-44 truncate text-[0.8125rem] font-semibold text-on-surface">
+                                                {sanitizeMarketplaceText(po.providerDisplayName)}
+                                            </strong>
+                                            {po.providerNote && (
+                                                <span className="block max-w-44 truncate text-[0.6875rem] text-muted">{po.providerNote}</span>
+                                            )}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="text-muted tabular-nums">
+                                            <span className="inline-flex items-center gap-1 font-medium text-on-surface">
+                                                <Landmark size={12} className="shrink-0 text-muted" aria-hidden="true"/>
+                                                {po.bankName} · {po.bankAccountNumber}
+                                            </span>
+                                            <span className="block text-[0.6875rem]">{sanitizeMarketplaceText(po.bankAccountHolder)}</span>
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="font-bold whitespace-nowrap text-primary tabular-nums">
+                                            {formatMarketplaceVnd(Number(po.amountVnd))}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap">
+                                            <span className={`rounded-badge px-2 py-0.5 text-[0.7188rem] font-semibold ${
+                                                po.status === 'PAID'
+                                                    ? 'bg-slate-900 text-white'
+                                                    : po.status === 'PENDING'
+                                                      ? 'bg-amber-100 text-amber-800'
+                                                      : 'bg-rose-100 text-danger'
+                                            }`}>
+                                                {po.status === 'PAID'
+                                                    ? t('adminCommerce.marketplace.payouts.statusPaid')
+                                                    : po.status === 'PENDING'
+                                                      ? t('adminCommerce.marketplace.payouts.statusPending')
+                                                      : t('adminCommerce.marketplace.payouts.statusRejected')}
+                                            </span>
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right">
+                                            {po.status === 'PENDING' && canManagePayout ? (
+                                                <div className="flex items-center justify-end gap-1.5">
+                                                    <input
+                                                        type="text"
+                                                        aria-label={`${t('adminCommerce.marketplace.payouts.refInputLabel')} ${po.code}`}
+                                                        value={refById[po.id] ?? ''}
+                                                        onChange={e => setRefById(s => ({...s, [po.id]: e.target.value}))}
+                                                        placeholder={t('adminCommerce.marketplace.payouts.refPlaceholder')}
+                                                        className="h-8 w-36 rounded-control border border-border-input bg-transparent px-2 font-mono text-xs focus:bg-background"
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        aria-label={`${t('adminCommerce.marketplace.payouts.noteInputLabel')} ${po.code}`}
+                                                        value={noteById[po.id] ?? ''}
+                                                        onChange={e => setNoteById(s => ({...s, [po.id]: e.target.value}))}
+                                                        placeholder={t('adminCommerce.marketplace.payouts.notePlaceholder')}
+                                                        className="h-8 w-32 rounded-control border border-border-input bg-transparent px-2 text-xs focus:bg-background"
+                                                    />
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        disabled={processPayout.isPending}
+                                                        aria-label={t('adminCommerce.marketplace.payouts.approveBtn')}
+                                                        title={t('adminCommerce.marketplace.payouts.approveBtn')}
+                                                        onClick={() => handleProcess(po, true)}
+                                                        className="h-8 w-8 shrink-0 px-0"
+                                                    >
+                                                        <CheckCircle2 size={14} aria-hidden="true"/>
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="danger"
+                                                        disabled={processPayout.isPending}
+                                                        aria-label={t('adminCommerce.marketplace.payouts.rejectBtn')}
+                                                        title={t('adminCommerce.marketplace.payouts.rejectBtn')}
+                                                        onClick={() => handleProcess(po, false)}
+                                                        className="h-8 w-8 shrink-0 px-0"
+                                                    >
+                                                        <XCircle size={14} aria-hidden="true"/>
+                                                    </Button>
+                                                </div>
+                                            ) : po.bankTransferRef ? (
+                                                <span className="font-mono text-xs text-muted">
+                                                    {t('adminCommerce.marketplace.payouts.transferRefDone', {
+                                                        ref: po.bankTransferRef,
+                                                        by: po.processedBy || '—',
+                                                    })}
                                                 </span>
-                                                <span className="block text-[11px]">{sanitizeMarketplaceText(po.bankAccountHolder)}</span>
-                                            </td>
-                                            <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap text-primary tabular-nums">
-                                                {formatMarketplaceVnd(Number(po.amountVnd))}
-                                            </td>
-                                            <td className="px-3 py-2.5 whitespace-nowrap">
-                                                <span className={`rounded-badge px-2 py-0.5 text-[11.5px] font-semibold ${
-                                                    po.status === 'PAID'
-                                                        ? 'bg-slate-900 text-white'
-                                                        : po.status === 'PENDING'
-                                                          ? 'bg-amber-100 text-amber-800'
-                                                          : 'bg-rose-100 text-danger'
-                                                }`}>
-                                                    {po.status === 'PAID'
-                                                        ? t('adminCommerce.marketplace.payouts.statusPaid')
-                                                        : po.status === 'PENDING'
-                                                          ? t('adminCommerce.marketplace.payouts.statusPending')
-                                                          : t('adminCommerce.marketplace.payouts.statusRejected')}
-                                                </span>
-                                            </td>
-                                            <td className="py-2.5 pr-1 pl-3 text-right">
-                                                {po.status === 'PENDING' && canManagePayout ? (
-                                                    <div className="flex items-center justify-end gap-1.5">
-                                                        <input
-                                                            type="text"
-                                                            aria-label={`${t('adminCommerce.marketplace.payouts.refInputLabel')} ${po.code}`}
-                                                            value={refById[po.id] ?? ''}
-                                                            onChange={e => setRefById(s => ({...s, [po.id]: e.target.value}))}
-                                                            placeholder={t('adminCommerce.marketplace.payouts.refPlaceholder')}
-                                                            className="h-8 w-36 rounded-control border border-border-input bg-transparent px-2 font-mono text-xs focus:bg-background"
-                                                        />
-                                                        <input
-                                                            type="text"
-                                                            aria-label={`${t('adminCommerce.marketplace.payouts.noteInputLabel')} ${po.code}`}
-                                                            value={noteById[po.id] ?? ''}
-                                                            onChange={e => setNoteById(s => ({...s, [po.id]: e.target.value}))}
-                                                            placeholder={t('adminCommerce.marketplace.payouts.notePlaceholder')}
-                                                            className="h-8 w-32 rounded-control border border-border-input bg-transparent px-2 text-xs focus:bg-background"
-                                                        />
-                                                        <Button
-                                                            type="button"
-                                                            size="sm"
-                                                            disabled={processPayout.isPending}
-                                                            aria-label={t('adminCommerce.marketplace.payouts.approveBtn')}
-                                                            title={t('adminCommerce.marketplace.payouts.approveBtn')}
-                                                            onClick={() => handleProcess(po, true)}
-                                                            className="h-8 w-8 shrink-0 px-0"
-                                                        >
-                                                            <CheckCircle2 size={14} aria-hidden="true"/>
-                                                        </Button>
-                                                        <Button
-                                                            type="button"
-                                                            size="sm"
-                                                            variant="danger"
-                                                            disabled={processPayout.isPending}
-                                                            aria-label={t('adminCommerce.marketplace.payouts.rejectBtn')}
-                                                            title={t('adminCommerce.marketplace.payouts.rejectBtn')}
-                                                            onClick={() => handleProcess(po, false)}
-                                                            className="h-8 w-8 shrink-0 px-0"
-                                                        >
-                                                            <XCircle size={14} aria-hidden="true"/>
-                                                        </Button>
-                                                    </div>
-                                                ) : po.bankTransferRef ? (
-                                                    <span className="font-mono text-xs text-muted">
-                                                        {t('adminCommerce.marketplace.payouts.transferRefDone', {
-                                                            ref: po.bankTransferRef,
-                                                            by: po.processedBy || '—',
-                                                        })}
-                                                    </span>
-                                                ) : '—'}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                            ) : '—'}
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     )}
                     <MarketplacePagination
                         page={page}

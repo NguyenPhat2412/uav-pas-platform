@@ -62,63 +62,47 @@ function OperationsProfileWorkspace() {
 
     return (
         <div className="w-full space-y-[1rem]">
-            {/* Profile Cover + Overlapping Avatar + Quick Actions */}
+            {/* Flat Profile Header Panel: Avatar + Identity + Password Action */}
             <section className="overflow-hidden rounded-panel border border-border bg-card">
-                <div className="relative h-[7.5rem] w-full bg-gradient-to-r from-[#8c1715] via-[#ab2523] to-[#cf352e] sm:h-[9rem]">
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-0 opacity-20"
-                        style={{
-                            backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
-                            backgroundSize: '20px 20px',
-                        }}
-                    />
-                    <div className="absolute right-[1.25rem] bottom-[0.75rem] hidden items-center gap-[0.375rem] rounded-badge bg-black/30 px-[0.625rem] py-[0.25rem] text-[0.6875rem] font-semibold tracking-wide text-white/85 backdrop-blur-xs sm:inline-flex">
-                        UAV PAS · {displayLabel(user?.role)}
+                <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                        <div className="shrink-0">
+                            <AvatarEditor name={displayName} variant="facebook"/>
+                        </div>
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h1 className="m-0 truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                                    {displayName}
+                                </h1>
+                                <Badge variant="primary">{displayLabel(user?.role)}</Badge>
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                                {user?.username && (
+                                    <span className="inline-flex items-center gap-1 font-mono text-slate-600">
+                                        <AtSign size={12} aria-hidden="true"/>{user.username}
+                                    </span>
+                                )}
+                                {user?.email && (
+                                    <span className="inline-flex items-center gap-1 break-all">
+                                        <Mail size={12} aria-hidden="true"/>{user.email}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <div className="px-[1.25rem] pb-[1.25rem] sm:px-[1.5rem]">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-5">
-                            <div className="-mt-14 shrink-0 sm:-mt-16">
-                                <AvatarEditor name={displayName} variant="facebook"/>
-                            </div>
-                            <div className="min-w-0 pb-0.5">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h1 className="m-0 truncate text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-                                        {displayName}
-                                    </h1>
-                                    <Badge variant="primary">{displayLabel(user?.role)}</Badge>
-                                </div>
-                                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                                    {user?.username && (
-                                        <span className="inline-flex items-center gap-1 font-mono text-slate-600">
-                                            <AtSign size={12} aria-hidden="true"/>{user.username}
-                                        </span>
-                                    )}
-                                    {user?.email && (
-                                        <span className="inline-flex items-center gap-1 break-all">
-                                            <Mail size={12} aria-hidden="true"/>{user.email}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pb-1">
-                            <PasswordChangeCard variant="button"/>
-                        </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <PasswordChangeCard variant="button"/>
                     </div>
                 </div>
             </section>
 
             {/* 2-Column Content: Left Intro + Right Security & Permissions */}
             <div className="grid items-start gap-[1rem] lg:grid-cols-12">
-                <Card className="rounded-panel border-border bg-card lg:col-span-5" aria-labelledby="ops-profile-title">
-                    <CardHeader className="flex-row items-center gap-[0.5rem] space-y-0 border-b border-border/80">
+                <Card className="lg:col-span-5" aria-labelledby="ops-profile-title">
+                    <CardHeader className="flex-row items-center gap-[0.5rem]">
                         <UserRound size={16} className="text-muted" aria-hidden="true"/>
-                        <CardTitle id="ops-profile-title" className="text-[0.9375rem] font-semibold text-foreground">
+                        <CardTitle id="ops-profile-title">
                             {t('admin.profile.title')}
                         </CardTitle>
                     </CardHeader>
@@ -194,7 +178,7 @@ function OperationsProfileWorkspace() {
                     <TwoFactorSettingsCard/>
 
                     {permissionList.length > 0 && (
-                        <Card className="rounded-panel border-border bg-card" aria-labelledby="ops-permissions-title">
+                        <Card aria-labelledby="ops-permissions-title">
                             <CardContent className="p-[1rem]">
                                 <details>
                                     <summary id="ops-permissions-title" className="flex cursor-pointer list-none items-center justify-between gap-[0.5rem] text-[0.875rem] font-semibold text-foreground">

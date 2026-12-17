@@ -3,7 +3,17 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {AlertCircle, Bell, Check, CheckCheck, CheckCircle2, Info, Search, ShieldAlert} from 'lucide-react';
-import {Alert, Button, FormField, Input, Select, Spinner} from '@/components/ui';
+import {
+    Alert,
+    Button,
+    Spinner,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
 import {useNotifications} from '@/hooks/useNotifications';
 import {OperationsPage} from '@/components/layout/OperationsPage';
@@ -38,30 +48,38 @@ export default function NotificationsPage() {
         <OperationsPage permission={null} activeResource="notifications">
             <div className="space-y-4">
                 <UserNotificationPreferencesCard/>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                    <FormField id="ops-notif-search" label={t('opsMissions.notifications.searchLabel')} optional={false} className="w-full min-w-[200px] sm:max-w-md flex-1">
-                        <Input
+                <div className="flex flex-wrap items-center gap-2 bg-transparent">
+                    <label className="relative flex min-w-[12.5rem] max-w-sm flex-1 items-center">
+                        <span className="sr-only">{t('opsMissions.notifications.searchLabel')}</span>
+                        <Search size={15} className="pointer-events-none absolute left-3 text-slate-400" aria-hidden="true"/>
+                        <input
                             id="ops-notif-search"
                             type="search"
                             placeholder={t('opsMissions.notifications.searchPlaceholder')}
+                            aria-label={t('opsMissions.notifications.searchLabel')}
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
-                            leftIcon={<Search size={15} aria-hidden="true"/>}
-                            className="h-9 border-0 bg-slate-900/[0.04] text-[0.8125rem] hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
+                            className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pl-9 pr-3 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
-                    </FormField>
-                    <FormField id="ops-notif-type" label={t('opsMissions.notifications.col.type')} optional={false} className="w-full sm:w-[13rem] lg:shrink-0">
-                        <Select
+                    </label>
+                    <label className="inline-flex items-center">
+                        <span className="sr-only">{t('opsMissions.notifications.col.type')}</span>
+                        <select
                             id="ops-notif-type"
+                            aria-label={t('opsMissions.notifications.col.type')}
                             value={filterType}
                             onChange={e => setFilterType(e.target.value)}
-                            className="h-[2.25rem] text-[0.8125rem]"
+                            className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         >
                             {['ALL', 'ALERT', 'WARNING', 'INFO', 'SUCCESS'].map(id => (
-                                <option key={id} value={id}>{t(`opsMissions.notifications.filter.${id}`)}</option>
+                                <option key={id} value={id}>
+                                    {id === 'ALL'
+                                        ? `${t('opsMissions.notifications.col.type')}: ${t(`opsMissions.notifications.filter.${id}`)}`
+                                        : t(`opsMissions.notifications.filter.${id}`)}
+                                </option>
                             ))}
-                        </Select>
-                    </FormField>
+                        </select>
+                    </label>
                     {unreadCount > 0 && (
                         <button
                             type="button"
@@ -69,7 +87,7 @@ export default function NotificationsPage() {
                             disabled={busy || loading}
                             title={markAllLabel}
                             aria-label={markAllLabel}
-                            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            className="ml-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <CheckCheck size={16} aria-hidden="true"/>
                         </button>
@@ -87,35 +105,36 @@ export default function NotificationsPage() {
                     </Alert>
                 )}
 
-                <div className="max-h-[calc(100dvh-280px)] overflow-auto bg-transparent" tabIndex={0} aria-label={t('opsMissions.notifications.title')}>
-                    <table className="w-full min-w-[760px] border-separate border-spacing-0 bg-transparent text-sm">
-                        <thead>
+                <SystemTable
+                    label={t('opsMissions.notifications.title')}
+                    minWidthClass="min-w-[47.5rem]"
+                >
+                    <SystemTableHead>
                         <tr>
                             {(['type', 'title', 'message', 'time', 'status'] as const).map(col => (
-                                <th
+                                <SystemTableTh
                                     key={col}
-                                    className={`sticky top-0 z-10 whitespace-nowrap border-y border-border bg-background px-[0.75rem] py-[0.5rem] text-[0.6875rem] font-semibold text-muted ${
-                                        col === 'type' ? 'w-14 text-center' : col === 'status' ? 'w-16 text-right' : 'text-left'
-                                    }`}
+                                    align={col === 'type' ? 'center' : col === 'status' ? 'right' : 'left'}
+                                    className={col === 'type' ? 'w-14' : col === 'status' ? 'w-16' : undefined}
                                 >
                                     {t(`opsMissions.notifications.col.${col}`)}
-                                </th>
+                                </SystemTableTh>
                             ))}
                         </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/70">
+                    </SystemTableHead>
+                    <SystemTableBody>
                         {loading ? (
                             <tr>
-                                <td colSpan={5} className="px-4 py-10 text-center">
+                                <SystemTableTd colSpan={5} align="center" className="px-4 py-10">
                                     <Spinner size="sm" label={t('opsMissions.notifications.loading')}/>
-                                </td>
+                                </SystemTableTd>
                             </tr>
                         ) : !error && filtered.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="px-4 py-12 text-center">
+                                <SystemTableTd colSpan={5} align="center" className="px-4 py-12">
                                     <Bell size={30} className="mx-auto mb-2 text-slate-300" aria-hidden="true"/>
                                     <p className="m-0 font-bold text-slate-600">{t('opsMissions.notifications.emptyTitle')}</p>
-                                </td>
+                                </SystemTableTd>
                             </tr>
                         ) : (
                             filtered.map(item => {
@@ -124,8 +143,8 @@ export default function NotificationsPage() {
                                 const typeText = t(`opsMissions.notifications.filter.${item.type}`);
                                 const targetHref = resolveNotificationClickHref('operations', item);
                                 return (
-                                    <tr key={item.id} className={item.isRead ? 'transition-colors hover:bg-slate-900/[0.03]' : 'bg-uav-red-light/40 transition-colors hover:bg-uav-red-light/70'}>
-                                        <td className="px-3 py-2.5 text-center align-middle">
+                                    <SystemTableRow key={item.id}>
+                                        <SystemTableTd align="center">
                                             <span
                                                 title={typeText}
                                                 aria-label={typeText}
@@ -133,27 +152,32 @@ export default function NotificationsPage() {
                                             >
                                                 <Icon size={14} aria-hidden="true"/>
                                             </span>
-                                        </td>
-                                        <td className={`px-[0.75rem] py-[0.625rem] align-middle text-[0.8125rem] ${item.isRead ? 'font-medium text-foreground/80' : 'font-semibold text-foreground'}`}>
-                                            {targetHref ? (
-                                                <Link
-                                                    href={targetHref}
-                                                    onClick={() => !busy && !item.isRead && markOneRead(item.id)}
-                                                    className="text-inherit underline-offset-2 hover:text-primary hover:underline"
-                                                >
-                                                    {item.title}
-                                                </Link>
-                                            ) : (
-                                                item.title
-                                            )}
-                                        </td>
-                                        <td className="max-w-[460px] truncate px-3 py-2.5 align-middle text-xs text-slate-600" title={item.message}>
+                                        </SystemTableTd>
+                                        <SystemTableTd className={`text-[0.8125rem] ${item.isRead ? 'font-medium text-foreground/80' : 'font-semibold text-foreground'}`}>
+                                            <span className="inline-flex items-center gap-2">
+                                                {!item.isRead && (
+                                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"/>
+                                                )}
+                                                {targetHref ? (
+                                                    <Link
+                                                        href={targetHref}
+                                                        onClick={() => !busy && !item.isRead && markOneRead(item.id)}
+                                                        className="text-inherit underline-offset-2 hover:text-primary hover:underline"
+                                                    >
+                                                        {item.title}
+                                                    </Link>
+                                                ) : (
+                                                    item.title
+                                                )}
+                                            </span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="max-w-[28.75rem] truncate text-slate-600" title={item.message}>
                                             {item.message}
-                                        </td>
-                                        <td className="whitespace-nowrap px-3 py-2.5 align-middle text-xs tabular-nums text-slate-500">
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
                                             {formatDate(item.createdAt, {dateStyle: 'short', timeStyle: 'short'})}
-                                        </td>
-                                        <td className="whitespace-nowrap px-3 py-2.5 text-right align-middle">
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="whitespace-nowrap">
                                             {item.isRead ? (
                                                 <span
                                                     title={t('opsMissions.notifications.read')}
@@ -169,19 +193,18 @@ export default function NotificationsPage() {
                                                     onClick={() => markOneRead(item.id)}
                                                     title={t('opsMissions.notifications.markOne')}
                                                     aria-label={t('opsMissions.notifications.markOne')}
-                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-uav-red-light/75 text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-slate-900/[0.04] text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
                                                 >
                                                     <Check size={14} aria-hidden="true"/>
                                                 </button>
                                             )}
-                                        </td>
-                                    </tr>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
                                 );
                             })
                         )}
-                        </tbody>
-                    </table>
-                </div>
+                    </SystemTableBody>
+                </SystemTable>
             </div>
         </OperationsPage>
     );

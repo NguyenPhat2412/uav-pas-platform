@@ -282,7 +282,11 @@ export function ProviderListingsScreen() {
                                     onChangeText={val => set('securityDepositVnd', Number(val) || 0)}
                                 />
                             ) : null}
-                            <ProviderListingDetailsFields form={form} set={set}/>
+                            <ProviderListingDetailsFields
+                                form={form}
+                                set={set}
+                                onUploadCover={asset => mutations.uploadListingCover.mutateAsync(asset)}
+                            />
                             <Button
                                 icon={Send}
                                 loading={mutations.createListing.isPending || mutations.updateListing.isPending}

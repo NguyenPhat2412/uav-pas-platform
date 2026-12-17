@@ -113,11 +113,11 @@ export function UserNotificationPreferencesCard() {
                                 className="flex items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-slate-50/70"
                             >
                                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <span className="text-[13px] font-medium text-slate-800">
+                                    <span className="text-[0.8125rem] font-medium text-slate-800">
                                         {copy.name}
                                     </span>
                                     {row.mandatory && (
-                                        <span className="inline-flex items-center gap-1 rounded-badge border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                        <span className="inline-flex items-center gap-1 rounded-badge border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-slate-600">
                                             <Lock size={10} aria-hidden="true"/>
                                             {t('notificationCenter.mandatoryBadge')}
                                         </span>

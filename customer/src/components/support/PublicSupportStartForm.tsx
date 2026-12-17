@@ -45,7 +45,7 @@ export function PublicSupportStartForm({
                             type="button"
                             onClick={() => onSelectTopicChip(item)}
                             className={cn(
-                                'cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                                'cursor-pointer rounded-full border px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors',
                                 startDraft.topic === item.topic
                                     ? 'border-primary bg-primary text-white'
                                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-primary/40 hover:text-primary',
@@ -59,7 +59,7 @@ export function PublicSupportStartForm({
                 {showIdentityFields ? (
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <div>
-                            <label htmlFor="support-name" className="mb-0.5 block text-[11px] font-bold text-slate-700">
+                            <label htmlFor="support-name" className="mb-0.5 block text-[0.6875rem] font-bold text-slate-700">
                                 Họ và tên<RequiredMark/>
                             </label>
                             <input
@@ -73,7 +73,7 @@ export function PublicSupportStartForm({
                             />
                         </div>
                         <div>
-                            <label htmlFor="support-contact" className="mb-0.5 block text-[11px] font-bold text-slate-700">
+                            <label htmlFor="support-contact" className="mb-0.5 block text-[0.6875rem] font-bold text-slate-700">
                                 Email / SĐT<RequiredMark/>
                             </label>
                             <input
@@ -88,7 +88,7 @@ export function PublicSupportStartForm({
                         </div>
                     </div>
                 ) : (
-                    <div className="flex items-center justify-between gap-2 rounded-control border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700">
+                    <div className="flex items-center justify-between gap-2 rounded-control border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[0.6875rem] text-slate-700">
                         <span className="truncate font-medium">
                             <strong className="text-slate-900">{startDraft.fullName}</strong> · {startDraft.contactInfo}
                         </span>
@@ -122,7 +122,7 @@ export function PublicSupportStartForm({
 
             <div className="shrink-0 space-y-2 border-t border-slate-200 bg-white px-3 py-2.5">
                 {errorText && (
-                    <p role="alert" className="rounded-control border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-medium text-rose-800">
+                    <p role="alert" className="rounded-control border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[0.6875rem] font-medium text-rose-800">
                         {errorText}
                     </p>
                 )}

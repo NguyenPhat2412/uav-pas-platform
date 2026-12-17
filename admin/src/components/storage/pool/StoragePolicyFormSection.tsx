@@ -56,7 +56,7 @@ export function StoragePolicyFormSection({overview}: { overview: StoragePoolOver
                         id="pool-primary-backend"
                         value={primaryBackend}
                         onChange={e => setPrimaryBackend(e.target.value as StorageBackendMode)}
-                        className="h-10 text-[13px]"
+                        className="h-10 text-[0.8125rem]"
                     >
                         {STORAGE_BACKEND_MODES.map(mode => (
                             <option key={mode} value={mode}>
@@ -70,7 +70,7 @@ export function StoragePolicyFormSection({overview}: { overview: StoragePoolOver
                         id="pool-allocation-strategy"
                         value={strategy}
                         onChange={e => setStrategy(e.target.value as DriveAllocationStrategy)}
-                        className="h-10 text-[13px]"
+                        className="h-10 text-[0.8125rem]"
                     >
                         {STORAGE_STRATEGIES.map(item => (
                             <option key={item} value={item}>
@@ -88,12 +88,12 @@ export function StoragePolicyFormSection({overview}: { overview: StoragePoolOver
                             max={100}
                             value={tieredMb}
                             onChange={e => setTieredMb(e.target.value)}
-                            className="h-10 text-[13px] tabular-nums"
+                            className="h-10 text-[0.8125rem] tabular-nums"
                         />
                     </FormField>
                 ) : (
                     <div className="flex items-end pb-1.5">
-                        <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-on-surface">
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-on-surface">
                             <input
                                 type="checkbox"
                                 checked={fallbackToR2}
@@ -106,7 +106,7 @@ export function StoragePolicyFormSection({overview}: { overview: StoragePoolOver
                 )}
             </div>
             {primaryBackend === 'HYBRID_TIERED' && (
-                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 text-[13px] text-on-surface">
+                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-on-surface">
                     <input
                         type="checkbox"
                         checked={fallbackToR2}

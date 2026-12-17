@@ -39,14 +39,14 @@ export function WebhookSecretDialog({name, secret, onClose}: { name: string; sec
                 e.preventDefault();
                 onClose();
             }}
-            className="m-auto w-[calc(100%-32px)] max-w-lg rounded-panel border border-slate-200 bg-white p-6 text-foreground shadow-2xl backdrop:bg-slate-900/45"
+            className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-panel border border-slate-200 bg-white p-6 text-foreground shadow-2xl backdrop:bg-slate-900/45"
         >
             <div className="space-y-4">
                 <h2 id="webhook-secret-title" className="inline-flex items-center gap-2 text-lg font-bold">
                     <KeyRound size={18} aria-hidden="true" className="text-primary"/>
                     {t('adminCommerce.webhooks.secret.title')}
                 </h2>
-                <p className="text-[13px] text-slate-600">{t('adminCommerce.webhooks.secret.intro', {name})}</p>
+                <p className="text-[0.8125rem] text-slate-600">{t('adminCommerce.webhooks.secret.intro', {name})}</p>
                 <div className="flex items-stretch gap-2">
                     <div className="min-w-0 flex-1">
                         <Input
@@ -74,7 +74,7 @@ export function WebhookSecretDialog({name, secret, onClose}: { name: string; sec
                         {t('adminCommerce.webhooks.secret.copyFailed')}
                     </Alert>
                 )}
-                <Alert variant="warning" role="note" className="p-3 text-[13px]">
+                <Alert variant="warning" role="note" className="p-3 text-[0.8125rem]">
                     {t('adminCommerce.webhooks.secret.warning')}
                 </Alert>
                 <footer className="flex justify-end">

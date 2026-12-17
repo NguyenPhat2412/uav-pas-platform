@@ -171,7 +171,7 @@ function CreateMission() {
                         <button type="button" aria-current={current ? 'step' : undefined} disabled={!done && !current}
                                 onClick={() => { if (done) setStep(s.num); }}
                                 className={`flex min-w-0 flex-1 items-center gap-2 rounded-control border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${pillCls}`}>
-                            <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums ${badgeCls}`}>
+                            <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold tabular-nums ${badgeCls}`}>
                                 {done ? <Check size={12} aria-hidden="true"/> : s.num}
                             </span>
                             <span className="truncate leading-tight">{s.label}</span>

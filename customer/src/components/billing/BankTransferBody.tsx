@@ -3,7 +3,17 @@
 import React, {useEffect, useState} from 'react';
 import QRCode from 'qrcode';
 import {CheckCircle2, ChevronDown, Copy, Download, MessageCircleMore, Printer, RefreshCw} from 'lucide-react';
-import {Alert, Badge, Button, Card, CardContent} from '@/components/ui';
+import {
+    Alert,
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    SystemTable,
+    SystemTableBody,
+    SystemTableRow,
+    SystemTableTd,
+} from '@/components/ui';
 import {useDownloadInvoiceReceipt} from '@/hooks/useCustomerBilling';
 import {openPublicSupportWidget} from '@/hooks/usePublicSupport';
 import {formatShortDate} from '@/lib/format';
@@ -64,7 +74,7 @@ export function BankTransferBody({
     const paid = data.status !== 'PENDING';
 
     return (
-        <div className="grid gap-0 md:grid-cols-[260px_minmax(0,1fr)]">
+        <div className="grid gap-0 md:grid-cols-[16.25rem_minmax(0,1fr)]">
             <div className="flex flex-col items-center justify-center gap-2.5 border-b border-border bg-slate-50 px-5 py-4 md:border-b-0 md:border-r">
                 {paid ? (
                     <Card className="w-full border-slate-900 bg-slate-900 text-white shadow-sm">
@@ -90,9 +100,9 @@ export function BankTransferBody({
                 ) : (
                     <span className="h-48 w-48 animate-pulse rounded-card bg-slate-200" aria-hidden="true" />
                 )}
-                <strong className="text-xl font-extrabold tabular-nums text-primary">{formatCurrency(data.total)}</strong>
-                {!paid && <p className="m-0 text-center text-[11px] leading-snug text-slate-500">{t('payment.scanHint')}</p>}
-                <p className="m-0 text-center text-[11px] text-slate-500">{t('payment.dates', {issued: date(data.issuedAt), due: date(data.dueDate)})}</p>
+                <strong className="text-xl font-semibold tabular-nums text-primary">{formatCurrency(data.total)}</strong>
+                {!paid && <p className="m-0 text-center text-[0.6875rem] leading-snug text-slate-500">{t('payment.scanHint')}</p>}
+                <p className="m-0 text-center text-[0.6875rem] text-slate-500">{t('payment.dates', {issued: date(data.issuedAt), due: date(data.dueDate)})}</p>
             </div>
 
             <div className="flex flex-col justify-between gap-3 px-5 py-4">
@@ -139,7 +149,7 @@ export function BankTransferBody({
 
                 <Card className="rounded-control">
                     <CardContent className="p-0">
-                        <dl className="m-0 divide-y divide-slate-100 text-[13px]">
+                        <dl className="m-0 divide-y divide-slate-100 text-[0.8125rem]">
                             <Row label={t('payment.bank')} value={data.bankName || data.bankBin} />
                             <Row label={t('payment.accountName')} value={data.accountName} />
                             <Row
@@ -176,27 +186,31 @@ export function BankTransferBody({
                         </span>
                         <ChevronDown size={14} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
                     </summary>
-                    <div className="border-t border-border bg-white px-3 py-2">
-                        <table className="w-full border-collapse text-xs">
-                            <tbody>
-                                <tr className="border-b border-slate-100">
-                                    <td className="py-1 text-slate-500">{t('payment.invoice')}</td>
-                                    <td className="py-1 text-right font-mono font-semibold text-slate-900">{data.invoiceCode}</td>
-                                </tr>
-                                <tr className="border-b border-slate-100">
-                                    <td className="py-1 text-slate-500">{t('payment.serviceFee')}</td>
-                                    <td className="py-1 text-right tabular-nums text-slate-900">{formatCurrency(data.subtotal)}</td>
-                                </tr>
-                                <tr className="border-b border-slate-100">
-                                    <td className="py-1 text-slate-500">{t('payment.vat', {rate: vatPct})}</td>
-                                    <td className="py-1 text-right tabular-nums text-slate-900">{formatCurrency(data.vat)}</td>
-                                </tr>
-                                <tr>
-                                    <td className="pt-1.5 font-bold text-slate-900">{t('payment.total')}</td>
-                                    <td className="pt-1.5 text-right font-extrabold tabular-nums text-primary">{formatCurrency(data.total)}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div className="border-t border-border bg-card">
+                        <SystemTable
+                            label={t('payment.breakdown')}
+                            maxHeightClass=""
+                            className="rounded-none border-0"
+                        >
+                            <SystemTableBody>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 text-slate-500">{t('payment.invoice')}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 font-mono font-semibold text-slate-900">{data.invoiceCode}</SystemTableTd>
+                                </SystemTableRow>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 text-slate-500">{t('payment.serviceFee')}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 tabular-nums text-slate-900">{formatCurrency(data.subtotal)}</SystemTableTd>
+                                </SystemTableRow>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 text-slate-500">{t('payment.vat', {rate: vatPct})}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 tabular-nums text-slate-900">{formatCurrency(data.vat)}</SystemTableTd>
+                                </SystemTableRow>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 font-bold text-slate-900">{t('payment.total')}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 font-semibold tabular-nums text-primary">{formatCurrency(data.total)}</SystemTableTd>
+                                </SystemTableRow>
+                            </SystemTableBody>
+                        </SystemTable>
                     </div>
                 </details>
 

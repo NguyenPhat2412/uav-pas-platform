@@ -46,7 +46,7 @@ export function GoogleDriveCredentialFields({
                             value={manualClientId}
                             onChange={e => onManualClientIdChange(e.target.value)}
                             placeholder={t('adminInfra.storage.pool.optionalIfSaved')}
-                            className="h-9 text-[13px]"
+                            className="h-9 text-[0.8125rem]"
                         />
                     </FormField>
                     <FormField
@@ -60,7 +60,7 @@ export function GoogleDriveCredentialFields({
                             value={manualClientSecret}
                             onChange={e => onManualClientSecretChange(e.target.value)}
                             placeholder={t('adminInfra.storage.pool.optionalIfSaved')}
-                            className="h-9 text-[13px]"
+                            className="h-9 text-[0.8125rem]"
                         />
                     </FormField>
                 </div>
@@ -70,7 +70,7 @@ export function GoogleDriveCredentialFields({
                         value={refreshToken}
                         onChange={e => onRefreshTokenChange(e.target.value)}
                         placeholder="1//0g..."
-                        className="h-9 text-[13px]"
+                        className="h-9 text-[0.8125rem]"
                     />
                 </FormField>
             </div>

@@ -66,7 +66,7 @@ export function SupportInboxWorkspace() {
             data-full-bleed="true"
             className="flex min-h-[calc(100dvh-3.5rem)] lg:h-[calc(100dvh-3.5rem)] w-full flex-col lg:flex-row overflow-hidden bg-white"
         >
-            <section className="flex w-full shrink-0 flex-col border-b border-border bg-white lg:w-[300px] xl:w-[316px] lg:border-r lg:border-b-0">
+            <section className="flex w-full shrink-0 flex-col border-b border-border bg-white lg:w-[18.75rem] xl:w-[19.75rem] lg:border-r lg:border-b-0">
                 <div className="flex items-center gap-1.5 px-3 pt-3 pb-2">
                     <label className="relative flex-1">
                         <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"/>
@@ -112,7 +112,7 @@ export function SupportInboxWorkspace() {
                                 aria-selected={active}
                                 onClick={() => { setStatusTab(tab.id); setPage(0); }}
                                 className={cn(
-                                    'inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-2 text-[11.5px] font-semibold transition-colors cursor-pointer',
+                                    'inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-2 text-[0.7188rem] font-semibold transition-colors cursor-pointer',
                                     active
                                         ? 'bg-rose-50 text-primary'
                                         : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
@@ -121,7 +121,7 @@ export function SupportInboxWorkspace() {
                                 <span>{tab.label}</span>
                                 {count > 0 && (
                                     <span className={cn(
-                                        'text-[10.5px] font-bold tabular-nums',
+                                        'text-[0.6562rem] font-bold tabular-nums',
                                         tab.id === 'UNREAD' ? 'rounded-full bg-primary px-1.5 text-white' : 'text-slate-400',
                                     )}>
                                         {count}
@@ -160,28 +160,28 @@ export function SupportInboxWorkspace() {
                                                 )}
                                             >
                                                 <span className={cn(
-                                                    'mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                                                    'mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold',
                                                     selected ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600',
                                                 )}>
                                                     {initialsOf(item.fullName)}
                                                 </span>
                                                 <div className="min-w-0 flex-1 space-y-0.5">
                                                     <div className="flex items-center justify-between gap-2">
-                                                        <strong className="truncate text-[13px] font-semibold text-slate-900">
+                                                        <strong className="truncate text-[0.8125rem] font-semibold text-slate-900">
                                                             {item.fullName}
                                                         </strong>
-                                                        <span className="shrink-0 text-[10.5px] tabular-nums text-slate-400">
+                                                        <span className="shrink-0 text-[0.6562rem] tabular-nums text-slate-400">
                                                             {formatSupportTime(item.updatedAt)}
                                                         </span>
                                                     </div>
                                                     <div className="flex items-center justify-between gap-2">
                                                         {typingName ? (
-                                                            <p className="m-0 truncate text-[11.5px] font-semibold text-primary">
+                                                            <p className="m-0 truncate text-[0.7188rem] font-semibold text-primary">
                                                                 Đang nhập...
                                                             </p>
                                                         ) : (
                                                             <p className={cn(
-                                                                'm-0 truncate text-[11.5px]',
+                                                                'm-0 truncate text-[0.7188rem]',
                                                                 unread ? 'font-semibold text-slate-800' : 'text-slate-500',
                                                             )}>
                                                                 {item.lastSenderRole === 'ADMIN' ? 'Bạn: ' : ''}
@@ -189,12 +189,12 @@ export function SupportInboxWorkspace() {
                                                             </p>
                                                         )}
                                                         {unread ? (
-                                                            <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white tabular-nums">
+                                                            <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-bold text-white tabular-nums">
                                                                 {item.unreadForAdmin}
                                                             </span>
                                                         ) : (
                                                             <span className={cn(
-                                                                'shrink-0 rounded-badge px-1.5 py-0.5 text-[10px] font-medium ring-1 ring-inset',
+                                                                'shrink-0 rounded-badge px-1.5 py-0.5 text-[0.625rem] font-medium ring-1 ring-inset',
                                                                 SUPPORT_STATUS_META[item.status].badgeClass,
                                                             )}>
                                                                 {SUPPORT_STATUS_META[item.status].label}

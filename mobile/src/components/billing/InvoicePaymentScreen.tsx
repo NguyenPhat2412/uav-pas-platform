@@ -26,7 +26,7 @@ function CopyLine({label, value, display}: { label: string; value: string; displ
                 <AppText variant="caption">{label}</AppText>
                 <AppText variant="title" selectable>{display ?? value}</AppText>
             </View>
-            <Copy size={18} color={colors.primary}/>
+            <Copy size={18} color={colors.primary} strokeWidth={1.5}/>
         </Pressable>
     );
 }
@@ -133,7 +133,7 @@ export function InvoicePaymentScreen() {
                             </View>
                         ) : null}
                         <View style={styles.due}>
-                            <Landmark size={18} color={colors.primary}/>
+                            <Landmark size={18} color={colors.primary} strokeWidth={1.5}/>
                             <AppText variant="title" style={styles.flex}>{t('payment.notConfiguredTitle')}</AppText>
                         </View>
                         <AppText variant="small">{t('payment.notConfiguredDesc')}</AppText>
@@ -236,16 +236,16 @@ export function InvoicePaymentScreen() {
                 {data.itemName ? <AppText variant="small">{data.itemName}</AppText> : null}
                 {data.dueDate && !paid ? (
                     <View style={styles.due}>
-                        <CalendarClock size={14} color={overdue ? colors.danger : colors.muted}/>
+                        <CalendarClock size={14} color={overdue ? colors.danger : colors.muted} strokeWidth={1.5}/>
                         <AppText variant="caption" style={overdue ? styles.dueLate : undefined}>
                             {t('mobile.billing.dueOn', {date: formatDate(data.dueDate, {dateStyle: 'medium'})})}
                         </AppText>
                     </View>
                 ) : null}
                 {paid ? (
-                    <View style={styles.paid}><CheckCircle2 size={20} color={colors.slateDark}/><AppText variant="title">{t('billingPage.status.PAID')}</AppText></View>
+                    <View style={styles.paid}><CheckCircle2 size={20} color={colors.slateDark} strokeWidth={1.5}/><AppText variant="title">{t('billingPage.status.PAID')}</AppText></View>
                 ) : closed ? (
-                    <View style={styles.paid}><Ban size={20} color={colors.textSecondary}/><AppText variant="title">{t(`billingPage.status.${data.status}`)}</AppText></View>
+                    <View style={styles.paid}><Ban size={20} color={colors.textSecondary} strokeWidth={1.5}/><AppText variant="title">{t(`billingPage.status.${data.status}`)}</AppText></View>
                 ) : data.qrPayload ? (
                     <View style={styles.qr} accessibilityLabel={t('mobile.billing.qrLabel')}>
                         <QRCode value={data.qrPayload} size={220} color={colors.text} backgroundColor={colors.white} getRef={ref => { qrRef.current = ref; }}/>
@@ -258,7 +258,7 @@ export function InvoicePaymentScreen() {
             {overdue && (
                 <Card style={styles.warning}>
                     <View style={styles.due}>
-                        <AlertTriangle size={18} color={colors.danger}/>
+                        <AlertTriangle size={18} color={colors.danger} strokeWidth={1.5}/>
                         <AppText variant="small" style={styles.flex}>{t('mobile.billing.overdue')}</AppText>
                     </View>
                 </Card>
@@ -316,7 +316,7 @@ export function InvoicePaymentScreen() {
                 <AppText variant="small">{t('mobile.billing.receiptPaidHint')}</AppText>
                 {lastEmailedTo ? (
                     <View style={styles.due}>
-                        <Mail size={14} color={colors.primary}/>
+                        <Mail size={14} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="caption">{t('mobile.billing.lastEmailedTo', {email: lastEmailedTo})}</AppText>
                     </View>
                 ) : null}

@@ -5,7 +5,7 @@ import {GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable} from 'expo
 import {BarChart3, CreditCard, GraduationCap, UserRound, type LucideIcon} from 'lucide-react-native';
 import {AppText, Card} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
-import {colors, radius, spacing} from '@/styles/tokens';
+import {colors, iconStroke, radius, spacing} from '@/styles/tokens';
 
 // Same check as the floating launchers: real Liquid Glass on iOS 26, a plain card elsewhere.
 const glass = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
@@ -15,7 +15,7 @@ function Tile({icon: Icon, label, onPress}: { icon: LucideIcon; label: string; o
         <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
                    style={({pressed}) => [styles.tile, pressed && styles.pressed]}>
             <View style={styles.tileIcon}>
-                <Icon size={22} color={colors.primary}/>
+                <Icon size={18} color={colors.primary} strokeWidth={iconStroke}/>
             </View>
             <AppText variant="caption" style={styles.tileLabel} numberOfLines={2}>{label}</AppText>
         </Pressable>
@@ -44,9 +44,9 @@ const styles = StyleSheet.create({
     grid: {flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs},
     tile: {flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xs},
     tileIcon: {
-        width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
+        width: 40, height: 40, borderRadius: radius.control + 2, alignItems: 'center', justifyContent: 'center',
         backgroundColor: colors.primaryLight,
     },
-    tileLabel: {textAlign: 'center', color: colors.text, fontWeight: '600'},
+    tileLabel: {textAlign: 'center', color: colors.text, fontWeight: '500'},
     pressed: {opacity: 0.7},
 });

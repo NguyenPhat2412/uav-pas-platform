@@ -22,7 +22,8 @@
     "actions": "Thao tác",
     "hideLesson": "Ẩn bài",
     "showLesson": "Hiện lại bài",
-    "hideLessonConfirm": "Ẩn bài \"{title}\"? Học viên sẽ không thấy bài này nữa; bạn có thể hiện lại bất cứ lúc nào."
+    "hideLessonConfirm": "Ẩn bài \"{title}\"? Học viên sẽ không thấy bài này nữa; bạn có thể hiện lại bất cứ lúc nào.",
+    "search": "Tìm kiếm"
   },
   "shell": {
     "skipToContent": "Bỏ qua tới nội dung",
@@ -235,6 +236,12 @@
       "short": "Apple",
       "loading": "Đang tải đăng nhập Apple, vui lòng thử lại sau giây lát.",
       "notConfigured": "Đăng nhập Apple chưa được cấu hình."
+    },
+    "portalSelect": {
+      "title": "Chọn cổng truy cập",
+      "admin": "Cổng Quản trị (Admin)",
+      "operations": "Cổng Điều hành (Operations)",
+      "customer": "Cổng Khách hàng (Customer)"
     }
   },
   "dashboard": {

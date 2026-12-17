@@ -103,10 +103,19 @@ describe('DataTable branch coverage', () => {
         expect(screen.getByText(/1–7 \/ 7/)).toBeTruthy();
     });
 
-    it('renders noData state when data array is empty', () => {
-        render(<DataTable label="EmptyTable" data={[]} columns={columns} />);
+    it('renders noData state without table shell or pagination footer when data array is empty', () => {
+        render(
+            <DataTable
+                label="EmptyTable"
+                data={[]}
+                columns={columns}
+                emptyAction={<button type="button">Create first</button>}
+            />,
+        );
         expect(screen.getByText('console.table.noData')).toBeTruthy();
-        expect(screen.getByText(/0–0 \/ 0/)).toBeTruthy();
+        expect(screen.getByRole('button', {name: 'Create first'})).toBeTruthy();
+        expect(screen.queryByRole('table')).toBeNull();
+        expect(screen.queryByText(/0–0 \/ 0/)).toBeNull();
     });
 
     it('covers Drawer (wide, onCancel, backdrop mousedown), Tabs keyboard navigation (ArrowRight/ArrowLeft/Home/End/other), and Metadata fallback', () => {

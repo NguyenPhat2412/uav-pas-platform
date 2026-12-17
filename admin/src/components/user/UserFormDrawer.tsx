@@ -56,14 +56,14 @@ export function UserFormDrawer({onClose, onCreated}: UserFormDrawerProps) {
             <form
                 ref={dialogRef}
                 noValidate
-                className="flex max-h-[calc(100dvh-32px)] w-[min(640px,100%)] flex-col gap-3.5 overflow-y-auto rounded-overlay bg-card px-5 py-5 shadow-2xl"
+                className="flex max-h-[calc(100dvh-2rem)] w-[min(40rem,100%)] flex-col gap-3.5 overflow-y-auto rounded-overlay bg-card px-5 py-5 shadow-2xl"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="create-user-title"
                 onSubmit={e => void submit(e)}
             >
                 <header className="flex items-center justify-between gap-2.5">
-                    <h2 id="create-user-title" className="text-[17px] font-bold text-foreground">
+                    <h2 id="create-user-title" className="text-[1.0625rem] font-bold text-foreground">
                         {t('admin.users.create.title')}
                     </h2>
                     <Button

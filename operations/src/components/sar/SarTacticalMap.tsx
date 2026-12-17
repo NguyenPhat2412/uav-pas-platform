@@ -156,8 +156,8 @@ export function SarTacticalMap({mission, detections, telemetry, selectedId, onSe
     }, [ready, telemetry, mission.uavSerialNumber]);
 
     return <div className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-slate-50 px-4 py-2.5">
-            <h3 className="m-0 text-xs font-bold text-slate-900">{t('opsShared.sar.map.title')}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#fafafa] px-4 py-2.5">
+            <h3 className="m-0 text-xs font-semibold text-foreground">{t('opsShared.sar.map.title')}</h3>
             <div className="flex flex-wrap items-center gap-2 text-xs">
                 <button type="button" onClick={() => plan ? setPlan(null) : generate.mutate()} disabled={generate.isPending}
                         className={cn('flex items-center gap-1.5 rounded-control px-3 py-1.5 font-bold text-white transition disabled:opacity-60',
@@ -171,8 +171,8 @@ export function SarTacticalMap({mission, detections, telemetry, selectedId, onSe
                 />
             </div>
         </div>
-        <div ref={container} className="relative z-0 min-h-[380px] flex-1" role="application" aria-label={t('opsShared.sar.map.aria', {code: mission.missionCode})}/>
-        <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-border px-4 py-3 text-[11px] sm:grid-cols-4">
+        <div ref={container} className="relative z-0 min-h-[23.75rem] flex-1" role="application" aria-label={t('opsShared.sar.map.aria', {code: mission.missionCode})}/>
+        <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-border bg-[#fafafa] px-4 py-3 text-[0.6875rem] sm:grid-cols-4">
             <Stat label={t('opsShared.sar.map.lkp')} value={`${mission.lkpLatitude.toFixed(5)}, ${mission.lkpLongitude.toFixed(5)}`}/>
             <Stat label={t('opsShared.sar.map.drift')} value={mission.driftRadiusMeters ? `${formatNumber(mission.driftRadiusMeters)} m` : '—'}/>
             <Stat label={t('opsShared.sar.map.toHome')} value={toHome != null ? `${formatNumber(Math.round(toHome))} m` : '—'}/>

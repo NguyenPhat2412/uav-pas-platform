@@ -116,7 +116,11 @@ describe('components/marketplace/provider/ProviderOrdersView', () => {
             return json([]);
         }));
         renderOrders();
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Orders down'));
+        await waitFor(() => {
+            const alert = screen.getByRole('alert');
+            expect(alert.textContent).toContain('opsMarketplace.common.retry');
+            expect(alert.textContent).not.toContain('Orders down');
+        });
     });
 
     it('accepts/rejects pending orders, starts simulation on waiting orders, and completes in-flight orders with deliverable upload', async () => {

@@ -31,7 +31,7 @@ function AdminShellSkeleton({label}: { label: string }) {
             className="flex min-h-dvh bg-background text-foreground"
         >
             <span className="sr-only">{label}</span>
-            <aside className="hidden w-[256px] shrink-0 flex-col gap-3 border-r border-border bg-card p-3 lg:flex">
+            <aside className="hidden w-[16rem] shrink-0 flex-col gap-3 border-r border-border bg-card p-3 lg:flex">
                 <div className="h-9 w-36 animate-pulse rounded-control bg-slate-100"/>
                 <div className="space-y-2 pt-2">
                     {[0, 1, 2, 3, 4, 5].map(i => (
@@ -84,7 +84,7 @@ export function AdminPortalFrame({children, page}: { children: React.ReactNode; 
         return (
             <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6" role="alert">
                 <div className="w-full max-w-lg space-y-4 rounded-panel border border-slate-200 border-t-4 border-t-primary bg-white p-8 text-center">
-                    <h1 className="m-0 text-xl font-extrabold text-slate-900">{t('errorPage.serverTitle')}</h1>
+                    <h1 className="m-0 text-xl font-semibold text-slate-900">{t('errorPage.serverTitle')}</h1>
                     <p className="m-0 text-sm leading-6 text-slate-600">{t('errorPage.serverDetail')}</p>
                     <div className="flex justify-center pt-1">
                         <Button type="button" onClick={() => retryAuth?.()}>{t('errorPage.retry')}</Button>

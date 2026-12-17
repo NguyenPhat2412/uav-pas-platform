@@ -49,7 +49,7 @@ export function ProviderListingCard({
                     <Image source={cover} style={styles.thumb} resizeMode="cover" accessibilityLabel={cleanTitle}/>
                 ) : (
                     <View style={styles.thumbFallback}>
-                        <Layers size={22} color={colors.primary}/>
+                        <Layers size={22} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                 )}
                 <View style={styles.flex}>
@@ -77,7 +77,7 @@ export function ProviderListingCard({
                         <AppText variant="title" numberOfLines={2} style={[styles.itemTitle, styles.flex]}>
                             {cleanTitle}
                         </AppText>
-                        <ChevronRight size={17} color={colors.muted}/>
+                        <ChevronRight size={17} color={colors.muted} strokeWidth={1.5}/>
                     </View>
                     <AppText variant="title" style={styles.price} numberOfLines={1}>
                         {formatVndCompact(item.basePriceVnd)} / {pricingUnitLabel(item.pricingModel)}
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     rowWrap: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm},
     flex: {flex: 1},
     badgeRow: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
-    price: {color: colors.primary, fontWeight: '800', marginTop: spacing.xxs},
+    price: {color: colors.primary, fontWeight: '600', marginTop: spacing.xxs},
     danger: {color: colors.danger, fontWeight: '600'},
     pressed: {opacity: 0.75},
 });

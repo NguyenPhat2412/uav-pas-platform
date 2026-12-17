@@ -10,7 +10,16 @@ import {ProjectSubscriptionsSection} from '@/components/project/ProjectSubscript
 import {ProjectUpsertDialog} from '@/components/project/ProjectUpsertDialog';
 import {ProjectZoneMapPreview} from '@/components/project/ProjectZoneMapPreview';
 import {IllustratedEmptyState} from '@/components/shared/IllustratedEmptyState';
-import {Alert, Button} from '@/components/ui';
+import {
+    Alert,
+    Button,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {extractActionableError} from '@/forms/marketplace-forms';
 import {useMissions} from '@/hooks/useCustomerMissions';
 import {useCustomerProjects, useProjectActions} from '@/hooks/useCustomerProjects';
@@ -228,32 +237,34 @@ function CustomerProjectsView() {
                                 ) : projectOrders.length === 0 ? (
                                     <p className="m-0 py-3 text-center text-xs text-slate-500">{t('marketplaceShop.emptyProjectOrders')}</p>
                                 ) : (
-                                    <div className="max-h-[340px] overflow-auto rounded-control border border-slate-200">
-                                        <table className="w-full min-w-[520px] border-collapse text-left text-xs">
-                                            <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500">
-                                                <tr>
-                                                    <th className="whitespace-nowrap px-3 py-2">{t('missions.code')}</th>
-                                                    <th className="px-3 py-2">{t('missions.titleColumn')}</th>
-                                                    <th className="whitespace-nowrap px-3 py-2">{t('missionDetail.plannedStart')}</th>
-                                                    <th className="whitespace-nowrap px-3 py-2 text-right">{t('common.status')}</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-100">
-                                                {projectOrders.map(mission => (
-                                                    <tr key={mission.id} className="transition-colors hover:bg-slate-50">
-                                                        <td className="whitespace-nowrap px-3 py-2 font-mono font-bold text-primary tabular-nums">
-                                                            <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="hover:underline">{mission.code}</Link>
-                                                        </td>
-                                                        <td className="max-w-[260px] px-3 py-2">
-                                                            <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="block truncate font-semibold text-slate-900 hover:text-primary" title={mission.title}>{mission.title}</Link>
-                                                        </td>
-                                                        <td className="whitespace-nowrap px-3 py-2 text-slate-500 tabular-nums">{formatShortDate(mission.startTime, formatDate)}</td>
-                                                        <td className="whitespace-nowrap px-3 py-2 text-right"><Status value={mission.status}/></td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                    <SystemTable
+                                        label={t('marketplaceShop.projectOrdersTitle')}
+                                        maxHeightClass="max-h-[21.25rem]"
+                                        minWidthClass="min-w-[32.5rem]"
+                                    >
+                                        <SystemTableHead>
+                                            <tr>
+                                                <SystemTableTh>{t('missions.code')}</SystemTableTh>
+                                                <SystemTableTh>{t('missions.titleColumn')}</SystemTableTh>
+                                                <SystemTableTh>{t('missionDetail.plannedStart')}</SystemTableTh>
+                                                <SystemTableTh align="right">{t('common.status')}</SystemTableTh>
+                                            </tr>
+                                        </SystemTableHead>
+                                        <SystemTableBody>
+                                            {projectOrders.map(mission => (
+                                                <SystemTableRow key={mission.id}>
+                                                    <SystemTableTd className="whitespace-nowrap font-mono font-bold text-primary tabular-nums">
+                                                        <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="hover:underline">{mission.code}</Link>
+                                                    </SystemTableTd>
+                                                    <SystemTableTd className="max-w-[16.25rem]">
+                                                        <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="block truncate font-semibold text-slate-900 hover:text-primary" title={mission.title}>{mission.title}</Link>
+                                                    </SystemTableTd>
+                                                    <SystemTableTd className="whitespace-nowrap text-slate-500 tabular-nums">{formatShortDate(mission.startTime, formatDate)}</SystemTableTd>
+                                                    <SystemTableTd align="right" className="whitespace-nowrap"><Status value={mission.status}/></SystemTableTd>
+                                                </SystemTableRow>
+                                            ))}
+                                        </SystemTableBody>
+                                    </SystemTable>
                                 )}
                             </section>
                         </div>

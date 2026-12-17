@@ -31,7 +31,7 @@ export function FlightSpecFields({plan, onChange}: { plan: FlightPlanInput; onCh
     return (
         <Card className="col-span-full border-border p-4">
             <fieldset className="m-0 grid gap-4 border-0 p-0 sm:grid-cols-2">
-                <legend className="mb-1 px-0 text-sm font-extrabold text-foreground">{t('flightSpec.title')}</legend>
+                <legend className="mb-1 px-0 text-sm font-semibold text-foreground">{t('flightSpec.title')}</legend>
                 <FormField
                     label={t('flightSpec.altitude')}
                     required

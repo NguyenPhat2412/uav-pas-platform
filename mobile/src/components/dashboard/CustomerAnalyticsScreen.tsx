@@ -84,14 +84,14 @@ function CustomerAnalyticsBody() {
             {data.pendingInvoices.count > 0 ? (
                 <Card style={styles.warningCard} onPress={() => router.push('/customer/billing')}>
                     <View style={styles.row}>
-                        <AlertTriangle size={18} color={colors.primary}/>
+                        <AlertTriangle size={18} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="small" style={styles.warningText}>
                             {t('dashboard.analytics.pendingInvoices', {
                                 count: data.pendingInvoices.count,
                                 amount: formatCurrency(data.pendingInvoices.amount),
                             })}
                         </AppText>
-                        <ChevronRight size={16} color={colors.primary}/>
+                        <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                 </Card>
             ) : null}
@@ -102,7 +102,7 @@ function CustomerAnalyticsBody() {
                         <AppText variant="caption" style={styles.flex} numberOfLines={2}>
                             {t('dashboard.analytics.kpi.flightHours')}
                         </AppText>
-                        <Clock size={16} color={colors.primary}/>
+                        <Clock size={16} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                     <AppText variant="heading">
                         {t('dashboard.analytics.hours', {value: formatNumber(data.thisMonth.flightHours)})}
@@ -117,7 +117,7 @@ function CustomerAnalyticsBody() {
                         <AppText variant="caption" style={styles.flex} numberOfLines={2}>
                             {t('dashboard.analytics.kpi.spend')}
                         </AppText>
-                        <Wallet size={16} color={colors.primary}/>
+                        <Wallet size={16} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                     <AppText variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
                         {formatCurrency(data.thisMonth.spend)}
@@ -132,7 +132,7 @@ function CustomerAnalyticsBody() {
                         <AppText variant="caption" style={styles.flex} numberOfLines={2}>
                             {t('dashboard.analytics.kpi.successRate')}
                         </AppText>
-                        <CheckCircle2 size={16} color={colors.primary}/>
+                        <CheckCircle2 size={16} color={colors.primary} strokeWidth={1.5}/>
                     </View>
                     <AppText variant="heading">
                         {finishedCount > 0 ? `${formatNumber(data.outcomes.successRate)}%` : '—'}
@@ -147,7 +147,7 @@ function CustomerAnalyticsBody() {
                         <AppText variant="caption" style={styles.flex} numberOfLines={2}>
                             {t('dashboard.analytics.kpi.media')}
                         </AppText>
-                        <FolderCheck size={16} color={colors.slateDark}/>
+                        <FolderCheck size={16} color={colors.slateDark} strokeWidth={1.5}/>
                     </View>
                     <AppText variant="heading">{formatNumber(data.mediaFiles)}</AppText>
                     <AppText variant="caption" numberOfLines={1}>
@@ -173,7 +173,7 @@ function CustomerAnalyticsBody() {
                 ) : (
                     <>
                         <View style={styles.row}>
-                            <Gauge size={16} color={colors.primary}/>
+                            <Gauge size={16} color={colors.primary} strokeWidth={1.5}/>
                             <AppText variant="small" style={styles.bold}>
                                 {t('dashboard.analytics.quotaUsed', {
                                     used: formatNumber(data.quota.used),
@@ -273,11 +273,11 @@ function CustomerAnalyticsBody() {
                         }>
                         <View style={styles.rowBetween}>
                             <AppText variant="caption" style={styles.bold}>{item.code}</AppText>
-                            <ChevronRight size={16} color={colors.muted}/>
+                            <ChevronRight size={16} color={colors.muted} strokeWidth={1.5}/>
                         </View>
                         <AppText variant="title" numberOfLines={1}>{cleanEntityName(item.title)}</AppText>
                         <View style={styles.row}>
-                            <CalendarClock size={13} color={colors.slate}/>
+                            <CalendarClock size={13} color={colors.slate} strokeWidth={1.5}/>
                             <AppText variant="caption" numberOfLines={1} style={styles.flex}>
                                 {formatDate(item.startTime, {dateStyle: 'medium', timeStyle: 'short'})}
                                 {item.location ? ` · ${cleanEntityName(item.location)}` : ''}
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     flex: {flex: 1},
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     rowBetween: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     primaryVal: {color: colors.primary},
     warningCard: {backgroundColor: colors.primaryLight, borderColor: colors.primarySoftBorder, borderWidth: 1},
     warningText: {flex: 1, color: colors.primary, fontWeight: '600'},

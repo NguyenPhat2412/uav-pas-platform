@@ -14,7 +14,7 @@ import {
     Radio,
     Smartphone,
 } from 'lucide-react';
-import {Button, KpiCard} from '@/components/ui';
+import {Button, KpiCard, SystemTable, SystemTableBody, SystemTableHead, SystemTableTh} from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {
     useNotificationModuleActions,
@@ -119,139 +119,146 @@ export function NotificationModulesAdminPanel() {
             </div>
 
             <QueryState query={query}>
-                <div className="overflow-hidden bg-transparent">
-                    <div className="max-h-[calc(100dvh-310px)] overflow-auto">
-                        <table className="w-full min-w-[960px] border-collapse bg-transparent text-left text-[13px]">
-                            <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                                <tr>
-                                    <th className="min-w-[230px] py-3 pl-4 pr-3">
-                                        {t('notificationCenter.colModule')}
-                                    </th>
-                                    <th className="w-[68px] px-2 py-3 text-center">
-                                        {t('notificationCenter.colEnabled')}
-                                    </th>
-                                    <th
-                                        className="w-[74px] border-l border-slate-200/80 px-1.5 py-3 text-center"
-                                        title={t('notificationCenter.channelInApp')}
-                                    >
-                                        <span className="inline-flex flex-col items-center gap-1">
-                                            <Bell size={13} aria-hidden="true"/>
-                                            <span>{t('notificationCenter.channelShortInApp')}</span>
-                                        </span>
-                                    </th>
-                                    <th
-                                        className="w-[74px] px-1.5 py-3 text-center"
-                                        title={t('notificationCenter.channelScreenPopup')}
-                                    >
-                                        <span className="inline-flex flex-col items-center gap-1">
-                                            <BellRing size={13} aria-hidden="true"/>
-                                            <span>{t('notificationCenter.channelShortPopup')}</span>
-                                        </span>
-                                    </th>
-                                    <th
-                                        className="w-[74px] px-1.5 py-3 text-center"
-                                        title={t('notificationCenter.channelDesktopOs')}
-                                    >
-                                        <span className="inline-flex flex-col items-center gap-1">
-                                            <Monitor size={13} aria-hidden="true"/>
-                                            <span>{t('notificationCenter.channelShortDesktop')}</span>
-                                        </span>
-                                    </th>
-                                    <th
-                                        className="w-[74px] px-1.5 py-3 text-center"
-                                        title={t('notificationCenter.channelMobilePush')}
-                                    >
-                                        <span className="inline-flex flex-col items-center gap-1">
-                                            <Smartphone size={13} aria-hidden="true"/>
-                                            <span>{t('notificationCenter.channelShortMobile')}</span>
-                                        </span>
-                                    </th>
-                                    <th
-                                        className="w-[74px] border-r border-slate-200/80 px-1.5 py-3 text-center"
-                                        title={t('notificationCenter.channelEmail')}
-                                    >
-                                        <span className="inline-flex flex-col items-center gap-1">
-                                            <Mail size={13} aria-hidden="true"/>
-                                            <span>{t('notificationCenter.channelEmail')}</span>
-                                        </span>
-                                    </th>
-                                    <th className="w-[132px] px-3 py-3">
-                                        {t('notificationCenter.severityLabel')}
-                                    </th>
-                                    <th
-                                        className="w-[122px] px-2.5 py-3"
-                                        title={t('notificationCenter.cooldownLabel')}
-                                    >
-                                        {t('notificationCenter.colCooldown')}
-                                    </th>
-                                    <th
-                                        className="w-[76px] px-2 py-3 text-center"
-                                        title={t('notificationCenter.mandatoryToggle')}
-                                    >
-                                        {t('notificationCenter.colMandatory')}
-                                    </th>
-                                    <th className="w-[62px] py-3 pl-2 pr-4 text-center">
-                                        {t('notificationCenter.colTest')}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border/70">
-                                {modules.map(policy => (
-                                    <NotificationModuleRowCard
-                                        key={policy.moduleCode}
-                                        policy={policy}
-                                        canEdit={canEdit}
-                                        busy={
-                                            updateModule.isPending &&
-                                            updateModule.variables?.moduleCode === policy.moduleCode
-                                        }
-                                        testing={
-                                            testModule.isPending &&
-                                            testModule.variables === policy.moduleCode
-                                        }
-                                        onUpdate={(moduleCode, payload) =>
-                                            updateModule.mutate(
-                                                {moduleCode, payload},
-                                                {
-                                                    onSuccess: () =>
-                                                        toast.success(
-                                                            t('notificationCenter.savedModule', {
-                                                                module: moduleCode,
-                                                            }),
-                                                        ),
-                                                    onError: err =>
-                                                        toast.error(
-                                                            err instanceof Error
-                                                                ? err.message
-                                                                : 'Update failed',
-                                                        ),
-                                                },
-                                            )
-                                        }
-                                        onTest={moduleCode =>
-                                            testModule.mutate(moduleCode, {
-                                                onSuccess: () =>
-                                                    toast.info(
-                                                        t('notificationCenter.testFired', {
-                                                            module: moduleCode,
-                                                        }),
-                                                    ),
-                                                onError: err =>
-                                                    toast.error(
-                                                        err instanceof Error ? err.message : 'Test failed',
-                                                    ),
-                                            })
-                                        }
-                                    />
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                    <div className="flex items-center gap-2 border-t border-border bg-transparent px-1 py-2.5 text-xs text-slate-500">
-                        <Info size={14} className="shrink-0 text-slate-400" aria-hidden="true"/>
-                        <span>{t('notificationCenter.tableFootnote')}</span>
-                    </div>
-                </div>
+                <SystemTable
+                    minWidthClass="min-w-[60rem]"
+                    maxHeightClass="max-h-[calc(100dvh-19.375rem)]"
+                    footer={
+                        <div className="flex items-center gap-2 border-t border-border/70 bg-transparent px-1 py-2.5 text-xs text-slate-500">
+                            <Info size={14} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                            <span>{t('notificationCenter.tableFootnote')}</span>
+                        </div>
+                    }
+                >
+                    <SystemTableHead>
+                        <tr>
+                            <SystemTableTh className="min-w-[14.375rem]">
+                                {t('notificationCenter.colModule')}
+                            </SystemTableTh>
+                            <SystemTableTh align="center" className="w-[4.25rem]">
+                                {t('notificationCenter.colEnabled')}
+                            </SystemTableTh>
+                            <SystemTableTh
+                                align="center"
+                                className="w-[4.625rem] border-l border-slate-200/80 px-1.5"
+                                title={t('notificationCenter.channelInApp')}
+                            >
+                                <span className="inline-flex flex-col items-center gap-1">
+                                    <Bell size={13} aria-hidden="true"/>
+                                    <span>{t('notificationCenter.channelShortInApp')}</span>
+                                </span>
+                            </SystemTableTh>
+                            <SystemTableTh
+                                align="center"
+                                className="w-[4.625rem] px-1.5"
+                                title={t('notificationCenter.channelScreenPopup')}
+                            >
+                                <span className="inline-flex flex-col items-center gap-1">
+                                    <BellRing size={13} aria-hidden="true"/>
+                                    <span>{t('notificationCenter.channelShortPopup')}</span>
+                                </span>
+                            </SystemTableTh>
+                            <SystemTableTh
+                                align="center"
+                                className="w-[4.625rem] px-1.5"
+                                title={t('notificationCenter.channelDesktopOs')}
+                            >
+                                <span className="inline-flex flex-col items-center gap-1">
+                                    <Monitor size={13} aria-hidden="true"/>
+                                    <span>{t('notificationCenter.channelShortDesktop')}</span>
+                                </span>
+                            </SystemTableTh>
+                            <SystemTableTh
+                                align="center"
+                                className="w-[4.625rem] px-1.5"
+                                title={t('notificationCenter.channelMobilePush')}
+                            >
+                                <span className="inline-flex flex-col items-center gap-1">
+                                    <Smartphone size={13} aria-hidden="true"/>
+                                    <span>{t('notificationCenter.channelShortMobile')}</span>
+                                </span>
+                            </SystemTableTh>
+                            <SystemTableTh
+                                align="center"
+                                className="w-[4.625rem] border-r border-slate-200/80 px-1.5"
+                                title={t('notificationCenter.channelEmail')}
+                            >
+                                <span className="inline-flex flex-col items-center gap-1">
+                                    <Mail size={13} aria-hidden="true"/>
+                                    <span>{t('notificationCenter.channelEmail')}</span>
+                                </span>
+                            </SystemTableTh>
+                            <SystemTableTh className="w-[8.25rem]">
+                                {t('notificationCenter.severityLabel')}
+                            </SystemTableTh>
+                            <SystemTableTh
+                                className="w-[7.625rem]"
+                                title={t('notificationCenter.cooldownLabel')}
+                            >
+                                {t('notificationCenter.colCooldown')}
+                            </SystemTableTh>
+                            <SystemTableTh
+                                align="center"
+                                className="w-[4.75rem]"
+                                title={t('notificationCenter.mandatoryToggle')}
+                            >
+                                {t('notificationCenter.colMandatory')}
+                            </SystemTableTh>
+                            <SystemTableTh align="center" className="w-[3.875rem]">
+                                {t('notificationCenter.colTest')}
+                            </SystemTableTh>
+                        </tr>
+                    </SystemTableHead>
+                    <SystemTableBody>
+                        {modules.map(policy => (
+                            <NotificationModuleRowCard
+                                key={policy.moduleCode}
+                                policy={policy}
+                                canEdit={canEdit}
+                                busy={
+                                    updateModule.isPending &&
+                                    updateModule.variables?.moduleCode === policy.moduleCode
+                                }
+                                testing={
+                                    testModule.isPending &&
+                                    testModule.variables === policy.moduleCode
+                                }
+                                onUpdate={(moduleCode, payload) =>
+                                    updateModule.mutate(
+                                        {moduleCode, payload},
+                                        {
+                                            onSuccess: () =>
+                                                toast.success(
+                                                    t('notificationCenter.savedModule', {
+                                                        module: moduleCode,
+                                                    }),
+                                                ),
+                                            onError: err =>
+                                                toast.error(
+                                                    err instanceof Error
+                                                        ? err.message
+                                                        : 'Update failed',
+                                                ),
+                                        },
+                                    )
+                                }
+                                onTest={moduleCode =>
+                                    testModule.mutate(moduleCode, {
+                                        onSuccess: () =>
+                                            toast.info(
+                                                t('notificationCenter.testFired', {
+                                                    module: moduleCode,
+                                                }),
+                                            ),
+                                        onError: err =>
+                                            toast.error(
+                                                err instanceof Error ? err.message : 'Test failed',
+                                            ),
+                                    })
+                                }
+                            />
+                        ))}
+                    </SystemTableBody>
+                </SystemTable>
             </QueryState>
         </div>
     );

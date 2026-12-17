@@ -17,7 +17,7 @@ export function HomeFeaturedServicesSection() {
             aria-labelledby="home-featured-heading"
             className="border-b border-slate-200 bg-white py-9 sm:py-11"
         >
-            <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-[80rem] space-y-5 px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-wrap items-end justify-between gap-2">
                     <h2 id="home-featured-heading" className="m-0 text-lg font-extrabold text-slate-900 sm:text-2xl">
                         {t('publicSite.homeRedesign.featuredTitle')}

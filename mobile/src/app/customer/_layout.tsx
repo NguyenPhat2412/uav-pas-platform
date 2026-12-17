@@ -29,7 +29,7 @@ export default function CustomerLayout() {
     return (
         <AssistantProvider key={user?.id ?? 'guest'}>
             <View style={styles.fill}>
-                <StatusBar style="light"/>
+                <StatusBar style="dark"/>
                 <Stack screenOptions={detailHeader}>
                     <Stack.Screen name="(tabs)" options={{headerShown: false}}/>
                     <Stack.Screen name="orders/index" options={{title: t('mobile.overnight.navOrders')}}/>

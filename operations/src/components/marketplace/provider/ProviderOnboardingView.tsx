@@ -45,7 +45,7 @@ export function ProviderOnboardingView() {
                     <div className="h-72 animate-pulse rounded-panel bg-slate-200/70"/>
                 </div>
             ) : profileQuery.isError ? (
-                <div className="mx-auto max-w-2xl rounded-panel border border-danger/25 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-2xl rounded-panel border border-border bg-card p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(profileQuery.error, t('opsMarketplace.common.loading'))}
@@ -106,9 +106,17 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             setStep(1);
             return;
         }
-        // Drafts may stay incomplete; review requires the tax / ID number (enforced by the backend too).
+        // Drafts may stay incomplete; review requires tax / ID and payout bank details (enforced by the backend too).
         if (submitForReview && !form.taxOrIdNumber?.trim()) {
             setErrorMsg(t('opsMarketplace.onboarding.actions.errorTaxIdRequired'));
+            return;
+        }
+        if (
+            submitForReview &&
+            (!form.bankName?.trim() || !form.bankAccountNumber?.trim() || !form.bankAccountHolder?.trim())
+        ) {
+            setErrorMsg(t('opsMarketplace.onboarding.actions.errorBankRequired'));
+            setStep(1);
             return;
         }
         try {
@@ -207,7 +215,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             />
 
             {savedBanner && (
-                <div className="rounded-panel border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-900" role="status">
+                <div className="rounded-panel border border-border bg-card px-4 py-3 text-xs font-semibold text-foreground" role="status">
                     {savedBanner}
                 </div>
             )}
@@ -218,14 +226,15 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             )}
 
             {step === 1 && (
-                <section className="flex max-w-4xl flex-col gap-4 rounded-panel border border-border bg-card p-4 sm:p-5">
-                    <div className="flex items-center gap-2">
-                        <Building2 size={18} className="text-primary" aria-hidden="true"/>
-                        <h2 className="m-0 text-base font-semibold text-slate-900">
+                <section className="w-full overflow-hidden rounded-panel border border-border bg-card">
+                    <div className="flex items-center gap-2 border-b border-border bg-[#fafafa] px-4 py-3">
+                        <Building2 size={16} className="text-primary" aria-hidden="true"/>
+                        <h2 className="m-0 text-sm font-semibold text-foreground">
                             {t('opsMarketplace.onboarding.steps.profile')}
                         </h2>
                     </div>
 
+                    <div className="flex flex-col gap-4 p-4 sm:p-5">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
                             <span>
@@ -314,7 +323,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                         onFormChange={setForm}
                     />
 
-                    <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
+                    <div className="flex flex-wrap justify-end gap-2.5 border-t border-border/80 pt-4">
                         <Button
                             type="button"
                             variant="secondary"
@@ -330,6 +339,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                         >
                             {t('opsMarketplace.onboarding.actions.saveAndNext')}
                         </Button>
+                    </div>
                     </div>
                 </section>
             )}
@@ -350,9 +360,9 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
             )}
 
             {step === 3 && (
-                <section className="space-y-5 bg-transparent pt-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="m-0 text-base font-semibold text-slate-900">
+                <section className="w-full overflow-hidden rounded-panel border border-border bg-card">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#fafafa] px-4 py-2.5">
+                        <h2 className="m-0 text-sm font-semibold text-foreground">
                             {t('opsMarketplace.onboarding.review.title')}
                         </h2>
                         <button
@@ -365,6 +375,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                             <Pencil size={13} aria-hidden="true"/>
                         </button>
                     </div>
+                    <div className="space-y-5 p-4 sm:p-5">
                     <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
                         {[
                             [t('opsMarketplace.onboarding.fields.displayName'), form.displayName],
@@ -425,7 +436,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                                                 <CheckCircle2 size={13} className="shrink-0 text-slate-900" aria-hidden="true"/>
                                                 <span className="truncate">{t(`opsMarketplace.onboarding.documents.types.${code}`)}</span>
                                                 {doc?.documentNumber && (
-                                                    <span className="ml-auto shrink-0 font-mono text-[11px] text-slate-500">
+                                                    <span className="ml-auto shrink-0 font-mono text-[0.6875rem] text-slate-500">
                                                         {doc.documentNumber}
                                                     </span>
                                                 )}
@@ -462,22 +473,22 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                     </div>
 
                     {awaitingReview ? (
-                        <div className="flex items-start gap-3 rounded-panel bg-slate-900/[0.04] p-4 text-xs" role="status">
+                        <div className="flex items-start gap-3 rounded-control bg-[#fafafa] p-4 text-xs" role="status">
                             <Clock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
                             <div>
-                                <strong className="block text-sm text-slate-900">
+                                <strong className="block text-sm text-foreground">
                                     {t('opsMarketplace.onboarding.review.awaitingTitle')}
                                 </strong>
-                                <p className="m-0 mt-1 text-slate-600">{t('opsMarketplace.onboarding.review.awaitingDesc')}</p>
+                                <p className="m-0 mt-1 text-muted">{t('opsMarketplace.onboarding.review.awaitingDesc')}</p>
                             </div>
                         </div>
                     ) : status === 'VERIFIED' ? (
-                        <p className="m-0 rounded-panel bg-slate-900/[0.04] p-4 text-xs font-semibold text-slate-900" role="status">
+                        <p className="m-0 rounded-control bg-[#fafafa] p-4 text-xs font-semibold text-foreground" role="status">
                             {t('opsMarketplace.onboarding.review.verified')}
                         </p>
                     ) : null}
 
-                    <div className="flex flex-wrap justify-between gap-2.5 border-t border-slate-100 pt-4">
+                    <div className="flex flex-wrap justify-between gap-2.5 border-t border-border/80 pt-4">
                         <Button type="button" variant="secondary" onClick={() => goTo(2)}>
                             {t('opsMarketplace.common.back')}
                         </Button>
@@ -492,6 +503,7 @@ function OnboardingWizard({profile}: { profile: ProviderProfile | null }) {
                                     : t('opsMarketplace.onboarding.review.submit')}
                             </Button>
                         )}
+                    </div>
                     </div>
                 </section>
             )}

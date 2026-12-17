@@ -397,4 +397,20 @@ describe('Shared, UI, and Data Components Suite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'opsShared.state.closeDetail'}));
         expect(onCloseDrawer).toHaveBeenCalled();
     });
+
+    it('DataTable renders emptyAction in EmptyState when data is empty', () => {
+        const onAdd = vi.fn();
+        render(
+            <AdvancedDataTable
+                data={[]}
+                columns={[{accessorKey: 'name', header: 'Name'}]}
+                label="Empty Drones"
+                emptyAction={<button type="button" onClick={onAdd}>Add drone</button>}
+            />,
+        );
+
+        expect(screen.getByText('console.table.noData')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', {name: 'Add drone'}));
+        expect(onAdd).toHaveBeenCalledTimes(1);
+    });
 });

@@ -140,7 +140,7 @@ function Profile() {
                                 ) : (
                                     <>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <strong className="truncate text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                                            <strong className="truncate text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                                                 {profile?.fullName || t('profile.notUpdated')}
                                             </strong>
                                             {user?.status && (
@@ -182,7 +182,7 @@ function Profile() {
             </header>
 
             {query.isError && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200 bg-rose-50 px-5 py-2.5 text-[13px] text-danger" role="alert">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200 bg-rose-50 px-5 py-2.5 text-[0.8125rem] text-danger" role="alert">
                     <span>{t('profile.loadError')}</span>
                     <Button variant="secondary" onClick={() => void query.refetch()} disabled={query.isFetching}>{t('common.retry')}</Button>
                 </div>
@@ -246,17 +246,17 @@ function Profile() {
                 {draft && (
                     <form onSubmit={save} noValidate aria-label={t('profile.editLabel')}>
                         {failure && (
-                            <div className="mb-4 rounded-control bg-rose-50 px-3.5 py-3 text-[13px] text-danger" role="alert" tabIndex={-1} ref={message}>
+                            <div className="mb-4 rounded-control bg-rose-50 px-3.5 py-3 text-[0.8125rem] text-danger" role="alert" tabIndex={-1} ref={message}>
                                 {failure.message}
                             </div>
                         )}
                         {profile && profile.revision !== draft.revision && !failure && (
-                            <p className="mb-4 rounded-control border border-border bg-slate-50 px-3.5 py-3 text-[13px] text-slate-800" role="status">
+                            <p className="mb-4 rounded-control border border-border bg-slate-50 px-3.5 py-3 text-[0.8125rem] text-slate-800" role="status">
                                 {t('profile.newerVersion')}
                             </p>
                         )}
                         <fieldset disabled={busy} className="m-0 grid grid-cols-1 gap-4 border-0 p-0 disabled:opacity-65">
-                            <div className="grid gap-2 text-[13px] font-bold text-slate-900">
+                            <div className="grid gap-2 text-[0.8125rem] font-bold text-slate-900">
                                 <label htmlFor="profile-name">{t('profile.fullName')}<OptionalMark/></label>
                                 <input
                                     id="profile-name"

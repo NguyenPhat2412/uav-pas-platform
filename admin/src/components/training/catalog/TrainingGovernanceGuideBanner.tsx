@@ -86,7 +86,7 @@ export function TrainingGovernanceGuideBanner({}: {
                                     <strong className="block text-xs font-semibold text-foreground">
                                         {step.title}
                                     </strong>
-                                    <p className="m-0 text-[11px] leading-relaxed text-muted">
+                                    <p className="m-0 text-[0.6875rem] leading-relaxed text-muted">
                                         {step.desc}
                                     </p>
                                 </div>

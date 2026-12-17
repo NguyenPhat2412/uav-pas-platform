@@ -8,6 +8,7 @@ import {CLEARANCE_TONE, compassPoint} from '@/utils/clearance';
 import {conditionOf, isDaytime} from '@/utils/conditions';
 import {isHistoricalWeatherTime} from '@/utils/flight-window';
 import {WeatherIcon} from '@/components/weather/WeatherIcon';
+import {SystemTable, SystemTableBody, SystemTableRow, SystemTableTd} from '@/components/ui';
 import type {FlightClearanceLevel, WeatherAssessment} from '@/types/weather.types';
 
 interface PreflightWeatherCardProps {
@@ -18,6 +19,8 @@ interface PreflightWeatherCardProps {
     emptyMessage?: string;
     /** When given, each recommended window gets a button that applies its start time (local ISO). */
     onSelectWindow?: (startTime: string) => void;
+    /** Removes outer panel chrome when rendered inside an existing card. */
+    embedded?: boolean;
     className?: string;
 }
 
@@ -34,7 +37,7 @@ export function ClearanceBadge({clearance, className}: { clearance: FlightCleara
  * Compact, plain-language flight weather card: instant GO / CAUTION / NO-GO verdict,
  * 4 essential flight metrics, collapsible technical details, and compact window table.
  */
-export function PreflightWeatherCard({assessment, isPending, isError, emptyMessage, onSelectWindow, className}: PreflightWeatherCardProps) {
+export function PreflightWeatherCard({assessment, isPending, isError, emptyMessage, onSelectWindow, embedded = false, className}: PreflightWeatherCardProps) {
     const {t, formatNumber, formatDate} = useI18n();
     const num = (value: number | null | undefined, digits = 1) =>
         value == null ? '—' : formatNumber(value, {maximumFractionDigits: digits});
@@ -48,8 +51,8 @@ export function PreflightWeatherCard({assessment, isPending, isError, emptyMessa
             : 'weather.preflight.currentAt';
 
     return (
-        <section className={cn('min-w-0 overflow-hidden rounded-panel border border-border bg-card', className)} aria-labelledby={titleId}>
-            <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <section className={cn('min-w-0 overflow-hidden', embedded ? 'border-t border-border bg-card' : 'rounded-panel border border-border bg-card', className)} aria-labelledby={titleId}>
+            <header className="flex items-center justify-between gap-3 border-b border-border bg-[#fafafa] px-4 py-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                     {data && (
                         <WeatherIcon condition={conditionOf(data.weatherCode)} night={!isDaytime(data.evaluatedTime)} size={28} animated={false}/>
@@ -59,7 +62,7 @@ export function PreflightWeatherCard({assessment, isPending, isError, emptyMessa
                             {t('weather.preflight.title')}
                         </h2>
                         {data && (
-                            <p className="m-0 truncate text-[11px] text-muted tabular-nums">
+                            <p className="m-0 truncate text-[0.6875rem] text-muted tabular-nums">
                                 {t(timeKey, {time: time(data.evaluatedTime)})}
                             </p>
                         )}
@@ -127,7 +130,7 @@ export function PreflightWeatherCard({assessment, isPending, isError, emptyMessa
                             />
                         </dl>
 
-                        <details className="rounded-control border border-border/80 bg-slate-50/70 px-3 py-2 text-xs">
+                        <details className="rounded-control bg-[#fafafa] px-3 py-2 text-xs">
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-slate-600">
                                 <span className="truncate tabular-nums">
                                     {t('weather.preflight.gusts')} {num(data.windGustsMs)} m/s · {data.windDirectionDeg == null ? '—' : compassPoint(data.windDirectionDeg)} · {t('weather.preflight.battery')} ×{formatNumber(data.batteryDrainMultiplier, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
@@ -143,49 +146,49 @@ export function PreflightWeatherCard({assessment, isPending, isError, emptyMessa
                             </dl>
                         </details>
 
-                        <div className="space-y-1.5">
-                            <h3 className="m-0 inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+                        <div className="space-y-1.5 border-t border-border/70 pt-3">
+                            <h3 className="m-0 inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                                 <Clock3 size={13} aria-hidden="true"/>{t('weather.preflight.windows')}
                             </h3>
-                            {data.recommendedWindows.length === 0 ? (
-                                <p className="m-0 text-xs text-muted">{t('weather.preflight.noWindows')}</p>
-                            ) : (
-                                <div className="max-h-[168px] overflow-auto rounded-control border border-border">
-                                    <table className="w-full border-separate border-spacing-0 text-left text-xs">
-                                        <tbody>
-                                        {data.recommendedWindows.map(win => (
-                                            <tr key={win.startTime} className="border-b border-border/60 last:border-b-0 hover:bg-slate-50/70">
-                                                <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold tabular-nums text-foreground">
-                                                    {time(win.startTime)}
-                                                </td>
-                                                <td className="px-2 py-1.5">
-                                                    <ClearanceBadge clearance={win.clearance}/>
-                                                </td>
-                                                <td className="whitespace-nowrap px-2 py-1.5 tabular-nums text-muted">
-                                                    {t('weather.preflight.windowWind', {wind: num(win.windSpeed80mMs)})}
-                                                </td>
-                                                <td className="whitespace-nowrap px-2 py-1.5 text-right font-semibold tabular-nums text-slate-700">
-                                                    {t('weather.preflight.score', {score: win.safetyScore})}
-                                                </td>
-                                                {onSelectWindow && (
-                                                    <td className="w-9 px-2 py-1.5 text-right">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => onSelectWindow(win.startTime)}
-                                                            title={t('weather.preflight.useWindow')}
-                                                            aria-label={t('weather.preflight.useWindow')}
-                                                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control border-0 bg-slate-900/[0.04] text-slate-600 transition-colors hover:bg-primary hover:text-white"
-                                                        >
-                                                            <Check size={13} aria-hidden="true"/>
-                                                        </button>
-                                                    </td>
-                                                )}
-                                            </tr>
-                                        ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
+                            <SystemTable
+                                borderless
+                                label={t('weather.preflight.windows')}
+                                maxHeightClass="max-h-[10.5rem]"
+                                isEmpty={data.recommendedWindows.length === 0}
+                                empty={<p className="m-0 text-xs text-muted">{t('weather.preflight.noWindows')}</p>}
+                            >
+                                <SystemTableBody>
+                                    {data.recommendedWindows.map(win => (
+                                        <SystemTableRow key={win.startTime}>
+                                            <SystemTableTd className="whitespace-nowrap px-2.5 py-1.5 font-semibold tabular-nums text-foreground">
+                                                {time(win.startTime)}
+                                            </SystemTableTd>
+                                            <SystemTableTd className="px-2 py-1.5">
+                                                <ClearanceBadge clearance={win.clearance}/>
+                                            </SystemTableTd>
+                                            <SystemTableTd className="whitespace-nowrap px-2 py-1.5 tabular-nums text-muted">
+                                                {t('weather.preflight.windowWind', {wind: num(win.windSpeed80mMs)})}
+                                            </SystemTableTd>
+                                            <SystemTableTd align="right" className="whitespace-nowrap px-2 py-1.5 font-semibold tabular-nums text-slate-700">
+                                                {t('weather.preflight.score', {score: win.safetyScore})}
+                                            </SystemTableTd>
+                                            {onSelectWindow && (
+                                                <SystemTableTd align="right" className="w-9 px-2 py-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onSelectWindow(win.startTime)}
+                                                        title={t('weather.preflight.useWindow')}
+                                                        aria-label={t('weather.preflight.useWindow')}
+                                                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control border-0 bg-slate-900/[0.04] text-slate-600 transition-colors hover:bg-primary hover:text-white"
+                                                    >
+                                                        <Check size={13} aria-hidden="true"/>
+                                                    </button>
+                                                </SystemTableTd>
+                                            )}
+                                        </SystemTableRow>
+                                    ))}
+                                </SystemTableBody>
+                            </SystemTable>
                         </div>
                     </>
                 )}
@@ -198,12 +201,12 @@ const NO_GO_REASONS = new Set(['WIND_LIMIT_EXCEEDED', 'WIND_GUST_EXCEEDED', 'PRE
 
 function MetricTile({icon, label, value, sub, warn}: { icon: ReactNode; label: string; value: string; sub?: string; warn?: boolean }) {
     return (
-        <div className={cn('rounded-control border px-2.5 py-2', warn ? 'border-red-200 bg-red-50/60' : 'border-border/80 bg-slate-50/50')}>
-            <dt className="inline-flex items-center gap-1 text-[11px] font-medium text-muted">
+        <div className={cn('rounded-control px-2.5 py-2', warn ? 'bg-red-50/70' : 'bg-[#fafafa]')}>
+            <dt className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-muted">
                 <span aria-hidden="true">{icon}</span>{label}
             </dt>
             <dd className={cn('m-0 mt-0.5 text-sm font-bold tabular-nums', warn ? 'text-danger' : 'text-foreground')}>{value}</dd>
-            {sub && <dd className="m-0 truncate text-[10.5px] tabular-nums text-muted">{sub}</dd>}
+            {sub && <dd className="m-0 truncate text-[0.6562rem] tabular-nums text-muted">{sub}</dd>}
         </div>
     );
 }
@@ -211,7 +214,7 @@ function MetricTile({icon, label, value, sub, warn}: { icon: ReactNode; label: s
 function DetailRow({label, value}: { label: string; value: string }) {
     return (
         <div className="min-w-0">
-            <dt className="text-[10.5px] text-muted">{label}</dt>
+            <dt className="text-[0.6562rem] text-muted">{label}</dt>
             <dd className="m-0 font-semibold tabular-nums text-slate-800">{value}</dd>
         </div>
     );

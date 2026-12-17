@@ -351,9 +351,9 @@ const styles = StyleSheet.create({
     chipActive: {backgroundColor: colors.primary, borderColor: colors.primary},
     chipText: {fontSize: font.caption, fontWeight: '600', color: colors.text},
     chipTextActive: {color: colors.white},
-    price: {color: colors.primary, fontWeight: '700'},
-    debit: {color: colors.danger, fontWeight: '700'},
+    price: {color: colors.primary, fontWeight: '600'},
+    debit: {color: colors.danger, fontWeight: '600'},
     danger: {color: colors.danger, fontWeight: '600'},
     warnBox: {gap: spacing.xs, padding: spacing.sm, borderRadius: radius.control, backgroundColor: colors.dangerLight},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
 });

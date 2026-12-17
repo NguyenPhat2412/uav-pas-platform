@@ -40,7 +40,7 @@ export function AccountMenu({portal, tone = 'light'}: { portal: 'admin' | 'opera
                 <Avatar name={name} avatarUrl={user?.avatarUrl}/>
                 <span className="hidden max-w-36 xl:flex flex-col leading-tight min-w-0">
                     <strong className={cn('truncate text-xs font-bold', isDark ? 'text-white' : 'text-slate-900')}>{name}</strong>
-                    <small className={cn('truncate text-[11px] font-medium', isDark ? 'text-white/75' : 'text-slate-500')}>{displayLabel(user?.role)}</small>
+                    <small className={cn('truncate text-[0.6875rem] font-medium', isDark ? 'text-white/75' : 'text-slate-500')}>{displayLabel(user?.role)}</small>
                 </span>
                 <ChevronDown size={15} className={cn('transition-transform', isDark ? 'text-white/75' : 'text-slate-400', open && 'rotate-180')} aria-hidden="true"/>
             </button>
@@ -56,7 +56,7 @@ export function AccountMenu({portal, tone = 'light'}: { portal: 'admin' | 'opera
                         <div className="min-w-0 flex-1">
                             <strong className="block truncate text-sm font-bold text-slate-900">{name}</strong>
                             <small className="block truncate text-xs text-slate-500">{user?.email}</small>
-                            <span className="mt-1 inline-block rounded-badge bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+                            <span className="mt-1 inline-block rounded-badge bg-slate-100 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-slate-700">
                                 {displayLabel(user?.role)}
                             </span>
                         </div>

@@ -91,7 +91,7 @@ public class MediaAccessServiceImpl implements MediaAccessService {
                 if (!permissions.has(auth, write ? "INVENTORY_ITEM_UPDATE" : "INVENTORY_VIEW")
                         || !equipment.existsById(resourceId)) throw denied();
             }
-            case "PROVIDER_DOCUMENT" -> {
+            case "PROVIDER_DOCUMENT", "MARKETPLACE_LISTING_COVER" -> {
                 if (providerProfiles == null) throw denied();
                 var provider =
                         providerProfiles

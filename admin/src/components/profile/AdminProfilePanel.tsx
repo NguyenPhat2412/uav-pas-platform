@@ -66,7 +66,7 @@ export function AdminProfilePanel() {
                             backgroundSize: '20px 20px',
                         }}
                     />
-                    <div className="absolute right-5 bottom-3 hidden items-center gap-1.5 rounded-badge bg-black/30 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white/80 backdrop-blur-xs sm:inline-flex">
+                    <div className="absolute right-5 bottom-3 hidden items-center gap-1.5 rounded-badge bg-black/30 px-2.5 py-1 text-[0.6875rem] font-semibold tracking-wide text-white/80 backdrop-blur-xs sm:inline-flex">
                         UAV PAS · {displayLabel(user?.role)}
                     </div>
                 </div>
@@ -79,7 +79,7 @@ export function AdminProfilePanel() {
                             </div>
                             <div className="min-w-0 pb-0.5">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h1 className="m-0 truncate text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                                    <h1 className="m-0 truncate text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                                         {displayName}
                                     </h1>
                                     <Badge variant="primary">{displayLabel(user?.role)}</Badge>
@@ -111,14 +111,14 @@ export function AdminProfilePanel() {
                 <Card className="rounded-panel border-slate-200 bg-white lg:col-span-5" aria-labelledby="profile-title">
                     <CardHeader className="flex-row items-center gap-2 space-y-0 border-b border-slate-100">
                         <UserRound size={17} className="text-primary" aria-hidden="true"/>
-                        <CardTitle id="profile-title" className="text-[15px] font-bold text-slate-900">
+                        <CardTitle id="profile-title" className="text-[0.9375rem] font-bold text-slate-900">
                             {t('admin.profile.title')}
                         </CardTitle>
                     </CardHeader>
                     <QueryState query={profile}>
                         {profile.data && (
                             <CardContent className="flex flex-col gap-4">
-                                <ul className="m-0 flex list-none flex-col gap-2.5 border-b border-slate-100 pb-4 text-[13px]">
+                                <ul className="m-0 flex list-none flex-col gap-2.5 border-b border-slate-100 pb-4 text-[0.8125rem]">
                                     <li className="flex items-center gap-2.5 text-slate-700">
                                         <AtSign size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
                                         <span className="text-slate-500">{t('admin.profile.username')}:</span>

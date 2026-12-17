@@ -82,7 +82,7 @@ function CustomerShopeeHomeBody() {
                 onSubmit={handleSearch}
                 className="flex flex-wrap items-center justify-between gap-2.5"
             >
-                <label className="relative min-w-[200px] max-w-md flex-1">
+                <label className="relative min-w-[12.5rem] max-w-md flex-1">
                     <span className="sr-only">{t('common.search')}</span>
                     <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input
@@ -124,7 +124,7 @@ function CustomerShopeeHomeBody() {
                             </span>
                         </span>
                     )}
-                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-muted sm:text-xs">
+                    <span className="line-clamp-2 text-[0.6875rem] leading-tight font-medium text-muted sm:text-xs">
                         {t('marketplaceShop.homeWeather')}
                     </span>
                 </Link>
@@ -143,7 +143,7 @@ function CustomerShopeeHomeBody() {
                             {inFlightCount}
                         </strong>
                     )}
-                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-muted sm:text-xs">
+                    <span className="line-clamp-2 text-[0.6875rem] leading-tight font-medium text-muted sm:text-xs">
                         {t('marketplaceShop.homeActiveFlights')}
                     </span>
                 </Link>
@@ -162,7 +162,7 @@ function CustomerShopeeHomeBody() {
                             {projectCount != null ? projectCount : '—'}
                         </strong>
                     )}
-                    <span className="line-clamp-2 text-[11px] leading-tight font-medium text-muted sm:text-xs">
+                    <span className="line-clamp-2 text-[0.6875rem] leading-tight font-medium text-muted sm:text-xs">
                         {t('marketplaceShop.homeProjects')}
                     </span>
                 </Link>

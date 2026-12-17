@@ -29,6 +29,7 @@ export function OperationsLifecycleActionsCard({
     completeLoading,
     failLoading,
     forceFailLoading,
+    cancelLoading = false,
     onConfirm,
     onAccept,
     onReady,
@@ -38,6 +39,7 @@ export function OperationsLifecycleActionsCard({
     onComplete,
     onFail,
     onForceFail,
+    onCancel,
 }: {
     controls: {
         confirm: boolean;
@@ -49,6 +51,7 @@ export function OperationsLifecycleActionsCard({
         fail: boolean;
         forceFail: boolean;
         conflict: boolean;
+        cancel?: boolean;
     };
     takeoffAllowed: boolean;
     evidence: { required: boolean; count: number; satisfied: boolean };
@@ -61,6 +64,7 @@ export function OperationsLifecycleActionsCard({
     completeLoading: boolean;
     failLoading: boolean;
     forceFailLoading: boolean;
+    cancelLoading?: boolean;
     onConfirm: () => void;
     onAccept: () => void;
     onReady: () => void;
@@ -70,6 +74,7 @@ export function OperationsLifecycleActionsCard({
     onComplete: (completionNote: string, equipmentCondition: string, onDone: () => void) => void;
     onFail: (failureReason: string, failureNotes: string, onDone: () => void) => void;
     onForceFail: (failureReason: string, failureNotes: string, onDone: () => void) => void;
+    onCancel?: () => void;
 }) {
     const {t} = useI18n();
     const [activeForm, setActiveForm] = useState<'none' | 'reject' | 'conflict' | 'complete' | 'fail' | 'forceFail'>('none');
@@ -172,6 +177,17 @@ export function OperationsLifecycleActionsCard({
                         icon={AlertTriangle}
                         tone="ghost"
                         onPress={() => setActiveForm(activeForm === 'conflict' ? 'none' : 'conflict')}
+                        style={styles.conflictBtn}
+                    />
+                )}
+                {controls.cancel && onCancel && (
+                    <Button
+                        size="sm"
+                        label={t('opsMissions.detail.actions.cancel')}
+                        icon={XCircle}
+                        tone="ghost"
+                        loading={cancelLoading}
+                        onPress={onCancel}
                         style={styles.conflictBtn}
                     />
                 )}

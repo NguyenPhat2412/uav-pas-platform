@@ -24,7 +24,7 @@ export function ServicesSearchBar({
 
     return (
         <View style={styles.searchBar}>
-            <Search size={16} color={colors.muted}/>
+            <Search size={16} color={colors.muted} strokeWidth={1.5}/>
             <TextInput
                 value={keyword}
                 onChangeText={onChangeKeyword}
@@ -41,7 +41,7 @@ export function ServicesSearchBar({
                     hitSlop={8}
                     onPress={() => onChangeKeyword('')}
                     style={({pressed}) => [styles.clearBtn, pressed && styles.pressed]}>
-                    <X size={14} color={colors.muted}/>
+                    <X size={14} color={colors.muted} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
             <View style={styles.divider}/>
@@ -50,7 +50,7 @@ export function ServicesSearchBar({
                 accessibilityLabel={t('mobile.shop.filterToggleBtn')}
                 onPress={onToggleFilters}
                 style={({pressed}) => [styles.filterChip, filterActive && styles.filterChipActive, pressed && styles.pressed]}>
-                <SlidersHorizontal size={14} color={filterActive ? colors.white : colors.slateDark}/>
+                <SlidersHorizontal size={14} color={filterActive ? colors.white : colors.slateDark} strokeWidth={1.5}/>
                 <ScaledText numberOfLines={1} style={[styles.filterText, filterActive && styles.filterTextActive]}>
                     {activeFilterCount > 0
                         ? `${t('mobile.shop.filterToggleBtn')} (${activeFilterCount})`

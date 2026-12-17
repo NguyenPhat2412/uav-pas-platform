@@ -85,7 +85,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
                         >
                             <Menu size={18}/>
                         </Button>
-                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-500">
+                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-slate-500">
                             <span className="hidden xl:inline">UAV PAS</span>
                             <span className="hidden xl:inline">/</span>
                             <span className={activeNav ? 'hidden xl:inline' : 'truncate font-semibold text-primary'}>{t('shell.customerSection')}</span>

@@ -120,7 +120,7 @@ export function InvoiceDetailDialog({
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
                     <dt className="text-slate-500">{t('billingPage.amount')}</dt>
-                    <dd className="m-0 text-lg font-extrabold text-primary">{formatCurrency(invoice.amount)}</dd>
+                    <dd className="m-0 text-lg font-semibold text-primary">{formatCurrency(invoice.amount)}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
                     <dt className="text-slate-500">{t('billingPage.issuedOn')}</dt>

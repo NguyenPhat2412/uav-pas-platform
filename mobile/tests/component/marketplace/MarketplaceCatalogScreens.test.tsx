@@ -1,7 +1,7 @@
 import React from 'react';
 import {beforeEach, describe, expect, test, vi} from 'vitest';
 import {fireEvent, screen, waitFor} from '@testing-library/react';
-import {Share} from 'react-native';
+import {Alert, Share} from 'react-native';
 import {MarketplaceListingDetailScreen} from '@/components/marketplace/catalog/MarketplaceListingDetailScreen';
 import {ListingHeroGallery} from '@/components/marketplace/catalog/ListingHeroGallery';
 import {ListingStickyActionBar} from '@/components/marketplace/catalog/ListingStickyActionBar';
@@ -43,6 +43,7 @@ const h = vi.hoisted(() => ({
     projectMutations: {} as Record<string, unknown>,
     tracking: {} as Record<string, unknown>,
     missionDetail: {} as Record<string, unknown>,
+    missionActions: {} as Record<string, unknown>,
 }));
 
 vi.mock('@/providers/AuthContext', () => import('../_setup/auth-mock'));
@@ -56,6 +57,7 @@ vi.mock('@/hooks/useMarketplaceCatalog', () => ({
 vi.mock('@/hooks/useCustomerMissions', () => ({
     useServices: () => h.services,
     useMissionDetail: () => ({detail: h.missionDetail}),
+    useMissionActions: () => h.missionActions,
 }));
 vi.mock('@/hooks/useCustomerBilling', () => ({
     useMyQuota: () => h.quota,
@@ -143,6 +145,7 @@ describe('plan entitlement utils & MobilePlanUpgradeGate', () => {
         expect(screen.queryByText('Secret')).toBeNull();
         pressAll();
         expect(router.push).toHaveBeenCalledWith({pathname: '/customer/billing', params: {plan: 'ENTERPRISE'}});
+        expect(router.push).toHaveBeenCalledWith('/customer/billing');
     });
 });
 
@@ -156,6 +159,9 @@ describe('listing-cover & ListingHeroGallery & ListingStickyActionBar', () => {
         expect(resolveListingCoverSource({coverImageUrl: '/images/usgs-logo.png', missionType: 'AREA_INSPECTION'})).toBeNull();
         expect(resolveListingCoverSource({coverImageUrl: '/images/service-bridge-inspection.webp', missionType: 'AREA_INSPECTION'})).toBeTruthy();
         expect(resolveListingCoverSource({coverImageUrl: 'https://cdn.example.com/a.jpg', missionType: 'AREA_INSPECTION'})).toEqual({uri: 'https://cdn.example.com/a.jpg'});
+        expect(resolveListingCoverSource({coverImageUrl: '/api/v1/public/marketplace/covers/77', missionType: 'AREA_INSPECTION'})).toEqual({
+            uri: expect.stringMatching(/^https?:\/\/.*\/api\/v1\/public\/marketplace\/covers\/77$/),
+        });
         expect(resolveListingCoverSource({coverImageUrl: '/images/unknown-local.png', missionType: 'AREA_INSPECTION'})).toBeNull();
 
         expect(resolveListingGallerySources({coverImageUrl: 'https://cdn.example.com/a.jpg', missionType: 'UAV_RENTAL', listingType: 'WET_LEASE'}).length).toBe(3);
@@ -413,7 +419,9 @@ describe('ProjectSubscriptionWizardScreen', () => {
 
 describe('OrderTrackingScreen', () => {
     beforeEach(() => {
+        resetAuth();
         nav.params = {id: '42'};
+        h.missionActions = mutations();
         h.missionDetail = q(mission({status: 'IN_PROGRESS'}));
         h.tracking = q({
             missionCode: 'MS-0042',
@@ -476,7 +484,21 @@ describe('OrderTrackingScreen', () => {
         expect(screen.getByText('100%')).toBeTruthy();
         rDone.unmount();
 
+        // Confirmed order allows cancelling before flight
+        const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => {
+            buttons?.find(b => b.style === 'destructive')?.onPress?.();
+        });
+        h.missionDetail = q(mission({status: 'CONFIRMED', customerId: 1}));
+        h.tracking = q({status: 'CONFIRMED', statusGroup: 'SCHEDULED', progressPct: 0, battery: 100, link: 'LTE_4G', etaMinutes: 0});
+        const rConfirmed = renderWithProviders(<OrderTrackingScreen/>);
+        const cancelBtn = screen.getByRole('button', {name: /hủy/i});
+        fireEvent.click(cancelBtn);
+        expect((h.missionActions.cancel as {mutate: ReturnType<typeof vi.fn>}).mutate).toHaveBeenCalledWith(42, expect.any(Object));
+        alertSpy.mockRestore();
+        rConfirmed.unmount();
+
         // Tracking error while mission detail exists
+        h.missionDetail = q(mission({status: 'IN_PROGRESS'}));
         h.tracking = failed();
         renderWithProviders(<OrderTrackingScreen/>);
         pressAll();

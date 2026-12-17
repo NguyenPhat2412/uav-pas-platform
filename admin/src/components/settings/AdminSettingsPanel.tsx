@@ -126,7 +126,7 @@ function AdminSettingsContent() {
             {errorMsg && <Alert variant="error" role="alert" className="text-xs">{errorMsg}</Alert>}
             {successMsg && <Alert variant="success" role="status" className="text-xs font-medium">{successMsg}</Alert>}
 
-            <div className="flex min-h-[960px] flex-col gap-4">
+            <div className="flex min-h-[60rem] flex-col gap-4">
             <QueryState query={query}>
                 {GROUPS.map(group => {
                     const items = settings.filter(s => groupOf(s.category) === group.id);
@@ -163,7 +163,7 @@ function AdminSettingsContent() {
                                                 </Button>
                                             </div>
                                             <FormField id={id} optional={false} error={error ?? undefined} helperText={
-                                                hint ? <span id={help} className="block truncate text-[11px] text-muted" title={s.description || undefined}>{hint}</span> : undefined
+                                                hint ? <span id={help} className="block truncate text-[0.6875rem] text-muted" title={s.description || undefined}>{hint}</span> : undefined
                                             }>
                                                 <SettingInput setting={s} id={id} labelText={label(s)} describedBy={help} value={value}
                                                               disabled={isSaving} invalid={!!error} onChange={v => handleChange(s.configKey, v)}/>

@@ -283,12 +283,12 @@ export function ScheduleStepPanel({
                     </dd>
                 </div>
                 {Number(listing.securityDepositVnd) > 0 && (
-                    <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                    <div className="flex items-center justify-between gap-2 text-[0.7188rem]">
                         <dt className="text-muted">Tiền cọc thiết bị (thu riêng khi bàn giao)</dt>
                         <dd className="m-0 font-medium text-slate-700">{formatVndCompact(listing.securityDepositVnd)}</dd>
                     </div>
                 )}
-                <p className="m-0 pt-1 text-[11px] leading-relaxed text-muted">
+                <p className="m-0 pt-1 text-[0.6875rem] leading-relaxed text-muted">
                     Sau khi xác nhận, hệ thống phát hành ngay hóa đơn VietQR ký quỹ — chỉ giải ngân cho đội bay sau khi bạn nghiệm thu kết quả.
                 </p>
             </dl>

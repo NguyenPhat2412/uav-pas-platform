@@ -14,7 +14,7 @@ import {
     Store,
     User,
 } from 'lucide-react';
-import {Button, StatusBadge} from '@/components/ui';
+import {Button, StatusBadge, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -179,102 +179,104 @@ export function AdminMarketplaceOrders() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`relative max-h-[calc(100dvh-290px)] overflow-auto transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            <table className="w-full min-w-[860px] border-collapse bg-transparent text-left text-[13px]">
-                                <thead className="sticky top-0 z-10 border-y border-border bg-background text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                    <tr>
-                                        <th className="py-2.5 pr-3 pl-1">Đơn hàng</th>
-                                        <th className="px-3 py-2.5">Khách hàng</th>
-                                        <th className="px-3 py-2.5">Đối tác</th>
-                                        <th className="px-3 py-2.5">Ngày bay</th>
-                                        <th className="px-3 py-2.5 text-right">Giá trị</th>
-                                        <th className="px-3 py-2.5">Trạng thái</th>
-                                        <th className="py-2.5 pr-1 pl-3 text-right">Chi tiết</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {orders.map(order => (
-                                        <tr key={order.id} className="border-b border-border/70 align-middle transition-colors hover:bg-slate-900/[0.03]">
-                                            <td className="py-2.5 pr-3 pl-1">
-                                                <div className="min-w-0 space-y-0.5">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className="rounded-badge bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
-                                                            {order.code}
-                                                        </span>
-                                                        <strong className="max-w-56 truncate text-[13px] font-semibold text-on-surface">
-                                                            {sanitizeMarketplaceText(order.title)}
-                                                        </strong>
-                                                    </div>
-                                                    {order.locationName && (
-                                                        <span className="inline-flex max-w-60 items-center gap-1 truncate text-[11px] text-muted">
-                                                            <MapPin size={11} className="shrink-0" aria-hidden="true"/>
-                                                            <span className="truncate">{sanitizeMarketplaceText(order.locationName)}</span>
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-2.5 text-xs">
-                                                <div className="inline-flex max-w-40 items-center gap-1 font-medium text-on-surface">
-                                                    <User size={12} className="shrink-0 text-muted" aria-hidden="true"/>
-                                                    <span className="truncate">{sanitizeMarketplaceText(order.customerName) || (order.customerId ? `#${order.customerId}` : '—')}</span>
-                                                </div>
-                                                {(order.projectName || order.projectId) && (
-                                                    <div className="flex max-w-40 items-center gap-1 text-[11px] text-muted">
-                                                        <FolderKanban size={11} className="shrink-0" aria-hidden="true"/>
-                                                        <span className="truncate">{sanitizeMarketplaceText(order.projectName) || `#${order.projectId}`}</span>
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2.5 text-xs">
-                                                <span className="inline-flex max-w-40 items-center gap-1 font-medium text-on-surface">
-                                                    <Store size={12} className="shrink-0 text-muted" aria-hidden="true"/>
-                                                    <span className="truncate">
-                                                        {sanitizeMarketplaceText(order.providerDisplayName) ||
-                                                            t('adminCommerce.marketplace.orders.unassignedProvider')}
+                        <SystemTable
+                            minWidthClass="min-w-[53.75rem]"
+                            maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
+                            className={`relative transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.orders.col.order')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.orders.col.customer')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.orders.col.provider')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.orders.col.flightDate')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.marketplace.orders.col.value')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.orders.col.status')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.marketplace.orders.col.details')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {orders.map(order => (
+                                    <SystemTableRow key={order.id}>
+                                        <SystemTableTd>
+                                            <div className="min-w-0 space-y-0.5">
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="rounded-badge bg-slate-900 px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-white">
+                                                        {order.code}
                                                     </span>
-                                                </span>
-                                            </td>
-                                            <td className="px-3 py-2.5 text-xs whitespace-nowrap text-muted tabular-nums">
-                                                {order.requestedDate ? (
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <Calendar size={12} aria-hidden="true"/>
-                                                        {formatDate(order.requestedDate)}
-                                                    </span>
-                                                ) : '—'}
-                                            </td>
-                                            <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
-                                                {order.quotedSubtotalVnd != null ? (
-                                                    <strong className="text-[13px] font-bold text-primary">
-                                                        {formatMarketplaceVnd(Number(order.quotedSubtotalVnd))}
+                                                    <strong className="max-w-56 truncate text-[0.8125rem] font-semibold text-on-surface">
+                                                        {sanitizeMarketplaceText(order.title)}
                                                     </strong>
-                                                ) : '—'}
-                                            </td>
-                                            <td className="px-3 py-2.5 whitespace-nowrap">
-                                                <div className="flex flex-wrap items-center gap-1">
-                                                    <StatusBadge status={order.status}/>
-                                                    {order.providerResponseStatus && order.providerResponseStatus !== 'NOT_APPLICABLE' && (
-                                                        <StatusBadge status={order.providerResponseStatus}/>
-                                                    )}
                                                 </div>
-                                            </td>
-                                            <td className="py-2.5 pr-1 pl-3 text-right">
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    aria-label={t('adminCommerce.marketplace.orders.detailBtn')}
-                                                    title={t('adminCommerce.marketplace.orders.detailBtn')}
-                                                    onClick={() => setSelectedOrder(order)}
-                                                    className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                                >
-                                                    <Eye size={14} aria-hidden="true"/>
-                                                </Button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                                {order.locationName && (
+                                                    <span className="inline-flex max-w-60 items-center gap-1 truncate text-[0.6875rem] text-muted">
+                                                        <MapPin size={11} className="shrink-0" aria-hidden="true"/>
+                                                        <span className="truncate">{sanitizeMarketplaceText(order.locationName)}</span>
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </SystemTableTd>
+                                        <SystemTableTd>
+                                            <div className="inline-flex max-w-40 items-center gap-1 font-medium text-on-surface">
+                                                <User size={12} className="shrink-0 text-muted" aria-hidden="true"/>
+                                                <span className="truncate">{sanitizeMarketplaceText(order.customerName) || (order.customerId ? `#${order.customerId}` : '—')}</span>
+                                            </div>
+                                            {(order.projectName || order.projectId) && (
+                                                <div className="flex max-w-40 items-center gap-1 text-[0.6875rem] text-muted">
+                                                    <FolderKanban size={11} className="shrink-0" aria-hidden="true"/>
+                                                    <span className="truncate">{sanitizeMarketplaceText(order.projectName) || `#${order.projectId}`}</span>
+                                                </div>
+                                            )}
+                                        </SystemTableTd>
+                                        <SystemTableTd>
+                                            <span className="inline-flex max-w-40 items-center gap-1 font-medium text-on-surface">
+                                                <Store size={12} className="shrink-0 text-muted" aria-hidden="true"/>
+                                                <span className="truncate">
+                                                    {sanitizeMarketplaceText(order.providerDisplayName) ||
+                                                        t('adminCommerce.marketplace.orders.unassignedProvider')}
+                                                </span>
+                                            </span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap text-muted tabular-nums">
+                                            {order.requestedDate ? (
+                                                <span className="inline-flex items-center gap-1">
+                                                    <Calendar size={12} aria-hidden="true"/>
+                                                    {formatDate(order.requestedDate)}
+                                                </span>
+                                            ) : '—'}
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="whitespace-nowrap tabular-nums">
+                                            {order.quotedSubtotalVnd != null ? (
+                                                <strong className="text-[0.8125rem] font-bold text-primary">
+                                                    {formatMarketplaceVnd(Number(order.quotedSubtotalVnd))}
+                                                </strong>
+                                            ) : '—'}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap">
+                                            <div className="flex flex-wrap items-center gap-1">
+                                                <StatusBadge status={order.status}/>
+                                                {order.providerResponseStatus && order.providerResponseStatus !== 'NOT_APPLICABLE' && (
+                                                    <StatusBadge status={order.providerResponseStatus}/>
+                                                )}
+                                            </div>
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                aria-label={t('adminCommerce.marketplace.orders.detailBtn')}
+                                                title={t('adminCommerce.marketplace.orders.detailBtn')}
+                                                onClick={() => setSelectedOrder(order)}
+                                                className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                                            >
+                                                <Eye size={14} aria-hidden="true"/>
+                                            </Button>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     )}
                     <MarketplacePagination
                         page={page}

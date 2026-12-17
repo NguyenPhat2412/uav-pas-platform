@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
         borderTopColor: colors.border,
     },
     header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
-    label: {flex: 1, color: colors.text, fontWeight: '700'},
+    label: {flex: 1, color: colors.text, fontWeight: '600'},
     pickRow: {flexDirection: 'row', gap: spacing.sm},
     flex: {flex: 1},
 });

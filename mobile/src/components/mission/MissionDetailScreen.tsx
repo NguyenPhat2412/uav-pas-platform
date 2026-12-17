@@ -56,8 +56,9 @@ export function MissionDetailScreen() {
     }
 
     const owned = mission.customerId === user?.id;
+    const staffCanManage = can('MISSION_VIEW_ALL') || can('MISSION_CONFIRM');
     const editable = canEditMission(mission, user?.id, can('MISSION_UPDATE'));
-    const cancellable = owned && (canCancel(mission.status) || canCancelCustomerOrder(mission.status)) && can('MISSION_CANCEL');
+    const cancellable = (owned || staffCanManage) && (canCancel(mission.status) || canCancelCustomerOrder(mission.status)) && can('MISSION_CANCEL');
     const canClone = owned && can('MISSION_CREATE');
     const finished = terminalStatuses.includes(mission.status);
     const isDeliveredOrDone = mission.status === 'DELIVERED' || mission.status === 'COMPLETED' || mission.status === 'REVIEWED';
@@ -225,7 +226,7 @@ export function MissionDetailScreen() {
 
             <Card>
                 <View style={styles.meta}>
-                    <CalendarClock size={16} color={colors.muted}/>
+                    <CalendarClock size={16} color={colors.muted} strokeWidth={1.5}/>
                     <View style={styles.flex}>
                         <AppText variant="caption">{t('missionDetail.plannedStart')}</AppText>
                         <AppText>{formatDate(mission.startTime)} → {formatDate(mission.expectedEndTime, {timeStyle: 'short'})}</AppText>
@@ -233,12 +234,12 @@ export function MissionDetailScreen() {
                 </View>
                 {isPastSchedule && (
                     <Pressable onPress={submit} accessibilityRole="button" style={styles.pastNotice}>
-                        <AlertTriangle size={15} color={colors.primary}/>
+                        <AlertTriangle size={15} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="caption" style={styles.pastNoticeText}>{t('mobile.missions.pastStartWarning')}</AppText>
                     </Pressable>
                 )}
                 <View style={styles.meta}>
-                    <MapPin size={16} color={colors.muted}/>
+                    <MapPin size={16} color={colors.muted} strokeWidth={1.5}/>
                     <View style={styles.flex}>
                         <AppText variant="caption">{t('missionForm.location')}</AppText>
                         <AppText>{mission.locationName || '—'}</AppText>
@@ -303,12 +304,12 @@ export function MissionDetailScreen() {
                         : !media.data?.length ? <EmptyState icon={FileText} message={isDeliveredOrDone ? t('mobile.overnight.noHandoverFiles') : t('mobile.files.empty')}/>
                             : media.data.map(item => (
                                 <Pressable key={item.id} onPress={() => open(item.media.id)} accessibilityRole="button" style={styles.file}>
-                                    <FileText size={18} color={colors.slate}/>
+                                    <FileText size={18} color={colors.slate} strokeWidth={1.5}/>
                                     <View style={styles.flex}>
                                         <AppText numberOfLines={1}>{item.media.originalName}</AppText>
                                         <AppText variant="caption">{formatFileSize(item.media.size, formatNumber)} · {item.createdAt ? formatDate(item.createdAt, {dateStyle: 'short'}) : ''}</AppText>
                                     </View>
-                                    <Download size={18} color={colors.primary}/>
+                                    <Download size={18} color={colors.primary} strokeWidth={1.5}/>
                                 </Pressable>
                             ))}
                 </Card>
@@ -337,7 +338,7 @@ export function MissionDetailScreen() {
 
 const styles = StyleSheet.create({
     row: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap'},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     actionSection: {marginTop: spacing.xs, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, gap: spacing.xs},
     actionRow: {flexDirection: 'row', gap: spacing.xs, alignItems: 'center'},
     actionPrimary: {flex: 2},

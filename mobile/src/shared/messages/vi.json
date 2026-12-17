@@ -226,6 +226,12 @@
       "short": "Apple",
       "loading": "Đang tải đăng nhập Apple, vui lòng thử lại sau giây lát.",
       "notConfigured": "Đăng nhập Apple chưa được cấu hình."
+    },
+    "portalSelect": {
+      "title": "Chọn cổng truy cập",
+      "admin": "Cổng Quản trị (Admin)",
+      "operations": "Cổng Điều hành (Operations)",
+      "customer": "Cổng Khách hàng (Customer)"
     }
   },
   "dashboard": {

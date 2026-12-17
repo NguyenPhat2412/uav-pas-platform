@@ -431,6 +431,7 @@ describe('MarketplaceListingCard & CustomerServiceDetailView branch coverage', (
         expect(resolveListingPhoto({coverImageUrl: '/images/usgs-plum-island-team.jpg', missionType: 'AREA_INSPECTION', title: 'X'}, false)).toBeNull();
         expect(resolveListingPhoto({coverImageUrl: '', missionType: 'UNKNOWN' as never, title: 'X'}, true)?.src).toBe('/images/hero-slides/uav-hero-1.webp');
         expect(resolveListingPhoto({coverImageUrl: 'https://cdn.uav.vn/c.jpg', missionType: 'AREA_INSPECTION', title: 'X'}, false)?.src).toBe('https://cdn.uav.vn/c.jpg');
+        expect(resolveListingPhoto({coverImageUrl: '/api/v1/public/marketplace/covers/77', missionType: 'AREA_INSPECTION', title: 'X'}, false)?.src).toContain('/api/v1/public/marketplace/covers/77');
 
         // Card 1: WET_LEASE, PER_DAY, deliverySlaHours=null, reviewCount=0, official title, img onError, clicks on image/title/cta
         const r1 = render(
