@@ -3,10 +3,6 @@
 import {Award, CheckCircle2, ClipboardCheck, Clock, Star} from 'lucide-react';
 import {
     Badge,
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
     KpiCard,
     MetricStrip,
 } from '@/components/ui';
@@ -18,47 +14,55 @@ export function OperatorLogbookSummary() {
     const query = useOperatorLogbook();
     const data = query.data;
 
+    if (query.isPending) {
+        return (
+            <section className="space-y-[0.625rem]" role="status" aria-label={t('capabilities.logbook.title')}>
+                <div className="h-6 w-48 animate-pulse rounded bg-slate-200/70"/>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {[0, 1, 2, 3].map(idx => (
+                        <div key={idx} className="h-[5.5rem] animate-pulse rounded-panel border border-border bg-slate-100/80"/>
+                    ))}
+                </div>
+            </section>
+        );
+    }
+
     if (!data) return null;
 
     return (
-        <Card className="mb-5" role="region" aria-labelledby="operator-logbook-title">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 bg-slate-50/70 px-4 py-3">
-                <div className="min-w-0">
-                    <CardTitle
-                        id="operator-logbook-title"
-                        className="inline-flex items-center gap-2 text-sm font-bold text-slate-900"
-                    >
-                        <Award size={16} className="text-primary" aria-hidden="true" />
-                        {t('capabilities.logbook.title')}
-                    </CardTitle>
-                    <CardDescription className="mt-0.5 text-xs text-muted">
-                        {t('capabilities.logbook.subtitle')}
-                    </CardDescription>
-                </div>
-                <Badge variant="outline" className="font-mono normal-case text-slate-600">
+        <section className="space-y-[0.625rem]" role="region" aria-labelledby="operator-logbook-title">
+            <div className="flex flex-wrap items-center justify-between gap-[0.5rem]">
+                <h2
+                    id="operator-logbook-title"
+                    className="m-0 inline-flex items-center gap-[0.375rem] text-[0.9375rem] font-semibold text-foreground"
+                >
+                    <Award size={15} className="text-muted" aria-hidden="true" />
+                    {t('capabilities.logbook.title')}
+                </h2>
+                <Badge variant="outline" className="font-mono normal-case text-muted">
                     {data.operatorFullName}
                 </Badge>
-            </CardHeader>
+            </div>
 
-            <MetricStrip className="border-0 border-t border-rose-200">
+            <MetricStrip>
                 <KpiCard
                     label={t('capabilities.logbook.totalHours')}
                     value={`${formatNumber(data.totalFlightHours)} h`}
-                    icon={<Clock size={16} aria-hidden="true" />}
+                    icon={<Clock size={15} aria-hidden="true" />}
                     tone="red"
                 />
                 <KpiCard
                     label={t('capabilities.logbook.completedMissions')}
                     value={data.completedMissions}
                     meta={`/ ${data.totalAssignedMissions}`}
-                    icon={<CheckCircle2 size={16} aria-hidden="true" />}
-                    tone="blue"
+                    icon={<CheckCircle2 size={15} aria-hidden="true" />}
+                    tone="slate"
                 />
                 <KpiCard
                     label={t('capabilities.logbook.preflightCompliance')}
                     value={`${formatNumber(data.preflightComplianceRate)}%`}
-                    icon={<ClipboardCheck size={16} aria-hidden="true" />}
-                    tone="blue"
+                    icon={<ClipboardCheck size={15} aria-hidden="true" />}
+                    tone="slate"
                 />
                 <KpiCard
                     label={t('capabilities.logbook.customerRating')}
@@ -67,10 +71,10 @@ export function OperatorLogbookSummary() {
                             ? `${data.averageCustomerRating.toFixed(1)} / 5`
                             : t('capabilities.logbook.noRating')
                     }
-                    icon={<Star size={16} aria-hidden="true" />}
+                    icon={<Star size={15} aria-hidden="true" />}
                     tone="amber"
                 />
             </MetricStrip>
-        </Card>
+        </section>
     );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import {CheckCircle2, Clock, Edit3, Layers} from 'lucide-react';
-import {Badge, Button, Card} from '@/components/ui';
+import {Badge, Button} from '@/components/ui';
 import type {TrainingDocument, TrainingPortalTier} from '@/types/training.types';
 import {MarkdownSopRenderer} from '@/components/training/player/MarkdownSopRenderer';
 import {TrainingCourseAdminPanel} from '@/components/training/editor/TrainingCourseLessonsPanel';
@@ -40,15 +40,15 @@ export function TrainingDocumentMasterDetail({
 }: TrainingDocumentMasterDetailProps) {
     if (isLoading) {
         return (
-            <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-panel border border-border bg-card lg:grid-cols-12 lg:divide-x lg:divide-y-0">
                 <div className="space-y-3 p-5 lg:col-span-4">
                     {[1, 2, 3, 4].map(idx => (
-                        <div key={idx} className="h-20 animate-pulse border border-border bg-surface-variant" />
+                        <div key={idx} className="h-20 animate-pulse rounded-control border border-border bg-[#fafafa]" />
                     ))}
                 </div>
                 <div className="space-y-4 p-6 lg:col-span-8">
-                    <div className="h-8 w-2/3 animate-pulse bg-surface-variant" />
-                    <div className="h-64 animate-pulse bg-surface-variant" />
+                    <div className="h-8 w-2/3 animate-pulse rounded-control bg-slate-200/70" />
+                    <div className="h-64 animate-pulse rounded-control bg-[#fafafa]" />
                 </div>
             </div>
         );
@@ -56,7 +56,7 @@ export function TrainingDocumentMasterDetail({
 
     if (filteredDocuments.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-panel border border-border bg-card py-16 text-center">
                 <Layers className="h-8 w-8 text-muted-foreground" />
                 <p className="text-sm font-semibold text-foreground">Không có bài học phù hợp</p>
                 <p className="text-xs text-muted-foreground">Thử bỏ bộ lọc hoặc từ khóa tìm kiếm.</p>
@@ -65,10 +65,10 @@ export function TrainingDocumentMasterDetail({
     }
 
     return (
-        <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-panel border border-border bg-card lg:grid-cols-12 lg:divide-x lg:divide-y-0">
             {/* LEFT COLUMN: LESSON LIST */}
             <div className="divide-y divide-border bg-card lg:col-span-4">
-                <div className="bg-surface-variant/60 px-4 py-2.5 text-xs font-semibold text-muted-foreground">
+                <div className="bg-[#fafafa] px-4 py-2.5 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600">
                     {manage ? 'Tài liệu' : 'Bài học'} ({filteredDocuments.length})
                 </div>
 
@@ -88,8 +88,8 @@ export function TrainingDocumentMasterDetail({
                                 aria-current={isSelected ? 'true' : undefined}
                                 className={`flex w-full flex-col gap-1.5 p-4 text-left transition-colors ${
                                     isSelected
-                                        ? 'border-l-2 border-l-primary bg-surface-variant/80'
-                                        : 'bg-card hover:bg-surface-variant/40'
+                                        ? 'border-l-2 border-l-primary bg-[#fafafa]'
+                                        : 'bg-card hover:bg-slate-900/[0.03]'
                                 }`}
                             >
                                 <div className="flex items-start justify-between gap-2">
@@ -117,7 +117,7 @@ export function TrainingDocumentMasterDetail({
 
                                 <p className="line-clamp-1 text-xs text-muted">{doc.summary}</p>
 
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted-foreground">
                                     {doc.isMandatory && (
                                         <span className="font-semibold text-amber-700 dark:text-amber-300">Bắt buộc</span>
                                     )}
@@ -136,7 +136,7 @@ export function TrainingDocumentMasterDetail({
                 {activeDocument && (
                     <>
                         {/* Document Header */}
-                        <div className="space-y-3 bg-card p-5">
+                        <div className="space-y-3 bg-[#fafafa] p-5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                                     <Badge>{getCategoryLabel(activeDocument.category)}</Badge>
@@ -160,12 +160,14 @@ export function TrainingDocumentMasterDetail({
                                     {manage ? (
                                         <Button
                                             type="button"
-                                            variant="outline"
+                                            variant="ghost"
                                             size="sm"
+                                            className="h-8 w-8 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                                            aria-label="Sửa tài liệu"
+                                            title="Sửa tài liệu"
                                             onClick={() => onEditDocument(activeDocument)}
                                         >
-                                            <Edit3 className="h-3.5 w-3.5" />
-                                            Sửa tài liệu
+                                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                                         </Button>
                                     ) : activeDocument.progressStatus === 'COMPLETED' ? (
                                         <Button
@@ -212,40 +214,38 @@ export function TrainingDocumentMasterDetail({
 
                         {/* Checklist: learners tick it off; admins see it read-only */}
                         {(activeDocument.checklistSteps ?? []).length > 0 && (
-                            <div className="space-y-3 bg-surface-variant/40 p-5">
+                            <div className="space-y-3 bg-[#fafafa] p-5">
                                 <h3 className="text-sm font-bold text-foreground">
                                     Checklist
                                     {!manage && ` (${activeDocument.checkedSteps?.length ?? 0}/${activeDocument.checklistSteps.length})`}
                                 </h3>
 
-                                <Card className="overflow-hidden p-0">
-                                    <ol className="divide-y divide-border bg-card">
-                                        {activeDocument.checklistSteps.map((stepText, stepIdx) => {
-                                            const checked = (activeDocument.checkedSteps ?? []).includes(stepIdx);
-                                            return manage ? (
-                                                <li key={stepIdx} className="flex items-start gap-3 px-4 py-3 text-sm text-foreground">
-                                                    <span className="w-5 shrink-0 text-muted-foreground">{stepIdx + 1}.</span>
-                                                    {stepText}
-                                                </li>
-                                            ) : (
-                                                <li key={stepIdx}>
-                                                    <label className="flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-variant/60">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={checked}
-                                                            disabled={isProgressPending}
-                                                            onChange={() => onToggleStep(activeDocument, stepIdx)}
-                                                            className="mt-0.5 h-4 w-4 shrink-0 rounded-badge border-border accent-primary"
-                                                        />
-                                                        <span className={`text-sm ${checked ? 'text-foreground' : 'text-muted'}`}>
-                                                            {stepText}
-                                                        </span>
-                                                    </label>
-                                                </li>
-                                            );
-                                        })}
-                                    </ol>
-                                </Card>
+                                <ol className="divide-y divide-border/70 border-t border-border/70 bg-transparent">
+                                    {activeDocument.checklistSteps.map((stepText, stepIdx) => {
+                                        const checked = (activeDocument.checkedSteps ?? []).includes(stepIdx);
+                                        return manage ? (
+                                            <li key={stepIdx} className="flex items-start gap-3 py-3 text-sm text-foreground">
+                                                <span className="w-5 shrink-0 text-muted-foreground">{stepIdx + 1}.</span>
+                                                {stepText}
+                                            </li>
+                                        ) : (
+                                            <li key={stepIdx}>
+                                                <label className="flex cursor-pointer items-start gap-3 rounded-control px-2 py-3 transition-colors hover:bg-slate-900/[0.03]">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        disabled={isProgressPending}
+                                                        onChange={() => onToggleStep(activeDocument, stepIdx)}
+                                                        className="mt-0.5 h-4 w-4 shrink-0 rounded-badge border-border accent-primary"
+                                                    />
+                                                    <span className={`text-sm ${checked ? 'text-foreground' : 'text-muted'}`}>
+                                                        {stepText}
+                                                    </span>
+                                                </label>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
                             </div>
                         )}
                     </>

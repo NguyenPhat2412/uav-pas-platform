@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {CheckCircle2, ClipboardCheck} from 'lucide-react';
-import {Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Textarea} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea} from '@/components/ui';
 import {useMissionMutations, useMissionPreflight} from '@/hooks/useOperationsMissions';
 import {formatDate} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
@@ -27,11 +27,13 @@ export function MissionPreflightCard({
     mission,
     canSign,
     disabled,
+    embedded = false,
     onSigned,
 }: {
     mission: Mission;
     canSign: boolean;
     disabled?: boolean;
+    embedded?: boolean;
     onSigned?: () => void;
 }) {
     const {t} = useI18n();
@@ -114,107 +116,144 @@ export function MissionPreflightCard({
         {id: `preflight-wind-${mission.id}`, label: t('capabilities.preflight.windMs'), max: 60, step: '0.1', value: windMs, onChange: (v: string) => patchOverrides({windMs: v})},
     ];
 
+    const titleId = embedded ? `preflight-title-${mission.id}` : 'preflight-title';
+
+    const statusBadge = (
+        <Badge
+            variant="outline"
+            icon={data?.clearedForTakeoff ? <CheckCircle2 size={12} aria-hidden="true" /> : undefined}
+            className={
+                data?.clearedForTakeoff
+                    ? 'border-sky-200 bg-sky-50 normal-case text-uav-blue'
+                    : 'border-amber-200 bg-amber-50 normal-case text-amber-800'
+            }
+        >
+            {data?.clearedForTakeoff ? t('capabilities.preflight.clearedBadge') : t('capabilities.preflight.pendingBadge')}
+        </Badge>
+    );
+
+    const body = (
+        <>
+            {activeFeedback && (
+                <Alert
+                    role={activeFeedback.tone === 'error' ? 'alert' : 'status'}
+                    variant={activeFeedback.tone === 'error' ? 'error' : 'success'}
+                    className="py-2.5 text-xs"
+                >
+                    {activeFeedback.text}
+                </Alert>
+            )}
+
+            <div className="divide-y divide-border/70">
+                {checks.map(item => (
+                    <label
+                        key={item.key}
+                        className="flex items-start gap-2.5 py-2 text-sm text-foreground first:pt-0 last:pb-0"
+                    >
+                        <input
+                            type="checkbox"
+                            className="mt-0.5 h-4 w-4 shrink-0"
+                            checked={item.checked}
+                            disabled={inputDisabled}
+                            onChange={e => item.onChange(e.target.checked)}
+                        />
+                        <span className="font-medium leading-snug">{item.label}</span>
+                    </label>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {telemetryFields.map(field => (
+                    <Input
+                        key={field.id}
+                        id={field.id}
+                        type="number"
+                        min={0}
+                        max={field.max}
+                        step={field.step}
+                        optional
+                        label={field.label}
+                        value={field.value}
+                        disabled={inputDisabled}
+                        onChange={e => field.onChange(e.target.value)}
+                        className="h-10 text-sm disabled:bg-[#fafafa] disabled:text-slate-500"
+                    />
+                ))}
+            </div>
+
+            <Textarea
+                id={`preflight-notes-${mission.id}`}
+                rows={2}
+                maxLength={1000}
+                optional
+                label={t('capabilities.preflight.notes')}
+                value={notes}
+                disabled={inputDisabled}
+                placeholder={t('capabilities.preflight.notesPlaceholder')}
+                onChange={e => patchOverrides({notes: e.target.value})}
+            />
+
+            {editable && (
+                <div className="flex justify-end">
+                    <Button
+                        type="button"
+                        isLoading={upsertPreflight.isPending}
+                        loadingText={t('capabilities.preflight.signing')}
+                        disabled={upsertPreflight.isPending}
+                        onClick={() => void handleSave()}
+                    >
+                        {t('capabilities.preflight.signButton')}
+                    </Button>
+                </div>
+            )}
+        </>
+    );
+
+    if (embedded) {
+        return (
+            <section
+                className="min-w-0 border-t border-border bg-[#fafafa]/60 p-4"
+                id={`preflight-${mission.id}`}
+                role="region"
+                aria-labelledby={titleId}
+            >
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                        <h3 id={titleId} className="m-0 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                            <ClipboardCheck size={16} className="text-primary" aria-hidden="true" />
+                            {t('capabilities.preflight.title')}
+                        </h3>
+                        {data?.recorded && data.signedByUsername && data.signedAt && (
+                            <p className="m-0 mt-0.5 text-xs text-muted">
+                                {t('capabilities.preflight.signedMeta', {user: data.signedByUsername, time: formatDate(data.signedAt)})}
+                            </p>
+                        )}
+                    </div>
+                    {statusBadge}
+                </div>
+                <div className="grid gap-3.5">{body}</div>
+            </section>
+        );
+    }
+
     return (
-        <Card className="min-w-0" id="preflight" role="region" aria-labelledby="preflight-title">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 px-5 py-4 md:px-6">
+        <Card className="min-w-0" id="preflight" role="region" aria-labelledby={titleId}>
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
                 <div className="min-w-0">
-                    <CardTitle id="preflight-title" className="inline-flex items-center gap-2 text-lg font-bold text-foreground">
-                        <ClipboardCheck size={18} className="text-primary" aria-hidden="true" />
+                    <CardTitle id={titleId} className="inline-flex items-center gap-2">
+                        <ClipboardCheck size={16} className="text-primary" aria-hidden="true" />
                         {t('capabilities.preflight.title')}
                     </CardTitle>
-                    <CardDescription className="mt-1 text-xs text-muted">
-                        {data?.recorded && data.signedByUsername && data.signedAt
-                            ? t('capabilities.preflight.signedMeta', {user: data.signedByUsername, time: formatDate(data.signedAt)})
-                            : t('capabilities.preflight.subtitle')}
-                    </CardDescription>
+                    {data?.recorded && data.signedByUsername && data.signedAt && (
+                        <p className="m-0 mt-0.5 text-xs text-muted">
+                            {t('capabilities.preflight.signedMeta', {user: data.signedByUsername, time: formatDate(data.signedAt)})}
+                        </p>
+                    )}
                 </div>
-                <Badge
-                    variant="outline"
-                    icon={data?.clearedForTakeoff ? <CheckCircle2 size={12} aria-hidden="true" /> : undefined}
-                    className={
-                        data?.clearedForTakeoff
-                            ? 'border-sky-200 bg-sky-50 normal-case text-uav-blue'
-                            : 'border-amber-200 bg-amber-50 normal-case text-amber-800'
-                    }
-                >
-                    {data?.clearedForTakeoff ? t('capabilities.preflight.clearedBadge') : t('capabilities.preflight.pendingBadge')}
-                </Badge>
+                {statusBadge}
             </CardHeader>
 
-            <CardContent className="grid gap-4 p-5 md:p-6">
-                {activeFeedback && (
-                    <Alert
-                        role={activeFeedback.tone === 'error' ? 'alert' : 'status'}
-                        variant={activeFeedback.tone === 'error' ? 'error' : 'success'}
-                        className="py-2.5 text-xs"
-                    >
-                        {activeFeedback.text}
-                    </Alert>
-                )}
-
-                <div className="grid gap-2.5">
-                    {checks.map(item => (
-                        <label
-                            key={item.key}
-                            className="flex items-start gap-2.5 rounded-panel border border-border bg-slate-50/70 px-3.5 py-2.5 text-sm text-foreground"
-                        >
-                            <input
-                                type="checkbox"
-                                className="mt-0.5 h-4 w-4 shrink-0"
-                                checked={item.checked}
-                                disabled={inputDisabled}
-                                onChange={e => item.onChange(e.target.checked)}
-                            />
-                            <span className="font-medium leading-snug">{item.label}</span>
-                        </label>
-                    ))}
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    {telemetryFields.map(field => (
-                        <Input
-                            key={field.id}
-                            id={field.id}
-                            type="number"
-                            min={0}
-                            max={field.max}
-                            step={field.step}
-                            optional
-                            label={field.label}
-                            value={field.value}
-                            disabled={inputDisabled}
-                            onChange={e => field.onChange(e.target.value)}
-                            className="h-10 text-sm disabled:bg-slate-50 disabled:text-slate-500"
-                        />
-                    ))}
-                </div>
-
-                <Textarea
-                    id={`preflight-notes-${mission.id}`}
-                    rows={2}
-                    maxLength={1000}
-                    optional
-                    label={t('capabilities.preflight.notes')}
-                    value={notes}
-                    disabled={inputDisabled}
-                    placeholder={t('capabilities.preflight.notesPlaceholder')}
-                    onChange={e => patchOverrides({notes: e.target.value})}
-                />
-
-                {editable && (
-                    <div className="flex justify-end">
-                        <Button
-                            type="button"
-                            isLoading={upsertPreflight.isPending}
-                            loadingText={t('capabilities.preflight.signing')}
-                            disabled={upsertPreflight.isPending}
-                            onClick={() => void handleSave()}
-                        >
-                            {t('capabilities.preflight.signButton')}
-                        </Button>
-                    </div>
-                )}
-            </CardContent>
+            <CardContent className="grid gap-4">{body}</CardContent>
         </Card>
     );
 }

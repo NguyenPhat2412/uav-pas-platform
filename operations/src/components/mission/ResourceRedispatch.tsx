@@ -84,8 +84,8 @@ export function ResourceRedispatch({snapshot, stations, operators, equipment, al
         schedule,
     });
     return <section className="min-w-0 overflow-hidden rounded-panel border border-border bg-card" aria-labelledby="resource-redispatch-title">
-        <header className="flex items-center justify-between gap-3 border-b border-border px-6 py-5"><h2 id="resource-redispatch-title" className="m-0 text-lg font-bold text-foreground">{t('opsMissions.redispatch.title')}</h2></header>
-        <div className="grid gap-4 p-6">
+        <header className="flex items-center justify-between gap-3 border-b border-border bg-[#fafafa] px-4 py-3"><h2 id="resource-redispatch-title" className="m-0 text-sm font-semibold tracking-tight text-foreground">{t('opsMissions.redispatch.title')}</h2></header>
+        <div className="grid gap-4 p-4">
             <p className="m-0 text-sm leading-relaxed text-muted">{t('opsMissions.redispatch.description')}</p>
             <div className="flex flex-wrap items-center gap-2.5">
                 {allowed.operator &&
@@ -93,10 +93,10 @@ export function ResourceRedispatch({snapshot, stations, operators, equipment, al
                 {allowed.station &&
                     <Button disabled={disabled} variant="outline" onClick={() => open('station')}>{t('opsMissions.redispatch.changeStation')}</Button>}
             </div>
-            <h3 className="m-0 font-semibold text-foreground">{t('opsMissions.redispatch.reserved')}</h3>
+            <h3 className="m-0 text-sm font-semibold text-foreground">{t('opsMissions.redispatch.reserved')}</h3>
             {snapshot.reservations.some(r => !r.released) ?
-                <ul className="m-0 grid list-none gap-3 p-0">{snapshot.reservations.filter(r => !r.released).map(r => <li key={r.id}
-                                                                                                        className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border p-3">
+                <ul className="m-0 divide-y divide-border/70 list-none p-0">{snapshot.reservations.filter(r => !r.released).map(r => <li key={r.id}
+                                                                                                        className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                     <div className="min-w-0 break-words"><strong>{r.equipmentName}</strong><p
                         className="m-0 text-sm leading-relaxed text-muted">{t('opsMissions.redispatch.reservationLine', {id: r.id, quantity: r.quantity})}</p></div>
                     {allowed.equipment &&
@@ -110,7 +110,7 @@ export function ResourceRedispatch({snapshot, stations, operators, equipment, al
                                                                                                             className="text-sm leading-relaxed text-muted">{t('opsMissions.redispatch.releasedLine', {name: r.equipmentName, quantity: r.quantity, id: r.id})}</li>)}</ul>
             </details>}
             {form && allowed[form.kind] &&
-                <form className="mt-5 grid gap-3 rounded-panel border border-border bg-background p-5" aria-label={t('opsMissions.redispatch.formTitle', {kind: t(`opsMissions.redispatch.kind.${form.kind}`)})}
+                <form className="mt-2 grid gap-3 border-t border-border bg-[#fafafa] p-4" aria-label={t('opsMissions.redispatch.formTitle', {kind: t(`opsMissions.redispatch.kind.${form.kind}`)})}
                       onSubmit={async event => {
                           event.preventDefault();
                           if (submitDisabled) return;

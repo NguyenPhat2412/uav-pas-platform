@@ -83,6 +83,7 @@ export function LiveNotificationPopupHost({
     const router = useRouter();
     const {t} = useI18n();
     const {markOne} = useNotificationReadActions();
+    const markOneRead = markOne.mutate;
     const [cards, setCards] = useState<ActivePopupCard[]>([]);
     const seenIdsRef = useRef<Set<number>>(new Set());
     const timersRef = useRef<Map<string, TimerState>>(new Map());
@@ -141,7 +142,7 @@ export function LiveNotificationPopupHost({
                 });
                 osNotif.onclick = () => {
                     window.focus();
-                    if (item.id) markOne.mutate(item.id);
+                    if (item.id) markOneRead(item.id);
                     router.push(href);
                     osNotif.close();
                 };
@@ -149,7 +150,7 @@ export function LiveNotificationPopupHost({
                 // Ignore browser environments without Notification constructor support.
             }
         },
-        [markOne, router],
+        [markOneRead, router],
     );
 
     const handleIncoming = useCallback(
@@ -193,7 +194,7 @@ export function LiveNotificationPopupHost({
     return (
         <div
             aria-live="assertive"
-            className="pointer-events-none fixed left-4 right-4 top-16 z-[95] flex w-auto max-w-[calc(100vw-2rem)] flex-col gap-2.5 sm:left-auto sm:right-4 sm:w-[372px]"
+            className="pointer-events-none fixed left-4 right-4 top-16 z-[95] flex w-auto max-w-[calc(100vw-2rem)] flex-col gap-2.5 sm:left-auto sm:right-4 sm:w-[23.25rem]"
         >
             {cards.map(({key, item, href, duration, isExiting}) => {
                 const isCritical = item.severity === 'CRITICAL';
@@ -260,7 +261,7 @@ export function LiveNotificationPopupHost({
                                         <div className="flex flex-wrap items-center gap-1.5">
                                             <span
                                                 className={cn(
-                                                    'rounded-badge px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase',
+                                                    'rounded-badge px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider uppercase',
                                                     isCritical
                                                         ? 'bg-primary text-primary-foreground'
                                                         : 'bg-slate-100 text-slate-700',
@@ -268,7 +269,7 @@ export function LiveNotificationPopupHost({
                                             >
                                                 {formatModuleBadgeLabel(item.moduleCode)}
                                             </span>
-                                            <span className="text-[10.5px] font-semibold text-muted">
+                                            <span className="text-[0.6562rem] font-semibold text-muted">
                                                 {t(severityKey)}
                                             </span>
                                         </div>
@@ -282,7 +283,7 @@ export function LiveNotificationPopupHost({
                                         </button>
                                     </div>
 
-                                    <p className="mt-1 text-[13px] font-bold leading-snug text-on-surface">
+                                    <p className="mt-1 text-[0.8125rem] font-bold leading-snug text-on-surface">
                                         {item.title}
                                     </p>
                                     {item.content && (
@@ -299,7 +300,7 @@ export function LiveNotificationPopupHost({
                                                 dismissCard(key);
                                                 router.push(href);
                                             }}
-                                            className="inline-flex items-center gap-1.5 rounded-control bg-slate-900 px-2.5 py-1 text-[11.5px] font-bold text-white transition-colors duration-150 hover:bg-primary"
+                                            className="inline-flex items-center gap-1.5 rounded-control bg-slate-900 px-2.5 py-1 text-[0.7188rem] font-bold text-white transition-colors duration-150 hover:bg-primary"
                                         >
                                             <span>{t('notificationCenter.popupOpen')}</span>
                                             <ArrowUpRight size={13} aria-hidden="true"/>

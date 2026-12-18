@@ -101,7 +101,7 @@ export function PortalErrorView({error, reset, area, homeHref, inShell = false}:
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-panel bg-uav-red-light text-primary">
                     <StatusIcon size={24} aria-hidden="true"/>
                 </span>
-                <h1 className={cn('m-0 font-extrabold text-slate-900', kind === 'not_found' ? 'whitespace-nowrap text-[clamp(0.95rem,4vw,1.25rem)]' : 'text-xl')}>
+                <h1 className={cn('m-0 font-semibold text-slate-900', kind === 'not_found' ? 'whitespace-nowrap text-[clamp(0.95rem,4vw,1.25rem)]' : 'text-xl')}>
                     {t(titleKey)}
                 </h1>
                 <p className="m-0 text-sm leading-6 text-slate-600">
@@ -117,7 +117,7 @@ export function PortalErrorView({error, reset, area, homeHref, inShell = false}:
                     <details className="rounded-control border border-slate-200 bg-slate-50 p-3 text-left text-xs text-slate-700">
                         <summary className="cursor-pointer font-semibold">{t('errorPage.technical')}</summary>
                         <p className="m-0 mt-2 font-mono break-words">{error.message}</p>
-                        {error.stack && <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-[11px] text-slate-500">{error.stack.split('\n').slice(0, 8).join('\n')}</pre>}
+                        {error.stack && <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-[0.6875rem] text-slate-500">{error.stack.split('\n').slice(0, 8).join('\n')}</pre>}
                     </details>
                 )}
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">

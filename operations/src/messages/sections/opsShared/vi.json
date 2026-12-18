@@ -35,14 +35,14 @@
         "selectTarget": "Chọn một mục tiêu có tọa độ GPS trước.",
         "dispatchQueued": "Đã gửi tọa độ cứu nạn của {code}.",
         "dispatchConfirm": "Gửi tọa độ mục tiêu đã chọn ({coords}) tới đội cứu nạn của nhiệm vụ {code}?",
-        "dispatchUnconfigured": "Chưa có webhook nhận {event}. Hãy báo cứu hộ trực tiếp.",
+        "dispatchUnconfigured": "Chưa có thông báo tự động nhận {event}. Hãy báo cứu hộ trực tiếp.",
         "rthConfirm": "Gửi RTH cho UAV {uav}?",
         "rthQueued": "Đã gửi RTH cho {code}. Chờ UAV xác nhận.",
-        "rthUnconfigured": "Chưa có GCS nhận {event}. Ra lệnh RTH trực tiếp trên GCS.",
+        "rthUnconfigured": "Chưa có trạm điều khiển nhận {event}. Ra lệnh RTH trực tiếp trên trạm mặt đất.",
         "actionFailed": "Thao tác thất bại. Thử lại.",
         "cameraError": "Không thể hiển thị phát hiện AI",
         "mapError": "Không thể tải bản đồ điều hành",
-        "hudError": "Lỗi hiển thị telemetry",
+        "hudError": "Lỗi hiển thị thông số bay",
         "kv260Error": "Lỗi hiển thị bo mạch suy luận"
       },
       "viewfinder": {
@@ -92,9 +92,9 @@
       "hud": {
         "title": "Thông số bay UAV",
         "noUav": "Nhiệm vụ chưa được gán UAV.",
-        "loading": "Đang tải telemetry…",
-        "waiting": "Chưa nhận gói telemetry nào từ UAV {serial}.",
-        "stale": "Telemetry cũ ({seconds} giây). Kiểm tra liên kết GCS.",
+        "loading": "Đang tải thông số bay…",
+        "waiting": "Chưa nhận dữ liệu bay nào từ UAV {serial}.",
+        "stale": "Dữ liệu bay cũ ({seconds} giây). Kiểm tra kết nối trạm mặt đất.",
         "altitude": "Độ cao (AGL)",
         "speed": "Vận tốc",
         "battery": "Pin",
@@ -200,7 +200,7 @@
         "errorDetail": "Đã xảy ra ngoại lệ trong quá trình tải dữ liệu từ hệ thống. Vui lòng thử lại hoặc quay về trang tổng quan.",
         "retry": "Thử lại",
         "backOverview": "Về Tổng quan →",
-        "notFoundTitle": "404 · Không tìm thấy trang yêu cầu",
+        "notFoundTitle": "Không tìm thấy trang yêu cầu",
         "notFoundDetail": "Trang hoặc hồ sơ dịch vụ bạn đang tìm kiếm không tồn tại hoặc đã thay đổi đường dẫn.",
         "notFoundBack": "← Quay về tổng quan"
       }

@@ -1,8 +1,6 @@
 {
   "opsMarketplace": {
     "common": {
-      "illustrationBadge": "参考表示",
-      "illustrativeFooterNote": "本プラットフォームの料金および取引は学術演習向けの参考表示です。",
       "fabMenuLabel": "AIアシスタント・サポート",
       "fabAiAssistant": "AIアシスタント",
       "fabLiveSupport": "顧客チャット対応",
@@ -11,12 +9,13 @@
       "save": "保存",
       "cancel": "キャンセル",
       "delete": "削除",
+      "deleteConfirm": "この項目を削除しますか？元に戻すことはできません。",
       "edit": "編集",
       "create": "新規作成",
       "back": "戻る",
       "next": "次へ",
       "requiredOnboardingTitle": "パートナープロフィール未登録",
-      "requiredOnboardingDesc": "3ステップのパートナー登録を完了すると、機体・エンジニア登録や案件受注が可能になります。",
+      "requiredOnboardingDesc": "パートナープロフィールの 3 項目を入力して審査に提出すると、機体・エンジニア登録や案件受注が可能になります。",
       "goToOnboarding": "パートナー登録"
     },
     "studio": {
@@ -39,11 +38,13 @@
     },
     "onboarding": {
       "title": "機隊パートナー登録",
-      "subtitle": "3つのステップを完了して UAV PAS から案件を受注しましょう。",
+      "subtitle": "パートナー情報・書類・審査申請の3ステップを完了すると、UAV PASから飛行案件を受注できます。",
       "steps": {
-        "profile": "1. 基本情報",
-        "documents": "2. 証明書類",
-        "area": "3. 提供エリア"
+        "profile": "パートナー情報",
+        "documents": "書類",
+        "review": "確認・審査申請",
+        "prefix": "ステップ {n}",
+        "navLabel": "パートナー登録ステップ"
       },
       "statusCard": {
         "pendingTitle": "審査担当による確認待ちです",
@@ -53,34 +54,10 @@
         "rejectedTitle": "追加情報の提出が必要です",
         "suspendedTitle": "パートナーアカウントは一時停止中です",
         "suspendedDesc": "許可証や運航品質の確認のため出品が一時非公開になっています。審査メモをご確認ください。",
-        "draftTitle": "3ステップを完了して審査を申請してください",
+        "draftTitle": "3つのステップを完了して審査を申請",
         "reviewNote": "審査メモ: {note}",
         "rating": "評価",
         "completed": "完了案件"
-      },
-      "progress": {
-        "title": "パートナー認証プロセス（5ステップ）",
-        "nextStepLabel": "次のアクション:",
-        "nextDraft": "基本情報を入力し、必須書類を添付してステップ3から審査を申請してください。",
-        "nextPending": "管理者が提出書類を確認中です。必要に応じて書類を追加更新できます。",
-        "nextVerified": "認証と精算ウォレットが有効になりました。機体登録やサービス出品・受注を開始できます。",
-        "nextRejected": "下記の審査メモを確認し、指摘書類を更新してから再申請してください。",
-        "nextSuspended": "停止理由を確認のうえ、有効な許可証や保険書類を再提出してください。",
-        "step1": "1. 基本情報作成",
-        "step2": "2. 必須書類提出",
-        "step3": "3. 管理者審査",
-        "step4": "4. 認証・口座有効化",
-        "step5": "5. 案件受注開始",
-        "requiredSummary": "必須書類: {uploaded}/{total}"
-      },
-      "checklist": {
-        "title": "区分別 必要書類チェックリスト（必須 {uploaded}/{total}）",
-        "subtitle": "未提出の項目をクリックすると下の添付フォームに自動選択されます。",
-        "required": "必須",
-        "conditional": "条件付き",
-        "missing": "未提出",
-        "uploadNow": "選択して添付",
-        "reviewerFeedback": "審査コメント: {note}"
       },
       "fields": {
         "displayName": "機隊名・事業者名",
@@ -101,17 +78,56 @@
         "bankAccountHolder": "口座名義"
       },
       "documents": {
-        "title": "資格・証明書類",
-        "subtitle": "事業登録証、操縦技能証明、機体登録書類を添付してください。",
-        "type": "書類種別",
-        "docTitle": "書類名",
-        "docTitlePlaceholder": "例: UAV操縦技能証明A級",
-        "docNumber": "証明書番号",
-        "fileUrl": "証憑ファイルURL",
-        "add": "書類を追加",
-        "empty": "添付書類はまだありません。ステップ1を保存後に追加できます。",
-        "saveFirstHint": "ステップ1で「次へ」を押して基本情報を保存してから書類を追加してください。",
-        "uploadNeedsProfileHint": "先にステップ1でプロフィールを保存してください",
+        "title": "必須書類",
+        "subtitle": "鮮明な写真（JPG・PNG・WebP）またはPDFを選択してください（1ファイル最大25MB）。アップロードすると書類は自動保存されます。",
+        "doneCount": "提出済み {done}/{total}",
+        "uploadNeedsProfileHint": "書類をアップロードする前に、ステップ1でパートナー情報を保存してください。",
+        "required": "必須",
+        "optional": "任意",
+        "optionalSection": "その他の書類（任意）",
+        "uploadImage": "写真をアップロード",
+        "uploadPdf": "PDFを選択",
+        "uploadImageAria": "写真をアップロード – {label}",
+        "uploadPdfAria": "PDFを選択 – {label}",
+        "imageInputAria": "写真 {label}",
+        "pdfInputAria": "PDFファイル {label}",
+        "resubmit": "再提出：",
+        "numberPlaceholder": "番号（任意）",
+        "numberAria": "{label} の番号",
+        "rejectedReason": "却下理由：{note}",
+        "view": "表示",
+        "viewAria": "{title} を表示",
+        "deleteAria": "{title} を削除",
+        "deleteConfirm": "ファイル「{title}」を削除しますか？元に戻せません。",
+        "col": {
+          "type": "書類",
+          "files": "提出ファイル",
+          "status": "ステータス",
+          "actions": "アップロード"
+        },
+        "typeStatus": {
+          "MISSING": "未提出",
+          "PENDING": "審査待ち",
+          "APPROVED": "承認済み",
+          "REJECTED": "却下"
+        },
+        "status": {
+          "PENDING": "審査待ち",
+          "APPROVED": "承認済み",
+          "REJECTED": "却下"
+        },
+        "phase": {
+          "UPLOADING": "ファイルをアップロード中…",
+          "SAVING": "書類を保存中…"
+        },
+        "errors": {
+          "imageType": "写真はJPG・PNG・WebPのみ対応です。PDFは「PDFを選択」を使用してください。",
+          "pdfType": "PDFファイルを選択してください。写真は「写真をアップロード」を使用してください。",
+          "imageSize": "写真が25MBを超えています。撮り直すか圧縮してからアップロードしてください。",
+          "pdfSize": "PDFが25MBを超えています。圧縮してからアップロードしてください。",
+          "uploadFailed": "書類をアップロードできませんでした。もう一度お試しください。",
+          "openFailed": "書類を開けませんでした。もう一度お試しください。"
+        },
         "types": {
           "BUSINESS_LICENSE": "事業登録証明書",
           "IDENTITY_CARD": "代表者身分証",
@@ -121,48 +137,34 @@
           "INSURANCE_POLICY": "賠償責任保険証券",
           "PLATFORM_FEE_AGREEMENT": "手数料・精算規約同意書",
           "TAX_SETTLEMENT_DOSSIER": "税務・口座登録書類"
-        },
-        "status": {
-          "PENDING": "確認待ち",
-          "APPROVED": "承認済み",
-          "REJECTED": "要再提出"
         }
       },
       "actions": {
         "saveDraft": "下書き保存",
         "saveAndNext": "保存して次へ",
-        "submitReview": "審査を申請",
         "submitting": "送信中…",
         "savedDraft": "下書きを保存しました。",
-        "submitted": "パートナー審査を申請しました！",
-        "errorMissing": "機隊名と主要拠点の省・市を入力してください。",
-        "errorUrl": "ファイルURLは http:// または https:// で始めてください。"
+        "errorMissing": "チーム名／事業者名を入力してください。",
+        "errorTaxIdRequired": "審査申請の前に、ステップ1で税番号／身分証番号を入力してください。",
+        "errorBankRequired": "審査申請の前に、ステップ1で銀行名・口座番号・口座名義人を入力してください。",
+        "errorUrl": "ファイルURLは http:// または https:// で始めてください。",
+        "saveFailed": "パートナー情報を保存できませんでした。もう一度お試しください。"
       },
-      "workflow": {
-        "title": "パートナー審査フロー・必須書類チェックリスト（4ステップ）",
-        "subtitle": "現在の審査段階と、提出済み・未提出の必要書類をひと目で確認できます。",
-        "currentBadge": "現在のステップ",
-        "doneBadge": "完了",
-        "blockedBadge": "要修正",
-        "encryptionHint": "本人確認情報・口座情報および提出ファイルは AES-256-GCM で保存時暗号化されます。",
-        "steps": {
-          "s1Title": "ステップ1 · 基本情報・書類添付",
-          "s1Desc": "機隊情報と対応エリアを入力し、法的・運航証明書類を添付します。",
-          "s2Title": "ステップ2 · 審査申請を送信",
-          "s2Desc": "ステップ3で「審査を申請」を押して管理者確認キューへ送信します。",
-          "s3Title": "ステップ3 · 管理者による照合",
-          "s3Desc": "管理者が書類番号・操縦資格・提出ファイルを照合して確認します。",
-          "s4Title": "ステップ4 · 承認有効化 / 補完",
-          "s4Desc": "承認後に案件受注が有効化されます。不備時は具体的な審査メモが届きます。"
-        },
-        "checklistTitle": "必須・推奨書類リスト ({done}/{total} 主要項目)",
-        "requiredTag": "必須",
-        "recommendedTag": "推奨",
-        "uploadedTag": "提出済 ({count})",
-        "missingTag": "未提出",
-        "uploadNow": "追加する",
-        "approvedLockedHint": "承認済みの書類は削除できません",
-        "reviewerNoteLabel": "審査メモ: {note}"
+      "areaTitle": "対応エリアと精算口座",
+      "review": {
+        "title": "登録内容の確認",
+        "edit": "情報を編集",
+        "requiredDocs": "必須書類",
+        "ready": "審査申請の準備ができています。",
+        "missingTitle": "不足している項目：",
+        "missingTaxId": "税番号／身分証番号（ステップ1）",
+        "rejectedSuffix": "（却下・再提出が必要）",
+        "fixDocs": "書類を追加",
+        "notEntered": "未入力",
+        "submit": "審査を申請",
+        "awaitingTitle": "管理者の審査待ち",
+        "awaitingDesc": "書類が承認された時、または追加が必要な時に通知されます。待機中もステップ2で書類を追加できます。",
+        "verified": "プロフィールは認証済みです。サービスの掲載と受注が可能です。"
       }
     },
     "fleet": {
@@ -193,7 +195,13 @@
         "status": "状態",
         "setReady": "待機",
         "setFlying": "飛行中",
-        "setMaintenance": "整備中"
+        "setMaintenance": "整備中",
+        "col": {
+          "modelSerial": "UAVモデル / シリアル",
+          "manufacturer": "メーカー",
+          "status": "状態",
+          "actions": "操作"
+        }
       },
       "pilots": {
         "title": "操縦エンジニア",
@@ -206,12 +214,20 @@
         "email": "メールアドレス",
         "licenseNumber": "ライセンス番号",
         "licensePlaceholder": "例: VN-PILOT-01",
+        "licenseRequired": "操縦エンジニアの飛行資格番号を入力してください。",
         "specialization": "専門分野",
         "specializationPlaceholder": "例: LiDAR測量、空撮",
         "assignedUav": "担当UAV",
         "noUav": "未割当",
         "status": "状態",
-        "missionsDone": "{count}回飛行"
+        "missionsDone": "{count}回飛行",
+        "col": {
+          "engineer": "エンジニア / 連絡先",
+          "certSpec": "資格 / 専門分野",
+          "assignedUav": "担当UAV",
+          "status": "状態",
+          "actions": "操作"
+        }
       }
     },
     "listings": {
@@ -220,9 +236,15 @@
       "templatesTitle": "UAV PAS 標準テンプレートから作成",
       "templatesEmpty": "利用可能なテンプレートがありません。",
       "useTemplate": "このテンプレートを使う",
+      "fromTemplateToggle": "テンプレートから作成",
       "customCreate": "カスタム作成",
       "myListingsTitle": "作成済みサービス一覧",
-      "empty": "出品サービスがありません。上のテンプレートから作成してください。",
+      "empty": "出品サービスがありません。新規作成または標準テンプレートから作成してください。",
+      "equipmentLabel": "使用機材:",
+      "depositLabel": "保証金",
+      "validationTitle": "保存する前にサービス名を入力してください。",
+      "validationProvince": "対応エリアの省・市を選択してください。",
+      "validationPrice": "基本単価は 50,000 VND 以上を入力してください。",
       "status": {
         "DRAFT": "下書き",
         "PENDING_REVIEW": "審査待ち",
@@ -243,17 +265,36 @@
       },
       "fields": {
         "title": "サービス名",
+        "titlePlaceholder": "例: 工業団地2D/3Dドローン測量",
         "summary": "概要",
+        "summaryLabel": "サービスカードに表示する短い概要",
+        "summaryPlaceholder": "例: 高解像度オルソ撮影、24時間以内に納品",
+        "description": "作業範囲・実施条件の詳細",
+        "descriptionPlaceholder": "測量手順、飛行安全基準、気象条件、検収方法を記入…",
         "listingType": "提供形態",
+        "missionType": "標準ミッション分類",
         "pricingModel": "課金単位",
         "basePriceVnd": "基本単価 (VND)",
         "minBookingUnits": "最小数量",
+        "securityDepositVnd": "保証金 (VND)",
         "province": "主要エリア",
         "serviceRadiusKm": "対応半径 (km)",
+        "onSiteHours": "展開目安 (時間)",
         "equipmentSpecs": "使用機材",
+        "equipmentPlaceholder": "例: DJI Matrice 350 + 光学センサー",
         "deliverablesSummary": "納品物",
+        "deliverablesPlaceholder": "例: GeoTIFF画像、DSM標高図、PDFレポート",
         "deliveryHours": "納品目安 (時間)",
-        "coverImageUrl": "カバー画像URL"
+        "coverImageUrl": "サービスカバー画像",
+        "chooseCover": "端末から画像を選択",
+        "changeCover": "画像を変更",
+        "removeCover": "画像を削除",
+        "uploadingCover": "画像をアップロード中…",
+        "coverHint": "JPG・PNG・WebP対応",
+        "coverPreview": "カタログ表示用カバー画像プレビュー",
+        "coverPreviewAlt": "サービスカバー画像",
+        "coverInvalidType": "JPG・PNG・WebP形式の画像のみ対応しています。",
+        "coverUploadFailed": "カバー画像をアップロードできませんでした。もう一度お試しください。"
       },
       "actions": {
         "createFromTemplate": "テンプレートから作成・申請",
@@ -264,8 +305,19 @@
         "edit": "編集",
         "delete": "削除",
         "bookings": "{count}件",
-        "moderationNote": "審査メモ: {note}"
-      }
+        "moderationNote": "審査メモ: {note}",
+        "viewPublic": "ウェブサイトで表示"
+      },
+      "col": {
+        "product": "商品・サービス",
+        "area": "エリア",
+        "price": "単価",
+        "channel": "公開状況",
+        "actions": "操作"
+      },
+      "channelLive": "Web・アプリ",
+      "searchPlaceholder": "商品・サービス・エリアを検索…",
+      "allStatuses": "ステータス: すべて"
     },
     "orders": {
       "title": "受注案件",
@@ -277,6 +329,14 @@
         "DELIVERED": "納品済み"
       },
       "empty": "該当する案件はありません。",
+      "col": {
+        "orderService": "案件 / サービス",
+        "scheduleArea": "予定 / エリア",
+        "valueAssignment": "金額 / 割当",
+        "status": "ステータス",
+        "actions": "操作"
+      },
+      "manage": "案件対応",
       "sourcePlatformFleet": "担当機隊: {name}",
       "sourcePlatformPending": "機隊手配待ち",
       "sourceInternal": "直轄運航チーム",
@@ -290,7 +350,7 @@
         "code": "案件 #{code}",
         "schedule": "予定日時",
         "location": "場所",
-        "price": "参考金額",
+        "price": "注文金額",
         "assignedUav": "担当UAV",
         "assignedPilot": "担当エンジニア",
         "unassigned": "未選択",
@@ -308,7 +368,10 @@
         "handoverPlaceholder": "調査結果や添付ファイルの要約を入力…",
         "equipmentCondition": "飛行後の機材状態",
         "equipmentConditionDefault": "異常なし",
-        "completeOrder": "完了・納品する"
+        "completeOrder": "完了・納品する",
+        "handoverNoteRequired": "注文を完了する前に引き渡しメモを入力してください。",
+        "ownerPilot": "フリートオーナー",
+        "ownerPilotHint": "空欄の場合：フリートオーナーが直接操縦します"
       }
     },
     "simulation": {
@@ -326,7 +389,7 @@
     "wallet": {
       "title": "精算ウォレット・売上明細",
       "subtitle": "機隊の精算残高および支払履歴を確認します。",
-      "readOnlyNotice": "閲覧専用 — 以下に表示される残高・売上・出金履歴はすべてデモンストレーション用の参考数値です。",
+      "readOnlyNotice": "閲覧専用 — 残高・売上・出金は注文の精算データから集計されています。",
       "cards": {
         "available": "利用可能残高",
         "escrowHeld": "エスクロー保留中",
@@ -337,6 +400,21 @@
         "title": "精算受取口座",
         "empty": "受取口座が未設定です。",
         "updateLink": "パートナー登録で更新"
+      },
+      "withdraw": {
+        "openBtn": "出金申請",
+        "title": "出金申請",
+        "availableLabel": "利用可能残高",
+        "amountLabel": "出金額 (VND)",
+        "amountPlaceholder": "出金額を入力してください",
+        "presetHalf": "50%",
+        "presetMax": "全額",
+        "noteLabel": "メモ",
+        "notePlaceholder": "経理担当への連絡事項（必要な場合）…",
+        "submitBtn": "出金申請を送信",
+        "successToast": "出金申請を送信しました。",
+        "bankRequiredHint": "出金申請には受取口座の設定と 0 VND を超える利用可能残高が必要です。",
+        "invalidAmountError": "1,000 VND 以上、利用可能残高以下の金額を入力してください。"
       },
       "transactions": {
         "title": "取引履歴",

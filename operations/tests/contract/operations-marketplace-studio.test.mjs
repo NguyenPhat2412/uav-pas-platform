@@ -31,6 +31,7 @@ test('S3 marketplace API boundary uses CONTRACT.md provider endpoints through sh
         '/api/v1/marketplace/provider/pilots',
         '/api/v1/marketplace/provider/orders',
         '/api/v1/marketplace/provider/wallet',
+        '/api/v1/marketplace/provider/payouts',
     ]) {
         assert.match(routes, new RegExp(expected.replaceAll('/', '\\/')), expected);
     }
@@ -43,15 +44,15 @@ test('S3 marketplace API boundary uses CONTRACT.md provider endpoints through sh
     assert.match(api, /API_ROUTES\.marketplace\.providerOrderAssign/);
     assert.match(api, /API_ROUTES\.marketplace\.providerOrderStart/);
     assert.match(api, /API_ROUTES\.marketplace\.providerOrderComplete/);
+    assert.match(api, /API_ROUTES\.marketplace\.providerPayouts/);
     assert.doesNotMatch(api, /\bfetch\s*\(/);
 });
 
-test('S3 wallet view is read-only and displays illustrative badges + footer note without withdrawal mutations', () => {
+test('S3 wallet view shows no illustrative/demo labels and wires useRequestProviderPayout with ModalDialog', () => {
     const walletView = read('src/components/marketplace/provider/ProviderWalletView.tsx');
-    assert.match(walletView, /IllustrativeBadge/);
-    assert.match(walletView, /IllustrativeFooterNote/);
-    assert.match(walletView, /opsMarketplace\.wallet\.readOnlyNotice/);
-    assert.doesNotMatch(walletView, /useRequestPayout|requestPayout/);
+    assert.doesNotMatch(walletView, /Illustrative(Badge|FooterNote)/);
+    assert.match(walletView, /useRequestProviderPayout/);
+    assert.match(walletView, /ModalDialog/);
 });
 
 test('S3 opsMarketplace i18n catalog has identical keys across vi, en, and ja', () => {
@@ -115,7 +116,6 @@ test('S3 every static opsMarketplace.* translation key used in components exists
         path.split('.').reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), obj);
 
     const componentFiles = [
-        'src/components/marketplace/provider/IllustrativeDisclaimer.tsx',
         'src/components/marketplace/provider/ProviderUavSelectField.tsx',
         'src/components/marketplace/provider/ProviderStudioShell.tsx',
         'src/components/marketplace/provider/ProviderOnboardingView.tsx',
@@ -175,8 +175,7 @@ test('S3 unified floating launcher, 2-line UAV combobox, outline disabled-when-u
     assert.match(ordersSrc, /variant="outline"/);
     assert.match(ordersSrc, /disabled=\{!hasAssignmentChanged\s*\|\|\s*!selectedUavId/);
     assert.match(ordersSrc, /formatProviderConflictError/);
-    assert.match(ordersSrc, /<IllustrativeBadge\/>/);
-    assert.match(ordersSrc, /<IllustrativeFooterNote\/>/);
+    assert.doesNotMatch(ordersSrc, /Illustrative(Badge|FooterNote)/);
 
     for (const rel of [
         'src/components/marketplace/provider/ProviderFleetView.tsx',
@@ -184,7 +183,8 @@ test('S3 unified floating launcher, 2-line UAV combobox, outline disabled-when-u
         'src/components/marketplace/provider/ProviderListingsView.tsx',
         'src/components/marketplace/provider/ProviderWalletView.tsx',
     ]) {
-        assert.match(read(rel), /<IllustrativeFooterNote\/>/, `${rel} must render IllustrativeFooterNote`);
+        // Production money figures are real: no demo/illustrative disclaimers.
+        assert.doesNotMatch(read(rel), /Illustrative(Badge|FooterNote)/, `${rel} must not render illustrative/demo labels`);
     }
 });
 

@@ -42,8 +42,8 @@ export function useFoldedNavGroups(storageKey: string, activeGroup?: string) {
 
 /** Link style for a page inside a folding group; the focus ring is drawn inside because the list clips. */
 export function foldedLinkClass(active: boolean) {
-    return cn('block truncate rounded-lg px-2.5 py-1.5 text-[13px] leading-5 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
-        active ? 'bg-[#ab2523]/10 font-semibold text-[#ab2523]' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900');
+    return cn('block truncate rounded-control px-[0.625rem] py-[0.375rem] text-[0.8125rem] leading-[1.25rem] outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/60',
+        active ? 'bg-primary/10 font-semibold text-primary' : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground');
 }
 
 /** A sidebar group shown as one row with an icon and chevron; its pages unfold underneath. */
@@ -52,16 +52,16 @@ export function FoldingNavGroup({id, label, icon: Icon, expanded, active, onTogg
 }) {
     return <div>
         <button type="button" onClick={onToggle} aria-expanded={expanded} aria-controls={id} title={label}
-                className={cn('flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] leading-5 outline-none transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
-                    active && !expanded ? 'bg-[#ab2523]/10 font-semibold text-[#ab2523]' : active ? 'font-semibold text-slate-900' : 'font-medium text-slate-800')}>
-            <Icon size={16} className="shrink-0 text-[#ab2523]" aria-hidden="true"/>
+                className={cn('flex w-full items-center gap-[0.625rem] rounded-control px-[0.625rem] py-[0.375rem] text-left text-[0.8125rem] leading-[1.25rem] outline-none transition-colors hover:bg-slate-900/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/60',
+                    active && !expanded ? 'bg-primary/10 font-semibold text-primary' : active ? 'font-semibold text-foreground' : 'font-medium text-slate-600 hover:text-foreground')}>
+            <Icon size={15} className={cn('shrink-0', active ? 'text-primary' : 'text-slate-400')} aria-hidden="true"/>
             <span className="min-w-0 flex-1 truncate">{label}</span>
-            <ChevronRight size={14} aria-hidden="true" className={cn('shrink-0 text-slate-400 transition-transform duration-200', expanded && 'rotate-90')}/>
+            <ChevronRight size={13} aria-hidden="true" className={cn('shrink-0 text-slate-400 transition-transform duration-200', expanded && 'rotate-90')}/>
         </button>
         <div id={id} inert={!expanded}
              className={cn('grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none', expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
             {/* overflow-hidden lets the list fold to zero height. */}
-            <ul className="m-0 ml-4 min-h-0 list-none space-y-0.5 overflow-hidden border-l border-slate-200 py-0.5 pl-2">{children}</ul>
+            <ul className="m-0 ml-[1rem] min-h-0 list-none space-y-[0.125rem] overflow-hidden border-l border-border py-[0.125rem] pl-[0.5rem]">{children}</ul>
         </div>
     </div>;
 }

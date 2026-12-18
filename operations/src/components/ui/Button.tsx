@@ -26,22 +26,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
         const hasExplicitHeight = /(?:^|\s)(?:min-)?h-\S+/.test(className ?? '');
         const sizes = {
-            sm: cn(!hasExplicitHeight && 'min-h-9 py-1.5', 'px-3 text-sm gap-1.5'),
-            md: cn(!hasExplicitHeight && 'min-h-10 py-2', 'px-4 text-sm gap-2'),
-            lg: cn(!hasExplicitHeight && 'min-h-14 py-3', 'px-6 text-body-lg gap-2.5'),
+            sm: cn(!hasExplicitHeight && 'min-h-[1.875rem] py-[0.25rem]', 'px-[0.625rem] text-[0.75rem] gap-[0.375rem]'),
+            md: cn(!hasExplicitHeight && 'min-h-9 py-[0.375rem]', 'px-[0.875rem] text-[0.8125rem] gap-[0.4375rem]'),
+            lg: cn(!hasExplicitHeight && 'min-h-[2.625rem] py-[0.5rem]', 'px-[1.25rem] text-[0.875rem] gap-[0.5rem]'),
         };
 
         const variants = {
             primary:
-                'bg-primary text-primary-foreground hover:bg-primary-hover',
+                'bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(171,37,35,0.2)] hover:bg-primary-hover',
             secondary:
-                'bg-secondary-container text-on-surface hover:bg-secondary-fixed-dim',
+                'bg-slate-100 text-foreground hover:bg-slate-200/80',
             outline:
-                'bg-transparent border border-outline text-on-surface hover:bg-surface-container-low active:bg-surface-container',
+                'bg-white border border-border text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-slate-50 active:bg-slate-100/80',
             ghost:
-                'bg-transparent text-primary hover:bg-surface-container-low',
+                'bg-transparent text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground',
             danger:
-                'bg-danger text-danger-foreground hover:bg-danger-hover',
+                'bg-danger text-danger-foreground shadow-[0_1px_2px_rgba(220,38,38,0.2)] hover:bg-danger-hover',
         };
 
         return (

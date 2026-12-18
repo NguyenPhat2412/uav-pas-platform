@@ -8,7 +8,6 @@ import {useMapConfig} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
 import {useForecastTimeline} from '@/hooks/useWeather';
 import {WeatherIcon} from '@/components/weather/WeatherIcon';
-import {WeatherBackdrop} from '@/components/weather/WeatherBackdrop';
 import {
     WEATHER_MAX_DAY_OFFSET,
     WEATHER_MIN_DAY_OFFSET,
@@ -17,7 +16,6 @@ import {
     weatherTimelineForDay,
 } from '@/utils/flight-window';
 import {CLEARANCE_TONE} from '@/utils/clearance';
-import {skyTheme} from '@/utils/sky-theme';
 import {conditionOf, isDaytime, rainLevel, visibilityLevel, windLevel, type Level} from '@/utils/conditions';
 import type {FlightClearanceLevel} from '@/types/weather.types';
 
@@ -34,17 +32,21 @@ const VERDICT: Record<FlightClearanceLevel, { icon: ReactNode; tone: string }> =
     NO_GO: {icon: <Ban size={15}/>, tone: CLEARANCE_TONE.NO_GO},
     UNAVAILABLE: {icon: <HelpCircle size={15}/>, tone: CLEARANCE_TONE.UNAVAILABLE},
 };
-const LEVEL_TONE: Record<Level, string> = {good: 'text-slate-800', fair: 'text-amber-800', poor: 'text-danger'};
-const LEVEL_TONE_DARK: Record<Level, string> = {good: 'text-white', fair: 'text-amber-200', poor: 'text-red-200'};
+const LEVEL_TONE: Record<Level, string> = {good: 'text-foreground', fair: 'text-amber-800', poor: 'text-danger'};
 
 /** Icon plus one or two words; the caption (Gió, Mưa, Tầm nhìn) lives in the tooltip and accessible name. */
-function Fact({icon, label, value, level, dark}: { icon: ReactNode; label: string; value: string; level: Level | null; dark: boolean }) {
-    const tone = level ? (dark ? LEVEL_TONE_DARK : LEVEL_TONE)[level] : dark ? 'text-white/60' : 'text-slate-500';
-    return <div className="flex min-w-0 items-center gap-2" title={label} aria-label={`${label}: ${value}`}>
-        <span className={cn('flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-control backdrop-blur-sm',
-            dark ? 'bg-white/15 text-white' : 'bg-white/65 text-slate-700')} aria-hidden="true">{icon}</span>
-        <span aria-hidden="true" className={cn('line-clamp-2 break-words text-xs sm:text-sm font-semibold leading-tight', tone)}>{value}</span>
-    </div>;
+function Fact({icon, label, value, level}: { icon: ReactNode; label: string; value: string; level: Level | null }) {
+    const tone = level ? LEVEL_TONE[level] : 'text-muted';
+    return (
+        <div className="flex min-w-0 items-center gap-2" title={label} aria-label={`${label}: ${value}`}>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-[#fafafa] text-slate-600" aria-hidden="true">
+                {icon}
+            </span>
+            <span aria-hidden="true" className={cn('line-clamp-2 break-words text-xs font-semibold leading-tight', tone)}>
+                {value}
+            </span>
+        </div>
+    );
 }
 
 /**
@@ -72,8 +74,6 @@ export function HomeWeatherWidget({detailsHref, className}: { detailsHref: strin
     const verdict = data ? VERDICT[data.clearance] : null;
     const condition = data ? conditionOf(data.weatherCode) : 'unknown';
     const night = data ? !isDaytime(data.evaluatedTime) : false;
-    const sky = data ? skyTheme(condition, night) : null;
-    const dark = sky?.dark ?? false;
 
     const selectedDate = dateAtDayOffset(dayOffset, baseDate);
     const titleText = dayOffset === 0
@@ -89,27 +89,24 @@ export function HomeWeatherWidget({detailsHref, className}: { detailsHref: strin
         setSelectedSlot(undefined);
     };
 
-    const navBtn = cn(
-        'inline-flex h-7 w-7 items-center justify-center rounded-control transition-colors disabled:opacity-35',
-        dark ? 'text-white hover:bg-white/15' : 'text-slate-700 hover:bg-black/5',
-    );
+    const navBtn = 'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control text-slate-600 transition-colors hover:bg-slate-900/[0.06] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35';
 
     return (
-        <section className={cn('relative isolate overflow-hidden rounded-panel border transition-colors duration-700 motion-reduce:transition-none',
-            sky ? cn(sky.background, dark ? 'border-white/10' : 'border-black/5') : 'border-border bg-card', className)} aria-labelledby="home-weather-title">
-            {sky && <WeatherBackdrop effect={sky.effect} dark={dark} className="-z-10"/>}
-            <div className={cn('flex flex-wrap items-center justify-between gap-2 border-b px-5 py-2.5', dark ? 'border-white/15' : sky ? 'border-black/5' : 'border-border')}>
-                <h2 id="home-weather-title" className={cn('m-0 inline-flex items-center gap-2 text-sm font-bold', dark ? 'text-white' : 'text-slate-900')}>
+        <section className={cn('overflow-hidden rounded-panel border border-border bg-card', className)} aria-labelledby="home-weather-title">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#fafafa] px-4 py-2.5">
+                <h2 id="home-weather-title" className="m-0 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
                     {titleText}
-                    <MapPin size={14} className={dark ? 'text-white/60' : 'text-slate-500'} aria-label={t('weather.workspace.presets.home')}>
+                    <MapPin size={14} className="text-muted" aria-label={t('weather.workspace.presets.home')}>
                         <title>{t('weather.workspace.presets.home')}</title>
                     </MapPin>
                 </h2>
 
                 <div className="flex items-center gap-1.5">
-                    <div role="group" aria-label={t('weather.workspace.day')}
-                         className={cn('inline-flex items-center gap-0.5 rounded-control border p-0.5 backdrop-blur-xs',
-                             dark ? 'border-white/15 bg-white/10' : 'border-black/10 bg-white/65')}>
+                    <div
+                        role="group"
+                        aria-label={t('weather.workspace.day')}
+                        className="inline-flex items-center gap-0.5 rounded-control bg-slate-900/[0.04] p-0.5"
+                    >
                         <button type="button" className={navBtn} disabled={dayOffset <= WEATHER_MIN_DAY_OFFSET}
                                 onClick={() => pickDay(dayOffset - 1)} aria-label={t('weather.workspace.prevDay')} title={t('weather.workspace.prevDay')}>
                             <ChevronLeft size={15}/>
@@ -118,10 +115,10 @@ export function HomeWeatherWidget({detailsHref, className}: { detailsHref: strin
                             const active = dayOffset === item.offset;
                             return (
                                 <button key={item.key} type="button" aria-pressed={active} onClick={() => pickDay(item.offset)}
-                                        className={cn('rounded-control px-2 py-1 text-xs font-semibold transition-colors',
+                                        className={cn('cursor-pointer rounded-control px-2 py-1 text-xs font-semibold transition-colors',
                                             active
-                                                ? dark ? 'bg-white text-slate-900 shadow-xs' : 'bg-slate-900 text-white shadow-xs'
-                                                : dark ? 'text-white/80 hover:bg-white/10' : 'text-slate-600 hover:bg-black/5')}>
+                                                ? 'bg-slate-900 text-white'
+                                                : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground')}>
                                     {t(`weather.workspace.${item.key}`)}
                                 </button>
                             );
@@ -133,45 +130,44 @@ export function HomeWeatherWidget({detailsHref, className}: { detailsHref: strin
                     </div>
 
                     <Link href={detailsHref} aria-label={t('weather.home.details')} title={t('weather.home.details')}
-                          className={cn('inline-flex h-8 w-8 items-center justify-center rounded-control transition-colors',
-                              dark ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-black/5')}>
-                        <ChevronRight size={18}/>
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-control text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground">
+                        <ChevronRight size={17}/>
                     </Link>
                 </div>
             </div>
 
             {headline.isPending ? (
-                <div className="flex items-center gap-4 p-5" role="status" aria-label={t('common.loading')}>
-                    <span className="h-16 w-16 animate-pulse rounded-panel bg-slate-100"/>
-                    <span className="h-5 w-40 animate-pulse rounded bg-slate-100"/>
+                <div className="flex items-center gap-4 p-4" role="status" aria-label={t('common.loading')}>
+                    <span className="h-14 w-14 animate-pulse rounded-panel bg-slate-100"/>
+                    <span className="h-5 w-40 animate-pulse rounded-control bg-slate-100"/>
                 </div>
             ) : !data ? (
-                <p role="alert" className="m-0 p-5 text-sm text-slate-500">{t('weather.preflight.loadError')}</p>
+                <p role="alert" className="m-0 p-4 text-sm text-muted">{t('weather.preflight.loadError')}</p>
             ) : (
-                <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.3fr)] lg:items-center">
+                <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.3fr)] lg:items-center">
                     <div className="flex items-center gap-4">
-                        <WeatherIcon condition={condition} night={night} onDark={dark} size={64} className="drop-shadow-sm"/>
+                        <WeatherIcon condition={condition} night={night} size={56}/>
                         <div className="min-w-0">
                             <div className="flex items-baseline gap-2">
-                                <span className={cn('text-4xl font-extrabold leading-none tracking-tight', dark ? 'text-white' : 'text-slate-900')}>{degrees(data.temperatureC)}</span>
-                                <span className={cn('text-sm font-semibold', dark ? 'text-white/80' : 'text-slate-700')}>{t(night && (condition === 'clear' || condition === 'partly') ? `weather.home.conditionsNight.${condition}` : `weather.home.conditions.${condition}`)}</span>
+                                <span className="text-3xl font-semibold leading-none tracking-tight text-foreground tabular-nums">{degrees(data.temperatureC)}</span>
+                                <span className="text-sm font-medium text-muted">{t(night && (condition === 'clear' || condition === 'partly') ? `weather.home.conditionsNight.${condition}` : `weather.home.conditions.${condition}`)}</span>
                             </div>
                             {verdict && (
-                                <span className={cn('mt-2 inline-flex items-center gap-1.5 rounded-badge border px-2.5 py-1 text-xs font-bold', verdict.tone)}>
+                                <span className={cn('mt-2 inline-flex items-center gap-1.5 rounded-badge border px-2.5 py-0.5 text-xs font-semibold', verdict.tone)}>
                                     {verdict.icon}{t(`weather.home.verdict.${data.clearance}`)}
                                 </span>
                             )}
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
-                        <Fact dark={dark} label={t('weather.home.wind')} level={wind}
+                    <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-1">
+                        <Fact label={t('weather.home.wind')} level={wind}
                               value={wind ? t(`weather.home.levels.wind.${wind}`) : '—'}
-                              icon={data.windDirectionDeg == null ? <Wind size={17}/>
-                                  : <ArrowUp size={17} style={{transform: `rotate(${(data.windDirectionDeg + 180) % 360}deg)`}}/>}/>
-                        <Fact dark={dark} label={t('weather.home.rain')} level={rain} icon={<Umbrella size={17}/>}
+                              icon={data.windDirectionDeg == null ? <Wind size={16}/>
+                                  : <ArrowUp size={16} style={{transform: `rotate(${(data.windDirectionDeg + 180) % 360}deg)`}}/>}/>
+                        <Fact label={t('weather.home.rain')} level={rain} icon={<Umbrella size={16}/>}
                               value={rain ? t(`weather.home.levels.rain.${rain}`) : '—'}/>
-                        <Fact dark={dark} label={t('weather.home.visibility')} level={sight} icon={<Eye size={17}/>}
+                        <Fact label={t('weather.home.visibility')} level={sight} icon={<Eye size={16}/>}
                               value={sight ? t(`weather.home.levels.visibility.${sight}`) : '—'}/>
                     </div>
 
@@ -180,18 +176,18 @@ export function HomeWeatherWidget({detailsHref, className}: { detailsHref: strin
                             const slotIso = times[index + 1]!;
                             const a = slot.data;
                             const activeSlot = selectedSlot === slotIso;
-                            const tile = a ? skyTheme(conditionOf(a.weatherCode), !isDaytime(a.evaluatedTime)) : null;
                             return (
                                 <li key={slotIso} className="list-none">
                                     <button type="button" aria-pressed={activeSlot}
                                             onClick={() => setSelectedSlot(prev => prev === slotIso ? undefined : slotIso)}
-                                            className={cn('flex w-full flex-col items-center gap-1.5 rounded-control border px-1 py-3 text-center shadow-xs transition-[border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)]',
-                                                tile ? cn(tile.background, tile.dark ? 'border-white/10' : 'border-white/60') : 'border-transparent bg-white/60',
-                                                activeSlot && 'ring-2 ring-primary')}>
-                                        <span className={cn('text-[11px] font-semibold', tile?.dark ? 'text-white/75' : 'text-slate-600')}>{hour(slotIso)}</span>
-                                        {a ? <WeatherIcon condition={conditionOf(a.weatherCode)} night={!isDaytime(a.evaluatedTime)} onDark={tile?.dark} size={26} animated={false}/>
-                                            : <span className="h-[26px] w-[26px] animate-pulse rounded-control bg-slate-200"/>}
-                                        <span className={cn('text-sm font-bold', tile?.dark ? 'text-white' : 'text-slate-900')}>{degrees(a?.temperatureC)}</span>
+                                            className={cn('flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-control border px-1.5 py-2.5 text-center transition-colors',
+                                                activeSlot
+                                                    ? 'border-primary bg-card ring-1 ring-primary/25'
+                                                    : 'border-transparent bg-[#fafafa] hover:bg-slate-900/[0.04]')}>
+                                        <span className="text-[0.6875rem] font-semibold tabular-nums text-muted">{hour(slotIso)}</span>
+                                        {a ? <WeatherIcon condition={conditionOf(a.weatherCode)} night={!isDaytime(a.evaluatedTime)} size={24} animated={false}/>
+                                            : <span className="h-[1.5rem] w-[1.5rem] animate-pulse rounded-control bg-slate-200"/>}
+                                        <span className="text-sm font-semibold tabular-nums text-foreground">{degrees(a?.temperatureC)}</span>
                                         {a && <span className={cn('flex h-5 w-5 items-center justify-center rounded-badge border [&>svg]:h-3 [&>svg]:w-3', VERDICT[a.clearance].tone)}
                                                     title={t(`weather.home.verdict.${a.clearance}`)}>{VERDICT[a.clearance].icon}</span>}
                                     </button>

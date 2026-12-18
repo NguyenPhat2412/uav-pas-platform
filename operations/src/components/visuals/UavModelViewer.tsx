@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {Box, Compass, Download, Eye, Fan, Layers, Maximize2, RotateCcw, ZoomIn, ZoomOut} from 'lucide-react';
 import {Button, StatusBadge} from '@/components/ui';
+import {cdnAsset} from '@/lib/cdn';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useI18n} from '@/providers/I18nContext';
 import {
@@ -246,7 +247,7 @@ function ThreeUavCanvas({
     return (
         <div
             ref={hostRef}
-            className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-[#0b1120] text-white select-none cursor-grab active:cursor-grabbing ${expanded ? 'h-[460px]' : 'h-[260px]'}`}
+            className={`relative flex w-full items-center justify-center overflow-hidden rounded-panel border border-slate-800 bg-[#0b1120] text-white select-none cursor-grab active:cursor-grabbing ${expanded ? 'h-[28.75rem]' : 'h-[16.25rem]'}`}
             role="img"
             aria-label={ariaLabel}
             tabIndex={0}
@@ -254,43 +255,45 @@ function ThreeUavCanvas({
         >
             {webglFallback && (
                 <Image
-                    src="/images/uav-blueprint/uav-350-rtk-isometric.jpg"
+                    src={cdnAsset('/images/uav-blueprint/uav-350-rtk-isometric.jpg')}
                     alt={ariaLabel}
                     fill
                     unoptimized
                     className="object-contain p-4"
                 />
             )}
-            <div className="pointer-events-none absolute left-3 top-2.5 flex flex-col items-start gap-1">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-400 backdrop-blur-xs">
-                    <span className={`h-1.5 w-1.5 rounded-full ${spinning ? 'bg-sky-400 animate-ping' : 'bg-slate-400'}`}/>
-                    3D WEBGL · {serial}
-                </span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-white/20 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-100 backdrop-blur-xs">
-                    {AIRFRAME_LABELS[airframeClass]}
-                </span>
-            </div>
-            <div className="pointer-events-none absolute right-3 top-2.5 flex flex-col items-end gap-1 font-mono text-[10px]">
-                <div className="flex items-center gap-2 rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 text-slate-200 backdrop-blur-xs">
-                    <Compass size={11} className="text-sky-400"/>
-                    <span>P {pitch.toFixed(1)}°</span>
-                    <span>R {roll.toFixed(1)}°</span>
-                    <span>Y {hdg.toFixed(0)}°</span>
-                    <span className="text-amber-300">G {gimbalPitch.toFixed(0)}°</span>
+            <div className="pointer-events-none absolute inset-x-3 top-2.5 flex flex-wrap items-start justify-between gap-2 font-mono text-[0.625rem]">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <span className="inline-flex max-w-[12.5rem] items-center gap-1.5 truncate rounded-badge border border-white/10 bg-slate-900/80 px-2 py-0.5 font-semibold text-sky-400 backdrop-blur-xs">
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${spinning ? 'bg-sky-400 animate-ping' : 'bg-slate-400'}`}/>
+                        <span className="truncate">3D · {serial}</span>
+                    </span>
+                    <span className="inline-flex items-center whitespace-nowrap rounded-badge border border-white/15 bg-slate-900/80 px-2 py-0.5 font-semibold text-slate-100 backdrop-blur-xs">
+                        {AIRFRAME_LABELS[airframeClass]}
+                    </span>
                 </div>
-                {(altitudeM != null || speedMps != null || batteryPct != null) && (
-                    <div className="flex items-center gap-2 rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 text-sky-300 backdrop-blur-xs">
-                        {altitudeM != null && <span>ALT {altitudeM.toFixed(1)}m</span>}
-                        {speedMps != null && <span>SPD {speedMps.toFixed(1)}m/s</span>}
-                        {batteryPct != null && (
-                            <span className={batteryPct < 25 ? 'text-rose-400 font-bold' : 'text-slate-100'}>
-                                BAT {batteryPct}%
-                            </span>
-                        )}
+                <div className="flex flex-col items-end gap-1">
+                    <div className="flex items-center gap-1.5 whitespace-nowrap rounded-badge border border-white/10 bg-slate-900/80 px-2 py-0.5 text-slate-200 backdrop-blur-xs">
+                        <Compass size={11} className="shrink-0 text-sky-400"/>
+                        <span>P {pitch.toFixed(1)}°</span>
+                        <span>R {roll.toFixed(1)}°</span>
+                        <span>Y {hdg.toFixed(0)}°</span>
+                        <span className="text-amber-300">G {gimbalPitch.toFixed(0)}°</span>
                     </div>
-                )}
+                    {(altitudeM != null || speedMps != null || batteryPct != null) && (
+                        <div className="flex items-center gap-1.5 whitespace-nowrap rounded-badge border border-white/10 bg-slate-900/80 px-2 py-0.5 text-sky-300 backdrop-blur-xs">
+                            {altitudeM != null && <span>ALT {altitudeM.toFixed(1)}m</span>}
+                            {speedMps != null && <span>SPD {speedMps.toFixed(1)}m/s</span>}
+                            {batteryPct != null && (
+                                <span className={batteryPct < 25 ? 'text-rose-400 font-bold' : 'text-slate-100'}>
+                                    BAT {batteryPct}%
+                                </span>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[11px] font-medium text-slate-400">
+            <div className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[0.6875rem] font-medium text-slate-400">
                 {rotateHint}
             </div>
         </div>
@@ -343,13 +346,13 @@ export function UavModelViewer({
         setSelectedAirframe(null);
     };
 
-    const iconBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition-colors';
-    const activeIconBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary bg-primary/10 text-primary cursor-pointer transition-colors';
+    const iconBtnClass = 'inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground cursor-pointer transition-colors';
+    const activeIconBtnClass = 'inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors';
     const pillClass = (active: boolean) =>
-        `inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-bold transition-colors cursor-pointer ${
+        `inline-flex h-7 items-center gap-1 rounded-control px-2 text-[0.6875rem] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
             active
-                ? 'bg-primary text-white shadow-2xs'
-                : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-primary text-white'
+                : 'border border-border bg-transparent text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900'
         }`;
 
     const ariaLabel = `${t('console.viewer.reference')} 3D ${serial}`;
@@ -357,9 +360,9 @@ export function UavModelViewer({
     const renderStage = (isExpanded: boolean) => {
         if (tab === 'blueprint') {
             return (
-                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-[#0f172a] ${isExpanded ? 'h-[460px]' : 'h-[260px]'}`}>
+                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-panel border border-slate-800 bg-[#0f172a] ${isExpanded ? 'h-[28.75rem]' : 'h-[16.25rem]'}`}>
                     <Image
-                        src="/images/uav-blueprint/uav-orthographic-blueprint.svg"
+                        src={cdnAsset('/images/uav-blueprint/uav-orthographic-blueprint.svg')}
                         alt={`2D CAD Blueprint ${serial}`}
                         fill
                         unoptimized
@@ -370,9 +373,9 @@ export function UavModelViewer({
         }
         if (tab === 'turnaround') {
             return (
-                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f4f4f6] ${isExpanded ? 'h-[460px]' : 'h-[260px]'}`}>
+                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-panel border border-slate-200 bg-[#f4f4f6] ${isExpanded ? 'h-[28.75rem]' : 'h-[16.25rem]'}`}>
                     <Image
-                        src="/images/uav-blueprint/uav-350-rtk-turnaround.jpg"
+                        src={cdnAsset('/images/uav-blueprint/uav-350-rtk-turnaround.jpg')}
                         alt={`2D Turnaround ${serial}`}
                         fill
                         unoptimized
@@ -401,70 +404,66 @@ export function UavModelViewer({
     };
 
     const toolbar = (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-col">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        {t('console.viewer.reference').toUpperCase()}
-                    </span>
-                    <div className="flex items-center gap-2">
-                        <strong className="text-sm font-bold text-foreground">{serial}</strong>
-                        {model && <span className="text-xs font-medium text-slate-500">· {model}</span>}
-                    </div>
-                </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex min-w-0 items-center gap-2">
+                    <strong className="truncate font-mono text-xs font-bold text-foreground">{serial}</strong>
+                    {model && <span className="truncate text-xs text-slate-500">· {model}</span>}
                     <StatusBadge status={status}/>
-                    <div className="flex gap-1">
-                        <button
-                            type="button"
-                            className={spinning ? activeIconBtnClass : iconBtnClass}
-                            title="Rotor Spin"
-                            aria-label="Rotor Spin"
-                            onClick={() => setSpinOverride(!spinning)}
-                        >
-                            <Fan size={14} className={spinning ? 'animate-spin' : ''}/>
-                        </button>
-                        <button
-                            type="button"
-                            className={wireframe ? activeIconBtnClass : iconBtnClass}
-                            title="Wireframe Mesh"
-                            aria-label="Wireframe Mesh"
-                            onClick={() => setWireframe(v => !v)}
-                        >
-                            <Box size={14}/>
-                        </button>
-                        <button
-                            type="button"
-                            className={iconBtnClass}
-                            aria-label={t('console.viewer.zoomOut')}
-                            onClick={() => setZoom(value => Math.max(0.7, +(value - 0.15).toFixed(2)))}
-                        >
-                            <ZoomOut size={15}/>
-                        </button>
-                        <button
-                            type="button"
-                            className={iconBtnClass}
-                            aria-label={t('console.viewer.zoomIn')}
-                            onClick={() => setZoom(value => Math.min(1.6, +(value + 0.15).toFixed(2)))}
-                        >
-                            <ZoomIn size={15}/>
-                        </button>
-                        <button
-                            type="button"
-                            className={iconBtnClass}
-                            aria-label={t('console.viewer.reset')}
-                            onClick={reset}
-                        >
-                            <RotateCcw size={15}/>
-                        </button>
-                    </div>
+                </div>
+                <div className="flex items-center gap-1">
+                    <button
+                        type="button"
+                        className={spinning ? activeIconBtnClass : iconBtnClass}
+                        title="Rotor Spin"
+                        aria-label="Rotor Spin"
+                        onClick={() => setSpinOverride(!spinning)}
+                    >
+                        <Fan size={13} className={spinning ? 'animate-spin' : ''}/>
+                    </button>
+                    <button
+                        type="button"
+                        className={wireframe ? activeIconBtnClass : iconBtnClass}
+                        title="Wireframe Mesh"
+                        aria-label="Wireframe Mesh"
+                        onClick={() => setWireframe(v => !v)}
+                    >
+                        <Box size={13}/>
+                    </button>
+                    <button
+                        type="button"
+                        className={iconBtnClass}
+                        aria-label={t('console.viewer.zoomOut')}
+                        title={t('console.viewer.zoomOut')}
+                        onClick={() => setZoom(value => Math.max(0.7, +(value - 0.15).toFixed(2)))}
+                    >
+                        <ZoomOut size={14}/>
+                    </button>
+                    <button
+                        type="button"
+                        className={iconBtnClass}
+                        aria-label={t('console.viewer.zoomIn')}
+                        title={t('console.viewer.zoomIn')}
+                        onClick={() => setZoom(value => Math.min(1.6, +(value + 0.15).toFixed(2)))}
+                    >
+                        <ZoomIn size={14}/>
+                    </button>
+                    <button
+                        type="button"
+                        className={iconBtnClass}
+                        aria-label={t('console.viewer.reset')}
+                        title={t('console.viewer.reset')}
+                        onClick={reset}
+                    >
+                        <RotateCcw size={13}/>
+                    </button>
                 </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex flex-wrap items-center gap-1">
                     <button type="button" className={pillClass(tab === '3d' && preset === 'iso')} onClick={() => { setTab('3d'); setPreset('iso'); }}>
-                        <Eye size={12}/> 3D (3/4)
+                        <Eye size={11}/> 3D (3/4)
                     </button>
                     <button type="button" className={pillClass(tab === '3d' && preset === 'top')} onClick={() => { setTab('3d'); setPreset('top'); }}>
                         Top
@@ -491,7 +490,7 @@ export function UavModelViewer({
                         </button>
                     ))}
                     <button type="button" className={pillClass(tab === 'blueprint')} onClick={() => setTab('blueprint')}>
-                        <Layers size={12}/> 2D CAD
+                        <Layers size={11}/> 2D CAD
                     </button>
                     <button type="button" className={pillClass(tab === 'turnaround')} onClick={() => setTab('turnaround')}>
                         2D Sheet
@@ -504,25 +503,25 @@ export function UavModelViewer({
     return (
         <>
             <section
-                className={`space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs ${compact ? 'text-xs' : ''}`}
+                className={`space-y-2.5 bg-transparent ${compact ? 'text-xs' : ''}`}
                 aria-label={ariaLabel}
             >
                 {toolbar}
                 {renderStage(false)}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                     <span>
-                        {t('console.viewer.model')} <strong className="text-slate-700">glTF 2.0 / Three.js 3D ({AIRFRAME_LABELS[activeAirframe]})</strong>
+                        {t('console.viewer.model')} <strong className="font-semibold text-slate-700">glTF 2.0 / 3D ({AIRFRAME_LABELS[activeAirframe]})</strong>
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                         <a
-                            href="/models/uav-350-rtk.glb"
+                            href={cdnAsset('/models/uav-350-rtk.glb')}
                             download="uav-350-rtk.glb"
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 no-underline hover:bg-slate-100"
+                            className="inline-flex h-7 items-center gap-1 rounded-control border border-border bg-transparent px-2 text-[0.6875rem] font-semibold text-slate-700 no-underline hover:bg-slate-900/[0.04]"
                         >
-                            <Download size={13}/> .GLB
+                            <Download size={12}/> .GLB
                         </a>
                         {!compact && (
-                            <Button variant="outline" size="sm" leftIcon={<Maximize2 size={14}/>} onClick={() => setExpanded(true)}>
+                            <Button variant="outline" size="sm" leftIcon={<Maximize2 size={13}/>} onClick={() => setExpanded(true)} className="h-7 px-2.5 text-[0.6875rem]">
                                 {t('console.viewer.expand')}
                             </Button>
                         )}

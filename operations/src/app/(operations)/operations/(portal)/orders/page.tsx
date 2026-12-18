@@ -1,5 +1,5 @@
-import {ProviderOrdersView} from '@/components/marketplace/provider/ProviderOrdersView';
+import {redirect} from 'next/navigation';
 
 export default function OperationsOrdersIndexPage() {
-    return <ProviderOrdersView/>;
+    redirect('/operations/provider/orders');
 }

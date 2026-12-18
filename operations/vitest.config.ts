@@ -14,7 +14,7 @@ export default defineConfig({
             // Every source file counts, tested or not, so the number cannot be inflated by test files.
             include: ['src/**/*.{ts,tsx}'],
             exclude: ['src/**/*.d.ts', 'src/messages/**'],
-            reporter: ['text-summary', 'json-summary'],
+            reporter: ['text-summary', 'json-summary', 'lcov'],
             thresholds: {
                 lines: 44,
                 'src/api/**': {lines: 97},

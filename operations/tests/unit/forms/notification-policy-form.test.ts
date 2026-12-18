@@ -4,6 +4,7 @@ import {
     formatModuleBadgeLabel,
     pickLocalizedModuleCopy,
     popupDurationMs,
+    resolveNotificationClickHref,
     resolveNotificationPortalHref,
     toUpdateModulePolicyPayload,
     toUpdateUserPreferencePayload,
@@ -96,8 +97,11 @@ describe('forms/notification-policy-form', () => {
         expect(formatModuleBadgeLabel('AIRSPACE')).toBe('AIRSPACE');
 
         // Operations portal routes
-        expect(resolveNotificationPortalHref('operations', {moduleCode: 'SAR'})).toBe('/operations/sar-cockpit');
+        expect(resolveNotificationPortalHref('operations', {moduleCode: 'SAR'})).toBe('/operations/overview');
         expect(resolveNotificationPortalHref('operations', {referenceType: 'MISSION', referenceId: 42})).toBe('/operations/missions/42');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'MISSION'})).toBe('/operations/assigned-missions');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'PERMIT'})).toBe('/operations/assigned-missions');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'AIRSPACE'})).toBe('/operations/overview');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'MAINTENANCE'})).toBe('/operations/maintenance');
         expect(resolveNotificationPortalHref('operations', {moduleCode: 'SYSTEM'})).toBe('/operations/notifications');
 
@@ -119,5 +123,15 @@ describe('forms/notification-policy-form', () => {
         expect(resolveNotificationPortalHref('admin', {referenceType: 'STORAGE'})).toBe('/admin/infrastructure/storage');
         expect(resolveNotificationPortalHref('admin', {referenceType: 'USER', referenceId: 9})).toBe('/admin/users/9');
         expect(resolveNotificationPortalHref('admin', {moduleCode: 'SYSTEM'})).toBe('/admin/notifications');
+    });
+
+    it('deep-links provider KYC, document and listing notifications into the provider studio', () => {
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'PROVIDER', referenceId: 3})).toBe('/operations/provider/onboarding');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'PROVIDER_DOCUMENT', referenceId: 3})).toBe('/operations/provider/onboarding');
+        expect(resolveNotificationPortalHref('operations', {referenceType: 'LISTING', referenceId: 9})).toBe('/operations/provider/listings');
+        expect(resolveNotificationPortalHref('customer', {referenceType: 'PROVIDER_DOCUMENT', referenceId: 3})).toBe('/customer/provider/onboarding');
+        expect(resolveNotificationClickHref('operations', {referenceType: 'PROVIDER_DOCUMENT', referenceId: 3})).toBe('/operations/provider/onboarding');
+        expect(resolveNotificationClickHref('operations', {moduleCode: 'SAR'})).toBeNull();
+        expect(resolveNotificationClickHref('operations', {referenceType: 'SOMETHING_NEW'})).toBeNull();
     });
 });

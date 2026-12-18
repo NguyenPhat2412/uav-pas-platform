@@ -5,7 +5,6 @@ import {useMemo} from 'react';
 import type {ReactNode} from 'react';
 import {ChevronRight, History} from 'lucide-react';
 import type {SidebarRouteItem} from '@/types/ui';
-import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {parseRecentPages} from '@/lib/recent-pages';
 import {useBrowserStorage} from '@/hooks/useBrowserStorage';
 import {useAuth} from '@/providers/AuthContext';
@@ -19,7 +18,6 @@ const LIST_SIZE = 5;
  */
 export function PortalHomeHero<G extends string>({
     question,
-    placeholder,
     routes,
     recentKey,
     homeHref,
@@ -31,7 +29,7 @@ export function PortalHomeHero<G extends string>({
     children,
 }: {
     question: string;
-    placeholder: string;
+    placeholder?: string;
     routes: readonly SidebarRouteItem<G>[];
     recentKey: string;
     homeHref: string;
@@ -39,7 +37,7 @@ export function PortalHomeHero<G extends string>({
     groupOf: (item: SidebarRouteItem<G>) => string;
     recentTitle?: string;
     recentEmpty?: string;
-    /** Full-width block between the search and the columns (e.g. today's weather). */
+    /** Full-width block between the heading and the columns (e.g. today's weather). */
     banner?: ReactNode;
     children?: ReactNode;
 }) {
@@ -52,27 +50,17 @@ export function PortalHomeHero<G extends string>({
         () => routes.filter(item => !item.permission || (permissionsReady && can(item.permission))),
         [routes, can, permissionsReady],
     );
-    const toItem = (item: SidebarRouteItem<G>) => {
-        const Icon = item.icon;
-        return {href: item.href, label: labelOf(item), group: groupOf(item), icon: <Icon size={16}/>};
-    };
     const byHref = new Map(allowed.map(item => [item.href, item]));
     const recentRoutes = recent.map(href => byHref.get(href)).filter(item => item !== undefined).slice(0, LIST_SIZE);
-    const recentItems = recentRoutes.map(toItem);
 
     return (
-        <div className="space-y-8 px-4 pb-2 sm:px-6">
-            <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 pt-4 text-center sm:pt-8">
-                <h1 className="m-0 text-[26px] font-semibold tracking-tight text-foreground sm:text-[32px]">{question}</h1>
-                <div className="w-full text-left">
-                    <HeaderSearch variant="hero" items={allowed.map(toItem)} recent={recentItems} placeholder={placeholder}/>
-                </div>
-            </section>
+        <div className="w-full space-y-[1rem]">
+            <h1 className="m-0 text-[0.9375rem] font-semibold tracking-tight text-foreground">{question}</h1>
 
-            {banner && <div className="mx-auto w-full max-w-6xl">{banner}</div>}
+            {banner && <div className="w-full">{banner}</div>}
 
             {(children || recentTitle) && (
-                <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 lg:grid-cols-3">
+                <div className="grid w-full grid-cols-1 gap-[0.75rem] lg:grid-cols-3">
                     {children}
                     {recentTitle && (
                         <PortalHomeColumn title={recentTitle} empty={recentEmpty ?? '—'}>
@@ -80,7 +68,7 @@ export function PortalHomeHero<G extends string>({
                                 <PortalHomeRow
                                     key={item.href}
                                     href={item.href}
-                                    icon={<History size={16} className="text-slate-400"/>}
+                                    icon={<History size={15} className="text-muted"/>}
                                     label={
                                         <>
                                             <span className="text-muted">{groupOf(item)} / </span>
@@ -106,30 +94,30 @@ export function PortalHomeColumn({title, count, href, empty, children}: {
 }) {
     const heading = (
         <>
-            {title}
+            <span className="truncate">{title}</span>
             {count !== undefined && (
-                <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-600">
+                <span className="rounded-badge bg-slate-900/[0.05] px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums text-foreground">
                     {count}
                 </span>
             )}
-            {href && <ChevronRight size={14} aria-hidden="true"/>}
+            {href && <ChevronRight size={14} className="ml-auto shrink-0 text-muted" aria-hidden="true"/>}
         </>
     );
     return (
-        <section className="min-w-0">
-            <h2 className="m-0 mb-1 text-sm font-medium text-muted">
+        <section className="flex min-w-0 flex-col overflow-hidden rounded-panel border border-border bg-card">
+            <h2 className="m-0 border-b border-border bg-[#fafafa] px-4 py-2.5 text-[0.8125rem] font-semibold text-foreground">
                 {href ? (
-                    <Link href={href} className="inline-flex items-center gap-2 hover:text-primary">
+                    <Link href={href} className="flex w-full items-center gap-2 transition-colors hover:text-primary">
                         {heading}
                     </Link>
                 ) : (
-                    <span className="inline-flex items-center gap-2">{heading}</span>
+                    <span className="flex w-full items-center gap-2">{heading}</span>
                 )}
             </h2>
             {children.length ? (
-                <ul className="m-0 list-none p-0">{children}</ul>
+                <ul className="m-0 list-none divide-y divide-border/70 p-0">{children}</ul>
             ) : (
-                <p className="m-0 border-b border-border py-4 text-sm text-muted">{empty}</p>
+                <p className="m-0 px-4 py-4 text-xs text-muted">{empty}</p>
             )}
         </section>
     );
@@ -142,17 +130,17 @@ export function PortalHomeRow({href, icon, label, meta}: {
     meta?: string;
 }) {
     return (
-        <li className="border-b border-border">
+        <li>
             <Link
                 href={href}
-                className={cn('group flex items-center gap-3 py-3 text-[14.5px] text-foreground transition-colors hover:text-primary')}
+                className={cn('group flex items-center gap-3 px-4 py-2.5 text-[0.8125rem] text-foreground transition-colors hover:bg-[#fafafa] hover:text-primary')}
             >
                 <span className="shrink-0" aria-hidden="true">
                     {icon}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{label}</span>
                 {meta && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>}
-                <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-slate-300 transition-colors group-hover:text-primary"/>
+                <ChevronRight size={15} aria-hidden="true" className="shrink-0 text-slate-300 transition-colors group-hover:text-primary"/>
             </Link>
         </li>
     );

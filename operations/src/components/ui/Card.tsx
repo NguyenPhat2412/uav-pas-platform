@@ -23,11 +23,11 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
         const variants = {
             default:
-                'bg-card text-card-foreground border border-slate-200 rounded-panel overflow-hidden',
+                'bg-card text-card-foreground border border-border rounded-panel overflow-hidden',
             surface:
-                'bg-surface-container-low border border-outline-variant/40 rounded-panel overflow-hidden',
+                'bg-[#fafafa] border border-border rounded-panel overflow-hidden',
             glass:
-                'bg-card/80 backdrop-blur-md border border-border/30 rounded-panel overflow-hidden',
+                'bg-card/95 backdrop-blur-md border border-border rounded-panel overflow-hidden',
         };
 
         return (
@@ -41,7 +41,7 @@ Card.displayName = 'Card';
 
 export const CardHeader = React.forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
     ({className, ...props}, ref) => (
-        <div ref={ref} className={cn('flex flex-col space-y-1 border-b border-slate-100 px-5 py-3.5', className)} {...props} />
+        <div ref={ref} className={cn('flex flex-col gap-[0.25rem] border-b border-border bg-[#fafafa] px-[1rem] py-[0.75rem]', className)} {...props} />
     )
 );
 CardHeader.displayName = 'CardHeader';
@@ -50,7 +50,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, HTMLAttributes<HTM
     ({className, ...props}, ref) => (
         <h3
             ref={ref}
-            className={cn('font-headline-sm text-headline-sm font-semibold tracking-tight text-on-surface', className)}
+            className={cn('text-[0.875rem] font-semibold tracking-tight text-foreground', className)}
             {...props}
         />
     )
@@ -61,12 +61,12 @@ export const CardDescription = React.forwardRef<
     HTMLParagraphElement,
     HTMLAttributes<HTMLParagraphElement>
 >(({className, ...props}, ref) => (
-    <p ref={ref} className={cn('font-body-md text-body-md text-secondary', className)} {...props} />
+    <p ref={ref} className={cn('text-[0.8125rem] text-muted', className)} {...props} />
 ));
 CardDescription.displayName = 'CardDescription';
 
 export const CardContent = React.forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-    ({className, ...props}, ref) => <div ref={ref} className={cn('p-5', className)} {...props} />
+    ({className, ...props}, ref) => <div ref={ref} className={cn('p-[1rem]', className)} {...props} />
 );
 CardContent.displayName = 'CardContent';
 
@@ -74,7 +74,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, HTMLAttributes<HTMLDi
     ({className, ...props}, ref) => (
         <div
             ref={ref}
-            className={cn('flex items-center justify-between border-t border-slate-100 px-5 py-3', className)}
+            className={cn('flex items-center justify-between border-t border-border/80 px-[1rem] py-[0.625rem]', className)}
             {...props}
         />
     )

@@ -2,10 +2,34 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
-import {CheckCircle2, PlaneTakeoff, Plus, RefreshCw, ShieldAlert, Users, Wrench} from 'lucide-react';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
-import {IllustrativeFooterNote} from '@/components/marketplace/provider/IllustrativeDisclaimer';
-import {ProviderPilotCard} from '@/components/marketplace/provider/ProviderPilotCard';
+import {
+    Award,
+    CheckCircle2,
+    Edit3,
+    Mail,
+    Phone,
+    PlaneTakeoff,
+    Plus,
+    RefreshCw,
+    ShieldAlert,
+    Trash2,
+    Users,
+    Wrench,
+} from 'lucide-react';
+import {
+    Alert,
+    Button,
+    ModalDialog,
+    OptionalMark,
+    RequiredMark,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTablePagination,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
 import {
@@ -20,7 +44,9 @@ import {
     normalizeUavStatusCardKey,
     PILOT_STATUS_CODES,
     sanitizeEntityName,
+    sanitizeMarketplaceText,
 } from '@/forms/marketplace-forms';
+import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {
     ProviderPilot,
@@ -29,7 +55,7 @@ import type {
 } from '@/types/marketplace.types';
 
 const INPUT_CLASS =
-    'h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-primary';
+    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 export function ProviderPilotsView() {
     const {t} = useI18n();
@@ -38,8 +64,11 @@ export function ProviderPilotsView() {
     const pilotsQuery = useProviderPilots(true);
     const fleetQuery = useMyProviderFleet(true);
     const {createPilot, updatePilot, deletePilot} = useProviderPilotActions();
+    const isMutating = createPilot.isPending || updatePilot.isPending || deletePilot.isPending;
 
     const [filter, setFilter] = useState<'ALL' | 'READY' | 'FLYING' | 'MAINTENANCE'>('ALL');
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
     const [showForm, setShowForm] = useState(false);
     const [editingPilotId, setEditingPilotId] = useState<number | null>(null);
     const [pilotForm, setPilotForm] = useState<ProviderPilotUpsertInput>(initialPilotForm);
@@ -58,6 +87,10 @@ export function ProviderPilotsView() {
     const filteredPilots = filter === 'ALL'
         ? pilots
         : pilots.filter(p => normalizeUavStatusCardKey(p.status) === filter);
+
+    const pageCount = Math.max(1, Math.ceil(filteredPilots.length / pageSize));
+    const safePageIndex = Math.min(pageIndex, pageCount - 1);
+    const pagedPilots = filteredPilots.slice(safePageIndex * pageSize, (safePageIndex + 1) * pageSize);
 
     const openAdd = () => {
         setErrorMsg('');
@@ -89,14 +122,19 @@ export function ProviderPilotsView() {
 
     const handleSavePilot = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (createPilot.isPending || updatePilot.isPending) return;
         setErrorMsg('');
         if (!pilotForm.fullName.trim()) return;
+        if (!pilotForm.licenseNumber?.trim()) {
+            setErrorMsg(t('opsMarketplace.fleet.pilots.licenseRequired'));
+            return;
+        }
         try {
             const payload: ProviderPilotUpsertInput = {
                 fullName: pilotForm.fullName.trim(),
                 phone: pilotForm.phone?.trim() || undefined,
                 email: pilotForm.email?.trim() || undefined,
-                licenseNumber: pilotForm.licenseNumber?.trim() || undefined,
+                licenseNumber: pilotForm.licenseNumber?.trim(),
                 specialization: pilotForm.specialization?.trim() || undefined,
                 status: pilotForm.status ?? 'AVAILABLE',
                 assignedUavId: pilotForm.assignedUavId ?? null,
@@ -115,6 +153,7 @@ export function ProviderPilotsView() {
     };
 
     const handleStatusChange = async (pilot: ProviderPilot, status: ProviderPilotStatus) => {
+        if (updatePilot.isPending) return;
         setErrorMsg('');
         try {
             await updatePilot.mutateAsync({id: pilot.id, payload: {status}});
@@ -124,6 +163,8 @@ export function ProviderPilotsView() {
     };
 
     const handleDelete = async (id: number) => {
+        if (deletePilot.isPending) return;
+        if (!(await confirmDialog({description: t('opsMarketplace.common.deleteConfirm'), confirmLabel: t('opsMarketplace.common.delete'), cancelLabel: t('opsMarketplace.common.cancel')}))) return;
         setErrorMsg('');
         try {
             await deletePilot.mutateAsync(id);
@@ -135,29 +176,24 @@ export function ProviderPilotsView() {
     return (
         <ProviderStudioShell
             title={t('opsMarketplace.fleet.pilots.title')}
-            subtitle={t('opsMarketplace.fleet.subtitle')}
             activeResource="providerPilots"
         >
             {profileQuery.isLoading || pilotsQuery.isLoading ? (
-                <div className="mx-auto max-w-6xl space-y-4" role="status" aria-label={t('opsMarketplace.common.loading')}>
+                <div className="w-full space-y-[1rem]" role="status" aria-label={t('opsMarketplace.common.loading')}>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {[1, 2, 3, 4].map(n => (
-                            <div key={n} className="h-16 animate-pulse rounded-2xl bg-slate-200/70"/>
+                            <div key={n} className="h-16 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {[1, 2, 3].map(n => (
-                            <div key={n} className="h-44 animate-pulse rounded-2xl bg-slate-200/70"/>
-                        ))}
-                    </div>
+                    <div className="h-56 animate-pulse rounded-panel bg-slate-200/70"/>
                 </div>
             ) : !profile && pilots.length === 0 && uavs.length === 0 ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center" role="status">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="status">
                     <Users size={28} className="mx-auto text-primary" aria-hidden="true"/>
                     <h2 className="m-0 mt-2 text-base font-semibold text-slate-900">
                         {t('opsMarketplace.common.requiredOnboardingTitle')}
                     </h2>
-                    <p className="m-0 mt-1 text-[13px] text-slate-600">
+                    <p className="m-0 mt-1 text-[0.8125rem] text-slate-600">
                         {t('opsMarketplace.common.requiredOnboardingDesc')}
                     </p>
                     <Link
@@ -168,7 +204,7 @@ export function ProviderPilotsView() {
                     </Link>
                 </div>
             ) : pilotsQuery.isError ? (
-                <div className="mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center" role="alert">
+                <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="alert">
                     <ShieldAlert size={28} className="mx-auto text-danger" aria-hidden="true"/>
                     <p className="m-0 mt-2 text-sm font-semibold text-slate-900">
                         {extractActionableError(pilotsQuery.error, t('opsMarketplace.common.retry'))}
@@ -179,10 +215,9 @@ export function ProviderPilotsView() {
                     </Button>
                 </div>
             ) : (
-                <div className="mx-auto max-w-6xl space-y-5">
-                    {/* Thanh lọc thẻ icon trạng thái Kỹ sư */}
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4" role="tablist">
+                <div className="w-full space-y-[1rem]">
+                    <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
+                        <div className="inline-flex w-fit flex-wrap items-center gap-[0.125rem] rounded-control bg-slate-200/70 p-[0.1875rem]" role="tablist">
                             {([
                                 {key: 'ALL' as const, icon: Users},
                                 {key: 'READY' as const, icon: CheckCircle2},
@@ -197,51 +232,80 @@ export function ProviderPilotsView() {
                                         type="button"
                                         role="tab"
                                         aria-selected={active}
-                                        onClick={() => setFilter(item.key)}
-                                        className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
+                                        onClick={() => {
+                                            setFilter(item.key);
+                                            setPageIndex(0);
+                                        }}
+                                        className={`inline-flex cursor-pointer items-center gap-[0.375rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
                                             active
-                                                ? 'border-primary bg-uav-red-light text-primary'
-                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                                ? 'bg-card text-foreground'
+                                                : 'text-muted hover:text-foreground'
                                         }`}
                                     >
-                                        <span className="inline-flex items-center gap-2 min-w-0">
-                                            <Icon size={18} className={active ? 'text-primary' : 'text-slate-500'} aria-hidden="true"/>
-                                            <span className="line-clamp-2 break-words text-xs font-semibold leading-tight">
-                                                {t(`opsMarketplace.fleet.filter.${item.key}`)}
-                                            </span>
-                                        </span>
-                                        <strong className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-slate-900 shadow-2xs">
+                                        <Icon size={14} aria-hidden="true"/>
+                                        <span>{t(`opsMarketplace.fleet.filter.${item.key}`)}</span>
+                                        <span className="rounded-badge bg-slate-200/80 px-[0.375rem] py-[0.0625rem] text-[0.6875rem] font-semibold tabular-nums text-foreground">
                                             {counts[item.key]}
-                                        </strong>
+                                        </span>
                                     </button>
                                 );
                             })}
                         </div>
 
-                        <Button type="button" onClick={openAdd} className="min-h-11 whitespace-nowrap">
-                            <Plus size={15} className="mr-1 inline" aria-hidden="true"/>
+                        <Button type="button" size="sm" onClick={openAdd}>
+                            <Plus size={14} aria-hidden="true"/>
                             {t('opsMarketplace.fleet.pilots.add')}
                         </Button>
                     </div>
 
-                    {errorMsg && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-danger" role="alert">
+                    {!showForm && errorMsg && (
+                        <Alert variant="error" className="py-3 text-xs font-semibold">
                             {errorMsg}
-                        </div>
+                        </Alert>
                     )}
 
-                    {showForm && (
-                        <form
-                            onSubmit={handleSavePilot}
-                            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
-                        >
-                            <h2 className="m-0 text-base font-semibold text-slate-900">
-                                {editingPilotId != null
-                                    ? t('opsMarketplace.fleet.pilots.edit')
-                                    : t('opsMarketplace.fleet.pilots.add')}
-                            </h2>
-
-                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    <ModalDialog
+                        open={showForm}
+                        onClose={() => {
+                            setErrorMsg('');
+                            setShowForm(false);
+                        }}
+                        title={
+                            editingPilotId != null
+                                ? t('opsMarketplace.fleet.pilots.edit')
+                                : t('opsMarketplace.fleet.pilots.add')
+                        }
+                        closeLabel={t('opsShared.state.close')}
+                        maxWidth="xl"
+                        footer={
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    onClick={() => {
+                                        setErrorMsg('');
+                                        setShowForm(false);
+                                    }}
+                                >
+                                    {t('opsMarketplace.common.cancel')}
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    form="provider-pilot-form"
+                                    disabled={createPilot.isPending || updatePilot.isPending}
+                                >
+                                    {t('opsMarketplace.common.save')}
+                                </Button>
+                            </>
+                        }
+                    >
+                        <form id="provider-pilot-form" onSubmit={handleSavePilot} className="flex flex-col gap-4">
+                            {errorMsg && (
+                                <Alert variant="error" className="py-2.5 text-xs font-semibold">
+                                    {errorMsg}
+                                </Alert>
+                            )}
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                                     <span>
                                         {t('opsMarketplace.fleet.pilots.fullName')}
@@ -271,9 +335,10 @@ export function ProviderPilotsView() {
                                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                                     <span>
                                         {t('opsMarketplace.fleet.pilots.licenseNumber')}
-                                        <OptionalMark/>
+                                        <RequiredMark/>
                                     </span>
                                     <input
+                                        aria-required
                                         className={INPUT_CLASS}
                                         value={pilotForm.licenseNumber ?? ''}
                                         onChange={e => setPilotForm(s => ({...s, licenseNumber: e.target.value}))}
@@ -336,43 +401,178 @@ export function ProviderPilotsView() {
                                     </select>
                                 </label>
                             </div>
-
-                            <div className="flex flex-wrap justify-end gap-2">
-                                <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
-                                    {t('opsMarketplace.common.cancel')}
-                                </Button>
-                                <Button type="submit" disabled={createPilot.isPending || updatePilot.isPending}>
-                                    {t('opsMarketplace.common.save')}
-                                </Button>
-                            </div>
                         </form>
-                    )}
+                    </ModalDialog>
 
-                    {/* Lưới thẻ icon trạng thái Kỹ sư điều khiển */}
-                    {filteredPilots.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                            <Users size={28} className="mx-auto text-slate-400" aria-hidden="true"/>
-                            <p className="m-0 mt-2 text-sm text-slate-600">{t('opsMarketplace.fleet.pilots.empty')}</p>
-                            <Button type="button" className="mt-4" onClick={openAdd}>
-                                <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
-                                {t('opsMarketplace.fleet.pilots.add')}
-                            </Button>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {filteredPilots.map(pilot => (
-                                <ProviderPilotCard
-                                    key={pilot.id}
-                                    pilot={pilot}
-                                    onStatusChange={status => void handleStatusChange(pilot, status)}
-                                    onEdit={() => openEdit(pilot)}
-                                    onDelete={() => void handleDelete(pilot.id)}
-                                />
-                            ))}
-                        </div>
-                    )}
+                    <SystemTable
+                        label={t('opsMarketplace.fleet.pilots.title')}
+                        caption={t('opsMarketplace.fleet.pilots.title')}
+                        minWidthClass="min-w-[52rem]"
+                        isEmpty={filteredPilots.length === 0}
+                        empty={
+                            <div className="flex flex-col items-center justify-center gap-2 rounded-panel border border-dashed border-border bg-card px-[1.25rem] py-[2rem] text-center">
+                                <Users size={20} className="text-slate-400" aria-hidden="true"/>
+                                <p className="m-0 text-[0.8125rem] text-muted">{t('opsMarketplace.fleet.pilots.empty')}</p>
+                            </div>
+                        }
+                        footer={
+                            <SystemTablePagination
+                                pageIndex={safePageIndex}
+                                pageCount={pageCount}
+                                pageSize={pageSize}
+                                totalCount={filteredPilots.length}
+                                visibleCount={pagedPilots.length}
+                                onPageChange={setPageIndex}
+                                onPageSizeChange={size => {
+                                    setPageSize(size);
+                                    setPageIndex(0);
+                                }}
+                                labels={{
+                                    showing: t('console.table.showing'),
+                                    rowsPerPage: t('console.table.rowsPerPage'),
+                                    previous: t('console.table.previous'),
+                                    next: t('console.table.next'),
+                                }}
+                            />
+                        }
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>{t('opsMarketplace.fleet.pilots.col.engineer')}</SystemTableTh>
+                                <SystemTableTh>{t('opsMarketplace.fleet.pilots.col.certSpec')}</SystemTableTh>
+                                <SystemTableTh>{t('opsMarketplace.fleet.pilots.col.assignedUav')}</SystemTableTh>
+                                <SystemTableTh>{t('opsMarketplace.fleet.pilots.col.status')}</SystemTableTh>
+                                <SystemTableTh align="right">{t('opsMarketplace.fleet.pilots.col.actions')}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {pagedPilots.map(pilot => {
+                                const stateKey = normalizeUavStatusCardKey(pilot.status);
+                                const StateIcon =
+                                    stateKey === 'FLYING'
+                                        ? PlaneTakeoff
+                                        : stateKey === 'MAINTENANCE'
+                                          ? Wrench
+                                          : CheckCircle2;
 
-                    <IllustrativeFooterNote/>
+                                return (
+                                    <SystemTableRow key={pilot.id}>
+                                        <SystemTableTd>
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <span
+                                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control border ${
+                                                        stateKey === 'FLYING'
+                                                            ? 'border-primary/20 bg-primary/10 text-primary'
+                                                            : stateKey === 'MAINTENANCE'
+                                                              ? 'border-amber-200 bg-amber-50 text-warning'
+                                                              : 'border-border bg-[#fafafa] text-slate-600'
+                                                    }`}
+                                                >
+                                                    <StateIcon size={15} aria-hidden="true"/>
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <div className="truncate font-semibold text-foreground">
+                                                        {sanitizeMarketplaceText(pilot.fullName)}
+                                                    </div>
+                                                    {(pilot.phone || pilot.email) && (
+                                                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[0.6875rem] text-muted">
+                                                            {pilot.phone && (
+                                                                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                                                                    <Phone size={11} aria-hidden="true"/>
+                                                                    {pilot.phone}
+                                                                </span>
+                                                            )}
+                                                            {pilot.email && (
+                                                                <span className="inline-flex items-center gap-1 truncate">
+                                                                    <Mail size={11} aria-hidden="true"/>
+                                                                    {pilot.email}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </SystemTableTd>
+                                        <SystemTableTd>
+                                            <div className="space-y-0.5">
+                                                {pilot.licenseNumber ? (
+                                                    <span className="inline-flex items-center gap-1 rounded-badge border border-border bg-[#fafafa] px-1.5 py-0.5 font-mono text-[0.6875rem] whitespace-nowrap text-foreground">
+                                                        <Award size={11} className="text-muted" aria-hidden="true"/>
+                                                        {pilot.licenseNumber}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-muted">—</span>
+                                                )}
+                                                {pilot.specialization && (
+                                                    <div className="line-clamp-1 text-[0.6875rem] text-muted">
+                                                        {sanitizeMarketplaceText(pilot.specialization)}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap">
+                                            {pilot.assignedUavModel ? (
+                                                <span className="inline-flex items-center gap-1 rounded-badge border border-border bg-[#fafafa] px-1.5 py-0.5 text-[0.6875rem] font-medium text-foreground">
+                                                    <PlaneTakeoff size={11} className="text-muted" aria-hidden="true"/>
+                                                    {sanitizeEntityName(pilot.assignedUavModel)}
+                                                </span>
+                                            ) : (
+                                                <span className="text-muted">{t('opsMarketplace.fleet.pilots.noUav')}</span>
+                                            )}
+                                        </SystemTableTd>
+                                        <SystemTableTd>
+                                            <div className="inline-flex items-center gap-1">
+                                                {([
+                                                    {code: 'AVAILABLE' as const, key: 'READY' as const},
+                                                    {code: 'IN_FLIGHT' as const, key: 'FLYING' as const},
+                                                    {code: 'MAINTENANCE' as const, key: 'MAINTENANCE' as const},
+                                                ]).map(btn => (
+                                                    <button
+                                                        key={btn.code}
+                                                        type="button"
+                                                        disabled={isMutating}
+                                                        onClick={() => void handleStatusChange(pilot, btn.code)}
+                                                        className={`h-7 cursor-pointer rounded-control px-2 text-[0.6875rem] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                            stateKey === btn.key
+                                                                ? 'bg-slate-900 text-white'
+                                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                                        }`}
+                                                    >
+                                                        {t(`opsMarketplace.fleet.status.${btn.key}`)}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right">
+                                            <div className="inline-flex items-center justify-end gap-1">
+                                                <button
+                                                    type="button"
+                                                    disabled={isMutating}
+                                                    onClick={() => openEdit(pilot)}
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                                                    aria-label={t('opsMarketplace.common.edit')}
+                                                    title={t('opsMarketplace.common.edit')}
+                                                >
+                                                    <Edit3 size={14} aria-hidden="true"/>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={isMutating}
+                                                    onClick={() => void handleDelete(pilot.id)}
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-slate-400 transition-colors hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                                                    aria-label={t('opsMarketplace.common.delete')}
+                                                    title={t('opsMarketplace.common.delete')}
+                                                >
+                                                    <Trash2 size={14} aria-hidden="true"/>
+                                                </button>
+                                            </div>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                );
+                            })}
+                        </SystemTableBody>
+                    </SystemTable>
+
                 </div>
             )}
         </ProviderStudioShell>

@@ -2,7 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {Files, Upload} from 'lucide-react';
-import {Button, Card, FormField, Input} from '@/components/ui';
+import {Button, FormField, Input} from '@/components/ui';
 import {useTrainingUploads} from '@/hooks/useTraining';
 import {
     planBulkLessons,
@@ -155,13 +155,13 @@ export function TrainingBulkLessonUpload({
     };
 
     return (
-        <Card className="space-y-3 p-4">
+        <div className="space-y-3 border-t border-border/70 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                     <Files className="h-4 w-4 text-muted" aria-hidden />
                     Thêm nhiều bài từ tệp
                 </h3>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[0.6875rem] text-muted-foreground">
                     Mỗi video, mỗi PDF thành một bài; các ảnh thả cùng lúc thành một bài slide.
                 </span>
             </div>
@@ -177,8 +177,8 @@ export function TrainingBulkLessonUpload({
                     setDragging(false);
                     addFiles(Array.from(event.dataTransfer.files ?? []));
                 }}
-                className={`flex flex-col items-center justify-center gap-2 rounded-panel border-2 border-dashed px-4 py-6 text-center text-xs ${
-                    dragging ? 'border-foreground/50 bg-slate-100' : 'border-border bg-slate-50'
+                className={`flex flex-col items-center justify-center gap-2 rounded-control border-0 px-4 py-6 text-center text-xs transition-colors ${
+                    dragging ? 'bg-primary/[0.06] ring-2 ring-primary/30' : 'bg-slate-900/[0.03] hover:bg-slate-900/[0.05]'
                 } ${running ? 'opacity-60' : ''}`}
             >
                 <Upload className="h-5 w-5 text-slate-400" aria-hidden />
@@ -186,7 +186,7 @@ export function TrainingBulkLessonUpload({
                 <Button type="button" variant="outline" size="sm" disabled={running} onClick={() => inputRef.current?.click()}>
                     Chọn tệp
                 </Button>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[0.6875rem] text-muted-foreground">
                     Video MP4/WebM tối đa 500 MB · PDF tối đa 50 MB · ảnh PNG/JPEG/WebP tối đa 10 MB
                 </span>
                 <input
@@ -204,7 +204,7 @@ export function TrainingBulkLessonUpload({
             </div>
 
             {rejected.length > 0 && (
-                <ul className="space-y-1 text-[11px] text-danger" role="alert">
+                <ul className="space-y-1 text-[0.6875rem] text-danger" role="alert">
                     {rejected.map(entry => <li key={entry.key}>{entry.name}: {BULK_REJECT_MESSAGES[entry.reason]}</li>)}
                 </ul>
             )}
@@ -257,6 +257,6 @@ export function TrainingBulkLessonUpload({
                     </div>
                 </div>
             )}
-        </Card>
+        </div>
     );
 }

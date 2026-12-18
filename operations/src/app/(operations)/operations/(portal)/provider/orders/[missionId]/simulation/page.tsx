@@ -2,6 +2,7 @@
 
 import {use} from 'react';
 import {OperationsPage} from '@/components/layout/OperationsPage';
+import {PlanUpgradeGate} from '@/components/shared/PlanUpgradeGate';
 import {SimulationConsole} from '@/components/simulation/SimulationConsole';
 
 export default function OperationsOrderSimulationPage({
@@ -13,7 +14,9 @@ export default function OperationsOrderSimulationPage({
     const parsedId = Number(missionId);
     return (
         <OperationsPage permission="UAV_VIEW" activeResource="simulation">
-            <SimulationConsole initialMissionId={Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : undefined}/>
+            <PlanUpgradeGate requiredPlan="PRO" featureKey="featureSimulation" requiresSarAi>
+                <SimulationConsole initialMissionId={Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : undefined}/>
+            </PlanUpgradeGate>
         </OperationsPage>
     );
 }

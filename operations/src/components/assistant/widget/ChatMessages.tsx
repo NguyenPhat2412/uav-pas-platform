@@ -47,7 +47,7 @@ export function ChatMessages({
             const last = group.messages[group.messages.length - 1];
             return <div key={g}>
                 {group.divider && group.at != null && <p className="my-2 text-center">
-                    <span className="rounded-full bg-slate-200/70 px-2.5 py-0.5 text-[10.5px] font-medium text-slate-600">{time(group.at)}</span></p>}
+                    <span className="rounded-full bg-slate-200/70 px-2.5 py-0.5 text-[0.6562rem] font-medium text-slate-600">{time(group.at)}</span></p>}
                 <div className={cn('flex gap-2', mine ? 'justify-end' : 'justify-start')}>
                     {!mine && <span className="mt-0.5 shrink-0 self-start"><SuperheroLogo size={26}/></span>}
                     <div className={cn('flex min-w-0 max-w-[82%] flex-col gap-1', mine ? 'items-end' : 'items-start')}>
@@ -55,36 +55,36 @@ export function ChatMessages({
                             const isLastSettledMine = mine && m === lastSettledUserMsg;
                             return <div key={m.clientKey ?? i} className={cn('flex min-w-0 max-w-full flex-col gap-1', mine ? 'items-end' : 'items-start')}>
                                 {!!m.images?.length && <ImageGrid images={m.images} onOpen={index => setViewing({images: m.images!, index})}/>}
-                                {m.content && <p className={cn('m-0 max-w-full whitespace-pre-wrap break-words rounded-overlay px-3 py-1.5 text-[13px] leading-relaxed transition-opacity',
+                                {m.content && <p className={cn('m-0 max-w-full whitespace-pre-wrap break-words rounded-overlay px-3 py-1.5 text-[0.8125rem] leading-relaxed transition-opacity',
                                     mine ? 'bg-primary text-primary-foreground' : 'border border-slate-200 bg-white text-slate-800',
                                     m.status === 'sending' && 'opacity-70')}>{m.content}</p>}
-                                {m.note && <span className="px-1 font-mono text-[10px] text-slate-400">{m.note}</span>}
+                                {m.note && <span className="px-1 font-mono text-[0.625rem] text-slate-400">{m.note}</span>}
                                 {mine && m.status === 'sending' && (
-                                    <span className="inline-flex items-center gap-1 px-1 text-[10px] font-medium text-slate-400">
+                                    <span className="inline-flex items-center gap-1 px-1 text-[0.625rem] font-medium text-slate-400">
                                         <Clock size={11} aria-hidden="true"/> Đang gửi
                                     </span>
                                 )}
                                 {mine && m.status === 'failed' && (
                                     <button type="button" onClick={() => m.clientKey && onRetryMessage?.(m.clientKey)}
-                                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 transition-colors hover:bg-rose-50 hover:underline cursor-pointer">
+                                            className="inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-[0.6875rem] font-semibold text-danger transition-colors hover:bg-danger/10 hover:underline cursor-pointer">
                                         <AlertCircle size={11} className="text-danger" aria-hidden="true"/> Không gửi được · Thử lại
                                     </button>
                                 )}
                                 {isLastSettledMine && (
                                     lastSettledUserHasReply ? (
-                                        <span className="inline-flex items-center gap-1 px-1 text-[10px] font-semibold text-slate-600" title="Đã xem bởi Trợ lý AI UAV PAS">
-                                            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-slate-300 bg-slate-900 text-[7.5px] font-extrabold text-white" aria-hidden="true">AI</span>
+                                        <span className="inline-flex items-center gap-1 px-1 text-[0.625rem] font-semibold text-slate-600" title="Đã xem bởi Trợ lý AI UAV PAS">
+                                            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-slate-300 bg-slate-900 text-[0.4688rem] font-semibold text-white" aria-hidden="true">AI</span>
                                             <CheckCheck size={12} className="text-primary" aria-hidden="true"/> Đã xem
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 px-1 text-[10px] font-medium text-slate-400">
+                                        <span className="inline-flex items-center gap-1 px-1 text-[0.625rem] font-medium text-slate-400">
                                             <Check size={11} aria-hidden="true"/> Đã gửi
                                         </span>
                                     )
                                 )}
                             </div>;
                         })}
-                        {last.at != null && <span className="px-1 text-[10px] tabular-nums text-slate-400">{time(last.at)}</span>}
+                        {last.at != null && <span className="px-1 text-[0.625rem] tabular-nums text-slate-400">{time(last.at)}</span>}
                     </div>
                 </div>
             </div>;
@@ -95,13 +95,13 @@ export function ChatMessages({
 
 function ImageGrid({images, onOpen}: { images: ChatImage[]; onOpen: (index: number) => void }) {
     const {t} = useI18n();
-    return <div className={cn('grid max-w-[260px] gap-0.5 overflow-hidden rounded-overlay',
+    return <div className={cn('grid max-w-[16.25rem] gap-0.5 overflow-hidden rounded-overlay',
         images.length === 1 ? 'grid-cols-1' : images.length === 2 || images.length === 4 ? 'grid-cols-2' : 'grid-cols-3')}>
         {images.map((image, i) => <button key={i} type="button" onClick={() => onOpen(i)} aria-label={t('admin.assistant.viewImage')}
-                                          className={cn('relative block bg-slate-100', images.length === 1 ? 'max-h-[220px]' : 'aspect-square')}>
+                                          className={cn('relative block bg-slate-100', images.length === 1 ? 'max-h-[13.75rem]' : 'aspect-square')}>
             {/* eslint-disable-next-line @next/next/no-img-element -- data URLs need no optimisation */}
-            <img src={image.thumb} alt={image.name ?? ''} className={cn('block h-full w-full', images.length === 1 ? 'max-h-[220px] object-contain' : 'object-cover')}/>
-            {image.kind === 'VIDEO_FRAME' && <span className="absolute bottom-1 left-1 inline-flex items-center gap-0.5 rounded-badge bg-slate-900/70 px-1 py-px text-[9.5px] font-semibold text-white">
+            <img src={image.thumb} alt={image.name ?? ''} loading="lazy" decoding="async" className={cn('block h-full w-full', images.length === 1 ? 'max-h-[13.75rem] object-contain' : 'object-cover')}/>
+            {image.kind === 'VIDEO_FRAME' && <span className="absolute bottom-1 left-1 inline-flex items-center gap-0.5 rounded-badge bg-slate-900/70 px-1 py-px text-[0.5938rem] font-semibold text-white">
                 <Film size={10} aria-hidden="true"/>{image.name?.split(' · ').pop()}</span>}
         </button>)}
     </div>;
@@ -126,7 +126,7 @@ export function ImageViewer({images, start, onClose, label}: { images: ChatImage
     return <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} onClick={onClose}
                 className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 p-6 outline-none animate-[assistant-pop_160ms_ease-out]">
         {/* eslint-disable-next-line @next/next/no-img-element -- data URLs need no optimisation */}
-        <img src={image.src} alt={image.name ?? ''} onClick={e => e.stopPropagation()} className="max-h-full max-w-full rounded-control object-contain shadow-2xl"/>
+        <img src={image.src} alt={image.name ?? ''} loading="lazy" decoding="async" onClick={e => e.stopPropagation()} className="max-h-full max-w-full rounded-control object-contain shadow-2xl"/>
         {image.name && <p className="absolute bottom-4 left-1/2 m-0 -translate-x-1/2 truncate rounded-badge bg-slate-900/70 px-2 py-1 text-xs text-white">
             {image.name}{images.length > 1 && ` · ${index + 1}/${images.length}`}</p>}
         <button type="button" onClick={onClose} aria-label={t('admin.assistant.close')}

@@ -98,7 +98,7 @@ export function TrainingPdfToolbar({
                 <span aria-live="polite">
                     / {loading ? '…' : pageCount}
                     {!loading && spread.length > 1 && (
-                        <span className="ml-1 text-[11px] text-muted-foreground">
+                        <span className="ml-1 text-[0.6875rem] text-muted-foreground">
                             (Mở {pdfSpreadLabel(spread)})
                         </span>
                     )}
@@ -127,11 +127,11 @@ export function TrainingPdfToolbar({
                         onClick={onToggleBookMode}
                         disabled={loading}
                         aria-pressed={bookMode}
+                        aria-label={bookMode ? 'Sách 2 trang' : '1 trang'}
                         title={bookMode ? 'Đang mở chế độ Sách 2 trang — bấm để chuyển về 1 trang' : 'Bấm để mở chế độ lật sách 2 trang'}
-                        className="h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+                        className={iconBtnClass}
                     >
-                        {bookMode ? <BookOpen className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />}
-                        <span>{bookMode ? 'Sách 2 trang' : '1 trang'}</span>
+                        {bookMode ? <BookOpen className="h-4 w-4" aria-hidden="true"/> : <FileText className="h-4 w-4" aria-hidden="true"/>}
                     </Button>
                 </>
             )}
@@ -144,11 +144,11 @@ export function TrainingPdfToolbar({
                     onClick={onToggleThumbnails}
                     disabled={loading}
                     aria-pressed={showThumbnails}
+                    aria-label="Mục lục trang"
                     title="Hiện hoặc ẩn thanh mục lục trang thu nhỏ"
-                    className="h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+                    className={iconBtnClass}
                 >
-                    <LayoutGrid className="h-3.5 w-3.5" />
-                    <span className="hidden md:inline">Mục lục trang</span>
+                    <LayoutGrid className="h-4 w-4" aria-hidden="true"/>
                 </Button>
             )}
 
@@ -188,24 +188,16 @@ export function TrainingPdfToolbar({
                 disabled={loading || zoom === 1}
                 aria-label="Vừa trang"
                 title="Vừa trọn trang trên màn hình"
-                className="h-8 shrink-0 px-2"
+                className={iconBtnClass}
             >
-                <MoveHorizontal className="h-4 w-4" />
-                <span className="hidden sm:inline">Vừa trang</span>
+                <MoveHorizontal className="h-4 w-4" aria-hidden="true"/>
             </Button>
-
-            <span
-                className="ml-auto hidden items-center rounded-badge border border-border bg-slate-50 px-2 py-0.5 text-[11px] text-muted-foreground xl:inline-flex"
-                title="Chỉ tải các trang đang mở (HTTP Range 64KB), không cần tải hết toàn bộ tệp PDF"
-            >
-                Tải theo trang (On-demand)
-            </span>
 
             <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className={`${iconBtnClass} xl:ml-1 ml-auto`}
+                className={`${iconBtnClass} ml-auto`}
                 onClick={onToggleFullscreen}
                 aria-label={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
                 title={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
@@ -260,7 +252,7 @@ export function TrainingPdfThumbnailStrip({
                         }`}
                     >
                         <PdfThumbnail doc={doc} pageNumber={pageNumber} root={stripRef} />
-                        <span className="absolute right-0.5 bottom-0.5 rounded-badge bg-white/90 px-1 text-[10px] text-muted tabular-nums">
+                        <span className="absolute right-0.5 bottom-0.5 rounded-badge bg-white/90 px-1 text-[0.625rem] text-muted tabular-nums">
                             {pageNumber}
                         </span>
                     </button>

@@ -213,7 +213,8 @@
         "HEALTH_COMPONENT_DEGRADED": "{component} is degraded",
         "HEALTH_COMPONENT_UNKNOWN": "{component} status is unknown",
         "ALERT_SOURCE_UNAVAILABLE": "Couldn't read alert source: {source}",
-        "MISSION_WEATHER_HAZARD": "Mission {code} is about to fly into NO-GO weather ({reasons}), 80 m wind {wind} m/s"
+        "MISSION_WEATHER_HAZARD": "Mission {code} is about to fly into NO-GO weather ({reasons}), 80 m wind {wind} m/s",
+        "MISSIONS_OVERDUE": "Order {code} has been \"{status}\" for {hours} hours past schedule — needs checking"
       }
     }
   }

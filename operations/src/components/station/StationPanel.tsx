@@ -1,8 +1,8 @@
 'use client';
 
 import {useMemo, useState} from 'react';
-import {Plus} from 'lucide-react';
-import {Button, Card, CardContent, StatusBadge} from '@/components/ui';
+import {Edit3, Eye, Plus, Trash2} from 'lucide-react';
+import {Button, ModalDialog, StatusBadge} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {useStationMutations} from '@/hooks/useStations';
 import {useCollection} from '@/hooks/useCollection';
@@ -21,16 +21,13 @@ import {useStationsWeather} from '@/hooks/useWeather';
 import {StationWeatherCell} from '@/components/weather/StationWeatherCell';
 import {StationFormDrawer, StationFormFields} from '@/components/station/StationFormDrawer';
 
-const validStationTabs = new Set(['overview', 'uavs', 'inventory', 'activity']);
-
 export function StationPanel() {
     const {can} = useAuth();
     const {t} = useI18n();
     const query = useCollection('stations');
     const weather = useStationsWeather();
     const weatherByStation = new Map((weather.data ?? []).map(item => [item.stationId, item]));
-    const [selected, setSelected] = useState<number>();
-    const [tab, setTab] = useState('overview');
+    const [selected, setSelected] = useState<{id: number; action: 'view' | 'edit' | 'remove'}>();
     const [openCreate, setOpenCreate] = useState(false);
     const [form, setForm] = useState(emptyStationDraft);
 
@@ -38,7 +35,7 @@ export function StationPanel() {
     const createFieldErrors = stationFieldErrors(create.error);
     const rows = useMemo(() => query.data ?? [], [query.data]);
 
-    const syncStationUrl = (stationId?: number, nextTab = 'overview') => {
+    const syncStationUrl = (stationId?: number) => {
         if (typeof window === 'undefined') return;
         if (!stationId) {
             window.history.replaceState(null, '', window.location.pathname);
@@ -48,11 +45,10 @@ export function StationPanel() {
         const slug = matched ? toStationSlug(matched) : String(stationId);
         const search = new URLSearchParams();
         search.set('station', slug);
-        if (nextTab && nextTab !== 'overview') search.set('tab', nextTab);
         window.history.replaceState(null, '', `${window.location.pathname}?${search.toString()}`);
     };
 
-    // Deep-link ?station=HN-01&tab=uavs opens that station once the list has loaded.
+    // Deep-link ?station=HN-01 opens that station once the list has loaded.
     const [deepLinkHandled, setDeepLinkHandled] = useState(false);
     if (!deepLinkHandled && rows.length > 0 && typeof window !== 'undefined') {
         setDeepLinkHandled(true);
@@ -61,9 +57,7 @@ export function StationPanel() {
             ? resolveStationIdFromParam(params.get('station') || params.get('stationId'), rows)
             : undefined;
         if (resolved) {
-            setSelected(resolved);
-            const requestedTab = params.get('tab');
-            if (requestedTab && validStationTabs.has(requestedTab)) setTab(requestedTab);
+            setSelected({id: resolved, action: 'view'});
         }
     }
 
@@ -106,77 +100,119 @@ export function StationPanel() {
             enableSorting: false,
             enableHiding: false,
             cell: ({row}: { row: { original: Station } }) => (
-                <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                        setSelected(row.original.id);
-                        setTab('overview');
-                        syncStationUrl(row.original.id, 'overview');
-                    }}
-                >
-                    {t('opsAssets.shared.openDetail')}
-                </Button>
+                <div className="inline-flex items-center gap-1">
+                    <button
+                        type="button"
+                        aria-label={t('opsAssets.shared.openDetail')}
+                        title={t('opsAssets.shared.openDetail')}
+                        onClick={() => {
+                            setSelected({id: row.original.id, action: 'view'});
+                            syncStationUrl(row.original.id);
+                        }}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
+                    >
+                        <Eye size={14} aria-hidden="true"/>
+                    </button>
+                    {can('STATION_UPDATE') && (
+                        <button
+                            type="button"
+                            aria-label={t('opsAssets.station.edit')}
+                            title={t('opsAssets.station.edit')}
+                            onClick={() => {
+                                setSelected({id: row.original.id, action: 'edit'});
+                                syncStationUrl(row.original.id);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
+                        >
+                            <Edit3 size={14} aria-hidden="true"/>
+                        </button>
+                    )}
+                    {can('STATION_STATUS_UPDATE') && (
+                        <button
+                            type="button"
+                            aria-label={t('opsAssets.station.remove')}
+                            title={t('opsAssets.station.remove')}
+                            onClick={() => {
+                                setSelected({id: row.original.id, action: 'remove'});
+                                syncStationUrl(row.original.id);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-danger/10 hover:text-danger"
+                        >
+                            <Trash2 size={14} aria-hidden="true"/>
+                        </button>
+                    )}
+                </div>
             ),
         },
     ];
 
+    const createAction = can('STATION_CREATE') ? (
+        <Button size="sm" leftIcon={<Plus size={15}/>} onClick={() => setOpenCreate(true)}>
+            {t('opsAssets.station.create')}
+        </Button>
+    ) : undefined;
+
     return (
         <div className="space-y-5">
-            {can('STATION_CREATE') && (
-                <div className="flex justify-end">
-                    <Button size="sm" leftIcon={<Plus size={15}/>} onClick={() => setOpenCreate(value => !value)}>
-                        {openCreate ? t('opsAssets.shared.closeForm') : t('opsAssets.station.create')}
-                    </Button>
-                </div>
-            )}
-
-            {openCreate && (
-                <Card className="border-border bg-slate-50">
-                    <CardContent className="p-4">
-                        <form
-                            noValidate
-                            className="space-y-4"
-                            onSubmit={async event => {
-                                event.preventDefault();
-                                try {
-                                    await create.mutateAsync(toStationPayload(form));
-                                    setForm(emptyStationDraft());
-                                    setOpenCreate(false);
-                                    await query.refetch();
-                                } catch { /* Shown below. */ }
-                            }}
-                        >
-                            <StationFormFields idPrefix="station" draft={form} errors={createFieldErrors} onChange={setForm} showPlaceholders/>
-                            <div className="mt-6 flex flex-wrap justify-end">
-                                <Button size="sm" type="submit" disabled={!canSubmitStation(form)} isLoading={create.isPending}>
-                                    {t('opsAssets.station.create')}
-                                </Button>
-                            </div>
-                            {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}
-                        </form>
-                    </CardContent>
-                </Card>
-            )}
-
             <QueryState query={query}>
                 <DataTable
                     label={t('opsAssets.station.tableLabel')}
                     data={rows}
                     columns={columns}
+                    actions={createAction}
+                    maxHeightClass="max-h-none"
                     filters={[{column: 'status', label: t('opsAssets.shared.status'), options: options(rows.map(row => row.status))}]}
                 />
             </QueryState>
 
+            <ModalDialog
+                open={openCreate && can('STATION_CREATE')}
+                onClose={() => setOpenCreate(false)}
+                title={t('opsAssets.station.create')}
+                closeLabel={t('opsShared.state.close')}
+                maxWidth="xl"
+                footer={
+                    <>
+                        <Button size="sm" variant="secondary" type="button" onClick={() => setOpenCreate(false)}>
+                            {t('opsAssets.station.cancel')}
+                        </Button>
+                        <Button
+                            size="sm"
+                            type="submit"
+                            form="station-create-form"
+                            disabled={create.isPending || !canSubmitStation(form)}
+                            isLoading={create.isPending}
+                        >
+                            {t('opsAssets.station.create')}
+                        </Button>
+                    </>
+                }
+            >
+                <form
+                    id="station-create-form"
+                    noValidate
+                    className="space-y-4"
+                    onSubmit={async event => {
+                        event.preventDefault();
+                        if (create.isPending) return;
+                        try {
+                            await create.mutateAsync(toStationPayload(form));
+                            setForm(emptyStationDraft());
+                            setOpenCreate(false);
+                            await query.refetch();
+                        } catch { /* Shown below. */ }
+                    }}
+                >
+                    <StationFormFields idPrefix="station" draft={form} errors={createFieldErrors} onChange={setForm}/>
+                    {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}
+                </form>
+            </ModalDialog>
+
             {selected && (
                 <StationFormDrawer
-                    key={selected}
-                    stationId={selected}
-                    tab={tab}
-                    onTabChange={next => {
-                        setTab(next);
-                        syncStationUrl(selected, next);
-                    }}
+                    key={`${selected.id}-${selected.action}`}
+                    stationId={selected.id}
+                    initialAction={selected.action}
                     onClose={() => {
                         setSelected(undefined);
                         syncStationUrl(undefined);

@@ -116,7 +116,11 @@ describe('components/marketplace/provider/ProviderOrdersView', () => {
             return json([]);
         }));
         renderOrders();
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Orders down'));
+        await waitFor(() => {
+            const alert = screen.getByRole('alert');
+            expect(alert.textContent).toContain('opsMarketplace.common.retry');
+            expect(alert.textContent).not.toContain('Orders down');
+        });
     });
 
     it('accepts/rejects pending orders, starts simulation on waiting orders, and completes in-flight orders with deliverable upload', async () => {
@@ -141,20 +145,23 @@ describe('components/marketplace/provider/ProviderOrdersView', () => {
 
         await waitFor(() => expect(screen.getByText('Đơn chờ xác nhận')).toBeTruthy());
 
-        // Open reject box & confirm reject OR accept; test opening reject box first then accepting
+        // Open detail/action modal for pending order -> open reject box then accept
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-201/}));
         fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.card\.reject/}));
         expect(screen.getByPlaceholderText('opsMarketplace.orders.card.rejectReasonPlaceholder')).toBeTruthy();
 
         fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.card\.accept/}));
         await waitFor(() => expect(calls.some(c => c.url.includes('/orders/201/respond'))).toBe(true));
 
-        // Now on WAITING_FLIGHT tab -> start simulation navigates to /operations/simulation
+        // Now on WAITING_FLIGHT tab -> open action modal & start simulation navigates to /operations/simulation
         await waitFor(() => expect(screen.getByText('Đơn chờ cất cánh')).toBeTruthy());
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-202/}));
         fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.card\.startSimulation/}));
         await waitFor(() => expect(push).toHaveBeenCalledWith('/operations/simulation?missionId=202&uavId=10'));
 
-        // Now on IN_FLIGHT tab -> upload deliverable & complete order
+        // Now on IN_FLIGHT tab -> open action modal, upload deliverable & complete order
         await waitFor(() => expect(screen.getByText('Đơn đang bay')).toBeTruthy());
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-203/}));
         const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
         fireEvent.change(fileInput, {target: {files: [new File(['zip'], 'result.zip', {type: 'application/zip'})]}});
         await waitFor(() => expect(screen.getByText(/result\.zip/)).toBeTruthy());

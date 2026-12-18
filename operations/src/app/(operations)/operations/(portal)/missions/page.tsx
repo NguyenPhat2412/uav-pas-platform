@@ -1,5 +1,5 @@
-import AssignedMissionsPanel from '@/components/mission/operations/AssignedMissionsPanel';
+import {redirect} from 'next/navigation';
 
 export default function OperationsMissionsIndexPage() {
-    return <AssignedMissionsPanel/>;
+    redirect('/operations/assigned-missions');
 }

@@ -93,7 +93,7 @@ export function SlidesLesson({
             <div className={`relative w-full ${fullscreen ? 'min-h-0 flex-1' : STAGE_FRAME}`}>
                 {slide.url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={slide.url} alt={slide.caption || `Slide ${index + 1}`} className="absolute inset-0 h-full w-full object-contain" />
+                    <img src={slide.url} alt={slide.caption || `Slide ${index + 1}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
                 ) : (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/60">
                         <ImageOff className="h-8 w-8" strokeWidth={1.5} />
@@ -142,9 +142,9 @@ export function SlidesLesson({
                         >
                             {item.url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={item.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                                <img src={item.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                             ) : (
-                                <span className="text-[11px] text-white/60">{slideIndex + 1}</span>
+                                <span className="text-[0.6875rem] text-white/60">{slideIndex + 1}</span>
                             )}
                         </button>
                     ))}

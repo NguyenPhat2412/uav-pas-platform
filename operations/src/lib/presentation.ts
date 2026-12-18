@@ -22,6 +22,7 @@ const labelTranslations: Record<'en' | 'ja', Record<string, string>> = {
         RESOURCE_RESERVED: 'Resources reserved', READY: 'Ready', IN_PROGRESS: 'In progress', COMPLETED: 'Completed',
         CANCELLED: 'Cancelled', REJECTED: 'Rejected', FAILED: 'Unsuccessful',
         UAV_RENTAL: 'UAV rental', AREA_INSPECTION: 'Area inspection', AERIAL_RECORDING: 'Aerial recording',
+        QUADCOPTER_GNSS: 'GNSS quadcopter', HEXACOPTER_SAR: 'Heavy-lift SAR hexacopter', VTOL_FIXED_WING: 'VTOL fixed-wing',
         DATA_COLLECTION: 'Data collection', OTHER: 'Other',
         LOW: 'Low', NORMAL: 'Normal', HIGH: 'High', URGENT: 'Urgent',
         INPUT: 'Input data', OUTPUT: 'Result', FLIGHT_DATA: 'Flight data', DOCUMENT: 'Document', IMAGE: 'Image', VIDEO: 'Video',
@@ -60,7 +61,8 @@ const labelTranslations: Record<'en' | 'ja', Record<string, string>> = {
         DRAFT: '下書き', PENDING_CONFIRMATION: '確認待ち', CONFIRMED: '確認済み', RESOURCE_RESERVED: 'リソース手配済み',
         READY: '準備完了', IN_PROGRESS: '実施中', COMPLETED: '完了', CANCELLED: 'キャンセル済み', REJECTED: '却下',
         FAILED: '未完了',
-        UAV_RENTAL: 'UAVレンタル', AREA_INSPECTION: 'エリア調査', AERIAL_RECORDING: '空撮', DATA_COLLECTION: 'データ収集',
+        UAV_RENTAL: 'UAVレンタル', AREA_INSPECTION: 'エリア調査', AERIAL_RECORDING: '空撮',
+        QUADCOPTER_GNSS: 'GNSS クアッドコプター', HEXACOPTER_SAR: '大型捜索救助ヘキサコプター', VTOL_FIXED_WING: 'VTOL 固定翼機', DATA_COLLECTION: 'データ収集',
         OTHER: 'その他',
         LOW: '低', NORMAL: '通常', HIGH: '高', URGENT: '緊急',
         INPUT: '入力データ', OUTPUT: '成果物', FLIGHT_DATA: '飛行データ', DOCUMENT: '文書', IMAGE: '画像', VIDEO: '動画',
@@ -121,6 +123,9 @@ const labels: Record<string, string> = {
     AREA_INSPECTION: 'Khảo sát khu vực',
     AERIAL_RECORDING: 'Quay chụp trên không',
     DATA_COLLECTION: 'Thu thập dữ liệu',
+    QUADCOPTER_GNSS: 'UAV 4 cánh định vị GNSS',
+    HEXACOPTER_SAR: 'UAV 6 cánh tải nặng cứu nạn',
+    VTOL_FIXED_WING: 'UAV cánh bằng VTOL',
     OTHER: 'Khác',
     LOW: 'Thấp',
     NORMAL: 'Bình thường',
@@ -494,7 +499,9 @@ export function permissionLabel(code: string, description?: string): string {
         MEDIA_VIEW: 'Xem tệp',
         MEDIA_UPLOAD: 'Tải tệp lên',
         MEDIA_DOWNLOAD: 'Tải tệp xuống',
-        MEDIA_DELETE: 'Xóa tệp'
+        MEDIA_DELETE: 'Xóa tệp',
+        MARKETPLACE_MODERATE: 'Kiểm duyệt sàn & đối tác UAV',
+        PAYOUT_MANAGE: 'Quản lý đối soát & giải ngân đối tác'
     };
     if (activeLocale !== 'vi') return permissionTranslations[activeLocale][code] ?? description ?? code;
     return labels[code] ?? description ?? code;
@@ -521,7 +528,8 @@ const permissionTranslations: Record<'en' | 'ja', Record<string, string>> = {
         INVENTORY_VIEW: 'View inventory', INVENTORY_ITEM_CREATE: 'Create equipment', INVENTORY_ITEM_UPDATE: 'Edit equipment',
         INVENTORY_STOCK_IN: 'Stock in', INVENTORY_STOCK_OUT: 'Stock out', INVENTORY_RESERVE: 'Reserve equipment',
         INVENTORY_RELEASE: 'Release equipment', INVENTORY_TRANSFER: 'Transfer equipment', INVENTORY_HISTORY_VIEW: 'View stock history',
-        MEDIA_VIEW: 'View files', MEDIA_UPLOAD: 'Upload files', MEDIA_DOWNLOAD: 'Download files', MEDIA_DELETE: 'Delete files'
+        MEDIA_VIEW: 'View files', MEDIA_UPLOAD: 'Upload files', MEDIA_DOWNLOAD: 'Download files', MEDIA_DELETE: 'Delete files',
+        MARKETPLACE_MODERATE: 'Moderate marketplace & UAV partners', PAYOUT_MANAGE: 'Manage partner settlements & payouts'
     },
     ja: {
         MISSION_STATUS_UPDATE: 'ミッション状態の更新', MISSION_MEDIA_VIEW: 'ミッションファイルの閲覧',
@@ -541,7 +549,8 @@ const permissionTranslations: Record<'en' | 'ja', Record<string, string>> = {
         UAV_MAINTENANCE_UPDATE: '整備の更新', INVENTORY_VIEW: '機材在庫の閲覧', INVENTORY_ITEM_CREATE: '機材の作成', INVENTORY_ITEM_UPDATE: '機材の編集',
         INVENTORY_STOCK_IN: '入庫', INVENTORY_STOCK_OUT: '出庫', INVENTORY_RESERVE: '機材の確保', INVENTORY_RELEASE: '確保の解除',
         INVENTORY_TRANSFER: 'ステーション間の移動', INVENTORY_HISTORY_VIEW: '在庫履歴の閲覧', MEDIA_VIEW: 'ファイルの閲覧',
-        MEDIA_UPLOAD: 'ファイルのアップロード', MEDIA_DOWNLOAD: 'ファイルのダウンロード', MEDIA_DELETE: 'ファイルの削除'
+        MEDIA_UPLOAD: 'ファイルのアップロード', MEDIA_DOWNLOAD: 'ファイルのダウンロード', MEDIA_DELETE: 'ファイルの削除',
+        MARKETPLACE_MODERATE: 'マーケットプレイス・パートナー審査', PAYOUT_MANAGE: 'パートナー精算・出金管理'
     },
 };
 

@@ -1,5 +1,5 @@
-import DispatchMissionsPanel from '@/components/mission/operations/DispatchMissionsPanel';
+import {redirect} from 'next/navigation';
 
 export default function OperationsHierarchicalDispatchMissionsPage() {
-    return <DispatchMissionsPanel/>;
+    redirect('/operations/dispatch/missions');
 }

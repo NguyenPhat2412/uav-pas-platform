@@ -75,6 +75,13 @@ export const API_ROUTES = {
         conversations: '/api/v1/admin/assistant/conversations',
         conversation: (id: number) => `/api/v1/admin/assistant/conversations/${id}`,
     },
+    mcp: {
+        endpoint: '/api/v1/mcp',
+        keys: '/api/v1/mcp/keys',
+        key: (id: number) => `/api/v1/mcp/keys/${id}`,
+        config: '/api/v1/mcp/config',
+        adminKeys: '/api/v1/mcp/admin/keys',
+    },
     uavServices: {
         list: '/api/v1/uav-services',
         all: '/api/v1/uav-services/all',
@@ -337,6 +344,9 @@ export const API_ROUTES = {
             `/api/v1/marketplace/provider/documents/${id}/download-url`,
         providerListings: '/api/v1/marketplace/provider/listings',
         providerListingsFromTemplate: '/api/v1/marketplace/provider/listings/from-template',
+        providerListingCoverUploadUrl: '/api/v1/marketplace/provider/listings/cover-upload-url',
+        providerListingCoverUploadConfirm: (mediaId: string | number) =>
+            `/api/v1/marketplace/provider/listings/cover-upload/${mediaId}/confirm`,
         providerListingById: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}`,
         providerListingPause: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}/pause`,
         providerFleet: '/api/v1/marketplace/provider/fleet',

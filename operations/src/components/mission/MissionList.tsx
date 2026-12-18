@@ -31,20 +31,20 @@ export function MissionList({missions, loading, error, onRefresh, label, showCus
             accessorKey: 'title',
             header: t('opsMissions.list.col.title'),
             cell: ({row}) => (
-                <div className="min-w-[200px] space-y-1">
+                <div className="min-w-[12.5rem] space-y-1">
                     <Link href={`/operations/missions/${toMissionSlug(row.original)}`}
                           className="font-semibold text-slate-900 hover:text-primary">{sanitizeEntityName(row.original.title)}</Link>
                     <div>
                         {row.original.providerDisplayName ? (
-                            <span className="inline-block rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10.5px] font-bold text-slate-800">
+                            <span className="inline-block rounded-badge border border-border bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-foreground">
                                 {t('opsMarketplace.orders.sourcePlatformFleet', {name: sanitizeEntityName(row.original.providerDisplayName)})}
                             </span>
                         ) : row.original.providerResponseStatus && row.original.providerResponseStatus !== 'NOT_APPLICABLE' ? (
-                            <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-bold text-amber-800">
+                            <span className="inline-block rounded-badge bg-amber-50 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-warning">
                                 {t('opsMarketplace.orders.sourcePlatformPending')}
                             </span>
                         ) : (
-                            <span className="inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                            <span className="inline-block rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-medium text-muted">
                                 {t('opsMarketplace.orders.sourceInternal')}
                             </span>
                         )}
@@ -77,7 +77,7 @@ export function MissionList({missions, loading, error, onRefresh, label, showCus
         },
     ];
     if (loading) return <div className="flex min-h-48 items-center justify-center rounded-panel border border-border bg-card"><Spinner size="lg"/></div>;
-    if (error) return <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 p-4 text-sm text-danger">
+    if (error) return <div role="alert" className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-danger/30 bg-danger/10 p-[0.875rem] text-[0.8125rem] text-danger">
         <span>{error}</span>
         <Button size="sm" variant="outline" onClick={onRefresh} leftIcon={<RefreshCw size={15}/>}>{t('opsMissions.list.refresh')}</Button>
     </div>;
@@ -85,6 +85,5 @@ export function MissionList({missions, loading, error, onRefresh, label, showCus
                       filters={[
                           {column: 'status', label: t('opsMissions.list.col.status'), options: options(missions.map(m => m.status))},
                           {column: 'missionType', label: t('opsMissions.list.col.type'), options: options(missions.map(m => m.missionType))},
-                      ]}
-                      actions={<Button size="sm" variant="outline" onClick={onRefresh} leftIcon={<RefreshCw size={15}/>}>{t('opsMissions.list.refresh')}</Button>}/>;
+                      ]}/>;
 }

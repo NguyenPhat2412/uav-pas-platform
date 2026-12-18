@@ -41,22 +41,22 @@ export function AiViewfinder({missionId, detections, task, loading, failed, sele
 
     const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-    return <div className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-card text-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-slate-50 px-4 py-2.5">
+    return <div className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-card text-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#fafafa] px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
                 <Flame size={15} className="shrink-0 text-primary" aria-hidden="true"/>
-                <h3 className="m-0 truncate text-xs font-bold text-slate-900">{t('opsShared.sar.viewfinder.title')}</h3>
+                <h3 className="m-0 truncate text-xs font-semibold text-foreground">{t('opsShared.sar.viewfinder.title')}</h3>
             </div>
-            {task && <span className="truncate text-[11px] tabular-nums text-slate-500">
+            {task && <span className="truncate text-[0.6875rem] tabular-nums text-muted">
                 {t(`opsShared.sar.taskType.${task.taskType}`)} · {t(`opsShared.sar.node.${task.processingNode}`)} · {formatDate(task.createdAt, {timeStyle: 'medium'})}</span>}
         </div>
 
-        <div className="relative flex min-h-[340px] flex-1 select-none items-center justify-center overflow-hidden border-b border-border bg-slate-100">
+        <div className="relative flex min-h-[21.25rem] flex-1 select-none items-center justify-center overflow-hidden border-b border-border bg-slate-100">
             {frame.data?.url
                 // Presigned storage URL: short-lived and outside next/image's remote patterns.
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={frame.data.url} alt={t('opsShared.sar.viewfinder.frameAlt', {id: task?.id ?? ''})} className="absolute inset-0 h-full w-full object-cover"/>
-                : <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(148_163_184/0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgb(148_163_184/0.18)_1px,transparent_1px)] bg-[size:48px_48px]"/>}
+                : <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(148_163_184/0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgb(148_163_184/0.18)_1px,transparent_1px)] bg-[size:3rem_3rem]"/>}
             {!frame.data?.url && <p className="relative z-0 m-0 flex max-w-xs flex-col items-center gap-2 text-center text-xs text-slate-500">
                 <ImageOff size={22} aria-hidden="true"/>
                 {loading ? t('opsShared.sar.viewfinder.loading') : failed ? t('opsShared.sar.viewfinder.loadError')
@@ -71,7 +71,7 @@ export function AiViewfinder({missionId, detections, task, loading, failed, sele
                                aria-pressed={active}
                                style={{top: `${d.boxTop}%`, left: `${d.boxLeft}%`, width: `${d.boxWidth}%`, height: `${d.boxHeight}%`}}
                                className={cn('absolute z-10 border-2 bg-white/5 transition', tone.border, active ? 'z-20 ring-4 ring-primary/30' : 'hover:ring-2 hover:ring-white/70')}>
-                    <span className={cn('absolute -top-6 left-0 flex items-center gap-1 whitespace-nowrap rounded-panel px-2 py-0.5 text-[10px] font-bold text-white', tone.badge)}>
+                    <span className={cn('absolute -top-6 left-0 flex items-center gap-1 whitespace-nowrap rounded-panel px-2 py-0.5 text-[0.625rem] font-bold text-white', tone.badge)}>
                         {d.label} {pct(d.confidence)}{d.verified && <CheckCircle2 size={11} aria-hidden="true"/>}
                     </span>
                 </button>;
@@ -93,40 +93,38 @@ export function AiViewfinder({missionId, detections, task, loading, failed, sele
             </div>
         </div>
 
-        <div className="bg-slate-50/70 px-4 py-3">
-            <div className="mb-2.5 flex items-center justify-between">
-                <h4 className="m-0 text-xs font-bold text-slate-900">{t('opsShared.sar.viewfinder.streamTitle')}</h4>
-                <span className="text-[11px] font-medium text-slate-500">{t('opsShared.sar.viewfinder.inView', {count: visible.length, total: detections.length})}</span>
+        <div className="bg-card">
+            <div className="flex items-center justify-between border-b border-border bg-[#fafafa] px-4 py-2">
+                <h4 className="m-0 text-xs font-semibold text-foreground">{t('opsShared.sar.viewfinder.streamTitle')}</h4>
+                <span className="text-[0.6875rem] font-medium text-muted">{t('opsShared.sar.viewfinder.inView', {count: visible.length, total: detections.length})}</span>
             </div>
-            {!visible.length ? <p className="m-0 py-3 text-center text-xs text-slate-500">
+            {!visible.length ? <p className="m-0 px-4 py-4 text-center text-xs text-muted">
                     {detections.length ? t('opsShared.sar.viewfinder.belowThreshold') : t('opsShared.sar.viewfinder.none')}</p>
-                : <ul className="m-0 grid max-h-64 list-none grid-cols-1 gap-2.5 overflow-y-auto p-0 md:grid-cols-3">
+                : <ul className="m-0 max-h-64 list-none divide-y divide-border/70 overflow-y-auto p-0">
                     {visible.map(d => <li key={d.id}>
                         <div role="button" tabIndex={0} onClick={() => onSelect(d.id)} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onSelect(d.id)}
                              aria-pressed={d.id === selectedId}
-                             className={cn('cursor-pointer rounded-panel border bg-card p-3 text-left transition',
-                                 d.id === selectedId ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-slate-300')}>
+                             className={cn('cursor-pointer px-4 py-2.5 text-left transition-colors',
+                                 d.id === selectedId ? 'bg-primary/[0.04]' : 'hover:bg-[#fafafa]')}>
                             <div className="flex items-center justify-between gap-2">
-                                <span className="flex min-w-0 items-center gap-1.5 truncate text-xs font-bold text-slate-900">
-                                    <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', detectionTone(d).dot)} aria-hidden="true"/>{d.label}</span>
-                                <span className="text-xs font-bold tabular-nums text-slate-700">{pct(d.confidence)}</span>
+                                <span className="flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-foreground">
+                                    <span className={cn('h-2 w-2 shrink-0 rounded-full', detectionTone(d).dot)} aria-hidden="true"/>{d.label}</span>
+                                <span className="text-xs font-semibold tabular-nums text-foreground">{pct(d.confidence)}</span>
                             </div>
-                            <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-slate-500">
-                                <span>{d.trackingId ?? `#${d.id}`}</span><span>{formatDate(d.createdAt, {timeStyle: 'medium'})}</span>
-                            </div>
-                            <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                                <span className="truncate text-[10px] tabular-nums text-slate-500">
-                                    {d.latitude != null && d.longitude != null ? `${d.latitude.toFixed(5)}, ${d.longitude.toFixed(5)}` : t('opsShared.sar.viewfinder.noGps')}</span>
+                            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] tabular-nums text-muted">
+                                <span className="truncate">
+                                    {d.trackingId ?? `#${d.id}`} · {formatDate(d.createdAt, {timeStyle: 'medium'})} · {d.latitude != null && d.longitude != null ? `${d.latitude.toFixed(5)}, ${d.longitude.toFixed(5)}` : t('opsShared.sar.viewfinder.noGps')}
+                                </span>
                                 {canVerify && <button type="button" disabled={verify.isPending}
                                                       onClick={e => {
                                                           e.stopPropagation();
                                                           verify.mutate(d);
                                                       }}
-                                                      className={cn('shrink-0 rounded-control px-2 py-0.5 text-[10px] font-bold transition disabled:opacity-60',
-                                                          d.verified ? 'border border-blue-200 bg-uav-blue-light text-uav-blue' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>
+                                                      className={cn('shrink-0 cursor-pointer rounded-control px-2 py-0.5 text-[0.625rem] font-semibold transition-colors disabled:opacity-60',
+                                                          d.verified ? 'border border-blue-200 bg-uav-blue-light text-uav-blue' : 'bg-slate-900/[0.04] text-foreground hover:bg-slate-900/[0.08]')}>
                                     {d.verified ? t('opsShared.sar.viewfinder.verified') : t('opsShared.sar.viewfinder.verify')}</button>}
                             </div>
-                            {d.verified && d.verifiedBy && <p className="m-0 mt-1 truncate text-[10px] text-slate-400">{t('opsShared.sar.viewfinder.verifiedBy', {name: d.verifiedBy})}</p>}
+                            {d.verified && d.verifiedBy && <p className="m-0 mt-1 truncate text-[0.625rem] text-muted">{t('opsShared.sar.viewfinder.verifiedBy', {name: d.verifiedBy})}</p>}
                         </div>
                     </li>)}
                 </ul>}

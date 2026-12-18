@@ -5,6 +5,7 @@ import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack
 import {marketplaceApi} from '@/api/marketplace.api';
 import {missionService} from '@/api/missions.api';
 import {operationsRealtimeClient} from '@/lib/realtime-ws';
+import {displayLabel} from '@/lib/presentation';
 import {toast} from '@/providers/ToastContext';
 import type {Mission} from '@/types/mission.types';
 import type {
@@ -16,6 +17,7 @@ import type {
     ProviderOrderActionInput,
     ProviderOrderAssignInput,
     ProviderOrderCompleteInput,
+    ProviderPayoutRequestInput,
     ProviderPilotUpsertInput,
     ProviderUavCreateInput,
     ProviderUavUpdateInput,
@@ -111,6 +113,12 @@ export function useProviderListingActions() {
     return {createListing, createFromTemplate, updateListing, togglePause, deleteListing};
 }
 
+export function useUploadListingCover() {
+    return useMutation({
+        mutationFn: (file: File) => marketplaceApi.uploadListingCover(file),
+    });
+}
+
 export function useMyProviderFleet(enabled = true) {
     return useQuery({
         queryKey: ['marketplace', 'provider-fleet'],
@@ -149,6 +157,12 @@ export function useProviderFleetActions() {
     return {registerUav, updateUav, deleteUav, registerEquipment, deleteEquipment};
 }
 
+const listProviderPilots = () => marketplaceApi.listPilots();
+
+export function useProviderPilotsLoader() {
+    return listProviderPilots;
+}
+
 export function useProviderPilots(enabled = true) {
     return useQuery({
         queryKey: ['marketplace', 'provider-pilots'],
@@ -185,7 +199,7 @@ export function useProviderOrders(enabled = true) {
             if (frame.type === 'ORDER_UPDATED') {
                 void qc.invalidateQueries({queryKey: ['marketplace', 'provider-orders']});
                 void qc.invalidateQueries({queryKey: ['missions']});
-                toast.info(`#${frame.missionId} · ${frame.status}`);
+                toast.info(`#${frame.missionId} · ${displayLabel(frame.status)}`);
             }
         });
     }, [enabled, qc]);
@@ -204,6 +218,7 @@ export function useProviderOrderActions() {
         void qc.invalidateQueries({queryKey: ['marketplace', 'provider-fleet']});
         void qc.invalidateQueries({queryKey: ['marketplace', 'provider-pilots']});
         void qc.invalidateQueries({queryKey: ['marketplace', 'provider-wallet']});
+        void qc.invalidateQueries({queryKey: ['missions']});
     };
     const respondToOrder = useMutation({
         mutationFn: ({missionId, payload}: { missionId: number; payload: ProviderOrderActionInput }) =>
@@ -233,6 +248,17 @@ export function useMyProviderWallet(enabled = true) {
         queryFn: () => marketplaceApi.getMyWallet(),
         placeholderData: keepPreviousData,
         enabled,
+        retry: false,
+    });
+}
+
+export function useRequestProviderPayout() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (payload: ProviderPayoutRequestInput) => marketplaceApi.requestPayout(payload),
+        onSettled: () => {
+            void qc.invalidateQueries({queryKey: ['marketplace', 'provider-wallet']});
+        },
     });
 }
 
@@ -276,12 +302,28 @@ export function usePilotTodayActions() {
             equipmentCondition: string;
         }) => {
             if (mission.providerId) {
+                if (mission.status !== 'IN_PROGRESS') {
+                    await marketplaceApi.startOrder(mission.id);
+                }
                 return marketplaceApi.completeOrder(mission.id, {
                     completionNote,
                     equipmentCondition,
                 });
             }
-            return missionService.complete(mission.id, completionNote, equipmentCondition);
+            let current = mission;
+            if (
+                ['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(current.status) &&
+                !current.operatorAccepted
+            ) {
+                current = await missionService.accept(current.id, current.version);
+            }
+            if (current.status === 'RESOURCE_RESERVED') {
+                current = await missionService.ready(current.id);
+            }
+            if (current.status === 'READY') {
+                current = await missionService.start(current.id);
+            }
+            return missionService.complete(current.id, completionNote, equipmentCondition);
         },
         onSettled: invalidate,
     });

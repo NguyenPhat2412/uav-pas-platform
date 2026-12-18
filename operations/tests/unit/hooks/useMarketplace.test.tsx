@@ -18,7 +18,9 @@ import {
     useProviderOrders,
     useProviderPilotActions,
     useProviderPilots,
+    useRequestProviderPayout,
     useServiceTemplates,
+    useUploadListingCover,
 } from '@/hooks/useMarketplace';
 
 const wsListeners = new Set<(frame: OperationsRealtimeFrame) => void>();
@@ -110,7 +112,7 @@ describe('hooks/useMarketplace', () => {
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: ['marketplace', 'provider-orders']});
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: ['missions']});
         expect(toastInfo).toHaveBeenCalledTimes(1);
-        expect(toastInfo).toHaveBeenCalledWith('#77 · CONFIRMED');
+        expect(toastInfo).toHaveBeenCalledWith('#77 · Đã xác nhận');
 
         unmount();
         expect(wsListeners.size).toBe(0);
@@ -121,6 +123,9 @@ describe('hooks/useMarketplace', () => {
             const url = String(input);
             if (url.endsWith('/documents/upload-url')) return json({mediaId: 33, url: 'https://r2.test/doc/33'});
             if (url === 'https://r2.test/doc/33') return new Response(null, {status: 200});
+            if (url.endsWith('/listings/cover-upload-url')) return json({mediaId: 44, url: 'https://r2.test/cover/44', operation: 'upload', expiresInSeconds: 300});
+            if (url === 'https://r2.test/cover/44') return new Response(null, {status: 200});
+            if (url.endsWith('/listings/cover-upload/44/confirm')) return json({mediaId: 44, url: '/api/v1/public/marketplace/covers/44', operation: 'public', expiresInSeconds: 0});
             if (init.method === 'DELETE' || url.includes('/upload-confirm/')) return new Response(null, {status: 204});
             return json({id: 1, url: 'https://r2.test/dl'});
         }));
@@ -131,9 +136,11 @@ describe('hooks/useMarketplace', () => {
         const {result} = renderHook(() => ({
             onboarding: useProviderOnboardingActions(),
             listings: useProviderListingActions(),
+            uploadCover: useUploadListingCover(),
             fleet: useProviderFleetActions(),
             pilots: useProviderPilotActions(),
             orders: useProviderOrderActions(),
+            requestPayout: useRequestProviderPayout(),
         }), {wrapper: Wrapper});
 
         await act(async () => {
@@ -149,6 +156,8 @@ describe('hooks/useMarketplace', () => {
             await result.current.listings.updateListing.mutateAsync({id: 3, payload: {title: 'L2'} as never});
             await result.current.listings.togglePause.mutateAsync(3);
             await result.current.listings.deleteListing.mutateAsync(3);
+            const cover = await result.current.uploadCover.mutateAsync(new File(['img'], 'cover.png', {type: 'image/png'}));
+            expect(cover.url).toBe('/api/v1/public/marketplace/covers/44');
 
             await result.current.fleet.registerUav.mutateAsync({model: 'M350'} as never);
             await result.current.fleet.updateUav.mutateAsync({id: 4, payload: {status: 'AVAILABLE'} as never});
@@ -164,6 +173,7 @@ describe('hooks/useMarketplace', () => {
             await result.current.orders.assignOrder.mutateAsync({missionId: 7, payload: {uavId: 4} as never});
             await result.current.orders.startOrder.mutateAsync(7);
             await result.current.orders.completeOrder.mutateAsync({missionId: 7, payload: {completionNote: 'Done'} as never});
+            await result.current.requestPayout.mutateAsync({amountVnd: 500_000, providerNote: 'Rút đợt 1'});
         });
 
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: ['marketplace', 'provider-me']});
@@ -205,12 +215,12 @@ describe('hooks/useMarketplace', () => {
             expect(uploadedName).toBe('ortho.tif');
 
             await result.current.completeTask.mutateAsync({
-                mission: marketplaceMission,
+                mission: {...marketplaceMission, status: 'IN_PROGRESS'},
                 completionNote: 'Done MP',
                 equipmentCondition: 'GOOD',
             });
             await result.current.completeTask.mutateAsync({
-                mission: internalMission,
+                mission: {...internalMission, status: 'IN_PROGRESS'},
                 completionNote: 'Done INT',
                 equipmentCondition: 'GOOD',
             });

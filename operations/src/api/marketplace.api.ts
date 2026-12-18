@@ -1,10 +1,10 @@
-import {apiClient, API_ROUTES} from '@/lib/api';
+import {apiClient, API_ROUTES, uploadPresignedBinary} from '@/lib/api';
 import {
     discardProviderDocumentUpload,
     getProviderDocumentDownloadUrl,
     uploadProviderDocumentFile,
 } from '@/api/provider-documents.api';
-import type {Mission, PageResponse, UavService} from '@/types/mission.types';
+import type {Mission, PageResponse, SignedMediaUrl, UavService} from '@/types/mission.types';
 import type {
     MarketplaceListing,
     MarketplaceListingFromTemplateInput,
@@ -20,6 +20,8 @@ import type {
     ProviderOrderCompleteInput,
     ProviderPilot,
     ProviderPilotUpsertInput,
+    ProviderPayout,
+    ProviderPayoutRequestInput,
     ProviderProfile,
     ProviderUav,
     ProviderUavCreateInput,
@@ -68,6 +70,22 @@ export const marketplaceApi = {
         apiClient.patch<MarketplaceListing>(API_ROUTES.marketplace.providerListingPause(id)),
     deleteListing: (id: number) =>
         apiClient.delete<void>(API_ROUTES.marketplace.providerListingById(id)),
+    uploadListingCover: async (file: File): Promise<SignedMediaUrl> => {
+        const mime = file.type || 'image/jpeg';
+        const signed = await apiClient.post<SignedMediaUrl>(
+            API_ROUTES.marketplace.providerListingCoverUploadUrl,
+            {
+                originalName: file.name,
+                contentType: mime,
+                size: file.size,
+                type: 'IMAGE',
+            },
+        );
+        await uploadPresignedBinary(signed.url, file, mime);
+        return apiClient.post<SignedMediaUrl>(
+            API_ROUTES.marketplace.providerListingCoverUploadConfirm(signed.mediaId),
+        );
+    },
 
     // 3. Đội UAV & Thiết bị (/api/v1/marketplace/provider/fleet & /fleet/uavs)
     getMyFleet: () =>
@@ -118,7 +136,9 @@ export const marketplaceApi = {
     completeOrder: (missionId: number, payload: ProviderOrderCompleteInput) =>
         apiClient.post<Mission>(API_ROUTES.marketplace.providerOrderComplete(missionId), payload),
 
-    // 6. Ví & Đối soát minh hoạ (/api/v1/marketplace/provider/wallet)
+    // 6. Ví & Đối soát (/api/v1/marketplace/provider/wallet & /payouts)
     getMyWallet: () =>
         apiClient.get<ProviderWallet>(API_ROUTES.marketplace.providerWallet),
+    requestPayout: (payload: ProviderPayoutRequestInput) =>
+        apiClient.post<ProviderPayout>(API_ROUTES.marketplace.providerPayouts, payload),
 };

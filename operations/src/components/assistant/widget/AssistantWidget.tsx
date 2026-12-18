@@ -11,7 +11,7 @@ import {AssistantWidgetLauncher, CORNER_KEY, EXPANDED_KEY, isCorner, PANEL_AT, P
 import {AssistantWidgetHeader} from '@/components/assistant/widget/AssistantWidgetHeader';
 import {AssistantWidgetMessageList} from '@/components/assistant/widget/AssistantWidgetMessageList';
 import {AssistantWidgetComposer, readMediaAttachments} from '@/components/assistant/widget/AssistantWidgetComposer';
-import {OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {OPEN_ASSISTANT_WIDGET_EVENT, OPEN_OPS_SUPPORT_DOCK_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
 import {sanitizeEntityName} from '@/forms/marketplace-forms';
 import {MAX_ATTACHMENTS} from '@/utils/attachments';
 import {cn} from '@/lib/utils';
@@ -95,9 +95,17 @@ export function AssistantWidget({
     }, [open]);
 
     useEffect(() => {
-        const onToggleEvent = () => setOpen((prev) => !prev);
-        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onToggleEvent);
-        return () => window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onToggleEvent);
+        const onOpenAssistant = (event: Event) => {
+            const toggle = Boolean((event as CustomEvent<{ toggle?: boolean }>).detail?.toggle);
+            setOpen(prev => (toggle ? !prev : true));
+        };
+        const onOpenSupport = () => setOpen(false);
+        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        window.addEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onOpenSupport);
+        return () => {
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+            window.removeEventListener(OPEN_OPS_SUPPORT_DOCK_EVENT, onOpenSupport);
+        };
     }, []);
 
     useEffect(() => {
@@ -146,6 +154,10 @@ export function AssistantWidget({
                 );
             }
             const code = error instanceof ApiError ? (error.code ?? '') : '';
+            if (portal !== 'ADMIN' && (code === 'AI_ROUTER_UNAUTHORIZED' || code === 'AI_ROUTER_NOT_CONFIGURED')) {
+                toast.error(t('admin.assistant.offBodyUser'));
+                return;
+            }
             const key = `admin.assistant.error.${code}`;
             const text = code ? t(key, {code}) : key;
             toast.error(text === key ? t('admin.assistant.failed', {code}) : text);
@@ -259,14 +271,19 @@ export function AssistantWidget({
                     onDrop={onDrop} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
                     className={cn(
                         'fixed z-50 flex flex-col overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-2xl',
-                        'max-w-[calc(100vw-2.5rem)] animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
+                        'max-w-[calc(100vw-2rem)] animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                         'transition-[width,height,opacity] duration-300 ease-out motion-reduce:transition-none',
-                        expanded ? 'h-[calc(100dvh-10rem)] w-[720px]' : 'h-[480px] max-h-[calc(100dvh-10rem)] w-[330px]',
+                        !enabled && !info.isPending
+                            ? 'h-auto w-[19.375rem]'
+                            : expanded
+                                ? 'h-[calc(100dvh-9rem)] w-[42.5rem]'
+                                : 'h-[26.875rem] max-h-[calc(100dvh-9rem)] w-[20.625rem]',
                         PANEL_AT[corner], PANEL_ORIGIN[corner], dragging && 'pointer-events-none opacity-0',
                     )}
                 >
                     <AssistantWidgetHeader
                         subtitle={subtitle} hasMessages={messages.length > 0} isSending={send.isPending}
+                        enabled={enabled}
                         expanded={expanded} onClear={clear} onToggleExpand={expand} onClose={() => setOpen(false)}
                     />
                     <AssistantWidgetMessageList
@@ -275,14 +292,16 @@ export function AssistantWidget({
                         displayName={sanitizeEntityName(user?.fullName || user?.username || '')} expanded={expanded}
                         isSending={send.isPending} dropping={dropping} onAsk={ask} onRetryMessage={retryMessage} onClose={() => setOpen(false)}
                     />
-                    <AssistantWidgetComposer
-                        portal={portal} open={open} enabled={enabled} draft={draft} pending={pending}
-                        reading={reading} isSending={send.isPending} modes={modes} activeMode={activeMode}
-                        inputRef={input} onDraftChange={setDraft} onSelectMode={setMode}
-                        onAttachFiles={(files) => void attach(files)}
-                        onRemoveAttachment={(id) => setPending((prev) => prev.filter((x) => x.id !== id))}
-                        onSubmit={() => ask(draft)}
-                    />
+                    {(enabled || info.isPending) && (
+                        <AssistantWidgetComposer
+                            portal={portal} open={open} enabled={enabled} draft={draft} pending={pending}
+                            reading={reading} isSending={send.isPending} modes={modes} activeMode={activeMode}
+                            inputRef={input} onDraftChange={setDraft} onSelectMode={setMode}
+                            onAttachFiles={(files) => void attach(files)}
+                            onRemoveAttachment={(id) => setPending((prev) => prev.filter((x) => x.id !== id))}
+                            onSubmit={() => ask(draft)}
+                        />
+                    )}
                 </section>
             )}
             {!hideLauncher && (

@@ -1,8 +1,6 @@
 {
   "opsMarketplace": {
     "common": {
-      "illustrationBadge": "minh hoạ",
-      "illustrativeFooterNote": "Giá và giao dịch trên nền tảng là minh hoạ phục vụ đồ án.",
       "fabMenuLabel": "Trợ lý và Hỗ trợ",
       "fabAiAssistant": "Trợ lý AI",
       "fabLiveSupport": "Tin nhắn khách hàng",
@@ -11,12 +9,13 @@
       "save": "Lưu",
       "cancel": "Huỷ",
       "delete": "Xoá",
+      "deleteConfirm": "Xoá mục này? Thao tác không thể hoàn tác.",
       "edit": "Sửa",
       "create": "Tạo mới",
       "back": "Quay lại",
       "next": "Tiếp tục",
       "requiredOnboardingTitle": "Chưa đăng ký hồ sơ đội bay",
-      "requiredOnboardingDesc": "Hoàn tất đăng ký đối tác 3 bước để khai báo đội bay, tạo dịch vụ và nhận đơn.",
+      "requiredOnboardingDesc": "Hoàn tất 3 phần hồ sơ đối tác để gửi thẩm định, rồi khai báo đội bay, tạo dịch vụ và nhận đơn.",
       "goToOnboarding": "Đăng ký đối tác"
     },
     "studio": {
@@ -39,11 +38,13 @@
     },
     "onboarding": {
       "title": "Đăng ký Đối tác Đội bay",
-      "subtitle": "Hoàn tất 3 bước để nhận đơn bay từ nền tảng UAV PAS.",
+      "subtitle": "Hoàn tất 3 bước: thông tin đối tác, giấy tờ, rồi gửi duyệt để nhận đơn bay từ nền tảng UAV PAS.",
       "steps": {
-        "profile": "1. Hồ sơ",
-        "documents": "2. Giấy tờ",
-        "area": "3. Khu vực"
+        "profile": "Thông tin đối tác",
+        "documents": "Giấy tờ",
+        "review": "Xem lại & gửi duyệt",
+        "prefix": "Bước {n}",
+        "navLabel": "Các bước đăng ký đối tác"
       },
       "statusCard": {
         "pendingTitle": "Hồ sơ đang chờ Ban quản trị duyệt",
@@ -53,34 +54,10 @@
         "rejectedTitle": "Hồ sơ cần bổ sung thông tin",
         "suspendedTitle": "Tài khoản đối tác đang tạm ngưng",
         "suspendedDesc": "Dịch vụ đang tạm ẩn để rà soát giấy phép hoặc chất lượng vận hành. Vui lòng xem ghi chú và liên hệ Ban quản trị.",
-        "draftTitle": "Hoàn tất 3 bước để gửi duyệt đối tác",
+        "draftTitle": "Hoàn tất 3 bước để gửi duyệt hồ sơ",
         "reviewNote": "Ghi chú thẩm định: {note}",
         "rating": "Đánh giá",
         "completed": "Đơn hoàn tất"
-      },
-      "progress": {
-        "title": "Tiến trình xác minh đối tác (5 bước)",
-        "nextStepLabel": "Việc cần làm tiếp theo:",
-        "nextDraft": "Hoàn thiện hồ sơ đơn vị, nộp đủ giấy tờ bắt buộc và nhấn Gửi duyệt ở Bước 3.",
-        "nextPending": "Ban quản trị đang đối chiếu giấy tờ của bạn. Bạn vẫn có thể bổ sung tệp minh chứng nếu cần.",
-        "nextVerified": "Hồ sơ đã được xác minh và kích hoạt ví đối soát. Bạn có thể khai báo đội UAV, đăng dịch vụ và nhận đơn.",
-        "nextRejected": "Kiểm tra ghi chú thẩm định bên dưới, cập nhật các giấy tờ cần sửa rồi nhấn Gửi duyệt lại.",
-        "nextSuspended": "Kiểm tra lý do tạm ngưng và bổ sung giấy tờ còn hạn để Ban quản trị mở lại hoạt động.",
-        "step1": "1. Khởi tạo hồ sơ",
-        "step2": "2. Nộp giấy tờ",
-        "step3": "3. Chờ thẩm định",
-        "step4": "4. Xác minh & mở ví",
-        "step5": "5. Sẵn sàng nhận đơn",
-        "requiredSummary": "Giấy tờ bắt buộc: {uploaded}/{total}"
-      },
-      "checklist": {
-        "title": "Danh mục giấy tờ theo loại hình ({uploaded}/{total} bắt buộc)",
-        "subtitle": "Chọn bất kỳ mục còn thiếu nào để điền nhanh biểu mẫu đính kèm bên dưới.",
-        "required": "Bắt buộc",
-        "conditional": "Theo nhiệm vụ",
-        "missing": "Chưa nộp",
-        "uploadNow": "Chọn tải lên",
-        "reviewerFeedback": "Phản hồi thẩm định: {note}"
       },
       "fields": {
         "displayName": "Tên đội bay / Đơn vị",
@@ -101,17 +78,56 @@
         "bankAccountHolder": "Chủ tài khoản"
       },
       "documents": {
-        "title": "Giấy tờ xác minh năng lực",
-        "subtitle": "Đính kèm giấy phép kinh doanh, chứng chỉ điều khiển và đăng ký tàu bay.",
-        "type": "Loại giấy tờ",
-        "docTitle": "Tên giấy tờ",
-        "docTitlePlaceholder": "VD: Chứng chỉ điều khiển UAV hạng A",
-        "docNumber": "Số hiệu",
-        "fileUrl": "Liên kết tệp minh chứng",
-        "add": "Thêm giấy tờ",
-        "empty": "Chưa có giấy tờ đính kèm. Bạn có thể lưu bước 1 rồi thêm giấy tờ tại đây.",
-        "saveFirstHint": "Nhấn Tiếp tục ở Bước 1 để khởi tạo hồ sơ trước khi đính kèm giấy tờ.",
-        "uploadNeedsProfileHint": "Lưu hồ sơ ở bước 1 trước",
+        "title": "Giấy tờ bắt buộc",
+        "subtitle": "Chụp ảnh rõ nét (JPG, PNG, WebP) hoặc chọn tệp PDF, tối đa 25 MB mỗi tệp. Giấy tờ được lưu ngay sau khi tải lên.",
+        "doneCount": "Đã nộp {done}/{total}",
+        "uploadNeedsProfileHint": "Hãy lưu thông tin đối tác ở Bước 1 trước khi tải giấy tờ.",
+        "required": "Bắt buộc",
+        "optional": "Không bắt buộc",
+        "optionalSection": "Giấy tờ khác (không bắt buộc)",
+        "uploadImage": "Tải ảnh",
+        "uploadPdf": "Chọn tệp PDF",
+        "uploadImageAria": "Tải ảnh – {label}",
+        "uploadPdfAria": "Chọn tệp PDF – {label}",
+        "imageInputAria": "Ảnh {label}",
+        "pdfInputAria": "Tệp PDF {label}",
+        "resubmit": "Nộp lại:",
+        "numberPlaceholder": "Số hiệu (không bắt buộc)",
+        "numberAria": "Số hiệu {label}",
+        "rejectedReason": "Lý do từ chối: {note}",
+        "view": "Xem",
+        "viewAria": "Xem {title}",
+        "deleteAria": "Xoá {title}",
+        "deleteConfirm": "Xoá tệp \"{title}\"? Thao tác không thể hoàn tác.",
+        "col": {
+          "type": "Giấy tờ",
+          "files": "Tệp đính kèm",
+          "status": "Trạng thái",
+          "actions": "Tải lên"
+        },
+        "typeStatus": {
+          "MISSING": "Chưa nộp",
+          "PENDING": "Chờ duyệt",
+          "APPROVED": "Đã duyệt",
+          "REJECTED": "Bị từ chối"
+        },
+        "status": {
+          "PENDING": "Chờ duyệt",
+          "APPROVED": "Đã duyệt",
+          "REJECTED": "Bị từ chối"
+        },
+        "phase": {
+          "UPLOADING": "Đang tải tệp lên…",
+          "SAVING": "Đang lưu giấy tờ…"
+        },
+        "errors": {
+          "imageType": "Ảnh phải là JPG, PNG hoặc WebP. Với tệp PDF, hãy bấm \"Chọn tệp PDF\".",
+          "pdfType": "Tệp phải là PDF. Với ảnh chụp, hãy bấm \"Tải ảnh\".",
+          "imageSize": "Ảnh vượt quá 25 MB. Vui lòng chụp lại hoặc nén ảnh trước khi tải lên.",
+          "pdfSize": "Tệp PDF vượt quá 25 MB. Vui lòng nén tệp trước khi tải lên.",
+          "uploadFailed": "Không thể tải giấy tờ lên. Vui lòng thử lại.",
+          "openFailed": "Không thể mở giấy tờ. Vui lòng thử lại."
+        },
         "types": {
           "BUSINESS_LICENSE": "Giấy đăng ký doanh nghiệp",
           "IDENTITY_CARD": "CCCD người đại diện",
@@ -121,48 +137,34 @@
           "INSURANCE_POLICY": "Bảo hiểm trách nhiệm bay",
           "PLATFORM_FEE_AGREEMENT": "Phụ lục biểu phí đối soát",
           "TAX_SETTLEMENT_DOSSIER": "Hồ sơ thuế & ngân hàng"
-        },
-        "status": {
-          "PENDING": "Chờ duyệt",
-          "APPROVED": "Hợp lệ",
-          "REJECTED": "Cần sửa"
         }
       },
       "actions": {
         "saveDraft": "Lưu nháp",
-        "saveAndNext": "Lưu & sang bước tiếp",
-        "submitReview": "Gửi duyệt đối tác",
+        "saveAndNext": "Lưu & tiếp tục",
         "submitting": "Đang gửi…",
         "savedDraft": "Đã lưu bản nháp hồ sơ đối tác.",
-        "submitted": "Đã gửi hồ sơ đối tác chờ duyệt!",
-        "errorMissing": "Vui lòng nhập Tên đội bay và Tỉnh/Thành phố phục vụ.",
-        "errorUrl": "Liên kết tệp phải bắt đầu bằng http:// hoặc https://."
+        "errorMissing": "Vui lòng nhập Tên đội bay / Đơn vị.",
+        "errorTaxIdRequired": "Vui lòng nhập Mã số thuế / CCCD ở Bước 1 trước khi gửi duyệt hồ sơ.",
+        "errorBankRequired": "Vui lòng nhập đầy đủ Ngân hàng, Số tài khoản và Chủ tài khoản ở Bước 1 trước khi gửi duyệt hồ sơ.",
+        "errorUrl": "Liên kết tệp phải bắt đầu bằng http:// hoặc https://.",
+        "saveFailed": "Không thể lưu hồ sơ đối tác. Vui lòng thử lại."
       },
-      "workflow": {
-        "title": "Quy trình xác minh đối tác & Danh mục giấy tờ (4 bước)",
-        "subtitle": "Theo dõi chính xác bước thẩm định hiện tại và kiểm tra nhanh giấy tờ đã nộp hoặc còn thiếu.",
-        "currentBadge": "Bước hiện tại",
-        "doneBadge": "Hoàn tất",
-        "blockedBadge": "Cần bổ sung",
-        "encryptionHint": "Thông tin định danh, tài khoản ngân hàng và tài liệu tải lên được mã hoá lưu trữ chuẩn AES-256-GCM.",
-        "steps": {
-          "s1Title": "Bước 1 · Khai báo & tải giấy tờ",
-          "s1Desc": "Nhập thông tin đội bay, khu vực phục vụ và đính kèm giấy tờ pháp lý.",
-          "s2Title": "Bước 2 · Gửi duyệt hồ sơ",
-          "s2Desc": "Nhấn Gửi duyệt đối tác ở bước 3 để chuyển hồ sơ vào hàng đợi thẩm định.",
-          "s3Title": "Bước 3 · Admin đối chiếu năng lực",
-          "s3Desc": "Quản trị viên đối chiếu số hiệu giấy tờ, chứng chỉ bay và tệp minh chứng.",
-          "s4Title": "Bước 4 · Kích hoạt / Bổ sung",
-          "s4Desc": "Hồ sơ hợp lệ được kích hoạt nhận đơn; nếu chưa đạt sẽ nhận ghi chú bổ sung."
-        },
-        "checklistTitle": "Danh mục giấy tờ bắt buộc & khuyến nghị ({done}/{total} nhóm chính)",
-        "requiredTag": "Bắt buộc",
-        "recommendedTag": "Khuyến nghị",
-        "uploadedTag": "Đã nộp ({count})",
-        "missingTag": "Còn thiếu",
-        "uploadNow": "Tải bổ sung",
-        "approvedLockedHint": "Giấy tờ đã được phê duyệt, không thể xoá",
-        "reviewerNoteLabel": "Ghi chú thẩm định: {note}"
+      "areaTitle": "Khu vực phục vụ & tài khoản nhận đối soát",
+      "review": {
+        "title": "Xem lại hồ sơ",
+        "edit": "Sửa thông tin",
+        "requiredDocs": "Giấy tờ bắt buộc",
+        "ready": "Hồ sơ đã đủ điều kiện gửi duyệt.",
+        "missingTitle": "Còn thiếu:",
+        "missingTaxId": "Mã số thuế / CCCD (Bước 1)",
+        "rejectedSuffix": " (bị từ chối, cần nộp lại)",
+        "fixDocs": "Bổ sung giấy tờ",
+        "notEntered": "Chưa nhập",
+        "submit": "Gửi duyệt hồ sơ",
+        "awaitingTitle": "Đang chờ admin duyệt",
+        "awaitingDesc": "Bạn sẽ nhận thông báo khi giấy tờ được duyệt hoặc cần bổ sung. Trong lúc chờ, bạn vẫn có thể bổ sung giấy tờ ở Bước 2.",
+        "verified": "Hồ sơ đã được xác minh. Bạn có thể đăng dịch vụ và nhận đơn."
       }
     },
     "fleet": {
@@ -193,7 +195,13 @@
         "status": "Trạng thái",
         "setReady": "Sẵn sàng",
         "setFlying": "Đang bay",
-        "setMaintenance": "Bảo trì"
+        "setMaintenance": "Bảo trì",
+        "col": {
+          "modelSerial": "Mẫu UAV / Số sê-ri",
+          "manufacturer": "Hãng sản xuất",
+          "status": "Trạng thái",
+          "actions": "Thao tác"
+        }
       },
       "pilots": {
         "title": "Kỹ sư điều khiển",
@@ -206,12 +214,20 @@
         "email": "Email tài khoản",
         "licenseNumber": "Mã chứng chỉ bay",
         "licensePlaceholder": "VD: VN-PILOT-01",
+        "licenseRequired": "Vui lòng nhập Mã chứng chỉ bay của kỹ sư.",
         "specialization": "Chuyên môn",
         "specializationPlaceholder": "VD: Khảo sát LiDAR, Quay chụp",
         "assignedUav": "UAV phụ trách",
         "noUav": "Chưa gán UAV",
         "status": "Trạng thái",
-        "missionsDone": "{count} chuyến"
+        "missionsDone": "{count} chuyến",
+        "col": {
+          "engineer": "Kỹ sư & SĐT/Email",
+          "certSpec": "Chứng chỉ & Chuyên môn",
+          "assignedUav": "UAV gán",
+          "status": "Trạng thái",
+          "actions": "Thao tác"
+        }
       }
     },
     "listings": {
@@ -220,9 +236,15 @@
       "templatesTitle": "Tạo nhanh từ mẫu dịch vụ UAV PAS",
       "templatesEmpty": "Chưa có mẫu dịch vụ nào từ hệ thống.",
       "useTemplate": "Dùng mẫu này",
+      "fromTemplateToggle": "Tạo từ mẫu chuẩn",
       "customCreate": "Tạo dịch vụ tự chọn",
       "myListingsTitle": "Danh sách dịch vụ đã tạo",
-      "empty": "Bạn chưa đăng dịch vụ nào. Chọn một mẫu phía trên để tạo trong 1 bước.",
+      "empty": "Bạn chưa đăng dịch vụ nào. Tạo dịch vụ mới hoặc chọn từ mẫu chuẩn để bắt đầu.",
+      "equipmentLabel": "Thiết bị:",
+      "depositLabel": "Cọc",
+      "validationTitle": "Vui lòng nhập tên dịch vụ trước khi lưu.",
+      "validationProvince": "Vui lòng chọn Tỉnh / Thành phố phục vụ.",
+      "validationPrice": "Đơn giá niêm yết tối thiểu là 50.000 đ.",
       "status": {
         "DRAFT": "Bản nháp",
         "PENDING_REVIEW": "Chờ duyệt",
@@ -243,17 +265,36 @@
       },
       "fields": {
         "title": "Tên dịch vụ",
+        "titlePlaceholder": "VD: Khảo sát bản đồ 2D/3D UAV khu công nghiệp",
         "summary": "Mô tả ngắn",
+        "summaryLabel": "Tóm tắt ngắn hiển thị trên thẻ dịch vụ",
+        "summaryPlaceholder": "VD: Bay chụp ảnh trực giao độ phân giải cao, bàn giao trong 24h",
+        "description": "Mô tả chi tiết phạm vi & điều kiện triển khai",
+        "descriptionPlaceholder": "Mô tả quy trình khảo sát, tiêu chuẩn an toàn bay, điều kiện thời tiết và hình thức nghiệm thu…",
         "listingType": "Loại dịch vụ",
+        "missionType": "Nhóm nhiệm vụ chuẩn",
         "pricingModel": "Đơn vị tính",
         "basePriceVnd": "Đơn giá (VNĐ)",
         "minBookingUnits": "Số lượng tối thiểu",
+        "securityDepositVnd": "Tiền cọc ký quỹ (VNĐ)",
         "province": "Khu vực chính",
         "serviceRadiusKm": "Bán kính (km)",
+        "onSiteHours": "Thời gian triển khai (giờ)",
         "equipmentSpecs": "Thiết bị sử dụng",
+        "equipmentPlaceholder": "VD: DJI Matrice 350 + cảm biến quang học",
         "deliverablesSummary": "Kết quả bàn giao",
+        "deliverablesPlaceholder": "VD: Ảnh GeoTIFF, bản đồ độ cao DSM, báo cáo PDF",
         "deliveryHours": "Thời gian bàn giao (giờ)",
-        "coverImageUrl": "Ảnh bìa (URL)"
+        "coverImageUrl": "Ảnh bìa dịch vụ",
+        "chooseCover": "Chọn ảnh từ máy",
+        "changeCover": "Đổi ảnh khác",
+        "removeCover": "Xoá ảnh",
+        "uploadingCover": "Đang tải ảnh lên…",
+        "coverHint": "JPG, PNG hoặc WebP",
+        "coverPreview": "Xem trước ảnh bìa dịch vụ hiển thị trên sàn",
+        "coverPreviewAlt": "Ảnh bìa dịch vụ",
+        "coverInvalidType": "Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.",
+        "coverUploadFailed": "Không thể tải ảnh bìa lên. Vui lòng thử lại."
       },
       "actions": {
         "createFromTemplate": "Tạo từ mẫu & gửi duyệt",
@@ -264,8 +305,19 @@
         "edit": "Sửa",
         "delete": "Xoá",
         "bookings": "{count} đơn",
-        "moderationNote": "Ghi chú duyệt: {note}"
-      }
+        "moderationNote": "Ghi chú duyệt: {note}",
+        "viewPublic": "Xem trên Website"
+      },
+      "col": {
+        "product": "Sản phẩm / Dịch vụ",
+        "area": "Khu vực",
+        "price": "Đơn giá",
+        "channel": "Hiển thị",
+        "actions": "Thao tác"
+      },
+      "channelLive": "Web & App",
+      "searchPlaceholder": "Tìm sản phẩm, dịch vụ, khu vực…",
+      "allStatuses": "Trạng thái: Tất cả"
     },
     "orders": {
       "title": "Đơn được giao",
@@ -277,6 +329,14 @@
         "DELIVERED": "Đã bàn giao"
       },
       "empty": "Không có đơn nào trong mục này.",
+      "col": {
+        "orderService": "Mã đơn & Dịch vụ",
+        "scheduleArea": "Lịch bay & Khu vực",
+        "valueAssignment": "Giá trị / Phân công",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "manage": "Xử lý đơn",
       "sourcePlatformFleet": "Đội bay đối tác: {name}",
       "sourcePlatformPending": "Chờ điều phối đội bay",
       "sourceInternal": "Đội bay điều phối",
@@ -290,7 +350,7 @@
         "code": "Mã đơn #{code}",
         "schedule": "Lịch bay",
         "location": "Khu vực",
-        "price": "Giá trị minh hoạ",
+        "price": "Giá trị đơn",
         "assignedUav": "UAV phân công",
         "assignedPilot": "Kỹ sư điều khiển",
         "unassigned": "Chưa chọn",
@@ -308,7 +368,10 @@
         "handoverPlaceholder": "Nhập kết quả khảo sát, số lượng tệp ảnh/bản đồ bàn giao…",
         "equipmentCondition": "Tình trạng thiết bị sau bay",
         "equipmentConditionDefault": "An toàn sau bay",
-        "completeOrder": "Hoàn thành & Bàn giao"
+        "completeOrder": "Hoàn thành & Bàn giao",
+        "handoverNoteRequired": "Vui lòng nhập biên bản bàn giao trước khi hoàn tất đơn.",
+        "ownerPilot": "Chủ đội bay",
+        "ownerPilotHint": "Để trống: chủ đội bay trực tiếp điều khiển"
       }
     },
     "simulation": {
@@ -326,7 +389,7 @@
     "wallet": {
       "title": "Ví Đối soát & Doanh thu",
       "subtitle": "Thông tin số dư đối soát và lịch sử thanh toán của đội bay.",
-      "readOnlyNotice": "Chế độ chỉ hiển thị — Toàn bộ số dư, doanh thu và khoản giải ngân dưới đây là số liệu minh hoạ.",
+      "readOnlyNotice": "Chế độ chỉ xem — số dư, doanh thu và khoản giải ngân được tổng hợp từ đối soát đơn hàng.",
       "cards": {
         "available": "Số dư khả dụng",
         "escrowHeld": "Đang tạm giữ",
@@ -337,6 +400,21 @@
         "title": "Tài khoản ngân hàng đối soát",
         "empty": "Chưa khai báo tài khoản ngân hàng.",
         "updateLink": "Cập nhật tại Hồ sơ đối tác"
+      },
+      "withdraw": {
+        "openBtn": "Yêu cầu rút tiền",
+        "title": "Yêu cầu rút tiền",
+        "availableLabel": "Số dư khả dụng",
+        "amountLabel": "Số tiền rút (VNĐ)",
+        "amountPlaceholder": "Nhập số tiền muốn rút",
+        "presetHalf": "50%",
+        "presetMax": "Tối đa",
+        "noteLabel": "Ghi chú",
+        "notePlaceholder": "Nội dung gửi bộ phận tài chính (nếu cần)…",
+        "submitBtn": "Gửi yêu cầu rút tiền",
+        "successToast": "Đã gửi yêu cầu rút tiền thành công.",
+        "bankRequiredHint": "Cần khai báo tài khoản ngân hàng và có số dư khả dụng lớn hơn 0 đ để rút tiền.",
+        "invalidAmountError": "Vui lòng nhập số tiền rút tối thiểu 1.000 đ và không vượt quá số dư khả dụng."
       },
       "transactions": {
         "title": "Biến động số dư",

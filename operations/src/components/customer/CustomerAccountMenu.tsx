@@ -24,11 +24,11 @@ export function CustomerAccountMenu({name}: { name: string }) {
             <Button
                 ref={trigger}
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 className={cn(
-                    'h-auto gap-2.5 border-border bg-card px-2.5 py-1.5 text-left font-normal hover:bg-slate-50',
-                    open && 'border-primary/40 bg-slate-50',
+                    'h-auto gap-2.5 border-0 bg-transparent px-2 py-1 text-left font-normal hover:bg-slate-100',
+                    open && 'bg-slate-100',
                 )}
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -38,8 +38,8 @@ export function CustomerAccountMenu({name}: { name: string }) {
             >
                 <Avatar name={name} avatarUrl={user?.avatarUrl}/>
                 <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-                    <strong className="max-w-[150px] truncate text-xs font-bold text-slate-900">{name}</strong>
-                    <small className="truncate text-[11px] font-medium text-slate-500">{displayLabel(user?.role)}</small>
+                    <strong className="max-w-[9.375rem] truncate text-xs font-bold text-slate-900">{name}</strong>
+                    <small className="truncate text-[0.6875rem] font-medium text-slate-500">{displayLabel(user?.role)}</small>
                 </span>
                 <ChevronDown size={15} className={cn('text-slate-400 transition-transform', open && 'rotate-180')} aria-hidden="true"/>
             </Button>

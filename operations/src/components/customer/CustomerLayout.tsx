@@ -6,7 +6,6 @@ import {Menu} from 'lucide-react';
 import {AssistantWidget} from '@/components/assistant/widget/AssistantWidget';
 import {CustomerAccountMenu} from '@/components/customer/CustomerAccountMenu';
 import {CustomerNavSidebar} from '@/components/customer/CustomerNavSidebar';
-import {DispatchHotline} from '@/components/customer/DispatchHotline';
 import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
 import {NotificationBell} from '@/components/notification/inbox/NotificationBell';
@@ -59,7 +58,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-dvh bg-background text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
                 href="#content"
             >
                 {t('common.skipToContent')}
@@ -86,7 +85,7 @@ export function AppShell({children}: { children: React.ReactNode }) {
                         >
                             <Menu size={18}/>
                         </Button>
-                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-500">
+                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-slate-500">
                             <span className="hidden xl:inline">UAV PAS</span>
                             <span className="hidden xl:inline">/</span>
                             <span className={activeNav ? 'hidden xl:inline' : 'truncate font-semibold text-primary'}>{t('shell.customerSection')}</span>
@@ -103,7 +102,6 @@ export function AppShell({children}: { children: React.ReactNode }) {
                     <div className="flex shrink-0 items-center gap-2 xl:gap-3">
                         <HeaderSearch items={searchItems}/>
                         <PortalSwitcher currentPortal="customer"/>
-                        <DispatchHotline variant="topbar"/>
                         <NotificationBell viewAllHref="/customer/notifications"/>
                         <LanguageSwitcher variant="compact" className="hidden sm:inline-flex"/>
                         <CustomerAccountMenu name={name}/>

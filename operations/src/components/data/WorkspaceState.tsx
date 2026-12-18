@@ -13,11 +13,11 @@ export function EmptyState({title, detail, action}: {
 }) {
     const {t} = useI18n();
     return (
-        <div className="flex flex-col items-center justify-center gap-2 py-12 px-4 text-center text-slate-500">
-            <Database size={26} className="text-slate-400"/>
-            <h3 className="text-sm font-bold text-slate-800">{title ?? t('opsShared.state.empty')}</h3>
-            {detail && <p className="max-w-md text-xs text-slate-500">{detail}</p>}
-            {action && <div className="mt-2">{action}</div>}
+        <div className="flex flex-col items-center justify-center gap-[0.5rem] rounded-panel border border-dashed border-border bg-card/60 px-[1.25rem] py-[2rem] text-center text-muted">
+            <Database size={22} className="text-slate-400"/>
+            <h3 className="m-0 text-[0.875rem] font-semibold text-foreground">{title ?? t('opsShared.state.empty')}</h3>
+            {detail && <p className="m-0 max-w-[26rem] text-[0.75rem] text-muted">{detail}</p>}
+            {action && <div className="mt-[0.375rem]">{action}</div>}
         </div>
     );
 }

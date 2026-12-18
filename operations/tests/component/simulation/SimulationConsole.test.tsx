@@ -47,7 +47,12 @@ vi.mock('@/lib/realtime-ws', () => ({
 }));
 
 vi.mock('next/dynamic', () => ({
-    default: () => {
+    default: (loader: () => unknown) => {
+        if (String(loader).includes('UavModelViewer')) {
+            return function MockUavModelViewer() {
+                return <div data-testid="uav-3d-viewer"/>;
+            };
+        }
         function MockSimulationMap({onPick}: { onPick: (p: LatLng) => void }) {
             return (
                 <div data-testid="sim-map">
@@ -151,8 +156,7 @@ describe('components/simulation/SimulationConsole', () => {
 
         renderConsole();
 
-        await waitFor(() => expect(screen.getByText('simulation.title')).toBeTruthy());
-        expect(screen.getByText('simulation.history.empty')).toBeTruthy();
+        await waitFor(() => expect(screen.getByText('simulation.history.empty')).toBeTruthy());
 
         // Start button disabled until a route exists
         const startBtn = screen.getByRole('button', {name: 'simulation.start'}) as HTMLButtonElement;
@@ -227,10 +231,10 @@ describe('components/simulation/SimulationConsole', () => {
         await waitFor(() => expect(screen.getByText('Takeoff complete')).toBeTruthy());
         expect(screen.getByText('All waypoints reached')).toBeTruthy();
 
-        // Failsafe banner buttons: Hold (PAUSE), RTH, LAND
-        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.simulation.failsafeHold'}));
-        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.simulation.failsafeRth'}));
-        fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.simulation.failsafeLand'}));
+        // HUD flight command buttons: PAUSE, RTH, LAND
+        fireEvent.click(screen.getByRole('button', {name: 'simulation.pause'}));
+        fireEvent.click(screen.getByRole('button', {name: 'simulation.rth'}));
+        fireEvent.click(screen.getByRole('button', {name: 'simulation.land'}));
 
         await waitFor(() => expect(commands).toHaveLength(3));
         expect(commands.map(c => (c as { command: string }).command)).toEqual(['PAUSE', 'RETURN_TO_HOME', 'LAND']);

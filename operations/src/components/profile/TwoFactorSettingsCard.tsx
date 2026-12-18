@@ -8,7 +8,7 @@ import {toast} from '@/providers/ToastContext';
 import {useDisableTwoFactor, useEnableTwoFactor, useTwoFactorSetup, useTwoFactorStatus} from '@/hooks/useProfile';
 import {canSubmitDisableTwoFactor, toEnableTwoFactorPayload} from '@/forms/auth-form';
 import type {TwoFactorMethod, TwoFactorSetupResponse} from '@/types/auth.types';
-import {Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FormField, Input} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input} from '@/components/ui';
 import {cn} from '@/lib/utils';
 import {TwoFactorSetupWizard} from '@/components/profile/TwoFactorSetupWizard';
 
@@ -83,30 +83,30 @@ export function TwoFactorSettingsCard() {
             title: 'Google Authenticator (TOTP)',
             subtitle: 'Mã đổi mỗi 30 giây trên điện thoại',
             icon: Smartphone,
-            iconClass: 'text-uav-blue',
+            iconClass: 'text-slate-700',
         },
     ];
 
     return (
         <Card aria-labelledby="two-factor-title">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                    <ShieldCheck size={17} className="text-primary" aria-hidden="true"/>
-                    <CardTitle id="two-factor-title" className="m-0 text-[15px] font-bold text-slate-900">
+                    <ShieldCheck size={16} className="text-primary" aria-hidden="true"/>
+                    <CardTitle id="two-factor-title" className="m-0">
                         Bảo mật 2 lớp (2FA)
                     </CardTitle>
                 </div>
                 {status && (
                     <Badge
-                        variant={status.enabled ? 'secondary' : 'default'}
-                        className={cn('font-mono', status.enabled && 'border border-uav-blue/25 bg-uav-blue-light text-uav-blue')}
+                        variant={status.enabled ? 'primary' : 'default'}
+                        className={cn('font-mono', status.enabled && 'border border-slate-900 bg-slate-900 text-white')}
                     >
                         {status.enabled ? `ĐANG BẬT · ${status.method}` : 'CHƯA BẬT'}
                     </Badge>
                 )}
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-col gap-4">
                 {statusQuery.isPending ? (
                     <div role="status" aria-label={t('common.loading')} className="animate-pulse space-y-3">
                         <span className="sr-only">{t('common.loading')}</span>
@@ -118,10 +118,6 @@ export function TwoFactorSettingsCard() {
                     </div>
                 ) : (
                     <>
-                        <CardDescription className="m-0 text-xs text-slate-500">
-                            Mã 6 chữ số qua email hoặc ứng dụng khi đăng nhập.
-                        </CardDescription>
-
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {methodOptions.map(({method, title, subtitle, icon: Icon, iconClass}) => (
                                 <Button
@@ -132,21 +128,21 @@ export function TwoFactorSettingsCard() {
                                     className={cn(
                                         'h-auto w-full items-start justify-start gap-3 p-3.5 text-left font-normal',
                                         selectedMethod === method
-                                            ? 'border-primary bg-uav-red-light/50 hover:bg-uav-red-light/60'
-                                            : 'border-slate-200 bg-slate-50/60 hover:border-slate-300',
+                                            ? 'border-foreground bg-[#fafafa] hover:bg-[#fafafa]'
+                                            : 'border-border bg-card hover:border-foreground/30 hover:bg-[#fafafa]',
                                     )}
                                 >
                                     <Icon size={18} className={cn('mt-0.5 shrink-0', iconClass)}/>
                                     <div>
                                         <div className="text-xs font-bold text-slate-900">{title}</div>
-                                        <div className="mt-0.5 text-[11px] text-slate-500">{subtitle}</div>
+                                        <div className="mt-0.5 text-[0.6875rem] text-slate-500">{subtitle}</div>
                                     </div>
                                 </Button>
                             ))}
                         </div>
 
                         {!setupState && (
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
                                 <Button
                                     type="button"
                                     size="sm"
@@ -201,7 +197,7 @@ export function TwoFactorSettingsCard() {
                                 >
                                     <FormField id="two-factor-disable-password" label="Nhập mật khẩu hiện tại để tắt 2FA:" required>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <div className="min-w-[200px] flex-1">
+                                            <div className="min-w-[12.5rem] flex-1">
                                                 <Input
                                                     id="two-factor-disable-password"
                                                     type="password"
@@ -211,14 +207,14 @@ export function TwoFactorSettingsCard() {
                                                     value={disablePassword}
                                                     onChange={e => setDisablePassword(e.target.value)}
                                                     placeholder="Mật khẩu tài khoản"
-                                                    className="h-9 bg-white px-3 text-xs"
+                                                    className="h-9 bg-card px-3 text-xs"
                                                 />
                                             </div>
                                             <Button
                                                 type="button"
                                                 size="sm"
                                                 variant="outline"
-                                                className="bg-white text-xs"
+                                                className="bg-card text-xs"
                                                 onClick={() => { setShowDisableConfirm(false); setDisablePassword(''); }}
                                             >
                                                 Giữ 2FA

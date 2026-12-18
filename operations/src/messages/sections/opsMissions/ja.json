@@ -95,15 +95,15 @@
       "resources": {
         "station": "ステーション",
         "uav": "UAV",
-        "operator": "オペレーター",
+        "operator": "操縦エンジニア",
         "equipment": "機材",
         "stationPlaceholder": "ステーションを選択",
         "uavPlaceholder": "UAVを選択",
-        "operatorPlaceholder": "オペレーターを選択",
+        "operatorPlaceholder": "操縦エンジニアを選択",
         "equipmentPlaceholder": "機材を選択",
         "assignStation": "ステーションを割り当て",
         "assignUav": "UAVを割り当て",
-        "assignOperator": "オペレーターを割り当て",
+        "assignOperator": "操縦エンジニアを割り当て",
         "reserveEquipment": "機材を確保",
         "assign": "割り当て",
         "reserve": "確保",
@@ -111,7 +111,17 @@
         "quantity": "確保数量",
         "available": "利用可能: {count}",
         "selectEquipmentFirst": "先に機材を選択してください。",
+        "noEquipmentAction": "在庫で機材を作成",
+        "noOperatorAction": "操縦エンジニアを追加",
         "title": "リソース配置"
+      },
+      "steps": {
+        "navLabel": "ミッション手順",
+        "overview": "概要・飛行エリア",
+        "dispatch": "配車・飛行前確認",
+        "execution": "実施・引渡し",
+        "prev": "戻る",
+        "next": "次へ"
       },
       "facts": {
         "type": "ミッション種別",
@@ -134,8 +144,8 @@
         "forceFail": "強制終了"
       },
       "awaitingAcceptance": {
-        "title": "オペレーターの受諾待ち",
-        "body": "担当者がリソースを確認して受諾する必要があります。"
+        "title": "エンジニアの受諾待ち",
+        "body": "担当エンジニアがリソースを確認して受諾する必要があります。"
       },
       "complete": {
         "evidenceCount": "結果ファイル {count} 件。1件以上必要です。",

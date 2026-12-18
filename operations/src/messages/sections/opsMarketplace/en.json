@@ -1,8 +1,6 @@
 {
   "opsMarketplace": {
     "common": {
-      "illustrationBadge": "illustrative",
-      "illustrativeFooterNote": "Prices and transactions on this platform are illustrative for academic demonstration.",
       "fabMenuLabel": "Assistant & Support",
       "fabAiAssistant": "AI Assistant",
       "fabLiveSupport": "Customer Inbox",
@@ -11,12 +9,13 @@
       "save": "Save",
       "cancel": "Cancel",
       "delete": "Delete",
+      "deleteConfirm": "Delete this item? This cannot be undone.",
       "edit": "Edit",
       "create": "Create",
       "back": "Back",
       "next": "Next",
       "requiredOnboardingTitle": "Fleet partner profile not registered",
-      "requiredOnboardingDesc": "Complete the 3-step partner registration to declare UAVs, create services, and receive orders.",
+      "requiredOnboardingDesc": "Complete the 3 partner profile sections and submit for verification, then declare UAVs, create services, and receive orders.",
       "goToOnboarding": "Register partner"
     },
     "studio": {
@@ -39,11 +38,13 @@
     },
     "onboarding": {
       "title": "Fleet Partner Registration",
-      "subtitle": "Complete 3 steps to receive flight orders from UAV PAS.",
+      "subtitle": "Complete 3 steps: partner information, documents, then submit for review to receive flight orders from UAV PAS.",
       "steps": {
-        "profile": "1. Profile",
-        "documents": "2. Documents",
-        "area": "3. Service Area"
+        "profile": "Partner information",
+        "documents": "Documents",
+        "review": "Review & submit",
+        "prefix": "Step {n}",
+        "navLabel": "Partner registration steps"
       },
       "statusCard": {
         "pendingTitle": "Application pending administrator review",
@@ -53,34 +54,10 @@
         "rejectedTitle": "Application requires additional details",
         "suspendedTitle": "Partner account temporarily suspended",
         "suspendedDesc": "Published listings are paused pending permit or compliance review. Check the note below and contact support.",
-        "draftTitle": "Complete 3 steps to submit for partner review",
+        "draftTitle": "Complete 3 steps to submit your profile",
         "reviewNote": "Reviewer note: {note}",
         "rating": "Rating",
         "completed": "Completed"
-      },
-      "progress": {
-        "title": "Partner verification progress (5 steps)",
-        "nextStepLabel": "Next action:",
-        "nextDraft": "Complete your fleet profile, upload mandatory documents, and submit for review on Step 3.",
-        "nextPending": "Administrators are reviewing your submitted documents. You may still upload updates if needed.",
-        "nextVerified": "Your account is verified with payout wallet active. You can register UAVs, publish services, and accept orders.",
-        "nextRejected": "Review the feedback below, update flagged or missing documents, and re-submit for review.",
-        "nextSuspended": "Review the suspension reason and upload renewed permits or insurance to request reactivation.",
-        "step1": "1. Create profile",
-        "step2": "2. Upload docs",
-        "step3": "3. Admin review",
-        "step4": "4. Verify & wallet",
-        "step5": "5. Ready for orders",
-        "requiredSummary": "Mandatory docs: {uploaded}/{total}"
-      },
-      "checklist": {
-        "title": "Required document checklist ({uploaded}/{total} mandatory)",
-        "subtitle": "Click any missing document to pre-select it in the upload form below.",
-        "required": "Required",
-        "conditional": "Conditional",
-        "missing": "Missing",
-        "uploadNow": "Select to upload",
-        "reviewerFeedback": "Reviewer feedback: {note}"
       },
       "fields": {
         "displayName": "Fleet / Organization Name",
@@ -101,17 +78,56 @@
         "bankAccountHolder": "Account Holder"
       },
       "documents": {
-        "title": "Verification Documents",
-        "subtitle": "Attach business registration, operator certificates, and airframe serial documents.",
-        "type": "Document Type",
-        "docTitle": "Document Title",
-        "docTitlePlaceholder": "e.g. Class A UAV Operator Certificate",
-        "docNumber": "Reference No.",
-        "fileUrl": "Evidence File URL",
-        "add": "Add Document",
-        "empty": "No documents attached yet. Save step 1 first, then add documents here.",
-        "saveFirstHint": "Click Next on Step 1 to initialize your profile before attaching documents.",
-        "uploadNeedsProfileHint": "Save your profile in step 1 first",
+        "title": "Required documents",
+        "subtitle": "Take a clear photo (JPG, PNG, WebP) or choose a PDF, up to 25 MB per file. Each document is saved as soon as it is uploaded.",
+        "doneCount": "Submitted {done}/{total}",
+        "uploadNeedsProfileHint": "Save your partner information in Step 1 before uploading documents.",
+        "required": "Required",
+        "optional": "Optional",
+        "optionalSection": "Other documents (optional)",
+        "uploadImage": "Upload photo",
+        "uploadPdf": "Choose PDF",
+        "uploadImageAria": "Upload photo – {label}",
+        "uploadPdfAria": "Choose PDF – {label}",
+        "imageInputAria": "Photo {label}",
+        "pdfInputAria": "PDF file {label}",
+        "resubmit": "Resubmit:",
+        "numberPlaceholder": "Number (optional)",
+        "numberAria": "Number of {label}",
+        "rejectedReason": "Rejection reason: {note}",
+        "view": "View",
+        "viewAria": "View {title}",
+        "deleteAria": "Delete {title}",
+        "deleteConfirm": "Delete file \"{title}\"? This cannot be undone.",
+        "col": {
+          "type": "Document",
+          "files": "Uploaded files",
+          "status": "Status",
+          "actions": "Upload"
+        },
+        "typeStatus": {
+          "MISSING": "Not submitted",
+          "PENDING": "Pending review",
+          "APPROVED": "Approved",
+          "REJECTED": "Rejected"
+        },
+        "status": {
+          "PENDING": "Pending review",
+          "APPROVED": "Approved",
+          "REJECTED": "Rejected"
+        },
+        "phase": {
+          "UPLOADING": "Uploading file…",
+          "SAVING": "Saving document…"
+        },
+        "errors": {
+          "imageType": "Photos must be JPG, PNG or WebP. For PDF files, use \"Choose PDF\".",
+          "pdfType": "The file must be a PDF. For photos, use \"Upload photo\".",
+          "imageSize": "The photo exceeds 25 MB. Please retake or compress it before uploading.",
+          "pdfSize": "The PDF exceeds 25 MB. Please compress it before uploading.",
+          "uploadFailed": "Could not upload the document. Please try again.",
+          "openFailed": "Could not open the document. Please try again."
+        },
         "types": {
           "BUSINESS_LICENSE": "Business Registration",
           "IDENTITY_CARD": "Representative ID Card",
@@ -121,48 +137,34 @@
           "INSURANCE_POLICY": "Liability Insurance",
           "PLATFORM_FEE_AGREEMENT": "Settlement Fee Schedule",
           "TAX_SETTLEMENT_DOSSIER": "Tax & Bank Dossier"
-        },
-        "status": {
-          "PENDING": "Pending",
-          "APPROVED": "Approved",
-          "REJECTED": "Rejected"
         }
       },
       "actions": {
         "saveDraft": "Save draft",
         "saveAndNext": "Save & continue",
-        "submitReview": "Submit for review",
         "submitting": "Submitting…",
         "savedDraft": "Partner profile draft saved.",
-        "submitted": "Partner profile submitted for review!",
-        "errorMissing": "Please enter Fleet Name and Primary Province.",
-        "errorUrl": "Evidence URL must start with http:// or https://."
+        "errorMissing": "Please enter the team / company name.",
+        "errorTaxIdRequired": "Please enter the Tax ID / national ID in Step 1 before submitting for review.",
+        "errorBankRequired": "Please enter the Bank Name, Account Number, and Account Holder in Step 1 before submitting for review.",
+        "errorUrl": "Evidence URL must start with http:// or https://.",
+        "saveFailed": "Could not save the partner profile. Please try again."
       },
-      "workflow": {
-        "title": "Partner Verification Workflow & Required Documents (4 Steps)",
-        "subtitle": "See your exact verification stage and check which documents are uploaded or still missing.",
-        "currentBadge": "Current step",
-        "doneBadge": "Done",
-        "blockedBadge": "Action needed",
-        "encryptionHint": "Identity details, bank payout fields, and uploaded documents are protected with AES-256-GCM encryption at rest.",
-        "steps": {
-          "s1Title": "Step 1 · Profile & Documents",
-          "s1Desc": "Complete fleet profile, service area, and attach legal & flight documents.",
-          "s2Title": "Step 2 · Submit for Review",
-          "s2Desc": "Click Submit for review on Step 3 to send your dossier to administrators.",
-          "s3Title": "Step 3 · Admin Verification",
-          "s3Desc": "Administrators inspect reference numbers, flight credentials, and source files.",
-          "s4Title": "Step 4 · Activation / Revision",
-          "s4Desc": "Approved teams unlock order dispatch; revisions include clear reviewer notes."
-        },
-        "checklistTitle": "Required & Recommended Documents ({done}/{total} core items)",
-        "requiredTag": "Required",
-        "recommendedTag": "Recommended",
-        "uploadedTag": "Uploaded ({count})",
-        "missingTag": "Missing",
-        "uploadNow": "Add now",
-        "approvedLockedHint": "Approved documents are locked and cannot be deleted",
-        "reviewerNoteLabel": "Reviewer note: {note}"
+      "areaTitle": "Service area & payout account",
+      "review": {
+        "title": "Review your profile",
+        "edit": "Edit information",
+        "requiredDocs": "Required documents",
+        "ready": "Your profile is ready to submit for review.",
+        "missingTitle": "Still missing:",
+        "missingTaxId": "Tax ID / national ID (Step 1)",
+        "rejectedSuffix": " (rejected, please resubmit)",
+        "fixDocs": "Add documents",
+        "notEntered": "Not entered",
+        "submit": "Submit for review",
+        "awaitingTitle": "Waiting for admin review",
+        "awaitingDesc": "You will be notified when your documents are approved or need changes. Meanwhile you can still add documents in Step 2.",
+        "verified": "Your profile is verified. You can publish services and receive orders."
       }
     },
     "fleet": {
@@ -193,7 +195,13 @@
         "status": "Status",
         "setReady": "Ready",
         "setFlying": "Flying",
-        "setMaintenance": "Maintenance"
+        "setMaintenance": "Maintenance",
+        "col": {
+          "modelSerial": "UAV Model / Serial",
+          "manufacturer": "Manufacturer",
+          "status": "Status",
+          "actions": "Actions"
+        }
       },
       "pilots": {
         "title": "Control Engineers",
@@ -206,12 +214,20 @@
         "email": "Account Email",
         "licenseNumber": "Certificate No.",
         "licensePlaceholder": "e.g. VN-PILOT-01",
+        "licenseRequired": "Please enter the pilot's flight certificate number.",
         "specialization": "Specialization",
         "specializationPlaceholder": "e.g. LiDAR Survey, Aerial Media",
         "assignedUav": "Assigned UAV",
         "noUav": "Unassigned",
         "status": "Status",
-        "missionsDone": "{count} flights"
+        "missionsDone": "{count} flights",
+        "col": {
+          "engineer": "Engineer & Contact",
+          "certSpec": "Certificate & Specialty",
+          "assignedUav": "Assigned UAV",
+          "status": "Status",
+          "actions": "Actions"
+        }
       }
     },
     "listings": {
@@ -220,9 +236,15 @@
       "templatesTitle": "Quick Create from UAV PAS Templates",
       "templatesEmpty": "No service templates available.",
       "useTemplate": "Use template",
+      "fromTemplateToggle": "From template",
       "customCreate": "Custom service",
       "myListingsTitle": "My Service Listings",
-      "empty": "No service listings yet. Pick a template above to create one in a single step.",
+      "empty": "No service listings yet. Create a custom service or pick a standard template to begin.",
+      "equipmentLabel": "Equipment:",
+      "depositLabel": "Deposit",
+      "validationTitle": "Please enter a service title before saving.",
+      "validationProvince": "Please select a service province / city.",
+      "validationPrice": "Minimum listed unit price is 50,000 VND.",
       "status": {
         "DRAFT": "Draft",
         "PENDING_REVIEW": "Pending review",
@@ -243,17 +265,36 @@
       },
       "fields": {
         "title": "Service Title",
+        "titlePlaceholder": "e.g. Industrial park 2D/3D UAV mapping",
         "summary": "Short Summary",
+        "summaryLabel": "Short summary shown on the service card",
+        "summaryPlaceholder": "e.g. High-resolution orthophoto capture delivered within 24h",
+        "description": "Scope & operational requirements",
+        "descriptionPlaceholder": "Describe survey workflow, flight safety standards, weather limits, and acceptance terms…",
         "listingType": "Service Type",
+        "missionType": "Standard Mission Category",
         "pricingModel": "Pricing Unit",
         "basePriceVnd": "Unit Price (VND)",
         "minBookingUnits": "Min Units",
+        "securityDepositVnd": "Security Deposit (VND)",
         "province": "Primary Province",
         "serviceRadiusKm": "Radius (km)",
+        "onSiteHours": "Deployment time (hours)",
         "equipmentSpecs": "Equipment Specs",
+        "equipmentPlaceholder": "e.g. DJI Matrice 350 + optical sensor",
         "deliverablesSummary": "Deliverables",
+        "deliverablesPlaceholder": "e.g. GeoTIFF imagery, DSM elevation map, PDF report",
         "deliveryHours": "Turnaround (hours)",
-        "coverImageUrl": "Cover Image URL"
+        "coverImageUrl": "Service Cover Image",
+        "chooseCover": "Choose image from device",
+        "changeCover": "Change image",
+        "removeCover": "Remove image",
+        "uploadingCover": "Uploading image…",
+        "coverHint": "JPG, PNG or WebP",
+        "coverPreview": "Service cover preview shown on the catalog",
+        "coverPreviewAlt": "Service cover image",
+        "coverInvalidType": "Only JPG, PNG, or WebP images are supported.",
+        "coverUploadFailed": "Could not upload cover image. Please try again."
       },
       "actions": {
         "createFromTemplate": "Create from template & submit",
@@ -264,8 +305,19 @@
         "edit": "Edit",
         "delete": "Delete",
         "bookings": "{count} orders",
-        "moderationNote": "Review note: {note}"
-      }
+        "moderationNote": "Review note: {note}",
+        "viewPublic": "View on Website"
+      },
+      "col": {
+        "product": "Product / Service",
+        "area": "Area",
+        "price": "Price",
+        "channel": "Visibility",
+        "actions": "Actions"
+      },
+      "channelLive": "Web & App",
+      "searchPlaceholder": "Search products, services, area…",
+      "allStatuses": "Status: All"
     },
     "orders": {
       "title": "Assigned Orders",
@@ -277,6 +329,14 @@
         "DELIVERED": "Delivered"
       },
       "empty": "No orders in this tab.",
+      "col": {
+        "orderService": "Order & Service",
+        "scheduleArea": "Schedule & Area",
+        "valueAssignment": "Value / Assignment",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "manage": "Manage order",
       "sourcePlatformFleet": "Fleet partner: {name}",
       "sourcePlatformPending": "Awaiting fleet dispatch",
       "sourceInternal": "Managed fleet",
@@ -290,7 +350,7 @@
         "code": "Order #{code}",
         "schedule": "Schedule",
         "location": "Location",
-        "price": "Illustrative Value",
+        "price": "Order value",
         "assignedUav": "Assigned UAV",
         "assignedPilot": "Control Engineer",
         "unassigned": "Unassigned",
@@ -308,7 +368,10 @@
         "handoverPlaceholder": "Describe survey results and attached deliverable files…",
         "equipmentCondition": "Post-flight Equipment Condition",
         "equipmentConditionDefault": "Nominal after flight",
-        "completeOrder": "Complete & Deliver"
+        "completeOrder": "Complete & Deliver",
+        "handoverNoteRequired": "Please enter the handover note before completing the order.",
+        "ownerPilot": "Fleet owner",
+        "ownerPilotHint": "Leave empty: the fleet owner flies this order"
       }
     },
     "simulation": {
@@ -326,7 +389,7 @@
     "wallet": {
       "title": "Settlement Wallet & Revenue",
       "subtitle": "Read-only settlement balances and payout records for your fleet.",
-      "readOnlyNotice": "Display only — All balances, revenue figures, and payout records shown below are illustrative.",
+      "readOnlyNotice": "View only — balances, revenue and payouts are compiled from order reconciliation.",
       "cards": {
         "available": "Available Balance",
         "escrowHeld": "Escrow Held",
@@ -337,6 +400,21 @@
         "title": "Settlement Bank Account",
         "empty": "No settlement bank account configured.",
         "updateLink": "Update in Partner Profile"
+      },
+      "withdraw": {
+        "openBtn": "Request payout",
+        "title": "Request payout",
+        "availableLabel": "Available balance",
+        "amountLabel": "Withdrawal amount (VND)",
+        "amountPlaceholder": "Enter amount to withdraw",
+        "presetHalf": "50%",
+        "presetMax": "Max",
+        "noteLabel": "Note",
+        "notePlaceholder": "Note for the finance team (if needed)…",
+        "submitBtn": "Submit payout request",
+        "successToast": "Payout request submitted.",
+        "bankRequiredHint": "Configure a bank account and have an available balance above 0 VND to request a payout.",
+        "invalidAmountError": "Enter an amount of at least 1,000 VND and within your available balance."
       },
       "transactions": {
         "title": "Ledger Entries",

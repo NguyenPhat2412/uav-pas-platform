@@ -1,7 +1,7 @@
 'use client';
 
 import {useMemo, useState} from 'react';
-import {Eye, Plus, RefreshCw} from 'lucide-react';
+import {Eye, Plus} from 'lucide-react';
 import {Button} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {
@@ -76,7 +76,7 @@ export function TrainingAcademyWorkspace({
         emptyTrainingDocumentDraft(defaultPortal),
     );
 
-    const {data, isLoading, isFetching, refetch} = useTrainingOverview(activePortal);
+    const {data, isLoading} = useTrainingOverview(activePortal);
     const allDocuments = useMemo(() => data?.documents ?? [], [data?.documents]);
 
     const filteredDocuments = useMemo(() => {
@@ -110,8 +110,6 @@ export function TrainingAcademyWorkspace({
             setSelectedDocCode(saved.code);
         },
     });
-
-    const portalInfo = PORTAL_META[activePortal];
 
     const availableCategories = useMemo(() => {
         const set = new Set<string>();
@@ -178,48 +176,39 @@ export function TrainingAcademyWorkspace({
 
     const docFieldErrors = trainingDocumentFieldErrors(saveDocumentMutation.error);
 
+    const manageActions = manage ? (
+        <>
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className={`h-9 w-9 border-0 p-0 ${
+                    learnerPreview
+                        ? 'bg-slate-900/[0.08] text-foreground hover:bg-slate-900/[0.12]'
+                        : 'bg-transparent text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground'
+                }`}
+                onClick={() => setLearnerPreview(value => !value)}
+                aria-pressed={learnerPreview}
+                aria-label={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
+                title={learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
+            >
+                <Eye className="h-4 w-4" aria-hidden="true" />
+            </Button>
+
+            <Button type="button" variant="primary" size="sm" className="h-9" onClick={openCreateModal}>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Thêm tài liệu
+            </Button>
+        </>
+    ) : null;
+
     return (
-        <div className="divide-y divide-border bg-card">
-            {/* 1. HEADER */}
-            <div className="flex flex-col justify-between gap-3 bg-card px-5 py-4 lg:flex-row lg:items-center">
-                <div className="space-y-1">
-                    <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                        {manage ? `Tài liệu đào tạo cho ${portalInfo.audience}` : portalInfo.title}
-                    </h1>
-                    <p className="max-w-3xl text-sm text-muted">
-                        {manage
-                            ? `Thêm, sửa hoặc ẩn khóa học, tải tệp PDF và video đào tạo mà ${portalInfo.audience} thấy trong mục Đào tạo.`
-                            : portalInfo.subtitle}
-                    </p>
+        <div className="space-y-4 bg-transparent">
+            {manage && learnerPreview && (
+                <div className="flex flex-wrap items-center justify-end gap-2 bg-transparent">
+                    {manageActions}
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
-                        <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-                        Làm mới
-                    </Button>
-
-                    {manage && (
-                        <Button
-                            type="button"
-                            variant={learnerPreview ? 'secondary' : 'outline'}
-                            size="sm"
-                            onClick={() => setLearnerPreview(value => !value)}
-                            aria-pressed={learnerPreview}
-                        >
-                            <Eye className="h-3.5 w-3.5" />
-                            {learnerPreview ? 'Quản lý đào tạo' : 'Xem như học viên'}
-                        </Button>
-                    )}
-
-                    {manage && (
-                        <Button type="button" variant="primary" size="sm" onClick={openCreateModal}>
-                            <Plus className="h-3.5 w-3.5" />
-                            Thêm tài liệu
-                        </Button>
-                    )}
-                </div>
-            </div>
+            )}
 
             {manage && learnerPreview ? (
                 <TrainingCourseCatalog
@@ -247,6 +236,7 @@ export function TrainingAcademyWorkspace({
                         searchQuery={searchQuery}
                         onSearchChange={setSearchQuery}
                         getCategoryLabel={getCategoryLabel}
+                        actions={manageActions}
                     />
 
                     <TrainingDocumentMasterDetail

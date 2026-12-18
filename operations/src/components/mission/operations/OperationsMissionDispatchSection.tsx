@@ -1,6 +1,7 @@
 'use client';
 
 import {useState} from 'react';
+import Link from 'next/link';
 import {ResourceRedispatch} from '@/components/mission/ResourceRedispatch';
 import {OperationsMissionUavRedispatchSection} from '@/components/mission/operations/OperationsMissionUavRedispatchSection';
 import {Button, Card, CardContent, CardHeader, CardTitle, FormField, Input, Select} from '@/components/ui';
@@ -99,12 +100,12 @@ export function OperationsMissionDispatchSection({
         <>
             {resources.some(r => controls[r.key]) && (
                 <Card className="min-w-0">
-                    <CardHeader className="px-5 py-4 md:px-6 md:py-5">
-                        <CardTitle className="text-lg font-bold text-foreground">
+                    <CardHeader>
+                        <CardTitle>
                             {t('opsMissions.detail.resources.title')}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 md:p-6">
+                    <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {resources
                             .filter(r => controls[r.key])
                             .map(r => (
@@ -145,27 +146,44 @@ export function OperationsMissionDispatchSection({
                                             </Button>
                                         </div>
                                     </FormField>
+                                    {r.key === 'operator' && r.options.length === 0 && (
+                                        <Link
+                                            href="/operations/provider/pilots"
+                                            className="w-fit text-xs font-semibold text-primary hover:underline"
+                                        >
+                                            + {t('opsMissions.detail.resources.noOperatorAction')}
+                                        </Link>
+                                    )}
                                     {r.key === 'equipment' && (
-                                        <Input
-                                            id="resource-equipment-quantity"
-                                            type="number"
-                                            inputMode="numeric"
-                                            step={1}
-                                            required
-                                            label={t('opsMissions.detail.resources.quantity')}
-                                            aria-label={t('opsMissions.detail.resources.quantity')}
-                                            helperText={
-                                                selectedEquipment
-                                                    ? t('opsMissions.detail.resources.available', {
-                                                          count: selectedEquipment.availableQuantity,
-                                                      })
-                                                    : t('opsMissions.detail.resources.selectEquipmentFirst')
-                                            }
-                                            disabled={disabled || !selectedEquipment}
-                                            value={quantity}
-                                            onChange={e => setQuantity(e.target.value)}
-                                            className="h-11 text-sm"
-                                        />
+                                        r.options.length === 0 ? (
+                                            <Link
+                                                href="/operations/inventory"
+                                                className="w-fit text-xs font-semibold text-primary hover:underline"
+                                            >
+                                                + {t('opsMissions.detail.resources.noEquipmentAction')}
+                                            </Link>
+                                        ) : (
+                                            <Input
+                                                id="resource-equipment-quantity"
+                                                type="number"
+                                                inputMode="numeric"
+                                                step={1}
+                                                required
+                                                label={t('opsMissions.detail.resources.quantity')}
+                                                aria-label={t('opsMissions.detail.resources.quantity')}
+                                                helperText={
+                                                    selectedEquipment
+                                                        ? t('opsMissions.detail.resources.available', {
+                                                              count: selectedEquipment.availableQuantity,
+                                                          })
+                                                        : t('opsMissions.detail.resources.selectEquipmentFirst')
+                                                }
+                                                disabled={disabled || !selectedEquipment}
+                                                value={quantity}
+                                                onChange={e => setQuantity(e.target.value)}
+                                                className="h-11 text-sm"
+                                            />
+                                        )
                                     )}
                                 </div>
                             ))}

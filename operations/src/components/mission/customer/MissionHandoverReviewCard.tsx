@@ -7,7 +7,6 @@ import {
     Button,
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
     FormField,
@@ -47,7 +46,7 @@ function StarSelector({
                             aria-label={`${label}: ${score}/5`}
                             disabled={disabled}
                             onClick={() => onChange?.(score)}
-                            className="h-8 w-8 bg-white p-0 hover:bg-amber-50 disabled:cursor-default disabled:opacity-100"
+                            className="h-8 w-8 bg-card p-0 hover:bg-amber-50 disabled:cursor-default disabled:opacity-100"
                         >
                             <Star
                                 size={16}
@@ -109,8 +108,8 @@ export function MissionHandoverReviewCard({
     if (readOnly) {
         return (
             <Card className="min-w-0">
-                <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 px-5 py-4">
-                    <CardTitle className="m-0 text-base font-bold text-foreground">
+                <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+                    <CardTitle className="m-0">
                         {t('capabilities.review.opsTitle')}
                     </CardTitle>
                     {review?.reviewed && (
@@ -124,7 +123,7 @@ export function MissionHandoverReviewCard({
                         />
                     )}
                 </CardHeader>
-                <CardContent className="grid gap-3 p-5">
+                <CardContent className="grid gap-3">
                     {!review?.reviewed ? (
                         <p className="m-0 text-sm text-muted">{t('capabilities.review.emptyOps')}</p>
                     ) : (
@@ -147,9 +146,9 @@ export function MissionHandoverReviewCard({
                                 />
                             </div>
                             {review.comment && (
-                                <Card variant="surface" className="bg-slate-50 px-3.5 py-2.5 text-sm text-foreground">
+                                <p className="m-0 rounded-control bg-[#fafafa] px-3.5 py-2.5 text-sm text-foreground">
                                     “{review.comment}”
-                                </Card>
+                                </p>
                             )}
                         </>
                     )}
@@ -185,14 +184,11 @@ export function MissionHandoverReviewCard({
 
     return (
         <Card role="region" aria-labelledby="handover-review-title" className="min-w-0">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 bg-slate-50/70 px-4 py-3 md:px-5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
                 <div>
-                    <CardTitle id="handover-review-title" className="m-0 text-sm font-bold text-slate-800">
+                    <CardTitle id="handover-review-title" className="m-0">
                         {t('capabilities.review.title')}
                     </CardTitle>
-                    <CardDescription className="m-0 mt-0.5 text-xs text-muted">
-                        {t('capabilities.review.subtitle')}
-                    </CardDescription>
                 </div>
                 <StatusBadge
                     status={isReviewedAccepted ? 'APPROVED' : 'PENDING'}
@@ -204,7 +200,7 @@ export function MissionHandoverReviewCard({
                 />
             </CardHeader>
 
-            <CardContent className="grid gap-4 p-4 md:p-5">
+            <CardContent className="grid gap-4">
                 {activeFeedback && (
                     <Alert
                         variant={activeFeedback.tone === 'error' ? 'error' : 'info'}

@@ -1,10 +1,47 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
-import {ExternalLink, FileCheck2, FileText, Image as ImageIcon, Loader2, Paperclip, Plus, Trash2, Upload, X} from 'lucide-react';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
-import {ProviderDocumentChecklist} from '@/components/marketplace/provider/ProviderVerificationStepper';
-import {DOCUMENT_TYPE_CODES} from '@/forms/marketplace-forms';
+import {useRef, useState} from 'react';
+import {
+    AlertCircle,
+    CheckCircle2,
+    ChevronDown,
+    CircleDashed,
+    Clock,
+    Eye,
+    FileCheck2,
+    FileText,
+    Image as ImageIcon,
+    Loader2,
+    MessageSquareWarning,
+    Trash2,
+} from 'lucide-react';
+import {
+    Button,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
+import {extractActionableError} from '@/forms/marketplace-forms';
+import {
+    docTypeStatus,
+    isImageDocument,
+    KYC_ACCEPT,
+    KYC_TYPES_WITH_NUMBER,
+    kycReadiness,
+    type KycFileKind,
+    type KycTypeStatus,
+    type KycUploadPhase,
+    optionalDocTypes,
+    requiredDocTypes,
+    safeHttpUrl,
+    uploadKycDocument,
+    validateKycFile,
+} from '@/forms/provider-kyc';
+import opsMarketplaceVi from '@/messages/sections/opsMarketplace/vi.json';
+import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {
     ProviderDocument,
@@ -14,32 +51,42 @@ import type {
     ProviderType,
 } from '@/types/marketplace.types';
 
-const INPUT_CLASS =
-    'h-11 w-full rounded-control border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-primary';
+/** Stored document title: always the Vietnamese type label, whatever the UI locale. */
+function documentTitleVi(code: ProviderDocumentType): string {
+    return opsMarketplaceVi.opsMarketplace.onboarding.documents.types[code] ?? code;
+}
+
+const STATUS_TONE: Record<KycTypeStatus, string> = {
+    MISSING: 'bg-slate-200/80 text-slate-600',
+    PENDING: 'bg-amber-100 text-amber-800',
+    APPROVED: 'bg-slate-900 text-white',
+    REJECTED: 'bg-rose-100 text-danger',
+};
+
+const ACTION_BUTTON_CLASS =
+    'inline-flex h-8 cursor-pointer items-center gap-1 rounded-control border border-border-input bg-card px-2.5 text-[0.75rem] font-semibold whitespace-nowrap text-foreground transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60';
 
 interface ProviderOnboardingDocumentsStepProps {
     profile: ProviderProfile | null;
     providerType: ProviderType;
-    docForm: ProviderDocumentInput;
-    isSaving: boolean;
     isDeleting: boolean;
-    onDocFormChange: (updater: (prev: ProviderDocumentInput) => ProviderDocumentInput) => void;
     onUploadFile: (file: File) => Promise<{mediaId: number}>;
     onDiscardUpload?: (mediaId: number) => Promise<void> | void;
     onGetDocumentDownloadUrl: (id: number) => Promise<{mediaId: number; url: string}>;
-    onAddDocument: (e: React.FormEvent) => Promise<boolean>;
+    onAddDocument: (input: ProviderDocumentInput) => Promise<unknown>;
     onDeleteDocument: (docId: number) => void;
     onBack: () => void;
     onNext: () => void;
 }
 
+/**
+ * Step 2 of the provider onboarding: one row per document type with status, upload actions
+ * (photo or PDF), optional document number, and the files already submitted for that type.
+ */
 export function ProviderOnboardingDocumentsStep({
     profile,
     providerType,
-    docForm,
-    isSaving,
     isDeleting,
-    onDocFormChange,
     onUploadFile,
     onDiscardUpload,
     onGetDocumentDownloadUrl,
@@ -49,105 +96,65 @@ export function ProviderOnboardingDocumentsStep({
     onNext,
 }: ProviderOnboardingDocumentsStepProps) {
     const {t} = useI18n();
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const previewUrlRef = useRef<string | undefined>(undefined);
-    const pendingMediaIdRef = useRef<number | null>(null);
-    const onDiscardUploadRef = useRef(onDiscardUpload);
-    const retriedThumbsRef = useRef<Set<number>>(new Set());
-    const [uploadingFile, setUploadingFile] = useState(false);
-    const [uploadErr, setUploadErr] = useState('');
+    const [numbers, setNumbers] = useState<Partial<Record<ProviderDocumentType, string>>>({});
+    const [phases, setPhases] = useState<Partial<Record<ProviderDocumentType, KycUploadPhase>>>({});
+    const [rowErrors, setRowErrors] = useState<Partial<Record<ProviderDocumentType, string>>>({});
     const [freshUrls, setFreshUrls] = useState<Record<number, string>>({});
-    const [uploadedFile, setUploadedFile] = useState<{
-        mediaId: number;
-        name: string;
-        previewUrl?: string;
-    } | null>(null);
+    const retriedThumbsRef = useRef<Set<number>>(new Set());
+    const inputsRef = useRef<Record<string, HTMLInputElement | null>>({});
 
-    useEffect(() => {
-        onDiscardUploadRef.current = onDiscardUpload;
-    }, [onDiscardUpload]);
+    const documents = profile?.documents ?? [];
+    const readiness = kycReadiness(providerType, documents);
+    const optional = optionalDocTypes(providerType);
+    const optionalHasDocs = optional.some(code => documents.some(d => d.documentType === code));
 
-    useEffect(() => {
-        previewUrlRef.current = uploadedFile?.previewUrl;
-    }, [uploadedFile?.previewUrl]);
+    const setRowError = (code: ProviderDocumentType, msg: string) =>
+        setRowErrors(prev => ({...prev, [code]: msg}));
 
-    useEffect(() => {
-        return () => {
-            if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-            if (pendingMediaIdRef.current != null) {
-                const orphanId = pendingMediaIdRef.current;
-                pendingMediaIdRef.current = null;
-                void Promise.resolve(onDiscardUploadRef.current?.(orphanId)).catch(() => undefined);
-            }
-        };
-    }, []);
-
-    const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFile = async (code: ProviderDocumentType, kind: KycFileKind, e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         e.target.value = '';
-        if (!file || !profile) return;
-        const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-        if (!allowed.includes(file.type) || file.size > 25_000_000) {
-            setUploadErr('Chỉ hỗ trợ ảnh JPG/PNG/WebP hoặc PDF tối đa 25 MB.');
+        if (!file || !profile || phases[code]) return;
+        const invalid = validateKycFile(file, kind);
+        if (invalid) {
+            setRowError(code, t(`opsMarketplace.onboarding.documents.errors.${kind === 'IMAGE' ? 'image' : 'pdf'}${invalid === 'TYPE' ? 'Type' : 'Size'}`));
             return;
         }
-        setUploadErr('');
-        setUploadingFile(true);
+        setRowError(code, '');
         try {
-            const {mediaId} = await onUploadFile(file);
-            if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
-            if (pendingMediaIdRef.current != null && pendingMediaIdRef.current !== mediaId) {
-                void Promise.resolve(onDiscardUpload?.(pendingMediaIdRef.current)).catch(() => undefined);
-            }
-            const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined;
-            pendingMediaIdRef.current = mediaId;
-            setUploadedFile({mediaId, name: file.name, previewUrl});
-            onDocFormChange(s => ({
-                ...s,
-                title: s.title.trim() ? s.title : file.name.replace(/\.[^.]+$/, ''),
-                mediaAssetId: mediaId,
-            }));
+            await uploadKycDocument({
+                file,
+                documentType: code,
+                title: documentTitleVi(code),
+                documentNumber: KYC_TYPES_WITH_NUMBER.has(code) ? numbers[code] : undefined,
+                upload: onUploadFile,
+                attach: onAddDocument,
+                discard: onDiscardUpload,
+                onPhase: phase => setPhases(prev => ({...prev, [code]: phase})),
+            });
+            setNumbers(prev => ({...prev, [code]: ''}));
         } catch (err) {
-            setUploadErr(err instanceof Error ? err.message : 'Tải tệp hồ sơ thất bại.');
+            setRowError(code, extractActionableError(err, t('opsMarketplace.onboarding.documents.errors.uploadFailed')));
         } finally {
-            setUploadingFile(false);
-        }
-    };
-
-    const clearUploadedFile = () => {
-        if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
-        const orphanId = pendingMediaIdRef.current;
-        pendingMediaIdRef.current = null;
-        if (orphanId != null) {
-            void Promise.resolve(onDiscardUpload?.(orphanId)).catch(() => undefined);
-        }
-        setUploadedFile(null);
-        onDocFormChange(s => ({...s, mediaAssetId: undefined}));
-    };
-
-    const handleFormSubmit = async (e: React.FormEvent) => {
-        const saved = await onAddDocument(e);
-        if (saved) {
-            pendingMediaIdRef.current = null;
-            if (uploadedFile?.previewUrl) URL.revokeObjectURL(uploadedFile.previewUrl);
-            setUploadedFile(null);
+            setPhases(prev => ({...prev, [code]: undefined}));
         }
     };
 
     const openDocument = async (doc: ProviderDocument, fallbackHref: string | null) => {
+        setRowError(doc.documentType, '');
         if (!doc.mediaAssetId) {
             if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
             return;
         }
         try {
-            const res = await onGetDocumentDownloadUrl(doc.id);
-            if (res?.url && /^https?:\/\//i.test(res.url)) {
-                setFreshUrls(prev => ({...prev, [doc.id]: res.url}));
-                window.open(res.url, '_blank', 'noopener,noreferrer');
+            const url = safeHttpUrl((await onGetDocumentDownloadUrl(doc.id))?.url);
+            if (url) {
+                setFreshUrls(prev => ({...prev, [doc.id]: url}));
+                window.open(url, '_blank', 'noopener,noreferrer');
                 return;
             }
         } catch (err) {
-            setUploadErr(err instanceof Error ? err.message : 'Không thể mở giấy tờ.');
+            setRowError(doc.documentType, extractActionableError(err, t('opsMarketplace.onboarding.documents.errors.openFailed')));
             return;
         }
         if (fallbackHref) window.open(fallbackHref, '_blank', 'noopener,noreferrer');
@@ -157,266 +164,274 @@ export function ProviderOnboardingDocumentsStep({
         if (!doc.mediaAssetId || retriedThumbsRef.current.has(doc.id)) return;
         retriedThumbsRef.current.add(doc.id);
         try {
-            const res = await onGetDocumentDownloadUrl(doc.id);
-            if (res?.url && /^https?:\/\//i.test(res.url)) {
-                setFreshUrls(prev => ({...prev, [doc.id]: res.url}));
-            }
+            const url = safeHttpUrl((await onGetDocumentDownloadUrl(doc.id))?.url);
+            if (url) setFreshUrls(prev => ({...prev, [doc.id]: url}));
         } catch {
             // Retry at most once per thumbnail.
         }
     };
 
-    return (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <div className="flex items-center gap-2">
-                <FileCheck2 size={18} className="text-primary" aria-hidden="true"/>
-                <div>
-                    <h2 className="m-0 text-base font-semibold text-slate-900">
-                        {t('opsMarketplace.onboarding.documents.title')}
-                    </h2>
-                    <p className="m-0 text-xs text-slate-500">
-                        {t('opsMarketplace.onboarding.documents.subtitle')}
-                    </p>
-                </div>
-            </div>
+    const deleteDocument = async (doc: ProviderDocument) => {
+        if (await confirmDialog({
+            description: t('opsMarketplace.onboarding.documents.deleteConfirm', {title: doc.title}),
+            confirmLabel: t('opsMarketplace.common.delete'),
+            cancelLabel: t('opsMarketplace.common.cancel'),
+        })) {
+            onDeleteDocument(doc.id);
+        }
+    };
 
-            <ProviderDocumentChecklist
-                providerType={providerType}
-                documents={profile?.documents ?? []}
-                onSelectType={code => onDocFormChange(prev => ({...prev, documentType: code}))}
-            />
+    const renderRow = (code: ProviderDocumentType, required: boolean) => {
+        const label = t(`opsMarketplace.onboarding.documents.types.${code}`);
+        const docs = documents.filter(d => d.documentType === code);
+        const status = docTypeStatus(docs);
+        const phase = phases[code];
+        const rejectedNote = status === 'REJECTED'
+            ? docs.find(d => d.status === 'REJECTED' && d.reviewerNote)?.reviewerNote
+            : null;
+        const canUpload = Boolean(profile) && status !== 'APPROVED';
+        const StatusIcon =
+            status === 'APPROVED' ? CheckCircle2 : status === 'REJECTED' ? AlertCircle : status === 'PENDING' ? Clock : CircleDashed;
 
-            <form
-                onSubmit={handleFormSubmit}
-                className="space-y-3 rounded-xl bg-slate-50 p-4"
+        return (
+            <SystemTableRow
+                key={code}
+                className={status === 'REJECTED' ? 'bg-danger/[0.03]' : undefined}
             >
-                <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                        <span>
-                            {t('opsMarketplace.onboarding.documents.type')}
-                            <RequiredMark/>
-                        </span>
-                        <select
-                            className={INPUT_CLASS}
-                            value={docForm.documentType}
-                            onChange={e =>
-                                onDocFormChange(s => ({
-                                    ...s,
-                                    documentType: e.target.value as ProviderDocumentType,
-                                }))
-                            }
-                        >
-                            {DOCUMENT_TYPE_CODES.map(code => (
-                                <option key={code} value={code}>
-                                    {t(`opsMarketplace.onboarding.documents.types.${code}`)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-
-                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                        <span>
-                            {t('opsMarketplace.onboarding.documents.docTitle')}
-                            <RequiredMark/>
-                        </span>
-                        <input
-                            required
-                            className={INPUT_CLASS}
-                            value={docForm.title}
-                            onChange={e => onDocFormChange(s => ({...s, title: e.target.value}))}
-                            placeholder={t('opsMarketplace.onboarding.documents.docTitlePlaceholder')}
+                <SystemTableTd className="min-w-[14rem] align-top">
+                    <div className="flex items-start gap-2">
+                        <StatusIcon
+                            size={15}
+                            aria-hidden="true"
+                            className={`mt-0.5 shrink-0 ${
+                                status === 'APPROVED' ? 'text-slate-900' : status === 'REJECTED' ? 'text-danger' : 'text-amber-600'
+                            }`}
                         />
-                    </label>
-
-                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                        <span>
-                            {t('opsMarketplace.onboarding.documents.docNumber')}
-                            <OptionalMark/>
-                        </span>
-                        <input
-                            className={INPUT_CLASS}
-                            value={docForm.documentNumber ?? ''}
-                            onChange={e => onDocFormChange(s => ({...s, documentNumber: e.target.value}))}
-                        />
-                    </label>
-
-                    <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                        <span>
-                            {t('opsMarketplace.onboarding.documents.fileUrl')}
-                            <OptionalMark/>
-                        </span>
-                        <input
-                            type="url"
-                            className={INPUT_CLASS}
-                            value={docForm.fileUrl ?? ''}
-                            onChange={e => onDocFormChange(s => ({...s, fileUrl: e.target.value}))}
-                            placeholder="https://..."
-                        />
-                    </label>
-                </div>
-
-                {uploadErr && (
-                    <p className="m-0 text-xs font-medium text-danger" role="alert">{uploadErr}</p>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-slate-300 bg-white px-3.5 py-2.5">
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                        onChange={e => void handleFileSelect(e)}
-                        className="hidden"
-                    />
-                    {uploadedFile ? (
-                        <div className="flex min-w-0 items-center gap-2.5">
-                            {uploadedFile.previewUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                    src={uploadedFile.previewUrl}
-                                    alt={uploadedFile.name}
-                                    className="h-10 w-10 shrink-0 rounded-control border border-slate-200 object-cover"
-                                />
-                            ) : (
-                                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
-                                    <Paperclip size={16} aria-hidden="true"/>
-                                </span>
-                            )}
-                            <div className="min-w-0 text-xs">
-                                <strong className="block truncate text-slate-900">{uploadedFile.name}</strong>
-                                <span className="text-[11px] text-slate-500">
-                                    R2 / MinIO · #{uploadedFile.mediaId}
-                                </span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={clearUploadedFile}
-                                aria-label={t('common.close')}
-                                className="rounded-control p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                            >
-                                <X size={14} aria-hidden="true"/>
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="flex flex-wrap items-center gap-2.5">
-                            <button
-                                type="button"
-                                disabled={uploadingFile || !profile}
-                                onClick={() => fileInputRef.current?.click()}
-                                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-800 transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {uploadingFile ? (
-                                    <Loader2 size={14} className="animate-spin" aria-hidden="true"/>
-                                ) : (
-                                    <Upload size={14} aria-hidden="true"/>
-                                )}
-                                {uploadingFile ? 'Đang tải lên...' : 'Tải ảnh / PDF hồ sơ'}
-                            </button>
-                            {!profile ? (
-                                <span className="text-[11px] font-medium text-amber-700">
-                                    {t('opsMarketplace.onboarding.documents.uploadNeedsProfileHint')}
-                                </span>
-                            ) : (
-                                <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                                    <ImageIcon size={12} aria-hidden="true"/>
-                                    JPG, PNG, WebP, PDF (tối đa 25 MB)
-                                </span>
+                        <div className="min-w-0 space-y-0.5">
+                            <div className="font-semibold leading-snug text-foreground">{label}</div>
+                            <span className={`inline-block text-[0.6875rem] font-medium ${required ? 'text-danger' : 'text-muted'}`}>
+                                {required
+                                    ? t('opsMarketplace.onboarding.documents.required')
+                                    : t('opsMarketplace.onboarding.documents.optional')}
+                            </span>
+                            {rejectedNote && (
+                                <p className="m-0 flex items-start gap-1 rounded-badge bg-danger/10 px-2 py-0.5 text-[0.6875rem] font-medium text-danger">
+                                    <MessageSquareWarning size={12} className="mt-0.5 shrink-0" aria-hidden="true"/>
+                                    <span>{t('opsMarketplace.onboarding.documents.rejectedReason', {note: rejectedNote})}</span>
+                                </p>
                             )}
                         </div>
-                    )}
-                    <Button type="submit" variant="secondary" disabled={isSaving || uploadingFile}>
-                        <Plus size={14} className="mr-1 inline" aria-hidden="true"/>
-                        {t('opsMarketplace.onboarding.documents.add')}
-                    </Button>
-                </div>
-            </form>
+                    </div>
+                </SystemTableTd>
 
-            {!profile || profile.documents.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-6 text-center text-xs text-slate-500">
-                    {t('opsMarketplace.onboarding.documents.empty')}
-                </div>
-            ) : (
-                <ul className="m-0 list-none divide-y divide-slate-100 p-0">
-                    {profile.documents.map(doc => {
-                        const resolvedHref = freshUrls[doc.id] || doc.downloadUrl || doc.fileUrl;
-                        const safeHref = resolvedHref && /^https?:\/\//i.test(resolvedHref) ? resolvedHref : null;
-                        const canOpen = Boolean(doc.mediaAssetId || safeHref);
-                        const isImageThumb = Boolean(safeHref && /\.(?:png|jpe?g|webp)(?:\?.*)?$/i.test(safeHref));
-                        const isApproved = doc.status === 'APPROVED';
-                        const statusTone =
-                            doc.status === 'APPROVED'
-                                ? 'bg-slate-900 text-white'
-                                : doc.status === 'REJECTED'
-                                  ? 'bg-rose-100 text-danger'
-                                  : 'bg-amber-100 text-amber-800';
-                        return (
-                            <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    {isImageThumb && safeHref ? (
-                                        <button
-                                            type="button"
-                                            onClick={() => void openDocument(doc, safeHref)}
-                                            aria-label={doc.title}
-                                            className="shrink-0 cursor-pointer border-0 bg-transparent p-0"
-                                        >
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img
-                                                src={safeHref}
-                                                alt={doc.title}
-                                                onError={() => void retryThumbOnce(doc)}
-                                                className="h-11 w-11 rounded-control border border-slate-200 object-cover"
-                                            />
-                                        </button>
-                                    ) : (
-                                        <FileText size={18} className="shrink-0 text-primary" aria-hidden="true"/>
-                                    )}
-                                    <div className="min-w-0">
-                                        {canOpen ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => void openDocument(doc, safeHref)}
-                                                className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-semibold text-slate-900 hover:text-primary"
-                                            >
-                                                <span className="truncate">{doc.title}</span>
-                                                <ExternalLink size={12} aria-hidden="true"/>
-                                            </button>
-                                        ) : (
-                                            <strong className="font-semibold text-slate-900">{doc.title}</strong>
-                                        )}
-                                        <div className="text-slate-500">
-                                            {t(`opsMarketplace.onboarding.documents.types.${doc.documentType}`)}
-                                            {doc.documentNumber ? ` · ${doc.documentNumber}` : ''}
-                                        </div>
-                                        {doc.reviewerNote && (
-                                            <div className="mt-0.5 text-amber-800">
-                                                {t('opsMarketplace.onboarding.workflow.reviewerNoteLabel', {
-                                                    note: doc.reviewerNote,
-                                                })}
-                                            </div>
-                                        )}
-                                    </div>
+                <SystemTableTd className="min-w-[14rem] align-top">
+                    <div className="space-y-1.5">
+                        {phase && (
+                            <div role="status" className="space-y-1">
+                                <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-foreground">
+                                    <Loader2 size={12} className="animate-spin" aria-hidden="true"/>
+                                    {t(`opsMarketplace.onboarding.documents.phase.${phase}`)}
+                                </span>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                    <div className={`h-full rounded-full bg-primary transition-[width] duration-300 ${phase === 'UPLOADING' ? 'w-1/2' : 'w-5/6'}`}/>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${statusTone}`}>
-                                        {t(`opsMarketplace.onboarding.documents.status.${doc.status}`)}
-                                    </span>
+                            </div>
+                        )}
+                        {rowErrors[code] && (
+                            <p className="m-0 text-[0.6875rem] font-semibold text-danger" role="alert">{rowErrors[code]}</p>
+                        )}
+                        {docs.length > 0 ? (
+                            <ul className="m-0 list-none space-y-1.5 p-0">
+                                {docs.map(doc => {
+                                    const href = safeHttpUrl(freshUrls[doc.id] || doc.downloadUrl || doc.fileUrl);
+                                    const canOpen = Boolean(doc.mediaAssetId || href);
+                                    return (
+                                        <li key={doc.id} className="flex items-center justify-between gap-2">
+                                            <div className="flex min-w-0 items-center gap-2">
+                                                {href && isImageDocument(doc, href) ? (
+                                                    // eslint-disable-next-line @next/next/no-img-element
+                                                    <img
+                                                        src={href}
+                                                        alt={doc.title}
+                                                        onError={() => void retryThumbOnce(doc)}
+                                                        className="h-8 w-8 shrink-0 rounded-control border border-border object-cover"
+                                                    />
+                                                ) : (
+                                                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-uav-red-light text-primary">
+                                                        <FileText size={14} aria-label="PDF"/>
+                                                    </span>
+                                                )}
+                                                <div className="min-w-0">
+                                                    <div className="max-w-[13rem] truncate font-medium text-foreground">{doc.originalFileName || doc.title}</div>
+                                                    <div className="text-[0.6875rem] text-muted">
+                                                        {t(`opsMarketplace.onboarding.documents.status.${doc.status}`)}
+                                                        {doc.documentNumber ? ` · ${doc.documentNumber}` : ''}
+                                                    </div>
+                                                    {doc.status === 'REJECTED' && doc.reviewerNote && (
+                                                        <div className="text-[0.6875rem] font-medium text-danger">{doc.reviewerNote}</div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-1">
+                                                {canOpen && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void openDocument(doc, href)}
+                                                        aria-label={t('opsMarketplace.onboarding.documents.viewAria', {title: doc.title})}
+                                                        title={t('opsMarketplace.onboarding.documents.view')}
+                                                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                                                    >
+                                                        <Eye size={14} aria-hidden="true"/>
+                                                    </button>
+                                                )}
+                                                {/* APPROVED documents are locked server-side (409 DOCUMENT_LOCKED). */}
+                                                {doc.status !== 'APPROVED' && (
+                                                    <button
+                                                        type="button"
+                                                        disabled={isDeleting}
+                                                        onClick={() => void deleteDocument(doc)}
+                                                        aria-label={t('opsMarketplace.onboarding.documents.deleteAria', {title: doc.title})}
+                                                        title={t('opsMarketplace.common.delete')}
+                                                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+                                                    >
+                                                        <Trash2 size={14} aria-hidden="true"/>
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : !phase && !rowErrors[code] ? (
+                            <span className="text-muted">—</span>
+                        ) : null}
+                    </div>
+                </SystemTableTd>
+
+                <SystemTableTd className="whitespace-nowrap align-top">
+                    <span className={`inline-block rounded-badge px-2 py-0.5 text-[0.6875rem] font-semibold ${STATUS_TONE[status]}`}>
+                        {t(`opsMarketplace.onboarding.documents.typeStatus.${status}`)}
+                    </span>
+                </SystemTableTd>
+
+                <SystemTableTd align="right" className="whitespace-nowrap align-top">
+                    {canUpload ? (
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            {status === 'REJECTED' && (
+                                <strong className="text-[0.6875rem] font-semibold text-danger">
+                                    {t('opsMarketplace.onboarding.documents.resubmit')}
+                                </strong>
+                            )}
+                            {KYC_TYPES_WITH_NUMBER.has(code) && (
+                                <input
+                                    aria-label={t('opsMarketplace.onboarding.documents.numberAria', {label})}
+                                    className="h-8 w-[8.5rem] rounded-control border border-border-input bg-card px-2 text-[0.75rem] text-foreground outline-none focus:border-primary"
+                                    value={numbers[code] ?? ''}
+                                    disabled={Boolean(phase)}
+                                    onChange={e => setNumbers(prev => ({...prev, [code]: e.target.value}))}
+                                    placeholder={t('opsMarketplace.onboarding.documents.numberPlaceholder')}
+                                />
+                            )}
+                            {(['IMAGE', 'PDF'] as const).map(kind => (
+                                <span key={kind}>
+                                    <input
+                                        ref={el => {
+                                            inputsRef.current[`${code}-${kind}`] = el;
+                                        }}
+                                        type="file"
+                                        accept={KYC_ACCEPT[kind]}
+                                        aria-label={t(
+                                            kind === 'IMAGE'
+                                                ? 'opsMarketplace.onboarding.documents.imageInputAria'
+                                                : 'opsMarketplace.onboarding.documents.pdfInputAria',
+                                            {label},
+                                        )}
+                                        className="hidden"
+                                        onChange={e => void handleFile(code, kind, e)}
+                                    />
                                     <button
                                         type="button"
-                                        disabled={isApproved || isDeleting}
-                                        title={isApproved ? t('opsMarketplace.onboarding.workflow.approvedLockedHint') : undefined}
-                                        onClick={() => onDeleteDocument(doc.id)}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
-                                        aria-label={t('opsMarketplace.common.delete')}
+                                        disabled={Boolean(phase)}
+                                        onClick={() => inputsRef.current[`${code}-${kind}`]?.click()}
+                                        aria-label={t(
+                                            kind === 'IMAGE'
+                                                ? 'opsMarketplace.onboarding.documents.uploadImageAria'
+                                                : 'opsMarketplace.onboarding.documents.uploadPdfAria',
+                                            {label},
+                                        )}
+                                        className={ACTION_BUTTON_CLASS}
                                     >
-                                        <Trash2 size={15} aria-hidden="true"/>
+                                        {kind === 'IMAGE' ? <ImageIcon size={13} aria-hidden="true"/> : <FileText size={13} aria-hidden="true"/>}
+                                        {kind === 'IMAGE'
+                                            ? t('opsMarketplace.onboarding.documents.uploadImage')
+                                            : t('opsMarketplace.onboarding.documents.uploadPdf')}
                                     </button>
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ul>
+                                </span>
+                            ))}
+                        </div>
+                    ) : (
+                        <span className="text-muted">—</span>
+                    )}
+                </SystemTableTd>
+            </SystemTableRow>
+        );
+    };
+
+    const renderTable = (codes: ProviderDocumentType[], required: boolean, label: string) => (
+        <SystemTable label={label} minWidthClass="min-w-[44rem]" maxHeightClass="max-h-none">
+            <SystemTableHead>
+                <tr>
+                    <SystemTableTh>{t('opsMarketplace.onboarding.documents.col.type')}</SystemTableTh>
+                    <SystemTableTh>{t('opsMarketplace.onboarding.documents.col.files')}</SystemTableTh>
+                    <SystemTableTh>{t('opsMarketplace.onboarding.documents.col.status')}</SystemTableTh>
+                    <SystemTableTh align="right">{t('opsMarketplace.onboarding.documents.col.actions')}</SystemTableTh>
+                </tr>
+            </SystemTableHead>
+            <SystemTableBody>
+                {codes.map(code => renderRow(code, required))}
+            </SystemTableBody>
+        </SystemTable>
+    );
+
+    return (
+        <section className="space-y-4 bg-transparent pt-1">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                    <FileCheck2 size={18} className="mt-0.5 text-primary" aria-hidden="true"/>
+                    <div>
+                        <h2 className="m-0 text-base font-semibold text-slate-900">
+                            {t('opsMarketplace.onboarding.documents.title')}
+                        </h2>
+                    </div>
+                </div>
+                <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                        readiness.missing.length === 0 ? 'bg-slate-900 text-white' : 'bg-amber-50 text-amber-800'
+                    }`}
+                >
+                    {t('opsMarketplace.onboarding.documents.doneCount', {done: readiness.done, total: readiness.total})}
+                </span>
+            </div>
+
+            {!profile && (
+                <p className="m-0 rounded-panel border border-dashed border-border bg-card px-3 py-2 text-xs font-medium text-amber-700">
+                    {t('opsMarketplace.onboarding.documents.uploadNeedsProfileHint')}
+                </p>
             )}
 
-            <div className="flex flex-wrap justify-between gap-2.5 border-t border-slate-100 pt-4">
+            {renderTable(requiredDocTypes(providerType), true, t('opsMarketplace.onboarding.documents.title'))}
+
+            <details className="group space-y-2.5" open={optionalHasDocs}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-control border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground">
+                    {t('opsMarketplace.onboarding.documents.optionalSection')}
+                    <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true"/>
+                </summary>
+                <div className="pt-1">
+                    {renderTable(optional, false, t('opsMarketplace.onboarding.documents.optionalSection'))}
+                </div>
+            </details>
+
+            <div className="flex flex-wrap justify-between gap-2.5 border-t border-border/80 pt-4">
                 <Button type="button" variant="secondary" onClick={onBack}>
                     {t('opsMarketplace.common.back')}
                 </Button>

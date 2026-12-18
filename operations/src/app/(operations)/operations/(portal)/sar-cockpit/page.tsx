@@ -1,15 +1,5 @@
-'use client';
-
-import {SarCockpitPanel} from '@/components/sar/SarCockpitPanel';
-import {OperationsPage} from '@/components/layout/OperationsPage';
+import {redirect} from 'next/navigation';
 
 export default function SarCockpitPage() {
-    return (
-        <OperationsPage
-            permission="MISSION_VIEW"
-            activeResource="sar-cockpit"
-        >
-            <SarCockpitPanel/>
-        </OperationsPage>
-    );
+    redirect('/operations/provider/listings');
 }

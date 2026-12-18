@@ -53,7 +53,7 @@ export function TrainingCourseFormModal({
                         <h3 id="training-doc-modal-title" className="text-sm font-bold text-foreground">
                             {editingDoc ? `Sửa tài liệu ${editingDoc.code}` : 'Thêm tài liệu đào tạo'}
                         </h3>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[0.6875rem] text-muted-foreground">
                             Tài liệu hiện ngay ở cổng đã chọn sau khi lưu.
                         </p>
                     </div>

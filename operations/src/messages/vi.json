@@ -103,7 +103,7 @@
     "providerOnboarding": "Đăng ký đối tác",
     "providerFleet": "Đội UAV đối tác",
     "providerPilots": "Kỹ sư điều khiển",
-    "providerListings": "Dịch vụ của tôi",
+    "providerListings": "Sản phẩm & Dịch vụ",
     "providerOrders": "Đơn được giao",
     "providerWallet": "Ví đối soát"
   },
@@ -231,6 +231,12 @@
       "short": "Apple",
       "loading": "Đang tải đăng nhập Apple, vui lòng thử lại sau giây lát.",
       "notConfigured": "Đăng nhập Apple chưa được cấu hình."
+    },
+    "portalSelect": {
+      "title": "Chọn cổng truy cập",
+      "admin": "Cổng Quản trị (Admin)",
+      "operations": "Cổng Điều hành (Operations)",
+      "customer": "Cổng Khách hàng (Customer)"
     }
   },
   "dashboard": {
@@ -368,6 +374,25 @@
     "yes": "Có",
     "no": "Không"
   },
+  "planGate": {
+    "crownLabel": "Gói {plan}",
+    "unlockBadge": "Mở khóa {plan}",
+    "lockedTitle": "Tính năng dành cho gói {plan}",
+    "lockedDescription": "Gói hiện tại của bạn ({current}) chưa bao gồm {feature}. Nâng cấp lên gói {plan} để mở khóa ngay.",
+    "upgradeCta": "Nâng cấp gói {plan}",
+    "viewPlans": "Xem bảng gói cước",
+    "listingBanner": "Dịch vụ chuyên sâu thuộc gói {plan}. Bạn vẫn có thể xem thông tin chi tiết và nâng cấp gói để đăng ký triển khai.",
+    "highlightedPlan": "Gói đề xuất mở khóa tính năng",
+    "featureAnalytics": "Phân tích & báo cáo chuyên sâu",
+    "featureSarCockpit": "Buồng lái SAR & phát hiện AI",
+    "featureSimulation": "Mô phỏng bay 3D (Digital Twin)",
+    "featureAssistant": "Trợ lý AI điều phối UAV",
+    "featureService": "dịch vụ UAV chuyên sâu này",
+    "benefitPro1": "80 giờ bay/tháng & vận hành đồng thời 3 UAV",
+    "benefitPro2": "Mở khóa SAR AI, kiểm tra nhiệt/đa phổ, dựng 3D & phân tích chuyên sâu",
+    "benefitEnterprise1": "300 giờ bay/tháng & vận hành đồng thời 10 UAV",
+    "benefitEnterprise2": "Mở khóa thuê UAV kèm tổ lái (Wet Lease) & thuê thiết bị công nghiệp (Dry Lease)"
+  },
   "notificationsShared": {
     "markReadError": "Chưa cập nhật được trạng thái đã đọc. Vui lòng thử lại.",
     "loadError": "Không tải được thông báo. Vui lòng thử lại."
@@ -430,7 +455,7 @@
   },
   "weather": {
     "preflight": {
-      "title": "Thời tiết & an toàn cất cánh",
+      "title": "Đánh giá thời tiết bay",
       "score": "{score}/100 điểm",
       "loadError": "Không tải được đánh giá thời tiết.",
       "noLocation": "Chưa có vị trí để đánh giá thời tiết.",
@@ -443,27 +468,27 @@
         "OPENWEATHERMAP": "OpenWeatherMap"
       },
       "clearance": {
-        "GO": "ĐỦ ĐIỀU KIỆN BAY (GO)",
-        "CAUTION": "CẢNH BÁO GIÓ & KHÍ TƯỢNG (CAUTION)",
-        "NO_GO": "KHÔNG AN TOÀN CẤT CÁNH (NO-GO)",
-        "UNAVAILABLE": "CHƯA CÓ DỮ LIỆU"
+        "GO": "Đủ điều kiện bay",
+        "CAUTION": "Cần lưu ý khi bay",
+        "NO_GO": "Không nên bay",
+        "UNAVAILABLE": "Chưa có dữ liệu"
       },
-      "wind10m": "Gió mặt đất (10 m)",
-      "windFlight": "Gió tầng bay (80 m / 120 m)",
-      "limit": "Ngưỡng cho phép {limit} m/s",
+      "wind10m": "Gió mặt đất",
+      "windFlight": "Gió khi bay",
+      "limit": "Ngưỡng {limit} m/s",
       "gusts": "Gió giật",
       "direction": "Hướng gió",
-      "visibility": "Tầm nhìn ngang",
-      "rain": "Lượng mưa",
-      "temperature": "Nhiệt độ · độ ẩm",
-      "kp": "Chỉ số từ trường Kp",
-      "battery": "Hệ số hao pin dự kiến",
+      "visibility": "Tầm nhìn",
+      "rain": "Mưa",
+      "temperature": "Nhiệt độ & ẩm",
+      "kp": "Nhiễu từ trường (Kp)",
+      "battery": "Hao pin",
       "batteryHint": "So với khi lặng gió",
       "reasonsLabel": "Lý do cảnh báo",
-      "windows": "Khung giờ bay an toàn gợi ý",
+      "windows": "Khung giờ bay đẹp",
       "noWindows": "Chưa có khung giờ ban ngày an toàn trong 24 giờ tới.",
-      "windowWind": "gió 80 m {wind} m/s",
-      "useWindow": "Áp dụng giờ này",
+      "windowWind": "{wind} m/s",
+      "useWindow": "Chọn khung giờ này",
       "disclaimer": "Thông tin tham khảo từ dịch vụ khí tượng; quyết định cất cánh cuối cùng thuộc về đội điều hành.",
       "stationColumn": "Thời tiết",
       "stationSummary": "gió 80 m {wind} m/s · {temperature}°C",
@@ -486,7 +511,7 @@
     },
     "provider": {
       "title": "Nguồn dữ liệu thời tiết",
-      "intro": "Open-Meteo không cần khóa. Khi chọn OpenWeatherMap, khóa API được mã hóa AES-256-GCM trên máy chủ và không bao giờ hiển thị lại.",
+      "intro": "Open-Meteo không cần khóa. Khi chọn OpenWeatherMap, khóa API được mã hóa an toàn trên máy chủ và không bao giờ hiển thị lại.",
       "source": "Nhà cung cấp",
       "cacheTtl": "Thời gian lưu đệm dự báo (phút)",
       "cacheTtlRange": "Nhập số nguyên từ 1 đến 120.",
@@ -860,7 +885,7 @@
         "centerLng": "Kinh độ tâm",
         "radiusMeters": "Bán kính (m)",
         "vertices": "Danh sách tọa độ đỉnh đa giác",
-        "verticesHint": "Nhập tối thiểu 3 đỉnh, mỗi dòng một cặp vĩ độ, kinh độ (ví dụ: 21.0325, 105.8310) hoặc mảng JSON.",
+        "verticesHint": "Nhập tối thiểu 3 đỉnh, mỗi dòng một cặp vĩ độ, kinh độ (ví dụ: 21.0325, 105.8310) hoặc danh sách tọa độ.",
         "description": "Ghi chú quy định",
         "descriptionPlaceholder": "Mô tả phạm vi áp dụng hoặc hướng dẫn xin phép bay...",
         "activeLabel": "Kích hoạt kiểm tra và hiển thị trên bản đồ ngay"
@@ -1096,7 +1121,7 @@
     "severityACTION": "Cần chú ý",
     "severityINFO": "Thông tin",
     "desktopTitle": "Thông báo màn hình hệ điều hành (macOS / Windows)",
-    "desktopGranted": "Đã cấp quyền hiển thị ra ngoài khay hệ điều hành",
+    "desktopGranted": "Thông báo thiết bị: Đang bật",
     "desktopDefault": "Bật quyền để nhận thông báo nổi ngay cả khi ẩn tab trình duyệt",
     "desktopDenied": "Trình duyệt đang chặn quyền thông báo — hãy mở khoá trên thanh địa chỉ",
     "desktopUnsupported": "Trình duyệt hiện tại không hỗ trợ thông báo hệ điều hành",
@@ -1105,7 +1130,7 @@
     "prefsSubtitle": "Chọn các nhóm nghiệp vụ bạn muốn hiển thị nổi trên màn hình hoặc nhận qua điện thoại, email.",
     "prefsExpand": "Cài đặt kênh & module thông báo",
     "prefsHide": "Thu gọn cài đặt",
-    "mandatoryBadge": "Bắt buộc an toàn bay",
+    "mandatoryBadge": "Bắt buộc",
     "disabledByAdmin": "Quản trị viên đang tạm tắt",
     "receiveModule": "Nhận thông báo",
     "channelInApp": "Chuông nội bộ",

@@ -5,7 +5,7 @@ import {Edit3, Trash2} from 'lucide-react';
 import {Alert, Button, Card, CardContent, FormField, Input, Select, StatusBadge} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {useStation, useStationMutations} from '@/hooks/useStations';
-import {Drawer, Metadata, Tabs} from '@/components/data/Drawer';
+import {Drawer, Metadata} from '@/components/data/Drawer';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {SectionHeading} from '@/components/layout/PageHeader';
 import {
@@ -18,6 +18,7 @@ import {
 import {displayLabel} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 import {useI18n} from '@/providers/I18nContext';
+import {StationLocationPicker} from '@/components/station/StationLocationPicker';
 
 export type StationDraft = ReturnType<typeof emptyStationDraft>;
 export type StationErrors = ReturnType<typeof stationFieldErrors>;
@@ -27,13 +28,11 @@ export function StationFormFields({
     draft,
     errors,
     onChange,
-    showPlaceholders = false,
 }: {
     idPrefix: string;
     draft: StationDraft;
     errors: StationErrors;
     onChange: (next: StationDraft) => void;
-    showPlaceholders?: boolean;
 }) {
     const {t} = useI18n();
     const fieldClass = (err?: string) => cn('h-11 px-3 text-sm', err && 'border-danger');
@@ -81,28 +80,18 @@ export function StationFormFields({
                     className={fieldClass(errors?.description)}
                 />
             </FormField>
-            <FormField id={`${idPrefix}-lat`} label={t('opsAssets.station.latitude')} optional error={errors?.latitude}>
-                <Input
-                    id={`${idPrefix}-lat`}
-                    type="number"
-                    step="any"
-                    placeholder={showPlaceholders ? 'e.g. 21.0285' : undefined}
-                    aria-invalid={Boolean(errors?.latitude)}
-                    value={draft.latitude}
-                    onChange={e => onChange({...draft, latitude: e.target.value})}
-                    className={fieldClass(errors?.latitude)}
-                />
-            </FormField>
-            <FormField id={`${idPrefix}-lng`} label={t('opsAssets.station.longitude')} optional error={errors?.longitude}>
-                <Input
-                    id={`${idPrefix}-lng`}
-                    type="number"
-                    step="any"
-                    placeholder={showPlaceholders ? 'e.g. 105.8048' : undefined}
-                    aria-invalid={Boolean(errors?.longitude)}
-                    value={draft.longitude}
-                    onChange={e => onChange({...draft, longitude: e.target.value})}
-                    className={fieldClass(errors?.longitude)}
+            <FormField
+                id={`${idPrefix}-location`}
+                label={t('opsAssets.station.coordinates')}
+                optional
+                error={errors?.latitude || errors?.longitude}
+                className="col-span-full"
+            >
+                <StationLocationPicker
+                    id={`${idPrefix}-location`}
+                    latitude={draft.latitude}
+                    longitude={draft.longitude}
+                    onChange={(latitude, longitude) => onChange({...draft, latitude, longitude})}
                 />
             </FormField>
         </div>
@@ -111,8 +100,7 @@ export function StationFormFields({
 
 export interface StationFormDrawerProps {
     stationId: number;
-    tab: string;
-    onTabChange: (nextTab: string) => void;
+    initialAction?: 'view' | 'edit' | 'remove';
     onClose: () => void;
     onListMutated: () => Promise<unknown>;
     onDeleted: () => void;
@@ -120,8 +108,7 @@ export interface StationFormDrawerProps {
 
 export function StationFormDrawer({
     stationId,
-    tab,
-    onTabChange,
+    initialAction = 'view',
     onClose,
     onListMutated,
     onDeleted,
@@ -132,30 +119,24 @@ export function StationFormDrawer({
     const {update, setStatus, remove} = useStationMutations();
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<StationDraft>(emptyStationDraft);
-    const [removing, setRemoving] = useState(false);
+    const [removing, setRemoving] = useState(initialAction === 'remove');
+    const [initialEditApplied, setInitialEditApplied] = useState(false);
     const [notice, setNotice] = useState('');
     const updateFieldErrors = stationFieldErrors(update.error);
+
+    if (initialAction === 'edit' && !initialEditApplied && detail.data) {
+        setInitialEditApplied(true);
+        setEditForm(toStationDraft(detail.data));
+        setIsEditing(true);
+    }
 
     return (
         <Drawer title={t('opsAssets.station.detailTitle')} onClose={onClose} wide>
             <QueryState query={detail}>
                 {detail.data && (
                     <>
-                        <SectionHeading title={detail.data.name} meta={`${detail.data.code} · ${detail.data.status}`}/>
-                        <Tabs
-                            items={[
-                                {id: 'overview', label: t('opsAssets.shared.overview')},
-                                {id: 'uavs', label: t('opsAssets.station.tabs.uavs')},
-                                {id: 'inventory', label: t('opsAssets.station.tabs.inventory')},
-                                {id: 'activity', label: t('opsAssets.shared.activity')},
-                            ]}
-                            value={tab}
-                            onChange={next => {
-                                setIsEditing(false);
-                                onTabChange(next);
-                            }}
-                        />
-                        {tab === 'overview' && (!isEditing ? (
+                        <SectionHeading title={detail.data.name} meta={`${detail.data.code} · ${displayLabel(detail.data.status)}`}/>
+                        {!isEditing ? (
                             <div className="space-y-4">
                                 <Metadata
                                     items={[
@@ -167,7 +148,7 @@ export function StationFormDrawer({
                                     ]}
                                 />
                                 {can('STATION_STATUS_UPDATE') && (
-                                    <FormField id="station-status-select" label={t('opsAssets.station.statusLabel')} required className="max-w-xs">
+                                    <FormField id="station-status-select" label={t('opsAssets.station.statusLabel')} required className="w-fit min-w-[11rem] max-w-[13rem]">
                                         <Select
                                             id="station-status-select"
                                             value={detail.data.status}
@@ -193,13 +174,27 @@ export function StationFormDrawer({
                                 {notice && <Alert variant="info">{t(notice)}</Alert>}
                                 <div className="flex flex-wrap justify-end gap-2 pt-2">
                                     {can('STATION_STATUS_UPDATE') && (
-                                        <Button size="sm" variant="ghost" leftIcon={<Trash2 size={14}/>} onClick={() => { remove.reset(); setRemoving(true); }}>
-                                            {t('opsAssets.station.remove')}
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-8 w-8 p-0"
+                                            aria-label={t('opsAssets.station.remove')}
+                                            title={t('opsAssets.station.remove')}
+                                            onClick={() => { remove.reset(); setRemoving(true); }}
+                                        >
+                                            <Trash2 size={14} aria-hidden="true"/>
                                         </Button>
                                     )}
                                     {can('STATION_UPDATE') && (
-                                        <Button size="sm" variant="outline" leftIcon={<Edit3 size={14}/>} onClick={() => { setEditForm(toStationDraft(detail.data!)); setIsEditing(true); }}>
-                                            {t('opsAssets.station.edit')}
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            className="h-8 w-8 p-0"
+                                            aria-label={t('opsAssets.station.edit')}
+                                            title={t('opsAssets.station.edit')}
+                                            onClick={() => { setEditForm(toStationDraft(detail.data!)); setIsEditing(true); }}
+                                        >
+                                            <Edit3 size={14} aria-hidden="true"/>
                                         </Button>
                                     )}
                                 </div>
@@ -262,10 +257,7 @@ export function StationFormDrawer({
                                     </form>
                                 </CardContent>
                             </Card>
-                        ))}
-                        {tab === 'uavs' && <p className="text-sm text-slate-600">{t('opsAssets.station.uavsNote')}</p>}
-                        {tab === 'inventory' && <p className="text-sm text-slate-600">{t('opsAssets.station.inventoryNote')}</p>}
-                        {tab === 'activity' && <p className="text-sm text-slate-600">{t('opsAssets.station.activityNote')}</p>}
+                        )}
                     </>
                 )}
             </QueryState>

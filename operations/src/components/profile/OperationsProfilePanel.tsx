@@ -1,7 +1,7 @@
 'use client';
 
 import {useState, type FormEvent} from 'react';
-import {Save, ShieldCheck, UserRound} from 'lucide-react';
+import {AtSign, Mail, Save, ShieldCheck, UserRound} from 'lucide-react';
 import {OperationsPage} from '@/components/layout/OperationsPage';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input} from '@/components/ui';
@@ -11,7 +11,7 @@ import {TwoFactorSettingsCard} from '@/components/profile/TwoFactorSettingsCard'
 import {AccountDeletionCard} from '@/components/profile/AccountDeletionCard';
 import {profileError} from '@/forms/profile-form';
 import {useOwnProfile, useUpdateProfile} from '@/hooks/useProfile';
-import {displayLabel} from '@/lib/presentation';
+import {displayLabel, permissionLabel} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -58,51 +58,83 @@ function OperationsProfileWorkspace() {
 
     const saveError = save.error && !profileError(save.error, tp).fields ? profileError(save.error, tp) : null;
     const displayName = profile.data?.fullName || user?.fullName || user?.username || '';
-    const permissionList = [...(permissions ?? [])].sort();
+    const permissionList = [...(permissions ?? [])].sort((a, b) => a.localeCompare(b));
 
     return (
-        <div className="space-y-4">
-            <div className="rounded-panel border border-slate-200 border-t-2 border-t-primary bg-white px-5 py-4">
-                <h1 className="m-0 text-lg font-extrabold text-slate-900">
-                    {t('publicSite.profileHub.opsTitle')}
-                </h1>
-                <p className="m-0 mt-1 text-xs text-slate-600">
-                    {t('publicSite.profileHub.opsSubtitle')}
-                </p>
-            </div>
+        <div className="w-full space-y-[1rem]">
+            {/* Flat Profile Header Panel: Avatar + Identity + Password Action */}
+            <section className="overflow-hidden rounded-panel border border-border bg-card">
+                <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                        <div className="shrink-0">
+                            <AvatarEditor name={displayName} variant="facebook"/>
+                        </div>
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h1 className="m-0 truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                                    {displayName}
+                                </h1>
+                                <Badge variant="primary">{displayLabel(user?.role)}</Badge>
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                                {user?.username && (
+                                    <span className="inline-flex items-center gap-1 font-mono text-slate-600">
+                                        <AtSign size={12} aria-hidden="true"/>{user.username}
+                                    </span>
+                                )}
+                                {user?.email && (
+                                    <span className="inline-flex items-center gap-1 break-all">
+                                        <Mail size={12} aria-hidden="true"/>{user.email}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    </div>
 
-            <div className="border border-slate-200 bg-white">
-                <AvatarEditor name={displayName}/>
-            </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <PasswordChangeCard variant="button"/>
+                    </div>
+                </div>
+            </section>
 
-            <div className="grid gap-px border border-slate-200 bg-slate-200 [&>*]:border-0 lg:grid-cols-2">
-                <Card className="rounded-none bg-white" aria-labelledby="ops-profile-title">
-                    <CardHeader className="flex-row items-center gap-2 space-y-0">
-                        <UserRound size={17} className="text-primary" aria-hidden="true"/>
-                        <CardTitle id="ops-profile-title" className="text-[15px] font-bold text-slate-900">
+            {/* 2-Column Content: Left Intro + Right Security & Permissions */}
+            <div className="grid items-start gap-[1rem] lg:grid-cols-12">
+                <Card className="lg:col-span-5" aria-labelledby="ops-profile-title">
+                    <CardHeader className="flex-row items-center gap-[0.5rem]">
+                        <UserRound size={16} className="text-muted" aria-hidden="true"/>
+                        <CardTitle id="ops-profile-title">
                             {t('admin.profile.title')}
                         </CardTitle>
                     </CardHeader>
                     <QueryState query={profile}>
                         {profile.data && (
-                            <CardContent>
-                                <form className="space-y-4" onSubmit={e => void submit(e)} noValidate>
-                                    <dl className="m-0 grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-control bg-slate-50 px-4 py-3 text-[13px]">
-                                        <dt className="text-slate-500">{t('admin.profile.username')}</dt>
-                                        <dd className="m-0 font-mono text-slate-900">{user?.username}</dd>
-                                        <dt className="text-slate-500">{t('admin.profile.email')}</dt>
-                                        <dd className="m-0 break-all text-slate-900">{user?.email}</dd>
-                                        <dt className="text-slate-500">{t('admin.profile.role')}</dt>
-                                        <dd className="m-0"><Badge variant="primary">{displayLabel(user?.role)}</Badge></dd>
-                                    </dl>
+                            <CardContent className="flex flex-col gap-[1rem]">
+                                <ul className="m-0 flex list-none flex-col gap-[0.5rem] border-b border-border/80 pb-[0.875rem] text-[0.8125rem]">
+                                    <li className="flex items-center gap-2.5 text-slate-700">
+                                        <AtSign size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                                        <span className="text-slate-500">{t('admin.profile.username')}:</span>
+                                        <span className="font-mono font-semibold text-slate-900">{user?.username}</span>
+                                    </li>
+                                    <li className="flex items-center gap-2.5 text-slate-700">
+                                        <Mail size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                                        <span className="text-slate-500">{t('admin.profile.email')}:</span>
+                                        <span className="min-w-0 break-all font-medium text-slate-900">{user?.email}</span>
+                                    </li>
+                                    <li className="flex items-center gap-2.5 text-slate-700">
+                                        <ShieldCheck size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                                        <span className="text-slate-500">{t('admin.profile.role')}:</span>
+                                        <Badge variant="primary" size="sm">{displayLabel(user?.role)}</Badge>
+                                    </li>
+                                </ul>
 
+                                <form className="space-y-4" onSubmit={e => void submit(e)} noValidate>
                                     <FormField id="ops-profile-fullname" label={t('admin.profile.fullName')} optional error={errors.fullName}>
                                         <Input
                                             id="ops-profile-fullname"
                                             value={fields.fullName}
                                             aria-invalid={Boolean(errors.fullName)}
                                             onChange={e => setFields(f => ({...f, fullName: e.target.value}))}
-                                            className={cn('h-10 px-3 text-sm', errors.fullName && 'border-danger')}
+                                            className={cn(errors.fullName && 'border-danger')}
                                         />
                                     </FormField>
 
@@ -114,7 +146,7 @@ function OperationsProfileWorkspace() {
                                             value={fields.phoneNumber}
                                             aria-invalid={Boolean(errors.phoneNumber)}
                                             onChange={e => setFields(f => ({...f, phoneNumber: e.target.value}))}
-                                            className={cn('h-10 px-3 text-sm', errors.phoneNumber && 'border-danger')}
+                                            className={cn(errors.phoneNumber && 'border-danger')}
                                         />
                                     </FormField>
 
@@ -133,7 +165,7 @@ function OperationsProfileWorkspace() {
 
                                     {saved && <Alert variant="success">{t('admin.profile.saved')}</Alert>}
 
-                                    <Button type="submit" size="sm" isLoading={save.isPending} leftIcon={<Save size={15} aria-hidden="true"/>}>
+                                    <Button type="submit" size="sm" className="w-full sm:w-auto" isLoading={save.isPending} leftIcon={<Save size={15} aria-hidden="true"/>}>
                                         {t('admin.profile.save')}
                                     </Button>
                                 </form>
@@ -142,34 +174,30 @@ function OperationsProfileWorkspace() {
                     </QueryState>
                 </Card>
 
-                <PasswordChangeCard/>
-
-                <div className="lg:col-span-2 [&>*]:rounded-none [&>*]:border-0">
+                <div className="flex flex-col gap-[1rem] lg:col-span-7">
                     <TwoFactorSettingsCard/>
-                </div>
 
-                {permissionList.length > 0 && (
-                    <Card className="rounded-none bg-white lg:col-span-2" aria-labelledby="ops-permissions-title">
-                        <CardHeader className="flex-row items-center gap-2 space-y-0">
-                            <ShieldCheck size={17} className="text-primary" aria-hidden="true"/>
-                            <CardTitle id="ops-permissions-title" className="text-[15px] font-bold text-slate-900">
-                                {t('publicSite.profileHub.opsPermissionsTitle')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2.5">
-                            <p className="m-0 text-xs text-slate-600">
-                                {t('publicSite.profileHub.opsPermissionsDesc')}
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                                {permissionList.map(code => (
-                                    <Badge key={code} variant="outline">{code}</Badge>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
+                    {permissionList.length > 0 && (
+                        <Card aria-labelledby="ops-permissions-title">
+                            <CardContent className="p-[1rem]">
+                                <details>
+                                    <summary id="ops-permissions-title" className="flex cursor-pointer list-none items-center justify-between gap-[0.5rem] text-[0.875rem] font-semibold text-foreground">
+                                        <span className="inline-flex items-center gap-[0.5rem]">
+                                            <ShieldCheck size={15} className="text-muted" aria-hidden="true"/>
+                                            {t('publicSite.profileHub.opsPermissionsTitle')} ({permissionList.length})
+                                        </span>
+                                        <Badge variant="outline" size="sm">{permissionList.length}</Badge>
+                                    </summary>
+                                    <div className="mt-[0.75rem] flex max-h-[11rem] flex-wrap gap-[0.375rem] overflow-auto border-t border-border/80 pt-[0.75rem]">
+                                        {permissionList.map(code => (
+                                            <Badge key={code} variant="outline" title={code}>{permissionLabel(code)}</Badge>
+                                        ))}
+                                    </div>
+                                </details>
+                            </CardContent>
+                        </Card>
+                    )}
 
-                <div className="lg:col-span-2 [&>*]:rounded-none [&>*]:border-0">
                     <AccountDeletionCard/>
                 </div>
             </div>

@@ -123,9 +123,12 @@ export function TrainingCompletionControl({
 }) {
     if (lesson.completed) {
         return (
-            <Badge className="inline-flex h-8 items-center gap-1 bg-slate-100 px-2.5 text-xs font-semibold text-slate-700">
-                <CircleCheck className="h-3.5 w-3.5" />
-                Đã hoàn thành
+            <Badge
+                aria-label="Đã hoàn thành"
+                title="Đã hoàn thành"
+                className="inline-flex h-8 w-8 items-center justify-center bg-slate-100 p-0 text-slate-700"
+            >
+                <CircleCheck className="h-4 w-4" aria-hidden="true" />
             </Badge>
         );
     }
@@ -137,22 +140,31 @@ export function TrainingCompletionControl({
             </span>
         );
     }
+    const label = MANUAL_COMPLETE_LABELS[lesson.type] ?? 'Đánh dấu hoàn thành';
     return (
-        <Button type="button" variant="primary" size="sm" isLoading={saving} onClick={onComplete}>
-            <CircleCheck className="h-3.5 w-3.5" />
-            {MANUAL_COMPLETE_LABELS[lesson.type] ?? 'Đánh dấu hoàn thành'}
+        <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            isLoading={saving}
+            onClick={onComplete}
+            aria-label={label}
+            title={label}
+            className="h-8 w-8 p-0"
+        >
+            <CircleCheck className="h-4 w-4" aria-hidden="true" />
         </Button>
     );
 }
 
 export function TrainingPlayerNavButton({href, direction}: {href: string | null; direction: 'prev' | 'next'}) {
     const label = direction === 'prev' ? 'Bài trước' : 'Bài tiếp';
-    const content = direction === 'prev'
-        ? <><ChevronLeft className="h-3.5 w-3.5" />{label}</>
-        : <>{label}<ChevronRight className="h-3.5 w-3.5" /></>;
-    const className = 'inline-flex h-8 items-center gap-1 rounded-control border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-surface-variant';
+    const icon = direction === 'prev'
+        ? <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        : <ChevronRight className="h-4 w-4" aria-hidden="true" />;
+    const className = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border bg-card text-foreground transition-colors hover:bg-surface-variant';
     if (!href) {
-        return <span aria-disabled="true" className={`${className} pointer-events-none opacity-40`}>{content}</span>;
+        return <span aria-disabled="true" aria-label={label} title={label} className={`${className} pointer-events-none opacity-40`}>{icon}</span>;
     }
-    return <Link href={href} scroll={false} className={className}>{content}</Link>;
+    return <Link href={href} scroll={false} aria-label={label} title={label} className={className}>{icon}</Link>;
 }

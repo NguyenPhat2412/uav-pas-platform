@@ -47,10 +47,10 @@ export function OperationsHome() {
                         icon={<PlaneTakeoff size={16} className="text-primary"/>}
                         label={
                             <span className="flex flex-col leading-snug">
-                                <strong className="font-mono text-xs font-bold whitespace-nowrap text-slate-900">
+                                <strong className="font-mono text-xs font-semibold whitespace-nowrap text-foreground">
                                     {sanitizeEntityName(uav.serialNumber)}
                                 </strong>
-                                <span className="truncate text-xs text-slate-500">
+                                <span className="truncate text-xs text-muted">
                                     {sanitizeEntityName(uav.model)}
                                 </span>
                             </span>

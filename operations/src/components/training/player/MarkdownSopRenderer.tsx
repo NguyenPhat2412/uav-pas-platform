@@ -1,4 +1,5 @@
 import React, {useMemo} from 'react';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 
 /**
  * The small markdown subset training content uses (## / ### headings, - and 1. lists, | tables |,
@@ -18,7 +19,7 @@ function renderInlineFormatting(text: string): React.ReactNode {
             return (
                 <code
                     key={idx}
-                    className="rounded-badge border border-border bg-surface-variant px-1.5 py-0.5 font-mono text-[12px] text-primary"
+                    className="rounded-badge border border-border bg-surface-variant px-1.5 py-0.5 font-mono text-[0.75rem] text-primary"
                 >
                     {part.slice(1, -1)}
                 </code>
@@ -161,7 +162,7 @@ export function MarkdownSopRenderer({markdown}: {markdown: string}) {
                         <ol key={index} className="space-y-2 pl-1">
                             {block.items.map((item, idx) => (
                                 <li key={idx} className="flex items-start gap-2.5">
-                                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-badge border border-border bg-surface-variant font-mono text-[11px] font-semibold text-foreground">
+                                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-badge border border-border bg-surface-variant font-mono text-[0.6875rem] font-semibold text-foreground">
                                         {idx + 1}
                                     </span>
                                     <span className="pt-0.5">{renderInlineFormatting(item)}</span>
@@ -173,36 +174,34 @@ export function MarkdownSopRenderer({markdown}: {markdown: string}) {
 
                 if (block.type === 'table') {
                     return (
-                        <div key={index} className="overflow-x-auto border border-border">
-                            <table className="w-full border-collapse text-left text-xs">
-                                <thead>
-                                    <tr className="border-b border-border bg-surface-variant">
-                                        {block.headers.map((header, hIdx) => (
-                                            <th
-                                                key={hIdx}
-                                                className="border-r border-border px-3.5 py-2.5 font-semibold tracking-wider text-foreground uppercase last:border-r-0"
-                                            >
-                                                {header}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border bg-card">
-                                    {block.rows.map((row, rIdx) => (
-                                        <tr key={rIdx} className="hover:bg-surface-variant/50">
-                                            {row.map((cell, cIdx) => (
-                                                <td
-                                                    key={cIdx}
-                                                    className="border-r border-border px-3.5 py-2.5 text-muted last:border-r-0"
-                                                >
-                                                    {renderInlineFormatting(cell)}
-                                                </td>
-                                            ))}
-                                        </tr>
+                        <SystemTable key={index} maxHeightClass="max-h-[26.25rem]">
+                            <SystemTableHead>
+                                <tr>
+                                    {block.headers.map((header, hIdx) => (
+                                        <SystemTableTh
+                                            key={hIdx}
+                                            className="border-r border-border last:border-r-0"
+                                        >
+                                            {header}
+                                        </SystemTableTh>
                                     ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {block.rows.map((row, rIdx) => (
+                                    <SystemTableRow key={rIdx}>
+                                        {row.map((cell, cIdx) => (
+                                            <SystemTableTd
+                                                key={cIdx}
+                                                className="border-r border-border/70 text-muted last:border-r-0"
+                                            >
+                                                {renderInlineFormatting(cell)}
+                                            </SystemTableTd>
+                                        ))}
+                                    </SystemTableRow>
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     );
                 }
 

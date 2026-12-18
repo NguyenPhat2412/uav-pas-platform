@@ -2,7 +2,7 @@
 
 import type {ReactNode, RefObject} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, CheckCircle2, Play, Radio} from 'lucide-react';
+import {ArrowLeft, CheckCircle2, Info, Play, Radio} from 'lucide-react';
 import {MissionMonitoring} from '@/components/mission/customer/MissionMonitoring';
 import {MissionRequestDetails} from '@/components/mission/MissionRequestDetails';
 import {Alert, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, StatusBadge} from '@/components/ui';
@@ -29,6 +29,8 @@ export interface OperationsMissionOverviewSectionProps {
     rehearsing: boolean;
     weatherSlot?: ReactNode;
     confirmSlot?: ReactNode;
+    /** When true, hides legacy anchor pills and map block so the 3-step wizard renders them in Step 1. */
+    steppedMode?: boolean;
     onAction: (run: () => Promise<Mission>) => Promise<void>;
     onOpenConfirmation: (kind: MissionConfirmationKind) => void;
     onRehearse: () => void;
@@ -52,6 +54,7 @@ export function OperationsMissionOverviewSection({
     rehearsing,
     weatherSlot,
     confirmSlot,
+    steppedMode = false,
     onAction,
     onOpenConfirmation,
     onRehearse,
@@ -61,66 +64,80 @@ export function OperationsMissionOverviewSection({
     const {t} = useI18n();
     const showMap = Boolean(mission.flightPlan || (mission.latitude != null && mission.longitude != null));
     const showPreflightNav = !['DRAFT', 'PENDING_CONFIRMATION', 'CANCELLED', 'REJECTED'].includes(mission.status);
+    const awaitingAcceptance = ['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(mission.status) && !mission.operatorAccepted;
     const navPillClass =
-        'inline-flex min-h-11 items-center rounded-control border border-border bg-card px-4 py-2 text-xs font-semibold text-muted transition-colors hover:bg-uav-red-light hover:text-primary';
+        'inline-flex min-h-[2rem] items-center rounded-control border border-border-input bg-card px-[0.75rem] py-[0.25rem] text-[0.75rem] font-semibold text-muted transition-colors hover:bg-slate-50 hover:text-foreground';
 
     return (
         <>
-            <Link
-                href={backHref}
-                className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline"
-            >
-                <ArrowLeft size={16} aria-hidden="true" />
-                {t('opsMissions.detail.backToList')}
-            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <Link
+                    href={backHref}
+                    className="inline-flex min-h-[2rem] w-fit items-center gap-[0.375rem] text-[0.8125rem] font-semibold text-foreground hover:underline"
+                >
+                    <ArrowLeft size={15} aria-hidden="true" />
+                    {t('opsMissions.detail.backToList')}
+                </Link>
+                {awaitingAcceptance && (
+                    <span
+                        role="status"
+                        title={t('opsMissions.detail.awaitingAcceptance.body')}
+                        className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted"
+                    >
+                        <Info size={13} className="shrink-0 text-slate-500" aria-hidden="true" />
+                        <span>{t('opsMissions.detail.awaitingAcceptance.title')}</span>
+                    </span>
+                )}
+            </div>
 
             <Card className="min-w-0" id="overview" role="region" aria-labelledby="mission-title">
-                <CardContent className="p-5 md:p-7">
-                    <div className="flex flex-col-reverse items-start justify-between gap-3 md:flex-row md:gap-5">
+                <CardContent className="p-[1.25rem]">
+                    <div className="flex flex-col-reverse items-start justify-between gap-[0.75rem] md:flex-row md:gap-[1rem]">
                         <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <p className="m-0 text-xs font-bold tracking-wider text-primary">{mission.code}</p>
+                            <div className="flex flex-wrap items-center gap-[0.5rem]">
+                                <p className="m-0 text-[0.75rem] font-semibold tracking-wide text-muted">{mission.code}</p>
                                 {mission.providerDisplayName ? (
-                                    <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-800">
+                                    <span className="rounded-badge border border-border bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-foreground">
                                         {t('opsMarketplace.orders.sourcePlatformFleet', {name: sanitizeEntityName(mission.providerDisplayName)})}
                                     </span>
                                 ) : mission.providerResponseStatus && mission.providerResponseStatus !== 'NOT_APPLICABLE' ? (
-                                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                                    <span className="rounded-badge bg-amber-50 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-warning">
                                         {t('opsMarketplace.orders.sourcePlatformPending')}
                                     </span>
                                 ) : (
-                                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                    <span className="rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-medium text-muted">
                                         {t('opsMarketplace.orders.sourceInternal')}
                                     </span>
                                 )}
                             </div>
                             <h1
                                 id="mission-title"
-                                className="my-2 break-words text-2xl font-extrabold leading-tight tracking-tight text-foreground md:text-3xl"
+                                className="my-[0.375rem] break-words text-base font-semibold leading-snug tracking-tight text-foreground sm:text-lg"
                             >
                                 {sanitizeEntityName(mission.title)}
                             </h1>
-                            <p className="m-0 text-sm leading-relaxed text-muted">{sanitizeEntityName(mission.locationName)}</p>
+                            <p className="m-0 text-[0.8125rem] leading-relaxed text-muted">{sanitizeEntityName(mission.locationName)}</p>
                         </div>
                         <StatusBadge status={mission.status} />
                     </div>
 
-                    <dl className="m-0 mt-6 grid grid-cols-2 gap-4.5 md:grid-cols-4 md:gap-5">
+                    <dl className="m-0 mt-[1rem] grid grid-cols-2 gap-[0.875rem] md:grid-cols-4">
                         <OverviewFact label={t('opsMissions.detail.facts.type')} value={displayLabel(mission.missionType)} />
                         <OverviewFact label={t('opsMissions.detail.facts.start')} value={formatDate(mission.startTime)} />
                         <OverviewFact label={t('opsMissions.detail.facts.end')} value={formatDate(mission.expectedEndTime)} />
                         <OverviewFact label={t('opsMissions.detail.facts.priority')} value={displayLabel(mission.priority)} />
                     </dl>
 
-                    {mission.description && (
-                        <p className="m-0 mt-5 text-sm leading-relaxed text-muted">{mission.description}</p>
+                    {!steppedMode && mission.description && (
+                        <p className="m-0 mt-[0.875rem] text-[0.8125rem] leading-relaxed text-muted">{mission.description}</p>
                     )}
 
-                    <MissionRequestDetails mission={mission} />
-                    {weatherSlot}
+                    {!steppedMode && <MissionRequestDetails mission={mission} />}
                 </CardContent>
 
-                <CardFooter className="flex-col items-stretch justify-between gap-4 bg-background px-5 py-4 md:flex-row md:items-center md:px-7">
+                {weatherSlot}
+
+                <CardFooter className="flex-col items-stretch justify-between gap-[0.75rem] bg-[#fafafa] px-[1.25rem] py-[0.75rem] md:flex-row md:items-center">
                     <p className="m-0 max-w-[70ch] text-sm text-muted">{missionHint(mission.status)}</p>
                     <div className="flex w-full flex-wrap items-center gap-2.5 md:w-auto">
                         {controls.submit && (
@@ -192,12 +209,6 @@ export function OperationsMissionOverviewSection({
                 </CardFooter>
             </Card>
 
-            {['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(mission.status) && !mission.operatorAccepted && (
-                <Alert role="status" variant="info" title={t('opsMissions.detail.awaitingAcceptance.title')}>
-                    {t('opsMissions.detail.awaitingAcceptance.body')}
-                </Alert>
-            )}
-
             {confirmSlot}
 
             {errorText && (
@@ -230,21 +241,23 @@ export function OperationsMissionOverviewSection({
                 </Alert>
             )}
 
-            <nav className="flex flex-wrap gap-2" aria-label={t('opsMissions.detail.nav.label')}>
-                {showMap && <a className={navPillClass} href="#flight-map">{t('missionMonitor.mapTitle')}</a>}
-                {showPreflightNav && <a className={navPillClass} href="#preflight">{t('capabilities.preflight.title')}</a>}
-                <a className={navPillClass} href="#permit">{t('permit.title')}</a>
-                <a className={navPillClass} href="#resources">{t('opsMissions.detail.nav.resources')}</a>
-                <a className={navPillClass} href="#media">{t('opsMissions.detail.nav.media')}</a>
-                <a className={navPillClass} href="#timeline">{t('opsMissions.detail.nav.timeline')}</a>
-            </nav>
+            {!steppedMode && (
+                <nav className="flex flex-wrap gap-2" aria-label={t('opsMissions.detail.nav.label')}>
+                    {showMap && <a className={navPillClass} href="#flight-map">{t('missionMonitor.mapTitle')}</a>}
+                    {showPreflightNav && <a className={navPillClass} href="#preflight">{t('capabilities.preflight.title')}</a>}
+                    <a className={navPillClass} href="#permit">{t('permit.title')}</a>
+                    <a className={navPillClass} href="#resources">{t('opsMissions.detail.nav.resources')}</a>
+                    <a className={navPillClass} href="#media">{t('opsMissions.detail.nav.media')}</a>
+                    <a className={navPillClass} href="#timeline">{t('opsMissions.detail.nav.timeline')}</a>
+                </nav>
+            )}
 
-            {showMap && (
+            {!steppedMode && showMap && (
                 <Card className="min-w-0" id="flight-map">
-                    <CardHeader className="px-5 py-4 md:px-6 md:py-5">
-                        <CardTitle className="text-lg font-bold text-foreground">{t('missionMonitor.mapTitle')}</CardTitle>
+                    <CardHeader>
+                        <CardTitle>{t('missionMonitor.mapTitle')}</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-5 md:p-6">
+                    <CardContent>
                         <MissionMonitoring mission={mission} />
                     </CardContent>
                 </Card>

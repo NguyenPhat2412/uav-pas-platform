@@ -28,7 +28,7 @@ import type {
     MissionPermitVerifyInput,
 } from '@/types/mission.types';
 
-export const PERMIT_STATUS_TONE: Record<FlightPermitStatus, string> = {
+const PERMIT_STATUS_TONE: Record<FlightPermitStatus, string> = {
     NOT_REQUIRED: 'bg-slate-100 text-slate-600 border-slate-200',
     PENDING: 'bg-amber-50/70 text-amber-800 border-amber-200',
     SUBMITTED: 'bg-amber-50 text-amber-900 border-amber-300',
@@ -49,7 +49,7 @@ export interface MissionPermitCardProps {
     className?: string;
 }
 
-export function PermitStatusBadge({status, className}: {status: FlightPermitStatus; className?: string}) {
+function PermitStatusBadge({status, className}: {status: FlightPermitStatus; className?: string}) {
     const {t} = useI18n();
     return (
         <Badge
@@ -184,13 +184,13 @@ export function MissionPermitCard({
 
     return (
         <Card id={id} className={cn('min-w-0', className)} role="region" aria-labelledby={titleId}>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 bg-slate-50/70 px-4 py-3.5 md:px-5">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
                 <div className="flex flex-wrap items-center gap-2.5">
                     <CardTitle
                         id={titleId}
-                        className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 md:text-base"
+                        className="inline-flex items-center gap-2"
                     >
-                        <FileCheck2 size={18} aria-hidden="true" className="text-slate-600" />
+                        <FileCheck2 size={16} aria-hidden="true" className="text-muted" />
                         {t('permit.title')}
                     </CardTitle>
                     <PermitStatusBadge status={status} />
@@ -201,15 +201,17 @@ export function MissionPermitCard({
                         size="sm"
                         variant={status === 'PENDING' || status === 'REJECTED' ? 'primary' : 'outline'}
                         disabled={busy}
-                        leftIcon={<PencilLine size={14} />}
+                        aria-label={hasPermitDetails ? t('permit.actions.edit') : t('permit.actions.submitNew')}
+                        title={hasPermitDetails ? t('permit.actions.edit') : t('permit.actions.submitNew')}
+                        className="h-9 w-9 p-0"
                         onClick={openEditor}
                     >
-                        {hasPermitDetails ? t('permit.actions.edit') : t('permit.actions.submitNew')}
+                        <PencilLine size={15} aria-hidden="true" />
                     </Button>
                 )}
             </CardHeader>
 
-            <CardContent className="grid gap-4 p-4 md:p-5">
+            <CardContent className="grid gap-4">
                 {(status === 'PENDING' || status === 'REJECTED') && (
                     <Alert
                         role="status"

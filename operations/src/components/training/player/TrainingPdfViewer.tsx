@@ -409,7 +409,7 @@ export function PdfPageViewer({url, title, storageKey, completed, onReachedEnd, 
                         <div
                             className={`relative flex flex-col bg-white ${
                                 twoPage
-                                    ? 'border-l-[3px] border-slate-200 shadow-[-2px_0_0_#cbd5e1] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-7 after:bg-gradient-to-l after:from-slate-900/14 after:via-slate-900/4 after:to-transparent'
+                                    ? 'border-l-[0.1875rem] border-slate-200 shadow-[-2px_0_0_#cbd5e1] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-7 after:bg-gradient-to-l after:from-slate-900/14 after:via-slate-900/4 after:to-transparent'
                                     : 'shadow-sm'
                             }`}
                         >
@@ -423,8 +423,8 @@ export function PdfPageViewer({url, title, storageKey, completed, onReachedEnd, 
                                 }
                                 className="block bg-white"
                             />
-                            {spread[0] && (
-                                <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1 text-[10px] text-slate-500 tabular-nums">
+                            {Boolean(spread[0]) && (
+                                <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1 text-[0.625rem] text-slate-500 tabular-nums">
                                     <span>Trang {spread[0]}</span>
                                     <span className="truncate max-w-[14rem]">{title}</span>
                                 </div>
@@ -438,15 +438,15 @@ export function PdfPageViewer({url, title, storageKey, completed, onReachedEnd, 
                                     aria-hidden
                                     className="w-1.5 shrink-0 bg-gradient-to-r from-slate-900/35 via-slate-700/20 to-slate-900/35"
                                 />
-                                <div className="relative flex flex-col border-r-[3px] border-slate-200 bg-white shadow-[2px_0_0_#cbd5e1] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-7 before:bg-gradient-to-r before:from-slate-900/14 before:via-slate-900/4 before:to-transparent">
+                                <div className="relative flex flex-col border-r-[0.1875rem] border-slate-200 bg-white shadow-[2px_0_0_#cbd5e1] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-7 before:bg-gradient-to-r before:from-slate-900/14 before:via-slate-900/4 before:to-transparent">
                                     <canvas
                                         ref={rightCanvasRef}
                                         role="img"
                                         aria-label={`${title}, trang ${spread[1]}/${pageCount}`}
                                         className="block bg-white"
                                     />
-                                    {spread[1] && (
-                                        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1 text-[10px] text-slate-500 tabular-nums">
+                                    {Boolean(spread[1]) && (
+                                        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1 text-[0.625rem] text-slate-500 tabular-nums">
                                             <span className="truncate max-w-[14rem]">{title}</span>
                                             <span>Trang {spread[1]}</span>
                                         </div>
