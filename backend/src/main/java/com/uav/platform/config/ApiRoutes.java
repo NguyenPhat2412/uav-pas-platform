@@ -729,6 +729,18 @@ public final class ApiRoutes {
         public static final String TRACKING = "/{id}/tracking";
     }
 
+    /** Model Context Protocol (MCP) Streamable HTTP endpoint & personal key management. */
+    public static final class Mcp {
+        private Mcp() {}
+
+        public static final String BASE = API_V1_PREFIX + "/mcp";
+        public static final String KEYS = "/keys";
+        public static final String KEY_ID = "/keys/{id}";
+        public static final String FULL_ENDPOINT = BASE;
+        public static final String FULL_KEYS = BASE + KEYS;
+        public static final String WILDCARD = BASE + "/**";
+    }
+
     public static final String[] SWAGGER_WHITELIST = {
         Docs.API_DOCS, Docs.SWAGGER_UI, Docs.SWAGGER_HTML
     };

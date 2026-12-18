@@ -1,6 +1,5 @@
 import {
     Activity,
-    BarChart3,
     Bell,
     Boxes,
     CirclePlus,
@@ -13,6 +12,7 @@ import {
     Gamepad2,
     GraduationCap,
     Inbox,
+    KeyRound,
     LayoutDashboard,
     MapPinned,
     MessagesSquare,
@@ -407,6 +407,13 @@ export const OPERATIONS_SIDEBAR_ROUTES: SidebarRouteItem<OperationsNavGroup>[] =
         defaultLabel: 'Đào tạo & SOP UAV',
         group: 'monitoring',
         icon: GraduationCap,
+    },
+    {
+        href: '/operations/mcp',
+        key: 'mcp',
+        defaultLabel: 'Kết nối MCP (Claude)',
+        group: 'monitoring',
+        icon: KeyRound,
     },
 ];
 

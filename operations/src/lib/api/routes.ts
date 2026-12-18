@@ -75,6 +75,11 @@ export const API_ROUTES = {
         conversations: '/api/v1/admin/assistant/conversations',
         conversation: (id: number) => `/api/v1/admin/assistant/conversations/${id}`,
     },
+    mcp: {
+        endpoint: '/api/v1/mcp',
+        keys: '/api/v1/mcp/keys',
+        key: (id: number) => `/api/v1/mcp/keys/${id}`,
+    },
     uavServices: {
         list: '/api/v1/uav-services',
         all: '/api/v1/uav-services/all',

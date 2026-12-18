@@ -45,6 +45,10 @@ const TAB_GROUPS: readonly (readonly AdminRouteTab[])[] = [
         {href: '/admin/training/admin', label: 'Quản trị'},
     ],
     [
+        {href: '/admin/mcp', label: 'Kết nối MCP (Claude)'},
+        {href: '/admin/ai-router', label: 'AI Router'},
+    ],
+    [
         {href: '/admin/security/sessions', label: 'Phiên đăng nhập'},
         {href: '/admin/security/policy', label: 'Chính sách'},
         {href: '/admin/security/secrets', label: 'Khóa bí mật'},

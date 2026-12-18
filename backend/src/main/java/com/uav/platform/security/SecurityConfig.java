@@ -5,6 +5,7 @@ import static com.uav.platform.common.constant.SecurityConstants.BEARER_PREFIX;
 
 import com.uav.platform.config.ApiRoutes;
 import com.uav.platform.service.DeviceKeyService;
+import com.uav.platform.service.McpKeyService;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
@@ -45,6 +46,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final ObjectProvider<DeviceKeyService> deviceKeyService;
+    private final ObjectProvider<McpKeyService> mcpKeyService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -119,6 +121,7 @@ public class SecurityConfig {
                                         .ignoringRequestMatchers(
                                                 ApiRoutes.Training.FULL_ASSET_CONTENT)
                                         .ignoringRequestMatchers(ApiRoutes.StorageGateway.WILDCARD)
+                                        .ignoringRequestMatchers(ApiRoutes.Mcp.FULL_ENDPOINT)
                                         .ignoringRequestMatchers(
                                                 ApiRoutes.Health.ENDPOINT,
                                                 ApiRoutes.Health.LIVENESS)
@@ -245,10 +248,14 @@ public class SecurityConfig {
                                         .authenticated())
                 .addFilterBefore(
                         jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // MCP API keys are strictly scoped to /api/v1/mcp and hide cookies/JWT downstream.
+                .addFilterBefore(
+                        new McpKeyAuthenticationFilter(mcpKeyService),
+                        JwtAuthenticationFilter.class)
                 // Runs first: a device-key request is answered or narrowed before JWT/cookie auth.
                 .addFilterBefore(
                         new DeviceKeyAuthenticationFilter(deviceKeyService),
-                        JwtAuthenticationFilter.class);
+                        McpKeyAuthenticationFilter.class);
 
         return http.build();
     }

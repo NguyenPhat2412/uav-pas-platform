@@ -197,14 +197,14 @@ export const ADMIN_SIDEBAR_ROUTES: SidebarRouteItem<AdminNavGroup, AdminNavSubGr
         aliases: ['/admin/training/operations', '/admin/training/admin', '/admin/training'],
     },
 
-    // 5. Nhóm: Trợ lý AI (intelligence — 1 mục, 2 tab Cấu hình / Hội thoại)
+    // 5. Nhóm: Trợ lý AI (intelligence — 1 mục hub, gồm Kết nối MCP thuần & AI Router)
     {
         href: '/admin/ai-router',
         key: 'aiRouter',
         group: 'intelligence',
         icon: Router,
         permission: 'USER_PERMISSION_MANAGE',
-        aliases: ['/admin/ai-router/conversations'],
+        aliases: ['/admin/ai-router/conversations', '/admin/mcp'],
     },
 
     // 6. Nhóm: Bảo mật (security — 1 mục, 4 tab)
