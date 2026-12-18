@@ -1,0 +1,2 @@
+org.springframework.test.context.TestExecutionListener=\
+com.uav.platform.support.TestTxExecutionListener

@@ -8,8 +8,6 @@ import com.uav.platform.enums.ListingModerationStatus;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -20,8 +18,6 @@ import java.util.Optional;
 @Repository
 public class MarketplaceListingDaoImpl extends HibernateGenericDao<Long, MarketplaceListing>
         implements IMarketplaceListingDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(MarketplaceListingDaoImpl.class);
 
     public MarketplaceListingDaoImpl(final EntityManager entityManager) {
         super(MarketplaceListing.class, entityManager);

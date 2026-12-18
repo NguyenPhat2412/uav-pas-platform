@@ -3,6 +3,11 @@ package com.uav.platform.service.impl;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IServicePlanDao;
 import com.uav.platform.dao.IUserQuotaDao;
+import com.uav.platform.dto.record.MonthlyNewSubscriptionRow;
+import com.uav.platform.dto.record.MonthlyPlanRevenueRow;
+import com.uav.platform.dto.record.NearLimitQuotaRow;
+import com.uav.platform.dto.record.PlanInvoiceTotalRow;
+import com.uav.platform.dto.record.PlanUsageSummaryRow;
 import com.uav.platform.dto.response.PlanStatsResponse;
 import com.uav.platform.dto.response.PlanStatsResponse.InvoiceBucket;
 import com.uav.platform.dto.response.PlanStatsResponse.MonthRow;
@@ -43,6 +48,7 @@ public class PlanStatisticsServiceImpl implements PlanStatisticsService {
     static final int MAX_MONTHS = 24;
     static final int NEAR_LIMIT_ROWS = 10;
     static final int EXPIRING_DAYS = 7;
+    static final double NEAR_LIMIT_RATIO = 0.8;
 
     private static final BigDecimal TWELVE = BigDecimal.valueOf(12);
 
@@ -66,32 +72,38 @@ public class PlanStatisticsServiceImpl implements PlanStatisticsService {
         LocalDateTime windowStart = first.atDay(1).atStartOfDay();
 
         List<ServicePlan> catalog = plans.findAll(Sort.by("price", "id"));
-        Map<Long, Object[]> usage = byId(quotas.usageByPlan(now, now.plusDays(EXPIRING_DAYS)));
-        Map<Long, Object[]> totals =
-                byId(
-                        invoices.totalsByPlan(
-                                InvoiceStatus.PENDING,
-                                InvoiceStatus.PAID,
-                                now,
-                                lastMonth,
-                                monthStart,
-                                nextMonth));
+        Map<Long, PlanUsageSummaryRow> usage = new HashMap<>();
+        for (PlanUsageSummaryRow row :
+                quotas.usageByPlan(now, now.plusDays(EXPIRING_DAYS), NEAR_LIMIT_RATIO)) {
+            usage.put(row.planId(), row);
+        }
+        Map<Long, PlanInvoiceTotalRow> totals = new HashMap<>();
+        for (PlanInvoiceTotalRow row :
+                invoices.totalsByPlan(
+                        InvoiceStatus.PENDING,
+                        InvoiceStatus.PAID,
+                        now,
+                        lastMonth,
+                        monthStart,
+                        nextMonth)) {
+            totals.put(row.planId(), row);
+        }
 
         long customers = 0;
         long paying = 0;
         long nearLimit = 0;
         long expiring = 0;
         BigDecimal mrr = BigDecimal.ZERO;
-        for (Object[] row : usage.values()) customers += count(row[1]);
+        for (PlanUsageSummaryRow row : usage.values()) customers += row.subscribers();
 
         List<PlanRow> rows = new ArrayList<>(catalog.size());
         for (ServicePlan plan : catalog) {
-            Object[] u = usage.get(plan.getId());
-            Object[] i = totals.get(plan.getId());
-            long subscribers = u == null ? 0 : count(u[1]);
-            long payingSubscribers = u == null ? 0 : count(u[2]);
-            long planNearLimit = u == null ? 0 : count(u[4]);
-            long planExpiring = u == null ? 0 : count(u[5]);
+            PlanUsageSummaryRow u = usage.get(plan.getId());
+            PlanInvoiceTotalRow i = totals.get(plan.getId());
+            long subscribers = u == null ? 0 : u.subscribers();
+            long payingSubscribers = u == null ? 0 : u.payingSubscribers();
+            long planNearLimit = u == null ? 0 : u.nearLimitCount();
+            long planExpiring = u == null ? 0 : u.expiringSoonCount();
             paying += payingSubscribers;
             nearLimit += planNearLimit;
             expiring += planExpiring;
@@ -107,13 +119,19 @@ public class PlanStatisticsServiceImpl implements PlanStatisticsService {
                             subscribers,
                             payingSubscribers,
                             percent(subscribers, customers),
-                            u == null || u[3] == null ? 0 : round1(((Number) u[3]).doubleValue()),
+                            u == null || u.averageUsagePercent() == null
+                                    ? 0
+                                    : round1(u.averageUsagePercent()),
                             planNearLimit,
                             planExpiring,
-                            bucket(i, 1),
-                            bucket(i, 3),
-                            i == null ? BigDecimal.ZERO : money(i[5]),
-                            i == null ? BigDecimal.ZERO : money(i[7])));
+                            i == null
+                                    ? new InvoiceBucket(0, BigDecimal.ZERO)
+                                    : new InvoiceBucket(i.pendingCount(), i.pendingAmount()),
+                            i == null
+                                    ? new InvoiceBucket(0, BigDecimal.ZERO)
+                                    : new InvoiceBucket(i.overdueCount(), i.overdueAmount()),
+                            i == null ? BigDecimal.ZERO : i.revenueThisMonth(),
+                            i == null ? BigDecimal.ZERO : i.revenueTotal()));
         }
 
         BigDecimal revenueThisMonth = BigDecimal.ZERO;
@@ -123,15 +141,16 @@ public class PlanStatisticsServiceImpl implements PlanStatisticsService {
         long overdueCount = 0;
         BigDecimal pendingAmount = BigDecimal.ZERO;
         BigDecimal overdueAmount = BigDecimal.ZERO;
-        for (Map.Entry<Long, Object[]> entry : totals.entrySet()) {
-            Object[] i = entry.getValue();
-            pendingCount += count(i[1]);
-            pendingAmount = pendingAmount.add(money(i[2]));
-            overdueCount += count(i[3]);
-            overdueAmount = overdueAmount.add(money(i[4]));
-            revenueThisMonth = revenueThisMonth.add(money(i[5]));
-            revenueLastMonth = revenueLastMonth.add(money(i[6]));
-            if (entry.getKey() == null) missionThisMonth = missionThisMonth.add(money(i[5]));
+        for (Map.Entry<Long, PlanInvoiceTotalRow> entry : totals.entrySet()) {
+            PlanInvoiceTotalRow i = entry.getValue();
+            pendingCount += i.pendingCount();
+            pendingAmount = pendingAmount.add(i.pendingAmount());
+            overdueCount += i.overdueCount();
+            overdueAmount = overdueAmount.add(i.overdueAmount());
+            revenueThisMonth = revenueThisMonth.add(i.revenueThisMonth());
+            revenueLastMonth = revenueLastMonth.add(i.revenueLastMonth());
+            if (entry.getKey() == null)
+                missionThisMonth = missionThisMonth.add(i.revenueThisMonth());
         }
 
         Summary summary =
@@ -164,18 +183,20 @@ public class PlanStatisticsServiceImpl implements PlanStatisticsService {
             LocalDateTime to) {
         Map<YearMonth, Map<String, BigDecimal>> byPlan = new HashMap<>();
         Map<YearMonth, BigDecimal> missions = new HashMap<>();
-        for (Object[] row : invoices.paidByMonthAndPlan(InvoiceStatus.PAID, from, to)) {
-            YearMonth month = YearMonth.of((int) count(row[0]), (int) count(row[1]));
-            String code = (String) row[2];
-            if (code == null) missions.merge(month, money(row[3]), BigDecimal::add);
+        for (MonthlyPlanRevenueRow row :
+                invoices.paidByMonthAndPlan(InvoiceStatus.PAID, from, to)) {
+            YearMonth month = YearMonth.of(row.year(), row.month());
+            String code = row.planCode();
+            if (code == null) missions.merge(month, row.amount(), BigDecimal::add);
             else
                 byPlan.computeIfAbsent(month, m -> new HashMap<>())
-                        .merge(code, money(row[3]), BigDecimal::add);
+                        .merge(code, row.amount(), BigDecimal::add);
         }
         Map<YearMonth, Long> subscriptions = new HashMap<>();
-        for (Object[] row : invoices.firstPlanPaymentsByMonth(InvoiceStatus.PAID, from, to))
-            subscriptions.put(
-                    YearMonth.of((int) count(row[0]), (int) count(row[1])), count(row[2]));
+        for (MonthlyNewSubscriptionRow row :
+                invoices.firstPlanPaymentsByMonth(InvoiceStatus.PAID, from, to)) {
+            subscriptions.put(YearMonth.of(row.year(), row.month()), row.newSubscriptions());
+        }
 
         List<MonthRow> result = new ArrayList<>(span);
         for (int k = 0; k < span; k++) {
@@ -203,20 +224,20 @@ public class PlanStatisticsServiceImpl implements PlanStatisticsService {
     }
 
     private List<NearLimitCustomer> nearLimitCustomers() {
-        return quotas.nearLimit(PageRequest.of(0, NEAR_LIMIT_ROWS)).stream()
+        return quotas.nearLimit(NEAR_LIMIT_RATIO, PageRequest.of(0, NEAR_LIMIT_ROWS)).stream()
                 .map(
-                        row -> {
-                            double used = ((Number) row[4]).doubleValue();
-                            double limit = ((Number) row[5]).doubleValue();
-                            return new NearLimitCustomer(
-                                    ((Number) row[0]).longValue(),
-                                    (String) row[1],
-                                    (String) row[2],
-                                    (String) row[3],
-                                    used,
-                                    limit,
-                                    round1(used * 100 / limit));
-                        })
+                        (NearLimitQuotaRow row) ->
+                                new NearLimitCustomer(
+                                        row.userId(),
+                                        row.username(),
+                                        row.fullName(),
+                                        row.planCode(),
+                                        row.flightHoursUsed(),
+                                        row.flightHoursLimit(),
+                                        round1(
+                                                row.flightHoursUsed()
+                                                        * 100
+                                                        / row.flightHoursLimit())))
                 .toList();
     }
 
@@ -230,28 +251,6 @@ public class PlanStatisticsServiceImpl implements PlanStatisticsService {
                                         : plan.getBillingCycle().toUpperCase(Locale.ROOT))
                 ? price.divide(TWELVE, 2, RoundingMode.HALF_UP)
                 : price;
-    }
-
-    private static Map<Long, Object[]> byId(List<Object[]> rows) {
-        Map<Long, Object[]> map = new HashMap<>();
-        for (Object[] row : rows)
-            map.put(row[0] == null ? null : ((Number) row[0]).longValue(), row);
-        return map;
-    }
-
-    private static InvoiceBucket bucket(Object[] row, int index) {
-        return row == null
-                ? new InvoiceBucket(0, BigDecimal.ZERO)
-                : new InvoiceBucket(count(row[index]), money(row[index + 1]));
-    }
-
-    private static long count(Object value) {
-        return value == null ? 0 : ((Number) value).longValue();
-    }
-
-    private static BigDecimal money(Object value) {
-        if (value == null) return BigDecimal.ZERO;
-        return value instanceof BigDecimal amount ? amount : new BigDecimal(value.toString());
     }
 
     private static double percent(long part, long whole) {

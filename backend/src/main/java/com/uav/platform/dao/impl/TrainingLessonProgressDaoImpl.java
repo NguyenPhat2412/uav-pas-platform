@@ -5,11 +5,9 @@ import com.uav.platform.dao.base.HibernateGenericDao;
 import com.uav.platform.entity.TrainingLessonProgress;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
@@ -18,9 +16,6 @@ import java.util.Optional;
 @Repository
 public class TrainingLessonProgressDaoImpl extends HibernateGenericDao<Long, TrainingLessonProgress>
         implements ITrainingLessonProgressDao {
-
-    private static final Logger logger =
-            LoggerFactory.getLogger(TrainingLessonProgressDaoImpl.class);
 
     public TrainingLessonProgressDaoImpl(final EntityManager entityManager) {
         super(TrainingLessonProgress.class, entityManager);
@@ -45,7 +40,6 @@ public class TrainingLessonProgressDaoImpl extends HibernateGenericDao<Long, Tra
     }
 
     @Override
-    @Transactional
     public int upsertProgress(
             long userId, long lessonId, boolean complete, boolean setPosition, int position) {
         flush();
@@ -73,7 +67,7 @@ public class TrainingLessonProgressDaoImpl extends HibernateGenericDao<Long, Tra
     @Override
     public List<LearnerLessonCounts> countByLearner(Collection<Long> lessonIds) {
         if (isEmpty(lessonIds)) return List.of();
-        List<Object[]> rows =
+        List<Tuple> rows =
                 hql(
                                 """
             select p.user.id as userId,
@@ -84,7 +78,7 @@ public class TrainingLessonProgressDaoImpl extends HibernateGenericDao<Long, Tra
             where p.lesson.id in :lessonIds
             group by p.user.id
             """,
-                                Object[].class)
+                                Tuple.class)
                         .setParameter("lessonIds", lessonIds)
                         .getResultList();
         return rows.stream()
@@ -93,17 +87,23 @@ public class TrainingLessonProgressDaoImpl extends HibernateGenericDao<Long, Tra
                                 new LearnerLessonCounts() {
                                     @Override
                                     public Long getUserId() {
-                                        return r[0] == null ? null : ((Number) r[0]).longValue();
+                                        return r.get(0) == null
+                                                ? null
+                                                : ((Number) r.get(0)).longValue();
                                     }
 
                                     @Override
                                     public Long getCompleted() {
-                                        return r[1] == null ? 0L : ((Number) r[1]).longValue();
+                                        return r.get(1) == null
+                                                ? 0L
+                                                : ((Number) r.get(1)).longValue();
                                     }
 
                                     @Override
                                     public Long getTouched() {
-                                        return r[2] == null ? 0L : ((Number) r[2]).longValue();
+                                        return r.get(2) == null
+                                                ? 0L
+                                                : ((Number) r.get(2)).longValue();
                                     }
                                 })
                 .toList();

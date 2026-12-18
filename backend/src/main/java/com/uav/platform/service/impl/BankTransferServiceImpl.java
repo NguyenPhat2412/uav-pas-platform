@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
+import java.time.ZoneOffset;
 
 @Service
 public class BankTransferServiceImpl implements BankTransferService {
@@ -55,7 +56,7 @@ public class BankTransferServiceImpl implements BankTransferService {
     public BankTransferInstructionsResponse instructions(Long invoiceId, Authentication auth) {
         InvoiceResponse invoice = billing.getInvoice(invoiceId, auth);
         PaymentAccountSettings settings = paymentSettings.current();
-        if (!settings.configured())
+        if (invoice.status() == InvoiceStatus.PENDING && !settings.configured())
             throw SystemException.serviceUnavailable(
                     "Payment gateway is not configured", "PAYMENT_UNAVAILABLE");
         BigDecimal total = invoice.amount();
@@ -105,7 +106,11 @@ public class BankTransferServiceImpl implements BankTransferService {
                     .filter(m -> m.getStartTime() != null && m.getExpectedEndTime() != null)
                     .map(
                             m ->
-                                    Duration.between(m.getStartTime(), m.getExpectedEndTime())
+                                    Duration.between(
+                                                            m.getStartTime()
+                                                                    .toInstant(ZoneOffset.UTC),
+                                                            m.getExpectedEndTime()
+                                                                    .toInstant(ZoneOffset.UTC))
                                                     .toMinutes()
                                             / 60.0)
                     .orElse(null);

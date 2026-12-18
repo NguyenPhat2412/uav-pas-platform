@@ -27,6 +27,9 @@ public class SessionRevocationServiceImpl implements SessionRevocationService {
     private final ISessionRevocationDao repository;
     private final Clock clock;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.uav.platform.transport.RealtimeEventBroadcaster realtime;
+
     @org.springframework.beans.factory.annotation.Autowired
     public SessionRevocationServiceImpl(ISessionRevocationDao repository) {
         this(repository, Clock.systemUTC());
@@ -73,6 +76,9 @@ public class SessionRevocationServiceImpl implements SessionRevocationService {
             rows.add(row);
         }
         repository.saveAll(rows);
+        if (realtime != null) {
+            realtime.disconnectUsers(userIds, "session_revoked");
+        }
         return cutoff;
     }
 }

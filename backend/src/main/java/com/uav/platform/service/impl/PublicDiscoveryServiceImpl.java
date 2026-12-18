@@ -24,16 +24,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PublicDiscoveryServiceImpl implements PublicDiscoveryService {
 
-    private final IServiceOfferingDao serviceOfferingRepository;
-    private final IServicePlanDao servicePlanRepository;
-    private final ITrainingDocumentDao trainingDocumentRepository;
+    private final IServiceOfferingDao serviceOfferingDao;
+    private final IServicePlanDao servicePlanDao;
+    private final ITrainingDocumentDao trainingDocumentDao;
     private final SystemConfigService systemConfigService;
 
     @Override
     @Transactional(readOnly = true)
     public PublicDiscoveryResponse getPublicDiscovery() {
         List<PublicServiceItem> services =
-                serviceOfferingRepository.findByActiveTrueOrderByIdAsc().stream()
+                serviceOfferingDao.findByActiveTrueOrderByIdAsc().stream()
                         .filter(s -> !s.getCode().endsWith("_READ"))
                         .limit(5)
                         .map(
@@ -48,7 +48,7 @@ public class PublicDiscoveryServiceImpl implements PublicDiscoveryService {
                         .toList();
 
         List<PublicPlanItem> plans =
-                servicePlanRepository.findByActiveTrue().stream()
+                servicePlanDao.findByActiveTrue().stream()
                         .sorted(Comparator.comparing(ServicePlan::getPrice))
                         .limit(4)
                         .map(
@@ -63,7 +63,7 @@ public class PublicDiscoveryServiceImpl implements PublicDiscoveryService {
                         .toList();
 
         List<PublicTrainingItem> trainings =
-                trainingDocumentRepository
+                trainingDocumentDao
                         .findByActiveTrueOrderByTargetPortalAscSortOrderAscIdAsc()
                         .stream()
                         .filter(doc -> !"ADMIN".equalsIgnoreCase(doc.getTargetPortal()))

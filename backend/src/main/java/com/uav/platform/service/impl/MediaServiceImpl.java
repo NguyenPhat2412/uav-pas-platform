@@ -98,19 +98,19 @@ public class MediaServiceImpl implements MediaService {
                         + UUID.randomUUID()
                         + "-"
                         + request.originalName().replaceAll("[^a-zA-Z0-9._-]", "_");
-        MediaAsset asset =
-                repository.save(
-                        new MediaAsset(
-                                request.originalName(),
-                                objectKey,
-                                request.contentType(),
-                                request.size(),
-                                request.type(),
-                                request.linkedEntityType(),
-                                request.linkedEntityId(),
-                                actor,
-                                storage.provider()));
-        if (request.visibility() != null) asset.setVisibility(request.visibility());
+        MediaAsset draft =
+                new MediaAsset(
+                        request.originalName(),
+                        objectKey,
+                        request.contentType(),
+                        request.size(),
+                        request.type(),
+                        request.linkedEntityType(),
+                        request.linkedEntityId(),
+                        actor,
+                        storage.provider());
+        if (request.visibility() != null) draft.setVisibility(request.visibility());
+        MediaAsset asset = repository.save(draft);
         audit.record(null, actor, AuditAction.UPLOAD, "MEDIA", asset.getId().toString(), objectKey);
         return mediaMapper.toResponse(asset);
     }
@@ -131,8 +131,11 @@ public class MediaServiceImpl implements MediaService {
                         : Math.min(
                                 900,
                                 java.time.Duration.between(
-                                                java.time.LocalDateTime.now(),
-                                                asset.getCreatedAt().plusHours(24))
+                                                java.time.LocalDateTime.now()
+                                                        .toInstant(java.time.ZoneOffset.UTC),
+                                                asset.getCreatedAt()
+                                                        .plusHours(24)
+                                                        .toInstant(java.time.ZoneOffset.UTC))
                                         .getSeconds());
         if (seconds < 1)
             throw SystemException.conflict(

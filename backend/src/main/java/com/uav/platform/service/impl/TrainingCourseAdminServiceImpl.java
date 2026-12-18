@@ -191,12 +191,21 @@ public class TrainingCourseAdminServiceImpl implements TrainingCourseAdminServic
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public void uploadAssetContent(
             Long assetId, Long exp, String sig, InputStream body, Authentication authentication) {
         boolean validSignature = mediaUrls.verifySignature("PUT", assetId, exp, sig);
-        boolean authenticated = authentication != null && authentication.isAuthenticated();
-        if (!validSignature && !authenticated) {
+        boolean authorizedAdmin =
+                authentication != null
+                        && authentication.isAuthenticated()
+                        && authentication.getAuthorities().stream()
+                                .map(a -> a.getAuthority())
+                                .anyMatch(
+                                        auth ->
+                                                "ROLE_ADMIN".equals(auth)
+                                                        || "USER_MANAGE".equals(auth)
+                                                        || "USER_PERMISSION_MANAGE".equals(auth));
+        if (!validSignature && !authorizedAdmin) {
             throw SystemException.forbidden(
                     "Liên kết tải tệp không hợp lệ hoặc đã hết hạn.",
                     "TRAINING_ASSET_UPLOAD_FORBIDDEN");
@@ -249,8 +258,15 @@ public class TrainingCourseAdminServiceImpl implements TrainingCourseAdminServic
             log.warn("Cannot read training asset {}: {}", asset.getObjectKey(), ex.getMessage());
             throw storageUnavailable();
         }
+        long expectedEncryptedSize =
+                asset.getSizeBytes()
+                        + com.uav.platform.common.util.AesGcmCipher.BINARY_ENVELOPE_OVERHEAD;
+        boolean sizeMatches =
+                metadata != null
+                        && (metadata.size() == asset.getSizeBytes()
+                                || metadata.size() == expectedEncryptedSize);
         if (metadata == null
-                || metadata.size() != asset.getSizeBytes()
+                || !sizeMatches
                 || !TrainingAssetPolicy.baseType(metadata.contentType())
                         .equals(asset.getContentType())) throw mismatch(asset);
         try {

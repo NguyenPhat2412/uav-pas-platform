@@ -50,34 +50,38 @@ public class SarServiceImpl implements SarService {
 
     private static final double EARTH_RADIUS_METERS = 6_371_000.0;
 
-    private final ISarMissionDao sarRepository;
-    private final IMissionDao missionRepository;
+    private final ISarMissionDao sarDao;
+    private final IMissionDao missionDao;
     private final NotificationService notificationService;
+
+    @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
     private final WebhookService webhookService;
     private final com.uav.platform.service.PermissionService permissionService;
     private final SarMapper sarMapper;
 
-    public SarServiceImpl(ISarMissionDao sarRepository, IMissionDao missionRepository) {
-        this(sarRepository, missionRepository, null, null, null);
+    public SarServiceImpl(ISarMissionDao sarDao, IMissionDao missionDao) {
+        this(sarDao, missionDao, null, null, null);
     }
 
     public SarServiceImpl(
-            ISarMissionDao sarRepository,
-            IMissionDao missionRepository,
+            ISarMissionDao sarDao,
+            IMissionDao missionDao,
             NotificationService notificationService,
             WebhookService webhookService) {
-        this(sarRepository, missionRepository, notificationService, webhookService, null);
+        this(sarDao, missionDao, notificationService, webhookService, null);
     }
 
     public SarServiceImpl(
-            ISarMissionDao sarRepository,
-            IMissionDao missionRepository,
+            ISarMissionDao sarDao,
+            IMissionDao missionDao,
             NotificationService notificationService,
             WebhookService webhookService,
             com.uav.platform.service.PermissionService permissionService) {
         this(
-                sarRepository,
-                missionRepository,
+                sarDao,
+                missionDao,
                 notificationService,
                 webhookService,
                 permissionService,
@@ -86,15 +90,15 @@ public class SarServiceImpl implements SarService {
 
     @Autowired
     public SarServiceImpl(
-            ISarMissionDao sarRepository,
-            IMissionDao missionRepository,
+            ISarMissionDao sarDao,
+            IMissionDao missionDao,
             @Autowired(required = false) NotificationService notificationService,
             @Autowired(required = false) WebhookService webhookService,
             @Autowired(required = false)
                     com.uav.platform.service.PermissionService permissionService,
             SarMapper sarMapper) {
-        this.sarRepository = sarRepository;
-        this.missionRepository = missionRepository;
+        this.sarDao = sarDao;
+        this.missionDao = missionDao;
         this.notificationService = notificationService;
         this.webhookService = webhookService;
         this.permissionService = permissionService;
@@ -135,7 +139,7 @@ public class SarServiceImpl implements SarService {
     public SarMissionResponse registerSar(
             SarMissionRequest request, Authentication authentication) {
         Mission mission =
-                missionRepository
+                missionDao
                         .findById(request.missionId())
                         .orElseThrow(
                                 () ->
@@ -145,7 +149,7 @@ public class SarServiceImpl implements SarService {
         requireMissionAccess(mission, authentication, false);
         requireMissionOpen(mission);
 
-        SarMission existing = sarRepository.findByMissionId(request.missionId()).orElse(null);
+        SarMission existing = sarDao.findByMissionId(request.missionId()).orElse(null);
         if (existing != null) {
             // Editing the search area/LKP of a live search needs the version the editor saw.
             if (request.expectedVersion() == null) {
@@ -183,7 +187,7 @@ public class SarServiceImpl implements SarService {
             sar.setVictimCountEstimated(request.victimCountEstimated());
         if (request.notes() != null) sar.setNotes(request.notes());
 
-        SarMission saved = sarRepository.saveAndFlush(sar);
+        SarMission saved = sarDao.saveAndFlush(sar);
         return sarMapper.toSarMissionResponse(saved);
     }
 
@@ -250,9 +254,7 @@ public class SarServiceImpl implements SarService {
                         Math.max(0, page),
                         Math.max(1, Math.min(200, size)),
                         Sort.by(Sort.Order.desc("updatedAt"), Sort.Order.desc("id")));
-        return sarRepository.findAll(spec, pageable).stream()
-                .map(SarServiceImpl::toCockpit)
-                .toList();
+        return sarDao.findAll(spec, pageable).stream().map(SarServiceImpl::toCockpit).toList();
     }
 
     static SarCockpitMissionResponse toCockpit(SarMission sar) {
@@ -289,6 +291,7 @@ public class SarServiceImpl implements SarService {
     public RescueDispatchResponse requestReturnToHome(
             Long missionId, Authentication authentication) {
         Mission mission = requiredMission(missionId, authentication);
+        requireMissionOpen(mission);
         if (mission.getUav() == null) throw SystemException.badRequest("SAR_NO_UAV_ASSIGNED");
         Map<String, Object> data = new HashMap<>();
         data.put("missionId", mission.getId());
@@ -301,13 +304,12 @@ public class SarServiceImpl implements SarService {
                 webhookService != null
                         ? webhookService.dispatchEvent("SAR_RTH_REQUESTED", data)
                         : "UNCONFIGURED";
-        sarRepository
-                .findByMissionId(missionId)
+        sarDao.findByMissionId(missionId)
                 .ifPresent(
                         sar -> {
                             if (sar.getSarStatus() == SarStatus.SEARCHING) {
                                 sar.setSarStatus(SarStatus.SUSPENDED);
-                                sarRepository.save(sar);
+                                sarDao.save(sar);
                             }
                         });
         return new RescueDispatchResponse(
@@ -325,8 +327,7 @@ public class SarServiceImpl implements SarService {
     @Transactional(readOnly = true)
     public SarMissionResponse getByMissionId(Long missionId, Authentication authentication) {
         SarMission sar =
-                sarRepository
-                        .findByMissionId(missionId)
+                sarDao.findByMissionId(missionId)
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
@@ -340,8 +341,7 @@ public class SarServiceImpl implements SarService {
     public SarMissionResponse updateSarStatus(
             Long missionId, SarStatus status, Authentication authentication) {
         SarMission sar =
-                sarRepository
-                        .findByMissionId(missionId)
+                sarDao.findByMissionId(missionId)
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
@@ -353,7 +353,7 @@ public class SarServiceImpl implements SarService {
         if (sar.getSarStatus() == status) return sarMapper.toSarMissionResponse(sar);
         requireSarTransition(sar.getSarStatus(), status, sar.getMission().getStatus());
         sar.setSarStatus(status);
-        SarMission saved = sarRepository.saveAndFlush(sar);
+        SarMission saved = sarDao.saveAndFlush(sar);
         return sarMapper.toSarMissionResponse(saved);
     }
 
@@ -507,13 +507,18 @@ public class SarServiceImpl implements SarService {
     @Override
     public RescueDispatchResponse dispatchRescueCoordinates(
             Long missionId, RescueDispatchRequest request, Authentication authentication) {
-        requiredMission(missionId, authentication);
-        sarRepository
-                .findByMissionId(missionId)
+        Mission mission = requiredMission(missionId, authentication);
+        requireMissionOpen(mission);
+        sarDao.findByMissionId(missionId)
                 .ifPresent(
                         sar -> {
+                            if (sar.getSarStatus() == SarStatus.RESCUED) {
+                                throw SystemException.conflict(
+                                        "Nhiệm vụ SAR đã hoàn tất cứu nạn, không thể quay lại trạng thái phát hiện mục tiêu.",
+                                        "SAR_ALREADY_RESCUED");
+                            }
                             sar.setSarStatus(SarStatus.TARGET_LOCATED);
-                            sarRepository.save(sar);
+                            sarDao.save(sar);
                         });
 
         Map<String, Object> eventData = new HashMap<>();
@@ -530,31 +535,44 @@ public class SarServiceImpl implements SarService {
                         ? webhookService.dispatchEvent("SAR_EMERGENCY_TRIGGERED", eventData)
                         : "UNCONFIGURED";
 
-        if (notificationService != null && missionId != null) {
-            missionRepository
+        if ((notificationEvents != null || notificationService != null) && missionId != null) {
+            missionDao
                     .findById(missionId)
                     .ifPresent(
-                            mission -> {
-                                if (mission.getCustomer() != null
-                                        && mission.getCustomer().getId() != null) {
-                                    try {
-                                        notificationService.sendNotification(
-                                                new CreateNotificationRequest(
-                                                        mission.getCustomer().getId(),
-                                                        "SAR Target Located - Mission "
-                                                                + mission.getCode(),
-                                                        "Tọa độ cứu hộ đã được ghi nhận nội bộ, chưa xác nhận giao tới cơ quan cứu hộ: "
-                                                                + eventData.getOrDefault(
-                                                                        "coordinates",
-                                                                        "Chưa cung cấp"),
-                                                        NotificationType.SAR_TARGET_FOUND,
-                                                        "MISSION",
-                                                        mission.getId()));
-                                    } catch (RuntimeException ex) {
-                                        log.warn(
-                                                "Skipped optional notification dispatch for missionId={}: {}",
-                                                mission.getId(),
-                                                ex.getMessage());
+                            targetMission -> {
+                                if (targetMission.getCustomer() != null
+                                        && targetMission.getCustomer().getId() != null) {
+                                    String title =
+                                            "SAR Target Located - Mission "
+                                                    + targetMission.getCode();
+                                    String content =
+                                            "Tọa độ cứu hộ đã được ghi nhận nội bộ, chưa xác nhận giao tới cơ quan cứu hộ: "
+                                                    + eventData.getOrDefault(
+                                                            "coordinates", "Chưa cung cấp");
+                                    if (notificationEvents != null) {
+                                        notificationEvents.notifyUser(
+                                                targetMission.getCustomer().getId(),
+                                                title,
+                                                content,
+                                                NotificationType.SAR_TARGET_FOUND,
+                                                "MISSION",
+                                                targetMission.getId());
+                                    } else {
+                                        try {
+                                            notificationService.sendNotification(
+                                                    new CreateNotificationRequest(
+                                                            targetMission.getCustomer().getId(),
+                                                            title,
+                                                            content,
+                                                            NotificationType.SAR_TARGET_FOUND,
+                                                            "MISSION",
+                                                            targetMission.getId()));
+                                        } catch (RuntimeException ex) {
+                                            log.warn(
+                                                    "Skipped optional notification dispatch for missionId={}: {}",
+                                                    targetMission.getId(),
+                                                    ex.getMessage());
+                                        }
                                     }
                                 }
                             });
@@ -572,7 +590,7 @@ public class SarServiceImpl implements SarService {
     private Mission requiredMission(Long id, Authentication auth) {
         if (id == null) throw SystemException.badRequest("missionId is required");
         Mission mission =
-                missionRepository
+                missionDao
                         .findById(id)
                         .orElseThrow(() -> SystemException.notFound("Mission not found"));
         requireMissionAccess(mission, auth, true);
@@ -617,16 +635,27 @@ public class SarServiceImpl implements SarService {
                 mission.getOperator() != null
                         ? mission.getOperator().getId()
                         : mission.getCustomer() != null ? mission.getCustomer().getId() : null;
-        if (notificationService != null && userId != null) {
-            notificationService.sendNotification(
-                    new CreateNotificationRequest(
-                            userId,
-                            "UAV Safety Alert: " + req.uavCode(),
-                            recommendation,
-                            NotificationType.SYSTEM,
-                            "MISSION",
-                            mission.getId()));
-            notified = true;
+        if (userId != null) {
+            if (notificationEvents != null) {
+                notificationEvents.notifyUser(
+                        userId,
+                        "UAV Safety Alert: " + req.uavCode(),
+                        recommendation,
+                        NotificationType.SYSTEM,
+                        "MISSION",
+                        mission.getId());
+                notified = true;
+            } else if (notificationService != null) {
+                notificationService.sendNotification(
+                        new CreateNotificationRequest(
+                                userId,
+                                "UAV Safety Alert: " + req.uavCode(),
+                                recommendation,
+                                NotificationType.SYSTEM,
+                                "MISSION",
+                                mission.getId()));
+                notified = true;
+            }
         }
         return new AlertResult(queued || notified, queued ? "QUEUED" : "UNCONFIGURED");
     }

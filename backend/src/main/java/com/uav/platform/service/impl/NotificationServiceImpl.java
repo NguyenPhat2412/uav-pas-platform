@@ -37,12 +37,12 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
 
-    private final INotificationDao notificationRepository;
-    private final IUserDao userRepository;
+    private final INotificationDao notificationDao;
+    private final IUserDao userDao;
     private final NotificationMapper notificationMapper;
 
     @Autowired(required = false)
-    private IPushDeviceTokenDao pushTokenRepository;
+    private IPushDeviceTokenDao pushTokenDao;
 
     @Autowired(required = false)
     private NotificationDeliveryOperations deliveryOperations;
@@ -53,8 +53,8 @@ public class NotificationServiceImpl implements NotificationService {
     @Autowired(required = false)
     private RealtimeEventBroadcaster realtime;
 
-    public void setPushTokenRepository(IPushDeviceTokenDao pushTokenRepository) {
-        this.pushTokenRepository = pushTokenRepository;
+    public void setPushTokenRepository(IPushDeviceTokenDao pushTokenDao) {
+        this.pushTokenDao = pushTokenDao;
     }
 
     public void setDeliveryOperations(NotificationDeliveryOperations deliveryOperations) {
@@ -73,8 +73,7 @@ public class NotificationServiceImpl implements NotificationService {
         if (auth == null || auth.getName() == null || auth.getName().isBlank()) {
             throw SystemException.unauthorized("Authentication required");
         }
-        return userRepository
-                .findByUsername(auth.getName())
+        return userDao.findByUsername(auth.getName())
                 .orElseThrow(() -> SystemException.notFound("User not found: " + auth.getName()));
     }
 
@@ -83,7 +82,7 @@ public class NotificationServiceImpl implements NotificationService {
     public PageResponse<NotificationResponse> listForUser(Authentication auth, Pageable pageable) {
         AppUser user = getCurrentUser(auth);
         Page<Notification> page =
-                notificationRepository.findByUserIdOrderByCreatedAtDesc(user.getId(), pageable);
+                notificationDao.findByUserIdOrderByCreatedAtDesc(user.getId(), pageable);
         return PageResponse.from(page.map(notificationMapper::toResponse));
     }
 
@@ -91,14 +90,14 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional(readOnly = true)
     public long countUnread(Authentication auth) {
         AppUser user = getCurrentUser(auth);
-        return notificationRepository.countByUserIdAndIsReadFalse(user.getId());
+        return notificationDao.countByUserIdAndIsReadFalse(user.getId());
     }
 
     @Override
     public NotificationResponse markAsRead(Long id, Authentication auth) {
         AppUser user = getCurrentUser(auth);
         Notification notification =
-                notificationRepository
+                notificationDao
                         .findById(id)
                         .orElseThrow(
                                 () ->
@@ -110,20 +109,27 @@ public class NotificationServiceImpl implements NotificationService {
         }
 
         notification.setIsRead(true);
-        return notificationMapper.toResponse(notificationRepository.save(notification));
+        Notification saved = notificationDao.save(notification);
+        if (realtime != null) {
+            long unreadCount = notificationDao.countByUserIdAndIsReadFalse(user.getId());
+            realtime.publishNotificationUnreadSync(user.getId(), unreadCount);
+        }
+        return notificationMapper.toResponse(saved);
     }
 
     @Override
     public void markAllAsRead(Authentication auth) {
         AppUser user = getCurrentUser(auth);
-        notificationRepository.markAllAsReadForUser(user.getId());
+        notificationDao.markAllAsReadForUser(user.getId());
+        if (realtime != null) {
+            realtime.publishNotificationUnreadSync(user.getId(), 0L);
+        }
     }
 
     @Override
     public NotificationResponse sendNotification(CreateNotificationRequest request) {
         AppUser user =
-                userRepository
-                        .findById(request.userId())
+                userDao.findById(request.userId())
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
@@ -140,7 +146,7 @@ public class NotificationServiceImpl implements NotificationService {
                                 user.getId(), request.type(), request.referenceType())
                         : null;
 
-        if (channels != null && (!channels.enabled() || !channels.inApp())) {
+        if (channels != null && !channels.enabled()) {
             return new NotificationResponse(
                     null,
                     user.getId(),
@@ -159,13 +165,49 @@ public class NotificationServiceImpl implements NotificationService {
                 channels != null ? channels.moduleCode() : fallbackModule;
         NotificationSeverity severity = channels != null ? channels.severity() : fallbackSeverity;
 
-        boolean withinCooldown =
-                channels != null
-                        && channels.cooldownSeconds() > 0
-                        && notificationRepository.existsByUserIdAndModuleCodeAndCreatedAtAfter(
-                                user.getId(),
+        boolean withinCooldown = isWithinCooldown(user.getId(), moduleCode, channels, request);
+
+        if (channels != null && !channels.inApp()) {
+            if (deliveryOperations != null
+                    && !withinCooldown
+                    && (channels.mobilePush() || channels.email())) {
+                Notification ephemeral =
+                        NotificationOperations.create(
+                                user,
+                                request.title(),
+                                request.content(),
+                                request.type(),
                                 moduleCode,
-                                LocalDateTime.now().minusSeconds(channels.cooldownSeconds()));
+                                severity,
+                                request.referenceType(),
+                                request.referenceId());
+                deliveryOperations.dispatchAfterCommit(
+                        new NotificationDeliveryPayload(
+                                null,
+                                user.getId(),
+                                user.getEmail(),
+                                user.getFullName(),
+                                ephemeral.getTitle(),
+                                ephemeral.getContent(),
+                                ephemeral.getType(),
+                                ephemeral.getReferenceType(),
+                                ephemeral.getReferenceId(),
+                                channels.mobilePush(),
+                                channels.email()));
+            }
+            return new NotificationResponse(
+                    null,
+                    user.getId(),
+                    request.title(),
+                    request.content(),
+                    request.type() != null ? request.type() : NotificationType.SYSTEM,
+                    moduleCode,
+                    severity,
+                    request.referenceType(),
+                    request.referenceId(),
+                    true,
+                    LocalDateTime.now());
+        }
 
         Notification notif =
                 NotificationOperations.create(
@@ -178,7 +220,7 @@ public class NotificationServiceImpl implements NotificationService {
                         request.referenceType(),
                         request.referenceId());
 
-        Notification saved = notificationRepository.save(notif);
+        Notification saved = notificationDao.save(notif);
         if (deliveryOperations != null && !withinCooldown) {
             Boolean mobilePushAllowed = channels != null ? channels.mobilePush() : null;
             Boolean emailAllowed = channels != null ? channels.email() : null;
@@ -203,25 +245,44 @@ public class NotificationServiceImpl implements NotificationService {
             realtime.publishNotificationCreated(
                     user.getId(),
                     response,
-                    notificationRepository.countByUserIdAndIsReadFalse(user.getId()),
+                    notificationDao.countByUserIdAndIsReadFalse(user.getId()),
                     screenPopup,
                     desktopOs);
         }
         return response;
     }
 
+    private boolean isWithinCooldown(
+            Long userId,
+            NotificationModuleCode moduleCode,
+            EffectiveNotificationChannels channels,
+            CreateNotificationRequest request) {
+        if (channels == null || channels.cooldownSeconds() <= 0) {
+            return false;
+        }
+        LocalDateTime cutoff = LocalDateTime.now().minusSeconds(channels.cooldownSeconds());
+        String refType = request.referenceType() == null ? null : request.referenceType().trim();
+        if (refType != null && !refType.isBlank() && request.referenceId() != null) {
+            return notificationDao
+                    .existsByUserIdAndModuleCodeAndReferenceTypeAndReferenceIdAndCreatedAtAfter(
+                            userId, moduleCode, refType, request.referenceId(), cutoff);
+        }
+        return notificationDao.existsByUserIdAndModuleCodeAndCreatedAtAfter(
+                userId, moduleCode, cutoff);
+    }
+
     @Override
     public PushTokenResponse registerPushToken(
             RegisterPushTokenRequest request, Authentication auth) {
         AppUser user = getCurrentUser(auth);
-        if (pushTokenRepository == null) {
+        if (pushTokenDao == null) {
             throw SystemException.internalError("Push token repository is unavailable");
         }
         String normalizedToken = request.token().trim();
-        PushDeviceToken existing = pushTokenRepository.findByToken(normalizedToken).orElse(null);
+        PushDeviceToken existing = pushTokenDao.findByToken(normalizedToken).orElse(null);
         PushDeviceToken entity =
                 NotificationDeliveryOperations.createOrReassign(existing, user, request);
-        PushDeviceToken saved = pushTokenRepository.save(entity);
+        PushDeviceToken saved = pushTokenDao.save(entity);
         return NotificationDeliveryOperations.toPushTokenResponse(saved);
     }
 
@@ -233,10 +294,10 @@ public class NotificationServiceImpl implements NotificationService {
                     .at("token");
         }
         AppUser user = getCurrentUser(auth);
-        if (pushTokenRepository == null) {
+        if (pushTokenDao == null) {
             return;
         }
-        pushTokenRepository
+        pushTokenDao
                 .findByToken(token.trim())
                 .ifPresent(
                         existing -> {
@@ -244,7 +305,7 @@ public class NotificationServiceImpl implements NotificationService {
                                     && user.getId().equals(existing.getUser().getId())) {
                                 existing.setActive(false);
                                 existing.setLastSeenAt(LocalDateTime.now());
-                                pushTokenRepository.save(existing);
+                                pushTokenDao.save(existing);
                             }
                         });
     }

@@ -3,6 +3,8 @@ package com.uav.platform.service.impl;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.uav.platform.dto.record.IdCountRow;
+import com.uav.platform.dto.record.OperatorRatingRow;
 import com.uav.platform.dto.response.MissionDispatchCandidatesResponse;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Equipment;
@@ -78,10 +80,11 @@ class MissionSmartDispatchOperationsTest {
         assertTrue(MissionSmartDispatchOperations.parseOperatorCounts(null).isEmpty());
         assertTrue(MissionSmartDispatchOperations.parseOperatorRatings(null).isEmpty());
 
-        List<Object[]> rows =
-                List.of(new Object[] {1L, 5L}, new Object[] {"bad"}, new Object[] {2, 4.66});
-        assertEquals(5L, MissionSmartDispatchOperations.parseOperatorCounts(rows).get(1L));
-        assertEquals(4.7, MissionSmartDispatchOperations.parseOperatorRatings(rows).get(2L));
+        List<IdCountRow> countRows = List.of(new IdCountRow(1L, 5L), new IdCountRow(null, 2L));
+        List<OperatorRatingRow> ratingRows =
+                List.of(new OperatorRatingRow(2L, 4.66), new OperatorRatingRow(null, 3.0));
+        assertEquals(5L, MissionSmartDispatchOperations.parseOperatorCounts(countRows).get(1L));
+        assertEquals(4.7, MissionSmartDispatchOperations.parseOperatorRatings(ratingRows).get(2L));
     }
 
     @Test

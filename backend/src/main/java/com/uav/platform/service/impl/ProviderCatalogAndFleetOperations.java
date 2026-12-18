@@ -24,6 +24,8 @@ import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.service.SystemConfigService;
 
+import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -36,7 +38,7 @@ final class ProviderCatalogAndFleetOperations {
     private final IMarketplaceListingDao listings;
     private final IServiceOfferingDao serviceOfferings;
     private final IUavDao uavs;
-    private final IEquipmentDao equipmentRepository;
+    private final IEquipmentDao equipmentDao;
     private final SystemConfigService systemConfig;
     private final MarketplaceMapper mapper;
 
@@ -44,13 +46,13 @@ final class ProviderCatalogAndFleetOperations {
             IMarketplaceListingDao listings,
             IServiceOfferingDao serviceOfferings,
             IUavDao uavs,
-            IEquipmentDao equipmentRepository,
+            IEquipmentDao equipmentDao,
             SystemConfigService systemConfig,
             MarketplaceMapper mapper) {
         this.listings = listings;
         this.serviceOfferings = serviceOfferings;
         this.uavs = uavs;
-        this.equipmentRepository = equipmentRepository;
+        this.equipmentDao = equipmentDao;
         this.systemConfig = systemConfig;
         this.mapper = mapper;
     }
@@ -85,12 +87,46 @@ final class ProviderCatalogAndFleetOperations {
     MarketplaceListingResponse updateListing(
             ProviderProfile provider, Long listingId, MarketplaceListingUpsertRequest request) {
         MarketplaceListing listing = requireOwnedListing(listingId, provider);
+        List<Object> visibleBefore = customerVisibleFields(listing);
         applyListingFields(listing, request);
-        if (Boolean.TRUE.equals(request.submitForReview())
-                && listing.getModerationStatus() != ListingModerationStatus.PUBLISHED) {
+        ListingModerationStatus status = listing.getModerationStatus();
+        boolean live =
+                status == ListingModerationStatus.PUBLISHED
+                        || status == ListingModerationStatus.PAUSED;
+        if (live && !visibleBefore.equals(customerVisibleFields(listing))) {
+            // Live content edits go back through moderation; PAUSED included so pause-edit-resume
+            // cannot bypass review.
+            listing.setModerationStatus(ListingModerationStatus.PENDING_REVIEW);
+        } else if (Boolean.TRUE.equals(request.submitForReview())
+                && status != ListingModerationStatus.PUBLISHED) {
             listing.setModerationStatus(ListingModerationStatus.PENDING_REVIEW);
         }
         return mapper.toListingResponse(listings.save(listing));
+    }
+
+    private static List<Object> customerVisibleFields(MarketplaceListing l) {
+        return Arrays.asList(
+                l.getTitle(),
+                l.getSummary(),
+                l.getDescription(),
+                l.getListingType(),
+                l.getMissionType(),
+                l.getPricingModel(),
+                amount(l.getBasePriceVnd()),
+                amount(l.getMinBookingUnits()),
+                amount(l.getSecurityDepositVnd()),
+                l.getProvince(),
+                l.getServiceRadiusKm(),
+                l.getEquipmentSpecs(),
+                l.getDeliverablesSummary(),
+                l.getCoverImageUrl(),
+                l.getOnSiteSlaHours(),
+                l.getDeliverySlaHours(),
+                l.getCategoryService() != null ? l.getCategoryService().getId() : null);
+    }
+
+    private static BigDecimal amount(BigDecimal value) {
+        return value == null ? null : value.stripTrailingZeros();
     }
 
     MarketplaceListingResponse toggleListingPause(ProviderProfile provider, Long listingId) {
@@ -120,7 +156,7 @@ final class ProviderCatalogAndFleetOperations {
                         .map(mapper::toUavResponse)
                         .toList();
         var myEquipment =
-                equipmentRepository.findByProviderIdOrderByIdDesc(provider.getId()).stream()
+                equipmentDao.findByProviderIdOrderByIdDesc(provider.getId()).stream()
                         .filter(e -> e.getStatus() != EquipmentStatus.INACTIVE)
                         .map(mapper::toEquipmentResponse)
                         .toList();
@@ -143,7 +179,7 @@ final class ProviderCatalogAndFleetOperations {
     ProviderEquipmentResponse registerProviderEquipment(
             ProviderProfile provider, ProviderEquipmentCreateRequest request) {
         String serial = MarketplaceProviderOperations.trimOrNull(request.serialNumber());
-        if (serial != null && equipmentRepository.existsBySerialNumber(serial)) {
+        if (serial != null && equipmentDao.existsBySerialNumber(serial)) {
             throw SystemException.conflict("Số serial thiết bị đã tồn tại.").at("serialNumber");
         }
         Equipment eq = new Equipment(request.name().trim(), request.type(), serial, null);
@@ -152,7 +188,7 @@ final class ProviderCatalogAndFleetOperations {
         eq.setAvailableQuantity(request.quantity());
         eq.setReservedQuantity(0);
         eq.setStatus(EquipmentStatus.ACTIVE);
-        return mapper.toEquipmentResponse(equipmentRepository.save(eq));
+        return mapper.toEquipmentResponse(equipmentDao.save(eq));
     }
 
     private void applyListingFields(

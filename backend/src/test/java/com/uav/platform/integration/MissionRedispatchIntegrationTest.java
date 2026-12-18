@@ -29,6 +29,7 @@ import com.uav.platform.service.MissionService;
 import com.uav.platform.service.UavService;
 import com.uav.platform.service.impl.StationOperations;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,21 +72,27 @@ class MissionRedispatchIntegrationTest {
         admin = user("dispatch_admin_", UserRole.ROLE_ADMIN);
         operator = user("dispatch_operator_", UserRole.ROLE_OPERATOR);
         station =
-                stations.save(
-                        StationOperations.create(
-                                "DSP-" + suffix,
-                                "Dispatch station",
-                                "Hanoi",
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "DSP-" + suffix,
+                                                "Dispatch station",
+                                                "Hanoi",
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         previousId = uav("old", station);
         replacementId = uav("new", station);
         equipmentId =
-                equipment
-                        .save(
-                                new Equipment(
-                                        "Dispatch battery", EquipmentType.BATTERY, null, station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Dispatch battery",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(equipmentId, new QuantityRequest(8, "Fixture"), admin.getUsername());
     }
@@ -197,14 +204,16 @@ class MissionRedispatchIntegrationTest {
                                 replace(previousId, replacementId, "Maintenance candidate"),
                                 auth(admin)));
         var other =
-                stations.save(
-                        StationOperations.create(
-                                "DSP-OTHER-" + suffix,
-                                "Other",
-                                null,
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "DSP-OTHER-" + suffix,
+                                                "Other",
+                                                null,
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         Long wrongStation = uav("otherstation", other);
         assertThrows(
                 SystemException.class,
@@ -682,21 +691,23 @@ class MissionRedispatchIntegrationTest {
     private Long uav(String name, Station home) {
         Uav uav = new Uav("Dispatch test", "DSP-" + suffix + "-" + name, "Test");
         uav.setStation(home);
-        return uavs.save(uav).getId();
+        return TestTx.call(() -> uavs.save(uav)).getId();
     }
 
     private AppUser user(String name, UserRole role) {
         String username = name + suffix;
-        return users.save(
-                new AppUser(
-                        username,
-                        username + "@example.invalid",
-                        "fixture-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        username,
+                                        username + "@example.invalid",
+                                        "fixture-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser user) {

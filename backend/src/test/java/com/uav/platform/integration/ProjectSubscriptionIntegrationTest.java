@@ -68,6 +68,8 @@ import com.uav.platform.service.MarketplaceProviderService;
 import com.uav.platform.service.MissionQueryService;
 import com.uav.platform.service.OrderTrackingService;
 import com.uav.platform.service.ProjectService;
+import com.uav.platform.support.ProviderKycTestSupport;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -114,6 +116,7 @@ class ProjectSubscriptionIntegrationTest {
     @Autowired ProjectService projectService;
     @Autowired OrderTrackingService orderTrackingService;
     @Autowired MissionQueryService missionQueryService;
+    @Autowired com.uav.platform.service.SystemConfigService systemConfig;
 
     final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
     MockMvc mvc;
@@ -138,7 +141,10 @@ class ProjectSubscriptionIntegrationTest {
 
         // 1. Fleet registers profile -> Admin verifies
         var profile =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 "Đội bay Khảo sát Miền Nam (minh hoạ)",
                                 ProviderType.COMPANY,
@@ -208,7 +214,7 @@ class ProjectSubscriptionIntegrationTest {
                         "Thu thập ảnh trực quan theo lịch dự án — minh hoạ",
                         90);
         template.setActive(true);
-        ServiceOffering savedTemplate = serviceOfferings.save(template);
+        ServiceOffering savedTemplate = TestTx.call(() -> serviceOfferings.save(template));
 
         var fromTemplate =
                 fleetService.createListingFromTemplate(
@@ -384,7 +390,16 @@ class ProjectSubscriptionIntegrationTest {
         var summaryScheduled = orderTrackingService.getCustomerSummary(authA);
         assertEquals(1L, summaryScheduled.scheduled());
 
+        // Tracking below needs the demo rehearsal, which is opt-in on real orders.
+        systemConfig.update(
+                "marketplace.simulate_on_start",
+                new com.uav.platform.dto.request.UpdateConfigurationRequest("true", null),
+                null);
         var inFlight = providerService.startOrder(firstOrder.getId(), seller.getUsername());
+        systemConfig.update(
+                "marketplace.simulate_on_start",
+                new com.uav.platform.dto.request.UpdateConfigurationRequest("false", null),
+                null);
         assertEquals(MissionStatus.IN_PROGRESS, inFlight.status());
 
         var tracking = orderTrackingService.getOrderTracking(firstOrder.getId(), authA);
@@ -478,7 +493,7 @@ class ProjectSubscriptionIntegrationTest {
                         projects,
                         passwordEncoder);
         ReflectionTestUtils.setField(seeder, "rawPassword", "TestOnlySeedPass!2026");
-        seeder.run(new DefaultApplicationArguments());
+        TestTx.run(() -> seeder.run(new DefaultApplicationArguments()));
 
         AppUser customer =
                 users.findByUsername(DevSeedDataInitializer.DEMO_CUSTOMER_USERNAME).orElseThrow();
@@ -502,6 +517,28 @@ class ProjectSubscriptionIntegrationTest {
                 providerPilots.findByProviderIdAndDeletedFalseOrderByCreatedAtDesc(
                         fleetProfile.getId());
         assertTrue(seededPilots.size() >= 2);
+        // Re-running the seed stays idempotent and each seeded pilot keeps its own login user.
+        TestTx.run(() -> seeder.run(new DefaultApplicationArguments()));
+        List<String> seededPilotLogins =
+                TestTx.call(
+                        () ->
+                                providerPilots
+                                        .findByProviderIdAndDeletedFalseOrderByCreatedAtDesc(
+                                                fleetProfile.getId())
+                                        .stream()
+                                        .filter(
+                                                p ->
+                                                        p.getLicenseNumber() != null
+                                                                && p.getLicenseNumber()
+                                                                        .startsWith("CC-BAY-DEMO-"))
+                                        .map(p -> p.getPilotUser().getUsername())
+                                        .sorted()
+                                        .toList());
+        assertEquals(
+                List.of(
+                        DevSeedDataInitializer.DEMO_PILOT_USERNAME,
+                        DevSeedDataInitializer.DEMO_PILOT2_USERNAME),
+                seededPilotLogins);
         assertTrue(
                 seededPilots.stream()
                         .noneMatch(p -> p.getFullName().toLowerCase().contains("minh ho")));
@@ -531,7 +568,7 @@ class ProjectSubscriptionIntegrationTest {
         u.setPasswordHash("hashed");
         u.setRole(role);
         u.setStatus(UserStatus.ACTIVE);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private static UsernamePasswordAuthenticationToken authToken(AppUser user) {

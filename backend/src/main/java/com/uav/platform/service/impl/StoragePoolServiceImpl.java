@@ -557,8 +557,8 @@ public class StoragePoolServiceImpl implements StoragePoolService {
                 "migrate-r2",
                 "migrated=" + migratedCount + ",failed=" + failedCount);
         if (notificationBroadcast != null && (migratedCount > 0 || failedCount > 0)) {
-            notificationBroadcast.notifyActor(
-                    actor,
+            notificationBroadcast.notifyAdmins(
+                    null,
                     "Hoàn tất đợt di chuyển kho tệp sang Google Drive",
                     "Đã chuyển "
                             + migratedCount

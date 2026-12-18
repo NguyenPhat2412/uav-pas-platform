@@ -3,12 +3,14 @@ package com.uav.platform.integration;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
+import com.uav.platform.support.TestTx;
 
 import jakarta.servlet.http.Cookie;
 
@@ -48,7 +50,7 @@ class CookieSessionIntegrationTest {
                         UserStatus.ACTIVE);
         // New accounts start unverified; this fixture stands for a verified account.
         account.setEmailVerified(true);
-        users.save(account);
+        TestTx.call(() -> users.save(account));
         var login =
                 mvc.perform(
                                 post("/api/v1/auth/login")
@@ -94,14 +96,16 @@ class CookieSessionIntegrationTest {
                                 .cookie(cookies)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(body))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
         mvc.perform(
                         patch("/api/v1/users/profile")
                                 .cookie(cookies)
                                 .header("X-XSRF-TOKEN", "mismatch")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(body))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
         mvc.perform(
                         patch("/api/v1/users/profile")
                                 .cookie(cookies)
@@ -157,7 +161,7 @@ class CookieSessionIntegrationTest {
         assertNull(user.getRole());
         assertNull(user.getStatus());
 
-        AppUser saved = users.saveAndFlush(user);
+        AppUser saved = TestTx.call(() -> users.saveAndFlush(user));
         try {
             AppUser loaded = users.findById(saved.getId()).orElseThrow();
             assertEquals(UserRole.ROLE_PILOT, loaded.getRole());
@@ -165,7 +169,7 @@ class CookieSessionIntegrationTest {
             assertNotNull(loaded.getCreatedAt());
             assertNotNull(loaded.getUpdatedAt());
         } finally {
-            users.delete(saved);
+            TestTx.run(() -> users.delete(saved));
         }
     }
 }

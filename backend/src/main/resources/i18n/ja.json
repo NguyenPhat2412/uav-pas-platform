@@ -4736,7 +4736,7 @@
     "loadError": "支払い情報を取得できませんでした。",
     "qrError": "QR コードを表示できません。振込情報をご利用ください。",
     "qrAlt": "請求書{code}の支払い用VietQRコード",
-    "scanHint": "銀行アプリで読み取ると金額が自動入力されます。",
+    "scanHint": "銀行アプリでQRを読み取る",
     "alreadyPaid": "この請求書は支払済みです。",
     "bank": "受取銀行",
     "accountName": "口座名義",
@@ -4771,7 +4771,7 @@
     "stillPending": "まだ入金が確認されていません。自動確認を継続します。",
     "paidSuccess": "入金が確認されました！",
     "popupBlocked": "印刷ウィンドウがブロックされました。ポップアップを許可するか、PDFダウンロードをご利用ください。",
-    "realtimeListening": "振込完了後、WebSocketでリアルタイムに即時確認されます",
+    "realtimeListening": "自動確認",
     "realtimeBadge": "リアルタイム照合",
     "settledRealtimeBanner": "支払い完了 · プランと飛行時間枠が自動的に有効化されました。",
     "contactAdminReconcile": "管理者に今すぐ照合を依頼",
@@ -5543,15 +5543,15 @@
       "resources": {
         "station": "ステーション",
         "uav": "UAV",
-        "operator": "オペレーター",
+        "operator": "操縦エンジニア",
         "equipment": "機材",
         "stationPlaceholder": "ステーションを選択",
         "uavPlaceholder": "UAVを選択",
-        "operatorPlaceholder": "オペレーターを選択",
+        "operatorPlaceholder": "操縦エンジニアを選択",
         "equipmentPlaceholder": "機材を選択",
         "assignStation": "ステーションを割り当て",
         "assignUav": "UAVを割り当て",
-        "assignOperator": "オペレーターを割り当て",
+        "assignOperator": "操縦エンジニアを割り当て",
         "reserveEquipment": "機材を確保",
         "assign": "割り当て",
         "reserve": "確保",
@@ -5559,7 +5559,17 @@
         "quantity": "確保数量",
         "available": "利用可能: {count}",
         "selectEquipmentFirst": "先に機材を選択してください。",
+        "noEquipmentAction": "在庫で機材を作成",
+        "noOperatorAction": "操縦エンジニアを追加",
         "title": "リソース配置"
+      },
+      "steps": {
+        "navLabel": "ミッション手順",
+        "overview": "概要・飛行エリア",
+        "dispatch": "配車・飛行前確認",
+        "execution": "実施・引渡し",
+        "prev": "戻る",
+        "next": "次へ"
       },
       "facts": {
         "type": "ミッション種別",
@@ -5582,8 +5592,8 @@
         "forceFail": "強制終了"
       },
       "awaitingAcceptance": {
-        "title": "オペレーターの受諾待ち",
-        "body": "担当者がリソースを確認して受諾する必要があります。"
+        "title": "エンジニアの受諾待ち",
+        "body": "担当エンジニアがリソースを確認して受諾する必要があります。"
       },
       "complete": {
         "evidenceCount": "結果ファイル {count} 件。1件以上必要です。",

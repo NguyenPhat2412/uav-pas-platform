@@ -35,6 +35,7 @@ import com.uav.platform.dto.response.ProviderProfileResponse;
 import com.uav.platform.dto.response.ProviderUavResponse;
 import com.uav.platform.dto.response.ProviderWalletResponse;
 import com.uav.platform.entity.AppUser;
+import com.uav.platform.entity.MarketplaceListing;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.entity.ProviderProfile;
 import com.uav.platform.enums.ProviderVerificationStatus;
@@ -80,7 +81,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     private final IServiceOfferingDao serviceOfferings;
     private final IMediaAssetDao mediaAssets;
     private final IUavDao uavs;
-    private final IEquipmentDao equipmentRepository;
+    private final IEquipmentDao equipmentDao;
     private final IMissionDao missions;
     private final IMissionEventDao missionEvents;
     private final IInvoiceDao invoices;
@@ -98,6 +99,12 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             notifications;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationBroadcastOperations notificationBroadcast;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.uav.platform.dao.IProviderPilotDao pilots;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -105,6 +112,12 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.uav.platform.transport.RealtimeEventBroadcaster realtime;
+
+    /** Lazy lookup: provider start reuses the operations start gates without a bean cycle. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.springframework.beans.factory.ObjectProvider<
+                    com.uav.platform.service.MissionLifecycleService>
+            missionLifecycle;
 
     private void publishOrderUpdated(Mission mission, String statusGroup) {
         if (realtime == null || mission == null) {
@@ -132,7 +145,12 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             com.uav.platform.enums.NotificationType type,
             String refType,
             Long refId) {
-        if (target == null || target.getId() == null || notifications == null) return;
+        if (target == null || target.getId() == null) return;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(target.getId(), title, content, type, refType, refId);
+            return;
+        }
+        if (notifications == null) return;
         var svc = notifications.getIfAvailable();
         if (svc == null) return;
         try {
@@ -141,6 +159,27 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
                             target.getId(), title, content, type, refType, refId));
         } catch (RuntimeException ignored) {
             // Best-effort realtime notification.
+        }
+    }
+
+    private void notifyAdmins(
+            String actorUsername,
+            String title,
+            String content,
+            com.uav.platform.enums.NotificationType type,
+            String refType,
+            Long refId) {
+        if (notificationBroadcast != null) {
+            notificationBroadcast.notifyAdmins(actorUsername, title, content, type, refType, refId);
+        } else if (notificationEvents != null) {
+            notificationEvents.notifyRoles(
+                    List.of(com.uav.platform.enums.UserRole.ROLE_ADMIN),
+                    actorUsername,
+                    title,
+                    content,
+                    type,
+                    refType,
+                    refId);
         }
     }
 
@@ -161,7 +200,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
 
     private ProviderCatalogAndFleetOperations catalogAndFleetWorkflow() {
         return new ProviderCatalogAndFleetOperations(
-                listings, serviceOfferings, uavs, equipmentRepository, systemConfig, mapper);
+                listings, serviceOfferings, uavs, equipmentDao, systemConfig, mapper);
     }
 
     private ProviderOrderExecutionOperations orderExecutionWorkflow() {
@@ -177,7 +216,8 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
                 missionMapper,
                 pilots,
                 simulationService,
-                realtime);
+                realtime,
+                missionLifecycle == null ? null : missionLifecycle.getIfAvailable());
     }
 
     private ProviderRfqBiddingOperations rfqBiddingWorkflow() {
@@ -202,14 +242,70 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     public ProviderProfileResponse upsertMyProfile(
             ProviderOnboardingRequest request, String username) {
-        return onboardingAndWalletWorkflow()
-                .upsertMyProfile(request, requireUser(username), username);
+        ProviderVerificationStatus before =
+                providers
+                        .findByUserUsername(username)
+                        .map(ProviderProfile::getVerificationStatus)
+                        .orElse(null);
+        ProviderProfileResponse saved =
+                onboardingAndWalletWorkflow()
+                        .upsertMyProfile(request, requireUser(username), username);
+        if (saved.verificationStatus() == ProviderVerificationStatus.PENDING_REVIEW
+                && before != ProviderVerificationStatus.PENDING_REVIEW) {
+            if (before == ProviderVerificationStatus.VERIFIED) {
+                notifyAdmins(
+                        username,
+                        "Hồ sơ đối tác chờ duyệt lại: " + saved.displayName(),
+                        "Đối tác "
+                                + saved.displayName()
+                                + " vừa thay đổi thông tin ngân hàng/định danh, cần thẩm định lại.",
+                        com.uav.platform.enums.NotificationType.SYSTEM,
+                        "PROVIDER",
+                        saved.id());
+                notifyUser(
+                        requireUser(username),
+                        "Hồ sơ đối tác đang được duyệt lại",
+                        "Bạn vừa thay đổi thông tin ngân hàng/định danh nên hồ sơ cần quản trị viên duyệt lại. Trong thời gian này các gian hàng tạm ẩn với khách hàng và chưa thể rút tiền.",
+                        com.uav.platform.enums.NotificationType.SYSTEM,
+                        "PROVIDER",
+                        saved.id());
+            } else {
+                notifyKycSubmitted(username, saved);
+            }
+        }
+        return saved;
     }
 
     @Override
     public ProviderProfileResponse submitForVerification(String username) {
-        return onboardingAndWalletWorkflow()
-                .submitForVerification(requireOwnedProfile(username), username);
+        ProviderProfile provider = requireOwnedProfile(username);
+        ProviderVerificationStatus before = provider.getVerificationStatus();
+        ProviderProfileResponse saved =
+                onboardingAndWalletWorkflow().submitForVerification(provider, username);
+        if (before != ProviderVerificationStatus.PENDING_REVIEW) {
+            notifyKycSubmitted(username, saved);
+        }
+        return saved;
+    }
+
+    private void notifyKycSubmitted(String username, ProviderProfileResponse saved) {
+        notifyAdmins(
+                username,
+                "Hồ sơ đối tác mới chờ duyệt: " + saved.displayName(),
+                "Đối tác " + saved.displayName() + " vừa gửi hồ sơ xác minh pháp lý (KYC).",
+                com.uav.platform.enums.NotificationType.SYSTEM,
+                "PROVIDER",
+                saved.id());
+    }
+
+    private void notifyListingSubmitted(String username, MarketplaceListingResponse saved) {
+        notifyAdmins(
+                username,
+                "Gian hàng chờ duyệt: " + saved.title(),
+                "Gian hàng \"" + saved.title() + "\" vừa được gửi kiểm duyệt.",
+                com.uav.platform.enums.NotificationType.SYSTEM,
+                "LISTING",
+                saved.id());
     }
 
     @Override
@@ -234,19 +330,49 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     public MarketplaceListingResponse createListing(
             MarketplaceListingUpsertRequest request, String username) {
-        return catalogAndFleetWorkflow().createListing(requireMyProfile(username), request);
+        MarketplaceListingResponse saved =
+                catalogAndFleetWorkflow().createListing(requireOwnedProfile(username), request);
+        if (saved.moderationStatus()
+                == com.uav.platform.enums.ListingModerationStatus.PENDING_REVIEW) {
+            notifyListingSubmitted(username, saved);
+        }
+        return saved;
     }
 
     @Override
     public MarketplaceListingResponse updateListing(
             Long listingId, MarketplaceListingUpsertRequest request, String username) {
-        return catalogAndFleetWorkflow()
-                .updateListing(requireMyProfile(username), listingId, request);
+        ProviderProfile provider = requireOwnedProfile(username);
+        com.uav.platform.enums.ListingModerationStatus before =
+                listings.findById(listingId)
+                        .map(MarketplaceListing::getModerationStatus)
+                        .orElse(null);
+        MarketplaceListingResponse saved =
+                catalogAndFleetWorkflow().updateListing(provider, listingId, request);
+        // One admin notification per (re)submission; edits to an already-pending listing are
+        // silent.
+        if (saved.moderationStatus()
+                        == com.uav.platform.enums.ListingModerationStatus.PENDING_REVIEW
+                && before != com.uav.platform.enums.ListingModerationStatus.PENDING_REVIEW) {
+            notifyListingSubmitted(username, saved);
+            if (before == com.uav.platform.enums.ListingModerationStatus.PUBLISHED
+                    || before == com.uav.platform.enums.ListingModerationStatus.PAUSED) {
+                notifyUser(
+                        provider.getUser(),
+                        "Gian hàng chờ duyệt lại: " + saved.title(),
+                        "Bạn vừa sửa nội dung hiển thị của gian hàng nên gian hàng tạm ẩn với khách hàng cho đến khi quản trị viên duyệt lại.",
+                        com.uav.platform.enums.NotificationType.SYSTEM,
+                        "LISTING",
+                        saved.id());
+            }
+        }
+        return saved;
     }
 
     @Override
     public MarketplaceListingResponse toggleListingPause(Long listingId, String username) {
-        return catalogAndFleetWorkflow().toggleListingPause(requireMyProfile(username), listingId);
+        return catalogAndFleetWorkflow()
+                .toggleListingPause(requireOwnedProfile(username), listingId);
     }
 
     @Override
@@ -258,14 +384,15 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     public ProviderUavResponse registerProviderUav(
             ProviderUavCreateRequest request, String username) {
-        return catalogAndFleetWorkflow().registerProviderUav(requireMyProfile(username), request);
+        return catalogAndFleetWorkflow()
+                .registerProviderUav(requireOwnedProfile(username), request);
     }
 
     @Override
     public ProviderEquipmentResponse registerProviderEquipment(
             ProviderEquipmentCreateRequest request, String username) {
         return catalogAndFleetWorkflow()
-                .registerProviderEquipment(requireMyProfile(username), request);
+                .registerProviderEquipment(requireOwnedProfile(username), request);
     }
 
     @Override
@@ -320,7 +447,10 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
             Long missionId, MissionBidCreateRequest request, String username) {
         return rfqBiddingWorkflow()
                 .submitRfqBid(
-                        requireVerifiedProfile(username), missionId, request, this::notifyUser);
+                        requireOwnedVerifiedProfile(username),
+                        missionId,
+                        request,
+                        this::notifyUser);
     }
 
     @Override
@@ -346,13 +476,27 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
     @Override
     @Transactional(readOnly = true)
     public ProviderWalletResponse getMyWallet(String username) {
-        return onboardingAndWalletWorkflow().getMyWallet(requireMyProfile(username));
+        return onboardingAndWalletWorkflow().getMyWallet(requireOwnedProfile(username));
     }
 
     @Override
     public ProviderPayoutResponse requestPayout(PayoutCreateRequest request, String username) {
-        return onboardingAndWalletWorkflow()
-                .requestPayout(requireVerifiedProfile(username), request);
+        ProviderPayoutResponse saved =
+                onboardingAndWalletWorkflow()
+                        .requestPayout(requireOwnedVerifiedProfile(username), request);
+        notifyAdmins(
+                username,
+                "Yêu cầu rút tiền đối tác mới",
+                "Đơn rút tiền #"
+                        + saved.id()
+                        + (saved.amountVnd() != null
+                                ? " (" + saved.amountVnd().toPlainString() + " VND)"
+                                : "")
+                        + " đang chờ kế toán đối soát và phê duyệt.",
+                com.uav.platform.enums.NotificationType.PAYMENT,
+                "PAYOUT",
+                saved.id());
+        return saved;
     }
 
     private Optional<ProviderProfile> resolveProfile(String username) {
@@ -429,7 +573,7 @@ public class MarketplaceProviderServiceImpl implements MarketplaceProviderServic
         ProviderProfile profile = requireMyProfile(username);
         if (profile.getVerificationStatus() != ProviderVerificationStatus.VERIFIED) {
             throw SystemException.forbidden(
-                    "Hồ sơ Đối tác cần được Quản trị viên xác minh (VERIFIED) để thực hiện nghiệp vụ này.",
+                    "Hồ sơ đối tác cần được quản trị viên xác minh để thực hiện thao tác này.",
                     "PROVIDER_NOT_VERIFIED");
         }
         return profile;

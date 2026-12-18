@@ -40,7 +40,7 @@ public class SystemException extends RuntimeException {
                         .replace('Đ', 'D')
                         .toUpperCase(Locale.ROOT)
                         .replaceAll("[^A-Z0-9]+", "_")
-                        .replaceAll("^_+|_+$", "");
+                        .replaceAll("(?:^_+)|(?:_+$)", "");
         return ascii.isEmpty() ? "SYSTEM_ERROR" : ascii;
     }
 

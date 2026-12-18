@@ -7,8 +7,6 @@ import com.uav.platform.enums.*;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -17,9 +15,6 @@ import java.util.List;
 public class MissionEquipmentReservationDaoImpl
         extends HibernateGenericDao<Long, MissionEquipmentReservation>
         implements IMissionEquipmentReservationDao {
-
-    private static final Logger logger =
-            LoggerFactory.getLogger(MissionEquipmentReservationDaoImpl.class);
 
     public MissionEquipmentReservationDaoImpl(final EntityManager entityManager) {
         super(MissionEquipmentReservation.class, entityManager);

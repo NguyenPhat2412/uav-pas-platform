@@ -28,7 +28,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RefreshTokenServiceImpl implements RefreshTokenService {
 
-    private final IRefreshTokenDao refreshTokenRepository;
+    private final IRefreshTokenDao refreshTokenDao;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthSessionLock sessionLock;
 
@@ -43,7 +43,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         AppUser lockedUser = sessionLock.lock(user);
         // Replace only this client's session: signing in on the phone must not sign the browser
         // out.
-        refreshTokenRepository.deleteByUserAndClient(lockedUser, kind);
+        refreshTokenDao.deleteByUserAndClient(lockedUser, kind);
 
         String token =
                 UUID.randomUUID().toString().replace("-", "")
@@ -51,7 +51,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         Instant expiryDate = Instant.now().plusMillis(jwtTokenProvider.getRefreshExpirationMs());
 
         RefreshToken refreshToken = new RefreshToken(lockedUser, token, expiryDate, kind);
-        return refreshTokenRepository.save(refreshToken);
+        return refreshTokenDao.save(refreshToken);
     }
 
     @Override
@@ -60,14 +60,14 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         if (token == null || token.isBlank()) {
             return Optional.empty();
         }
-        return refreshTokenRepository.findByToken(token);
+        return refreshTokenDao.findByToken(token);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Long> findUserIdByToken(String token) {
         if (token == null || token.isBlank()) return Optional.empty();
-        return refreshTokenRepository.findUserIdByToken(token);
+        return refreshTokenDao.findUserIdByToken(token);
     }
 
     @Override
@@ -76,8 +76,8 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         if (owner.isEmpty() || sessionLock.lockById(owner.get()).isEmpty()) return Optional.empty();
         // Login/rotation may have replaced the token while we waited. Never reuse
         // the old entity snapshot or revoke the user's newer token by user ID.
-        var current = refreshTokenRepository.findByTokenForUpdate(token);
-        current.ifPresent(refreshTokenRepository::refresh);
+        var current = refreshTokenDao.findByTokenForUpdate(token);
+        current.ifPresent(refreshTokenDao::refresh);
         return current;
     }
 
@@ -107,7 +107,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
             throw SystemException.unauthorized("Refresh token does not exist");
         }
         if (!isValid(token)) {
-            refreshTokenRepository.delete(token);
+            refreshTokenDao.delete(token);
             throw SystemException.unauthorized(
                     "Refresh token is expired or revoked. Please log in again.");
         }
@@ -121,20 +121,20 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
                     .ifPresent(
                             rt -> {
                                 revoke(rt);
-                                refreshTokenRepository.save(rt);
+                                refreshTokenDao.save(rt);
                             });
         }
     }
 
     @Override
     public int deleteByUser(AppUser user) {
-        return refreshTokenRepository.deleteByUser(sessionLock.lock(user));
+        return refreshTokenDao.deleteByUser(sessionLock.lock(user));
     }
 
     @Override
     @Scheduled(cron = "0 30 * * * *") // Runs every hour at :30
     public void purgeExpiredTokens() {
-        int deleted = refreshTokenRepository.deleteExpiredTokens(Instant.now());
+        int deleted = refreshTokenDao.deleteExpiredTokens(Instant.now());
         if (deleted > 0) {
             log.info("Purged {} expired refresh tokens", deleted);
         }

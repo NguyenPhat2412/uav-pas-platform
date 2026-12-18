@@ -8,8 +8,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
 import org.hibernate.query.Query;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -21,8 +19,6 @@ import java.util.Optional;
 @Repository
 public class MissionBillingJobDaoImpl extends HibernateGenericDao<Long, MissionBillingJob>
         implements IMissionBillingJobDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(MissionBillingJobDaoImpl.class);
 
     public MissionBillingJobDaoImpl(final EntityManager entityManager) {
         super(MissionBillingJob.class, entityManager);

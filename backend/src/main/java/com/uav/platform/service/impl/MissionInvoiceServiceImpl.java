@@ -31,6 +31,9 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
     @org.springframework.beans.factory.annotation.Autowired
     private com.uav.platform.service.FinancialOutboxService financialEvents;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.uav.platform.service.MarketplaceEscrowService escrowService;
+
     private final IMissionBillingJobDao jobs;
     private final IInvoiceDao invoices;
     private final IMissionDao missions;
@@ -79,6 +82,18 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
         mission.setBillingStatus("PENDING");
     }
 
+    private static BigDecimal parseFeeRate(String raw) {
+        try {
+            BigDecimal parsed = new BigDecimal(raw.trim());
+            if (parsed.compareTo(BigDecimal.ZERO) >= 0 && parsed.compareTo(BigDecimal.ONE) <= 0) {
+                return parsed;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall through to default rate.
+        }
+        return new BigDecimal("0.10");
+    }
+
     private BigDecimal amount(double hours) {
         try {
             var rate = new BigDecimal(config.valueOrDefault("billing.hourly_rate_vnd", ""));
@@ -111,7 +126,55 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                         // Completion also locks mission first, then writes its unique billing job.
                         var mission = missions.findByIdForUpdate(missionId).orElseThrow();
                         var job = jobs.findByIdForUpdate(id).orElseThrow();
-                        if ("ISSUED".equals(job.getStatus())) return;
+                        if ("ISSUED".equals(job.getStatus()) || "FAILED".equals(job.getStatus())) {
+                            return;
+                        }
+                        if (mission.getStatus() == com.uav.platform.enums.MissionStatus.CANCELLED
+                                || mission.getStatus()
+                                        == com.uav.platform.enums.MissionStatus.REJECTED) {
+                            job.setStatus("FAILED");
+                            job.setLastError("MISSION_NOT_BILLABLE");
+                            if (!"REFUND_PENDING".equals(mission.getBillingStatus())) {
+                                mission.setBillingStatus("CANCELLED");
+                            }
+                            return;
+                        }
+                        if (invoices.existsByMissionIdAndStatusIn(
+                                mission.getId(),
+                                java.util.List.of(
+                                        com.uav.platform.enums.InvoiceStatus.PENDING,
+                                        com.uav.platform.enums.InvoiceStatus.PAID))) {
+                            Invoice existingInvoice =
+                                    invoices.findByMissionIdOrderByIdDesc(mission.getId()).stream()
+                                            .filter(
+                                                    inv ->
+                                                            inv.getStatus()
+                                                                            == com.uav.platform
+                                                                                    .enums
+                                                                                    .InvoiceStatus
+                                                                                    .PAID
+                                                                    || inv.getStatus()
+                                                                            == com.uav.platform
+                                                                                    .enums
+                                                                                    .InvoiceStatus
+                                                                                    .PENDING)
+                                            .findFirst()
+                                            .orElse(null);
+                            if (existingInvoice != null) {
+                                job.setInvoice(existingInvoice);
+                                job.setAmount(existingInvoice.getAmount());
+                                mission.setBillingStatus(
+                                        existingInvoice.getStatus()
+                                                        == com.uav.platform.enums.InvoiceStatus.PAID
+                                                ? "PAID"
+                                                : "ISSUED");
+                            } else if (!"PAID".equals(mission.getBillingStatus())) {
+                                mission.setBillingStatus("ISSUED");
+                            }
+                            job.setStatus("ISSUED");
+                            job.setLastError(null);
+                            return;
+                        }
                         var charge =
                                 job.getAmount() != null
                                         ? job.getAmount()
@@ -137,6 +200,27 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                                                 + job.getPlannedHours()
                                                 + " giờ dự kiến theo lịch: "
                                                 + mission.getCode());
+                        if (mission.getProvider() != null) {
+                            BigDecimal rate =
+                                    escrowService != null
+                                            ? escrowService.effectivePlatformFeeRate(
+                                                    mission.getProvider().getId())
+                                            : parseFeeRate(
+                                                    config.valueOrDefault(
+                                                            "marketplace.platform_fee_rate",
+                                                            "0.10"));
+                            BigDecimal fee =
+                                    charge.multiply(rate)
+                                            .setScale(0, java.math.RoundingMode.HALF_UP);
+                            BigDecimal net = charge.subtract(fee);
+                            invoice.setProvider(mission.getProvider());
+                            invoice.setEscrowStatus(com.uav.platform.enums.EscrowStatus.UNFUNDED);
+                            invoice.setPlatformFeeRate(rate);
+                            invoice.setPlatformFeeVnd(fee);
+                            invoice.setProviderNetVnd(net);
+                        } else {
+                            invoice.setEscrowStatus(com.uav.platform.enums.EscrowStatus.NONE);
+                        }
                         invoices.saveAndFlush(invoice);
                         financialEvents.recordInvoiceIssued(invoice);
                         job.setAmount(charge);
@@ -154,7 +238,9 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                         if (missionId == null) return;
                         var mission = missions.findByIdForUpdate(missionId).orElseThrow();
                         var job = jobs.findByIdForUpdate(id).orElseThrow();
-                        if ("ISSUED".equals(job.getStatus())) return;
+                        if ("ISSUED".equals(job.getStatus()) || "FAILED".equals(job.getStatus())) {
+                            return;
+                        }
                         job.setAttempts(job.getAttempts() + 1);
                         job.setStatus(job.getAttempts() >= MAX_ATTEMPTS ? "FAILED" : "ERROR");
                         job.setLastError(category);

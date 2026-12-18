@@ -8,8 +8,6 @@ import com.uav.platform.enums.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -17,8 +15,6 @@ import java.util.List;
 @Repository
 public class EquipmentDaoImpl extends HibernateGenericDao<Long, Equipment>
         implements IEquipmentDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(EquipmentDaoImpl.class);
 
     public EquipmentDaoImpl(final EntityManager entityManager) {
         super(Equipment.class, entityManager);

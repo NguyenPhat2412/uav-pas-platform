@@ -2,12 +2,11 @@ package com.uav.platform.dao.impl;
 
 import com.uav.platform.dao.IMissionReviewDao;
 import com.uav.platform.dao.base.HibernateGenericDao;
+import com.uav.platform.dto.record.OperatorRatingRow;
 import com.uav.platform.entity.MissionReview;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -17,8 +16,6 @@ import java.util.Optional;
 @Repository
 public class MissionReviewDaoImpl extends HibernateGenericDao<Long, MissionReview>
         implements IMissionReviewDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(MissionReviewDaoImpl.class);
 
     public MissionReviewDaoImpl(final EntityManager entityManager) {
         super(MissionReview.class, entityManager);
@@ -61,10 +58,12 @@ public class MissionReviewDaoImpl extends HibernateGenericDao<Long, MissionRevie
     }
 
     @Override
-    public List<Object[]> averageOverallRatingByOperator() {
+    public List<OperatorRatingRow> averageOverallRatingByOperator() {
         return hql(
-                        "select r.mission.operator.id, avg(r.overallRating) from MissionReview r where r.mission.operator is not null and r.overallRating is not null group by r.mission.operator.id",
-                        Object[].class)
+                        "select new com.uav.platform.dto.record.OperatorRatingRow(r.mission.operator.id, avg(r.overallRating))"
+                                + " from MissionReview r where r.mission.operator is not null"
+                                + " and r.overallRating is not null group by r.mission.operator.id",
+                        OperatorRatingRow.class)
                 .getResultList();
     }
 

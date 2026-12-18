@@ -20,7 +20,7 @@ public interface EmailDomainPolicyService {
     int LOCAL_PART_MAX_LENGTH = 64;
 
     Pattern LOCAL_PART_PATTERN =
-            Pattern.compile("^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*$");
+            Pattern.compile("^(?!\\.)(?!.*\\.\\.)[a-z0-9!#$%&'*+/=?^_`{|}~.-]+(?<!\\.)$");
     Pattern DOMAIN_LABEL_PATTERN = Pattern.compile("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$");
     Pattern TLD_PATTERN = Pattern.compile("^[a-z]{2,63}$");
 

@@ -22,7 +22,8 @@ public class CorsConfig implements WebMvcConfigurer {
                         "Content-Range",
                         "Content-Length",
                         "Content-Disposition",
-                        "ETag")
+                        "ETag",
+                        "X-XSRF-TOKEN")
                 .allowCredentials(true)
                 .maxAge(3600);
     }

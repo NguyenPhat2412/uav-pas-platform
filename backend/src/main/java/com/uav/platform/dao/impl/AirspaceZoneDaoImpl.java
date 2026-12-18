@@ -6,8 +6,6 @@ import com.uav.platform.entity.AirspaceZone;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,8 +13,6 @@ import java.util.List;
 @Repository
 public class AirspaceZoneDaoImpl extends HibernateGenericDao<Long, AirspaceZone>
         implements IAirspaceZoneDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(AirspaceZoneDaoImpl.class);
 
     public AirspaceZoneDaoImpl(final EntityManager entityManager) {
         super(AirspaceZone.class, entityManager);

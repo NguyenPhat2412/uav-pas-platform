@@ -8,8 +8,6 @@ import com.uav.platform.enums.UserRole;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -17,8 +15,6 @@ import java.util.Optional;
 
 @Repository
 public class UserDaoImpl extends HibernateGenericDao<Long, AppUser> implements IUserDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(UserDaoImpl.class);
 
     public UserDaoImpl(final EntityManager entityManager) {
         super(AppUser.class, entityManager);

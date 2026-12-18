@@ -33,16 +33,16 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
     private static final long CACHE_TTL_NANOS = 5_000_000_000L;
 
-    private final ISystemConfigurationDao configRepository;
+    private final ISystemConfigurationDao configDao;
     private final SystemConfigMapper systemConfigMapper;
-    private final ISystemConfigurationHistoryDao historyRepository;
+    private final ISystemConfigurationHistoryDao historyDao;
     private final AuditLogService auditLogService;
     private final ConcurrentHashMap<String, CachedSettingValue> valueCache =
             new ConcurrentHashMap<>();
 
-    public SystemConfigServiceImpl(ISystemConfigurationDao configRepository) {
+    public SystemConfigServiceImpl(ISystemConfigurationDao configDao) {
         this(
-                configRepository,
+                configDao,
                 org.mapstruct.factory.Mappers.getMapper(SystemConfigMapper.class),
                 null,
                 null);
@@ -50,20 +50,21 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
     @Autowired
     public SystemConfigServiceImpl(
-            ISystemConfigurationDao configRepository,
+            ISystemConfigurationDao configDao,
             SystemConfigMapper systemConfigMapper,
-            @Autowired(required = false) ISystemConfigurationHistoryDao historyRepository,
+            @Autowired(required = false) ISystemConfigurationHistoryDao historyDao,
             @Autowired(required = false) AuditLogService auditLogService) {
-        this.configRepository = configRepository;
+        this.configDao = configDao;
         this.systemConfigMapper = systemConfigMapper;
-        this.historyRepository = historyRepository;
+        this.historyDao = historyDao;
         this.auditLogService = auditLogService;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<SystemConfigurationResponse> listAll() {
-        return configRepository.findAll().stream()
+        return configDao.findAll().stream()
+                .filter(c -> !isProtectedSecretKey(c.getConfigKey()))
                 .sorted(Comparator.comparing(SystemConfiguration::getConfigKey))
                 .map(systemConfigMapper::toResponse)
                 .toList();
@@ -72,6 +73,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Override
     @Transactional(readOnly = true)
     public SystemConfigurationResponse getByKey(String key) {
+        rejectProtectedKey(key);
         return systemConfigMapper.toResponse(find(key));
     }
 
@@ -84,7 +86,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
         if (cached != null && now < cached.expiresAtNanos()) {
             return cached.value();
         }
-        var found = configRepository.findByConfigKey(key).map(SystemConfiguration::getConfigValue);
+        var found = configDao.findByConfigKey(key).map(SystemConfiguration::getConfigValue);
         if (found.isPresent()) {
             valueCache.put(key, new CachedSettingValue(found.get(), now + CACHE_TTL_NANOS));
             return found.get();
@@ -94,7 +96,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     }
 
     private SystemConfiguration find(String key) {
-        return configRepository
+        return configDao
                 .findByConfigKey(key)
                 .orElseThrow(() -> SystemException.notFound("Config key not found: " + key));
     }
@@ -120,6 +122,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Override
     public SystemConfigurationResponse update(
             String key, UpdateConfigurationRequest request, Authentication auth) {
+        rejectProtectedKey(key);
         SystemConfiguration cfg = find(key);
         String requested = request.configValue();
 
@@ -146,13 +149,12 @@ public class SystemConfigServiceImpl implements SystemConfigService {
             cfg.setDescription(request.description());
         }
         cfg.setUpdatedBy(actor);
-        SystemConfiguration saved = configRepository.save(cfg);
+        SystemConfiguration saved = configDao.save(cfg);
         valueCache.put(key, new CachedSettingValue(value, System.nanoTime() + CACHE_TTL_NANOS));
 
         if (changed) {
-            if (historyRepository != null)
-                historyRepository.save(
-                        SystemConfigurationOperations.history(key, previous, value, actor));
+            if (historyDao != null)
+                historyDao.save(SystemConfigurationOperations.history(key, previous, value, actor));
             if (auditLogService != null)
                 auditLogService.record(
                         null,
@@ -166,12 +168,37 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     }
 
     @Override
+    public void updateProtected(String key, String value, String description, Authentication auth) {
+        SystemConfiguration cfg = find(key);
+        String actor = auth != null ? auth.getName() : "ADMIN";
+        String next = value == null ? "" : value.trim();
+        boolean changed = !Objects.equals(cfg.getConfigValue(), next);
+        cfg.setConfigValue(next);
+        if (description != null) {
+            cfg.setDescription(description);
+        }
+        cfg.setUpdatedBy(actor);
+        configDao.save(cfg);
+        valueCache.put(key, new CachedSettingValue(next, System.nanoTime() + CACHE_TTL_NANOS));
+        if (changed && auditLogService != null) {
+            auditLogService.record(
+                    null,
+                    actor,
+                    AuditAction.UPDATE,
+                    "SYSTEM_CONFIGURATION",
+                    key,
+                    "PROTECTED_SETTING_CHANGED");
+        }
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<SystemConfigurationHistoryResponse> history(String key, int limit) {
+        rejectProtectedKey(key);
         find(key);
-        if (historyRepository == null) return List.of();
+        if (historyDao == null) return List.of();
         int size = Math.max(1, Math.min(limit, 200));
-        return historyRepository
+        return historyDao
                 .findByConfigKeyOrderByChangedAtDescIdDesc(key, PageRequest.of(0, size))
                 .stream()
                 .map(systemConfigMapper::toHistoryResponse)
@@ -182,9 +209,11 @@ public class SystemConfigServiceImpl implements SystemConfigService {
     @Transactional(readOnly = true)
     public PublicSiteInfoResponse publicSiteInfo() {
         Map<String, String> values = new LinkedHashMap<>();
-        for (SystemConfiguration c :
-                configRepository.findByPublicSettingTrueOrderByConfigKeyAsc()) {
-            if (c.isPublicSetting() && c.getConfigValue() != null && !c.getConfigValue().isBlank())
+        for (SystemConfiguration c : configDao.findByPublicSettingTrueOrderByConfigKeyAsc()) {
+            if (c.isPublicSetting()
+                    && !isProtectedSecretKey(c.getConfigKey())
+                    && c.getConfigValue() != null
+                    && !c.getConfigValue().isBlank())
                 values.put(c.getConfigKey(), c.getConfigValue());
         }
         return new PublicSiteInfoResponse(
@@ -193,5 +222,22 @@ public class SystemConfigServiceImpl implements SystemConfigService {
                 values.get("contact.email"),
                 values.get("contact.address"),
                 java.util.Collections.unmodifiableMap(values));
+    }
+
+    static boolean isProtectedSecretKey(String key) {
+        if (key == null) return false;
+        String lower = key.trim().toLowerCase(java.util.Locale.ROOT);
+        return lower.startsWith("storage.google_oauth_")
+                || lower.contains("_secret")
+                || lower.endsWith("_enc")
+                || lower.endsWith(".secret");
+    }
+
+    private static void rejectProtectedKey(String key) {
+        if (isProtectedSecretKey(key)) {
+            throw SystemException.forbidden(
+                    "Khóa cấu hình bảo mật không được phép truy cập qua API cấu hình chung.",
+                    "CONFIG_KEY_PROTECTED");
+        }
     }
 }

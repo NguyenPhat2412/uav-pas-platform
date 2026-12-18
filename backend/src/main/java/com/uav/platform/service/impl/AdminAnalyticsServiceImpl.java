@@ -35,6 +35,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -416,7 +417,11 @@ public class AdminAnalyticsServiceImpl implements AdminAnalyticsService {
         if (m.getStartTime() == null
                 || m.getCompletedAt() == null
                 || m.getCompletedAt().isBefore(m.getStartTime())) return 0;
-        return Duration.between(m.getStartTime(), m.getCompletedAt()).toMinutes() / 60.0;
+        return Duration.between(
+                                m.getStartTime().toInstant(ZoneOffset.UTC),
+                                m.getCompletedAt().toInstant(ZoneOffset.UTC))
+                        .toMinutes()
+                / 60.0;
     }
 
     private static double round(double value) {

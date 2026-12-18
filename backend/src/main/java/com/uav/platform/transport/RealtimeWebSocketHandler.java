@@ -30,16 +30,16 @@ public class RealtimeWebSocketHandler extends TextWebSocketHandler {
     private static final int MAX_INBOUND_FRAME_LENGTH = 4_096;
 
     private final RealtimeEventBroadcaster broadcaster;
-    private final ISupportThreadDao supportThreadRepository;
+    private final ISupportThreadDao supportThreadDao;
     private final ObjectMapper json;
 
     @Autowired
     public RealtimeWebSocketHandler(
             RealtimeEventBroadcaster broadcaster,
-            ISupportThreadDao supportThreadRepository,
+            ISupportThreadDao supportThreadDao,
             @Autowired(required = false) ObjectMapper objectMapper) {
         this.broadcaster = broadcaster;
-        this.supportThreadRepository = supportThreadRepository;
+        this.supportThreadDao = supportThreadDao;
         this.json = objectMapper != null ? objectMapper : new ObjectMapper();
     }
 
@@ -103,7 +103,7 @@ public class RealtimeWebSocketHandler extends TextWebSocketHandler {
         if (visitorToken == null || visitorToken.length() > 64) {
             return;
         }
-        if (supportThreadRepository.findByVisitorToken(visitorToken).isEmpty()) {
+        if (supportThreadDao.findByVisitorToken(visitorToken).isEmpty()) {
             return;
         }
         if (broadcaster.subscribeVisitorToken(session.getId(), visitorToken)) {
@@ -121,8 +121,7 @@ public class RealtimeWebSocketHandler extends TextWebSocketHandler {
             return;
         }
         boolean typing = node.path("typing").asBoolean(false);
-        SupportThread thread =
-                supportThreadRepository.findByVisitorToken(visitorToken).orElse(null);
+        SupportThread thread = supportThreadDao.findByVisitorToken(visitorToken).orElse(null);
         if (thread != null) {
             broadcaster.publishVisitorTyping(thread.getId(), thread.getFullName(), typing);
         }
@@ -137,7 +136,7 @@ public class RealtimeWebSocketHandler extends TextWebSocketHandler {
             return;
         }
         boolean typing = node.path("typing").asBoolean(false);
-        SupportThread thread = supportThreadRepository.findById(threadId).orElse(null);
+        SupportThread thread = supportThreadDao.findById(threadId).orElse(null);
         if (thread != null) {
             String sender =
                     slot.principal().username() != null ? slot.principal().username() : "ADMIN";

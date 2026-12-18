@@ -27,7 +27,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
 import java.lang.reflect.Field;
@@ -48,11 +47,10 @@ import java.util.regex.Pattern;
  * @param <PK> primary key type
  * @param <T> managed Hibernate entity type
  */
-@Transactional(readOnly = true)
 public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
 
     private static final Pattern SORT_PROPERTY =
-            Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
+            Pattern.compile("^(?!.*\\.(?:[0-9.]|$))[A-Za-z_][A-Za-z0-9_.]*$");
     private static final String FETCH_GRAPH_HINT = "jakarta.persistence.fetchgraph";
     private static final Logger log = LoggerFactory.getLogger(HibernateGenericDao.class);
 
@@ -96,7 +94,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     // ---- Canonical Hibernate Generic DAO CRUD & Search API ----
 
     @Override
-    @Transactional
     public T create(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         log.debug("Creating entity {}", entityName);
@@ -105,7 +102,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public T update(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         log.debug("Updating entity {}", entityName);
@@ -113,7 +109,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public void deleteByPk(PK id) {
         Assert.notNull(id, "The given id must not be null");
         T entity = getById(id);
@@ -210,6 +205,9 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
+    // entityName and idAttr are derived strictly from the managed JPA @Entity metamodel;
+    // the caller-supplied ids are bound via the :ids query parameter.
+    @SuppressWarnings("java:S2077")
     public List<T> findAllById(Iterable<PK> ids) {
         Assert.notNull(ids, "Ids must not be null");
         List<PK> idList = new ArrayList<>();
@@ -337,7 +335,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public T save(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();
@@ -349,7 +346,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public T saveAndFlush(T entity) {
         T saved = save(entity);
         flush();
@@ -357,7 +353,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public List<T> saveAll(Iterable<T> entities) {
         Assert.notNull(entities, "Entities must not be null");
         List<T> result = new ArrayList<>();
@@ -368,7 +363,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public List<T> saveAllAndFlush(Iterable<T> entities) {
         List<T> result = saveAll(entities);
         flush();
@@ -376,7 +370,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public void delete(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();
@@ -385,13 +378,11 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public void deleteById(PK id) {
         deleteByPk(id);
     }
 
     @Override
-    @Transactional
     public void deleteAll(Iterable<? extends T> entities) {
         Assert.notNull(entities, "Entities must not be null");
         for (T entity : entities) {
@@ -400,7 +391,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public void deleteAll() {
         for (T entity : findAll()) {
             delete(entity);
@@ -408,32 +398,27 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public void deleteAllInBatch() {
         currentSession().createMutationQuery("delete from " + entityName).executeUpdate();
     }
 
     @Override
-    @Transactional
     public void flush() {
         currentSession().flush();
     }
 
     @Override
-    @Transactional
     public void refresh(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         currentSession().refresh(entity);
     }
 
     @Override
-    @Transactional(readOnly = true)
     public boolean isManaged(T entity) {
         return entity != null && currentSession().contains(entity);
     }
 
     @Override
-    @Transactional
     public void refreshForUpdate(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();
@@ -442,7 +427,6 @@ public abstract class HibernateGenericDao<PK, T> implements IGenericDao<PK, T> {
     }
 
     @Override
-    @Transactional
     public void forceIncrementLock(T entity) {
         Assert.notNull(entity, "Entity must not be null");
         Session session = currentSession();

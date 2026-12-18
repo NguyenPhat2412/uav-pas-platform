@@ -8,8 +8,6 @@ import com.uav.platform.enums.PermissionCode;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -17,8 +15,6 @@ import java.util.Optional;
 @Repository
 public class PermissionDaoImpl extends HibernateGenericDao<Long, Permission>
         implements IPermissionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(PermissionDaoImpl.class);
 
     public PermissionDaoImpl(final EntityManager entityManager) {
         super(Permission.class, entityManager);

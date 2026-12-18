@@ -1,6 +1,7 @@
 package com.uav.platform.dao;
 
 import com.uav.platform.dao.base.IGenericDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.TrainingLesson;
 
 import java.util.Collection;
@@ -14,5 +15,5 @@ public interface ITrainingLessonDao extends IGenericDao<Long, TrainingLesson> {
     List<TrainingLesson> findByDocumentIdInAndActiveTrueOrderBySortOrderAscIdAsc(
             Collection<Long> documentIds);
 
-    List<Object[]> countResources(Collection<Long> lessonIds);
+    List<IdCountRow> countResources(Collection<Long> lessonIds);
 }

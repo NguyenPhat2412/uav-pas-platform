@@ -6148,6 +6148,337 @@
           }
         }
       }
+    },
+    "/api/v1/public/marketplace/covers/{mediaId}": {
+      "get": {
+        "tags": [
+          "marketplace-public-controller"
+        ],
+        "summary": "Redirect to public marketplace listing cover image",
+        "description": "Public endpoint (permitAll). Returns 302 Found redirecting to a signed storage download URL for a confirmed, non-deleted, PUBLIC listing cover image (MARKETPLACE_LISTING_COVER).",
+        "operationId": "getPublicCover",
+        "security": [],
+        "parameters": [
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found — Redirects to signed object storage download URL",
+            "headers": {
+              "Location": {
+                "description": "Short-lived signed download URL for the cover image",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "Cache-Control": {
+                "description": "Public redirect cache directive",
+                "schema": {
+                  "type": "string",
+                  "example": "public, max-age=300"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cover media asset not found, unconfirmed, deleted, private, or not a listing cover",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MEDIA_NOT_FOUND"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/marketplace/provider/listings/cover-upload-url": {
+      "post": {
+        "tags": [
+          "marketplace-provider-controller"
+        ],
+        "summary": "Request presigned upload URL for a listing cover image",
+        "description": "Requires authenticated provider with non-suspended ProviderProfile. Accepts image/jpeg, image/png, or image/webp up to 5 MB (5,000,000 bytes). Server forces type=IMAGE, linkedEntityType=MARKETPLACE_LISTING_COVER, linkedEntityId=<providerId>, visibility=PUBLIC.",
+        "operationId": "requestListingCoverUploadUrl",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaUploadRequest"
+              },
+              "example": {
+                "originalName": "listing-cover.webp",
+                "contentType": "image/webp",
+                "size": 350000,
+                "type": "IMAGE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created — Presigned upload URL issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedMediaUrlResponse"
+                },
+                "example": {
+                  "mediaId": 120,
+                  "url": "https://storage.example/image/uuid-listing-cover.webp?signature=...",
+                  "operation": "upload",
+                  "expiresInSeconds": 900
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid MIME type, file size > 5 MB, or bean validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LISTING_COVER_INVALID_FILE",
+                        "VALIDATION_ERROR"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHORIZED"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Provider account suspended or missing/invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PROVIDER_SUSPENDED",
+                        "CSRF_INVALID",
+                        "ACCESS_DENIED"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authenticated user has not created a provider profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PROVIDER_PROFILE_NOT_FOUND"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/marketplace/provider/listings/cover-upload/{mediaId}/confirm": {
+      "post": {
+        "tags": [
+          "marketplace-provider-controller"
+        ],
+        "summary": "Confirm uploaded listing cover image and obtain public cover path",
+        "description": "Requires authenticated provider owning the cover mediaId (non-suspended). Enforces strict provider ownership (linkedEntityType=MARKETPLACE_LISTING_COVER, linkedEntityId=providerId, uploadedBy=username), verifies uploaded object presence, metadata, and magic-byte header, then returns the public cover URL path /api/v1/public/marketplace/covers/{mediaId}.",
+        "operationId": "confirmListingCoverUpload",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK — Listing cover confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedMediaUrlResponse"
+                },
+                "example": {
+                  "mediaId": 120,
+                  "url": "/api/v1/public/marketplace/covers/120",
+                  "operation": "public",
+                  "expiresInSeconds": 0
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHORIZED"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-provider or non-cover media access denied, or provider suspended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MEDIA_ACCESS_DENIED",
+                        "PROVIDER_SUSPENDED",
+                        "CSRF_INVALID"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Media asset or provider profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "MEDIA_NOT_FOUND",
+                        "PROVIDER_PROFILE_NOT_FOUND"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Uploaded object missing in storage, metadata/header mismatch, or expired after 24h",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "CONFLICT"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7797,11 +8128,20 @@
           },
           "linkedEntityId": {
             "type": "string"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "PROTECTED",
+              "PUBLIC"
+            ]
           }
         },
         "required": [
           "contentType",
           "originalName",
+          "size",
           "type"
         ]
       },

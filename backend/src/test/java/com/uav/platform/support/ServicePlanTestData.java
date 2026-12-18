@@ -10,17 +10,20 @@ public final class ServicePlanTestData {
     private ServicePlanTestData() {}
 
     public static void ensureBasicPlan(IServicePlanDao plans) {
-        if (plans.findByCode("BASIC").isEmpty()) {
-            plans.save(
-                    ServicePlanOperations.create(
-                            "BASIC",
-                            "Synthetic mission test plan",
-                            BigDecimal.ZERO,
-                            "MONTHLY",
-                            20.0,
-                            1,
-                            false,
-                            "Isolated test fixture; no production pricing"));
-        }
+        TestTx.run(
+                () -> {
+                    if (plans.findByCode("BASIC").isEmpty()) {
+                        plans.save(
+                                ServicePlanOperations.create(
+                                        "BASIC",
+                                        "Synthetic mission test plan",
+                                        BigDecimal.ZERO,
+                                        "MONTHLY",
+                                        20.0,
+                                        1,
+                                        false,
+                                        "Isolated test fixture; no production pricing"));
+                    }
+                });
     }
 }

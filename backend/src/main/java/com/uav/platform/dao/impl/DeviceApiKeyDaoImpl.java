@@ -6,10 +6,7 @@ import com.uav.platform.entity.DeviceApiKey;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,8 +15,6 @@ import java.util.Optional;
 @Repository
 public class DeviceApiKeyDaoImpl extends HibernateGenericDao<Long, DeviceApiKey>
         implements IDeviceApiKeyDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(DeviceApiKeyDaoImpl.class);
 
     public DeviceApiKeyDaoImpl(final EntityManager entityManager) {
         super(DeviceApiKey.class, entityManager);
@@ -50,7 +45,6 @@ public class DeviceApiKeyDaoImpl extends HibernateGenericDao<Long, DeviceApiKey>
     }
 
     @Override
-    @Transactional
     public int touch(Long id, LocalDateTime now, LocalDateTime threshold) {
         return hqlMutation(
                         "update DeviceApiKey k set k.lastUsedAt = :now where k.id = :id"

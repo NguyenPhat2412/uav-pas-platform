@@ -64,6 +64,7 @@ final class MissionDraftAndSubmissionOperations {
     private final MissionBillingService billing;
     private final MissionMapper missionMapper;
     private final ObjectProvider<NotificationService> notifications;
+    private final NotificationEventOperations notificationEvents;
     private final IMarketplaceListingDao marketplaceListings;
     private final MarketplaceEscrowService marketplaceEscrow;
     private final SystemConfigService systemConfig;
@@ -81,6 +82,7 @@ final class MissionDraftAndSubmissionOperations {
             MissionBillingService billing,
             MissionMapper missionMapper,
             ObjectProvider<NotificationService> notifications,
+            NotificationEventOperations notificationEvents,
             IMarketplaceListingDao marketplaceListings,
             MarketplaceEscrowService marketplaceEscrow,
             SystemConfigService systemConfig,
@@ -96,6 +98,7 @@ final class MissionDraftAndSubmissionOperations {
         this.billing = billing;
         this.missionMapper = missionMapper;
         this.notifications = notifications;
+        this.notificationEvents = notificationEvents;
         this.marketplaceListings = marketplaceListings;
         this.marketplaceEscrow = marketplaceEscrow;
         this.systemConfig = systemConfig;
@@ -186,6 +189,7 @@ final class MissionDraftAndSubmissionOperations {
             Function<AirspaceCheckRequest, AirspaceCheckResponse> airspaceChecker,
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         Mission mission = access.accessibleForUpdate(id, authentication);
+        requireCustomerOrStaff(mission, authentication, "update draft");
         if (request.expectedVersion() == null || request.expectedVersion() < 0) {
             throw SystemException.badRequest("MISSION_DRAFT_VERSION_REQUIRED");
         }
@@ -193,7 +197,12 @@ final class MissionDraftAndSubmissionOperations {
             throw SystemException.conflict("MISSION_DRAFT_STALE");
         }
         MissionInputOperations.checkSchedule(request.startTime(), request.expectedEndTime());
-        if (mission.getStatus() == MissionStatus.DRAFT) {
+        boolean marketplaceOrRfq =
+                mission.getListing() != null
+                        || mission.getProvider() != null
+                        || mission.getProviderResponseStatus()
+                                == com.uav.platform.enums.ProviderOrderStatus.OPEN_RFQ;
+        if (mission.getStatus() == MissionStatus.DRAFT && !marketplaceOrRfq) {
             checkQuota(
                     mission.getCustomer(),
                     request.startTime(),
@@ -267,6 +276,7 @@ final class MissionDraftAndSubmissionOperations {
             Function<AirspaceCheckRequest, AirspaceCheckResponse> airspaceChecker,
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         Mission mission = access.accessibleForUpdate(id, authentication);
+        requireCustomerOrStaff(mission, authentication, "submit");
         MissionStatus old = mission.getStatus();
         if (old == MissionStatus.DRAFT) {
             MissionInputOperations.checkSchedule(
@@ -332,13 +342,45 @@ final class MissionDraftAndSubmissionOperations {
             BiFunction<Mission, Authentication, MissionResponse> toViewerSafeResponse) {
         String note = MissionLifecycleOperations.validateCancelReason(reason);
         Mission mission = access.accessibleForUpdate(id, authentication);
+        requireCustomerOrStaff(mission, authentication, "cancel");
+        cancelMission(mission, note, authentication, authentication.getName(), cancelOpenInvoices);
+        return toViewerSafeResponse.apply(mission, authentication);
+    }
+
+    /**
+     * System cancel of a marketplace order no provider accepted before its start time passed.
+     * Re-checks the state under the row lock; returns false when the order moved on meanwhile.
+     */
+    boolean autoCancelUnaccepted(
+            Long id,
+            LocalDateTime startBefore,
+            String reason,
+            BiConsumer<Mission, String> cancelOpenInvoices) {
+        Mission mission = missions.findByIdForUpdate(id).orElse(null);
+        if (mission == null
+                || mission.getStatus() != MissionStatus.PENDING_CONFIRMATION
+                || mission.getStartTime() == null
+                || !mission.getStartTime().isBefore(startBefore)) {
+            return false;
+        }
+        cancelMission(mission, reason, null, "system", cancelOpenInvoices);
+        return true;
+    }
+
+    /** authentication is null for system cancels; actor names who cancelled in audit/resources. */
+    private void cancelMission(
+            Mission mission,
+            String note,
+            Authentication authentication,
+            String actor,
+            BiConsumer<Mission, String> cancelOpenInvoices) {
         if (marketplaceEscrow != null && marketplaceEscrow.hasReleasedEscrow(mission.getId())) {
             throw SystemException.conflict(
                     "Nhiệm vụ đã được nghiệm thu và giải ngân tạm giữ (Escrow), không thể hủy.",
                     "ESCROW_ALREADY_RELEASED");
         }
         MissionStatus old = mission.getStatus();
-        resources.releaseResources(mission, authentication.getName());
+        resources.releaseResources(mission, actor);
         MissionOperations.transitionTo(mission, MissionStatus.CANCELLED);
         String cancelReason = "nhiệm vụ " + mission.getCode() + " đã hủy";
         cancelOpenInvoices.accept(mission, cancelReason);
@@ -354,10 +396,10 @@ final class MissionDraftAndSubmissionOperations {
                 note == null ? "Mission cancelled" : note);
         audit.record(
                 null,
-                authentication.getName(),
+                actor,
                 AuditAction.STATUS_CHANGE,
                 "MISSION",
-                id.toString(),
+                String.valueOf(mission.getId()),
                 "CANCELLED");
         notifyProviderIfPresent(
                 mission,
@@ -375,7 +417,6 @@ final class MissionDraftAndSubmissionOperations {
                             : null,
                     mission.getOperator() != null ? mission.getOperator().getId() : null);
         }
-        return toViewerSafeResponse.apply(mission, authentication);
     }
 
     String nextCode(int year) {
@@ -425,7 +466,18 @@ final class MissionDraftAndSubmissionOperations {
         if (mission == null
                 || mission.getProvider() == null
                 || mission.getProvider().getUser() == null
-                || notifications == null) return;
+                || mission.getProvider().getUser().getId() == null) return;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    mission.getProvider().getUser().getId(),
+                    title,
+                    content,
+                    type,
+                    "MISSION",
+                    mission.getId());
+            return;
+        }
+        if (notifications == null) return;
         NotificationService svc = notifications.getIfAvailable();
         if (svc == null) return;
         try {
@@ -442,6 +494,23 @@ final class MissionDraftAndSubmissionOperations {
                     "Skipped best-effort provider notification for missionId={}: {}",
                     mission.getId(),
                     ex.getMessage());
+        }
+    }
+
+    private void requireCustomerOrStaff(
+            Mission mission, Authentication authentication, String action) {
+        boolean isCustomer =
+                mission.getCustomer() != null
+                        && authentication != null
+                        && mission.getCustomer().getUsername().equals(authentication.getName());
+        boolean isStaff =
+                access.hasAuthority(authentication, "MISSION_VIEW_ALL")
+                        || access.hasAuthority(authentication, "MISSION_CONFIRM");
+        if (!isCustomer && !isStaff) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Only mission customer or authorized operations staff can "
+                            + action
+                            + " this mission");
         }
     }
 

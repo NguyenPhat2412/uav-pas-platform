@@ -154,6 +154,7 @@ final class ProviderRfqBiddingOperations {
         MarketplaceProviderOperations.validateWinningBid(winning);
 
         LocalDateTime now = LocalDateTime.now();
+        List<ProviderProfile> rejectedProviders = new java.util.ArrayList<>();
         for (MissionBid candidate :
                 bids.findByMissionIdOrderByProposedPriceVndAscCreatedAtAsc(missionId)) {
             if (Objects.equals(candidate.getId(), winning.getId())) {
@@ -162,6 +163,7 @@ final class ProviderRfqBiddingOperations {
             } else if (candidate.getStatus() == MissionBidStatus.PENDING) {
                 candidate.setStatus(MissionBidStatus.REJECTED);
                 candidate.setRespondedAt(now);
+                rejectedProviders.add(candidate.getProvider());
             }
             bids.save(candidate);
         }
@@ -188,6 +190,16 @@ final class ProviderRfqBiddingOperations {
                 NotificationType.MISSION_ASSIGNED,
                 "MISSION",
                 saved.getId());
+        for (ProviderProfile loser : rejectedProviders) {
+            if (loser == null) continue;
+            notifier.notify(
+                    loser.getUser(),
+                    "Báo giá cho " + saved.getCode() + " không được chọn",
+                    "Khách hàng đã chọn đối tác khác cho nhiệm vụ " + saved.getTitle() + ".",
+                    NotificationType.MISSION_STATUS_CHANGED,
+                    "MISSION",
+                    saved.getId());
+        }
         return missionMapper.toResponse(saved);
     }
 }

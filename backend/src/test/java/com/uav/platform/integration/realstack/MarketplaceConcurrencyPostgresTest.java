@@ -38,6 +38,8 @@ import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.ProviderKycTestSupport;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -134,8 +136,8 @@ class MarketplaceConcurrencyPostgresTest {
                         new ProviderUavCreateRequest("PG-UAV-02", "Mavic 3E", "DJI"),
                         fleetOwner.getUsername());
 
-        AppUser pilotUser1 = saveUser("pl1", UserRole.ROLE_OPERATOR);
-        AppUser pilotUser2 = saveUser("pl2", UserRole.ROLE_OPERATOR);
+        AppUser pilotUser1 = saveUser("pl1", UserRole.ROLE_PILOT);
+        AppUser pilotUser2 = saveUser("pl2", UserRole.ROLE_PILOT);
         pilot1 =
                 fleetService.createPilot(
                         new ProviderPilotUpsertRequest(
@@ -214,18 +216,18 @@ class MarketplaceConcurrencyPostgresTest {
                 cancelledOrder.getId(),
                 new ProviderOrderAssignRequest(pilot1.id(), null, uav1.id(), null),
                 fleetOwner.getUsername());
-        cancelledOrder = missions.findById(cancelledOrder.getId()).orElseThrow();
-        cancelledOrder.setStatus(MissionStatus.CANCELLED);
-        missions.save(cancelledOrder);
+        var cancelledToSave = missions.findById(cancelledOrder.getId()).orElseThrow();
+        cancelledToSave.setStatus(MissionStatus.CANCELLED);
+        TestTx.run(() -> missions.save(cancelledToSave));
 
         Mission completedOrder = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
         fleetService.assignOrder(
                 completedOrder.getId(),
                 new ProviderOrderAssignRequest(pilot1.id(), null, uav1.id(), null),
                 fleetOwner.getUsername());
-        completedOrder = missions.findById(completedOrder.getId()).orElseThrow();
-        completedOrder.setStatus(MissionStatus.COMPLETED);
-        missions.save(completedOrder);
+        var completedToSave = missions.findById(completedOrder.getId()).orElseThrow();
+        completedToSave.setStatus(MissionStatus.COMPLETED);
+        TestTx.run(() -> missions.save(completedToSave));
 
         Mission orderB = createProviderOrder(10, 12, MissionStatus.CONFIRMED);
         var assigned =
@@ -410,7 +412,7 @@ class MarketplaceConcurrencyPostgresTest {
         // Fleet has only uav1 available (mark uav2 MAINTENANCE so uav1 is the sole candidate).
         var u2 = uavs.findById(uav2.id()).orElseThrow();
         u2.setStatus(UavStatus.MAINTENANCE);
-        uavs.save(u2);
+        TestTx.run(() -> uavs.save(u2));
 
         Mission orderA = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
         Mission orderB = createProviderOrder(10, 12, MissionStatus.CONFIRMED);
@@ -533,12 +535,15 @@ class MarketplaceConcurrencyPostgresTest {
                         prefix + " " + id,
                         UserStatus.ACTIVE);
         u.setRole(role);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private ProviderProfileResponse onboardAndVerify(AppUser owner, String name) {
         ProviderProfileResponse created =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 name,
                                 ProviderType.COMPANY,
@@ -579,6 +584,6 @@ class MarketplaceConcurrencyPostgresTest {
         m.setLocationName("TP. Hồ Chí Minh");
         m.setLatitude(new java.math.BigDecimal("10.7769"));
         m.setLongitude(new java.math.BigDecimal("106.7009"));
-        return missions.save(m);
+        return TestTx.call(() -> missions.save(m));
     }
 }

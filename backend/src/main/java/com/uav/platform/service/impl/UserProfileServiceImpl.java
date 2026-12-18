@@ -4,7 +4,10 @@ import com.uav.platform.common.constant.CoreConstants;
 import com.uav.platform.common.util.Hashing;
 import com.uav.platform.common.util.PhoneNumbers;
 import com.uav.platform.dao.IInvoiceDao;
+import com.uav.platform.dao.IMarketplaceListingDao;
 import com.uav.platform.dao.IMissionDao;
+import com.uav.platform.dao.IProviderProfileDao;
+import com.uav.platform.dao.IProviderWalletDao;
 import com.uav.platform.dao.IPushDeviceTokenDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.IUserPermissionDao;
@@ -15,9 +18,13 @@ import com.uav.platform.dto.request.UserProfilePatchRequest;
 import com.uav.platform.dto.response.AccountDeletionPolicyResponse;
 import com.uav.platform.dto.response.UserProfileResponse;
 import com.uav.platform.entity.AppUser;
+import com.uav.platform.entity.ProviderProfile;
+import com.uav.platform.entity.ProviderWallet;
 import com.uav.platform.enums.AuditAction;
 import com.uav.platform.enums.InvoiceStatus;
+import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.MissionStatus;
+import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.SystemException;
@@ -74,15 +81,18 @@ public class UserProfileServiceImpl implements UserProfileService {
     private final AuditLogService audit;
 
     private SystemConfigService systemConfigService;
-    private IMissionDao missionRepository;
-    private IInvoiceDao invoiceRepository;
+    private IMissionDao missionDao;
+    private IInvoiceDao invoiceDao;
     private PasswordEncoder passwordEncoder;
     private SessionRevocationService sessionRevocationService;
     private SessionTerminationService sessionTerminationService;
     private RefreshTokenService refreshTokenService;
-    private IPushDeviceTokenDao pushDeviceTokenRepository;
-    private IUserPermissionDao userPermissionRepository;
-    private IUserQuotaDao userQuotaRepository;
+    private IPushDeviceTokenDao pushDeviceTokenDao;
+    private IUserPermissionDao userPermissionDao;
+    private IUserQuotaDao userQuotaDao;
+    private IProviderProfileDao providerProfileDao;
+    private IProviderWalletDao providerWalletDao;
+    private IMarketplaceListingDao marketplaceListingDao;
 
     @Autowired(required = false)
     public void setSystemConfigService(SystemConfigService systemConfigService) {
@@ -90,13 +100,13 @@ public class UserProfileServiceImpl implements UserProfileService {
     }
 
     @Autowired(required = false)
-    public void setMissionRepository(IMissionDao missionRepository) {
-        this.missionRepository = missionRepository;
+    public void setMissionRepository(IMissionDao missionDao) {
+        this.missionDao = missionDao;
     }
 
     @Autowired(required = false)
-    public void setInvoiceRepository(IInvoiceDao invoiceRepository) {
-        this.invoiceRepository = invoiceRepository;
+    public void setInvoiceRepository(IInvoiceDao invoiceDao) {
+        this.invoiceDao = invoiceDao;
     }
 
     @Autowired(required = false)
@@ -120,18 +130,33 @@ public class UserProfileServiceImpl implements UserProfileService {
     }
 
     @Autowired(required = false)
-    public void setPushDeviceTokenRepository(IPushDeviceTokenDao pushDeviceTokenRepository) {
-        this.pushDeviceTokenRepository = pushDeviceTokenRepository;
+    public void setPushDeviceTokenRepository(IPushDeviceTokenDao pushDeviceTokenDao) {
+        this.pushDeviceTokenDao = pushDeviceTokenDao;
     }
 
     @Autowired(required = false)
-    public void setUserPermissionRepository(IUserPermissionDao userPermissionRepository) {
-        this.userPermissionRepository = userPermissionRepository;
+    public void setUserPermissionRepository(IUserPermissionDao userPermissionDao) {
+        this.userPermissionDao = userPermissionDao;
     }
 
     @Autowired(required = false)
-    public void setUserQuotaRepository(IUserQuotaDao userQuotaRepository) {
-        this.userQuotaRepository = userQuotaRepository;
+    public void setUserQuotaRepository(IUserQuotaDao userQuotaDao) {
+        this.userQuotaDao = userQuotaDao;
+    }
+
+    @Autowired(required = false)
+    public void setProviderProfileRepository(IProviderProfileDao providerProfileDao) {
+        this.providerProfileDao = providerProfileDao;
+    }
+
+    @Autowired(required = false)
+    public void setProviderWalletRepository(IProviderWalletDao providerWalletDao) {
+        this.providerWalletDao = providerWalletDao;
+    }
+
+    @Autowired(required = false)
+    public void setMarketplaceListingRepository(IMarketplaceListingDao marketplaceListingDao) {
+        this.marketplaceListingDao = marketplaceListingDao;
     }
 
     @Override
@@ -233,7 +258,8 @@ public class UserProfileServiceImpl implements UserProfileService {
         AccountDeletionPolicyResponse policy = evaluateDeletionPolicy(user);
         if (!policy.enabled() || !policy.eligible()) {
             if ("ACTIVE_MISSIONS_BLOCKING".equals(policy.ineligibleReasonCode())
-                    || "UNPAID_INVOICES_BLOCKING".equals(policy.ineligibleReasonCode())) {
+                    || "UNPAID_INVOICES_BLOCKING".equals(policy.ineligibleReasonCode())
+                    || "PROVIDER_WALLET_BALANCE_BLOCKING".equals(policy.ineligibleReasonCode())) {
                 throw SystemException.conflict(
                         policy.ineligibleReason(), policy.ineligibleReasonCode());
             }
@@ -291,28 +317,47 @@ public class UserProfileServiceImpl implements UserProfileService {
         if (refreshTokenService != null) {
             refreshTokenService.deleteByUser(user);
         }
-        if (pushDeviceTokenRepository != null && userId != null) {
-            pushDeviceTokenRepository.deleteByUserId(userId);
+        if (pushDeviceTokenDao != null && userId != null) {
+            pushDeviceTokenDao.deleteByUserId(userId);
+        }
+
+        ProviderProfile ownedProvider =
+                providerProfileDao != null && userId != null
+                        ? providerProfileDao.findByUserId(userId).orElse(null)
+                        : null;
+        if (ownedProvider != null) {
+            ownedProvider.setVerificationStatus(ProviderVerificationStatus.SUSPENDED);
+            providerProfileDao.save(ownedProvider);
+            if (marketplaceListingDao != null && ownedProvider.getId() != null) {
+                for (var listing :
+                        marketplaceListingDao.findByProviderIdOrderByCreatedAtDesc(
+                                ownedProvider.getId())) {
+                    if (!listing.isDeleted()
+                            && listing.getModerationStatus() != ListingModerationStatus.PAUSED) {
+                        listing.setModerationStatus(ListingModerationStatus.PAUSED);
+                        marketplaceListingDao.save(listing);
+                    }
+                }
+            }
         }
 
         long totalMissions =
-                missionRepository != null && userId != null
-                        ? missionRepository.countAnyByUserId(userId)
-                        : 0L;
+                missionDao != null && userId != null ? missionDao.countAnyByUserId(userId) : 0L;
         long totalInvoices =
-                invoiceRepository != null && userId != null
-                        ? invoiceRepository.countByUserId(userId)
-                        : 0L;
+                invoiceDao != null && userId != null ? invoiceDao.countByUserId(userId) : 0L;
         boolean executeHardDelete =
-                HARD_DELETE_MODE.equals(policy.mode()) && totalMissions == 0 && totalInvoices == 0;
+                HARD_DELETE_MODE.equals(policy.mode())
+                        && totalMissions == 0
+                        && totalInvoices == 0
+                        && ownedProvider == null;
 
         String effectiveMode;
         if (executeHardDelete) {
-            if (userPermissionRepository != null && userId != null) {
-                userPermissionRepository.deleteByUserId(userId);
+            if (userPermissionDao != null && userId != null) {
+                userPermissionDao.deleteByUserId(userId);
             }
-            if (userQuotaRepository != null && userId != null) {
-                userQuotaRepository.deleteByUserId(userId);
+            if (userQuotaDao != null && userId != null) {
+                userQuotaDao.deleteByUserId(userId);
             }
             users.delete(user);
             effectiveMode = HARD_DELETE_MODE;
@@ -370,14 +415,12 @@ public class UserProfileServiceImpl implements UserProfileService {
         String noticeMessage = rawNotice.isEmpty() ? DEFAULT_NOTICE_MESSAGE : rawNotice;
 
         long activeMissionCount =
-                missionRepository != null && user.getId() != null
-                        ? missionRepository.countActiveByUserId(
-                                user.getId(), TERMINAL_MISSION_STATUSES)
+                missionDao != null && user.getId() != null
+                        ? missionDao.countActiveByUserId(user.getId(), TERMINAL_MISSION_STATUSES)
                         : 0L;
         long unpaidInvoiceCount =
-                invoiceRepository != null && user.getId() != null
-                        ? invoiceRepository.countByUserIdAndStatus(
-                                user.getId(), InvoiceStatus.PENDING)
+                invoiceDao != null && user.getId() != null
+                        ? invoiceDao.countByUserIdAndStatus(user.getId(), InvoiceStatus.PENDING)
                         : 0L;
 
         boolean hasPassword = user.getPasswordHash() != null && !user.getPasswordHash().isBlank();
@@ -414,6 +457,11 @@ public class UserProfileServiceImpl implements UserProfileService {
                     "Bạn đang có "
                             + unpaidInvoiceCount
                             + " hóa đơn chờ thanh toán. Vui lòng hoàn tất thanh toán trước khi xoá tài khoản.";
+        } else if (hasUnsettledProviderFunds(user.getId())) {
+            eligible = false;
+            ineligibleReasonCode = "PROVIDER_WALLET_BALANCE_BLOCKING";
+            ineligibleReason =
+                    "Ví đối tác hiện vẫn còn số dư khả dụng, tiền ký quỹ (Escrow) hoặc yêu cầu rút tiền đang xử lý. Vui lòng quyết toán toàn bộ trước khi xoá tài khoản.";
         }
 
         return new AccountDeletionPolicyResponse(
@@ -431,6 +479,25 @@ public class UserProfileServiceImpl implements UserProfileService {
                 activeMissionCount,
                 unpaidInvoiceCount,
                 noticeMessage);
+    }
+
+    private boolean hasUnsettledProviderFunds(Long userId) {
+        if (userId == null || providerProfileDao == null || providerWalletDao == null) {
+            return false;
+        }
+        ProviderProfile provider = providerProfileDao.findByUserId(userId).orElse(null);
+        if (provider == null || provider.getId() == null) {
+            return false;
+        }
+        ProviderWallet wallet = providerWalletDao.findByProviderId(provider.getId()).orElse(null);
+        if (wallet == null) {
+            return false;
+        }
+        return (wallet.getAvailableBalanceVnd() != null
+                        && wallet.getAvailableBalanceVnd().signum() > 0)
+                || (wallet.getEscrowHeldVnd() != null && wallet.getEscrowHeldVnd().signum() > 0)
+                || (wallet.getPendingPayoutVnd() != null
+                        && wallet.getPendingPayoutVnd().signum() > 0);
     }
 
     private boolean configBoolean(String key, boolean fallback) {

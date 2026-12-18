@@ -32,6 +32,9 @@ import com.uav.platform.service.SystemConfigService;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
@@ -116,7 +119,26 @@ final class ProviderOnboardingAndWalletOperations {
         int defaultRadius =
                 SystemConfigurationOperations.intOrDefault(
                         systemConfig, "marketplace.default_service_radius_km", 100);
+        ProviderVerificationStatus statusBefore = profile.getVerificationStatus();
         MarketplaceProviderOperations.applyProfileFields(profile, request, defaultRadius);
+        List<ProviderDocument> currentDocs =
+                profile.getId() == null
+                        ? List.of()
+                        : documents.findByProviderIdOrderByCreatedAtDesc(profile.getId());
+        if (profile.getVerificationStatus() == ProviderVerificationStatus.VERIFIED
+                && Boolean.TRUE.equals(request.submitForReview())
+                && !MarketplaceProviderOperations.unapprovedRequiredDocuments(profile, currentDocs)
+                        .isEmpty()) {
+            profile.setVerificationStatus(ProviderVerificationStatus.PENDING_REVIEW);
+        }
+        if (profile.getVerificationStatus() == ProviderVerificationStatus.PENDING_REVIEW
+                && (statusBefore != ProviderVerificationStatus.PENDING_REVIEW
+                        || Boolean.TRUE.equals(request.submitForReview()))) {
+            // Same gate as submitForVerification: clients submit KYC through this upsert path.
+            MarketplaceProviderOperations.requireSubmittable(profile, currentDocs);
+            // Clear previous rejection feedback once the partner updates and resubmits for review.
+            profile.setReviewNote(null);
+        }
 
         ProviderProfile saved = providers.save(profile);
         if (wallets.findByProviderId(saved.getId()).isEmpty()) {
@@ -143,20 +165,13 @@ final class ProviderOnboardingAndWalletOperations {
         }
         if (provider.getVerificationStatus() == ProviderVerificationStatus.VERIFIED) {
             throw SystemException.conflict(
-                    "Hồ sơ đối tác đã được xác minh (VERIFIED).", "PROVIDER_ALREADY_VERIFIED");
+                    "Hồ sơ đối tác đã được xác minh.", "PROVIDER_ALREADY_VERIFIED");
         }
         List<ProviderDocument> docs =
                 documents.findByProviderIdOrderByCreatedAtDesc(provider.getId());
-        List<String> missing =
-                MarketplaceProviderOperations.missingRequiredDocuments(provider, docs);
-        if (!missing.isEmpty()) {
-            throw SystemException.badRequest(
-                            "Thiếu hồ sơ pháp lý bắt buộc trước khi gửi thẩm định: "
-                                    + String.join(", ", missing),
-                            "REQUIRED_DOCUMENTS_MISSING")
-                    .at("documents");
-        }
+        MarketplaceProviderOperations.requireSubmittable(provider, docs);
         provider.setVerificationStatus(ProviderVerificationStatus.PENDING_REVIEW);
+        provider.setReviewNote(null);
         ProviderProfile saved = providers.save(provider);
         audit.record(
                 saved.getUser() != null ? saved.getUser().getId() : null,
@@ -175,42 +190,50 @@ final class ProviderOnboardingAndWalletOperations {
                     "Tài khoản đối tác đang bị tạm đình chỉ, không thể cập nhật hồ sơ.",
                     "PROVIDER_SUSPENDED");
         }
-        String cleanUrl =
-                MarketplaceProviderOperations.validateOptionalHttpUrl(request.fileUrl(), "fileUrl");
+        // New documents must carry an uploaded file; external fileUrl links are legacy-only (read).
+        if (request.mediaAssetId() == null) {
+            throw SystemException.badRequest(
+                            "Vui lòng tải ảnh hoặc tệp PDF của giấy tờ.", "DOCUMENT_FILE_REQUIRED")
+                    .at("mediaAssetId");
+        }
         ProviderDocument doc = new ProviderDocument();
         doc.setProvider(provider);
         doc.setDocumentType(request.documentType());
         doc.setTitle(request.title().trim());
         doc.setDocumentNumber(MarketplaceProviderOperations.trimOrNull(request.documentNumber()));
-        doc.setFileUrl(cleanUrl);
-        if (request.mediaAssetId() != null) {
-            MediaAsset media =
-                    mediaAssets
-                            .findById(request.mediaAssetId())
-                            .orElseThrow(
-                                    () ->
-                                            SystemException.notFound("MEDIA_NOT_FOUND")
-                                                    .at("mediaAssetId"));
-            if (media.isDeleted() || !Objects.equals(media.getUploadedBy(), username)) {
-                throw SystemException.forbidden(
-                                "Không có quyền đính kèm tệp tài liệu của người dùng khác.",
-                                "MEDIA_ACCESS_DENIED")
-                        .at("mediaAssetId");
-            }
-            if (!media.isConfirmed()) {
-                throw SystemException.conflict(
-                                "Tệp tài liệu chưa hoàn tất xác nhận tải lên. Vui lòng thử lại.",
-                                "MEDIA_NOT_CONFIRMED")
-                        .at("mediaAssetId");
-            }
-            doc.setMediaAsset(media);
+        MediaAsset media =
+                mediaAssets
+                        .findById(request.mediaAssetId())
+                        .orElseThrow(
+                                () ->
+                                        SystemException.notFound("MEDIA_NOT_FOUND")
+                                                .at("mediaAssetId"));
+        if (media.isDeleted() || !Objects.equals(media.getUploadedBy(), username)) {
+            throw SystemException.forbidden(
+                            "Không có quyền đính kèm tệp tài liệu của người dùng khác.",
+                            "MEDIA_ACCESS_DENIED")
+                    .at("mediaAssetId");
         }
-        if (cleanUrl == null && doc.getMediaAsset() == null) {
-            throw SystemException.badRequest(
-                            "Vui lòng nhập đường dẫn hồ sơ (https://...) hoặc đính kèm tệp tài liệu.",
-                            "DOCUMENT_SOURCE_REQUIRED")
-                    .at("fileUrl");
+        if (!ProviderDocumentMediaServiceImpl.LINKED_ENTITY_TYPE.equals(media.getLinkedEntityType())
+                || !String.valueOf(provider.getId()).equals(media.getLinkedEntityId())) {
+            throw SystemException.forbidden(
+                            "Tệp đính kèm không phải tệp hồ sơ pháp lý của đối tác này.",
+                            "MEDIA_ACCESS_DENIED")
+                    .at("mediaAssetId");
         }
+        if (documents.existsByMediaAssetId(media.getId())) {
+            throw SystemException.conflict(
+                            "Tệp đã được đính kèm vào một hồ sơ pháp lý khác.",
+                            "DOCUMENT_MEDIA_IN_USE")
+                    .at("mediaAssetId");
+        }
+        if (!media.isConfirmed()) {
+            throw SystemException.conflict(
+                            "Tệp tài liệu chưa hoàn tất xác nhận tải lên. Vui lòng thử lại.",
+                            "MEDIA_NOT_CONFIRMED")
+                    .at("mediaAssetId");
+        }
+        doc.setMediaAsset(media);
         doc.setStatus(ProviderDocumentStatus.PENDING);
         return mapper.toDocumentResponse(documents.save(doc));
     }
@@ -232,13 +255,27 @@ final class ProviderOnboardingAndWalletOperations {
         Long mediaId = doc.getMediaAsset() != null ? doc.getMediaAsset().getId() : null;
         documents.delete(doc);
         if (mediaId != null && mediaService != null) {
-            try {
-                mediaService.delete(mediaId, username);
-            } catch (RuntimeException ex) {
-                log.debug(
-                        "Deferring cleanup for deleted document mediaAssetId={}: {}",
-                        mediaId,
-                        ex.getMessage());
+            Runnable cleanup =
+                    () -> {
+                        try {
+                            mediaService.delete(mediaId, username);
+                        } catch (RuntimeException ex) {
+                            log.debug(
+                                    "Deferring cleanup for deleted document mediaAssetId={}: {}",
+                                    mediaId,
+                                    ex.getMessage());
+                        }
+                    };
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(
+                        new TransactionSynchronization() {
+                            @Override
+                            public void afterCommit() {
+                                cleanup.run();
+                            }
+                        });
+            } else {
+                cleanup.run();
             }
         }
     }

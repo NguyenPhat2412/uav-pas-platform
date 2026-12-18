@@ -3,6 +3,8 @@ package com.uav.platform.service.impl;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import com.uav.platform.dao.IEquipmentDao;
@@ -238,17 +240,23 @@ class MarketplaceProviderServiceImplTest {
                                 new ProviderDocumentCreateRequest(
                                         ProviderDocumentType.IDENTITY_CARD, "ID", "123", null, 99L),
                                 "owner"));
-        assertThrows(
-                SystemException.class,
-                () ->
-                        service.addDocument(
-                                new ProviderDocumentCreateRequest(
-                                        ProviderDocumentType.IDENTITY_CARD,
-                                        "ID",
-                                        "123",
-                                        null,
-                                        null),
-                                "owner"));
+        for (String link : new String[] {null, "https://example.com/cccd.jpg"}) {
+            SystemException noFile =
+                    assertThrows(
+                            SystemException.class,
+                            () ->
+                                    service.addDocument(
+                                            new ProviderDocumentCreateRequest(
+                                                    ProviderDocumentType.IDENTITY_CARD,
+                                                    "ID",
+                                                    "123",
+                                                    link,
+                                                    null),
+                                            "owner"));
+            assertEquals("DOCUMENT_FILE_REQUIRED", noFile.getCode());
+            assertEquals(400, noFile.getStatus().value());
+            assertEquals("Vui lòng tải ảnh hoặc tệp PDF của giấy tờ.", noFile.getMessage());
+        }
 
         // listMyListings: empty when no profile, filters deleted when present
         when(providers.findByUserUsername("none")).thenReturn(Optional.empty());
@@ -284,6 +292,12 @@ class MarketplaceProviderServiceImplTest {
         // updateListing owned vs missing
         when(listings.findWithDetailsById(50L)).thenReturn(Optional.of(activeL));
         assertSame(lr, service.updateListing(50L, listingReq(null, true), "owner"));
+        // Visible fields changed on a PUBLISHED listing -> back to moderation.
+        assertEquals(ListingModerationStatus.PENDING_REVIEW, activeL.getModerationStatus());
+        activeL.setModerationStatus(ListingModerationStatus.PUBLISHED);
+        // Re-sending identical content keeps it live.
+        assertSame(lr, service.updateListing(50L, listingReq(null, true), "owner"));
+        assertEquals(ListingModerationStatus.PUBLISHED, activeL.getModerationStatus());
         when(listings.findWithDetailsById(51L)).thenReturn(Optional.empty());
         assertThrows(
                 SystemException.class,
@@ -374,6 +388,7 @@ class MarketplaceProviderServiceImplTest {
                                 100L, new ProviderOrderActionRequest(true, null, "ok"), "owner"));
 
         m.setStatus(MissionStatus.PENDING_CONFIRMATION);
+        m.setProviderResponseStatus(ProviderOrderStatus.PENDING_PROVIDER);
         Uav maint = new Uav("M30", "S-M", "DJI");
         maint.setId(5L);
         maint.setProvider(prof);
@@ -413,6 +428,8 @@ class MarketplaceProviderServiceImplTest {
         readyUav.setStatus(UavStatus.AVAILABLE);
         m.setUav(readyUav);
         when(resources.lockUav(6L)).thenReturn(readyUav);
+        when(systemConfig.valueOrDefault(eq("marketplace.simulate_on_start"), anyString()))
+                .thenReturn("true");
         doThrow(new RuntimeException("sim failed"))
                 .when(simulationService)
                 .rehearseMission(any(), any(), any(), any(), any());
@@ -431,6 +448,10 @@ class MarketplaceProviderServiceImplTest {
                         service.completeOrder(
                                 100L, new ProviderOrderCompleteRequest("Done", null), "owner"));
         m.setStatus(MissionStatus.IN_PROGRESS);
+        com.uav.platform.dto.response.SimulationStateResponse running =
+                mock(com.uav.platform.dto.response.SimulationStateResponse.class);
+        when(running.uavId()).thenReturn(6L);
+        when(simulationService.list()).thenReturn(List.of(running));
         doThrow(new RuntimeException("already stopped")).when(simulationService).stop(6L, "owner");
         assertSame(
                 mResp,
@@ -587,5 +608,210 @@ class MarketplaceProviderServiceImplTest {
                 () ->
                         service.requestPayout(
                                 new PayoutCreateRequest(new BigDecimal("100000"), null), "owner"));
+    }
+
+    private ProviderOnboardingRequest onboarding(
+            String taxId, String bankAccount, String bio, boolean submit) {
+        return new ProviderOnboardingRequest(
+                "Fleet 10",
+                ProviderType.INDIVIDUAL,
+                taxId,
+                null,
+                bio,
+                "Ha Noi",
+                null,
+                null,
+                "Vietcombank",
+                bankAccount,
+                "NGUYEN VAN A",
+                submit);
+    }
+
+    private List<com.uav.platform.entity.ProviderDocument> requiredDocs(
+            ProviderProfile p, com.uav.platform.enums.ProviderDocumentStatus status) {
+        return List.of(
+                        ProviderDocumentType.IDENTITY_CARD,
+                        ProviderDocumentType.PILOT_CERTIFICATE,
+                        ProviderDocumentType.UAV_REGISTRATION,
+                        ProviderDocumentType.INSURANCE_POLICY,
+                        ProviderDocumentType.PLATFORM_FEE_AGREEMENT)
+                .stream()
+                .map(
+                        type -> {
+                            var d = new com.uav.platform.entity.ProviderDocument();
+                            d.setProvider(p);
+                            d.setDocumentType(type);
+                            d.setStatus(status);
+                            return d;
+                        })
+                .toList();
+    }
+
+    @Test
+    void kycSubmitViaUpsertRequiresTaxIdAndRequiredDocuments() {
+        AppUser owner = user(1L, "owner");
+        ProviderProfile draft = profile(10L, owner, ProviderVerificationStatus.DRAFT);
+        when(users.findByUsername("owner")).thenReturn(Optional.of(owner));
+        when(providers.findByUserId(1L)).thenReturn(Optional.of(draft));
+
+        SystemException noTax =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.upsertMyProfile(
+                                        onboarding(" ", "0071", null, true), "owner"));
+        assertEquals("TAX_OR_ID_REQUIRED", noTax.getCode());
+
+        var docs =
+                new java.util.ArrayList<>(
+                        requiredDocs(draft, com.uav.platform.enums.ProviderDocumentStatus.PENDING));
+        docs.get(0).setStatus(com.uav.platform.enums.ProviderDocumentStatus.REJECTED);
+        when(documents.findByProviderIdOrderByCreatedAtDesc(10L)).thenReturn(docs);
+        SystemException noDocs =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.upsertMyProfile(
+                                        onboarding("079099001122", "0071", null, true), "owner"));
+        assertEquals("REQUIRED_DOCUMENTS_MISSING", noDocs.getCode());
+        assertTrue(noDocs.getMessage().contains("CCCD/Hộ chiếu"));
+        verify(providers, never()).save(any());
+
+        docs.get(0).setStatus(com.uav.platform.enums.ProviderDocumentStatus.PENDING);
+        when(providers.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(wallets.findByProviderId(10L)).thenReturn(Optional.of(new ProviderWallet()));
+        ProviderProfileResponse resp = mock(ProviderProfileResponse.class);
+        when(mapper.toProfileResponse(eq(draft), any())).thenReturn(resp);
+        when(resp.verificationStatus()).thenReturn(ProviderVerificationStatus.PENDING_REVIEW);
+        assertSame(
+                resp,
+                service.upsertMyProfile(onboarding("079099001122", "0071", null, true), "owner"));
+        assertEquals(ProviderVerificationStatus.PENDING_REVIEW, draft.getVerificationStatus());
+    }
+
+    @Test
+    void verifiedProfileBankChangeTriggersReReviewButBioEditDoesNot() {
+        AppUser owner = user(1L, "owner");
+        ProviderProfile verified = profile(10L, owner, ProviderVerificationStatus.VERIFIED);
+        verified.setTaxOrIdNumber("079099001122");
+        verified.setBankName("Vietcombank");
+        verified.setBankAccountNumber("0071");
+        verified.setBankAccountHolder("NGUYEN VAN A");
+        NotificationEventOperations events = mock(NotificationEventOperations.class);
+        ReflectionTestUtils.setField(service, "notificationEvents", events);
+
+        when(users.findByUsername("owner")).thenReturn(Optional.of(owner));
+        when(providers.findByUserId(1L)).thenReturn(Optional.of(verified));
+        when(providers.findByUserUsername("owner")).thenReturn(Optional.of(verified));
+        when(providers.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(wallets.findByProviderId(10L)).thenReturn(Optional.of(new ProviderWallet()));
+        when(documents.findByProviderIdOrderByCreatedAtDesc(10L))
+                .thenReturn(
+                        requiredDocs(
+                                verified, com.uav.platform.enums.ProviderDocumentStatus.APPROVED));
+        ProviderProfileResponse resp = mock(ProviderProfileResponse.class);
+        when(mapper.toProfileResponse(eq(verified), any())).thenReturn(resp);
+        when(resp.verificationStatus()).thenAnswer(inv -> verified.getVerificationStatus());
+
+        service.upsertMyProfile(onboarding("079099001122", "0071", "Bio mới", true), "owner");
+        assertEquals(ProviderVerificationStatus.VERIFIED, verified.getVerificationStatus());
+        verifyNoInteractions(events);
+
+        service.upsertMyProfile(onboarding("079099001122", "9999", "Bio mới", false), "owner");
+        assertEquals(ProviderVerificationStatus.PENDING_REVIEW, verified.getVerificationStatus());
+        verify(events)
+                .notifyRoles(
+                        any(),
+                        eq("owner"),
+                        any(),
+                        contains("thay đổi thông tin ngân hàng"),
+                        any(),
+                        eq("PROVIDER"),
+                        any());
+        // The provider is told why their listings are hidden until re-verification.
+        verify(events)
+                .notifyUser(
+                        eq(1L),
+                        eq("Hồ sơ đối tác đang được duyệt lại"),
+                        contains("các gian hàng tạm ẩn"),
+                        any(),
+                        eq("PROVIDER"),
+                        any());
+    }
+
+    @Test
+    void addDocumentRejectsForeignOrReusedMedia() {
+        AppUser owner = user(1L, "owner");
+        ProviderProfile prof = profile(10L, owner, ProviderVerificationStatus.PENDING_REVIEW);
+        when(providers.findByUserUsername("owner")).thenReturn(Optional.of(prof));
+
+        java.util.function.BiFunction<String, String, com.uav.platform.entity.MediaAsset> media =
+                (type, linkedId) -> {
+                    var m = new com.uav.platform.entity.MediaAsset();
+                    m.setUploadedBy("owner");
+                    m.setConfirmed(true);
+                    m.setLinkedEntityType(type);
+                    m.setLinkedEntityId(linkedId);
+                    return m;
+                };
+        var missionMedia = media.apply("MISSION", "10");
+        missionMedia.setId(5L);
+        var otherProviderMedia = media.apply("PROVIDER_DOCUMENT", "11");
+        otherProviderMedia.setId(6L);
+        var reused = media.apply("PROVIDER_DOCUMENT", "10");
+        reused.setId(7L);
+        when(mediaAssets.findById(5L)).thenReturn(Optional.of(missionMedia));
+        when(mediaAssets.findById(6L)).thenReturn(Optional.of(otherProviderMedia));
+        when(mediaAssets.findById(7L)).thenReturn(Optional.of(reused));
+        when(documents.existsByMediaAssetId(7L)).thenReturn(true);
+
+        for (long id : new long[] {5L, 6L}) {
+            SystemException denied =
+                    assertThrows(
+                            SystemException.class,
+                            () ->
+                                    service.addDocument(
+                                            new ProviderDocumentCreateRequest(
+                                                    ProviderDocumentType.IDENTITY_CARD,
+                                                    "CCCD",
+                                                    "079099001122",
+                                                    null,
+                                                    id),
+                                            "owner"));
+            assertEquals("MEDIA_ACCESS_DENIED", denied.getCode());
+        }
+        SystemException inUse =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.addDocument(
+                                        new ProviderDocumentCreateRequest(
+                                                ProviderDocumentType.IDENTITY_CARD,
+                                                "CCCD",
+                                                "079099001122",
+                                                null,
+                                                7L),
+                                        "owner"));
+        assertEquals("DOCUMENT_MEDIA_IN_USE", inUse.getCode());
+        verify(documents, never()).save(any());
+
+        // A valid upload is attached; any legacy fileUrl sent alongside it is ignored.
+        var upload = media.apply("PROVIDER_DOCUMENT", "10");
+        upload.setId(8L);
+        when(mediaAssets.findById(8L)).thenReturn(Optional.of(upload));
+        when(documents.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        service.addDocument(
+                new ProviderDocumentCreateRequest(
+                        ProviderDocumentType.IDENTITY_CARD,
+                        "CCCD",
+                        "079099001122",
+                        "https://example.com/cccd.jpg",
+                        8L),
+                "owner");
+        org.mockito.ArgumentCaptor<com.uav.platform.entity.ProviderDocument> saved =
+                org.mockito.ArgumentCaptor.forClass(com.uav.platform.entity.ProviderDocument.class);
+        verify(documents).save(saved.capture());
+        assertSame(upload, saved.getValue().getMediaAsset());
+        assertNull(saved.getValue().getFileUrl());
     }
 }

@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.dto.request.CreateNotificationRequest;
 import com.uav.platform.dto.request.PublicSupportCreateRequest;
 import com.uav.platform.dto.request.SupportQuickReplyUpsertRequest;
@@ -221,14 +222,14 @@ public final class SupportOperations {
         return changed;
     }
 
-    public static Map<Long, Long> toCountMap(List<Object[]> rows) {
+    public static Map<Long, Long> toCountMap(List<IdCountRow> rows) {
         Map<Long, Long> map = new HashMap<>();
-        for (Object[] row : rows) {
-            if (row != null
-                    && row.length >= 2
-                    && row[0] instanceof Long id
-                    && row[1] instanceof Number cnt) {
-                map.put(id, cnt.longValue());
+        if (rows == null) {
+            return map;
+        }
+        for (IdCountRow row : rows) {
+            if (row != null && row.id() != null && row.count() != null) {
+                map.put(row.id(), row.count());
             }
         }
         return map;

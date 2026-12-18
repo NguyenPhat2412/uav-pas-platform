@@ -162,7 +162,7 @@ public class OrderTrackingServiceImpl implements OrderTrackingService {
     }
 
     private SimulationStateResponse findSimulationState(Mission mission) {
-        if (simulationService == null) {
+        if (simulationService == null || mission.getStatus() != MissionStatus.IN_PROGRESS) {
             return null;
         }
         for (SimulationStateResponse state : simulationService.list()) {
@@ -172,7 +172,10 @@ public class OrderTrackingServiceImpl implements OrderTrackingService {
         }
         if (mission.getUav() != null) {
             try {
-                return simulationService.state(mission.getUav().getId());
+                SimulationStateResponse state = simulationService.state(mission.getUav().getId());
+                if (state != null && Objects.equals(state.missionId(), mission.getId())) {
+                    return state;
+                }
             } catch (RuntimeException ignored) {
                 return null;
             }

@@ -9,6 +9,7 @@ import com.uav.platform.entity.MissionReview;
 import com.uav.platform.enums.MissionStatus;
 
 import java.time.Duration;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -127,11 +128,18 @@ final class MissionLogbookOperations {
         if (m.getStartTime() == null) return 0.5;
         long plannedMinutes =
                 m.getExpectedEndTime() != null && m.getExpectedEndTime().isAfter(m.getStartTime())
-                        ? Duration.between(m.getStartTime(), m.getExpectedEndTime()).toMinutes()
+                        ? Duration.between(
+                                        m.getStartTime().toInstant(ZoneOffset.UTC),
+                                        m.getExpectedEndTime().toInstant(ZoneOffset.UTC))
+                                .toMinutes()
                         : 60L;
         long effectiveMinutes = plannedMinutes;
         if (m.getCompletedAt() != null && m.getCompletedAt().isAfter(m.getStartTime())) {
-            long actualMinutes = Duration.between(m.getStartTime(), m.getCompletedAt()).toMinutes();
+            long actualMinutes =
+                    Duration.between(
+                                    m.getStartTime().toInstant(ZoneOffset.UTC),
+                                    m.getCompletedAt().toInstant(ZoneOffset.UTC))
+                            .toMinutes();
             if (actualMinutes <= Math.max(plannedMinutes * 2L, 240L)) {
                 effectiveMinutes = actualMinutes;
             }

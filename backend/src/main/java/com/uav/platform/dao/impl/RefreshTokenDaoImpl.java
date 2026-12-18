@@ -9,10 +9,7 @@ import com.uav.platform.enums.ClientKind;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Collection;
@@ -22,8 +19,6 @@ import java.util.Optional;
 @Repository
 public class RefreshTokenDaoImpl extends HibernateGenericDao<Long, RefreshToken>
         implements IRefreshTokenDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(RefreshTokenDaoImpl.class);
 
     public RefreshTokenDaoImpl(final EntityManager entityManager) {
         super(RefreshToken.class, entityManager);
@@ -59,7 +54,6 @@ public class RefreshTokenDaoImpl extends HibernateGenericDao<Long, RefreshToken>
     }
 
     @Override
-    @Transactional
     public int deleteByUser(AppUser user) {
         return hqlMutation("DELETE FROM RefreshToken r WHERE r.user = :user")
                 .setParameter("user", user)
@@ -67,7 +61,6 @@ public class RefreshTokenDaoImpl extends HibernateGenericDao<Long, RefreshToken>
     }
 
     @Override
-    @Transactional
     public int deleteByUserAndClient(AppUser user, ClientKind client) {
         return hqlMutation("DELETE FROM RefreshToken r WHERE r.user = :user AND r.client = :client")
                 .setParameter("user", user)
@@ -84,7 +77,6 @@ public class RefreshTokenDaoImpl extends HibernateGenericDao<Long, RefreshToken>
     }
 
     @Override
-    @Transactional
     public int revokeByUserId(Long userId) {
         return hqlMutation(
                         "update RefreshToken r set r.revoked = true"
@@ -94,7 +86,6 @@ public class RefreshTokenDaoImpl extends HibernateGenericDao<Long, RefreshToken>
     }
 
     @Override
-    @Transactional
     public int revokeAllExceptUserId(Long excludedUserId) {
         return hqlMutation(
                         "update RefreshToken r set r.revoked = true"
@@ -104,7 +95,6 @@ public class RefreshTokenDaoImpl extends HibernateGenericDao<Long, RefreshToken>
     }
 
     @Override
-    @Transactional
     public int deleteByExpiryDateBefore(Instant now) {
         return hqlMutation("delete from RefreshToken e where e.expiryDate < :now")
                 .setParameter("now", now)

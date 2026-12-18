@@ -19,6 +19,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -293,16 +294,18 @@ class MissionDraftConcurrencyIntegrationTest {
 
     private AppUser user() {
         String username = "draft_" + UUID.randomUUID().toString().substring(0, 8);
-        return users.save(
-                new AppUser(
-                        username,
-                        username + "@example.invalid",
-                        "fixture-placeholder",
-                        null,
-                        null,
-                        null,
-                        UserRole.ROLE_PILOT,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        username,
+                                        username + "@example.invalid",
+                                        "fixture-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        UserRole.ROLE_PILOT,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser actor) {

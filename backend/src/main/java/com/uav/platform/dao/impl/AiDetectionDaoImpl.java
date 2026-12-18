@@ -6,8 +6,6 @@ import com.uav.platform.entity.AiDetection;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,8 +13,6 @@ import java.util.List;
 @Repository
 public class AiDetectionDaoImpl extends HibernateGenericDao<Long, AiDetection>
         implements IAiDetectionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(AiDetectionDaoImpl.class);
 
     public AiDetectionDaoImpl(final EntityManager entityManager) {
         super(AiDetection.class, entityManager);

@@ -6,8 +6,6 @@ import com.uav.platform.entity.StorageDriveNode;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class StorageDriveNodeDaoImpl extends HibernateGenericDao<Long, StorageDriveNode>
         implements IStorageDriveNodeDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(StorageDriveNodeDaoImpl.class);
 
     public StorageDriveNodeDaoImpl(final EntityManager entityManager) {
         super(StorageDriveNode.class, entityManager);

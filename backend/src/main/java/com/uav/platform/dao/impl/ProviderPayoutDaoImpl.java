@@ -8,8 +8,6 @@ import com.uav.platform.entity.ProviderPayout;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -20,8 +18,6 @@ import java.util.Optional;
 @Repository
 public class ProviderPayoutDaoImpl extends HibernateGenericDao<Long, ProviderPayout>
         implements IProviderPayoutDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(ProviderPayoutDaoImpl.class);
 
     public ProviderPayoutDaoImpl(final EntityManager entityManager) {
         super(ProviderPayout.class, entityManager);
@@ -48,5 +44,20 @@ public class ProviderPayoutDaoImpl extends HibernateGenericDao<Long, ProviderPay
                 .setParameter("id", id)
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .uniqueResultOptional();
+    }
+
+    @Override
+    public boolean existsByBankTransferRefIgnoreCaseAndStatusAndIdNot(
+            String bankTransferRef, com.uav.platform.enums.PayoutStatus status, Long id) {
+        return !hql(
+                        "select 1 from ProviderPayout p where upper(p.bankTransferRef) = upper(:ref)"
+                                + " and p.status = :status and p.id <> :id",
+                        Integer.class)
+                .setParameter("ref", bankTransferRef)
+                .setParameter("status", status)
+                .setParameter("id", id)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
     }
 }

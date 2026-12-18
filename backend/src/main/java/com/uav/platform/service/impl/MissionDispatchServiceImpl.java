@@ -63,6 +63,9 @@ public class MissionDispatchServiceImpl implements MissionDispatchService {
     private ObjectProvider<NotificationService> notifications;
 
     @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @Autowired(required = false)
     private ObjectProvider<IMissionPreflightLogDao> preflightLogs;
 
     public void setNotifications(ObjectProvider<NotificationService> notifications) {
@@ -515,10 +518,22 @@ public class MissionDispatchServiceImpl implements MissionDispatchService {
             String content) {
         if (operator == null
                 || operator.getId() == null
-                || notifications == null
                 || (authentication != null
                         && operator.getUsername() != null
                         && operator.getUsername().equals(authentication.getName()))) {
+            return false;
+        }
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    operator.getId(),
+                    title,
+                    content,
+                    NotificationType.MISSION_ASSIGNED,
+                    "MISSION",
+                    mission.getId());
+            return true;
+        }
+        if (notifications == null) {
             return false;
         }
         NotificationService notificationService = notifications.getIfAvailable();

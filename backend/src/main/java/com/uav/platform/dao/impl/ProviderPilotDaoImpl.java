@@ -6,8 +6,6 @@ import com.uav.platform.entity.ProviderPilot;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class ProviderPilotDaoImpl extends HibernateGenericDao<Long, ProviderPilot>
         implements IProviderPilotDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(ProviderPilotDaoImpl.class);
 
     public ProviderPilotDaoImpl(final EntityManager entityManager) {
         super(ProviderPilot.class, entityManager);

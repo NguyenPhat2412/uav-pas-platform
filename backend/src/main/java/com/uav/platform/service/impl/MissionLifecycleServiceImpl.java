@@ -35,6 +35,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 /** Mission creation, editing, acceptance and terminal state transitions. */
 @Slf4j
 @Service
@@ -65,6 +67,9 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     private ObjectProvider<NotificationService> notifications;
 
     @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
+    @Autowired(required = false)
     private ObjectProvider<IMissionPreflightLogDao> preflightLogs;
 
     /** Optional so focused mission tests run without the billing module. */
@@ -76,6 +81,12 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
 
     @Autowired(required = false)
     private com.uav.platform.service.MarketplaceEscrowService marketplaceEscrow;
+
+    @Autowired(required = false)
+    private com.uav.platform.dao.IInvoiceDao invoiceDao;
+
+    @Autowired(required = false)
+    private com.uav.platform.dao.IProviderProfileDao providerProfiles;
 
     @Autowired(required = false)
     private com.uav.platform.service.SystemConfigService systemConfig;
@@ -115,6 +126,18 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
 
     public void setPreflightSignoffRequired(boolean preflightSignoffRequired) {
         this.preflightSignoffRequired = preflightSignoffRequired;
+    }
+
+    void setProviderProfiles(com.uav.platform.dao.IProviderProfileDao providerProfiles) {
+        this.providerProfiles = providerProfiles;
+    }
+
+    void setInvoiceDao(com.uav.platform.dao.IInvoiceDao invoiceDao) {
+        this.invoiceDao = invoiceDao;
+    }
+
+    void setMarketplaceEscrow(com.uav.platform.service.MarketplaceEscrowService marketplaceEscrow) {
+        this.marketplaceEscrow = marketplaceEscrow;
     }
 
     public MissionLifecycleServiceImpl(
@@ -189,6 +212,7 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                 billing,
                 missionMapper,
                 notifications,
+                notificationEvents,
                 marketplaceListings,
                 marketplaceEscrow,
                 systemConfig,
@@ -206,6 +230,8 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                 weather,
                 preflightLogs,
                 marketplaceEscrow,
+                providerProfiles,
+                invoiceDao,
                 preflightSignoffRequired);
     }
 
@@ -255,6 +281,12 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     }
 
     @Override
+    public boolean autoCancelUnacceptedOrder(Long id, LocalDateTime startBefore, String reason) {
+        return draftAndSubmissionWorkflow()
+                .autoCancelUnaccepted(id, startBefore, reason, this::cancelOpenInvoices);
+    }
+
+    @Override
     public MissionResponse confirm(Long id, Authentication authentication) {
         return executionLifecycleWorkflow()
                 .confirm(
@@ -290,6 +322,7 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                         authentication,
                         this::requireStartWindow,
                         this::requireAcceptance,
+                        this::requireEscrowFundedIfRequired,
                         this::checkAirspace,
                         this::fallbackNotifyCustomer,
                         this::toViewerSafeResponse);
@@ -358,6 +391,38 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     }
 
     @Override
+    public String requireStartGates(Mission mission) {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        requireStartWindow(mission, now);
+        requireAcceptance(mission);
+        executionLifecycleWorkflow().requirePreflightClearance(mission);
+        return MissionLifecycleOperations.enforceStartSafetyGates(
+                mission,
+                now,
+                this::checkAirspace,
+                weather == null ? null : weather.getIfAvailable());
+    }
+
+    private void requireEscrowFundedIfRequired(Mission mission) {
+        if (invoiceDao == null
+                || systemConfig == null
+                || mission == null
+                || mission.getId() == null) {
+            return;
+        }
+        if (SystemConfigurationOperations.boolOrDefault(
+                        systemConfig, "marketplace.require_escrow_before_start", false)
+                && mission.getQuotedSubtotalVnd() != null
+                && mission.getQuotedSubtotalVnd().signum() > 0
+                && !invoiceDao.existsByMissionIdAndStatusIn(
+                        mission.getId(), java.util.List.of(InvoiceStatus.PAID))) {
+            throw SystemException.conflict(
+                    "Khách hàng cần hoàn tất nạp tiền tạm giữ (Escrow) trước khi bắt đầu thực hiện đơn hàng.",
+                    "ESCROW_FUNDING_REQUIRED");
+        }
+    }
+
+    @Override
     public MissionResponse reportOperatorConflict(
             Long id, String note, Authentication authentication) {
         return permitAndAcceptanceWorkflow()
@@ -399,19 +464,30 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
             String content,
             String referenceType) {
         if (missionEvents != null && missionEvents.deliversNotifications()) return;
-        NotificationService service = notifications == null ? null : notifications.getIfAvailable();
         AppUser customer = mission == null ? null : mission.getCustomer();
         String actorName = actor == null ? null : actor.getName();
-        if (service == null
-                || customer == null
+        if (customer == null
                 || customer.getId() == null
                 || customer.getUsername().equals(actorName)) return;
+        String body = content == null || content.isBlank() ? title : content;
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    customer.getId(),
+                    title,
+                    body,
+                    NotificationType.MISSION_STATUS_CHANGED,
+                    referenceType,
+                    mission.getId());
+            return;
+        }
+        NotificationService service = notifications == null ? null : notifications.getIfAvailable();
+        if (service == null) return;
         try {
             service.sendNotification(
                     new CreateNotificationRequest(
                             customer.getId(),
                             title,
-                            content == null || content.isBlank() ? title : content,
+                            body,
                             NotificationType.MISSION_STATUS_CHANGED,
                             referenceType,
                             mission.getId()));

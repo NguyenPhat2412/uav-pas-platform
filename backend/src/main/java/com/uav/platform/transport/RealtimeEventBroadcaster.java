@@ -13,11 +13,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -98,6 +101,53 @@ public class RealtimeEventBroadcaster {
         if (sessionId != null) {
             sessions.remove(sessionId);
         }
+    }
+
+    public void disconnectUser(Long userId, String reason) {
+        if (userId == null) {
+            return;
+        }
+        disconnectUsers(Set.of(userId), reason);
+    }
+
+    public void disconnectUsers(Collection<Long> userIds, String reason) {
+        if (userIds == null || userIds.isEmpty()) {
+            return;
+        }
+        Set<Long> targetIds = new HashSet<>();
+        for (Long id : userIds) {
+            if (id != null) {
+                targetIds.add(id);
+            }
+        }
+        if (targetIds.isEmpty()) {
+            return;
+        }
+        String closeReason =
+                (reason == null || reason.isBlank()) ? "session_revoked" : reason.trim();
+        runAfterCommit(
+                () -> {
+                    for (Map.Entry<String, SessionSlot> entry : sessions.entrySet()) {
+                        SessionSlot slot = entry.getValue();
+                        if (slot == null || slot.principal() == null) {
+                            continue;
+                        }
+                        if (targetIds.contains(slot.principal().userId())) {
+                            sessions.remove(entry.getKey(), slot);
+                            try {
+                                if (slot.session.isOpen()) {
+                                    slot.session.close(
+                                            CloseStatus.POLICY_VIOLATION.withReason(closeReason));
+                                }
+                            } catch (Exception ex) {
+                                log.debug(
+                                        "Closed WebSocket session {} after revocation: {}",
+                                        entry.getKey(),
+                                        ex.getMessage());
+                            }
+                        }
+                    }
+                });
     }
 
     public SessionSlot findSlot(String sessionId) {
@@ -280,6 +330,25 @@ public class RealtimeEventBroadcaster {
                     frame.put("unreadCount", unreadCount);
                     frame.put("screenPopup", screenPopup);
                     frame.put("desktopOs", desktopOs);
+                    broadcastMatching(
+                            slot -> recipientUserId.equals(slot.principal().userId()), frame);
+                });
+    }
+
+    /**
+     * Broadcasts updated unread counter after mark-as-read / mark-all-read so other open tabs,
+     * portals, and mobile devices signed in as the same user stay in sync immediately.
+     */
+    public void publishNotificationUnreadSync(Long recipientUserId, long unreadCount) {
+        if (recipientUserId == null) {
+            return;
+        }
+        runAfterCommit(
+                () -> {
+                    Map<String, Object> frame = new LinkedHashMap<>();
+                    frame.put("type", "NOTIFICATION_UNREAD_SYNC");
+                    frame.put("timestamp", Instant.now().toString());
+                    frame.put("unreadCount", Math.max(0L, unreadCount));
                     broadcastMatching(
                             slot -> recipientUserId.equals(slot.principal().userId()), frame);
                 });

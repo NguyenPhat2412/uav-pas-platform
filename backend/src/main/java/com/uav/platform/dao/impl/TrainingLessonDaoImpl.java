@@ -2,12 +2,12 @@ package com.uav.platform.dao.impl;
 
 import com.uav.platform.dao.ITrainingLessonDao;
 import com.uav.platform.dao.base.HibernateGenericDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.TrainingLesson;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -16,8 +16,6 @@ import java.util.List;
 @Repository
 public class TrainingLessonDaoImpl extends HibernateGenericDao<Long, TrainingLesson>
         implements ITrainingLessonDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(TrainingLessonDaoImpl.class);
 
     public TrainingLessonDaoImpl(final EntityManager entityManager) {
         super(TrainingLesson.class, entityManager);
@@ -48,12 +46,19 @@ public class TrainingLessonDaoImpl extends HibernateGenericDao<Long, TrainingLes
     }
 
     @Override
-    public List<Object[]> countResources(Collection<Long> lessonIds) {
+    public List<IdCountRow> countResources(Collection<Long> lessonIds) {
         if (isEmpty(lessonIds)) return List.of();
         return nativeSql(
                         "SELECT lesson_id, COUNT(*) FROM training_lesson_resources WHERE lesson_id IN (:lessonIds) GROUP BY lesson_id",
-                        Object[].class)
+                        Tuple.class)
                 .setParameter("lessonIds", lessonIds)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(
+                        t ->
+                                new IdCountRow(
+                                        ((Number) t.get(0)).longValue(),
+                                        ((Number) t.get(1)).longValue()))
+                .toList();
     }
 }

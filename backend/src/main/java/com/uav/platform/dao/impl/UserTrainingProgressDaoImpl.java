@@ -6,10 +6,7 @@ import com.uav.platform.entity.UserTrainingProgress;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class UserTrainingProgressDaoImpl extends HibernateGenericDao<Long, UserTrainingProgress>
         implements IUserTrainingProgressDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(UserTrainingProgressDaoImpl.class);
 
     public UserTrainingProgressDaoImpl(final EntityManager entityManager) {
         super(UserTrainingProgress.class, entityManager);
@@ -47,7 +42,6 @@ public class UserTrainingProgressDaoImpl extends HibernateGenericDao<Long, UserT
     }
 
     @Override
-    @Transactional
     public int insertIfAbsent(long userId, long documentId) {
         flush();
         return nativeMutation(

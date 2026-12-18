@@ -31,6 +31,7 @@ import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.impl.StationOperations;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,21 +75,29 @@ class MissionRejectionIntegrationTest {
         admin = user("admin_" + suffix, UserRole.ROLE_ADMIN);
         operator = user("operator_" + suffix, UserRole.ROLE_OPERATOR);
         Station station =
-                stations.save(
-                        StationOperations.create(
-                                "REJ-" + suffix,
-                                "Rejection test station",
-                                "Hanoi",
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "REJ-" + suffix,
+                                                "Rejection test station",
+                                                "Hanoi",
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         stationId = station.getId();
         Uav uav = new Uav("Test UAV", "REJ-UAV-" + suffix, "Test manufacturer");
         uav.setStation(station);
-        uavId = uavs.save(uav).getId();
+        uavId = TestTx.call(() -> uavs.save(uav)).getId();
         equipmentId =
-                equipment
-                        .save(new Equipment("Battery batch", EquipmentType.BATTERY, null, station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Battery batch",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(equipmentId, new QuantityRequest(5, "Test stock"), admin.getUsername());
     }
@@ -353,16 +362,18 @@ class MissionRejectionIntegrationTest {
     }
 
     private AppUser user(String username, UserRole role) {
-        return users.save(
-                new AppUser(
-                        username,
-                        username + "@test.invalid",
-                        "test-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        username,
+                                        username + "@test.invalid",
+                                        "test-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser user) {

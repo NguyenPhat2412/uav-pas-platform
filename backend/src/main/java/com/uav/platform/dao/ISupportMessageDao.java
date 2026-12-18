@@ -1,6 +1,7 @@
 package com.uav.platform.dao;
 
 import com.uav.platform.dao.base.IGenericDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.SupportMessage;
 
 import java.util.Collection;
@@ -13,7 +14,7 @@ public interface ISupportMessageDao extends IGenericDao<Long, SupportMessage> {
 
     long countByThreadId(Long threadId);
 
-    List<Object[]> countGroupedByThreadIds(Collection<Long> threadIds);
+    List<IdCountRow> countGroupedByThreadIds(Collection<Long> threadIds);
 
     void deleteByThreadId(Long threadId);
 }

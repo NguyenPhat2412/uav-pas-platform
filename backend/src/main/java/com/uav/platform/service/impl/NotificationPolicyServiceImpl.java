@@ -34,9 +34,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class NotificationPolicyServiceImpl implements NotificationPolicyService {
 
-    private final INotificationModulePolicyDao policyRepository;
-    private final IUserNotificationPreferenceDao preferenceRepository;
-    private final IUserDao userRepository;
+    private final INotificationModulePolicyDao policyDao;
+    private final IUserNotificationPreferenceDao preferenceDao;
+    private final IUserDao userDao;
     private final NotificationPolicyOperations policyOperations;
     private final NotificationService notificationService;
 
@@ -51,7 +51,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
     public NotificationModulePolicyResponse updateModule(
             NotificationModuleCode moduleCode, UpdateNotificationModulePolicyRequest request) {
         NotificationModulePolicy policy =
-                policyRepository
+                policyDao
                         .findByModuleCode(moduleCode)
                         .orElseGet(() -> NotificationPolicyOperations.fallbackPolicy(moduleCode));
         policy.setEnabled(request.enabled());
@@ -63,7 +63,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
         policy.setMobilePushEnabled(request.mobilePushEnabled());
         policy.setEmailEnabled(request.emailEnabled());
         policy.setCooldownSeconds(Math.max(0, request.cooldownSeconds()));
-        NotificationModulePolicy saved = policyRepository.save(policy);
+        NotificationModulePolicy saved = policyDao.save(policy);
         return NotificationPolicyOperations.toPolicyResponse(saved);
     }
 
@@ -72,7 +72,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
             NotificationModuleCode moduleCode, Authentication auth) {
         AppUser actor = currentUser(auth);
         NotificationModulePolicy policy =
-                policyRepository
+                policyDao
                         .findByModuleCode(moduleCode)
                         .orElseGet(() -> NotificationPolicyOperations.fallbackPolicy(moduleCode));
         if (!Boolean.TRUE.equals(policy.getEnabled())) {
@@ -106,7 +106,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
         List<NotificationModulePolicy> policies = policyOperations.ensureAllSeeded();
         Map<NotificationModuleCode, UserNotificationPreference> prefsByModule =
                 new EnumMap<>(NotificationModuleCode.class);
-        for (UserNotificationPreference pref : preferenceRepository.findByUserId(user.getId())) {
+        for (UserNotificationPreference pref : preferenceDao.findByUserId(user.getId())) {
             prefsByModule.put(pref.getModuleCode(), pref);
         }
         return policies.stream()
@@ -124,7 +124,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
             Authentication auth) {
         AppUser user = currentUser(auth);
         NotificationModulePolicy policy =
-                policyRepository
+                policyDao
                         .findByModuleCode(moduleCode)
                         .orElseGet(() -> NotificationPolicyOperations.fallbackPolicy(moduleCode));
         if (Boolean.TRUE.equals(policy.getMandatory())
@@ -139,7 +139,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
         }
 
         UserNotificationPreference pref =
-                preferenceRepository
+                preferenceDao
                         .findByUserIdAndModuleCode(user.getId(), moduleCode)
                         .orElseGet(
                                 () -> {
@@ -155,7 +155,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
         pref.setDesktopOsEnabled(request.desktopOsEnabled());
         pref.setMobilePushEnabled(request.mobilePushEnabled());
         pref.setEmailEnabled(request.emailEnabled());
-        UserNotificationPreference saved = preferenceRepository.save(pref);
+        UserNotificationPreference saved = preferenceDao.save(pref);
         return NotificationPolicyOperations.toUserPrefResponse(policy, saved);
     }
 
@@ -163,8 +163,7 @@ public class NotificationPolicyServiceImpl implements NotificationPolicyService 
         if (auth == null || auth.getName() == null || auth.getName().isBlank()) {
             throw SystemException.unauthorized("Authentication required");
         }
-        return userRepository
-                .findByUsername(auth.getName())
+        return userDao.findByUsername(auth.getName())
                 .orElseThrow(() -> SystemException.notFound("User not found: " + auth.getName()));
     }
 }

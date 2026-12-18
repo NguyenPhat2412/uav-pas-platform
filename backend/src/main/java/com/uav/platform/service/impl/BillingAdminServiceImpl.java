@@ -41,7 +41,7 @@ public class BillingAdminServiceImpl implements BillingAdminService {
     private final IPaymentTransactionDao payments;
     private final PaymentSettingsService paymentSettingsService;
     private final SystemConfigService systemConfigService;
-    private final ISystemConfigurationDao configRepository;
+    private final ISystemConfigurationDao configDao;
     private final boolean providerEnabled;
     private final String ipnSecret;
 
@@ -57,13 +57,13 @@ public class BillingAdminServiceImpl implements BillingAdminService {
             IPaymentTransactionDao payments,
             @Autowired(required = false) PaymentSettingsService paymentSettingsService,
             @Autowired(required = false) SystemConfigService systemConfigService,
-            @Autowired(required = false) ISystemConfigurationDao configRepository,
+            @Autowired(required = false) ISystemConfigurationDao configDao,
             @Value("${app.billing.provider-enabled:false}") boolean providerEnabled,
             @Value("${app.billing.ipn-secret:}") String ipnSecret) {
         this.payments = payments;
         this.paymentSettingsService = paymentSettingsService;
         this.systemConfigService = systemConfigService;
-        this.configRepository = configRepository;
+        this.configDao = configDao;
         this.providerEnabled = providerEnabled;
         this.ipnSecret = ipnSecret != null ? ipnSecret : "";
     }
@@ -105,7 +105,15 @@ public class BillingAdminServiceImpl implements BillingAdminService {
                         ? paymentSettingsService.current()
                         : new PaymentAccountSettings("", "", "", "", new BigDecimal("0.10"));
         boolean configured = current.configured();
-        boolean secretOk = ipnSecret.length() >= 32;
+        boolean effectiveProviderEnabled =
+                paymentSettingsService != null
+                        ? paymentSettingsService.providerEnabledOverride().orElse(providerEnabled)
+                        : providerEnabled;
+        String dbIpnSecret =
+                paymentSettingsService != null ? paymentSettingsService.ipnSecretOverride() : null;
+        String effectiveIpnSecret =
+                (dbIpnSecret != null && !dbIpnSecret.isBlank()) ? dbIpnSecret : ipnSecret;
+        boolean secretOk = effectiveIpnSecret != null && effectiveIpnSecret.length() >= 32;
         String sampleQr =
                 configured
                         ? VietQrOperations.build(
@@ -121,8 +129,8 @@ public class BillingAdminServiceImpl implements BillingAdminService {
                 current.accountNumber(),
                 current.accountName(),
                 current.vatRate(),
-                providerEnabled && secretOk && configured,
-                providerEnabled,
+                effectiveProviderEnabled && secretOk && configured,
+                effectiveProviderEnabled,
                 secretOk,
                 ApiRoutes.Webhook.BASE + ApiRoutes.Webhook.SEPAY,
                 ApiRoutes.Webhook.BASE + ApiRoutes.Webhook.PAYMENT_IPN,
@@ -183,18 +191,45 @@ public class BillingAdminServiceImpl implements BillingAdminService {
                 new UpdateConfigurationRequest(vatText, null),
                 auth);
 
+        if (request.providerEnabled() != null) {
+            ensureSettingRowExists(
+                    PaymentSettingsService.PROVIDER_ENABLED,
+                    SettingValueType.BOOLEAN,
+                    "Bật đối soát thanh toán tự động qua Webhook SePay / IPN");
+            systemConfigService.update(
+                    PaymentSettingsService.PROVIDER_ENABLED,
+                    new UpdateConfigurationRequest(
+                            Boolean.toString(request.providerEnabled()), null),
+                    auth);
+        }
+        if (request.ipnSecret() != null && !request.ipnSecret().isBlank()) {
+            String trimmedSecret = request.ipnSecret().trim();
+            if (trimmedSecret.length() < 32) {
+                throw SystemException.badRequest(
+                                "API Key SePay Webhook cần tối thiểu 32 ký tự.",
+                                "BILLING_IPN_SECRET_TOO_SHORT")
+                        .at("ipnSecret");
+            }
+            ensureSettingRowExists(
+                    PaymentSettingsService.IPN_SECRET,
+                    SettingValueType.STRING,
+                    "API Key xác thực Webhook SePay / IPN (chỉ ghi)");
+            systemConfigService.updateProtected(
+                    PaymentSettingsService.IPN_SECRET, trimmedSecret, null, auth);
+        }
+
         return getPaymentGatewayConfig();
     }
 
     private void ensureSettingRowExists(String key, SettingValueType type, String description) {
-        if (configRepository == null || configRepository.findByConfigKey(key).isPresent()) {
+        if (configDao == null || configDao.findByConfigKey(key).isPresent()) {
             return;
         }
         var entity =
                 SystemConfigurationOperations.createTyped(
                         key, "", "BILLING", type, null, null, null, false);
         entity.setDescription(description);
-        configRepository.save(entity);
+        configDao.save(entity);
     }
 
     private static String trimOrEmpty(String value) {

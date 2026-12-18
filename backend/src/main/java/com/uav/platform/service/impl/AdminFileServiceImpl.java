@@ -237,7 +237,10 @@ public class AdminFileServiceImpl implements AdminFileService {
         this.audit = audit;
     }
 
+    // FILE_ROWS is a static CTE constant; where() only appends static clauses with bound named
+    // parameters and orderBy() maps strictly through the static SORTS allowlist.
     @Override
+    @SuppressWarnings("java:S2077")
     public PageResponse<AdminFileResponse> list(
             AdminFileQueryRequest query, int page, int size, String sort) {
         PageRequest pageable = Pageables.of(page, size);
@@ -261,7 +264,9 @@ public class AdminFileServiceImpl implements AdminFileService {
         return PageResponse.from(new PageImpl<>(content, pageable, total == null ? 0 : total));
     }
 
+    // Queries concatenate only the static FILE_ROWS CTE constant with static SQL literals.
     @Override
+    @SuppressWarnings("java:S2077")
     public AdminFileSummaryResponse summary() {
         Map<StoredFileModule, long[]> modules = new EnumMap<>(StoredFileModule.class);
         Map<StoredFileKind, long[]> kinds = new EnumMap<>(StoredFileKind.class);
@@ -420,6 +425,9 @@ public class AdminFileServiceImpl implements AdminFileService {
     }
 
     /** Resolves "MODULE:dbId" to the current row; a module that no longer matches the row is not found. */
+    // Concatenates only the static FILE_ROWS CTE constant with static SQL; :source and :id are
+    // bound.
+    @SuppressWarnings("java:S2077")
     private AdminFileResponse find(String id) {
         String[] parts = id == null ? new String[0] : id.split(":", 2);
         StoredFileModule module;

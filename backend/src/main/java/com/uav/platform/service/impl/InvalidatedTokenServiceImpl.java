@@ -23,7 +23,7 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class InvalidatedTokenServiceImpl implements InvalidatedTokenService {
 
-    private final IInvalidatedTokenDao invalidatedTokenRepository;
+    private final IInvalidatedTokenDao invalidatedTokenDao;
     private final JwtTokenProvider jwtTokenProvider;
 
     @Override
@@ -42,8 +42,8 @@ public class InvalidatedTokenServiceImpl implements InvalidatedTokenService {
         Instant expiryInstant =
                 expiration != null ? expiration.toInstant() : Instant.now().plusSeconds(86400);
 
-        if (!invalidatedTokenRepository.existsByTokenId(tokenId)) {
-            invalidatedTokenRepository.save(new InvalidatedToken(tokenId, expiryInstant));
+        if (!invalidatedTokenDao.existsByTokenId(tokenId)) {
+            invalidatedTokenDao.save(new InvalidatedToken(tokenId, expiryInstant));
             log.info("Token successfully invalidated: {}", tokenId);
         }
     }
@@ -51,8 +51,8 @@ public class InvalidatedTokenServiceImpl implements InvalidatedTokenService {
     @Override
     public void invalidate(String tokenId, Instant expiryTime) {
         if (tokenId == null || tokenId.isBlank()) return;
-        if (!invalidatedTokenRepository.existsByTokenId(tokenId)) {
-            invalidatedTokenRepository.save(new InvalidatedToken(tokenId, expiryTime));
+        if (!invalidatedTokenDao.existsByTokenId(tokenId)) {
+            invalidatedTokenDao.save(new InvalidatedToken(tokenId, expiryTime));
         }
     }
 
@@ -63,13 +63,13 @@ public class InvalidatedTokenServiceImpl implements InvalidatedTokenService {
             return false;
         }
         String tokenId = jwtTokenProvider.getTokenIdFromToken(token);
-        return invalidatedTokenRepository.existsByTokenId(tokenId);
+        return invalidatedTokenDao.existsByTokenId(tokenId);
     }
 
     @Override
     @Scheduled(cron = "0 0 * * * *") // Runs every hour
     public void purgeExpiredTokens() {
-        int deleted = invalidatedTokenRepository.deleteExpiredTokens(Instant.now());
+        int deleted = invalidatedTokenDao.deleteExpiredTokens(Instant.now());
         if (deleted > 0) {
             log.info("Purged {} expired invalidated tokens", deleted);
         }

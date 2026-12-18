@@ -40,66 +40,62 @@ import java.util.Map;
 @Transactional
 public class AiServiceImpl implements AiService {
 
-    private final IAiTaskDao aiTaskRepository;
-    private final IAiDetectionDao aiDetectionRepository;
-    private final IMissionDao missionRepository;
-    private final IMediaAssetDao mediaAssetRepository;
-    private final ISarMissionDao sarMissionRepository;
+    private final IAiTaskDao aiTaskDao;
+    private final IAiDetectionDao aiDetectionDao;
+    private final IMissionDao missionDao;
+    private final IMediaAssetDao mediaAssetDao;
+    private final ISarMissionDao sarMissionDao;
     private final NotificationService notificationService;
+
+    @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
     private final WebhookService webhookService;
     private final com.uav.platform.service.PermissionService permissionService;
     private final SarMapper sarMapper;
 
     public AiServiceImpl(
-            IAiTaskDao aiTaskRepository,
-            IAiDetectionDao aiDetectionRepository,
-            IMissionDao missionRepository,
-            IMediaAssetDao mediaAssetRepository) {
-        this(
-                aiTaskRepository,
-                aiDetectionRepository,
-                missionRepository,
-                mediaAssetRepository,
-                null,
-                null,
-                null,
-                null);
+            IAiTaskDao aiTaskDao,
+            IAiDetectionDao aiDetectionDao,
+            IMissionDao missionDao,
+            IMediaAssetDao mediaAssetDao) {
+        this(aiTaskDao, aiDetectionDao, missionDao, mediaAssetDao, null, null, null, null);
     }
 
     public AiServiceImpl(
-            IAiTaskDao aiTaskRepository,
-            IAiDetectionDao aiDetectionRepository,
-            IMissionDao missionRepository,
-            IMediaAssetDao mediaAssetRepository,
-            ISarMissionDao sarMissionRepository,
+            IAiTaskDao aiTaskDao,
+            IAiDetectionDao aiDetectionDao,
+            IMissionDao missionDao,
+            IMediaAssetDao mediaAssetDao,
+            ISarMissionDao sarMissionDao,
             NotificationService notificationService,
             WebhookService webhookService) {
         this(
-                aiTaskRepository,
-                aiDetectionRepository,
-                missionRepository,
-                mediaAssetRepository,
-                sarMissionRepository,
+                aiTaskDao,
+                aiDetectionDao,
+                missionDao,
+                mediaAssetDao,
+                sarMissionDao,
                 notificationService,
                 webhookService,
                 null);
     }
 
     public AiServiceImpl(
-            IAiTaskDao aiTaskRepository,
-            IAiDetectionDao aiDetectionRepository,
-            IMissionDao missionRepository,
-            IMediaAssetDao mediaAssetRepository,
-            ISarMissionDao sarMissionRepository,
+            IAiTaskDao aiTaskDao,
+            IAiDetectionDao aiDetectionDao,
+            IMissionDao missionDao,
+            IMediaAssetDao mediaAssetDao,
+            ISarMissionDao sarMissionDao,
             NotificationService notificationService,
             WebhookService webhookService,
             com.uav.platform.service.PermissionService permissionService) {
         this(
-                aiTaskRepository,
-                aiDetectionRepository,
-                missionRepository,
-                mediaAssetRepository,
-                sarMissionRepository,
+                aiTaskDao,
+                aiDetectionDao,
+                missionDao,
+                mediaAssetDao,
+                sarMissionDao,
                 notificationService,
                 webhookService,
                 permissionService,
@@ -108,21 +104,21 @@ public class AiServiceImpl implements AiService {
 
     @Autowired
     public AiServiceImpl(
-            IAiTaskDao aiTaskRepository,
-            IAiDetectionDao aiDetectionRepository,
-            IMissionDao missionRepository,
-            IMediaAssetDao mediaAssetRepository,
-            @Autowired(required = false) ISarMissionDao sarMissionRepository,
+            IAiTaskDao aiTaskDao,
+            IAiDetectionDao aiDetectionDao,
+            IMissionDao missionDao,
+            IMediaAssetDao mediaAssetDao,
+            @Autowired(required = false) ISarMissionDao sarMissionDao,
             @Autowired(required = false) NotificationService notificationService,
             @Autowired(required = false) WebhookService webhookService,
             @Autowired(required = false)
                     com.uav.platform.service.PermissionService permissionService,
             SarMapper sarMapper) {
-        this.aiTaskRepository = aiTaskRepository;
-        this.aiDetectionRepository = aiDetectionRepository;
-        this.missionRepository = missionRepository;
-        this.mediaAssetRepository = mediaAssetRepository;
-        this.sarMissionRepository = sarMissionRepository;
+        this.aiTaskDao = aiTaskDao;
+        this.aiDetectionDao = aiDetectionDao;
+        this.missionDao = missionDao;
+        this.mediaAssetDao = mediaAssetDao;
+        this.sarMissionDao = sarMissionDao;
         this.notificationService = notificationService;
         this.webhookService = webhookService;
         this.permissionService = permissionService;
@@ -161,7 +157,7 @@ public class AiServiceImpl implements AiService {
     public AiTaskResponse dispatchTask(
             AiTaskDispatchRequest request, Authentication authentication) {
         Mission mission =
-                missionRepository
+                missionDao
                         .findById(request.missionId())
                         .orElseThrow(
                                 () ->
@@ -172,7 +168,7 @@ public class AiServiceImpl implements AiService {
 
         MediaAsset media = null;
         if (request.mediaId() != null) {
-            media = mediaAssetRepository.findById(request.mediaId()).orElse(null);
+            media = mediaAssetDao.findById(request.mediaId()).orElse(null);
             if (media != null
                     && authentication != null
                     && permissionService != null
@@ -201,7 +197,7 @@ public class AiServiceImpl implements AiService {
 
         // Inference runs on an edge device or cloud inference worker; it reports back via
         // submitResults.
-        AiTask savedTask = aiTaskRepository.save(task);
+        AiTask savedTask = aiTaskDao.save(task);
         return sarMapper.toAiTaskResponse(savedTask);
     }
 
@@ -210,7 +206,7 @@ public class AiServiceImpl implements AiService {
     public List<AiDetectionResponse> listDetections(Long missionId, Authentication authentication) {
         if (authentication != null && permissionService != null) {
             Mission mission =
-                    missionRepository
+                    missionDao
                             .findById(missionId)
                             .orElseThrow(
                                     () ->
@@ -218,7 +214,7 @@ public class AiServiceImpl implements AiService {
                                                     "Mission not found with id: " + missionId));
             requireMissionAccess(mission, authentication, false);
         }
-        return aiDetectionRepository.findByMissionIdOrderByCreatedAtDesc(missionId).stream()
+        return aiDetectionDao.findByMissionIdOrderByCreatedAtDesc(missionId).stream()
                 .map(sarMapper::toAiDetectionResponse)
                 .toList();
     }
@@ -228,7 +224,7 @@ public class AiServiceImpl implements AiService {
     public List<AiTaskResponse> listTasks(Long missionId, Authentication authentication) {
         if (authentication != null && permissionService != null) {
             Mission mission =
-                    missionRepository
+                    missionDao
                             .findById(missionId)
                             .orElseThrow(
                                     () ->
@@ -236,7 +232,7 @@ public class AiServiceImpl implements AiService {
                                                     "Mission not found with id: " + missionId));
             requireMissionAccess(mission, authentication, false);
         }
-        return aiTaskRepository.findByMissionIdOrderByCreatedAtDesc(missionId).stream()
+        return aiTaskDao.findByMissionIdOrderByCreatedAtDesc(missionId).stream()
                 .map(sarMapper::toAiTaskResponse)
                 .toList();
     }
@@ -246,7 +242,7 @@ public class AiServiceImpl implements AiService {
             Long taskId, AiTaskResultRequest request, Authentication authentication) {
         // Row lock: a retried edge-node submission waits, then sees the finished task and stops.
         AiTask task =
-                aiTaskRepository
+                aiTaskDao
                         .findByIdForUpdate(taskId)
                         .orElseThrow(
                                 () ->
@@ -262,7 +258,7 @@ public class AiServiceImpl implements AiService {
         task.setSocTemperature(request.socTemperature());
         task.setErrorMessage(failed ? request.errorMessage() : null);
         task.setCompletedAt(LocalDateTime.now());
-        AiTask saved = aiTaskRepository.save(task);
+        AiTask saved = aiTaskDao.save(task);
 
         Mission mission = saved.getMission();
         List<AiDetection> detections =
@@ -284,28 +280,39 @@ public class AiServiceImpl implements AiService {
                                                         d.longitude(),
                                                         d.trackingId()))
                                 .toList();
-        aiDetectionRepository.saveAll(detections);
+        aiDetectionDao.saveAll(detections);
 
         if (!detections.isEmpty()
-                && notificationService != null
+                && (notificationEvents != null || notificationService != null)
                 && mission.getCustomer() != null
                 && mission.getCustomer().getId() != null) {
-            try {
-                notificationService.sendNotification(
-                        new CreateNotificationRequest(
-                                mission.getCustomer().getId(),
-                                "AI detections - Mission " + mission.getCode(),
-                                detections.size()
-                                        + " candidate(s) reported by "
-                                        + saved.getProcessingNode(),
-                                NotificationType.SAR_TARGET_FOUND,
-                                "MISSION",
-                                mission.getId()));
-            } catch (RuntimeException ex) {
-                log.warn(
-                        "Skipped optional notification dispatch for missionId={}: {}",
-                        mission.getId(),
-                        ex.getMessage());
+            String title = "AI detections - Mission " + mission.getCode();
+            String content =
+                    detections.size() + " candidate(s) reported by " + saved.getProcessingNode();
+            if (notificationEvents != null) {
+                notificationEvents.notifyUser(
+                        mission.getCustomer().getId(),
+                        title,
+                        content,
+                        NotificationType.SAR_TARGET_FOUND,
+                        "MISSION",
+                        mission.getId());
+            } else {
+                try {
+                    notificationService.sendNotification(
+                            new CreateNotificationRequest(
+                                    mission.getCustomer().getId(),
+                                    title,
+                                    content,
+                                    NotificationType.SAR_TARGET_FOUND,
+                                    "MISSION",
+                                    mission.getId()));
+                } catch (RuntimeException ex) {
+                    log.warn(
+                            "Skipped optional notification dispatch for missionId={}: {}",
+                            mission.getId(),
+                            ex.getMessage());
+                }
             }
         }
         return sarMapper.toAiTaskResponse(saved);
@@ -315,7 +322,7 @@ public class AiServiceImpl implements AiService {
     public AiDetectionResponse verifyDetection(
             Long detectionId, VerifyDetectionRequest request, Authentication authentication) {
         AiDetection det =
-                aiDetectionRepository
+                aiDetectionDao
                         .findById(detectionId)
                         .orElseThrow(
                                 () ->
@@ -326,42 +333,55 @@ public class AiServiceImpl implements AiService {
         det.setVerified(request.verified());
         String verifier = authentication != null ? authentication.getName() : "OPERATOR";
         det.setVerifiedBy(verifier);
-        AiDetection saved = aiDetectionRepository.save(det);
+        AiDetection saved = aiDetectionDao.save(det);
 
         if (Boolean.TRUE.equals(request.verified()) && saved.getMission() != null) {
             Mission mission = saved.getMission();
-            if (sarMissionRepository != null && mission.getId() != null) {
-                sarMissionRepository
+            if (sarMissionDao != null && mission.getId() != null) {
+                sarMissionDao
                         .findByMissionId(mission.getId())
                         .ifPresent(
                                 sar -> {
                                     sar.setSarStatus(SarStatus.TARGET_LOCATED);
-                                    sarMissionRepository.save(sar);
+                                    sarMissionDao.save(sar);
                                 });
             }
-            if (notificationService != null
+            if ((notificationEvents != null || notificationService != null)
                     && mission.getCustomer() != null
                     && mission.getCustomer().getId() != null) {
-                try {
-                    notificationService.sendNotification(
-                            new CreateNotificationRequest(
-                                    mission.getCustomer().getId(),
-                                    "SAR Target Verified - " + saved.getLabel(),
-                                    "Verified by "
-                                            + verifier
-                                            + " at ("
-                                            + saved.getLatitude()
-                                            + ", "
-                                            + saved.getLongitude()
-                                            + ")",
-                                    NotificationType.SAR_TARGET_FOUND,
-                                    "MISSION",
-                                    mission.getId()));
-                } catch (RuntimeException ex) {
-                    log.warn(
-                            "Skipped optional notification dispatch for missionId={}: {}",
-                            mission.getId(),
-                            ex.getMessage());
+                String title = "SAR Target Verified - " + saved.getLabel();
+                String content =
+                        "Verified by "
+                                + verifier
+                                + " at ("
+                                + saved.getLatitude()
+                                + ", "
+                                + saved.getLongitude()
+                                + ")";
+                if (notificationEvents != null) {
+                    notificationEvents.notifyUser(
+                            mission.getCustomer().getId(),
+                            title,
+                            content,
+                            NotificationType.SAR_TARGET_FOUND,
+                            "MISSION",
+                            mission.getId());
+                } else {
+                    try {
+                        notificationService.sendNotification(
+                                new CreateNotificationRequest(
+                                        mission.getCustomer().getId(),
+                                        title,
+                                        content,
+                                        NotificationType.SAR_TARGET_FOUND,
+                                        "MISSION",
+                                        mission.getId()));
+                    } catch (RuntimeException ex) {
+                        log.warn(
+                                "Skipped optional notification dispatch for missionId={}: {}",
+                                mission.getId(),
+                                ex.getMessage());
+                    }
                 }
             }
             if (webhookService != null) {

@@ -16,6 +16,14 @@ import java.util.regex.Pattern;
 public final class VietnamProvinceCoordinates {
 
     private static final double[] DEFAULT_VN_CENTER = {21.0285, 105.8542};
+
+    /** Mainland Vietnam bounding box used to reject bookings outside the service country. */
+    public static final double VN_MIN_LAT = 8.0;
+
+    public static final double VN_MAX_LAT = 23.5;
+    public static final double VN_MIN_LNG = 102.0;
+    public static final double VN_MAX_LNG = 110.0;
+
     private static final Pattern LON_LAT_PAIR =
             Pattern.compile(
                     "\\[\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*(?:,\\s*-?\\d+(?:\\.\\d+)?\\s*)?\\]");
@@ -102,6 +110,10 @@ public final class VietnamProvinceCoordinates {
 
     private static void put(String key, double lat, double lng) {
         PROVINCE_COORDS.put(key, new double[] {lat, lng});
+    }
+
+    public static boolean isInsideVietnam(double lat, double lng) {
+        return lat >= VN_MIN_LAT && lat <= VN_MAX_LAT && lng >= VN_MIN_LNG && lng <= VN_MAX_LNG;
     }
 
     public static double[] resolveForProvince(String province) {

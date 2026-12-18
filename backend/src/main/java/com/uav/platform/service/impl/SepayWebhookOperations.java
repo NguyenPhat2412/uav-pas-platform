@@ -42,18 +42,18 @@ final class SepayWebhookOperations {
                 String raw);
     }
 
-    private final IInvoiceDao invoiceRepository;
-    private final IPaymentTransactionDao paymentRepository;
+    private final IInvoiceDao invoiceDao;
+    private final IPaymentTransactionDao paymentDao;
     private final PermissionService permissions;
     private final BillingMapper billingMapper;
 
     SepayWebhookOperations(
-            IInvoiceDao invoiceRepository,
-            IPaymentTransactionDao paymentRepository,
+            IInvoiceDao invoiceDao,
+            IPaymentTransactionDao paymentDao,
             PermissionService permissions,
             BillingMapper billingMapper) {
-        this.invoiceRepository = invoiceRepository;
-        this.paymentRepository = paymentRepository;
+        this.invoiceDao = invoiceDao;
+        this.paymentDao = paymentDao;
         this.permissions = permissions;
         this.billingMapper = billingMapper;
     }
@@ -99,12 +99,9 @@ final class SepayWebhookOperations {
 
         String transactionCode = SepayReconciliationOperations.deriveTransactionCode(request);
 
-        if (billingJdbc != null) {
-            billingJdbc.queryForObject(
-                    "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
-        }
+        BillingInvoiceLifecycleOperations.acquirePaymentGuard(billingJdbc);
 
-        var existing = paymentRepository.findByTransactionCode(transactionCode).orElse(null);
+        var existing = paymentDao.findByTransactionCode(transactionCode).orElse(null);
         if (existing != null) {
             String existingInvoiceCode =
                     existing.getInvoice() != null ? existing.getInvoice().getCode() : null;
@@ -117,8 +114,7 @@ final class SepayWebhookOperations {
         }
 
         Invoice invoice =
-                SepayReconciliationOperations.resolveInvoice(request, invoiceRepository)
-                        .orElse(null);
+                SepayReconciliationOperations.resolveInvoice(request, invoiceDao).orElse(null);
         if (invoice == null) {
             return new SepayWebhookResponse(
                     true,
@@ -126,6 +122,9 @@ final class SepayWebhookOperations {
                     "No matching invoice code found in transfer content",
                     null,
                     transactionCode);
+        }
+        if (invoice.getId() != null) {
+            invoice = invoiceDao.findByIdForUpdate(invoice.getId()).orElse(invoice);
         }
 
         String rawSummary = SepayReconciliationOperations.summarizePayload(request);
@@ -198,17 +197,17 @@ final class SepayWebhookOperations {
         if (!permissions.has(auth, "USER_MANAGE")) {
             throw SystemException.forbidden("Permission denied", "PERMISSION_DENIED");
         }
-        billingJdbc.queryForObject(
-                "SELECT id FROM billing_payment_guard WHERE id=1 FOR UPDATE", Long.class);
+        BillingInvoiceLifecycleOperations.acquirePaymentGuard(billingJdbc);
         Invoice invoice =
-                invoiceRepository
-                        .findById(id)
+                invoiceDao
+                        .findByIdForUpdate(id)
+                        .or(() -> invoiceDao.findById(id))
                         .orElseThrow(() -> SystemException.notFound("Invoice not found"));
         if (invoice.getStatus() != InvoiceStatus.PENDING) {
             throw SystemException.conflict("Invoice is not pending payment");
         }
         String reference = bankReference.trim();
-        if (paymentRepository.findByTransactionCode(reference).isPresent()) {
+        if (paymentDao.findByTransactionCode(reference).isPresent()) {
             throw SystemException.conflict(
                     "Payment transaction code already used with different payload");
         }
@@ -233,9 +232,8 @@ final class SepayWebhookOperations {
             String status) {
         Runnable write =
                 () -> {
-                    if (paymentRepository.findByTransactionCode(transactionCode).isPresent())
-                        return;
-                    paymentRepository.save(
+                    if (paymentDao.findByTransactionCode(transactionCode).isPresent()) return;
+                    paymentDao.save(
                             BillingPaymentOperations.buildTransaction(
                                     invoice,
                                     transactionCode,

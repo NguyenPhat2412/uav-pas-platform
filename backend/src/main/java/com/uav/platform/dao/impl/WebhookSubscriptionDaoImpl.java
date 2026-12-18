@@ -7,8 +7,6 @@ import com.uav.platform.entity.WebhookSubscription;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,8 +14,6 @@ import java.util.List;
 @Repository
 public class WebhookSubscriptionDaoImpl extends HibernateGenericDao<Long, WebhookSubscription>
         implements IWebhookSubscriptionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(WebhookSubscriptionDaoImpl.class);
 
     public WebhookSubscriptionDaoImpl(final EntityManager entityManager) {
         super(WebhookSubscription.class, entityManager);

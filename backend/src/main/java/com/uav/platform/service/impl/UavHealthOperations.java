@@ -11,6 +11,7 @@ import com.uav.platform.enums.UavStatus;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -137,7 +138,13 @@ public final class UavHealthOperations {
             LocalDateTime e =
                     m.getCompletedAt() != null ? m.getCompletedAt() : m.getExpectedEndTime();
             if (s != null && e != null && e.isAfter(s)) {
-                totalFlightMinutes += Math.min(240.0, Duration.between(s, e).toMinutes());
+                totalFlightMinutes +=
+                        Math.min(
+                                240.0,
+                                Duration.between(
+                                                s.toInstant(ZoneOffset.UTC),
+                                                e.toInstant(ZoneOffset.UTC))
+                                        .toMinutes());
             } else {
                 totalFlightMinutes += 42.0;
             }
@@ -156,7 +163,12 @@ public final class UavHealthOperations {
                         : uav.getCreatedAt();
         long daysSinceMaint =
                 baselineMaint != null
-                        ? Math.max(0L, Duration.between(baselineMaint, now).toDays())
+                        ? Math.max(
+                                0L,
+                                Duration.between(
+                                                baselineMaint.toInstant(ZoneOffset.UTC),
+                                                now.toInstant(ZoneOffset.UTC))
+                                        .toDays())
                         : 30L;
 
         int estimatedBatteryCycles =

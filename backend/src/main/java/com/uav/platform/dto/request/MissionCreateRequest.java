@@ -40,6 +40,7 @@ public record MissionCreateRequest(
         @jakarta.validation.Valid FlightPlanRequest flightPlan,
         Long listingId,
         @DecimalMin(value = "0.5", message = "Khối lượng đặt tối thiểu 0.5 đơn vị.")
+                @DecimalMax(value = "10000", message = "Khối lượng đặt tối đa 10.000 đơn vị.")
                 BigDecimal bookingUnits,
         Boolean openRfq) {
 

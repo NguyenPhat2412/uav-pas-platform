@@ -88,6 +88,10 @@ public class TotpService {
         return generateCodeForCounter(key, currentBucket);
     }
 
+    // HmacSHA1 is mandated by RFC 6238 / RFC 4226 TOTP interoperability with standard authenticator
+    // apps (Google Authenticator, Authy, 1Password); HMAC-SHA1 is not vulnerable to SHA-1 collision
+    // attacks.
+    @SuppressWarnings("java:S4790")
     private String generateCodeForCounter(byte[] key, long counter) {
         try {
             byte[] counterBytes = ByteBuffer.allocate(8).putLong(counter).array();

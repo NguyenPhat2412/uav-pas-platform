@@ -2,24 +2,22 @@ package com.uav.platform.dao.impl;
 
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.base.HibernateGenericDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.enums.*;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implements IMissionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(MissionDaoImpl.class);
 
     public MissionDaoImpl(final EntityManager entityManager) {
         super(Mission.class, entityManager);
@@ -65,7 +63,7 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
     public long countActiveByUserId(Long userId, Collection<MissionStatus> closedStatuses) {
         Long v =
                 hql(
-                                "select count(m) from Mission m where (m.customer.id = :userId or m.operator.id = :userId) and m.status not in :closedStatuses",
+                                "select count(m) from Mission m left join m.operator op left join m.provider pr left join pr.user pru where (m.customer.id = :userId or op.id = :userId or pru.id = :userId) and m.status not in :closedStatuses",
                                 Long.class)
                         .setParameter("userId", userId)
                         .setParameter("closedStatuses", closedStatuses)
@@ -77,7 +75,7 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
     public long countAnyByUserId(Long userId) {
         Long v =
                 hql(
-                                "select count(m) from Mission m where m.customer.id = :userId or m.operator.id = :userId",
+                                "select count(m) from Mission m left join m.operator op left join m.provider pr left join pr.user pru where (m.customer.id = :userId or op.id = :userId or pru.id = :userId)",
                                 Long.class)
                         .setParameter("userId", userId)
                         .getSingleResult();
@@ -155,6 +153,51 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
     }
 
     @Override
+    public boolean existsByOperatorIdAndIdNotAndStatus(
+            Long operatorId, Long missionId, MissionStatus status) {
+        return !hql(
+                        "select 1 from Mission e where e.operator.id = :operatorId and e.id <> :missionId and e.status = :status",
+                        Integer.class)
+                .setParameter("operatorId", operatorId)
+                .setParameter("missionId", missionId)
+                .setParameter("status", status)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
+    }
+
+    @Override
+    public List<Long> findIdsWithHeldEscrowCompletedBefore(LocalDateTime completedBefore) {
+        return hql(
+                        "select distinct m.id from Invoice i join i.mission m"
+                                + " where i.status = :paid and i.escrowStatus = :held"
+                                + " and i.provider is not null"
+                                + " and m.status = :completed and m.completedAt < :cutoff"
+                                + " and not exists (select 1 from MissionReview r"
+                                + " where r.mission = m and r.deliverablesAccepted = false)",
+                        Long.class)
+                .setParameter("paid", com.uav.platform.enums.InvoiceStatus.PAID)
+                .setParameter("held", com.uav.platform.enums.EscrowStatus.HELD)
+                .setParameter("completed", MissionStatus.COMPLETED)
+                .setParameter("cutoff", completedBefore)
+                .getResultList();
+    }
+
+    @Override
+    public List<Long> findIdsOfUnacceptedMarketplaceOrdersStartedBefore(LocalDateTime startBefore) {
+        return hql(
+                        "select m.id from Mission m where m.status = :pending"
+                                + " and m.providerResponseStatus <> :notApplicable"
+                                + " and m.startTime < :cutoff order by m.startTime",
+                        Long.class)
+                .setParameter("pending", MissionStatus.PENDING_CONFIRMATION)
+                .setParameter(
+                        "notApplicable", com.uav.platform.enums.ProviderOrderStatus.NOT_APPLICABLE)
+                .setParameter("cutoff", startBefore)
+                .getResultList();
+    }
+
+    @Override
     public List<Mission> findActiveWithResourcesNotIn(Collection<MissionStatus> excludedStatuses) {
         return withEntityGraph(
                         hql(
@@ -168,10 +211,12 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
     }
 
     @Override
-    public List<Object[]> countCompletedByOperator() {
+    public List<IdCountRow> countCompletedByOperator() {
         return hql(
-                        "select m.operator.id, count(m) from Mission m where m.status = com.uav.platform.enums.MissionStatus.COMPLETED and m.operator is not null group by m.operator.id",
-                        Object[].class)
+                        "select new com.uav.platform.dto.record.IdCountRow(m.operator.id, count(m))"
+                                + " from Mission m where m.status = com.uav.platform.enums.MissionStatus.COMPLETED"
+                                + " and m.operator is not null group by m.operator.id",
+                        IdCountRow.class)
                 .getResultList();
     }
 

@@ -56,6 +56,7 @@ public class DevSeedDataInitializer implements ApplicationRunner {
     public static final String DEMO_CUSTOMER_USERNAME = "demo_customer";
     public static final String DEMO_FLEET_USERNAME = "demo_fleet";
     public static final String DEMO_PILOT_USERNAME = "demo_pilot";
+    public static final String DEMO_PILOT2_USERNAME = "demo_pilot2";
     public static final String DEMO_ADMIN_USERNAME = "demo_admin";
 
     private final IUserDao users;
@@ -83,44 +84,53 @@ public class DevSeedDataInitializer implements ApplicationRunner {
         AppUser admin =
                 upsertAccount(
                         DEMO_ADMIN_USERNAME,
-                        "demo.admin@uav.local",
+                        "demo.admin@demo.invalid",
                         "Quản trị viên Demo",
                         UserRole.ROLE_ADMIN,
                         encoded);
         AppUser customer =
                 upsertAccount(
                         DEMO_CUSTOMER_USERNAME,
-                        "demo.customer@uav.local",
+                        "demo.customer@demo.invalid",
                         "Khách hàng Dự án",
                         UserRole.ROLE_PILOT,
                         encoded);
         AppUser fleetOwner =
                 upsertAccount(
                         DEMO_FLEET_USERNAME,
-                        "demo.fleet@uav.local",
+                        "demo.fleet@demo.invalid",
                         "Chủ đội bay Miền Nam",
                         UserRole.ROLE_PILOT,
                         encoded);
         AppUser fleetPilot =
                 upsertAccount(
                         DEMO_PILOT_USERNAME,
-                        "demo.pilot@uav.local",
+                        "demo.pilot@demo.invalid",
                         "Kỹ sư Trần Minh Quân",
                         UserRole.ROLE_OPERATOR,
+                        encoded);
+        // Each seeded pilot gets its own login (role mirrors API-created fleet pilots).
+        AppUser fleetPilot2 =
+                upsertAccount(
+                        DEMO_PILOT2_USERNAME,
+                        "demo.pilot2@demo.invalid",
+                        "Kỹ sư Lê Hoàng Hải",
+                        UserRole.ROLE_PILOT,
                         encoded);
 
         ensureCustomerProject(customer);
         ProviderProfile fleet = ensureVerifiedFleet(fleetOwner);
         ensureTenFleetUavs(fleet);
-        ensureTwoFleetPilots(fleet, fleetPilot, fleetOwner);
+        ensureTwoFleetPilots(fleet, fleetPilot, fleetPilot2);
         ensureDemoListings(fleet);
 
         log.info(
-                "DevSeedDataInitializer provisioned local test accounts: {}, {}, {}, {}",
+                "DevSeedDataInitializer provisioned local test accounts: {}, {}, {}, {}, {}",
                 admin.getUsername(),
                 customer.getUsername(),
                 fleetOwner.getUsername(),
-                fleetPilot.getUsername());
+                fleetPilot.getUsername(),
+                fleetPilot2.getUsername());
     }
 
     private AppUser upsertAccount(
@@ -176,6 +186,21 @@ public class DevSeedDataInitializer implements ApplicationRunner {
         profile.setProviderType(ProviderType.COMPANY);
         profile.setProvince("TP. Hồ Chí Minh");
         profile.setServiceRadiusKm(300);
+        if (profile.getTaxOrIdNumber() == null || profile.getTaxOrIdNumber().isBlank()) {
+            profile.setTaxOrIdNumber("0319002404");
+        }
+        if (profile.getFlightLicenseNumber() == null
+                || profile.getFlightLicenseNumber().isBlank()) {
+            profile.setFlightLicenseNumber("VN-CAAV-UAV-2026-004");
+        }
+        if (profile.getContactPhone() == null || profile.getContactPhone().isBlank()) {
+            profile.setContactPhone("0909100201");
+        }
+        if (profile.getBankName() == null || profile.getBankName().isBlank()) {
+            profile.setBankName("Vietcombank");
+            profile.setBankAccountNumber("0071001902404");
+            profile.setBankAccountHolder("CONG TY TNHH KHAO SAT MIEN NAM");
+        }
         profile.setBio("Đội bay khảo sát hạ tầng quy mô 10 thiết bị bay — dữ liệu minh hoạ.");
         profile.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
         if (profile.getVerifiedAt() == null) {
@@ -208,38 +233,55 @@ public class DevSeedDataInitializer implements ApplicationRunner {
     }
 
     private void ensureTwoFleetPilots(
-            ProviderProfile fleet, AppUser fleetPilot, AppUser fleetOwner) {
+            ProviderProfile fleet, AppUser firstPilotUser, AppUser secondPilotUser) {
         List<ProviderPilot> current =
                 pilots.findByProviderIdAndDeletedFalseOrderByCreatedAtDesc(fleet.getId());
-        if (current.size() >= 2) {
-            ProviderPilot first = current.get(current.size() - 1);
-            if (first.getPilotUser() == null
-                    || !Objects.equals(first.getPilotUser().getId(), fleetPilot.getId())) {
-                first.setPilotUser(fleetPilot);
-                pilots.save(first);
-            }
+        ensureFleetPilot(
+                fleet,
+                current,
+                firstPilotUser,
+                "CC-BAY-DEMO-101",
+                "Kỹ sư Trần Minh Quân",
+                "0909300101",
+                "Khảo sát bản đồ & mô hình 3D");
+        ensureFleetPilot(
+                fleet,
+                current,
+                secondPilotUser,
+                "CC-BAY-DEMO-102",
+                "Kỹ sư Lê Hoàng Hải",
+                "0909300102",
+                "Kiểm tra nhiệt hạ tầng & điện mặt trời");
+    }
+
+    /** Idempotent: matches the seeded row by licence number and re-links its own login user. */
+    private void ensureFleetPilot(
+            ProviderProfile fleet,
+            List<ProviderPilot> current,
+            AppUser pilotUser,
+            String licenseNumber,
+            String fullName,
+            String phone,
+            String specialization) {
+        ProviderPilot pilot =
+                current.stream()
+                        .filter(p -> licenseNumber.equals(p.getLicenseNumber()))
+                        .findFirst()
+                        .orElse(null);
+        if (pilot == null) {
+            pilot = new ProviderPilot();
+            pilot.setProvider(fleet);
+            pilot.setFullName(fullName);
+            pilot.setPhone(phone);
+            pilot.setLicenseNumber(licenseNumber);
+            pilot.setSpecialization(specialization);
+            pilot.setPilotStatus(ProviderPilotStatus.AVAILABLE);
+        } else if (pilot.getPilotUser() != null
+                && Objects.equals(pilot.getPilotUser().getId(), pilotUser.getId())) {
             return;
         }
-        if (current.isEmpty()) {
-            ProviderPilot p1 = new ProviderPilot();
-            p1.setProvider(fleet);
-            p1.setPilotUser(fleetPilot);
-            p1.setFullName("Kỹ sư Trần Minh Quân");
-            p1.setPhone("0909300101");
-            p1.setLicenseNumber("CC-BAY-DEMO-101");
-            p1.setSpecialization("Khảo sát bản đồ & mô hình 3D");
-            p1.setPilotStatus(ProviderPilotStatus.AVAILABLE);
-            pilots.save(p1);
-        }
-        ProviderPilot p2 = new ProviderPilot();
-        p2.setProvider(fleet);
-        p2.setPilotUser(fleetOwner);
-        p2.setFullName("Kỹ sư Lê Hoàng Hải");
-        p2.setPhone("0909300102");
-        p2.setLicenseNumber("CC-BAY-DEMO-102");
-        p2.setSpecialization("Kiểm tra nhiệt hạ tầng & điện mặt trời");
-        p2.setPilotStatus(ProviderPilotStatus.AVAILABLE);
-        pilots.save(p2);
+        pilot.setPilotUser(pilotUser);
+        pilots.save(pilot);
     }
 
     private void ensureDemoListings(ProviderProfile fleet) {

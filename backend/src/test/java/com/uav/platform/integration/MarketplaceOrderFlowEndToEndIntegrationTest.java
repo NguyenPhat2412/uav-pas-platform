@@ -44,6 +44,8 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.ProviderKycTestSupport;
+import com.uav.platform.support.TestTx;
 import com.uav.platform.transport.RealtimeEventBroadcaster;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -85,6 +87,7 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
     @Autowired MarketplaceProviderFleetService fleetService;
     @Autowired MarketplaceAdminService adminService;
     @Autowired RealtimeEventBroadcaster realtimeBroadcaster;
+    @Autowired com.uav.platform.service.SystemConfigService systemConfig;
 
     final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
     MockMvc mvc;
@@ -100,7 +103,7 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
         AppUser admin = createUser("e2e_admin_" + suffix(), UserRole.ROLE_ADMIN);
         AppUser fleetOwnerA = createUser("e2e_fleet_a_" + suffix(), UserRole.ROLE_PILOT);
         AppUser fleetOwnerB = createUser("e2e_fleet_b_" + suffix(), UserRole.ROLE_PILOT);
-        AppUser pilotB = createUser("e2e_pilot_b_" + suffix(), UserRole.ROLE_OPERATOR);
+        AppUser pilotB = createUser("e2e_pilot_b_" + suffix(), UserRole.ROLE_PILOT);
         AppUser customer = createUser("e2e_buyer_" + suffix(), UserRole.ROLE_PILOT);
         AppUser stranger = createUser("e2e_stranger_" + suffix(), UserRole.ROLE_PILOT);
 
@@ -144,7 +147,10 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
 
             // Seed 2 verified fleets (Fleet A in Da Nang, Fleet B in HCMC with 2 UAVs + pilot)
             var profileA =
-                    providerService.upsertMyProfile(
+                    ProviderKycTestSupport.submitWithApprovedDocuments(
+                            providerService,
+                            adminService,
+                            admin.getUsername(),
                             new ProviderOnboardingRequest(
                                     "Đội bay Miền Trung — minh hoạ",
                                     ProviderType.COMPANY,
@@ -168,7 +174,10 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
                     fleetOwnerA.getUsername());
 
             var profileB =
-                    providerService.upsertMyProfile(
+                    ProviderKycTestSupport.submitWithApprovedDocuments(
+                            providerService,
+                            adminService,
+                            admin.getUsername(),
                             new ProviderOnboardingRequest(
                                     "Đội bay Nam Trung Bộ — minh hoạ",
                                     ProviderType.COMPANY,
@@ -211,12 +220,14 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
                             fleetOwnerB.getUsername());
 
             ServiceOffering template =
-                    serviceOfferings.save(
-                            new ServiceOffering(
-                                    "E2E_SURVEY_" + suffix().toUpperCase(),
-                                    "Khảo sát bản đồ khu công nghiệp",
-                                    "Gói khảo sát định kỳ theo dự án — minh hoạ",
-                                    90));
+                    TestTx.call(
+                            () ->
+                                    serviceOfferings.save(
+                                            new ServiceOffering(
+                                                    "E2E_SURVEY_" + suffix().toUpperCase(),
+                                                    "Khảo sát bản đồ khu công nghiệp",
+                                                    "Gói khảo sát định kỳ theo dự án — minh hoạ",
+                                                    90)));
             var createdListing =
                     fleetService.createListingFromTemplate(
                             new CreateListingFromTemplateRequest(
@@ -415,6 +426,11 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
                     .andExpect(jsonPath("$.assignedUavId").value(uavB1.id()))
                     .andExpect(jsonPath("$.assignedOperatorId").value(pilotB.getId()));
 
+            // Live tracking below needs the demo rehearsal, which is opt-in on real orders.
+            systemConfig.update(
+                    "marketplace.simulate_on_start",
+                    new com.uav.platform.dto.request.UpdateConfigurationRequest("true", null),
+                    null);
             mvc.perform(
                             post("/api/v1/marketplace/provider/orders/" + missionId + "/start")
                                     .with(authentication(fleetAuthB))
@@ -422,6 +438,10 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
                     .andExpect(jsonPath("$.statusGroup").value("IN_FLIGHT"));
+            systemConfig.update(
+                    "marketplace.simulate_on_start",
+                    new com.uav.platform.dto.request.UpdateConfigurationRequest("false", null),
+                    null);
 
             // Customer cannot cancel once IN_PROGRESS
             mvc.perform(
@@ -493,6 +513,8 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
                                                     Map.of(
                                                             "rating",
                                                             5,
+                                                            "deliverablesAccepted",
+                                                            true,
                                                             "comment",
                                                             "Dữ liệu rõ nét, đúng tiến độ dự án"))))
                     .andExpect(status().isOk());
@@ -587,7 +609,7 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
         u.setPasswordHash("hashed");
         u.setRole(role);
         u.setStatus(UserStatus.ACTIVE);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private static UsernamePasswordAuthenticationToken authToken(AppUser user) {

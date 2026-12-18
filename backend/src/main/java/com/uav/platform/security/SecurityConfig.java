@@ -5,6 +5,10 @@ import static com.uav.platform.common.constant.SecurityConstants.BEARER_PREFIX;
 
 import com.uav.platform.config.ApiRoutes;
 import com.uav.platform.service.DeviceKeyService;
+import com.uav.platform.service.McpKeyService;
+
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -13,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -23,8 +28,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 import org.springframework.util.StringUtils;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 @Configuration
 @EnableWebSecurity
@@ -37,20 +46,34 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final ObjectProvider<DeviceKeyService> deviceKeyService;
+    private final ObjectProvider<McpKeyService> mcpKeyService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // java:S3330: OWASP double-submit CSRF cookie (XSRF-TOKEN) must be JS-readable (HttpOnly=false)
+    // so the SPA can echo it in X-XSRF-TOKEN; auth JWT cookies remain strictly HttpOnly=true.
+    // java:S4502: CSRF exemptions apply strictly to stateless public auth/webhook/device/Bearer
+    // endpoints that are immune to ambient cookie CSRF; cookie-authenticated browser mutations
+    // enforce X-XSRF-TOKEN validation.
     @Bean
+    @SuppressWarnings({"java:S3330", "java:S4502"})
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http, @Value("${app.cookie.domain:}") String cookieDomain)
+            HttpSecurity http,
+            @Value("${app.cookie.domain:}") String cookieDomain,
+            @Value("${app.cookie.secure:false}") boolean cookieSecure,
+            @Value("${app.cookie.same-site:Lax}") String cookieSameSite)
             throws Exception {
         CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepository.setCookieCustomizer(
                 builder -> {
                     builder.path("/");
+                    builder.secure(cookieSecure);
+                    if (StringUtils.hasText(cookieSameSite)) {
+                        builder.sameSite(cookieSameSite.trim());
+                    }
                     if (StringUtils.hasText(cookieDomain)) {
                         builder.domain(cookieDomain.trim());
                     }
@@ -99,6 +122,9 @@ public class SecurityConfig {
                                                 ApiRoutes.Training.FULL_ASSET_CONTENT)
                                         .ignoringRequestMatchers(ApiRoutes.StorageGateway.WILDCARD)
                                         .ignoringRequestMatchers(
+                                                ApiRoutes.Mcp.FULL_ENDPOINT,
+                                                ApiRoutes.Mcp.FULL_CONNECT_WILDCARD)
+                                        .ignoringRequestMatchers(
                                                 ApiRoutes.Health.ENDPOINT,
                                                 ApiRoutes.Health.LIVENESS)
                                         .ignoringRequestMatchers(ApiRoutes.SWAGGER_WHITELIST)
@@ -135,11 +161,38 @@ public class SecurityConfig {
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(
                         exceptions ->
-                                exceptions.authenticationEntryPoint(
-                                        (request, response, exception) -> response.sendError(401)))
+                                exceptions
+                                        .authenticationEntryPoint(
+                                                (request, response, exception) ->
+                                                        response.sendError(
+                                                                HttpServletResponse
+                                                                        .SC_UNAUTHORIZED))
+                                        .accessDeniedHandler(
+                                                (request, response, exception) -> {
+                                                    boolean isCsrf =
+                                                            exception instanceof CsrfException;
+                                                    if (isCsrf) {
+                                                        var fresh =
+                                                                csrfRepository.generateToken(
+                                                                        request);
+                                                        csrfRepository.saveToken(
+                                                                fresh, request, response);
+                                                        response.setHeader(
+                                                                fresh.getHeaderName(),
+                                                                fresh.getToken());
+                                                    }
+                                                    writeForbiddenJson(
+                                                            response,
+                                                            isCsrf
+                                                                    ? "CSRF_INVALID"
+                                                                    : "ACCESS_DENIED",
+                                                            request.getRequestURI());
+                                                }))
                 .authorizeHttpRequests(
                         auth ->
-                                auth.requestMatchers(ApiRoutes.Auth.FULL_ME)
+                                auth.dispatcherTypeMatchers(DispatcherType.ERROR)
+                                        .permitAll()
+                                        .requestMatchers(ApiRoutes.Auth.FULL_ME)
                                         .authenticated()
                                         .requestMatchers(
                                                 ApiRoutes.Health.ENDPOINT,
@@ -197,11 +250,59 @@ public class SecurityConfig {
                                         .authenticated())
                 .addFilterBefore(
                         jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // MCP API keys are strictly scoped to /api/v1/mcp and hide cookies/JWT downstream.
+                .addFilterBefore(
+                        new McpKeyAuthenticationFilter(mcpKeyService),
+                        JwtAuthenticationFilter.class)
                 // Runs first: a device-key request is answered or narrowed before JWT/cookie auth.
                 .addFilterBefore(
                         new DeviceKeyAuthenticationFilter(deviceKeyService),
-                        JwtAuthenticationFilter.class);
+                        McpKeyAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    private static void writeForbiddenJson(HttpServletResponse response, String code, String path)
+            throws IOException {
+        if (response.isCommitted()) {
+            return;
+        }
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        String safePath = escapeJson(path == null ? "" : path);
+        response.getWriter()
+                .write(
+                        "{\"status\":403,\"error\":\"Forbidden\",\"code\":\""
+                                + code
+                                + "\",\"message\":\""
+                                + code
+                                + "\",\"path\":\""
+                                + safePath
+                                + "\"}");
+    }
+
+    private static String escapeJson(String input) {
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        return sb.toString();
     }
 }

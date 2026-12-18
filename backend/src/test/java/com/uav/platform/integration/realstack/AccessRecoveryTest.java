@@ -12,6 +12,7 @@ import com.uav.platform.error.SystemException;
 import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.RoleTemplateService;
 import com.uav.platform.service.UserService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,17 +42,19 @@ class AccessRecoveryTest {
 
     @BeforeEach
     void fixture() {
-        overrides.deleteAll();
-        users.deleteAll();
+        TestTx.run(() -> overrides.deleteAll());
+        TestTx.run(() -> users.deleteAll());
         String suffix = UUID.randomUUID().toString();
         manager =
-                users.save(
-                        new AppUser(
-                                "manager",
-                                suffix + "@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "manager",
+                                                suffix + "@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         permissions.setUserPermission(manager.getId(), PermissionCode.USER_MANAGE, true, "setup");
         permissions.setUserPermission(
                 manager.getId(), PermissionCode.USER_PERMISSION_MANAGE, true, "setup");
@@ -83,13 +86,15 @@ class AccessRecoveryTest {
     @Test
     void anotherEffectiveManagerAllowsRemoval() {
         var replacement =
-                users.save(
-                        new AppUser(
-                                "replacement",
-                                "replacement@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "replacement",
+                                                "replacement@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         permissions.setUserPermission(
                 replacement.getId(), PermissionCode.USER_PERMISSION_MANAGE, true, "setup");
         permissions.setUserPermission(

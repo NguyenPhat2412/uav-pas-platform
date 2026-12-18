@@ -7,8 +7,6 @@ import com.uav.platform.enums.*;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,8 +14,6 @@ import java.util.List;
 @Repository
 public class MissionEventDaoImpl extends HibernateGenericDao<Long, MissionEvent>
         implements IMissionEventDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(MissionEventDaoImpl.class);
 
     public MissionEventDaoImpl(final EntityManager entityManager) {
         super(MissionEvent.class, entityManager);

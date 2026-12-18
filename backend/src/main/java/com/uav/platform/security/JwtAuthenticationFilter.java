@@ -31,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final InvalidatedTokenService invalidatedTokenService;
-    private final IUserDao userRepository;
+    private final IUserDao userDao;
     private final AuthCookieHelper authCookieHelper;
     private SessionRevocationService sessionRevocationService;
 
@@ -43,11 +43,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public JwtAuthenticationFilter(
             JwtTokenProvider jwtTokenProvider,
             @Autowired(required = false) InvalidatedTokenService invalidatedTokenService,
-            @Autowired(required = false) IUserDao userRepository,
+            @Autowired(required = false) IUserDao userDao,
             @Autowired(required = false) AuthCookieHelper authCookieHelper) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.invalidatedTokenService = invalidatedTokenService;
-        this.userRepository = userRepository;
+        this.userDao = userDao;
         this.authCookieHelper = authCookieHelper;
     }
 
@@ -71,8 +71,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             String username = jwtTokenProvider.getUsernameFromToken(token);
             String role = jwtTokenProvider.getRoleFromToken(token);
-            if (userRepository != null) {
-                AppUser currentUser = userRepository.findByUsername(username).orElse(null);
+            if (userDao != null) {
+                AppUser currentUser = userDao.findByUsername(username).orElse(null);
                 // Inactive, suspended or administrator-locked accounts lose their sessions; the
                 // temporary failed-password lock only stops new sign-ins at the login endpoint.
                 if (currentUser == null

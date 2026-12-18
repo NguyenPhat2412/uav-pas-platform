@@ -1,9 +1,11 @@
 package com.uav.platform.dao;
 
 import com.uav.platform.dao.base.IGenericDao;
+import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.enums.*;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -31,9 +33,18 @@ public interface IMissionDao extends IGenericDao<Long, Mission> {
 
     boolean existsByUavIdAndIdNotAndStatus(Long uavId, Long missionId, MissionStatus status);
 
+    boolean existsByOperatorIdAndIdNotAndStatus(
+            Long operatorId, Long missionId, MissionStatus status);
+
+    /** Marketplace missions COMPLETED before the cutoff that still have HELD escrow. */
+    List<Long> findIdsWithHeldEscrowCompletedBefore(LocalDateTime completedBefore);
+
+    /** Marketplace orders still waiting for a provider whose start time passed before cutoff. */
+    List<Long> findIdsOfUnacceptedMarketplaceOrdersStartedBefore(LocalDateTime startBefore);
+
     List<Mission> findActiveWithResourcesNotIn(Collection<MissionStatus> excludedStatuses);
 
-    List<Object[]> countCompletedByOperator();
+    List<IdCountRow> countCompletedByOperator();
 
     List<Mission> findAllNonDraftWithAssociations();
 

@@ -13,6 +13,8 @@ import com.uav.platform.entity.Mission;
 
 import org.springframework.security.core.Authentication;
 
+import java.time.LocalDateTime;
+
 /** Mission creation, editing, acceptance and terminal state transitions. */
 public interface MissionLifecycleService {
     MissionResponse create(MissionCreateRequest request, String actorUsername);
@@ -31,6 +33,13 @@ public interface MissionLifecycleService {
 
     /** reason is optional (at most 500 characters) and recorded in the timeline. */
     MissionResponse cancel(Long id, String reason, Authentication authentication);
+
+    /**
+     * System cancel (own transaction) of a marketplace order still PENDING_CONFIRMATION whose start
+     * time is before startBefore; invoices and escrow follow the normal cancel path. Returns false
+     * when the order no longer qualifies.
+     */
+    boolean autoCancelUnacceptedOrder(Long id, LocalDateTime startBefore, String reason);
 
     MissionResponse confirm(Long id, Authentication authentication);
 
@@ -53,6 +62,13 @@ public interface MissionLifecycleService {
             Long id, MissionAcceptanceRequest request, Authentication authentication);
 
     void requireAcceptance(Mission mission);
+
+    /**
+     * Start-window, operator acceptance, airspace/permit and weather NO-GO gates of {@link
+     * #start}, for start paths outside the operations workflow (marketplace provider orders).
+     * Returns the weather note for the timeline, or null.
+     */
+    String requireStartGates(Mission mission);
 
     MissionResponse reportOperatorConflict(Long id, String note, Authentication authentication);
 

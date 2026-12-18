@@ -100,7 +100,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
     private final IStationDao stations;
     private final IUavDao uavs;
     private final IUavTelemetryDao telemetry;
-    private final IEquipmentDao equipmentRepository;
+    private final IEquipmentDao equipmentDao;
     private final IUserDao users;
     private final MissionAccessService access;
     private final MissionLifecycleService lifecycle;
@@ -113,6 +113,10 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
     private final PermissionService permissionService;
     private final ObjectProvider<AirspaceService> airspace;
     private final ObjectProvider<NotificationService> notifications;
+
+    @Autowired(required = false)
+    private NotificationEventOperations notificationEvents;
+
     private final IRepairOrderDao repairOrders;
 
     @Autowired(required = false)
@@ -130,7 +134,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
             IStationDao stations,
             IUavDao uavs,
             IUavTelemetryDao telemetry,
-            IEquipmentDao equipmentRepository,
+            IEquipmentDao equipmentDao,
             IUserDao users,
             MissionAccessService access,
             MissionLifecycleService lifecycle,
@@ -152,7 +156,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                 stations,
                 uavs,
                 telemetry,
-                equipmentRepository,
+                equipmentDao,
                 users,
                 access,
                 lifecycle,
@@ -178,7 +182,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
             IStationDao stations,
             IUavDao uavs,
             IUavTelemetryDao telemetry,
-            IEquipmentDao equipmentRepository,
+            IEquipmentDao equipmentDao,
             IUserDao users,
             MissionAccessService access,
             MissionLifecycleService lifecycle,
@@ -200,7 +204,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         this.stations = stations;
         this.uavs = uavs;
         this.telemetry = telemetry;
-        this.equipmentRepository = equipmentRepository;
+        this.equipmentDao = equipmentDao;
         this.users = users;
         this.access = access;
         this.lifecycle = lifecycle;
@@ -322,14 +326,25 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         boolean isOwner =
                 mission.getCustomer() != null
                         && Objects.equals(mission.getCustomer().getUsername(), actorUsername);
-        if (!isOwner && !access.hasAuthority(authentication, "USER_MANAGE")) {
+        // The review is the customer's sign-off and releases escrow: an admin may only sign off
+        // internal missions that have no customer (and so no escrow), never on a customer's behalf.
+        boolean internalAdminSignOff =
+                mission.getCustomer() == null && access.hasAuthority(authentication, "USER_MANAGE");
+        if (!isOwner && !internalAdminSignOff) {
             throw new AccessDeniedException(
-                    "Only the mission customer or an administrator can sign off deliverables");
+                    "Chỉ khách hàng của nhiệm vụ mới được nghiệm thu và đánh giá.");
         }
         if (mission.getStatus() != MissionStatus.COMPLETED) {
             throw SystemException.conflict(
                     "Chỉ nhiệm vụ đã hoàn thành mới có thể nghiệm thu bàn giao và đánh giá.",
                     "MISSION_REVIEW_REQUIRES_COMPLETED");
+        }
+
+        if (request.deliverablesAccepted() == null) {
+            throw SystemException.badRequest(
+                            "Vui lòng xác nhận nghiệm thu hoặc yêu cầu bổ sung dữ liệu bàn giao.",
+                            "VALIDATION_ERROR")
+                    .at("deliverablesAccepted");
         }
 
         AppUser actor = access.user(actorUsername);
@@ -346,10 +361,15 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         if (review.getCustomer() == null) {
             review.setCustomer(reviewCustomer);
         }
-        boolean accepted = request.deliverablesAccepted() == null || request.deliverablesAccepted();
-        if (!accepted
-                && marketplaceEscrow != null
-                && marketplaceEscrow.hasReleasedEscrow(mission.getId())) {
+        boolean accepted = request.deliverablesAccepted();
+        boolean escrowReleased =
+                marketplaceEscrow != null && marketplaceEscrow.hasReleasedEscrow(mission.getId());
+        if (escrowReleased && review.getId() != null) {
+            throw SystemException.conflict(
+                    "Khoản ký quỹ đã giải ngân cho đối tác nên đánh giá nghiệm thu không thể chỉnh sửa.",
+                    "REVIEW_LOCKED");
+        }
+        if (!accepted && escrowReleased) {
             throw SystemException.conflict(
                     "Khoản tạm giữ (Escrow) đã được giải ngân cho đối tác nên không thể thu hồi xác nhận nghiệm thu.",
                     "ESCROW_ALREADY_RELEASED");
@@ -392,7 +412,11 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
                         actor,
                         mission.getStatus(),
                         mission.getStatus(),
-                        "Customer handover rated " + saved.getOverallRating() + "/5",
+                        (saved.isDeliverablesAccepted()
+                                        ? "Khách hàng nghiệm thu, đánh giá "
+                                        : "Khách hàng yêu cầu bổ sung, đánh giá ")
+                                + saved.getOverallRating()
+                                + "/5",
                         null));
         if (audit != null) {
             audit.record(
@@ -563,7 +587,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         List<Station> allStations = Objects.requireNonNullElse(stations.findAll(), List.of());
         List<Uav> allUavs = Objects.requireNonNullElse(uavs.findAllWithStation(), List.of());
         List<Equipment> allEquipment =
-                Objects.requireNonNullElse(equipmentRepository.findAllWithStation(), List.of());
+                Objects.requireNonNullElse(equipmentDao.findAllWithStation(), List.of());
         List<AppUser> operators =
                 Objects.requireNonNullElse(users.findByRole(UserRole.ROLE_OPERATOR), List.of());
         List<Mission> activeMissions =
@@ -708,20 +732,31 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
     }
 
     private void notifyOperatorOfReview(Mission mission, MissionReview review) {
+        if (mission.getOperator() == null || mission.getOperator().getId() == null) {
+            return;
+        }
+        String title = "Khách hàng đã nghiệm thu nhiệm vụ " + mission.getCode();
+        String content = "Đánh giá chất lượng bàn giao: " + review.getOverallRating() + "/5 sao.";
+        if (notificationEvents != null) {
+            notificationEvents.notifyUser(
+                    mission.getOperator().getId(),
+                    title,
+                    content,
+                    NotificationType.MISSION_STATUS_CHANGED,
+                    "MISSION",
+                    mission.getId());
+            return;
+        }
         NotificationService service = notifications == null ? null : notifications.getIfAvailable();
-        if (service == null
-                || mission.getOperator() == null
-                || mission.getOperator().getId() == null) {
+        if (service == null) {
             return;
         }
         try {
             service.sendNotification(
                     new CreateNotificationRequest(
                             mission.getOperator().getId(),
-                            "Khách hàng đã nghiệm thu nhiệm vụ " + mission.getCode(),
-                            "Đánh giá chất lượng bàn giao: "
-                                    + review.getOverallRating()
-                                    + "/5 sao.",
+                            title,
+                            content,
                             NotificationType.MISSION_STATUS_CHANGED,
                             "MISSION",
                             mission.getId()));

@@ -7,8 +7,6 @@ import com.uav.platform.entity.ProviderWallet;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -16,8 +14,6 @@ import java.util.Optional;
 @Repository
 public class ProviderWalletDaoImpl extends HibernateGenericDao<Long, ProviderWallet>
         implements IProviderWalletDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(ProviderWalletDaoImpl.class);
 
     public ProviderWalletDaoImpl(final EntityManager entityManager) {
         super(ProviderWallet.class, entityManager);

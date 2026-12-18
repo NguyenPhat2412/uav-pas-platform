@@ -650,6 +650,7 @@ public final class ApiRoutes {
         public static final String PUBLIC_LISTINGS = "/listings";
         public static final String PUBLIC_LISTING_BY_SLUG = "/listings/{slug}";
         public static final String PUBLIC_PROVIDER_BY_SLUG = "/providers/{slug}";
+        public static final String PUBLIC_COVER_BY_MEDIA_ID = "/covers/{mediaId}";
 
         public static final String PROVIDER_BASE = API_V1_PREFIX + "/marketplace/provider";
         public static final String ME = "/me";
@@ -661,6 +662,9 @@ public final class ApiRoutes {
         public static final String DOCUMENT_BY_ID = "/documents/{id}";
         public static final String DOCUMENT_DOWNLOAD_URL = "/documents/{id}/download-url";
         public static final String LISTINGS = "/listings";
+        public static final String LISTING_COVER_UPLOAD_URL = "/listings/cover-upload-url";
+        public static final String LISTING_COVER_UPLOAD_CONFIRM =
+                "/listings/cover-upload/{mediaId}/confirm";
         public static final String LISTINGS_FROM_TEMPLATE = "/listings/from-template";
         public static final String LISTING_BY_ID = "/listings/{id}";
         public static final String LISTING_PAUSE = "/listings/{id}/pause";
@@ -693,6 +697,8 @@ public final class ApiRoutes {
         public static final String ADMIN_PROVIDER_DOCUMENTS = "/providers/{providerId}/documents";
         public static final String ADMIN_PROVIDER_DOCUMENT_BY_ID =
                 "/providers/{providerId}/documents/{docId}";
+        public static final String ADMIN_PROVIDER_DOCUMENT_FILE =
+                "/providers/{providerId}/documents/{docId}/file";
         public static final String ADMIN_LISTINGS = "/listings";
         public static final String ADMIN_LISTING_MODERATE = "/listings/{id}/moderate";
         public static final String ADMIN_DISPATCH = "/dispatch";
@@ -701,6 +707,7 @@ public final class ApiRoutes {
         public static final String ADMIN_DISPATCH_MISSION_AUTO = "/dispatch/{missionId}/auto";
         public static final String ADMIN_STATS = "/stats";
         public static final String ADMIN_PAYOUTS = "/payouts";
+        public static final String ADMIN_PAYOUTS_SUMMARY = "/payouts/summary";
         public static final String ADMIN_PAYOUT_PROCESS = "/payouts/{id}/process";
     }
 
@@ -721,6 +728,24 @@ public final class ApiRoutes {
         public static final String BASE = API_V1_PREFIX + "/orders";
         public static final String SUMMARY = "/summary";
         public static final String TRACKING = "/{id}/tracking";
+    }
+
+    /** Model Context Protocol (MCP) Streamable HTTP endpoint & personal key management. */
+    public static final class Mcp {
+        private Mcp() {}
+
+        public static final String BASE = API_V1_PREFIX + "/mcp";
+        public static final String CONNECT_PREFIX = "/connect/";
+        public static final String CONNECT = "/connect/{token}";
+        public static final String KEYS = "/keys";
+        public static final String KEY_ID = "/keys/{id}";
+        public static final String CONFIG = "/config";
+        public static final String ADMIN_KEYS = "/admin/keys";
+        public static final String FULL_ENDPOINT = BASE;
+        public static final String FULL_CONNECT_PREFIX = BASE + CONNECT_PREFIX;
+        public static final String FULL_CONNECT_WILDCARD = BASE + "/connect/**";
+        public static final String FULL_KEYS = BASE + KEYS;
+        public static final String WILDCARD = BASE + "/**";
     }
 
     public static final String[] SWAGGER_WHITELIST = {

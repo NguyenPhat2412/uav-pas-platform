@@ -95,6 +95,37 @@ class BankTransferServiceImplTest {
     }
 
     @Test
+    void instructionsAllowsPaidInvoiceWhenPaymentNotConfigured() {
+        LocalDateTime now = LocalDateTime.of(2026, 5, 1, 10, 0);
+        InvoiceResponse inv =
+                new InvoiceResponse(
+                        31L,
+                        "INV-MKT-31",
+                        10L,
+                        "alice",
+                        31L,
+                        "Drone Survey Order",
+                        null,
+                        null,
+                        new BigDecimal("7600000"),
+                        InvoiceStatus.PAID,
+                        now.plusDays(7),
+                        now,
+                        null,
+                        now);
+        when(billing.getInvoice(31L, auth)).thenReturn(inv);
+        when(paymentSettings.current()).thenReturn(unconfiguredSettings());
+        when(missions.findById(31L)).thenReturn(Optional.empty());
+
+        BankTransferInstructionsResponse resp = service.instructions(31L, auth);
+        assertEquals(31L, resp.invoiceId());
+        assertEquals("PAID", resp.status());
+        assertNull(resp.qrPayload());
+        assertEquals("Drone Survey Order", resp.itemName());
+        assertEquals(new BigDecimal("7600000"), resp.total());
+    }
+
+    @Test
     void instructionsForPendingMissionInvoiceBuildsQrAndComputesFlightHours() {
         LocalDateTime now = LocalDateTime.of(2026, 5, 1, 8, 0);
         InvoiceResponse inv =

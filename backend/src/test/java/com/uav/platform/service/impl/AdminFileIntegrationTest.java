@@ -41,6 +41,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.service.AdminFileService;
 import com.uav.platform.service.ObjectStorageService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -121,7 +122,7 @@ class AdminFileIntegrationTest {
                         MissionPriority.NORMAL,
                         null);
         mission.setCode("MSN-AF-" + token());
-        mission = missions.save(mission);
+        mission = TestTx.call(() -> missions.save(mission));
         course = course("Bay an toàn " + token());
     }
 
@@ -409,14 +410,14 @@ class AdminFileIntegrationTest {
                 LocalDateTime.now().minusHours(2),
                 f.abandoned.getId());
         course.setCoverAssetId(f.cover.getId());
-        courses.save(course);
+        TestTx.call(() -> courses.save(course));
         TrainingLesson lesson = new TrainingLesson();
         lesson.setDocument(course);
         lesson.setTitle("Cất cánh");
         lesson.setType(TrainingLessonType.VIDEO);
         lesson.setVideoAssetId(f.video.getId());
         lesson.getSlides().add(new TrainingLessonSlide(f.slide.getId(), null));
-        lessons.save(lesson);
+        TestTx.call(() -> lessons.save(lesson));
 
         f.attached = media("result.mp4", "video/mp4", 1_000, "MISSION", true);
         db.update(
@@ -427,12 +428,12 @@ class AdminFileIntegrationTest {
         f.notAttached = media("not-attached.jpg", "image/jpeg", 700, "MISSION", true);
         MediaAsset avatar = media("avatar.webp", "image/webp", 250, null, true);
         pilot.setAvatarUrl("/api/v1/users/" + pilot.getId() + "/avatar?v=" + avatar.getId());
-        users.save(pilot);
+        TestTx.call(() -> users.save(pilot));
         f.orphan = media("orphan.zip", "application/zip", 900, null, true);
         media("never-confirmed.png", "image/png", 600, null, false);
         MediaAsset deleted = media("deleted.png", "image/png", 99_999, null, true);
         deleted.setDeleted(true);
-        media.save(deleted);
+        TestTx.call(() -> media.save(deleted));
         return f;
     }
 
@@ -450,7 +451,7 @@ class AdminFileIntegrationTest {
         asset.setSizeBytes(size);
         asset.setStatus(status);
         asset.setUploadedBy(admin.getUsername());
-        return trainingAssets.save(asset);
+        return TestTx.call(() -> trainingAssets.save(asset));
     }
 
     private MediaAsset media(String name, String type, long size, String link, boolean confirmed) {
@@ -466,7 +467,7 @@ class AdminFileIntegrationTest {
                         pilot.getUsername(),
                         "test");
         asset.setConfirmed(confirmed);
-        return media.save(asset);
+        return TestTx.call(() -> media.save(asset));
     }
 
     private TrainingDocument course(String title) {
@@ -479,7 +480,7 @@ class AdminFileIntegrationTest {
         doc.setTitle(title);
         doc.setSummary("Tóm tắt");
         doc.setContentMarkdown("");
-        return courses.save(doc);
+        return TestTx.call(() -> courses.save(doc));
     }
 
     private List<AdminFileResponse> all() {
@@ -498,16 +499,20 @@ class AdminFileIntegrationTest {
 
     private AppUser user(UserRole role, String fullName) {
         String s = token();
-        return users.save(
-                new AppUser(
-                        "af_" + s,
-                        "af_" + s + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        fullName,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        TestTx.call(
+                                () ->
+                                        users.save(
+                                                new AppUser(
+                                                        "af_" + s,
+                                                        "af_" + s + "@example.invalid",
+                                                        "synthetic-placeholder",
+                                                        null,
+                                                        fullName,
+                                                        null,
+                                                        role,
+                                                        UserStatus.ACTIVE))));
     }
 
     private MockMvc mvc() {

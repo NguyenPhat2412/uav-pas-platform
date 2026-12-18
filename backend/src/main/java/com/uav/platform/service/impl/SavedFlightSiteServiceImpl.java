@@ -30,8 +30,8 @@ public class SavedFlightSiteServiceImpl implements SavedFlightSiteService {
 
     private static final long MAX_SAVED_SITES_PER_USER = 30;
 
-    private final ISavedFlightSiteDao siteRepository;
-    private final IUserDao userRepository;
+    private final ISavedFlightSiteDao siteDao;
+    private final IUserDao userDao;
     private final MissionAccessService accessService;
     private final AuditLogService auditLogService;
 
@@ -39,7 +39,7 @@ public class SavedFlightSiteServiceImpl implements SavedFlightSiteService {
     @Transactional(readOnly = true)
     public List<SavedFlightSiteResponse> listMySites(Authentication authentication) {
         AppUser user = requireUser(authentication);
-        return siteRepository.findByUserIdOrderByUpdatedAtDescIdDesc(user.getId()).stream()
+        return siteDao.findByUserIdOrderByUpdatedAtDescIdDesc(user.getId()).stream()
                 .map(SavedFlightSiteServiceImpl::toResponse)
                 .toList();
     }
@@ -48,10 +48,10 @@ public class SavedFlightSiteServiceImpl implements SavedFlightSiteService {
     public SavedFlightSiteResponse createSite(
             SavedFlightSiteUpsertRequest request, Authentication authentication) {
         AppUser user = requireUser(authentication);
-        if (userRepository != null && user.getId() != null) {
-            userRepository.findByIdForUpdate(user.getId());
+        if (userDao != null && user.getId() != null) {
+            userDao.findByIdForUpdate(user.getId());
         }
-        if (siteRepository.countByUserId(user.getId()) >= MAX_SAVED_SITES_PER_USER) {
+        if (siteDao.countByUserId(user.getId()) >= MAX_SAVED_SITES_PER_USER) {
             throw SystemException.conflict(
                     "Mỗi tài khoản lưu tối đa 30 địa điểm bay thường dùng.",
                     "SAVED_SITE_LIMIT_REACHED");
@@ -93,7 +93,7 @@ public class SavedFlightSiteServiceImpl implements SavedFlightSiteService {
             site.setLongitude(request.longitude().setScale(7, RoundingMode.HALF_UP));
         }
 
-        SavedFlightSite saved = siteRepository.save(site);
+        SavedFlightSite saved = siteDao.save(site);
         if (auditLogService != null) {
             auditLogService.record(
                     user.getId(),
@@ -110,15 +110,14 @@ public class SavedFlightSiteServiceImpl implements SavedFlightSiteService {
     public void deleteSite(Long id, Authentication authentication) {
         AppUser user = requireUser(authentication);
         SavedFlightSite site =
-                siteRepository
-                        .findByIdAndUserId(id, user.getId())
+                siteDao.findByIdAndUserId(id, user.getId())
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
                                                 "Không tìm thấy địa điểm bay đã lưu.",
                                                 "SAVED_SITE_NOT_FOUND"));
         String name = site.getName();
-        siteRepository.delete(site);
+        siteDao.delete(site);
         if (auditLogService != null) {
             auditLogService.record(
                     user.getId(),

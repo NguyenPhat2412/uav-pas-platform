@@ -6,8 +6,6 @@ import com.uav.platform.entity.SimulationRunLog;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,8 +13,6 @@ import java.util.List;
 @Repository
 public class SimulationRunLogDaoImpl extends HibernateGenericDao<Long, SimulationRunLog>
         implements ISimulationRunLogDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(SimulationRunLogDaoImpl.class);
 
     public SimulationRunLogDaoImpl(final EntityManager entityManager) {
         super(SimulationRunLog.class, entityManager);

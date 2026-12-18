@@ -65,7 +65,9 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
     private final RestClient restClient;
     private final Clock clock;
     private final Object cacheMonitor = new Object();
+    private static final Duration FORCED_REFRESH_COOLDOWN = Duration.ofSeconds(60);
     private volatile CachedKeys cachedKeys;
+    private volatile Instant lastForcedRefreshAt = Instant.EPOCH;
 
     private static final class CachedKeys {
         final Map<String, RSAPublicKey> keys;
@@ -152,8 +154,12 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
             if (cached != null) {
                 return cached;
             }
-            // Unknown kid while cache is warm: perform a single forced refresh for key rotation.
-            CachedKeys refreshed = refreshKeys(snapshot);
+            // Unknown kid while cache is warm: perform a single forced refresh (rate-limited by
+            // cooldown).
+            if (Duration.between(lastForcedRefreshAt, now).compareTo(FORCED_REFRESH_COOLDOWN) < 0) {
+                throw invalid("unknown Apple JWK kid");
+            }
+            CachedKeys refreshed = refreshKeys(snapshot, true);
             RSAPublicKey rotated = refreshed.keys.get(kid);
             if (rotated == null) {
                 throw invalid("unknown Apple JWK kid after refresh");
@@ -161,7 +167,7 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
             return rotated;
         }
 
-        CachedKeys fresh = refreshKeys(snapshot);
+        CachedKeys fresh = refreshKeys(snapshot, false);
         RSAPublicKey key = fresh.keys.get(kid);
         if (key == null) {
             throw invalid("unknown Apple JWK kid");
@@ -169,13 +175,23 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
         return key;
     }
 
-    private CachedKeys refreshKeys(CachedKeys previousSnapshot) {
+    private CachedKeys refreshKeys(CachedKeys previousSnapshot, boolean forced) {
         synchronized (cacheMonitor) {
             Instant now = clock.instant();
             if (cachedKeys != null
                     && cachedKeys != previousSnapshot
                     && now.isBefore(cachedKeys.expiresAt)) {
                 return cachedKeys;
+            }
+            if (forced
+                    && cachedKeys != null
+                    && now.isBefore(cachedKeys.expiresAt)
+                    && Duration.between(lastForcedRefreshAt, now).compareTo(FORCED_REFRESH_COOLDOWN)
+                            < 0) {
+                return cachedKeys;
+            }
+            if (forced) {
+                lastForcedRefreshAt = now;
             }
             Map<String, Object> body;
             try {

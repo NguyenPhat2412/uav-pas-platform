@@ -30,6 +30,7 @@ import com.uav.platform.service.MissionService;
 import com.uav.platform.service.UavService;
 import com.uav.platform.service.impl.StationOperations;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,14 +79,16 @@ class MaintenancePlanningIntegrationTest {
         admin = user("plan_admin_" + s, UserRole.ROLE_ADMIN);
         customer = user("plan_customer_" + s, UserRole.ROLE_PILOT);
         stationId =
-                stations.save(
-                                StationOperations.create(
-                                        "PLAN-" + s,
-                                        "Synthetic repair station",
-                                        "Hanoi",
-                                        null,
-                                        null,
-                                        StationStatus.ACTIVE))
+                TestTx.call(
+                                () ->
+                                        stations.save(
+                                                StationOperations.create(
+                                                        "PLAN-" + s,
+                                                        "Synthetic repair station",
+                                                        "Hanoi",
+                                                        null,
+                                                        null,
+                                                        StationStatus.ACTIVE)))
                         .getId();
         uavId =
                 uavs.create(
@@ -787,16 +790,18 @@ class MaintenancePlanningIntegrationTest {
     }
 
     private AppUser user(String name, UserRole role) {
-        return users.save(
-                new AppUser(
-                        name,
-                        name + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        name,
+                                        name + "@example.invalid",
+                                        "synthetic-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser u) {

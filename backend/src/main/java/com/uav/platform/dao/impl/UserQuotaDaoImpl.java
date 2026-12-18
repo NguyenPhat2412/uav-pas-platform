@@ -2,23 +2,24 @@ package com.uav.platform.dao.impl;
 
 import com.uav.platform.dao.IUserQuotaDao;
 import com.uav.platform.dao.base.HibernateGenericDao;
+import com.uav.platform.dto.record.NearLimitQuotaRow;
+import com.uav.platform.dto.record.PlanUsageSummaryRow;
 import com.uav.platform.entity.UserQuota;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 
 import org.hibernate.query.Query;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public class UserQuotaDaoImpl extends HibernateGenericDao<Long, UserQuota>
         implements IUserQuotaDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(UserQuotaDaoImpl.class);
 
     public UserQuotaDaoImpl(final EntityManager entityManager) {
         super(UserQuota.class, entityManager);
@@ -32,7 +33,6 @@ public class UserQuotaDaoImpl extends HibernateGenericDao<Long, UserQuota>
     }
 
     @Override
-    @Transactional
     public void deleteByUserId(Long userId) {
         hqlMutation("delete from UserQuota e where e.user.id = :userId")
                 .setParameter("userId", userId)
@@ -40,8 +40,7 @@ public class UserQuotaDaoImpl extends HibernateGenericDao<Long, UserQuota>
     }
 
     @Override
-    public java.util.List<Long> dueForRollover(
-            java.time.LocalDateTime now, org.springframework.data.domain.Pageable pageable) {
+    public List<Long> dueForRollover(LocalDateTime now, Pageable pageable) {
         Query<Long> q =
                 hql(
                                 "select q.user.id from UserQuota q where q.cycleEnd is null or q.cycleEnd <= :now"
@@ -56,37 +55,64 @@ public class UserQuotaDaoImpl extends HibernateGenericDao<Long, UserQuota>
     }
 
     @Override
-    public java.util.List<Object[]> usageByPlan(
-            java.time.LocalDateTime now, java.time.LocalDateTime soon) {
+    public List<PlanUsageSummaryRow> usageByPlan(
+            LocalDateTime now, LocalDateTime soon, double nearLimitRatio) {
         return hql(
                         "select p.id, count(q),"
                                 + " sum(case when p.price > 0 and q.planPaidUntil >= :now then 1 else 0 end),"
                                 + " avg(case when q.flightHoursLimit > 0"
                                 + " then q.flightHoursUsed * 100.0 / q.flightHoursLimit end),"
                                 + " sum(case when q.flightHoursLimit > 0"
-                                + " and q.flightHoursUsed >= q.flightHoursLimit * 0.8 then 1 else 0 end),"
+                                + " and q.flightHoursUsed >= q.flightHoursLimit * :nearLimitRatio then 1 else 0 end),"
                                 + " sum(case when q.planPaidUntil >= :now and q.planPaidUntil <= :soon"
                                 + " then 1 else 0 end)"
                                 + " from UserQuota q join q.plan p group by p.id",
-                        Object[].class)
+                        Tuple.class)
                 .setParameter("now", now)
                 .setParameter("soon", soon)
-                .getResultList();
+                .setParameter("nearLimitRatio", nearLimitRatio)
+                .getResultList()
+                .stream()
+                .map(
+                        t ->
+                                new PlanUsageSummaryRow(
+                                        t.get(0, Long.class),
+                                        longVal(t.get(1)),
+                                        longVal(t.get(2)),
+                                        t.get(3) instanceof Number n ? n.doubleValue() : null,
+                                        longVal(t.get(4)),
+                                        longVal(t.get(5))))
+                .toList();
     }
 
     @Override
-    public java.util.List<Object[]> nearLimit(org.springframework.data.domain.Pageable pageable) {
-        Query<Object[]> q =
+    public List<NearLimitQuotaRow> nearLimit(double nearLimitRatio, Pageable pageable) {
+        Query<Tuple> q =
                 hql(
-                        "select u.id, u.username, u.fullName, p.code, q.flightHoursUsed, q.flightHoursLimit"
-                                + " from UserQuota q join q.user u join q.plan p"
-                                + " where q.flightHoursLimit > 0 and q.flightHoursUsed >= q.flightHoursLimit * 0.8"
-                                + " order by q.flightHoursUsed / q.flightHoursLimit desc, u.id",
-                        Object[].class);
+                                "select u.id, u.username, u.fullName, p.code, q.flightHoursUsed, q.flightHoursLimit"
+                                        + " from UserQuota q join q.user u join q.plan p"
+                                        + " where q.flightHoursLimit > 0 and q.flightHoursUsed >= q.flightHoursLimit * :nearLimitRatio"
+                                        + " order by q.flightHoursUsed / q.flightHoursLimit desc, u.id",
+                                Tuple.class)
+                        .setParameter("nearLimitRatio", nearLimitRatio);
         if (pageable != null && pageable.isPaged()) {
             q.setFirstResult((int) pageable.getOffset());
             q.setMaxResults(pageable.getPageSize());
         }
-        return q.getResultList();
+        return q.getResultList().stream()
+                .map(
+                        t ->
+                                new NearLimitQuotaRow(
+                                        ((Number) t.get(0)).longValue(),
+                                        t.get(1, String.class),
+                                        t.get(2, String.class),
+                                        t.get(3, String.class),
+                                        ((Number) t.get(4)).doubleValue(),
+                                        ((Number) t.get(5)).doubleValue()))
+                .toList();
+    }
+
+    private static long longVal(Object value) {
+        return value instanceof Number n ? n.longValue() : 0L;
     }
 }

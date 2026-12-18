@@ -38,10 +38,12 @@ import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.ProjectStatus;
 import com.uav.platform.enums.ProjectSubscriptionStatus;
 import com.uav.platform.enums.ProviderOrderStatus;
+import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.enums.SubscriptionScheduleType;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.ProjectMapper;
 import com.uav.platform.service.AuditLogService;
+import com.uav.platform.service.MarketplaceEscrowService;
 import com.uav.platform.service.MissionLifecycleService;
 import com.uav.platform.service.PermissionService;
 import com.uav.platform.service.ProjectService;
@@ -83,6 +85,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Autowired(required = false)
     private RealtimeEventBroadcaster realtime;
+
+    @Autowired(required = false)
+    private MarketplaceEscrowService escrowService;
 
     @Override
     @Transactional(readOnly = true)
@@ -227,7 +232,10 @@ public class ProjectServiceImpl implements ProjectService {
                                                         "Không tìm thấy dịch vụ trên sàn.",
                                                         "LISTING_NOT_FOUND")
                                                 .at("listingId"));
-        if (listing.getModerationStatus() != ListingModerationStatus.PUBLISHED) {
+        if (listing.getModerationStatus() != ListingModerationStatus.PUBLISHED
+                || (listing.getProvider() != null
+                        && listing.getProvider().getVerificationStatus()
+                                != ProviderVerificationStatus.VERIFIED)) {
             throw SystemException.conflict(
                             "Dịch vụ hiện không mở nhận đăng ký.", "LISTING_NOT_PUBLISHED")
                     .at("listingId");
@@ -239,6 +247,8 @@ public class ProjectServiceImpl implements ProjectService {
                     "Không thể tự đăng ký dịch vụ thuộc đội bay của chính mình.",
                     "SELF_BOOKING_FORBIDDEN");
         }
+        MissionLifecycleOperations.requireBookingLocationInVietnam(
+                request.latitude(), request.longitude());
 
         BigDecimal minUnits =
                 listing.getMinBookingUnits() != null
@@ -342,6 +352,9 @@ public class ProjectServiceImpl implements ProjectService {
         firstMission.setStatus(MissionStatus.PENDING_CONFIRMATION);
         firstMission.setProviderResponseStatus(ProviderOrderStatus.PENDING_DISPATCH);
         Mission savedMission = missions.save(firstMission);
+        if (escrowService != null) {
+            escrowService.issueOrSyncEscrowInvoiceForMission(savedMission.getId());
+        }
 
         missionEvents.save(
                 new MissionEvent(

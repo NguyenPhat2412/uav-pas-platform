@@ -132,6 +132,9 @@ public class AuthCookieHelper {
         return builder.build();
     }
 
+    // Non-sensitive boolean presence indicator ("1") allowing the SPA to detect an active session
+    // without exposing the HttpOnly JWT access/refresh cookies to JavaScript.
+    @SuppressWarnings("java:S3330")
     public ResponseCookie createSessionPresenceCookie(long maxAgeSeconds) {
         ResponseCookie.ResponseCookieBuilder builder =
                 ResponseCookie.from(SESSION_PRESENCE_COOKIE + portalSuffix(null), "1")
@@ -147,6 +150,8 @@ public class AuthCookieHelper {
         return builder.build();
     }
 
+    // Clears the non-sensitive JS-readable session presence indicator cookie.
+    @SuppressWarnings("java:S3330")
     public ResponseCookie clearSessionPresenceCookie() {
         ResponseCookie.ResponseCookieBuilder builder =
                 ResponseCookie.from(SESSION_PRESENCE_COOKIE + portalSuffix(null), "")
@@ -162,30 +167,43 @@ public class AuthCookieHelper {
         return builder.build();
     }
 
-    public String resolveAccessToken(HttpServletRequest request) {
+    private String resolvePortalCookie(HttpServletRequest request, String baseName) {
         if (request == null || request.getCookies() == null) {
             return null;
         }
-        String target = ACCESS_TOKEN_COOKIE + portalSuffix(request);
+        String suffix = portalSuffix(request);
+        String exact = baseName + suffix;
         for (Cookie cookie : request.getCookies()) {
-            if (target.equals(cookie.getName())) {
+            if (exact.equals(cookie.getName())
+                    && cookie.getValue() != null
+                    && !cookie.getValue().isBlank()) {
                 return cookie.getValue();
+            }
+        }
+        // On localhost multi-port dev (:3100 / :3200 / :3300), mirror production SSO by falling
+        // back to an active sibling portal cookie when the target portal has no separate session.
+        if (!suffix.isEmpty()) {
+            for (String fallbackSuffix : new String[] {"_admin", "_operations", "_customer", ""}) {
+                if (fallbackSuffix.equals(suffix)) continue;
+                String candidate = baseName + fallbackSuffix;
+                for (Cookie cookie : request.getCookies()) {
+                    if (candidate.equals(cookie.getName())
+                            && cookie.getValue() != null
+                            && !cookie.getValue().isBlank()) {
+                        return cookie.getValue();
+                    }
+                }
             }
         }
         return null;
     }
 
+    public String resolveAccessToken(HttpServletRequest request) {
+        return resolvePortalCookie(request, ACCESS_TOKEN_COOKIE);
+    }
+
     public String resolveRefreshToken(HttpServletRequest request) {
-        if (request == null || request.getCookies() == null) {
-            return null;
-        }
-        String target = REFRESH_TOKEN_COOKIE + portalSuffix(request);
-        for (Cookie cookie : request.getCookies()) {
-            if (target.equals(cookie.getName())) {
-                return cookie.getValue();
-            }
-        }
-        return null;
+        return resolvePortalCookie(request, REFRESH_TOKEN_COOKIE);
     }
 
     public static ResponseEntity<AuthResponse> okWithCookies(

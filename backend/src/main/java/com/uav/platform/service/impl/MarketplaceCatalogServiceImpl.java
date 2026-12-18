@@ -14,6 +14,7 @@ import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.ListingType;
 import com.uav.platform.enums.MissionType;
 import com.uav.platform.enums.PricingModel;
+import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.service.MarketplaceCatalogService;
@@ -52,6 +53,7 @@ public class MarketplaceCatalogServiceImpl implements MarketplaceCatalogService 
                 HibernateSpecification.allOf(
                         listingNotDeleted(),
                         listingModerationStatus(ListingModerationStatus.PUBLISHED),
+                        listingProviderPubliclyVisible(),
                         listingKeyword(keyword),
                         listingCategory(category),
                         listingType(listingType),
@@ -60,15 +62,19 @@ public class MarketplaceCatalogServiceImpl implements MarketplaceCatalogService 
                         listingProvince(province),
                         listingMaxPrice(maxPriceVnd),
                         listingCategoryService(categoryServiceId));
+        Sort effectiveSort =
+                pageable.getSort().isSorted()
+                        ? pageable.getSort()
+                        : Sort.by(
+                                Sort.Order.desc("featured"),
+                                Sort.Order.desc("ratingAvg"),
+                                Sort.Order.desc("bookingCount"),
+                                Sort.Order.desc("id"));
         Pageable sorted =
                 PageRequest.of(
                         Math.max(0, pageable.getPageNumber()),
                         Math.min(Math.max(pageable.getPageSize(), 1), 50),
-                        Sort.by(
-                                Sort.Order.desc("featured"),
-                                Sort.Order.desc("ratingAvg"),
-                                Sort.Order.desc("bookingCount"),
-                                Sort.Order.desc("id")));
+                        effectiveSort);
         return PageResponse.from(listings.findAll(spec, sorted), mapper::toPublicListingResponse);
     }
 
@@ -78,6 +84,11 @@ public class MarketplaceCatalogServiceImpl implements MarketplaceCatalogService 
                 listings.findBySlug(slug)
                         .filter(l -> !l.isDeleted())
                         .filter(l -> l.getModerationStatus() == ListingModerationStatus.PUBLISHED)
+                        .filter(
+                                l ->
+                                        l.getProvider() == null
+                                                || l.getProvider().getVerificationStatus()
+                                                        == ProviderVerificationStatus.VERIFIED)
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(

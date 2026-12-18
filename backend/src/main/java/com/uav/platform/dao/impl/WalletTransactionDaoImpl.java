@@ -6,8 +6,6 @@ import com.uav.platform.entity.WalletTransaction;
 
 import jakarta.persistence.EntityManager;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,8 +13,6 @@ import java.util.List;
 @Repository
 public class WalletTransactionDaoImpl extends HibernateGenericDao<Long, WalletTransaction>
         implements IWalletTransactionDao {
-
-    private static final Logger logger = LoggerFactory.getLogger(WalletTransactionDaoImpl.class);
 
     public WalletTransactionDaoImpl(final EntityManager entityManager) {
         super(WalletTransaction.class, entityManager);

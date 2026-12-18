@@ -35,6 +35,8 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.ProviderKycTestSupport;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -100,10 +102,8 @@ class MarketplaceIdorSecurityIntegrationTest {
         AppUser customerB = createUser("sec_cust_b_" + tag, "Khách B", UserRole.ROLE_PILOT);
         AppUser fleetOwnerA = createUser("sec_fleet_a_" + tag, "Chủ Đội A", UserRole.ROLE_PILOT);
         AppUser fleetOwnerB = createUser("sec_fleet_b_" + tag, "Chủ Đội B", UserRole.ROLE_PILOT);
-        AppUser pilotB1 =
-                createUser("sec_pilot_b1_" + tag, "Kỹ sư Nội Bộ B1", UserRole.ROLE_OPERATOR);
-        AppUser pilotB2 =
-                createUser("sec_pilot_b2_" + tag, "Kỹ sư Nội Bộ B2", UserRole.ROLE_OPERATOR);
+        AppUser pilotB1 = createUser("sec_pilot_b1_" + tag, "Kỹ sư Nội Bộ B1", UserRole.ROLE_PILOT);
+        AppUser pilotB2 = createUser("sec_pilot_b2_" + tag, "Kỹ sư Nội Bộ B2", UserRole.ROLE_PILOT);
 
         var authAdmin = authFor(admin);
         var authCustomerA = authFor(customerA);
@@ -117,7 +117,10 @@ class MarketplaceIdorSecurityIntegrationTest {
 
         // Provision Fleet A and Fleet B
         var profileA =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 "Đội Bay Đối Thủ A " + tag,
                                 ProviderType.COMPANY,
@@ -142,7 +145,10 @@ class MarketplaceIdorSecurityIntegrationTest {
                         fleetOwnerA.getUsername());
 
         var profileB =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 secretFleetBName,
                                 ProviderType.COMPANY,
@@ -204,12 +210,14 @@ class MarketplaceIdorSecurityIntegrationTest {
                         fleetOwnerB.getUsername());
 
         ServiceOffering template =
-                serviceOfferings.save(
-                        new ServiceOffering(
-                                "SEC_SURVEY_" + tag.toUpperCase(),
-                                "Khảo sát bản đồ an ninh phân quyền",
-                                "Dịch vụ kiểm thử phân quyền — minh hoạ",
-                                90));
+                TestTx.call(
+                        () ->
+                                serviceOfferings.save(
+                                        new ServiceOffering(
+                                                "SEC_SURVEY_" + tag.toUpperCase(),
+                                                "Khảo sát bản đồ an ninh phân quyền",
+                                                "Dịch vụ kiểm thử phân quyền — minh hoạ",
+                                                90)));
         var draftListingB =
                 fleetService.createListingFromTemplate(
                         new CreateListingFromTemplateRequest(
@@ -688,7 +696,8 @@ class MarketplaceIdorSecurityIntegrationTest {
                                 .with(authentication(authCustomerB))
                                 .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"rating\":5,\"comment\":\"Bàn giao tốt\"}"))
+                                .content(
+                                        "{\"rating\":5,\"deliverablesAccepted\":true,\"comment\":\"Bàn giao tốt\"}"))
                 .andExpect(status().isOk());
 
         // =========================================================================
@@ -813,7 +822,7 @@ class MarketplaceIdorSecurityIntegrationTest {
         u.setPasswordHash("hashed");
         u.setRole(role);
         u.setStatus(UserStatus.ACTIVE);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private static UsernamePasswordAuthenticationToken authFor(AppUser user) {

@@ -117,6 +117,16 @@ public final class MissionSpecifications {
                 customerId == null ? null : cb.equal(root.get("customer").get("id"), customerId);
     }
 
+    public static HibernateSpecification<Mission> hasCustomerOrOperator(Long userId) {
+        return (root, query, cb) -> {
+            if (userId == null) return null;
+            var customer = root.join("customer", JoinType.LEFT);
+            var operator = root.join("operator", JoinType.LEFT);
+            return cb.or(
+                    cb.equal(customer.get("id"), userId), cb.equal(operator.get("id"), userId));
+        };
+    }
+
     public static HibernateSpecification<Mission> requestedOn(LocalDate date) {
         return (root, query, cb) -> date == null ? null : cb.equal(root.get("requestedDate"), date);
     }
@@ -164,8 +174,9 @@ public final class MissionSpecifications {
             return (root, query, cb) -> null;
         }
         MissionFilter f = filter == null ? MissionFilter.empty() : filter;
-        Long effectiveCustomerId = ownerId != null ? ownerId : f.customerId();
-        return HibernateSpecification.where(hasCustomer(effectiveCustomerId))
+        HibernateSpecification<Mission> ownership =
+                ownerId != null ? hasCustomerOrOperator(ownerId) : hasCustomer(f.customerId());
+        return HibernateSpecification.where(ownership)
                 .and(hasStatus(f.status()))
                 .and(hasMissionType(f.missionType()))
                 .and(belongsToStation(f.stationId()))

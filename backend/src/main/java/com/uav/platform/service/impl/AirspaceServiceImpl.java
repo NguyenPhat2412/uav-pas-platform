@@ -30,7 +30,7 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class AirspaceServiceImpl implements AirspaceService {
 
-    private final IAirspaceZoneDao zoneRepository;
+    private final IAirspaceZoneDao zoneDao;
     private final AirspaceMapper airspaceMapper;
     private final PermissionService permissionService;
     private final AuditLogService auditLogService;
@@ -47,11 +47,11 @@ public class AirspaceServiceImpl implements AirspaceService {
                 throw new AccessDeniedException(
                         "Viewing inactive airspace zones requires USER_MANAGE permission");
             }
-            return zoneRepository.findAllByOrderByZoneTypeAscNameAsc().stream()
+            return zoneDao.findAllByOrderByZoneTypeAscNameAsc().stream()
                     .map(airspaceMapper::toResponse)
                     .toList();
         }
-        return zoneRepository.findByActiveTrueOrderByZoneTypeAscNameAsc().stream()
+        return zoneDao.findByActiveTrueOrderByZoneTypeAscNameAsc().stream()
                 .map(airspaceMapper::toResponse)
                 .toList();
     }
@@ -59,7 +59,7 @@ public class AirspaceServiceImpl implements AirspaceService {
     @Override
     @Transactional(readOnly = true)
     public AirspaceCheckResponse check(AirspaceCheckRequest request) {
-        List<AirspaceZone> activeZones = zoneRepository.findByActiveTrueOrderByZoneTypeAscNameAsc();
+        List<AirspaceZone> activeZones = zoneDao.findByActiveTrueOrderByZoneTypeAscNameAsc();
         return AirspaceGeometryOperations.evaluate(request, activeZones);
     }
 
@@ -67,7 +67,7 @@ public class AirspaceServiceImpl implements AirspaceService {
     public AirspaceZoneResponse createZone(
             AirspaceZoneUpsertRequest request, Authentication authentication) {
         String normalizedCode = request.code().trim().toUpperCase(Locale.ROOT);
-        if (zoneRepository.existsByCodeIgnoreCase(normalizedCode)) {
+        if (zoneDao.existsByCodeIgnoreCase(normalizedCode)) {
             throw SystemException.conflict(
                             "Mã vùng không phận đã tồn tại: " + normalizedCode,
                             "AIRSPACE_ZONE_CODE_EXISTS")
@@ -75,7 +75,7 @@ public class AirspaceServiceImpl implements AirspaceService {
         }
         AirspaceZone zone = new AirspaceZone();
         AirspaceGeometryOperations.applyUpsert(zone, request);
-        AirspaceZone saved = zoneRepository.save(zone);
+        AirspaceZone saved = zoneDao.save(zone);
         if (auditLogService != null) {
             auditLogService.record(
                     null,
@@ -85,9 +85,10 @@ public class AirspaceServiceImpl implements AirspaceService {
                     saved.getId() == null ? normalizedCode : saved.getId().toString(),
                     saved.getCode() + ":" + saved.getZoneType());
         }
-        if (notificationBroadcast != null && saved.isActive() && authentication != null) {
-            notificationBroadcast.notifyActor(
-                    authentication.getName(),
+        if (notificationBroadcast != null && saved.isActive()) {
+            String actor = authentication == null ? null : authentication.getName();
+            notificationBroadcast.notifyOperationsStaff(
+                    actor,
                     "Vùng không phận mới: " + saved.getName(),
                     "Đã kích hoạt vùng " + saved.getZoneType() + " (" + saved.getCode() + ").",
                     NotificationType.SYSTEM,
@@ -101,22 +102,21 @@ public class AirspaceServiceImpl implements AirspaceService {
     public AirspaceZoneResponse updateZone(
             Long id, AirspaceZoneUpsertRequest request, Authentication authentication) {
         AirspaceZone zone =
-                zoneRepository
-                        .findById(id)
+                zoneDao.findById(id)
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
                                                 "Không tìm thấy vùng không phận #" + id,
                                                 "AIRSPACE_ZONE_NOT_FOUND"));
         String normalizedCode = request.code().trim().toUpperCase(Locale.ROOT);
-        if (zoneRepository.existsByCodeIgnoreCaseAndIdNot(normalizedCode, id)) {
+        if (zoneDao.existsByCodeIgnoreCaseAndIdNot(normalizedCode, id)) {
             throw SystemException.conflict(
                             "Mã vùng không phận đã tồn tại: " + normalizedCode,
                             "AIRSPACE_ZONE_CODE_EXISTS")
                     .at("code");
         }
         AirspaceGeometryOperations.applyUpsert(zone, request);
-        AirspaceZone saved = zoneRepository.save(zone);
+        AirspaceZone saved = zoneDao.save(zone);
         if (auditLogService != null) {
             auditLogService.record(
                     null,
@@ -126,21 +126,30 @@ public class AirspaceServiceImpl implements AirspaceService {
                     id.toString(),
                     saved.getCode() + ":" + saved.getZoneType());
         }
+        if (notificationBroadcast != null && saved.isActive()) {
+            String actor = authentication == null ? null : authentication.getName();
+            notificationBroadcast.notifyOperationsStaff(
+                    actor,
+                    "Cập nhật vùng không phận: " + saved.getName(),
+                    "Vùng " + saved.getZoneType() + " (" + saved.getCode() + ") vừa được cập nhật.",
+                    NotificationType.SYSTEM,
+                    "AIRSPACE",
+                    saved.getId());
+        }
         return airspaceMapper.toResponse(saved);
     }
 
     @Override
     public void deleteZone(Long id, Authentication authentication) {
         AirspaceZone zone =
-                zoneRepository
-                        .findById(id)
+                zoneDao.findById(id)
                         .orElseThrow(
                                 () ->
                                         SystemException.notFound(
                                                 "Không tìm thấy vùng không phận #" + id,
                                                 "AIRSPACE_ZONE_NOT_FOUND"));
         String code = zone.getCode();
-        zoneRepository.delete(zone);
+        zoneDao.delete(zone);
         if (auditLogService != null) {
             auditLogService.record(
                     null,

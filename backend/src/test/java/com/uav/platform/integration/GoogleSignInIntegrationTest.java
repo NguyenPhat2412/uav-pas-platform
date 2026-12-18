@@ -13,6 +13,7 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.GoogleIdTokenService;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -127,7 +128,7 @@ class GoogleSignInIntegrationTest {
                         role,
                         UserStatus.ACTIVE);
         user.setEmailVerified(emailVerified);
-        return users.save(user);
+        return TestTx.call(() -> users.save(user));
     }
 
     @Test

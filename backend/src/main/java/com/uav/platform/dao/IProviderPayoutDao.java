@@ -10,4 +10,7 @@ public interface IProviderPayoutDao extends IGenericDao<Long, ProviderPayout> {
     List<ProviderPayout> findByProviderIdOrderByCreatedAtDesc(Long providerId);
 
     Optional<ProviderPayout> findByIdForUpdate(Long id);
+
+    boolean existsByBankTransferRefIgnoreCaseAndStatusAndIdNot(
+            String bankTransferRef, com.uav.platform.enums.PayoutStatus status, Long id);
 }

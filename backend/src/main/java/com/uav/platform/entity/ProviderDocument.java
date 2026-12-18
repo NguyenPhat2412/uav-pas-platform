@@ -1,10 +1,12 @@
 package com.uav.platform.entity;
 
 import com.uav.platform.common.entity.BaseEntity;
+import com.uav.platform.common.util.AesStringAttributeConverter;
 import com.uav.platform.enums.ProviderDocumentStatus;
 import com.uav.platform.enums.ProviderDocumentType;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -35,7 +37,8 @@ public class ProviderDocument extends BaseEntity {
     @Column(nullable = false, length = 160)
     private String title;
 
-    @Column(name = "document_number", length = 80)
+    @Convert(converter = AesStringAttributeConverter.class)
+    @Column(name = "document_number", length = 512)
     private String documentNumber;
 
     @Column(name = "file_url", length = 500)
