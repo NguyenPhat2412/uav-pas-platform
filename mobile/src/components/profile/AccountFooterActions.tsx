@@ -24,7 +24,7 @@ export function AccountFooterActions() {
             {text: t('common.logout'), style: 'destructive', onPress: () => void logout()},
         ]);
 
-    const showDelete = deletionPolicy.data?.enabled !== false;
+    const showDelete = deletionPolicy.data?.enabled === true;
 
     return (
         <View style={styles.row}>
@@ -33,7 +33,7 @@ export function AccountFooterActions() {
                 accessibilityRole="button"
                 accessibilityLabel={t('common.logout')}
                 style={({pressed}) => [styles.pill, styles.logoutPill, pressed && styles.pressed]}>
-                <LogOut size={14} color={colors.slateDark}/>
+                <LogOut size={14} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="small" style={styles.logoutText}>{t('common.logout')}</AppText>
             </Pressable>
             {showDelete && (
@@ -42,7 +42,7 @@ export function AccountFooterActions() {
                     accessibilityRole="button"
                     accessibilityLabel={t('mobile.account.accountDeletion.trigger')}
                     style={({pressed}) => [styles.pill, styles.deletePill, pressed && styles.pressed]}>
-                    <UserX size={14} color={colors.danger}/>
+                    <UserX size={14} color={colors.danger} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.deleteText}>
                         {t('mobile.account.accountDeletion.trigger')}
                     </AppText>

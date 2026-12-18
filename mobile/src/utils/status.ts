@@ -42,5 +42,10 @@ export function progressStep(status: MissionStatus): number {
     return 2;
 }
 
-/** Same rule as the web detail page: a request can be withdrawn while it is a draft or waiting for confirmation. */
-export const canCancel = (status: MissionStatus) => status === 'DRAFT' || status === 'PENDING_CONFIRMATION';
+/** Matches backend MissionOperations: cancellable before flight starts (IN_PROGRESS). */
+export const canCancel = (status: MissionStatus) =>
+    status === 'DRAFT' ||
+    status === 'PENDING_CONFIRMATION' ||
+    status === 'CONFIRMED' ||
+    status === 'RESOURCE_RESERVED' ||
+    status === 'READY';

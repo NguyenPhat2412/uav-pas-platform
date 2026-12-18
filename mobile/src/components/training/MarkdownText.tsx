@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     list: {gap: spacing.xs},
     item: {flexDirection: 'row', gap: spacing.sm},
     marker: {minWidth: 18, color: colors.textSecondary},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     code: {fontFamily: 'Menlo', fontSize: font.small, backgroundColor: colors.slateLight},
     table: {borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, borderRadius: radius.control, overflow: 'hidden'},
     row: {flexDirection: 'row'},

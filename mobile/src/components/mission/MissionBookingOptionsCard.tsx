@@ -48,6 +48,7 @@ export function MissionBookingOptionsCard({
     initialListing,
     isEditing,
     onChange,
+    onListingSelected,
 }: {
     form: MissionInput;
     errors: MissionFormErrors;
@@ -56,10 +57,12 @@ export function MissionBookingOptionsCard({
     initialListing?: MarketplaceListing | null;
     isEditing: boolean;
     onChange: (updater: (prev: MissionInput) => MissionInput) => void;
+    onListingSelected?: (listing: MarketplaceListing | null) => void;
 }) {
     const {t} = useI18n();
     const {invoiceDueDays, requireEscrowBeforeStart} = useSiteInfo();
     const catalogQuery = usePublicListings({size: 24}, !isEditing);
+    const [unitsDraft, setUnitsDraft] = React.useState<string | null>(null);
 
     const mode: BookingMode = form.openRfq
         ? 'RFQ'
@@ -80,6 +83,8 @@ export function MissionBookingOptionsCard({
 
     const selectListing = (listing: MarketplaceListing) => {
         const minUnits = Number(listing.minBookingUnits || 1);
+        setUnitsDraft(null);
+        onListingSelected?.(listing);
         onChange(prev => ({
             ...prev,
             openRfq: false,
@@ -93,6 +98,7 @@ export function MissionBookingOptionsCard({
 
     const handleModeChange = (next: BookingMode) => {
         if (next === 'RFQ') {
+            onListingSelected?.(null);
             onChange(prev => ({
                 ...prev,
                 openRfq: true,
@@ -106,6 +112,7 @@ export function MissionBookingOptionsCard({
             if (first) selectListing(first);
             return;
         }
+        onListingSelected?.(null);
         onChange(prev => ({
             ...prev,
             openRfq: false,
@@ -210,17 +217,33 @@ export function MissionBookingOptionsCard({
                                     min: minUnits,
                                 })} required
                                 keyboardType="decimal-pad"
-                                value={String(form.bookingUnits ?? minUnits)}
+                                error={errors.bookingUnits}
+                                value={unitsDraft ?? String(form.bookingUnits ?? minUnits)}
                                 onChangeText={txt => {
-                                    const num = Number(txt.replace(',', '.'));
-                                    onChange(prev => ({
-                                        ...prev,
-                                        bookingUnits: Number.isFinite(num) && num > 0 ? num : minUnits,
-                                    }));
+                                    const normalized = txt.replace(',', '.');
+                                    setUnitsDraft(normalized);
+                                    const num = Number(normalized);
+                                    if (normalized.trim() !== '' && Number.isFinite(num) && num >= 0.5) {
+                                        onChange(prev => ({
+                                            ...prev,
+                                            bookingUnits: Math.min(10_000, num),
+                                        }));
+                                    }
+                                }}
+                                onBlur={() => {
+                                    if (unitsDraft !== null) {
+                                        const num = Number(unitsDraft.replace(',', '.'));
+                                        const floor = Math.max(0.5, minUnits);
+                                        const clamped = Number.isFinite(num) && num >= floor
+                                            ? Math.min(10_000, num)
+                                            : floor;
+                                        onChange(prev => ({...prev, bookingUnits: clamped}));
+                                        setUnitsDraft(null);
+                                    }
                                 }}
                             />
                             <View style={styles.escrowRow}>
-                                <ShieldCheck size={16} color={colors.primary}/>
+                                <ShieldCheck size={16} color={colors.primary} strokeWidth={1.5}/>
                                 <AppText variant="small" style={styles.flex}>
                                     {t('mobile.marketplace.estimatedEscrow')}
                                 </AppText>
@@ -279,6 +302,6 @@ const styles = StyleSheet.create({
     },
     escrowFallback: {backgroundColor: colors.glassSurfaceSelected},
     escrowRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    price: {color: colors.primary, fontWeight: '700'},
+    price: {color: colors.primary, fontWeight: '600'},
     flex: {flex: 1},
 });

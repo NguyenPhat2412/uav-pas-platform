@@ -17,5 +17,5 @@ export const ROUTE_META: RouteMeta = {
 
 /** Expo Router screen entry for the operations AI assistant route. */
 export default function OperationsAssistantRoute() {
-    return <AssistantScreen/>;
+    return <AssistantScreen portal="OPERATIONS"/>;
 }

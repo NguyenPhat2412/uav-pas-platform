@@ -19,7 +19,7 @@ function normalizeSubscriptions(
 }
 
 /**
- * Customer Projects & Project Subscriptions CRUD API (`docs/overnight/CONTRACT.md` §2).
+ * Customer Projects & Project Subscriptions CRUD API (`docs/archive/overnight/CONTRACT.md` §2).
  */
 export const projectsService = {
     list: (page = 0, search = '', signal?: AbortSignal) =>

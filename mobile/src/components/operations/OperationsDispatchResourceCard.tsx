@@ -66,10 +66,10 @@ export function OperationsDispatchResourceCard({
     const assignableUavs = uavs.filter(u => {
         if (u.id === mission.uavId) return true;
         if (u.status !== 'AVAILABLE') return false;
-        const filterStationId = effectiveStationChoice ? Number(effectiveStationChoice) : mission.stationId;
-        return filterStationId == null || u.stationId == null || u.stationId === filterStationId;
+        return mission.stationId == null || u.stationId == null || u.stationId === mission.stationId;
     });
     const assignableOperators = operators.filter(op => op.status === 'ACTIVE' || op.id === mission.operatorId);
+    const canInitialAssign = mission.status === 'CONFIRMED' || mission.status === 'RESOURCE_RESERVED';
 
     const topStation = dispatchCandidates?.stations.find(s => s.id === dispatchCandidates.recommendedStationId);
     const topUav = dispatchCandidates?.uavs.find(u => u.id === dispatchCandidates.recommendedUavId);
@@ -129,7 +129,7 @@ export function OperationsDispatchResourceCard({
                 <AppText variant="small" style={styles.dispatchLabel}>
                     {t('mobile.ops.dispatch.station')}: {assignedStationLabel ?? t('mobile.ops.dispatch.unassigned')}
                 </AppText>
-                {canAssignStation && assignableStations.length > 0 && (
+                {canInitialAssign && mission.stationId == null && canAssignStation && assignableStations.length > 0 && (
                     <>
                         <ChipGroup
                             value={effectiveStationChoice}
@@ -144,7 +144,7 @@ export function OperationsDispatchResourceCard({
                             label={t('mobile.ops.dispatch.assignStation')}
                             icon={RadioTower}
                             tone="secondary"
-                            disabled={!effectiveStationChoice || Number(effectiveStationChoice) === mission.stationId}
+                            disabled={!effectiveStationChoice}
                             loading={assignStationLoading}
                             onPress={() => onAssignStation(Number(effectiveStationChoice), () => setSelectedStationId(''))}
                         />
@@ -156,7 +156,7 @@ export function OperationsDispatchResourceCard({
                 <AppText variant="small" style={styles.dispatchLabel}>
                     {t('mobile.ops.dispatch.uav')}: {assignedUavLabel ?? t('mobile.ops.dispatch.unassigned')}
                 </AppText>
-                {canAssignUav && assignableUavs.length > 0 && (
+                {canInitialAssign && mission.uavId == null && canAssignUav && assignableUavs.length > 0 && (
                     <>
                         <ChipGroup
                             value={effectiveUavChoice}
@@ -171,7 +171,7 @@ export function OperationsDispatchResourceCard({
                             label={t('mobile.ops.dispatch.assignUav')}
                             icon={Cpu}
                             tone="secondary"
-                            disabled={!effectiveUavChoice || Number(effectiveUavChoice) === mission.uavId}
+                            disabled={!effectiveUavChoice}
                             loading={assignUavLoading}
                             onPress={() => onAssignUav(Number(effectiveUavChoice), () => setSelectedUavId(''))}
                         />
@@ -183,7 +183,7 @@ export function OperationsDispatchResourceCard({
                 <AppText variant="small" style={styles.dispatchLabel}>
                     {t('mobile.ops.dispatch.operator')}: {assignedOperatorLabel ?? t('mobile.ops.dispatch.unassigned')}
                 </AppText>
-                {canAssignOperator && assignableOperators.length > 0 && (
+                {canInitialAssign && mission.operatorId == null && canAssignOperator && assignableOperators.length > 0 && (
                     <>
                         <ChipGroup
                             value={effectiveOperatorChoice}
@@ -198,13 +198,16 @@ export function OperationsDispatchResourceCard({
                             label={t('mobile.ops.dispatch.assignOperator')}
                             icon={UserCheck}
                             tone="secondary"
-                            disabled={!effectiveOperatorChoice || Number(effectiveOperatorChoice) === mission.operatorId}
+                            disabled={!effectiveOperatorChoice}
                             loading={assignOperatorLoading}
                             onPress={() => onAssignOperator(Number(effectiveOperatorChoice), () => setSelectedOperatorId(''))}
                         />
                     </>
                 )}
             </View>
+            {(!canInitialAssign || (mission.stationId != null && mission.uavId != null && mission.operatorId != null)) && (
+                <AppText variant="caption">{t('mobile.sync.dispatchAlreadyAssignedHint')}</AppText>
+            )}
         </Card>
     );
 }

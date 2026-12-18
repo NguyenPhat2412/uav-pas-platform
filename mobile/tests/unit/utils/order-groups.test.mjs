@@ -16,6 +16,7 @@ test('S1 order-groups: maps backend Mission statuses and statusGroup to 5 Shopee
         'TO_REVIEW',
     ]);
 
+    assert.equal(resolveOrderStatusGroup({status: 'DRAFT'}), 'PENDING');
     assert.equal(resolveOrderStatusGroup({status: 'PENDING_DISPATCH'}), 'PENDING');
     assert.equal(resolveOrderStatusGroup({status: 'PENDING_PROVIDER'}), 'PENDING');
     assert.equal(resolveOrderStatusGroup({status: 'ACCEPTED'}), 'SCHEDULED');
@@ -23,12 +24,15 @@ test('S1 order-groups: maps backend Mission statuses and statusGroup to 5 Shopee
     assert.equal(resolveOrderStatusGroup({status: 'IN_PROGRESS'}), 'IN_FLIGHT');
     assert.equal(resolveOrderStatusGroup({status: 'IN_FLIGHT'}), 'IN_FLIGHT');
     assert.equal(resolveOrderStatusGroup({status: 'DELIVERED', reviewed: false}), 'TO_REVIEW');
+    assert.equal(resolveOrderStatusGroup({status: 'COMPLETED'}), 'TO_REVIEW');
     assert.equal(resolveOrderStatusGroup({status: 'DELIVERED', reviewed: true}), 'DELIVERED');
     assert.equal(resolveOrderStatusGroup({status: 'REVIEWED', reviewed: true}), 'DELIVERED');
+    assert.equal(resolveOrderStatusGroup({status: 'CANCELLED'}), null);
 
     assert.equal(matchesOrderStatusGroup({status: 'DELIVERED', reviewed: false}, 'TO_REVIEW'), true);
-    assert.equal(matchesOrderStatusGroup({status: 'DELIVERED', reviewed: false}, 'DELIVERED'), true);
+    assert.equal(matchesOrderStatusGroup({status: 'DELIVERED', reviewed: false}, 'DELIVERED'), false);
     assert.equal(matchesOrderStatusGroup({status: 'DELIVERED', reviewed: true}, 'TO_REVIEW'), false);
+    assert.equal(matchesOrderStatusGroup({status: 'DELIVERED', reviewed: true}, 'DELIVERED'), true);
 });
 
 test('S1 formatTrackingLink: safely formats S0 OrderTrackingResponse.Link record, numbers, and strings', () => {
@@ -44,8 +48,9 @@ test('S1 formatTrackingLink: safely formats S0 OrderTrackingResponse.Link record
 
 test('order-groups: ALL group, explicit statusGroup override, unknown status, and empty/object link fallbacks', () => {
     assert.equal(resolveOrderStatusGroup({status: 'DRAFT', statusGroup: 'PENDING'}), 'PENDING');
-    assert.equal(resolveOrderStatusGroup({status: 'DRAFT'}), null);
-    assert.equal(matchesOrderStatusGroup({status: 'DRAFT'}, 'ALL'), true);
+    assert.equal(resolveOrderStatusGroup({status: 'CANCELLED'}), null);
+    assert.equal(resolveOrderStatusGroup({status: 'FAILED'}), null);
+    assert.equal(matchesOrderStatusGroup({status: 'CANCELLED'}, 'ALL'), true);
     assert.equal(matchesOrderStatusGroup({status: 'IN_PROGRESS'}, 'IN_FLIGHT'), true);
     assert.equal(matchesOrderStatusGroup({status: 'IN_PROGRESS'}, 'PENDING'), false);
     assert.equal(formatTrackingLink('   '), '—');

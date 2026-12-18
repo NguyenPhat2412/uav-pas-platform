@@ -19,7 +19,7 @@ import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {cleanEntityName} from '@/utils/clean-text';
-import {cardShadow, colors, radius, spacing} from '@/styles/tokens';
+import {colors, font, iconStroke, radius, spacing} from '@/styles/tokens';
 
 const HERO_IMAGES: readonly ImageSourcePropType[] = [
     require('../../../assets/hero/uav-hero-1.webp') as ImageSourcePropType,
@@ -67,16 +67,12 @@ export function MarketplaceSearchHero() {
     ];
 
     return (
-        <View style={[styles.wrap, {marginTop: -(insets.top + spacing.lg)}]}>
-            <BrandGradientBox
-                variant="brand"
-                style={[styles.brandHeader, {paddingTop: insets.top + spacing.md}]}>
+        <View style={styles.wrap}>
+            <View style={[styles.cleanHeader, {paddingTop: insets.top + spacing.sm}]}>
                 <View style={styles.topBar}>
                     {status === 'signed-in' ? (
                         <View style={styles.identityRow} accessibilityRole="header">
-                            <View style={styles.avatarRing}>
-                                <UserAvatar size={34}/>
-                            </View>
+                            <UserAvatar size={32}/>
                             <View style={styles.flex}>
                                 <AppText variant="caption" style={styles.headerSub} numberOfLines={1}>
                                     {t('mobile.home.greeting').replace(/,$/, '')} ·{' '}
@@ -90,13 +86,18 @@ export function MarketplaceSearchHero() {
                     ) : (
                         <View style={styles.identityRow} accessibilityRole="header">
                             <View style={styles.logoTile}>
-                                <AppLogo size={28}/>
+                                <AppLogo size={26}/>
                             </View>
                             <View style={styles.flex}>
                                 <AppText variant="caption" style={styles.headerSub} numberOfLines={1}>
                                     {t('mobile.shop.guestHeaderSub')}
                                 </AppText>
-                                <AppText variant="title" style={styles.headerTitle} numberOfLines={1}>
+                                <AppText
+                                    variant="title"
+                                    style={styles.headerTitle}
+                                    numberOfLines={1}
+                                    adjustsFontSizeToFit
+                                    minimumFontScale={0.78}>
                                     {t('mobile.shop.guestHeaderTitle')}
                                 </AppText>
                             </View>
@@ -108,16 +109,16 @@ export function MarketplaceSearchHero() {
                             accessibilityRole="button"
                             accessibilityLabel={t('mobile.nav.weather')}
                             onPress={() => router.push('/customer/weather')}
-                            style={({pressed}) => [styles.circleBtn, pressed && styles.pressed]}>
-                            <CloudSun size={18} color={colors.white}/>
+                            style={({pressed}) => [styles.ghostBtn, pressed && styles.pressed]}>
+                            <CloudSun size={18} color={colors.textSecondary} strokeWidth={iconStroke}/>
                         </Pressable>
 
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel={t('mobile.nav.support')}
                             onPress={() => router.push('/customer/support')}
-                            style={({pressed}) => [styles.circleBtn, pressed && styles.pressed]}>
-                            <MessageCircle size={18} color={colors.white}/>
+                            style={({pressed}) => [styles.ghostBtn, pressed && styles.pressed]}>
+                            <MessageCircle size={18} color={colors.textSecondary} strokeWidth={iconStroke}/>
                             {unreadCount > 0 ? (
                                 <View style={styles.bellBadge}>
                                     <ScaledText style={styles.bellBadgeText} numberOfLines={1}>
@@ -133,7 +134,7 @@ export function MarketplaceSearchHero() {
                                 accessibilityLabel={t('mobile.shop.signInShort')}
                                 onPress={() => router.push('/login')}
                                 style={({pressed}) => [styles.signInPill, pressed && styles.pressed]}>
-                                <LogIn size={13} color={colors.primary}/>
+                                <LogIn size={13} color={colors.white} strokeWidth={iconStroke}/>
                                 <ScaledText style={styles.signInText} numberOfLines={1}>
                                     {t('mobile.shop.signInShort')}
                                 </ScaledText>
@@ -144,12 +145,12 @@ export function MarketplaceSearchHero() {
 
                 <Pressable
                     accessibilityRole="search"
-                    accessibilityLabel={t('mobile.shop.searchFakePlaceholder')}
+                    accessibilityLabel={t('mobile.marketplace.searchPlaceholder')}
                     onPress={() => router.navigate('/customer/services')}
                     style={({pressed}) => [styles.searchBar, pressed && styles.pressed]}>
-                    <Search size={17} color={colors.primary}/>
+                    <Search size={15} color={colors.muted} strokeWidth={iconStroke}/>
                     <AppText variant="small" style={styles.searchPlaceholder} numberOfLines={1}>
-                        {t('mobile.shop.searchFakePlaceholder')}
+                        {t('mobile.marketplace.searchPlaceholder')}
                     </AppText>
                     <View style={styles.searchCta}>
                         <ScaledText style={styles.searchCtaText} numberOfLines={1}>
@@ -157,7 +158,7 @@ export function MarketplaceSearchHero() {
                         </ScaledText>
                     </View>
                 </Pressable>
-            </BrandGradientBox>
+            </View>
 
             <View style={styles.carouselPad}>
                 <View
@@ -219,104 +220,99 @@ export function MarketplaceSearchHero() {
 }
 
 const styles = StyleSheet.create({
-    wrap: {marginHorizontal: -spacing.lg, marginTop: -spacing.lg},
-    brandHeader: {
+    wrap: {width: '100%'},
+    cleanHeader: {
         paddingHorizontal: spacing.lg,
-        paddingBottom: 42,
+        paddingBottom: spacing.md,
         gap: spacing.md,
-        borderBottomLeftRadius: 22,
-        borderBottomRightRadius: 22,
+        backgroundColor: colors.canvas,
     },
     topBar: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm},
-    identityRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1},
-    avatarRing: {borderWidth: 1.5, borderColor: colors.headerBorderWhite, borderRadius: 20, padding: 1},
+    identityRow: {flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1},
     logoTile: {
-        width: 36,
-        height: 36,
-        borderRadius: 10,
-        backgroundColor: colors.surface,
+        width: 32,
+        height: 32,
+        borderRadius: radius.control,
+        backgroundColor: colors.surfaceSubtle,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    headerSub: {color: colors.headerSubWhite, fontSize: 11.5},
-    headerTitle: {color: colors.white, fontWeight: '700'},
+    headerSub: {color: colors.muted, fontSize: font.caption, lineHeight: 15},
+    headerTitle: {color: colors.text, fontSize: font.title, fontWeight: '600', letterSpacing: -0.2, lineHeight: 20},
     headerActions: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    circleBtn: {
-        width: 38,
-        height: 38,
-        borderRadius: 19,
-        backgroundColor: colors.overlayLight,
+    ghostBtn: {
+        width: 34,
+        height: 34,
+        borderRadius: radius.control,
         alignItems: 'center',
         justifyContent: 'center',
     },
     bellBadge: {
         position: 'absolute',
-        top: -2,
-        right: -3,
-        minWidth: 18,
-        height: 18,
-        borderRadius: 9,
-        paddingHorizontal: spacing.xs,
-        backgroundColor: colors.white,
+        top: 1,
+        right: 1,
+        minWidth: 16,
+        height: 16,
+        borderRadius: 8,
+        paddingHorizontal: 3,
+        backgroundColor: colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    bellBadgeText: {color: colors.primary, fontSize: 10, fontWeight: '800'},
+    bellBadgeText: {color: colors.white, fontSize: 9.5, fontWeight: '600'},
     signInPill: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.xs,
         paddingHorizontal: 10,
-        height: 34,
-        borderRadius: 17,
-        backgroundColor: colors.white,
+        height: 30,
+        borderRadius: 15,
+        backgroundColor: colors.primary,
     },
-    signInText: {color: colors.primary, fontSize: 12, fontWeight: '700'},
+    signInText: {color: colors.white, fontSize: 12, fontWeight: '600'},
     searchBar: {
-        minHeight: 44,
+        minHeight: 38,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.sm,
         paddingLeft: spacing.md,
-        paddingRight: 5,
-        borderRadius: 22,
-        backgroundColor: colors.surface,
-        ...cardShadow,
+        paddingRight: 4,
+        borderRadius: 10,
+        backgroundColor: colors.surfaceSubtle,
     },
     searchPlaceholder: {flex: 1, color: colors.muted, fontSize: 13},
     searchCta: {
-        paddingHorizontal: spacing.md,
-        paddingVertical: 7,
-        borderRadius: 18,
+        paddingHorizontal: 11,
+        paddingVertical: 5,
+        borderRadius: 7,
         backgroundColor: colors.primary,
     },
-    searchCtaText: {color: colors.white, fontSize: 12, fontWeight: '700'},
-    carouselPad: {paddingHorizontal: spacing.lg, marginTop: -28},
+    searchCtaText: {color: colors.white, fontSize: 12, fontWeight: '600'},
+    carouselPad: {paddingHorizontal: spacing.lg},
     carouselFrame: {
-        borderRadius: radius.sheet,
+        borderRadius: radius.card,
         overflow: 'hidden',
         backgroundColor: colors.slate900,
-        ...cardShadow,
     },
-    slide: {height: 176, justifyContent: 'flex-end'},
+    slide: {height: 164, justifyContent: 'flex-end'},
     slideImage: {...StyleSheet.absoluteFill, width: '100%', height: '100%'},
     slideOverlay: {
-        paddingHorizontal: spacing.md,
+        paddingHorizontal: 14,
         paddingTop: 28,
-        paddingBottom: spacing.md,
+        paddingBottom: 12,
         gap: 3,
     },
-    slideTitle: {color: colors.white, fontWeight: '700'},
-    slideSub: {color: colors.headerSubWhite},
+    slideTitle: {color: colors.white, fontSize: font.title, fontWeight: '600', letterSpacing: -0.2},
+    slideSub: {color: colors.headerSubWhite, fontSize: font.caption},
     dotsRow: {
         position: 'absolute',
         bottom: 10,
         right: spacing.md,
         flexDirection: 'row',
-        gap: 5,
+        gap: 4,
     },
-    dot: {width: 6, height: 6, borderRadius: 3, backgroundColor: colors.overlayLight},
-    dotActive: {width: 18, backgroundColor: colors.white},
+    dot: {width: 5, height: 5, borderRadius: 2.5, backgroundColor: colors.overlayLight},
+    dotActive: {width: 14, backgroundColor: colors.white},
     flex: {flex: 1},
-    pressed: {opacity: 0.8},
+    pressed: {opacity: 0.72},
 });

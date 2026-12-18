@@ -7,17 +7,19 @@ import {AssistantProvider} from '@/providers/AssistantContext';
 import {detailHeader} from '@/components/layout/TabStack';
 import {AssistantLauncher} from '@/components/assistant/AssistantLauncher';
 import {PulsingSupportLauncher} from '@/components/support/PulsingSupportLauncher';
+import {AppSplash} from '@/components/shared/AppStatusViews';
 import {canUsePortal} from '@/shared/utils/portal';
 
 /** Field Operations workspace: guarded to ROLE_OPERATOR / ROLE_COMMANDER / ROLE_ADMIN. */
 export default function OperationsLayout() {
     const {status, user} = useAuth();
     const {t} = useI18n();
+    if (status === 'loading') return <AppSplash/>;
     if (status !== 'signed-in') return <Redirect href="/"/>;
     if (!canUsePortal(user?.role, 'operations')) return <Redirect href="/customer/home"/>;
 
     return (
-        <AssistantProvider>
+        <AssistantProvider key={user?.id ?? 'guest'}>
             <View style={styles.fill}>
                 <Stack screenOptions={detailHeader}>
                     <Stack.Screen name="(tabs)" options={{headerShown: false}}/>

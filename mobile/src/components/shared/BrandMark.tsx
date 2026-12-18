@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     divider: {width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: colors.border, marginVertical: 4},
     university: {fontSize: 9, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted},
-    name: {fontSize: font.heading, fontWeight: '800', color: colors.text, letterSpacing: -0.3},
+    name: {fontSize: font.heading, fontWeight: '600', color: colors.text, letterSpacing: -0.3},
     accent: {color: colors.primary},
     centered: {alignItems: 'center'},
 });

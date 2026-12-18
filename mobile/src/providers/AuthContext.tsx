@@ -5,10 +5,12 @@ import {queryKeys} from '@/shared/lib/query';
 import {canUsePortal} from '@/shared/utils/portal';
 import type {AuthResponse, UserResponse} from '@/shared/types/auth.types';
 import {authService, permissionService, type AppleLoginPayload} from '@/api/auth.api';
+import {resetSupportSession} from '@/hooks/usePublicSupportMobile';
 import {notificationsService} from '@/api/notifications.api';
-import {ApiError} from '@/lib/api/client';
+import {ApiError, onApiForbidden} from '@/lib/api/client';
 import {onSessionEnded, restoreSession, sessionStore} from '@/lib/api/session';
 import {
+    clearPortal,
     readSavedPortal,
     readSavedPushEndpoint,
     savePortal,
@@ -67,15 +69,25 @@ export function AuthProvider({children}: { children: ReactNode }) {
 
     const endSession = useCallback(() => {
         void clearQueryCache(identity.current);
+        void resetSupportSession();
+        void clearPortal();
         identity.current = null;
         void client.cancelQueries();
         client.clear();
+        setSavedPortal(null);
         setUser(null);
         setStatus('signed-out');
     }, [client]);
 
     // A refused refresh anywhere in the app (or a sign-out) returns here.
     useEffect(() => onSessionEnded(endSession), [endSession]);
+
+    // A 403 Forbidden anywhere in the app immediately refreshes cached permissions.
+    useEffect(() => onApiForbidden(path => {
+        if (!path.includes('/permissions/me') && identity.current != null) {
+            void client.invalidateQueries({queryKey: queryKeys.of(identity.current, 'permissions')});
+        }
+    }), [client]);
 
     useEffect(() => {
         let active = true;
@@ -128,6 +140,7 @@ export function AuthProvider({children}: { children: ReactNode }) {
         }
         // Another account's cached data must never show for this one.
         if (identity.current !== response.user.id) {
+            await client.cancelQueries();
             client.clear();
             await restoreQueryCache(client, response.user.id);
         }
@@ -147,7 +160,7 @@ export function AuthProvider({children}: { children: ReactNode }) {
 
     const login = useCallback(async (usernameOrEmail: string, password: string) => {
         const response = await authService.login({usernameOrEmail: usernameOrEmail.trim(), password});
-        if (!response.mfaRequired) await completeAuth(response);
+        if (!response.mfaRequired && response.mfaMethod !== 'PENDING_APPROVAL') await completeAuth(response);
         return response;
     }, [completeAuth]);
 
@@ -164,7 +177,8 @@ export function AuthProvider({children}: { children: ReactNode }) {
     }, [completeAuth]);
 
     const logout = useCallback(async () => {
-        const refreshToken = sessionStore.read()?.refreshToken;
+        const currentTokens = sessionStore.read();
+        const refreshToken = currentTokens?.refreshToken;
         const pushEndpoint = await readSavedPushEndpoint();
         if (pushEndpoint) {
             await savePushEndpoint(null);
@@ -173,10 +187,19 @@ export function AuthProvider({children}: { children: ReactNode }) {
                 new Promise<void>(resolve => setTimeout(resolve, 1200)),
             ]);
         }
-        // Leave locally first: a failed network call must not keep private data on screen.
+        // Revoke refresh token while Bearer token is still present (bounded so offline/slow network never blocks logout).
+        if (refreshToken) {
+            await Promise.race([
+                authService.logout(refreshToken).catch(() => undefined),
+                new Promise<void>(resolve => setTimeout(resolve, 1200)),
+            ]);
+        }
+        // Leave locally even if network failed: private data must never stay on screen.
+        await resetSupportSession();
+        await clearPortal();
+        const hadTokens = sessionStore.read() !== null;
         await sessionStore.clear('signed-out');
-        endSession();
-        if (refreshToken) await authService.logout(refreshToken).catch(() => undefined);
+        if (!hadTokens) endSession();
     }, [endSession]);
 
     const refreshUser = useCallback(async () => {

@@ -62,44 +62,64 @@ export function OrderStatusBadge({status}: { status: OrderStatus }) {
 export function FleetUavCard({
     uav,
     sample,
+    selected = false,
+    onSelect,
     onOpenMission,
 }: {
     uav: FleetUav;
     sample?: UavTelemetry;
+    selected?: boolean;
+    onSelect?: () => void;
     onOpenMission: (missionId: number) => void;
 }) {
     const {t} = useI18n();
     return (
-        <Card>
-            <View style={styles.rowBetween}>
-                <View style={styles.titleStack}>
-                    <AppText variant="title">{uav.model}</AppText>
-                    <AppText variant="caption" style={styles.code}>{uav.serialNumber}</AppText>
+        <Card style={selected ? styles.selectedCard : undefined}>
+            <Pressable
+                disabled={!onSelect}
+                onPress={onSelect}
+                accessibilityRole={onSelect ? 'button' : undefined}
+                accessibilityLabel={`${uav.model} ${uav.serialNumber}`}
+                style={({pressed}) => [styles.uavBodyTap, onSelect && pressed && styles.pressed]}>
+                <View style={styles.rowBetween}>
+                    <View style={styles.titleStack}>
+                        <AppText variant="title">{uav.model}</AppText>
+                        <AppText variant="caption" style={styles.code}>{uav.serialNumber}</AppText>
+                    </View>
+                    <View style={styles.badgeGroup}>
+                        {selected ? (
+                            <Badge
+                                label={t('mobile.ops.fleet.selectedUavLabel')}
+                                background={colors.primaryLight}
+                                color={colors.primary}
+                            />
+                        ) : null}
+                        <UavStatusBadge status={uav.status}/>
+                    </View>
                 </View>
-                <UavStatusBadge status={uav.status}/>
-            </View>
 
-            <View style={styles.pills}>
-                {uav.manufacturer ? <Badge label={uav.manufacturer}/> : null}
-                {uav.stationName ? <Badge icon={Radio} label={uav.stationName}/> : null}
-            </View>
-
-            {sample ? (
-                <View style={styles.telemetryStrip}>
-                    <AppText variant="caption">
-                        {t('opsMissions.overview.hud.battery')}: {sample.batteryPct != null ? `${sample.batteryPct}%` : '—'}
-                    </AppText>
-                    <AppText variant="caption">
-                        {t('opsMissions.overview.hud.altitude')}:{' '}
-                        {sample.altitudeAglMeters != null ? `${Math.round(sample.altitudeAglMeters)} m` : '—'}
-                    </AppText>
-                    <AppText variant="caption">
-                        {t('opsMissions.overview.hud.speed')}:{' '}
-                        {sample.groundSpeedMs != null ? `${sample.groundSpeedMs.toFixed(1)} m/s` : '—'}
-                    </AppText>
-                    <AppText variant="caption">GNSS: {sample.rtkStatus ?? 'NONE'}</AppText>
+                <View style={styles.pills}>
+                    {uav.manufacturer ? <Badge label={uav.manufacturer}/> : null}
+                    {uav.stationName ? <Badge icon={Radio} label={uav.stationName}/> : null}
                 </View>
-            ) : null}
+
+                {sample ? (
+                    <View style={styles.telemetryStrip}>
+                        <AppText variant="caption">
+                            {t('opsMissions.overview.hud.battery')}: {sample.batteryPct != null ? `${sample.batteryPct}%` : '—'}
+                        </AppText>
+                        <AppText variant="caption">
+                            {t('opsMissions.overview.hud.altitude')}:{' '}
+                            {sample.altitudeAglMeters != null ? `${Math.round(sample.altitudeAglMeters)} m` : '—'}
+                        </AppText>
+                        <AppText variant="caption">
+                            {t('opsMissions.overview.hud.speed')}:{' '}
+                            {sample.groundSpeedMs != null ? `${sample.groundSpeedMs.toFixed(1)} m/s` : '—'}
+                        </AppText>
+                        <AppText variant="caption">GNSS: {sample.rtkStatus ?? 'NONE'}</AppText>
+                    </View>
+                ) : null}
+            </Pressable>
 
             {uav.activeMission ? (
                 <Pressable
@@ -110,7 +130,7 @@ export function FleetUavCard({
                         <AppText variant="caption" style={styles.code}>{uav.activeMission.code}</AppText>
                         <AppText variant="small" numberOfLines={1}>{uav.activeMission.title}</AppText>
                     </View>
-                    <ChevronRight size={16} color={colors.primary}/>
+                    <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
         </Card>
@@ -146,11 +166,11 @@ export function FleetStationCard({station}: { station: FleetStation }) {
             {station.status ? <AppText variant="caption">{station.status}</AppText> : null}
             {hasCoords && (
                 <Pressable onPress={openMaps} accessibilityRole="button" style={styles.mapLink}>
-                    <MapPin size={14} color={colors.muted}/>
+                    <MapPin size={14} color={colors.muted} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.flex}>
                         {station.latitude!.toFixed(5)}, {station.longitude!.toFixed(5)}
                     </AppText>
-                    <ExternalLink size={14} color={colors.primary}/>
+                    <ExternalLink size={14} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             )}
         </Card>
@@ -247,9 +267,9 @@ export function RepairOrderCard({
                         accessibilityState={{checked: inspectionPassed}}
                         style={styles.checkRow}>
                         {inspectionPassed ? (
-                            <CheckSquare size={20} color={colors.primary}/>
+                            <CheckSquare size={20} color={colors.primary} strokeWidth={1.5}/>
                         ) : (
-                            <Square size={20} color={colors.slate}/>
+                            <Square size={20} color={colors.slate} strokeWidth={1.5}/>
                         )}
                         <AppText variant="small" style={styles.flex}>
                             {t('mobile.ops.maintenance.inspectionPassedCheck')}
@@ -281,7 +301,11 @@ const styles = StyleSheet.create({
     flex: {flex: 1},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     titleStack: {flex: 1, gap: spacing.xxs},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    badgeGroup: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
+    selectedCard: {borderColor: colors.primary, borderWidth: 1.5},
+    uavBodyTap: {gap: spacing.sm},
+    pressed: {opacity: 0.78},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     pills: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     telemetryStrip: {
         flexDirection: 'row',

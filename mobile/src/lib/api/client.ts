@@ -3,20 +3,29 @@ import {getApiBaseUrl} from '@/config/env';
 import {apiMessageCodes, apiMessages, clientText} from '@/shared/lib/api/messages';
 import {API_ROUTES} from '@/shared/lib/api/routes';
 import {getPresentationLocale} from '@/shared/lib/presentation';
-import {sessionStore} from '@/lib/api/session';
-import {ApiError, bytesToBase64, createApiClient} from '@/lib/api/core';
+import {registerSessionRefresher, sessionStore} from '@/lib/api/session';
+import {ApiError, bytesToBase64, createApiClient, isTransportOutageResponse} from '@/lib/api/core';
 
-export {API_ROUTES, ApiError};
+export {API_ROUTES, ApiError, isTransportOutageResponse};
 
 export type TransportSignal = 'online' | 'server' | 'maintenance';
 type TransportListener = (signal: TransportSignal) => void;
-const sharedTransport = globalThis as { __uavTransportListeners?: Set<TransportListener> };
+type ForbiddenListener = (path: string) => void;
+const sharedTransport = globalThis as { __uavTransportListeners?: Set<TransportListener>; __uavForbiddenListeners?: Set<ForbiddenListener> };
 const transportListeners = (sharedTransport.__uavTransportListeners ??= new Set());
+const forbiddenListeners = (sharedTransport.__uavForbiddenListeners ??= new Set());
 
 export function onTransportStatus(listener: TransportListener): () => void {
     transportListeners.add(listener);
     return () => {
         transportListeners.delete(listener);
+    };
+}
+
+export function onApiForbidden(listener: ForbiddenListener): () => void {
+    forbiddenListeners.add(listener);
+    return () => {
+        forbiddenListeners.delete(listener);
     };
 }
 
@@ -40,7 +49,7 @@ export const apiClient = createApiClient({
         try {
             const response = await fetch(input, init);
             if (isApi) {
-                if (response.status === 502 || response.status === 503 || response.status === 504) {
+                if (await isTransportOutageResponse(response)) {
                     emitTransport('maintenance');
                 } else {
                     emitTransport('online');
@@ -48,7 +57,8 @@ export const apiClient = createApiClient({
             }
             return response;
         } catch (error) {
-            if (isApi && !init?.signal?.aborted) emitTransport('server');
+            const aborted = Boolean(init?.signal?.aborted) || (error instanceof Error && error.name === 'AbortError');
+            if (isApi && !aborted) emitTransport('server');
             throw error;
         }
     },
@@ -59,6 +69,7 @@ export const apiClient = createApiClient({
     text: () => clientText[getPresentationLocale()],
     localize: message => (message ? apiMessages[getPresentationLocale()][message] ?? message : message),
     codeOf: message => (message ? apiMessageCodes[message] : undefined),
+    onForbidden: path => forbiddenListeners.forEach(listener => listener(path)),
 });
 
 /** Reads a local camera/photo library URI into a Blob so callers know its exact byte size before upload. */
@@ -81,6 +92,7 @@ export async function uploadToSignedUrl(
 }
 
 export {uploadProviderDocumentAsset, type ProviderDocumentUploadAsset} from './core';
+registerSessionRefresher(() => apiClient.refreshAccess());
 
 /**
  * An <Image> source for an API image such as the avatar (stored as /api/v1/users/{id}/avatar?v=…): the API origin is

@@ -153,16 +153,18 @@ export function GlassSelectField<T extends string>({
     const inlineBadge = Boolean(current?.badge && current.badge.length <= 6);
     const triggerDesc = showTriggerDescription ? current?.description : undefined;
 
+    const isDisabled = Boolean(disabled || options.length === 0);
+
     return (
         <View style={styles.group}>
             <FieldLabel label={label} required={required} optional={optional}/>
             <Pressable
-                disabled={disabled}
+                disabled={isDisabled}
                 onPress={() => setOpen(true)}
                 accessibilityRole="button"
-                accessibilityState={{disabled, expanded: open}}
+                accessibilityState={{disabled: isDisabled, expanded: open}}
                 accessibilityLabel={`${label || sheetTitle || ''}: ${current?.label ?? placeholder ?? ''}`}
-                style={({pressed}) => [disabled && styles.disabled, pressed && styles.pressed]}>
+                style={({pressed}) => [isDisabled && styles.disabled, pressed && styles.pressed]}>
                 <GlassSurface
                     interactive
                     tint={current ? colors.surface : undefined}
@@ -192,7 +194,7 @@ export function GlassSelectField<T extends string>({
                         {current?.badge && inlineBadge ? (
                             <Badge label={current.badge} background={colors.primaryLight} color={colors.primary}/>
                         ) : null}
-                        <ChevronDown size={18} color={colors.slate}/>
+                        <ChevronDown size={18} color={colors.slate} strokeWidth={1.5}/>
                     </View>
                 </GlassSurface>
             </Pressable>
@@ -219,7 +221,7 @@ export function GlassSelectField<T extends string>({
                                     accessibilityRole="button"
                                     accessibilityLabel={t('common.close')}
                                     style={styles.closeBtn}>
-                                    <X size={18} color={colors.slateDark}/>
+                                    <X size={18} color={colors.slateDark} strokeWidth={1.5}/>
                                 </Pressable>
                             </View>
                             <ScrollView contentContainerStyle={styles.sheetScroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -248,8 +250,8 @@ const styles = StyleSheet.create({
     gridOne: {gap: spacing.sm},
     cellHalf: {flexGrow: 1, flexBasis: '47%', minWidth: 148},
     cellFull: {width: '100%'},
-    optionGlass: {borderRadius: radius.card, padding: spacing.md, gap: spacing.xs, borderWidth: 1.5},
-    optionGlassBento: {flex: 1, gap: spacing.sm},
+    optionGlass: {borderRadius: radius.control, padding: 10, gap: spacing.xs, borderWidth: 1},
+    optionGlassBento: {flex: 1, gap: spacing.xs6},
     optionIdleBorder: {borderColor: colors.glassBorder},
     optionSelectedBorder: {borderColor: colors.glassBorderSelected},
     triggerErrorBorder: {borderColor: colors.danger},
@@ -259,12 +261,12 @@ const styles = StyleSheet.create({
     optionTitleWrap: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     topRightRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     bentoBody: {gap: spacing.xs},
-    iconBubble: {width: 32, height: 32, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.slateLight},
+    iconBubble: {width: 28, height: 28, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.slateLight},
     iconBubbleSelected: {backgroundColor: colors.primaryLight},
     optionTitle: {flex: 1, fontSize: font.small, fontWeight: '600', color: colors.text},
     optionTitleBento: {fontSize: font.small, fontWeight: '600', color: colors.text},
-    optionTitleSelected: {color: colors.primary, fontWeight: '700'},
-    triggerGlass: {borderRadius: radius.card, paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderWidth: 1.5},
+    optionTitleSelected: {color: colors.primary, fontWeight: '600'},
+    triggerGlass: {borderRadius: radius.control, paddingHorizontal: 11, paddingVertical: 9, borderWidth: 1},
     triggerRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     triggerBody: {flex: 1, gap: spacing.xs},
     triggerMetaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},

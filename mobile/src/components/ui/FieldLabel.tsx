@@ -30,7 +30,11 @@ export function FieldLabel({label, required = false, optional = false}: {
     const metaSize = scale === 1 ? font.caption : Math.round(font.caption * scale);
 
     return (
-        <Text style={[styles.label, {fontSize: labelSize}]}>
+        <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.82}
+            style={[styles.label, {fontSize: labelSize}]}>
             {baseLabel}
             {required ? (
                 <Text style={styles.required}> *</Text>
@@ -43,6 +47,6 @@ export function FieldLabel({label, required = false, optional = false}: {
 
 const styles = StyleSheet.create({
     label: {fontSize: font.small, fontWeight: '600', color: colors.text},
-    required: {color: colors.danger, fontWeight: '700'},
+    required: {color: colors.danger, fontWeight: '600'},
     optional: {color: colors.muted, fontWeight: '400'},
 });

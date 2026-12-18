@@ -1,6 +1,8 @@
-import React from 'react';
+import React, {useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import MapView, {Marker, Polygon} from 'react-native-maps';
+import type MapView from 'react-native-maps';
+import {Marker, Polygon} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {LocateFixed, RotateCcw} from 'lucide-react-native';
 import {AppText, Badge, Button, FieldLabel} from '@/components/ui';
 import {useDeviceLocation} from '@/hooks/useDeviceLocation';
@@ -33,8 +35,11 @@ export function ProjectZoneMapField({
     const {t} = useI18n();
     const toast = useToast();
     const location = useDeviceLocation();
+    const mapRef = useRef<MapView | null>(null);
+    const [draftPoints, setDraftPoints] = useState<[number, number][]>([]);
     const vertices = geoJsonPolygonToVertices(value);
-    const coords = vertices.map(([latitude, longitude]) => ({latitude, longitude}));
+    const activeVertices = vertices.length > 0 ? vertices : draftPoints;
+    const coords = activeVertices.map(([latitude, longitude]) => ({latitude, longitude}));
 
     const center =
         coords[0] ?? {
@@ -43,11 +48,12 @@ export function ProjectZoneMapField({
         };
 
     const handleTapMap = (latitude: number, longitude: number) => {
-        const next: [number, number][] = [...vertices, [latitude, longitude]];
+        const next: [number, number][] = [...activeVertices, [latitude, longitude]];
         if (next.length >= 3) {
+            setDraftPoints([]);
             onChange(verticesToGeoJsonPolygon(next));
         } else {
-            onChange(circleToGeoJsonPolygon(latitude, longitude, 180));
+            setDraftPoints(next);
         }
     };
 
@@ -57,7 +63,12 @@ export function ProjectZoneMapField({
             toast.show(t('weather.workspace.locateDenied'), 'error');
             return;
         }
+        setDraftPoints([]);
         onChange(circleToGeoJsonPolygon(found.lat, found.lng, 220));
+        mapRef.current?.animateToRegion(
+            {latitude: found.lat, longitude: found.lng, latitudeDelta: 0.015, longitudeDelta: 0.015},
+            300,
+        );
         toast.show(t('mobile.shop.gpsAppliedToast'), 'info');
     };
 
@@ -74,9 +85,13 @@ export function ProjectZoneMapField({
                 ) : null}
             </View>
             <AppText variant="caption">{t('mobile.overnight.drawAreaHint')}</AppText>
+            {draftPoints.length > 0 && draftPoints.length < 3 ? (
+                <AppText variant="caption" style={styles.warn}>{t('mobile.sync.subDraftPointsWarning')}</AppText>
+            ) : null}
 
             <View style={styles.mapFrame}>
-                <MapView
+                <SafeMapView
+                    ref={mapRef}
                     style={styles.map}
                     initialRegion={{
                         latitude: center.latitude,
@@ -93,7 +108,7 @@ export function ProjectZoneMapField({
                             coordinates={coords}
                             strokeColor={airspaceMapTone.CORRIDOR.stroke}
                             fillColor={airspaceMapTone.CORRIDOR.fill}
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                         />
                     ) : null}
                     {coords.map((pt, idx) => (
@@ -103,7 +118,7 @@ export function ProjectZoneMapField({
                             pinColor={colors.primary}
                         />
                     ))}
-                </MapView>
+                </SafeMapView>
             </View>
 
             <View style={styles.btnRow}>
@@ -122,7 +137,10 @@ export function ProjectZoneMapField({
                         tone="ghost"
                         icon={RotateCcw}
                         label={t('mobile.overnight.clearPolygonBtn')}
-                        onPress={() => onChange('')}
+                        onPress={() => {
+                            setDraftPoints([]);
+                            onChange('');
+                        }}
                     />
                 ) : null}
             </View>
@@ -148,5 +166,6 @@ const styles = StyleSheet.create({
     },
     map: {flex: 1},
     btnRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
+    warn: {color: colors.warning, fontWeight: '600'},
     flex: {flex: 1},
 });

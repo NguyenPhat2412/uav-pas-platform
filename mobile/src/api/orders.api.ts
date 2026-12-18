@@ -25,7 +25,7 @@ export interface MobileOrderTrackingSnapshot
 
 /**
  * Customer order summary (5 Shopee status groups) and simulated UAV flight tracking APIs
- * per docs/overnight/CONTRACT.md §2 (`OrderTrackingResponse`).
+ * per docs/archive/overnight/CONTRACT.md §2 (`OrderTrackingResponse`).
  */
 export const ordersService = {
     summary: (signal?: AbortSignal) =>

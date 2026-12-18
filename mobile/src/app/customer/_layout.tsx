@@ -7,9 +7,9 @@ import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {AssistantProvider} from '@/providers/AssistantContext';
 import {detailHeader} from '@/components/layout/TabStack';
-import {AppSplash} from '@/components/shared/AppStatusViews';
+import {AppSplash, AppUnreachable} from '@/components/shared/AppStatusViews';
 
-const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|provider(\/|$))/;
+const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission(\/|$)|orders|projects|marketplace\/subscribe|billing|invoices|profile|security|assistant|analytics|weather|training(\/|$)|provider(\/|$))/;
 
 /**
  * Customer Marketplace & Booking stack: supports Guest browsing across discovery tabs, listing pages, and partner
@@ -17,23 +17,19 @@ const PRIVATE_CUSTOMER_ROUTE = /^\/customer\/(mission|orders|projects|marketplac
  * so cards and CTAs stay completely unobstructed; AI Concierge + Live Support live inside the Support tab.
  */
 export default function CustomerLayout() {
-    const {status} = useAuth();
+    const {status, user, retry, logout} = useAuth();
     const {t} = useI18n();
     const pathname = usePathname();
     useOrderRealtimeSync({notifyToast: true});
     if (status === 'loading') return <AppSplash/>;
+    if (status === 'unreachable') return <AppUnreachable onRetry={retry} onSignOut={() => void logout()}/>;
     if (status !== 'signed-in' && PRIVATE_CUSTOMER_ROUTE.test(pathname)) {
         return <Redirect href="/login"/>;
     }
-    const isLightStatus =
-        pathname.endsWith('/home') ||
-        pathname === '/customer' ||
-        (status === 'signed-in' && pathname.endsWith('/account')) ||
-        (pathname.startsWith('/customer/marketplace/') && !pathname.endsWith('/subscribe'));
     return (
-        <AssistantProvider>
+        <AssistantProvider key={user?.id ?? 'guest'}>
             <View style={styles.fill}>
-                <StatusBar style={isLightStatus ? 'light' : 'dark'}/>
+                <StatusBar style="dark"/>
                 <Stack screenOptions={detailHeader}>
                     <Stack.Screen name="(tabs)" options={{headerShown: false}}/>
                     <Stack.Screen name="orders/index" options={{title: t('mobile.overnight.navOrders')}}/>
@@ -64,6 +60,7 @@ export default function CustomerLayout() {
                     <Stack.Screen name="provider/orders" options={{title: t('mobile.provider.menuOrders')}}/>
                     <Stack.Screen name="provider/wallet" options={{title: t('mobile.provider.menuWallet')}}/>
                     <Stack.Screen name="assistant" options={{title: t('admin.assistant.open')}}/>
+                    <Stack.Screen name="analytics" options={{title: t('mobile.account.analyticsEntry')}}/>
                     <Stack.Screen name="account-more" options={{title: t('mobile.account.moreTitle')}}/>
                 </Stack>
             </View>

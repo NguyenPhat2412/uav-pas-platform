@@ -42,7 +42,7 @@ import type {
     PublicListingFilters,
 } from '@/shared/types/marketplace.types';
 
-export type ProviderPilotStatus = 'AVAILABLE' | 'IN_FLIGHT' | 'OFF_DUTY';
+export type ProviderPilotStatus = 'AVAILABLE' | 'IN_FLIGHT' | 'OFF_DUTY' | 'MAINTENANCE';
 
 export interface ProviderPilot {
     id: number;
@@ -89,6 +89,11 @@ export interface CreateListingFromTemplateInput {
     submitForReview?: boolean;
 }
 
+/** Respond body; pilotId (provider pilot, must be AVAILABLE) is omitted when the fleet owner flies it. */
+export interface ProviderOrderRespondInput extends ProviderOrderActionInput {
+    pilotId?: number;
+}
+
 export interface ProviderOrderAssignInput {
     pilotId?: number;
     pilotUserId?: number;
@@ -100,7 +105,9 @@ const PROVIDER_ROOT = '/api/v1/marketplace/provider';
 
 function listingQuery(filters: PublicListingFilters = {}): string {
     const qs = buildQueryString({
+        q: filters.q?.trim() || undefined,
         keyword: filters.keyword?.trim() || undefined,
+        category: filters.category || undefined,
         listingType: filters.listingType || undefined,
         missionType: filters.missionType || undefined,
         pricingModel: filters.pricingModel || undefined,
@@ -155,6 +162,8 @@ export const mobileMarketplaceApi = {
             post: (path, body) => apiClient.post(path, body),
             uploadBlob: (signedUrl, blob, contentType) =>
                 uploadToSignedUrl(signedUrl, blob, contentType),
+            discardUpload: mediaId =>
+                apiClient.delete<void>(API_ROUTES.marketplace.providerDocumentUploadByMediaId(mediaId)),
         }),
     getDocumentDownloadUrl: (id: number) =>
         apiClient.get<{mediaId: number; url: string}>(
@@ -165,6 +174,24 @@ export const mobileMarketplaceApi = {
 
     listMyListings: (signal?: AbortSignal) =>
         apiClient.get<MarketplaceListing[]>(API_ROUTES.marketplace.providerListings, {signal}),
+    uploadListingCover: async (asset: ProviderDocumentUploadAsset): Promise<{mediaId: number; url: string}> => {
+        const blob = await readLocalBlob(asset.uri);
+        const mime = asset.mimeType || blob.type || 'image/jpeg';
+        const signed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerListingCoverUploadUrl,
+            {
+                originalName: asset.fileName,
+                contentType: mime,
+                size: blob.size,
+                type: 'IMAGE',
+            },
+        );
+        await uploadToSignedUrl(signed.url, blob, mime);
+        const confirmed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerListingCoverUploadConfirm(signed.mediaId),
+        );
+        return {mediaId: confirmed.mediaId ?? signed.mediaId, url: confirmed.url};
+    },
     createListing: (payload: MarketplaceListingUpsertInput) =>
         apiClient.post<MarketplaceListing>(API_ROUTES.marketplace.providerListings, payload),
     createListingFromTemplate: (payload: CreateListingFromTemplateInput) =>
@@ -183,10 +210,14 @@ export const mobileMarketplaceApi = {
         apiClient.get<ProviderFleetSummary>(API_ROUTES.marketplace.providerFleet, {signal}),
     registerUav: (payload: ProviderUavCreateInput) =>
         apiClient.post<ProviderUav>(API_ROUTES.marketplace.providerFleetUavs, payload),
+    updateUav: (id: number, payload: Partial<ProviderUavCreateInput> & { status?: 'AVAILABLE' | 'MAINTENANCE' | 'IN_USE' | 'INACTIVE' }) =>
+        apiClient.patch<ProviderUav>(`${API_ROUTES.marketplace.providerFleetUavs}/${id}`, payload),
     deleteUav: (id: number) =>
         apiClient.delete<void>(`${API_ROUTES.marketplace.providerFleetUavs}/${id}`),
     registerEquipment: (payload: ProviderEquipmentCreateInput) =>
         apiClient.post<ProviderEquipment>(API_ROUTES.marketplace.providerFleetEquipment, payload),
+    deleteEquipment: (id: number) =>
+        apiClient.delete<void>(`${API_ROUTES.marketplace.providerFleetEquipment}/${id}`),
 
     listMyPilots: async (signal?: AbortSignal): Promise<ProviderPilot[]> => {
         const res = await apiClient.get<ProviderPilot[] | { content?: ProviderPilot[] }>(
@@ -204,7 +235,7 @@ export const mobileMarketplaceApi = {
 
     listMyOrders: (signal?: AbortSignal) =>
         apiClient.get<Mission[]>(API_ROUTES.marketplace.providerOrders, {signal}),
-    respondToOrder: (missionId: number, payload: ProviderOrderActionInput) =>
+    respondToOrder: (missionId: number, payload: ProviderOrderRespondInput) =>
         apiClient.post<Mission>(API_ROUTES.marketplace.providerOrderRespond(missionId), payload),
     assignOrder: (missionId: number, payload: ProviderOrderAssignInput) =>
         apiClient.post<Mission>(`${PROVIDER_ROOT}/orders/${missionId}/assign`, payload),

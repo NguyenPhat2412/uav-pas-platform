@@ -16,6 +16,7 @@ import type {
 } from '@/shared/types/notification.types';
 
 const POLL_MS = 30_000;
+let lastHandledNotificationFrame: unknown = null;
 
 interface NativePermissionResponse {
     status?: string;
@@ -84,13 +85,26 @@ async function resolveDevicePushEndpoint(userId?: number): Promise<string> {
     }
 
     const notifications = loadNotifications();
+    if (Platform.OS === 'android' && notifications && typeof notifications.setNotificationChannelAsync === 'function') {
+        try {
+            await notifications.setNotificationChannelAsync('default', {
+                name: 'UAV PAS',
+                importance: 4,
+            });
+        } catch {
+            // Non-fatal channel setup failure.
+        }
+    }
     const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
     if (notifications && projectId) {
         try {
             const {data} = await notifications.getExpoPushTokenAsync({projectId});
             if (data?.trim()) return data.trim().slice(0, 255);
         } catch {
-            // Simulator or a build without aps-environment entitlement: fall back cleanly.
+            if (typeof __DEV__ !== 'undefined' && !__DEV__) {
+                throw Object.assign(new Error('PUSH_TOKEN_UNAVAILABLE'), {code: 'PUSH_TOKEN_UNAVAILABLE'});
+            }
+            // Simulator or dev build without aps-environment/FCM: fall back cleanly in dev/tests.
         }
     }
 
@@ -100,6 +114,60 @@ async function resolveDevicePushEndpoint(userId?: number): Promise<string> {
 export interface MobileIncomingNotificationEvent {
     notification: RealtimeNotificationPopupPayload;
     screenPopup: boolean;
+}
+
+function invalidateMobileNotificationDomain(
+    client: ReturnType<typeof useQueryClient>,
+    userId: number,
+    moduleCode?: string | null,
+    referenceType?: string | null,
+) {
+    const mod = (moduleCode ?? '').toUpperCase();
+    const ref = (referenceType ?? '').toUpperCase();
+    const features = new Set<string>();
+    let invalidateMarketplace = false;
+
+    if (mod === 'MISSION' || ref === 'MISSION' || ref === 'PERMIT') {
+        features.add('customer');
+        features.add('orders');
+        features.add('projects');
+        features.add('operations');
+        features.add('marketplace');
+        invalidateMarketplace = true;
+    } else if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER', 'PROVIDER_DOCUMENT'].includes(ref)) {
+        features.add('customer');
+        features.add('orders');
+        features.add('marketplace');
+        features.add('admin-marketplace');
+        invalidateMarketplace = true;
+    } else if (mod === 'BILLING' || ['INVOICE', 'BILLING', 'QUOTA', 'PAYMENT'].includes(ref)) {
+        features.add('customer');
+        features.add('billing-admin');
+        features.add('admin-quick');
+        invalidateMarketplace = true;
+    } else if (mod === 'SAR' || ref === 'SAR') {
+        features.add('sar');
+        features.add('operations');
+    } else if (mod === 'MAINTENANCE' || ref === 'MAINTENANCE' || ref === 'REPAIR') {
+        features.add('maintenance');
+        features.add('fleet');
+    } else if (mod === 'AIRSPACE' || ref === 'AIRSPACE') {
+        features.add('airspace');
+        features.add('operations');
+    } else if (mod === 'SUPPORT' || ref === 'SUPPORT' || ref === 'SUPPORT_THREAD') {
+        features.add('operations');
+        features.add('admin-support');
+    } else {
+        features.add('customer');
+        features.add('operations');
+    }
+
+    for (const f of features) {
+        void client.invalidateQueries({queryKey: queryKeys.feature(userId, f)});
+    }
+    if (invalidateMarketplace) {
+        void client.invalidateQueries({queryKey: ['marketplace']});
+    }
 }
 
 export function useRealtimeMobileNotifications(
@@ -115,17 +183,26 @@ export function useRealtimeMobileNotifications(
         const feature = queryKeys.feature(userId, 'notifications');
         realtimeWs.syncAccessToken(sessionStore.read()?.accessToken ?? null);
         return realtimeWs.subscribe(frame => {
+            if (frame.type === 'NOTIFICATION_UNREAD_SYNC') {
+                if (lastHandledNotificationFrame !== frame) {
+                    lastHandledNotificationFrame = frame;
+                    client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount});
+                    void client.invalidateQueries({queryKey: [...feature, 'recent']});
+                }
+                return;
+            }
             if (frame.type !== 'NOTIFICATION_CREATED') return;
-            client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount});
-            void client.invalidateQueries({queryKey: [...feature, 'recent']});
-            void client.invalidateQueries({
-                predicate: q =>
-                    (q.queryKey[0] === 'session' &&
-                        q.queryKey[1] === userId &&
-                        q.queryKey[2] !== 'notifications') ||
-                    q.queryKey[0] === 'marketplace' ||
-                    q.queryKey[0] === 'public',
-            });
+            if (lastHandledNotificationFrame !== frame) {
+                lastHandledNotificationFrame = frame;
+                client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount});
+                void client.invalidateQueries({queryKey: [...feature, 'recent']});
+                invalidateMobileNotificationDomain(
+                    client,
+                    userId,
+                    frame.notification?.moduleCode,
+                    frame.notification?.referenceType,
+                );
+            }
             if (onIncoming && frame.notification) {
                 onIncoming({
                     notification: frame.notification,
@@ -212,6 +289,7 @@ export function useNotifications() {
 
     return {
         list,
+        unread,
         unreadCount: user ? unread.data?.unreadCount ?? 0 : 0,
         savedPushEndpoint: pushEndpointQuery.data ?? null,
         pushEndpoint: pushEndpointQuery.data ?? null,

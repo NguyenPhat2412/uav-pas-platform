@@ -27,7 +27,11 @@ test('portal routing: smart role entry and workspace preference resolution', () 
 });
 
 test('notification deep-linking: routes INVOICE, SAR, MISSION and PERMIT to the right mobile screen', () => {
-    assert.equal(resolveNotificationTarget({type: 'SYSTEM', referenceType: 'MISSION', referenceId: null}, 'customer'), null);
+    assert.equal(resolveNotificationTarget({type: 'SYSTEM', referenceType: null, referenceId: null}, 'customer'), null);
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'MISSION', referenceId: null}, 'customer'),
+        {pathname: '/customer/missions'},
+    );
 
     assert.deepEqual(
         resolveNotificationTarget({type: 'BILLING', referenceType: 'INVOICE', referenceId: 88}, 'operations', 'ROLE_ADMIN'),
@@ -64,8 +68,33 @@ test('notification deep-linking: routes INVOICE, SAR, MISSION and PERMIT to the 
         resolveNotificationTarget({type: 'SYSTEM', referenceType: 'SUPPORT_THREAD', referenceId: 77}, 'customer', 'ROLE_ADMIN'),
         {pathname: '/operations/support', params: {threadId: '77'}},
     );
-    assert.equal(
+    assert.deepEqual(
         resolveNotificationTarget({type: 'SYSTEM', referenceType: 'SUPPORT', referenceId: 77}, 'customer', 'ROLE_PILOT'),
-        null,
+        {pathname: '/customer/support'},
+    );
+
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'LISTING', referenceId: 12}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/listings'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'PAYMENT', referenceType: 'PAYOUT', referenceId: 15}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/wallet'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'PROVIDER', referenceId: 5}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/onboarding'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'provider_document', referenceId: 9}, 'customer', 'ROLE_PILOT'),
+        {pathname: '/customer/provider/onboarding'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'MAINTENANCE', referenceId: 8}, 'operations', 'ROLE_OPERATOR'),
+        {pathname: '/operations/fleet'},
+    );
+    assert.deepEqual(
+        resolveNotificationTarget({type: 'SYSTEM', referenceType: 'AIRSPACE', referenceId: 3}, 'operations', 'ROLE_OPERATOR'),
+        {pathname: '/operations/missions'},
     );
 });

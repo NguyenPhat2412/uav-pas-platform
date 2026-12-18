@@ -1,8 +1,12 @@
 import {dehydrate, hydrate, type DehydratedState, type Query, type QueryClient} from '@tanstack/react-query';
 import {readSavedQueryCache, saveQueryCache} from '@/lib/storage/preferences';
 
-// Cached screens open instantly on the next launch; private or fast-moving data (chat, money, permissions) is never written.
-const SKIP_FEATURES = new Set(['support', 'admin-support', 'billing', 'invoices', 'payments', 'permissions', 'assistant']);
+// Cached screens open instantly on the next launch; private, financial, KYC, admin, or fast-moving data is never written.
+const SKIP_FEATURES = new Set([
+    'support', 'admin-support', 'billing', 'billing-admin', 'invoices', 'pending-invoices',
+    'payments', 'permissions', 'assistant', 'my-wallet', 'my-profile', 'payouts',
+    'users', 'admin-marketplace', 'admin-quick', 'profile', '2fa-status', 'deletion-policy',
+]);
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const SAVE_DELAY_MS = 2000;
 
@@ -13,23 +17,31 @@ export function shouldPersistQuery(query: Pick<Query, 'queryKey' | 'state'>, use
     if (scope === 'marketplace' && (owner === 'public-listings' || owner === 'public-listing')) {
         return true;
     }
-    return scope === 'session' && owner === userId && typeof feature === 'string'
-        && !SKIP_FEATURES.has(feature);
+    const hasSkippedSegment = (query.queryKey as unknown[]).some(
+        part => typeof part === 'string' && SKIP_FEATURES.has(part),
+    );
+    return scope === 'session' && owner === userId && typeof feature === 'string' && !hasSkippedSegment;
 }
 
 export async function restoreQueryCache(client: QueryClient, userId: number): Promise<void> {
     try {
         const raw = await readSavedQueryCache(userId);
         if (!raw) return;
-        const saved = JSON.parse(raw) as { savedAt: number; state: DehydratedState };
-        if (Date.now() - saved.savedAt > MAX_AGE_MS) {
+        const saved = JSON.parse(raw) as Partial<{ savedAt: unknown; state: unknown }> | null;
+        const valid = Boolean(
+            saved && typeof saved === 'object' &&
+            typeof saved.savedAt === 'number' && Number.isFinite(saved.savedAt) &&
+            saved.state && typeof saved.state === 'object',
+        );
+        if (!valid || Date.now() - (saved!.savedAt as number) > MAX_AGE_MS) {
             await saveQueryCache(userId, null);
             return;
         }
         // hydrate never replaces data that is newer than the saved copy.
-        hydrate(client, saved.state);
+        hydrate(client, saved!.state as DehydratedState);
     } catch {
-        // A broken cache only costs a network fetch.
+        // Purge corrupted cache so subsequent launches do not repeatedly fail to parse.
+        await saveQueryCache(userId, null);
     }
 }
 

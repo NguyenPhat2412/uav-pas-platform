@@ -13,6 +13,9 @@
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSMotionUsageDescription": "UAV PAS dùng cảm biến chuyển động để hiệu chỉnh hướng nhìn bản đồ và mô phỏng bay."
       }
     },
     "android": {
@@ -22,7 +25,8 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "plugins": [
       "expo-router",
@@ -49,19 +53,20 @@
       [
         "expo-secure-store",
         {
-          "configureAndroidBackup": true
+          "configureAndroidBackup": false
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "UAV PAS dùng vị trí của bạn để xem thời tiết bay và chọn điểm bay cho nhiệm vụ."
+          "locationWhenInUsePermission": "UAV PAS dùng vị trí của bạn để xem thời tiết bay và chọn điểm bay cho nhiệm vụ.",
+          "isIosBackgroundLocationEnabled": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "UAV PAS cần truy cập ảnh để đổi ảnh đại diện và đính kèm ảnh hiện trường vào nhiệm vụ.",
+          "photosPermission": "UAV PAS cần truy cập ảnh để đổi ảnh đại diện, đính kèm ảnh hiện trường và ảnh giấy tờ hồ sơ đối tác.",
           "cameraPermission": "UAV PAS cần dùng camera để chụp ảnh đại diện và ảnh hiện trường cho nhiệm vụ."
         }
       ],

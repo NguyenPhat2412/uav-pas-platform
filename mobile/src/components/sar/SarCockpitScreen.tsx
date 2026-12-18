@@ -1,7 +1,8 @@
 import React, {useMemo, useState} from 'react';
 import {Alert, Linking, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import MapView, {Circle, Marker, Polygon} from 'react-native-maps';
+import {Circle, Marker, Polygon} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {ExternalLink, Home, Send} from 'lucide-react-native';
 import {AppText, Button, Card, ErrorState, LoadingState, Screen, SectionTitle, TextField} from '@/components/ui';
 import {SarDetectionsCard, SarMissionHeaderCard, SarTelemetryHudCard} from '@/components/sar/SarCockpitPanels';
@@ -46,7 +47,9 @@ export function SarCockpitScreen() {
         [mission?.searchAreaPolygon],
     );
 
-    if (missionsQuery.isPending) {
+    const validMissionId = Number.isSafeInteger(missionId) && missionId > 0;
+
+    if (validMissionId && missionsQuery.isLoading) {
         return <Screen><LoadingState label={t('mobile.ops.sar.loading')}/></Screen>;
     }
 
@@ -149,14 +152,14 @@ export function SarCockpitScreen() {
                                     onPress={() => openAppleMaps(mission.lkpLatitude, mission.lkpLongitude, `${mission.missionCode} LKP`)}
                                     accessibilityRole="button"
                                     style={styles.mapLink}>
-                                    <ExternalLink size={14} color={colors.primary}/>
+                                    <ExternalLink size={14} color={colors.primary} strokeWidth={1.5}/>
                                     <AppText variant="caption" style={styles.linkText}>{t('mobile.missions.openMaps')}</AppText>
                                 </Pressable>
                             ) : undefined
                         }
                     />
                     <View style={styles.mapFrame}>
-                        <MapView
+                        <SafeMapView
                             style={StyleSheet.absoluteFill}
                             initialRegion={{
                                 latitude: mapCenter.latitude,
@@ -169,7 +172,7 @@ export function SarCockpitScreen() {
                                     coordinates={searchPolygon}
                                     strokeColor={sarMapTone.searchStroke}
                                     fillColor={sarMapTone.searchFill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             )}
                             {hasDrift && (
@@ -178,7 +181,7 @@ export function SarCockpitScreen() {
                                     radius={mission.driftRadiusMeters!}
                                     strokeColor={sarMapTone.driftStroke}
                                     fillColor={sarMapTone.driftFill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             )}
                             {hasLkp && (
@@ -213,7 +216,7 @@ export function SarCockpitScreen() {
                                     />
                                 ) : null,
                             )}
-                        </MapView>
+                        </SafeMapView>
                     </View>
                     <AppText variant="caption">{t('mobile.ops.sar.mapLegend')}</AppText>
                 </Card>
@@ -224,7 +227,7 @@ export function SarCockpitScreen() {
             <SarDetectionsCard
                 detectionList={detectionList}
                 selectedDetectionId={selectedDetection?.id ?? null}
-                isPending={detections.isPending}
+                isPending={detections.isLoading}
                 canAct={canAct}
                 verifying={verifyDetection.isPending}
                 onSelectDetection={setSelectedDetectionId}

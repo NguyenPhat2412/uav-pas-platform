@@ -58,6 +58,14 @@ export async function savePortal(portal: PortalPreference): Promise<void> {
     }
 }
 
+export async function clearPortal(): Promise<void> {
+    try {
+        await AsyncStorage.removeItem(PORTAL_KEY);
+    } catch {
+        // Best-effort cleanup on sign-out.
+    }
+}
+
 const PUSH_ENDPOINT_KEY = 'uav_push_endpoint';
 
 export async function readSavedPushEndpoint(): Promise<string | null> {

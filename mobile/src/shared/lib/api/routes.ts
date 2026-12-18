@@ -349,12 +349,16 @@ export const API_ROUTES = {
         providerDocumentDownloadUrl: (id: string | number) =>
             `/api/v1/marketplace/provider/documents/${id}/download-url`,
         providerListings: '/api/v1/marketplace/provider/listings',
+        providerListingCoverUploadUrl: '/api/v1/marketplace/provider/listings/cover-upload-url',
+        providerListingCoverUploadConfirm: (mediaId: string | number) =>
+            `/api/v1/marketplace/provider/listings/cover-upload/${mediaId}/confirm`,
         providerListingById: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}`,
         providerListingPause: (id: string | number) => `/api/v1/marketplace/provider/listings/${id}/pause`,
         providerFleet: '/api/v1/marketplace/provider/fleet',
         providerFleetUavs: '/api/v1/marketplace/provider/fleet/uavs',
         providerFleetEquipment: '/api/v1/marketplace/provider/fleet/equipment',
         providerOrders: '/api/v1/marketplace/provider/orders',
+        providerPilots: '/api/v1/marketplace/provider/pilots',
         providerOrderRespond: (missionId: string | number) => `/api/v1/marketplace/provider/orders/${missionId}/respond`,
         providerOrderStart: (missionId: string | number) => `/api/v1/marketplace/provider/orders/${missionId}/start`,
         providerOrderComplete: (missionId: string | number) => `/api/v1/marketplace/provider/orders/${missionId}/complete`,

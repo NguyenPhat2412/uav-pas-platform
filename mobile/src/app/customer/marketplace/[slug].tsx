@@ -12,7 +12,7 @@ export const ROUTE_META: RouteMeta = {
     id: 'customer.marketplace.detail',
     portal: 'customer',
     section: 'services',
-    requiresAuth: true,
+    requiresAuth: false,
 };
 
 export default function CustomerMarketplaceListingRoute() {

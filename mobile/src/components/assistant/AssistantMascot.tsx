@@ -18,7 +18,7 @@ export function AssistantMascot({size = 40}: { size?: number }) {
             <Circle cx={41.2} cy={36.2} r={1.1} fill="#ffffff"/>
             <Ellipse cx={17.5} cy={47} rx={3.2} ry={2} fill="#f9a8a8" opacity={0.8}/>
             <Ellipse cx={46.5} cy={47} rx={3.2} ry={2} fill="#f9a8a8" opacity={0.8}/>
-            <Path d="M26.5 48.5 Q32 54 37.5 48.5" fill="none" stroke="#7c2d12" strokeWidth={2.2} strokeLinecap="round"/>
+            <Path d="M26.5 48.5 Q32 54 37.5 48.5" fill="none" stroke="#7c2d12" strokeWidth={1.5} strokeLinecap="round"/>
         </Svg>
     );
 }

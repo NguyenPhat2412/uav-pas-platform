@@ -1,10 +1,6 @@
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {CalendarClock, CheckCircle2, FolderKanban, Repeat} from 'lucide-react-native';
-import {
-    IllustrativeBadge,
-    IllustrativeFooterNote,
-} from '@/components/shared/IllustrativeDisclaimer';
 import {AppText, Card, ScaledText, SectionTitle, TextField} from '@/components/ui';
 import {GlassSelectCards, type GlassOption} from '@/components/ui/GlassSelect';
 import {useI18n} from '@/providers/I18nContext';
@@ -61,7 +57,7 @@ export function SubscriptionWizardStepper({
                             active && styles.stepPillActive,
                             done && styles.stepPillDone,
                         ]}>
-                        {done ? <CheckCircle2 size={13} color={colors.primary}/> : null}
+                        {done ? <CheckCircle2 size={13} color={colors.primary} strokeWidth={1.5}/> : null}
                         <ScaledText
                             numberOfLines={1}
                             adjustsFontSizeToFit
@@ -175,7 +171,7 @@ export function SubscriptionScheduleConfirmCard({
             <Card>
                 <SectionTitle title={t('mobile.shop.summaryCardTitle')}/>
                 <View style={styles.summaryRow}>
-                    <FolderKanban size={16} color={colors.primary}/>
+                    <FolderKanban size={16} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="title" style={styles.flex} numberOfLines={1}>
                         {cleanEntityName(projectName)}
                     </AppText>
@@ -184,13 +180,11 @@ export function SubscriptionScheduleConfirmCard({
                     {cleanEntityName(listing.title)}
                 </AppText>
                 <View style={styles.totalRow}>
-                    <IllustrativeBadge/>
                     <AppText variant="heading" style={styles.price} numberOfLines={1}>
                         {formatVndCompact(subtotal)}
                     </AppText>
                 </View>
             </Card>
-            <IllustrativeFooterNote/>
         </>
     );
 }
@@ -213,8 +207,8 @@ const styles = StyleSheet.create({
     stepPillActive: {backgroundColor: colors.primary, borderColor: colors.primary},
     stepPillDone: {backgroundColor: colors.primaryLight, borderColor: colors.primarySoftBorder},
     stepLabel: {fontSize: font.caption, fontWeight: '600', color: colors.slateDark},
-    stepLabelActive: {color: colors.white, fontWeight: '700'},
-    stepLabelDone: {color: colors.primary, fontWeight: '700'},
+    stepLabelActive: {color: colors.white, fontWeight: '600'},
+    stepLabelDone: {color: colors.primary, fontWeight: '600'},
     presetRow: {flexDirection: 'row', gap: spacing.xs},
     chip: {
         flex: 1,
@@ -239,6 +233,6 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: colors.border,
     },
-    price: {color: colors.primary, fontWeight: '700'},
+    price: {color: colors.primary, fontWeight: '600'},
     flex: {flex: 1},
 });

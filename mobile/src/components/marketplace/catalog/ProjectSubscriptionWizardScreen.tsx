@@ -9,6 +9,7 @@ import {
     SubscriptionWizardStepper,
     type WizardStep,
 } from '@/components/marketplace/catalog/SubscriptionScheduleConfirmCard';
+import {MobilePlanUpgradeGate} from '@/components/billing/MobilePlanUpgradeGate';
 import {ProjectZoneMapField} from '@/components/project/ProjectZoneMapField';
 import {
     AppText,
@@ -21,6 +22,7 @@ import {
     SectionTitle,
     TextField,
 } from '@/components/ui';
+import {ProvinceSelectField} from '@/components/ui/ProvinceSelectField';
 import {usePublicListingDetail} from '@/hooks/useMarketplaceCatalog';
 import {useProjectList, useProjectMutations} from '@/hooks/useProjects';
 import {useI18n} from '@/providers/I18nContext';
@@ -28,6 +30,7 @@ import {useToast} from '@/providers/ToastContext';
 import {extractActionableError} from '@/shared/forms/marketplace-forms';
 import {validateProjectInput, validateSubscriptionBooking} from '@/shared/forms/project-form';
 import type {CustomerProject, ProjectScheduleType} from '@/shared/types/project.types';
+import {requiredPlanForListing} from '@/shared/utils/plan-entitlement';
 import {cleanEntityName} from '@/utils/clean-text';
 import {colors, radius, spacing} from '@/styles/tokens';
 
@@ -44,7 +47,8 @@ export function ProjectSubscriptionWizardScreen() {
     const insets = useSafeAreaInsets();
     const params = useLocalSearchParams<{ slug?: string; units?: string }>();
 
-    const listingQuery = usePublicListingDetail(params.slug);
+    const validSlug = Boolean(params.slug?.trim());
+    const listingQuery = usePublicListingDetail(validSlug ? params.slug : undefined);
     const projectsQuery = useProjectList();
     const mutations = useProjectMutations();
 
@@ -58,12 +62,11 @@ export function ProjectSubscriptionWizardScreen() {
     const [startDate, setStartDate] = useState(() => isoDatePlusDays(1));
     const [unitsInput, setUnitsInput] = useState(() => params.units || '1');
 
+    if (!validSlug) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     if (listingQuery.isPending) {
-        return (
-            <Screen>
-                <LoadingState label={t('services.loading')}/>
-            </Screen>
-        );
+        return <Screen><LoadingState label={t('services.loading')}/></Screen>;
     }
 
     const listing = listingQuery.data?.listing;
@@ -79,14 +82,14 @@ export function ProjectSubscriptionWizardScreen() {
         );
     }
 
+    const requiredPlan = requiredPlanForListing(listing);
+
     const projects = projectsQuery.data?.content ?? [];
     const activeProject = selectedProject ?? projects[0] ?? null;
 
     const handleSelectProject = (project: CustomerProject) => {
         setSelectedProject(project);
-        if (!areaGeoJson && project.areaGeoJson) {
-            setAreaGeoJson(project.areaGeoJson);
-        }
+        setAreaGeoJson(project.areaGeoJson ?? '');
     };
 
     const handleInlineCreate = () => {
@@ -131,20 +134,26 @@ export function ProjectSubscriptionWizardScreen() {
             return;
         }
 
-        if (!activeProject) return;
+        if (!activeProject || mutations.createSubscription.isPending) return;
+        const todayIso = isoDatePlusDays(0);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate.trim()) || startDate.trim() < todayIso) {
+            toast.show(t('mobile.sync.subStartDatePastError'), 'error');
+            return;
+        }
         const minUnits = Number(listing.minBookingUnits || 1);
-        const units = Math.max(minUnits, Number(unitsInput) || minUnits);
+        const rawUnits = Number(unitsInput.replace(',', '.'));
+        const units = Number.isFinite(rawUnits) && rawUnits >= minUnits ? Math.min(10_000, rawUnits) : minUnits;
         const payload = {
             listingId: listing.id,
             areaGeoJson,
             scheduleType,
-            startDate,
+            startDate: startDate.trim(),
             units,
             locationName: activeProject.province,
         };
         const checkErr = validateSubscriptionBooking(payload);
         if (checkErr) {
-            toast.show(t('mobile.provider.saveError'), 'error');
+            toast.show(t('missionForm.checkErrors'), 'error');
             return;
         }
 
@@ -167,7 +176,7 @@ export function ProjectSubscriptionWizardScreen() {
         );
     };
 
-    return (
+    const wizardContent = (
         <View style={styles.root}>
             <Screen contentStyle={styles.scrollPad}>
                 <SubscriptionWizardStepper step={step} onSelectStep={setStep}/>
@@ -207,19 +216,19 @@ export function ProjectSubscriptionWizardScreen() {
                                         accessibilityState={{checked: chosen}}
                                         onPress={() => handleSelectProject(proj)}
                                         style={[styles.projectOption, chosen && styles.projectOptionChosen]}>
-                                        <FolderKanban size={20} color={chosen ? colors.primary : colors.slate}/>
+                                        <FolderKanban size={20} color={chosen ? colors.primary : colors.slate} strokeWidth={1.5}/>
                                         <View style={styles.flex}>
                                             <AppText variant="title" numberOfLines={1}>
                                                 {cleanEntityName(proj.name)}
                                             </AppText>
                                             <View style={styles.metaRow}>
-                                                <MapPin size={12} color={colors.slate}/>
+                                                <MapPin size={12} color={colors.slate} strokeWidth={1.5}/>
                                                 <AppText variant="caption" numberOfLines={1}>
                                                     {proj.province}
                                                 </AppText>
                                             </View>
                                         </View>
-                                        {chosen ? <CheckCircle2 size={18} color={colors.primary}/> : null}
+                                        {chosen ? <CheckCircle2 size={18} color={colors.primary} strokeWidth={1.5}/> : null}
                                     </Pressable>
                                 );
                             })
@@ -242,11 +251,11 @@ export function ProjectSubscriptionWizardScreen() {
                                     value={newName}
                                     onChangeText={setNewName}
                                 />
-                                <TextField
+                                <ProvinceSelectField
                                     label={t('mobile.overnight.projectProvinceLabel')}
                                     required
                                     value={newProvince}
-                                    onChangeText={setNewProvince}
+                                    onChange={setNewProvince}
                                 />
                                 <Button
                                     size="sm"
@@ -304,6 +313,15 @@ export function ProjectSubscriptionWizardScreen() {
             </View>
         </View>
     );
+
+    if (requiredPlan) {
+        return (
+            <MobilePlanUpgradeGate requiredPlan={requiredPlan} featureKey="featureService">
+                {wizardContent}
+            </MobilePlanUpgradeGate>
+        );
+    }
+    return wizardContent;
 }
 
 const styles = StyleSheet.create({

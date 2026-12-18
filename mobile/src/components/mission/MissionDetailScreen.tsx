@@ -1,7 +1,9 @@
 import React, {useState} from 'react';
 import {Alert, Linking, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import MapView, {Marker} from 'react-native-maps';
+import {Marker} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
 import {AlertTriangle, Camera, CalendarClock, Copy, Download, FileText, ImagePlus, MapPin, Navigation, Pencil, Send, XCircle} from 'lucide-react-native';
@@ -35,35 +37,35 @@ export function MissionDetailScreen() {
     const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
     const missionId = Number(id);
-    const {detail, timeline, media} = useMissionDetail(missionId);
+    const validId = Number.isSafeInteger(missionId) && missionId > 0;
+    const {detail, timeline, media} = useMissionDetail(validId ? missionId : 0);
     const actions = useMissionActions();
-    const upload = useMissionUpload(missionId);
+    const upload = useMissionUpload(validId ? missionId : 0);
     const download = useMediaDownload();
     const mission = detail.data;
     const airspace = useMissionAirspaceCheck(mission);
     const [refreshing, setRefreshing] = useState(false);
-    // Read the clock once per mount: render must stay pure, and a pull-to-refresh remounts nothing but refetches.
-    const [openedAt] = useState(() => Date.now());
+    const [nowMs, setNowMs] = useState(() => Date.now());
 
-    if (detail.isPending) return <Screen><LoadingState label={t('missionDetail.loading')}/></Screen>;
+    if (!validId) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
+    if (detail.isLoading) return <Screen><LoadingState label={t('missionDetail.loading')}/></Screen>;
     if (detail.isError || !mission) {
-        return (
-            <Screen>
-                <ErrorState message={t('missionDetail.loadError')} retryLabel={t('common.retry')} onRetry={() => void detail.refetch()}/>
-            </Screen>
-        );
+        return <Screen><ErrorState message={t('missionDetail.loadError')} retryLabel={t('common.retry')} onRetry={() => void detail.refetch()}/></Screen>;
     }
 
     const owned = mission.customerId === user?.id;
+    const staffCanManage = can('MISSION_VIEW_ALL') || can('MISSION_CONFIRM');
     const editable = canEditMission(mission, user?.id, can('MISSION_UPDATE'));
-    const cancellable = owned && (canCancel(mission.status) || canCancelCustomerOrder(mission.status)) && can('MISSION_CANCEL');
+    const cancellable = (owned || staffCanManage) && (canCancel(mission.status) || canCancelCustomerOrder(mission.status)) && can('MISSION_CANCEL');
     const canClone = owned && can('MISSION_CREATE');
     const finished = terminalStatuses.includes(mission.status);
     const isDeliveredOrDone = mission.status === 'DELIVERED' || mission.status === 'COMPLETED' || mission.status === 'REVIEWED';
     const canUpload = owned && !finished && can('MISSION_MEDIA_UPLOAD');
     const hasPoint = isFinitePoint(mission.latitude, mission.longitude);
     const parsedStart = fromLocalIso(mission.startTime);
-    const isPastSchedule = editable && !!parsedStart && parsedStart.getTime() <= openedAt;
+    const isPastSchedule = editable && !!parsedStart && parsedStart.getTime() <= nowMs;
     const showPermitCard =
         (mission.permit != null && mission.permit.status !== 'NOT_REQUIRED') ||
         !!mission.flightPlan?.permitSupport ||
@@ -104,44 +106,55 @@ export function MissionDetailScreen() {
 
     const cancel = () => Alert.alert(t('missionDetail.cancelQuestion'), t('missionDetail.cancelWarning'), [
         {text: t('missionDetail.keepRequest'), style: 'cancel'},
-        {text: t('missionDetail.confirmCancel'), style: 'destructive', onPress: () => actions.cancel.mutate(mission.id, {onError: fail})},
+        {
+            text: t('missionDetail.confirmCancel'),
+            style: 'destructive',
+            onPress: () => actions.cancel.mutate(mission.id, {
+                onSuccess: cancelled => toast.show(
+                    cancelled?.billingStatus === 'REFUND_PENDING'
+                        ? t('mobile.sync.missionCancelledRefundToast')
+                        : t('mobile.sync.missionCancelledToast'),
+                    'info',
+                ),
+                onError: fail,
+            }),
+        },
     ]);
 
     const handleRefresh = async () => {
         setRefreshing(true);
-        try {
-            await Promise.all([detail.refetch(), timeline.refetch(), media.refetch(), airspace.refetch()]);
-        } finally {
-            setRefreshing(false);
-        }
+        setNowMs(Date.now());
+        try { await Promise.all([detail.refetch(), timeline.refetch(), media.refetch(), airspace.refetch()]); }
+        finally { setRefreshing(false); }
     };
 
     const pick = async (source: 'camera' | 'library', role: 'INPUT' | 'DOCUMENT' = 'INPUT', onUploaded?: (mediaId: number) => void) => {
-        const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) {
-            toast.show(t('mobile.files.permissionDenied'), 'error');
-            return;
+        if (upload.isPending) return;
+        try {
+            let file: {uri: string; name: string; contentType: string; size: number} | null = null;
+            if (role === 'DOCUMENT' && source === 'library') {
+                const picked = await DocumentPicker.getDocumentAsync({type: ['application/pdf', 'image/*'], copyToCacheDirectory: true});
+                const asset = picked.canceled ? null : picked.assets?.[0];
+                if (asset) file = {uri: asset.uri, name: asset.name || `${mission.code}-permit.pdf`, contentType: asset.mimeType || 'application/pdf', size: asset.size ?? 0};
+            } else {
+                const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+                if (!permission.granted) { toast.show(t('mobile.files.permissionDenied'), 'error'); return; }
+                const opts: ImagePicker.ImagePickerOptions = {mediaTypes: ['images'], quality: 0.85};
+                const result = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+                const asset = result.canceled ? null : result.assets[0];
+                if (asset) {
+                    const contentType = asset.mimeType ?? 'image/jpeg';
+                    file = {uri: asset.uri, name: asset.fileName ?? `${mission.code}-${Date.now()}.${contentType.split('/')[1] ?? 'jpg'}`, contentType, size: asset.fileSize ?? 0};
+                }
+            }
+            if (!file) return;
+            upload.mutate({file, mediaRole: role}, {
+                onSuccess: created => { onUploaded?.(created.media.id); toast.show(t('mobile.files.uploaded'), 'success'); },
+                onError: error => toast.show(error instanceof Error ? error.message : t('mobile.files.uploadFailed'), 'error'),
+            });
+        } catch (error) {
+            toast.show(error instanceof Error ? error.message : t('mobile.files.uploadFailed'), 'error');
         }
-        const options: ImagePicker.ImagePickerOptions = {mediaTypes: ['images'], quality: 0.85};
-        const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-        const asset = result.canceled ? null : result.assets[0];
-        if (!asset) return;
-        const contentType = asset.mimeType ?? 'image/jpeg';
-        upload.mutate({
-            file: {
-                uri: asset.uri,
-                name: asset.fileName ?? `${mission.code}-${Date.now()}.${contentType.split('/')[1] ?? 'jpg'}`,
-                contentType,
-                size: asset.fileSize ?? 0,
-            },
-            mediaRole: role,
-        }, {
-            onSuccess: created => {
-                onUploaded?.(created.media.id);
-                toast.show(t('mobile.files.uploaded'), 'success');
-            },
-            onError: error => toast.show(error instanceof Error ? error.message : t('mobile.files.uploadFailed'), 'error'),
-        });
     };
 
     const open = (mediaId: number) => download.mutate(mediaId, {
@@ -171,12 +184,7 @@ export function MissionDetailScreen() {
                     size="sm"
                     icon={Navigation}
                     label={t('mobile.overnight.trackFlightBtn')}
-                    onPress={() =>
-                        router.push({
-                            pathname: '/customer/orders/[id]/tracking',
-                            params: {id: String(mission.id)},
-                        })
-                    }
+                    onPress={() => router.push({pathname: '/customer/orders/[id]/tracking', params: {id: String(mission.id)}})}
                 />
 
                 {(editable || cancellable || canClone) && (
@@ -196,15 +204,13 @@ export function MissionDetailScreen() {
                                         icon={Copy}
                                         tone="secondary"
                                         loading={actions.clone.isPending}
-                                        onPress={() =>
-                                            actions.clone.mutate(mission.id, {
-                                                onSuccess: cloned => {
-                                                    toast.show(t('capabilities.clone.successToast', {code: cloned.code}), 'success');
-                                                    router.push({pathname: '/customer/mission/[id]', params: {id: String(cloned.id)}});
-                                                },
-                                                onError: fail,
-                                            })
-                                        }
+                                        onPress={() => actions.clone.mutate(mission.id, {
+                                            onSuccess: cloned => {
+                                                toast.show(t('capabilities.clone.successToast', {code: cloned.code}), 'success');
+                                                router.push({pathname: '/customer/mission/[id]', params: {id: String(cloned.id)}});
+                                            },
+                                            onError: fail,
+                                        })}
                                         style={styles.flex}
                                     />
                                 )}
@@ -220,7 +226,7 @@ export function MissionDetailScreen() {
 
             <Card>
                 <View style={styles.meta}>
-                    <CalendarClock size={16} color={colors.muted}/>
+                    <CalendarClock size={16} color={colors.muted} strokeWidth={1.5}/>
                     <View style={styles.flex}>
                         <AppText variant="caption">{t('missionDetail.plannedStart')}</AppText>
                         <AppText>{formatDate(mission.startTime)} → {formatDate(mission.expectedEndTime, {timeStyle: 'short'})}</AppText>
@@ -228,12 +234,12 @@ export function MissionDetailScreen() {
                 </View>
                 {isPastSchedule && (
                     <Pressable onPress={submit} accessibilityRole="button" style={styles.pastNotice}>
-                        <AlertTriangle size={15} color={colors.warning}/>
+                        <AlertTriangle size={15} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="caption" style={styles.pastNoticeText}>{t('mobile.missions.pastStartWarning')}</AppText>
                     </Pressable>
                 )}
                 <View style={styles.meta}>
-                    <MapPin size={16} color={colors.muted}/>
+                    <MapPin size={16} color={colors.muted} strokeWidth={1.5}/>
                     <View style={styles.flex}>
                         <AppText variant="caption">{t('missionForm.location')}</AppText>
                         <AppText>{mission.locationName || '—'}</AppText>
@@ -241,10 +247,10 @@ export function MissionDetailScreen() {
                 </View>
                 {hasPoint && (
                     <Pressable onPress={openMaps} accessibilityRole="button" accessibilityLabel={t('mobile.missions.openMaps')} style={styles.map}>
-                        <MapView style={StyleSheet.absoluteFill} pointerEvents="none" scrollEnabled={false} zoomEnabled={false}
+                        <SafeMapView style={StyleSheet.absoluteFill} pointerEvents="none" scrollEnabled={false} zoomEnabled={false}
                                  initialRegion={{latitude: mission.latitude!, longitude: mission.longitude!, latitudeDelta: 0.02, longitudeDelta: 0.02}}>
                             <Marker coordinate={{latitude: mission.latitude!, longitude: mission.longitude!}} pinColor={colors.primary}/>
-                        </MapView>
+                        </SafeMapView>
                     </Pressable>
                 )}
                 {mission.description ? <AppText variant="small">{mission.description}</AppText> : null}
@@ -285,7 +291,7 @@ export function MissionDetailScreen() {
                 />
             )}
 
-            {owned && can('MISSION_MEDIA_VIEW') && (
+            {can('MISSION_MEDIA_VIEW') && (
                 <Card>
                     <SectionTitle title={isDeliveredOrDone ? t('mobile.overnight.handoverFilesTitle') : t('mobile.files.title')}/>
                     {canUpload && (
@@ -294,25 +300,25 @@ export function MissionDetailScreen() {
                             <Button size="sm" label={t('mobile.files.library')} icon={ImagePlus} tone="secondary" loading={upload.isPending} onPress={() => void pick('library')} style={styles.flex}/>
                         </View>
                     )}
-                    {media.isPending ? <LoadingState/>
+                    {media.isLoading ? <LoadingState/>
                         : !media.data?.length ? <EmptyState icon={FileText} message={isDeliveredOrDone ? t('mobile.overnight.noHandoverFiles') : t('mobile.files.empty')}/>
                             : media.data.map(item => (
                                 <Pressable key={item.id} onPress={() => open(item.media.id)} accessibilityRole="button" style={styles.file}>
-                                    <FileText size={18} color={colors.slate}/>
+                                    <FileText size={18} color={colors.slate} strokeWidth={1.5}/>
                                     <View style={styles.flex}>
                                         <AppText numberOfLines={1}>{item.media.originalName}</AppText>
                                         <AppText variant="caption">{formatFileSize(item.media.size, formatNumber)} · {item.createdAt ? formatDate(item.createdAt, {dateStyle: 'short'}) : ''}</AppText>
                                     </View>
-                                    <Download size={18} color={colors.primary}/>
+                                    <Download size={18} color={colors.primary} strokeWidth={1.5}/>
                                 </Pressable>
                             ))}
                 </Card>
             )}
 
-            {owned && can('MISSION_TIMELINE_VIEW') && (
+            {can('MISSION_TIMELINE_VIEW') && (
                 <Card>
                     <SectionTitle title={t('mobile.missions.history')}/>
-                    {timeline.isPending ? <LoadingState/>
+                    {timeline.isLoading ? <LoadingState/>
                         : !timeline.data?.length ? <EmptyState message={t('mobile.missions.noHistory')}/>
                             : [...timeline.data].reverse().map(event => (
                                 <View key={event.id} style={styles.event}>
@@ -332,7 +338,7 @@ export function MissionDetailScreen() {
 
 const styles = StyleSheet.create({
     row: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap'},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     actionSection: {marginTop: spacing.xs, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, gap: spacing.xs},
     actionRow: {flexDirection: 'row', gap: spacing.xs, alignItems: 'center'},
     actionPrimary: {flex: 2},
@@ -342,9 +348,9 @@ const styles = StyleSheet.create({
     meta: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
     pastNotice: {
         flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm,
-        borderRadius: radius.control, backgroundColor: colors.warningLight,
+        borderRadius: radius.control, backgroundColor: colors.primaryLight,
     },
-    pastNoticeText: {flex: 1, color: colors.warning, fontWeight: '600'},
+    pastNoticeText: {flex: 1, color: colors.primary, fontWeight: '600'},
     map: {height: 152, borderRadius: radius.control, overflow: 'hidden', marginTop: spacing.xs},
     file: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm},
     event: {flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.xs},

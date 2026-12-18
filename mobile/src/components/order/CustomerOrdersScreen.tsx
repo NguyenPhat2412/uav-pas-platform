@@ -15,6 +15,7 @@ import {
     LoadingState,
 } from '@/components/ui';
 import {useMissionList} from '@/hooks/useCustomerMissions';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {OrderStatusGroup} from '@/shared/types/project.types';
 import {matchesOrderStatusGroup, ORDER_STATUS_GROUPS} from '@/utils/order-groups';
@@ -28,6 +29,7 @@ type GroupFilter = OrderStatusGroup | 'ALL';
  */
 export function CustomerOrdersScreen() {
     const {t} = useI18n();
+    const {can, permissionsReady} = useAuth();
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const params = useLocalSearchParams<{ group?: string; projectId?: string }>();
@@ -74,7 +76,11 @@ export function CustomerOrdersScreen() {
     return (
         <View style={styles.screen}>
             <AppBackground/>
-            {list.isPending && !list.data ? (
+            {permissionsReady && !can('MISSION_VIEW') ? (
+                <View style={styles.centerState}>
+                    <EmptyState icon={PackageCheck} message={t('missions.empty')}/>
+                </View>
+            ) : list.isPending && !list.data ? (
                 <View style={styles.centerState}>
                     <LoadingState label={t('missions.loading')}/>
                 </View>

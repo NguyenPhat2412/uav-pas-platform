@@ -2,14 +2,14 @@ import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {trainingKeys} from '@/shared/hooks/training-query-keys';
 import {trainingService} from '@/api/training.api';
 import {useAuth} from '@/providers/AuthContext';
-import type {TrainingCourseDetail, TrainingLessonDetail, UpdateTrainingLessonProgressPayload} from '@/shared/types/training.types';
+import type {TrainingCourseDetail, TrainingLessonDetail, TrainingPortalTier, UpdateTrainingLessonProgressPayload} from '@/shared/types/training.types';
 
-/** The customer course catalogue (same cache keys as the web /customer/training page). */
-export function useTrainingCourses() {
+/** Course catalogue scoped to the active portal tier (CUSTOMER or OPERATIONS). */
+export function useTrainingCourses(portal: TrainingPortalTier = 'CUSTOMER') {
     const {user} = useAuth();
     return useQuery({
-        queryKey: trainingKeys.courses(user?.id, 'CUSTOMER'),
-        queryFn: ({signal}) => trainingService.listCourses('CUSTOMER', signal),
+        queryKey: trainingKeys.courses(user?.id, portal),
+        queryFn: ({signal}) => trainingService.listCourses(portal, signal),
         enabled: !!user,
     });
 }

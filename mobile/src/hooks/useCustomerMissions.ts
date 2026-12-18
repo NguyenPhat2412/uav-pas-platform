@@ -85,7 +85,7 @@ export function useMissionList(
 }
 
 export function useMissionDetail(id: number) {
-    const {key, can, permissionsReady, user} = useCustomerKey();
+    const {key, can, permissionsReady} = useCustomerKey();
     useOrderRealtimeSync({targetOrderId: id});
     const valid = Number.isSafeInteger(id) && id > 0;
     const detail = useQuery({
@@ -93,16 +93,16 @@ export function useMissionDetail(id: number) {
         queryFn: ({signal}) => customerMissionService.mission(id, signal),
         enabled: valid && permissionsReady && can('MISSION_VIEW'),
     });
-    const owned = detail.isSuccess && detail.data.customerId === user?.id;
+    const accessible = detail.isSuccess;
     const timeline = useQuery({
         queryKey: [...key, 'mission', id, 'timeline'],
         queryFn: ({signal}) => customerMissionService.timeline(id, signal),
-        enabled: owned && can('MISSION_TIMELINE_VIEW'),
+        enabled: accessible && can('MISSION_TIMELINE_VIEW'),
     });
     const media = useQuery({
         queryKey: [...key, 'mission', id, 'media'],
         queryFn: ({signal}) => customerMissionService.media(id, signal),
-        enabled: owned && can('MISSION_MEDIA_VIEW'),
+        enabled: accessible && can('MISSION_MEDIA_VIEW'),
     });
     return {detail, timeline, media};
 }

@@ -60,7 +60,7 @@ export function ListingHeroGallery({
                 </ScrollView>
             ) : (
                 <View style={styles.coverFallback}>
-                    <FallbackIcon size={48} color={colors.primary} strokeWidth={1.8}/>
+                    <FallbackIcon size={48} color={colors.primary} strokeWidth={1.5}/>
                 </View>
             )}
 
@@ -70,14 +70,14 @@ export function ListingHeroGallery({
                     accessibilityLabel={t('common.back')}
                     onPress={onBack}
                     style={({pressed}) => [styles.floatBtn, pressed && styles.pressed]}>
-                    <ChevronLeft size={22} color={colors.white}/>
+                    <ChevronLeft size={22} color={colors.white} strokeWidth={1.5}/>
                 </Pressable>
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('mobile.overnight.reportShareBtn')}
                     onPress={onShare}
                     style={({pressed}) => [styles.floatBtn, pressed && styles.pressed]}>
-                    <Share2 size={18} color={colors.white}/>
+                    <Share2 size={18} color={colors.white} strokeWidth={1.5}/>
                 </Pressable>
             </View>
 
@@ -121,6 +121,6 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         backgroundColor: colors.overlayPill,
     },
-    counterText: {color: colors.white, fontSize: 11.5, fontWeight: '700'},
+    counterText: {color: colors.white, fontSize: 11.5, fontWeight: '600'},
     pressed: {opacity: 0.75},
 });

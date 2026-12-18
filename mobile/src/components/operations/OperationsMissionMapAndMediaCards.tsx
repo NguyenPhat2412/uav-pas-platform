@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
-import MapView, {Circle, Marker, Polygon} from 'react-native-maps';
+import {Circle, Marker, Polygon} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {Camera, Download, ExternalLink, FileText, ImagePlus} from 'lucide-react-native';
 import {AppText, Button, Card, ChipGroup, EmptyState, LoadingState, SectionTitle} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
@@ -50,14 +51,14 @@ export function OperationsMissionMapCard({
                 action={
                     hasPoint ? (
                         <Pressable onPress={onOpenMaps} accessibilityRole="button" style={styles.mapLink}>
-                            <ExternalLink size={14} color={colors.primary}/>
+                            <ExternalLink size={14} color={colors.primary} strokeWidth={1.5}/>
                             <AppText variant="caption" style={styles.linkText}>{t('mobile.missions.openMaps')}</AppText>
                         </Pressable>
                     ) : undefined
                 }
             />
             <View style={styles.mapFrame}>
-                <MapView
+                <SafeMapView
                     style={StyleSheet.absoluteFill}
                     initialRegion={{
                         latitude: mapCenter.latitude,
@@ -81,7 +82,7 @@ export function OperationsMissionMapCard({
                                     radius={zone.radiusMeters}
                                     strokeColor={tone.stroke}
                                     fillColor={tone.fill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             );
                         }
@@ -93,7 +94,7 @@ export function OperationsMissionMapCard({
                                     coordinates={poly}
                                     strokeColor={tone.stroke}
                                     fillColor={tone.fill}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                 />
                             );
                         }
@@ -104,7 +105,7 @@ export function OperationsMissionMapCard({
                             coordinates={corridorPolygon}
                             strokeColor={airspaceMapTone.CORRIDOR.stroke}
                             fillColor={airspaceMapTone.CORRIDOR.fill}
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                         />
                     )}
                     {flightCircle && (
@@ -113,7 +114,7 @@ export function OperationsMissionMapCard({
                             radius={flightCircle.radius}
                             strokeColor={airspaceMapTone.CORRIDOR.stroke}
                             fillColor={airspaceMapTone.CORRIDOR.fill}
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                         />
                     )}
                     {hasPoint && (
@@ -131,7 +132,7 @@ export function OperationsMissionMapCard({
                             pinColor={sarMapTone.uavPin}
                         />
                     )}
-                </MapView>
+                </SafeMapView>
             </View>
             <AppText variant="caption">{t('mobile.ops.map.legend')}</AppText>
         </Card>
@@ -228,14 +229,14 @@ export function OperationsMissionMediaAndTimelineCards({
                     ) : (
                         mediaItems.map(item => (
                             <Pressable key={item.id} onPress={() => onOpenFile(item.media.id)} accessibilityRole="button" style={styles.fileRow}>
-                                <FileText size={18} color={colors.slate}/>
+                                <FileText size={18} color={colors.slate} strokeWidth={1.5}/>
                                 <View style={styles.flex}>
                                     <AppText numberOfLines={1}>{item.media.originalName}</AppText>
                                     <AppText variant="caption">
                                         {roleLabelMap[item.mediaRole] ?? item.mediaRole} · {formatFileSize(item.media.size, formatNumber)}
                                     </AppText>
                                 </View>
-                                <Download size={18} color={colors.primary}/>
+                                <Download size={18} color={colors.primary} strokeWidth={1.5}/>
                             </Pressable>
                         ))
                     )}

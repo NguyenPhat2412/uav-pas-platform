@@ -154,7 +154,7 @@ export function OperationsRehearsalSimulationCard({
 
 const styles = StyleSheet.create({
     code: {
-        fontWeight: '700',
+        fontWeight: '600',
         letterSpacing: 0.5,
     },
     hudGrid: {

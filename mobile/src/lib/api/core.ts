@@ -34,6 +34,8 @@ export interface SessionStore {
     read(): TokenPair | null;
     save(tokens: TokenPair): Promise<void>;
     clear(reason: SessionEndReason): Promise<void>;
+    /** Monotonic counter incremented on save/clear so stale in-flight refreshes cannot resurrect a signed-out session. */
+    getGeneration?: () => number;
 }
 
 export interface ClientText {
@@ -53,6 +55,10 @@ export interface ApiClientOptions {
     /** Backend English constants to the current language, and to stable codes forms can switch on. */
     localize: (message: string | undefined) => string | undefined;
     codeOf: (message: string | undefined) => string | undefined;
+    /** Optional hook fired when an API endpoint answers 403 Forbidden (used to refresh cached permissions). */
+    onForbidden?: (path: string) => void;
+    /** Default request timeout in milliseconds (0 disables). */
+    timeoutMs?: number;
 }
 
 interface ErrorBody {
@@ -64,7 +70,10 @@ interface ErrorBody {
 }
 
 // Sign-in commands answer 401 for wrong credentials; that is not an expired session to refresh.
-const AUTH_COMMAND = /\/auth\/(login|google|register|register-otp|verify-email|verify-2fa|refresh|logout|forgot-password|reset-password|resend-otp)$/;
+const AUTH_COMMAND = /\/auth\/(login|google|apple|register|register-otp|verify-email|verify-2fa|refresh|logout|forgot-password|reset-password|resend-otp)$/;
+const DEFAULT_TIMEOUT_MS = 25_000;
+const REFRESH_TIMEOUT_MS = 15_000;
+const MAX_KYC_UPLOAD_BYTES = 25_000_000;
 const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 /** Pure RFC 4648 Base64 encoder safe for Hermes (no Node Buffer, no spread-argument call stack limit). */
@@ -97,6 +106,21 @@ export function bytesToBase64(bytes: Uint8Array): string {
     return chunks.join('');
 }
 
+/**
+ * Distinguishes real gateway/maintenance outages (502/504, HTML/text 503, or MAINTENANCE_MODE)
+ * from structured JSON 503 feature errors (e.g. PAYMENT_UNAVAILABLE, AI_ROUTER_DISABLED) where
+ * the API server is healthy and reachable.
+ */
+export async function isTransportOutageResponse(response: Response): Promise<boolean> {
+    if (response.status === 502 || response.status === 504) return true;
+    if (response.status !== 503) return false;
+    const contentType = response.headers?.get?.('content-type') ?? '';
+    if (!contentType.includes('application/json') || typeof response.clone !== 'function') return true;
+    const body = await response.clone().json().catch(() => null) as { code?: unknown } | null;
+    const code = typeof body?.code === 'string' ? body.code.trim().toUpperCase() : '';
+    return !code || code === 'MAINTENANCE_MODE' || code === 'SERVICE_UNAVAILABLE';
+}
+
 export function createApiClient(options: ApiClientOptions) {
     const {baseUrl, session} = options;
     const resolveBaseUrl = () => (typeof baseUrl === 'function' ? baseUrl() : baseUrl);
@@ -105,18 +129,36 @@ export function createApiClient(options: ApiClientOptions) {
     const networkError = (path: string, cause: unknown) =>
         new ApiError(0, 'NetworkError', cause instanceof Error ? cause.message : 'Network error', path, 'NETWORK_ERROR');
 
-    async function send(url: string, init: RequestInit, path: string): Promise<Response> {
+    const readGeneration = () => session.getGeneration?.() ?? 0;
+
+    async function send(url: string, init: RequestInit, path: string, timeoutOverride?: number): Promise<Response> {
+        const timeoutMs = timeoutOverride ?? options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+        const canAbort = timeoutMs > 0 && typeof AbortController !== 'undefined';
+        const controller = canAbort ? new AbortController() : null;
+        const callerSignal = init.signal;
+        let timedOut = false;
+        const onCallerAbort = () => controller?.abort();
+        if (controller && callerSignal) {
+            if (callerSignal.aborted) controller.abort();
+            else callerSignal.addEventListener('abort', onCallerAbort, {once: true});
+        }
+        const timer = controller ? setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs) : null;
         try {
-            return await options.fetch(url, {...init, credentials: 'omit'});
+            return await options.fetch(url, {...init, signal: controller ? controller.signal : callerSignal, credentials: 'omit'});
         } catch (error) {
+            if (timedOut) throw networkError(path, new Error('Request timed out'));
             if (error instanceof Error && error.name === 'AbortError') throw error;
             throw networkError(path, error);
+        } finally {
+            if (timer !== null) clearTimeout(timer);
+            if (controller && callerSignal) callerSignal.removeEventListener('abort', onCallerAbort);
         }
     }
 
     /** One refresh at a time: the backend rotates the token, so parallel refreshes would race and lose. */
     function refreshAccess(): Promise<string> {
         if (refreshing) return refreshing;
+        const startGen = readGeneration();
         refreshing = (async () => {
             const current = session.read();
             if (!current) throw new ApiError(401, 'Unauthorized', options.text().sessionExpired, options.refreshPath, 'SESSION_EXPIRED');
@@ -124,13 +166,19 @@ export function createApiClient(options: ApiClientOptions) {
                 method: 'POST',
                 headers: {...options.headers(), 'content-type': 'application/json'},
                 body: JSON.stringify({refreshToken: current.refreshToken}),
-            }, options.refreshPath);
+            }, options.refreshPath, REFRESH_TIMEOUT_MS);
+            if (readGeneration() !== startGen || session.read()?.refreshToken !== current.refreshToken) {
+                throw new ApiError(401, 'Unauthorized', options.text().sessionExpired, options.refreshPath, 'SESSION_EXPIRED');
+            }
             // Rate limited or a server fault says nothing about the session: keep it and let the caller retry.
             if (response.status === 429) throw new ApiError(429, 'Too Many Requests', options.text().tooManyRequests, options.refreshPath, 'RATE_LIMITED');
             if (response.status >= 500) throw new ApiError(response.status, 'Error', options.text().failed(response.status), options.refreshPath);
             const body = response.ok ? await response.json().catch(() => null) as Partial<TokenPair> | null : null;
             if (!body?.accessToken || !body.refreshToken) {
-                await session.clear('expired');
+                if (readGeneration() === startGen) await session.clear('expired');
+                throw new ApiError(401, 'Unauthorized', options.text().sessionExpired, options.refreshPath, 'SESSION_EXPIRED');
+            }
+            if (readGeneration() !== startGen) {
                 throw new ApiError(401, 'Unauthorized', options.text().sessionExpired, options.refreshPath, 'SESSION_EXPIRED');
             }
             await session.save({accessToken: body.accessToken, refreshToken: body.refreshToken});
@@ -171,17 +219,23 @@ export function createApiClient(options: ApiClientOptions) {
         const hasType = Object.keys(headers).some(name => name.toLowerCase() === 'content-type');
         if (isApi && typeof init.body === 'string' && !hasType) headers['content-type'] = 'application/json';
         const tokens = isApi ? session.read() : null;
+        const startGen = isApi ? readGeneration() : 0;
         const withToken = (accessToken: string | undefined) =>
             accessToken ? {...headers, authorization: `Bearer ${accessToken}`} : headers;
+        const timeoutOverride = isApi ? undefined : 0;
 
-        let response = await send(url, {...init, headers: withToken(tokens?.accessToken)}, endpoint);
+        let response = await send(url, {...init, headers: withToken(tokens?.accessToken)}, endpoint, timeoutOverride);
         if (isApi && response.status === 401 && tokens && !AUTH_COMMAND.test(endpoint.split('?')[0])) {
             // Another request may have refreshed while this one was in flight; reuse its token instead of refreshing twice.
             const latest = session.read();
-            const accessToken = latest && latest.accessToken !== tokens.accessToken ? latest.accessToken : await refreshAccess();
-            response = await send(url, {...init, headers: withToken(accessToken)}, endpoint);
-            if (response.status === 401) await session.clear('expired');
+            if (!latest) throw await toError(response, endpoint);
+            const accessToken = latest.accessToken !== tokens.accessToken ? latest.accessToken : await refreshAccess();
+            response = await send(url, {...init, headers: withToken(accessToken)}, endpoint, timeoutOverride);
+            if (response.status === 401 && session.read()?.accessToken === accessToken && (readGeneration() === startGen || latest.accessToken !== tokens.accessToken)) {
+                await session.clear('expired');
+            }
         }
+        if (isApi && response.status === 403) options.onForbidden?.(endpoint);
         if (!response.ok) throw await toError(response, endpoint);
         return response;
     }
@@ -204,6 +258,7 @@ export function createApiClient(options: ApiClientOptions) {
     return {
         request,
         getBytes,
+        refreshAccess,
         get: <T>(endpoint: string, init?: RequestInit) => request<T>(endpoint, {...init, method: 'GET'}),
         post: json('POST'),
         put: json('PUT'),
@@ -234,9 +289,13 @@ export async function uploadProviderDocumentAsset(
         readBlob: (uri: string) => Promise<Blob>;
         post: <T>(path: string, body?: unknown) => Promise<T>;
         uploadBlob: (signedUrl: string, blob: Blob, contentType: string) => Promise<void>;
+        discardUpload?: (mediaId: number) => Promise<void>;
     },
 ): Promise<{mediaId: number}> {
     const blob = await deps.readBlob(asset.uri);
+    if (blob.size < 1 || blob.size > MAX_KYC_UPLOAD_BYTES) {
+        throw new ApiError(400, 'Bad Request', 'FILE_TOO_LARGE', deps.uploadUrlPath, 'FILE_TOO_LARGE');
+    }
     const mime = asset.mimeType || blob.type || 'image/jpeg';
     const signed = await deps.post<{mediaId: number; url: string}>(deps.uploadUrlPath, {
         originalName: asset.fileName,
@@ -244,7 +303,12 @@ export async function uploadProviderDocumentAsset(
         size: blob.size,
         type: mime === 'application/pdf' ? 'DOCUMENT' : 'IMAGE',
     });
-    await deps.uploadBlob(signed.url, blob, mime);
-    await deps.post(deps.confirmUrlPath(signed.mediaId));
+    try {
+        await deps.uploadBlob(signed.url, blob, mime);
+        await deps.post(deps.confirmUrlPath(signed.mediaId));
+    } catch (error) {
+        await deps.discardUpload?.(signed.mediaId).catch(() => undefined);
+        throw error;
+    }
     return {mediaId: signed.mediaId};
 }

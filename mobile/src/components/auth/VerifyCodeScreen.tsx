@@ -30,6 +30,12 @@ export function VerifyCodeScreen() {
     const [cooldown, setCooldown] = useState(params.method === 'EMAIL' ? RESEND_COOLDOWN_SECONDS : 0);
 
     useEffect(() => {
+        if (!params.challengeToken && !params.email) {
+            router.replace('/login');
+        }
+    }, [params.challengeToken, params.email, router]);
+
+    useEffect(() => {
         if (cooldown <= 0) return;
         const timer = setTimeout(() => setCooldown(seconds => seconds - 1), 1000);
         return () => clearTimeout(timer);
@@ -52,6 +58,7 @@ export function VerifyCodeScreen() {
                     // Email verified, and the account also has 2FA: one more code.
                     setParams(step.params);
                     setCode('');
+                    setCooldown(step.params.method === 'EMAIL' ? RESEND_COOLDOWN_SECONDS : 0);
                     return;
                 }
                 await completeAuth(response);
@@ -87,7 +94,7 @@ export function VerifyCodeScreen() {
                 <Button tone="ghost" icon={params.method === 'TOTP' ? KeyRound : RotateCw}
                         label={params.method === 'TOTP' ? t('mobile.auth.useEmailCode')
                             : cooldown > 0 ? t('mobile.auth.resendIn', {seconds: cooldown}) : t('mobile.auth.resend')}
-                        disabled={cooldown > 0} loading={resend.isPending} onPress={resendCode}/>
+                        disabled={params.method === 'EMAIL' && cooldown > 0} loading={resend.isPending} onPress={resendCode}/>
                 <Button tone="ghost" label={t('customerAuth.backToLogin')} onPress={() => router.replace('/login')}/>
             </View>
         </AuthLayout>

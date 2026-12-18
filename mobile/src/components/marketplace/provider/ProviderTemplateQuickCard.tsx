@@ -3,6 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import {Layers, Send, Tag} from 'lucide-react-native';
 import {Button, TextField} from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
+import {ProvinceSelectField} from '@/components/ui/ProvinceSelectField';
 import {useServices} from '@/hooks/useCustomerMissions';
 import {type CreateListingFromTemplateInput} from '@/hooks/useProviderStudio';
 import {useI18n} from '@/providers/I18nContext';
@@ -55,12 +56,17 @@ export function ProviderTemplateQuickCard({
             toast.show(t('mobile.provider.saveError'), 'error');
             return;
         }
+        const parsedPrice = Math.round(Number(basePriceVnd));
+        if (!Number.isFinite(parsedPrice) || parsedPrice < 10_000) {
+            toast.show(t('mobile.sync.listingPriceMinError'), 'error');
+            return;
+        }
         onSubmit({
             serviceOfferingId: parsedId,
             province: province.trim() || defaultProvince,
             serviceRadiusKm: defaultRadiusKm,
             pricingModel,
-            basePriceVnd: Math.max(100_000, Number(basePriceVnd) || 2_500_000),
+            basePriceVnd: parsedPrice,
             submitForReview: true,
         });
     };
@@ -95,11 +101,11 @@ export function ProviderTemplateQuickCard({
                     />
                 </View>
                 <View style={styles.flex}>
-                    <TextField
+                    <ProvinceSelectField
                         label={t('mobile.overnight.projectProvinceLabel')}
                         optional
                         value={province}
-                        onChangeText={setProvince}
+                        onChange={setProvince}
                     />
                 </View>
             </View>

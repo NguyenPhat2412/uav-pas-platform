@@ -54,8 +54,8 @@ export function AdminQuickActionsScreen() {
     const {user: currentUser, can} = useAuth();
     const toast = useToast();
 
-    const canMarketplace = can('MARKETPLACE_MODERATE') || can('PAYOUT_APPROVE') || can('USER_MANAGE');
-    const canSettings = can('SETTINGS_UPDATE') || can('SETTINGS_VIEW') || can('USER_MANAGE');
+    const canMarketplace = can('MARKETPLACE_MODERATE') || can('PAYOUT_MANAGE');
+    const canSettings = can('USER_MANAGE');
     const canUsers = can('USER_VIEW') || can('USER_MANAGE');
     const canAirspace = can('USER_MANAGE');
     const canBilling = can('USER_MANAGE');
@@ -204,6 +204,10 @@ export function AdminQuickActionsScreen() {
                                             label={isLocked ? t('mobile.adminQuick.users.unlock') : t('mobile.adminQuick.users.lock')}
                                             icon={isLocked ? Unlock : Lock}
                                             tone={isLocked ? 'secondary' : 'danger'}
+                                            loading={
+                                                (mutations.lockUser.isPending && mutations.lockUser.variables === account.id) ||
+                                                (mutations.unlockUser.isPending && mutations.unlockUser.variables === account.id)
+                                            }
                                             onPress={() => confirmLockToggle(account)}
                                         />
                                     )}

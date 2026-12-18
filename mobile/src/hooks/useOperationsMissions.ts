@@ -169,6 +169,12 @@ export function useOperationsMissionActions() {
             onSuccess: (_d, {id}) => refresh(id),
             retry: false,
         }),
+        cancel: useMutation({
+            mutationFn: ({id, reason}: { id: number; reason?: string }) =>
+                operationsMissionService.cancel(id, reason),
+            onSuccess: (_d, {id}) => refresh(id),
+            retry: false,
+        }),
         ready: useMutation({
             mutationFn: (id: number) => operationsMissionService.ready(id),
             onSuccess: (_d, id) => refresh(id),

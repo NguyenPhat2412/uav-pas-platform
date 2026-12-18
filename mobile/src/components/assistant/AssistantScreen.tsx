@@ -1,10 +1,11 @@
 import React, {useRef, useState} from 'react';
 import {ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View} from 'react-native';
-import {Stack} from 'expo-router';
+import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {AlertCircle, ArrowUp, Check, CheckCheck, Clock, Trash2} from 'lucide-react-native';
-import {AppText, ChipGroup, LoadingState, ScaledText} from '@/components/ui';
+import {AlertCircle, ArrowUp, Check, CheckCheck, Clock, MessageCircle, Trash2} from 'lucide-react-native';
+import {AppText, Button, ChipGroup, ErrorState, LoadingState, ScaledText} from '@/components/ui';
 import {AssistantMascot} from '@/components/assistant/AssistantMascot';
+import {MobilePlanUpgradeGate} from '@/components/billing/MobilePlanUpgradeGate';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {useAssistantChat, useAssistantInfo} from '@/hooks/useAssistant';
 import {useAssistantThread} from '@/providers/AssistantContext';
@@ -33,6 +34,7 @@ function Bubble({
     hasAssistantReply: boolean;
     onRetry?: () => void;
 }) {
+    const {t} = useI18n();
     const mine = item.role === 'user';
     return (
         <View style={[styles.turnWrap, mine && styles.turnWrapMine]}>
@@ -44,27 +46,27 @@ function Bubble({
             </View>
             {mine && item.status === 'sending' ? (
                 <View style={styles.statusRow}>
-                    <Clock size={12} color={colors.muted}/>
-                    <ScaledText style={styles.statusMuted}>Đang gửi</ScaledText>
+                    <Clock size={12} color={colors.muted} strokeWidth={1.5}/>
+                    <ScaledText style={styles.statusMuted}>{t('mobile.sync.assistantSending')}</ScaledText>
                 </View>
             ) : null}
             {mine && item.status === 'failed' ? (
                 <Pressable onPress={onRetry} accessibilityRole="button" style={({pressed}) => [styles.failedBtn, pressed && styles.pressed]}>
-                    <AlertCircle size={12} color={colors.danger}/>
-                    <ScaledText style={styles.failedText}>Không gửi được · Thử lại</ScaledText>
+                    <AlertCircle size={12} color={colors.danger} strokeWidth={1.5}/>
+                    <ScaledText style={styles.failedText}>{t('mobile.sync.assistantFailedRetry')}</ScaledText>
                 </Pressable>
             ) : null}
             {isLastSettledMine ? (
                 hasAssistantReply ? (
                     <View style={styles.statusRow}>
                         <View style={styles.aiBadge}><ScaledText style={styles.aiBadgeText}>AI</ScaledText></View>
-                        <CheckCheck size={13} color={colors.primary}/>
-                        <ScaledText style={styles.statusSeen}>Đã xem</ScaledText>
+                        <CheckCheck size={13} color={colors.primary} strokeWidth={1.5}/>
+                        <ScaledText style={styles.statusSeen}>{t('mobile.sync.assistantSeen')}</ScaledText>
                     </View>
                 ) : (
                     <View style={styles.statusRow}>
-                        <Check size={12} color={colors.muted}/>
-                        <ScaledText style={styles.statusMuted}>Đã gửi</ScaledText>
+                        <Check size={12} color={colors.muted} strokeWidth={1.5}/>
+                        <ScaledText style={styles.statusMuted}>{t('mobile.sync.assistantSent')}</ScaledText>
                     </View>
                 )
             ) : null}
@@ -73,22 +75,36 @@ function Bubble({
 }
 
 /** The chat sheet: starter questions, the thread, answer mode and the composer above the keyboard. */
-export function AssistantScreen() {
+export function AssistantScreen({portal = 'CUSTOMER'}: { portal?: 'CUSTOMER' | 'OPERATIONS' } = {}) {
     const {t} = useI18n();
-    const {user} = useAuth();
+    const {user, can} = useAuth();
+    const isOperationsStaff =
+        portal === 'OPERATIONS' ||
+        user?.role === 'ROLE_ADMIN' ||
+        user?.role === 'ROLE_OPERATOR' ||
+        user?.role === 'ROLE_COMMANDER';
+    const router = useRouter();
     const insets = useSafeAreaInsets();
     const info = useAssistantInfo();
     const chat = useAssistantChat();
     const thread = useAssistantThread();
     const [draft, setDraft] = useState('');
     const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+    const clearEpochRef = useRef(0);
     const modes = info.data?.modes ?? [];
     const mode = thread.mode ?? modes[0]?.mode ?? 1;
 
+    const handleClear = () => {
+        clearEpochRef.current += 1;
+        thread.clear();
+    };
+
     const dispatchTurn = (clientKey: string, nextMessages: ChatMessage[]) => {
+        const epoch = clearEpochRef.current;
         const cleanHistory = nextMessages.filter(m => m.status !== 'failed');
-        chat.mutate({mode, messages: cleanHistory, conversationId: thread.conversationId}, {
+        chat.mutate({mode, messages: cleanHistory, conversationId: thread.conversationId, portal}, {
             onSuccess: reply => {
+                if (clearEpochRef.current !== epoch) return;
                 thread.setConversationId(reply.conversationId);
                 thread.setMessages(items => [
                     ...items.map(m => (m.clientKey === clientKey ? {...m, status: 'seen' as const} : m)),
@@ -96,6 +112,7 @@ export function AssistantScreen() {
                 ]);
             },
             onError: () => {
+                if (clearEpochRef.current !== epoch) return;
                 thread.setMessages(items =>
                     items.map(m => (m.clientKey === clientKey ? {...m, status: 'failed' as const} : m)),
                 );
@@ -140,29 +157,44 @@ export function AssistantScreen() {
     const header = (
         <Stack.Screen options={{
             title: t('admin.assistant.title'),
-            headerRight: thread.messages.length ? () => (
-                <Pressable onPress={thread.clear} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('admin.assistant.clear')}>
-                    <Trash2 size={20} color={colors.primary}/>
+            headerRight: thread.messages.length ? ({tintColor}) => (
+                <Pressable onPress={handleClear} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('admin.assistant.clear')}>
+                    <Trash2 size={20} color={tintColor ?? colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : undefined,
         }}/>
     );
 
     if (info.isPending) return <View style={styles.screen}>{header}<LoadingState label={t('admin.assistant.loading')}/></View>;
-    if (!info.data?.enabled) {
+    if (info.isError) {
         return (
             <View style={[styles.screen, styles.center]}>
                 {header}
-                <AssistantMascot size={88}/>
-                <AppText variant="title">{t('admin.assistant.offTitle')}</AppText>
+                <ErrorState message={t('admin.assistant.offBodyUser')} retryLabel={t('common.retry')} onRetry={() => void info.refetch()}/>
+            </View>
+        );
+    }
+    if (!info.data?.enabled) {
+        const canOpenSupport = portal !== 'OPERATIONS' || can('SUPPORT_MANAGE');
+        return (
+            <View style={[styles.screen, styles.center]}>
+                {header}
+                <AssistantMascot size={84}/>
+                <AppText variant="title" style={styles.centerText}>{t('admin.assistant.offTitle')}</AppText>
                 <AppText variant="small" style={styles.centerText}>{t('admin.assistant.offBodyUser')}</AppText>
+                {canOpenSupport ? (
+                    <Button
+                        icon={MessageCircle}
+                        label={t('mobile.shop.liveCoordinatorTitle')}
+                        onPress={() => router.replace(portal === 'OPERATIONS' ? '/operations/support' : '/customer/support')}
+                    />
+                ) : null}
             </View>
         );
     }
 
-    return (
-        <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
-            {header}
+    const body = (
+        <>
             <AppBackground/>
             <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" directionalLockEnabled alwaysBounceHorizontal={false} showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled"
@@ -211,10 +243,21 @@ export function AssistantScreen() {
                     <Pressable onPress={() => ask(draft)} disabled={!draft.trim() || chat.isPending} accessibilityRole="button"
                                accessibilityLabel={t('admin.assistant.send')}
                                style={[styles.send, (!draft.trim() || chat.isPending) && styles.sendDisabled]}>
-                        <ArrowUp size={20} color={colors.white}/>
+                        <ArrowUp size={20} color={colors.white} strokeWidth={1.5}/>
                     </Pressable>
                 </View>
             </View>
+        </>
+    );
+
+    return (
+        <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
+            {header}
+            {isOperationsStaff ? body : (
+                <MobilePlanUpgradeGate requiredPlan="PRO" featureKey="featureAssistant" requiresSarAi>
+                    {body}
+                </MobilePlanUpgradeGate>
+            )}
         </KeyboardAvoidingView>
     );
 }
@@ -225,7 +268,7 @@ const styles = StyleSheet.create({
     centerText: {textAlign: 'center'},
     thread: {padding: spacing.lg, gap: spacing.md, flexGrow: 1},
     hello: {alignItems: 'center', gap: spacing.sm, paddingTop: spacing.lg},
-    faqTitle: {alignSelf: 'flex-start', marginTop: spacing.lg, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5},
+    faqTitle: {alignSelf: 'flex-start', marginTop: spacing.lg, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5},
     faq: {
         alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: radius.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
         borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
@@ -249,12 +292,12 @@ const styles = StyleSheet.create({
         width: 15, height: 15, borderRadius: 8, backgroundColor: colors.slateDark,
         borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
     },
-    aiBadgeText: {fontSize: 7, fontWeight: '800', color: colors.white},
+    aiBadgeText: {fontSize: 7, fontWeight: '600', color: colors.white},
     failedBtn: {
         flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
         paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.control, backgroundColor: colors.dangerLight,
     },
-    failedText: {fontSize: font.caption - 1, fontWeight: '700', color: colors.danger},
+    failedText: {fontSize: font.caption - 1, fontWeight: '600', color: colors.danger},
     composer: {
         gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, backgroundColor: colors.surface,
         borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border,

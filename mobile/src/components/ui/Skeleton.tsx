@@ -50,6 +50,26 @@ export function SkeletonList({rows = 3, label}: { rows?: number; label?: string 
     );
 }
 
+/** Placeholder shaped like the 2-column marketplace listing grid for zero layout shift. */
+export function ListingGridSkeleton({count = 4, label}: { count?: number; label?: string }) {
+    const opacity = usePulse();
+    return (
+        <View style={styles.grid} accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityLiveRegion="polite">
+            {Array.from({length: count}, (_, index) => (
+                <Animated.View key={index} style={[styles.gridCard, {opacity}]}>
+                    <View style={[styles.block, styles.gridThumb]}/>
+                    <View style={styles.gridBody}>
+                        <View style={[styles.block, styles.gridTitle]}/>
+                        <View style={[styles.block, styles.gridTitleShort]}/>
+                        <View style={[styles.block, styles.gridPrice]}/>
+                        <View style={[styles.block, styles.gridMeta]}/>
+                    </View>
+                </Animated.View>
+            ))}
+        </View>
+    );
+}
+
 const styles = StyleSheet.create({
     block: {backgroundColor: colors.slateLight, borderRadius: 6},
     list: {gap: spacing.md, paddingVertical: spacing.sm},
@@ -60,4 +80,19 @@ const styles = StyleSheet.create({
     title: {width: '60%', height: 14},
     subtitle: {width: '40%', height: 12},
     body: {width: '90%', height: 12},
+    grid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
+    gridCard: {
+        width: '48.5%',
+        backgroundColor: colors.surface,
+        borderRadius: radius.card,
+        overflow: 'hidden',
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.border,
+    },
+    gridThumb: {width: '100%', aspectRatio: 4 / 3, borderRadius: 0},
+    gridBody: {padding: spacing.sm, gap: spacing.xs6},
+    gridTitle: {width: '92%', height: 13},
+    gridTitleShort: {width: '64%', height: 13},
+    gridPrice: {width: '54%', height: 15, marginTop: spacing.xxs},
+    gridMeta: {width: '72%', height: 11},
 });

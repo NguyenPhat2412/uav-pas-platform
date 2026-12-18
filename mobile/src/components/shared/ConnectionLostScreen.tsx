@@ -34,7 +34,7 @@ function LostTelemetryGraphic() {
                     d="M 60 72 C 90 54, 108 56, 124 64"
                     fill="none"
                     stroke={colors.slate}
-                    strokeWidth={2}
+                    strokeWidth={1.5}
                     strokeDasharray="4 6"
                     strokeLinecap="round"
                 />
@@ -42,7 +42,7 @@ function LostTelemetryGraphic() {
                     d="M 156 64 C 174 56, 192 54, 214 60"
                     fill="none"
                     stroke={colors.border}
-                    strokeWidth={2}
+                    strokeWidth={1.5}
                     strokeDasharray="4 6"
                     strokeLinecap="round"
                 />
@@ -54,11 +54,11 @@ function LostTelemetryGraphic() {
                     r={16}
                     fill={colors.surface}
                     stroke={colors.primary}
-                    strokeWidth={2}
+                    strokeWidth={1.5}
                     strokeDasharray="4 3"
                 />
-                <Line x1={134} y1={60} x2={146} y2={72} stroke={colors.primary} strokeWidth={2.4} strokeLinecap="round"/>
-                <Line x1={146} y1={60} x2={134} y2={72} stroke={colors.primary} strokeWidth={2.4} strokeLinecap="round"/>
+                <Line x1={134} y1={60} x2={146} y2={72} stroke={colors.primary} strokeWidth={1.5} strokeLinecap="round"/>
+                <Line x1={146} y1={60} x2={134} y2={72} stroke={colors.primary} strokeWidth={1.5} strokeLinecap="round"/>
 
                 {/* Hovering UAV PAS quadcopter (right) */}
                 <G transform="translate(226, 62) rotate(-4)">
@@ -70,8 +70,8 @@ function LostTelemetryGraphic() {
                     <Rect x={-15} y={-9} width={30} height={19} rx={6} fill={colors.slateDark}/>
                     <Circle cx={0} cy={0} r={4.2} fill={colors.surface}/>
                     <Circle cx={0} cy={0} r={2} fill={colors.primary}/>
-                    <Line x1={-9} y1={10} x2={-13} y2={20} stroke={colors.slate} strokeWidth={2.5} strokeLinecap="round"/>
-                    <Line x1={9} y1={10} x2={13} y2={20} stroke={colors.slate} strokeWidth={2.5} strokeLinecap="round"/>
+                    <Line x1={-9} y1={10} x2={-13} y2={20} stroke={colors.slate} strokeWidth={1.5} strokeLinecap="round"/>
+                    <Line x1={9} y1={10} x2={13} y2={20} stroke={colors.slate} strokeWidth={1.5} strokeLinecap="round"/>
                 </G>
             </Svg>
         </View>
@@ -154,7 +154,7 @@ export function ConnectionLostScreen({
                             </View>
                             <View style={styles.checkRow}>
                                 <View style={styles.checkIcon}>
-                                    <ShieldCheck size={15} color={colors.primary}/>
+                                    <ShieldCheck size={15} color={colors.primary} strokeWidth={1.5}/>
                                 </View>
                                 <AppText variant="small" style={styles.flex}>
                                     {t('mobile.status.sessionProtected')}
@@ -162,7 +162,7 @@ export function ConnectionLostScreen({
                             </View>
                             <View style={styles.checkRow}>
                                 <View style={styles.checkIcon}>
-                                    <RefreshCw size={15} color={colors.primary}/>
+                                    <RefreshCw size={15} color={colors.primary} strokeWidth={1.5}/>
                                 </View>
                                 <AppText variant="small" style={styles.flex}>
                                     {t('mobile.status.autoSync')}

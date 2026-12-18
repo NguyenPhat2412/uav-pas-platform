@@ -3,6 +3,7 @@ import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Save} from 'lucide-react-native';
 import {ProjectZoneMapField} from '@/components/project/ProjectZoneMapField';
 import {Button, Card, ErrorState, KeyboardAnchor, LoadingState, Screen, TextField} from '@/components/ui';
+import {ProvinceSelectField} from '@/components/ui/ProvinceSelectField';
 import {useProjectDetail, useProjectMutations} from '@/hooks/useProjects';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
@@ -64,12 +65,11 @@ function ProjectFormBody({project}: { project?: CustomerProject }) {
                     onChangeText={setName}
                     maxLength={160}
                 />
-                <TextField
+                <ProvinceSelectField
                     label={t('mobile.overnight.projectProvinceLabel')}
                     required
                     value={province}
-                    onChangeText={setProvince}
-                    maxLength={100}
+                    onChange={setProvince}
                 />
                 <TextField
                     label={t('mobile.overnight.projectNoteLabel')}
@@ -108,9 +108,23 @@ export function ProjectCreateScreen() {
 
 export function ProjectEditScreen() {
     const {t} = useI18n();
+    const router = useRouter();
     const {id} = useLocalSearchParams<{ id: string }>();
-    const detail = useProjectDetail(Number(id));
+    const projectId = Number(id);
+    const validId = Number.isSafeInteger(projectId) && projectId > 0;
+    const detail = useProjectDetail(validId ? projectId : 0);
 
+    if (!validId) {
+        return (
+            <Screen>
+                <ErrorState
+                    message={t('mobile.sync.invalidLinkError')}
+                    retryLabel={t('mobile.sync.goBackBtn')}
+                    onRetry={() => router.back()}
+                />
+            </Screen>
+        );
+    }
     if (detail.isPending) {
         return (
             <Screen>

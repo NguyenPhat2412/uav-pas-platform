@@ -7,10 +7,10 @@ import {MobileSupportContactCard} from '@/components/support/MobileSupportContac
 import {SupportFaqCard} from '@/components/support/SupportFaqCard';
 import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatusRow';
 import {
-    AppText, Badge, Button, Card, ChipGroup, FieldLabel, LoadingState, ScaledText, Screen, SectionTitle, TextField,
+    AppText, Badge, Button, Card, ChipGroup, ErrorState, FieldLabel, LoadingState, ScaledText, Screen, SectionTitle, TextField,
 } from '@/components/ui';
-import {BrandGradientBox} from '@/components/ui/BrandGradientBox';
 import {signInErrorText} from '@/forms/sign-in-flow';
+import {useAssistantInfo} from '@/hooks/useAssistant';
 import {usePublicSupportSession} from '@/hooks/usePublicSupportMobile';
 import {useSupportOutboxMobile} from '@/hooks/useSupportOutboxMobile';
 import {useAuth} from '@/providers/AuthContext';
@@ -20,12 +20,12 @@ import type {SupportChatMessage, SupportThreadStatus, SupportTopic} from '@/shar
 import {mergeMessagesWithOutbox, resolveSupportMessageReceipt, type ResolvedMessageReceipt} from '@/shared/utils/message-status';
 import {formatSupportTime, formatSupportTopic, SUPPORT_TOPIC_OPTIONS} from '@/shared/utils/support-format';
 import {cleanEntityName} from '@/utils/clean-text';
-import {cardShadow, colors, font, radius, spacing} from '@/styles/tokens';
+import {colors, font, iconStroke, radius, spacing} from '@/styles/tokens';
 
 const TOPIC_CHIPS = SUPPORT_TOPIC_OPTIONS.map(option => ({value: option.value, label: option.label}));
 
 function resolveStatusTone(status: SupportThreadStatus, t: (key: string) => string) {
-    if (status === 'IN_PROGRESS') return {label: t('mobile.support.statusInProgress'), background: colors.warningLight, color: colors.warning};
+    if (status === 'IN_PROGRESS') return {label: t('mobile.support.statusInProgress'), background: colors.primaryLight, color: colors.primary};
     if (status === 'RESOLVED') return {label: t('mobile.support.statusResolved'), background: colors.slateLight, color: colors.slateDark};
     return {label: t('mobile.support.statusOpen'), background: colors.primaryLight, color: colors.primary};
 }
@@ -61,8 +61,10 @@ export function PublicSupportSheetScreen() {
     const isActiveRoute = pathname === '/customer/support' || pathname === '/support';
     const {
         hydrated, visitorToken, session, wsConnected, adminTyping, notifyVisitorTyping,
-        isLoading, refetch, startThread, sendMessage, resetSession,
+        isLoading, isError, error, refetch, startThread, sendMessage, resetSession,
     } = usePublicSupportSession(isActiveRoute);
+    const assistantInfo = useAssistantInfo();
+    const showAiEntry = isCustomerSupport && status === 'signed-in' && Boolean(assistantInfo.data?.enabled);
 
     const [refreshing, setRefreshing] = useState(false);
     const [topic, setTopic] = useState<SupportTopic>('GENERAL_SUPPORT');
@@ -77,6 +79,7 @@ export function PublicSupportSheetScreen() {
 
     const fullName = fullNameInput ?? cleanEntityName(user?.fullName || user?.username || '');
     const contactInfo = contactInput ?? (user?.email || user?.phoneNumber || '');
+    const effectiveShowContactFields = showContactFields || !fullName.trim() || !contactInfo.trim();
 
     const handleStartInquiry = () => {
         if (!fullName.trim() || !contactInfo.trim() || !message.trim()) {
@@ -149,35 +152,34 @@ export function PublicSupportSheetScreen() {
 
     return (
         <Screen onRefresh={() => void handleRefresh()} refreshing={refreshing} contentStyle={styles.scrollClearance}>
-            {isCustomerSupport && (
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('mobile.shop.aiSupportOpenBtn')}
-                    onPress={() => router.push(status === 'signed-in' ? '/customer/assistant' : '/login')}
-                    style={({pressed}) => [pressed && styles.pressed]}>
-                    <BrandGradientBox variant="brand" style={styles.aiCompact}>
-                        <View style={styles.aiMascotBox}>
-                            <AssistantMascot size={26}/>
-                        </View>
-                        <View style={styles.flex}>
-                            <AppText variant="title" style={styles.aiTitle} numberOfLines={1}>
-                                {t('mobile.shop.aiSupportCardTitle')}
-                            </AppText>
-                            <AppText variant="caption" style={styles.aiDesc} numberOfLines={1}>
-                                {t('mobile.shop.aiSupportOpenBtn')}
-                            </AppText>
-                        </View>
-                        <ChevronRight size={20} color={colors.white}/>
-                    </BrandGradientBox>
-                </Pressable>
+            {showAiEntry && (
+                <Card
+                    style={styles.aiCompact}
+                    onPress={() => router.push('/customer/assistant')}
+                    accessibilityLabel={t('mobile.shop.aiSupportOpenBtn')}>
+                    <View style={styles.aiMascotBox}>
+                        <AssistantMascot size={24}/>
+                    </View>
+                    <View style={styles.flex}>
+                        <AppText variant="title" style={styles.aiTitle} numberOfLines={1}>
+                            {t('mobile.shop.aiSupportCardTitle')}
+                        </AppText>
+                        <AppText variant="caption" style={styles.aiDesc} numberOfLines={1}>
+                            {t('mobile.shop.aiSupportOpenBtn')}
+                        </AppText>
+                    </View>
+                    <ChevronRight size={17} color={colors.muted} strokeWidth={iconStroke}/>
+                </Card>
             )}
-
-            <SupportFaqCard/>
-
-            <MobileSupportContactCard/>
 
             {!hydrated || (Boolean(visitorToken) && isLoading && !session) ? (
                 <LoadingState/>
+            ) : Boolean(visitorToken) && isError && !session ? (
+                <ErrorState
+                    message={signInErrorText(error, t)}
+                    retryLabel={t('common.retry')}
+                    onRetry={() => void refetch()}
+                />
             ) : !session ? (
                 <Card>
                     <SectionTitle title={t('mobile.support.startChatTitle')}/>
@@ -199,7 +201,7 @@ export function PublicSupportSheetScreen() {
                         </Pressable>
                     ) : null}
 
-                    {showContactFields ? (
+                    {effectiveShowContactFields ? (
                         <>
                             <TextField label={t('mobile.support.fullNameLabel')} required placeholder={t('mobile.support.fullNamePlaceholder')}
                                        value={fullName} onChangeText={setFullNameInput} returnKeyType="next"/>
@@ -257,6 +259,10 @@ export function PublicSupportSheetScreen() {
                     </Card>
                 </>
             )}
+
+            <SupportFaqCard/>
+
+            <MobileSupportContactCard/>
         </Screen>
     );
 }
@@ -264,10 +270,10 @@ export function PublicSupportSheetScreen() {
 const styles = StyleSheet.create({
     flex: {flex: 1},
     scrollClearance: {paddingBottom: spacing.xxl},
-    aiCompact: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.card, padding: spacing.md, ...cardShadow},
-    aiMascotBox: {width: 42, height: 42, borderRadius: radius.control, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center'},
-    aiTitle: {color: colors.white, fontWeight: '700', fontSize: 15},
-    aiDesc: {color: colors.headerSubWhite, marginTop: 1},
+    aiCompact: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md},
+    aiMascotBox: {width: 38, height: 38, borderRadius: radius.control, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center'},
+    aiTitle: {color: colors.text, fontWeight: '600', fontSize: font.body},
+    aiDesc: {color: colors.muted, marginTop: 1},
     senderSummary: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: radius.control, backgroundColor: colors.slateLight},
     topicSection: {gap: spacing.xs},
     errorText: {color: colors.danger},

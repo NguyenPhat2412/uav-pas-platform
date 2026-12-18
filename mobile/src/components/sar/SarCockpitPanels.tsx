@@ -65,7 +65,7 @@ export function SarMissionHeaderCard({
             </View>
 
             <View style={styles.metaRow}>
-                <Crosshair size={16} color={colors.primary}/>
+                <Crosshair size={16} color={colors.primary} strokeWidth={1.5}/>
                 <AppText variant="small" style={styles.flex}>
                     {t('mobile.ops.sar.lkpLabel')}:{' '}
                     {hasLkp ? `${mission.lkpLatitude.toFixed(5)}, ${mission.lkpLongitude.toFixed(5)}` : '—'}
@@ -75,7 +75,7 @@ export function SarMissionHeaderCard({
 
             {mission.emergencyContact ? (
                 <View style={styles.metaRow}>
-                    <Phone size={16} color={colors.muted}/>
+                    <Phone size={16} color={colors.muted} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.flex}>{mission.emergencyContact}</AppText>
                 </View>
             ) : null}
@@ -131,7 +131,7 @@ export function SarTelemetryHudCard({
 
             {latestTask && (
                 <View style={styles.aiSummary}>
-                    <Sparkles size={16} color={colors.primary}/>
+                    <Sparkles size={16} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="caption" style={styles.flex}>
                         {t('mobile.ops.sar.aiNodeLine', {
                             node: latestTask.processingNode,
@@ -170,7 +170,7 @@ export function FindingRow({
             style={[styles.detectionCard, selected && styles.detectionSelected]}>
             <View style={styles.rowBetween}>
                 <AppText variant="title">
-                    {detection.label} · {Math.round(detection.confidence * 100)}%
+                    {detection.label} · {Number.isFinite(detection.confidence) ? Math.round(detection.confidence * 100) : 0}%
                 </AppText>
                 <Badge
                     label={detection.verified ? t('mobile.ops.sar.verifiedBadge') : t('mobile.ops.sar.pendingBadge')}
@@ -269,7 +269,7 @@ export function SarDetectionsCard({
 const styles = StyleSheet.create({
     flex: {flex: 1},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     pills: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     hudGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md},

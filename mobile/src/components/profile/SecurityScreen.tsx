@@ -32,6 +32,14 @@ export function SecurityScreen() {
     const submit = () => {
         setErrors({});
         setMessage(null);
+        if (draft.newPassword.length < 8) {
+            setErrors({newPassword: t('mobile.sync.passwordMinLengthError')});
+            return;
+        }
+        if (draft.newPassword !== draft.confirmPassword) {
+            setErrors({confirmPassword: t('mobile.sync.passwordMismatchError')});
+            return;
+        }
         changePassword.mutate(toPasswordChangePayload(draft), {
             onSuccess: () => {
                 // The backend signs every device out after a password change; leave cleanly instead of failing later.
@@ -47,7 +55,7 @@ export function SecurityScreen() {
     };
 
     const status = twoFactor.data;
-    const showDeletion = deletionPolicy.data?.enabled !== false;
+    const showDeletion = deletionPolicy.data?.enabled === true;
 
     return (
         <Screen>

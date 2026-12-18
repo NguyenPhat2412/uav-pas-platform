@@ -40,7 +40,7 @@ describe('useAssistant hooks', () => {
         expect(signedOut.result.current.fetchStatus).toBe('idle');
     });
 
-    test('useAssistantChat sends mode, messages, and conversationId', async () => {
+    test('useAssistantChat sends mode, messages, conversationId, and portal', async () => {
         const reply = {reply: 'All systems nominal', conversationId: 99} as unknown as AssistantReply;
         vi.mocked(assistantService.chat).mockResolvedValue(reply);
 
@@ -52,6 +52,14 @@ describe('useAssistant hooks', () => {
         });
 
         expect(response).toEqual(reply);
-        expect(assistantService.chat).toHaveBeenCalledWith(1, [{role: 'user', content: 'Check weather'}], null);
+        expect(assistantService.chat).toHaveBeenCalledWith(1, [{role: 'user', content: 'Check weather'}], null, 'CUSTOMER');
+
+        await result.current.mutateAsync({
+            mode: 2,
+            messages: [{role: 'user', content: 'Check fleet'}],
+            conversationId: 99,
+            portal: 'OPERATIONS',
+        });
+        expect(assistantService.chat).toHaveBeenLastCalledWith(2, [{role: 'user', content: 'Check fleet'}], 99, 'OPERATIONS');
     });
 });

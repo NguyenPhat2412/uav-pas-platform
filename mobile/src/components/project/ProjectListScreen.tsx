@@ -45,6 +45,7 @@ export function ProjectListScreen() {
     const router = useRouter();
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<ProjectFilter>('ALL');
+    const [pullRefreshing, setPullRefreshing] = useState(false);
     const query = useProjectList(search);
     const {refetch: refetchProjects} = query;
     const listingsQuery = usePublicListings({sortBy: 'featured', size: 4});
@@ -90,10 +91,10 @@ export function ProjectListScreen() {
     return (
         <Screen
             onRefresh={() => {
-                void query.refetch();
-                void listingsQuery.refetch();
+                setPullRefreshing(true);
+                void Promise.allSettled([query.refetch(), listingsQuery.refetch()]).finally(() => setPullRefreshing(false));
             }}
-            refreshing={query.isRefetching}>
+            refreshing={pullRefreshing}>
             <Stack.Screen
                 options={{
                     headerRight: () => (
@@ -106,28 +107,25 @@ export function ProjectListScreen() {
                 }}
             />
 
-            <View style={styles.statsRow}>
-                <Card style={styles.statTile}>
-                    <ScaledText style={styles.statVal}>{totals.count}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsTotal')}</AppText>
-                </Card>
-                <Card style={styles.statTile}>
-                    <ScaledText style={[styles.statVal, styles.statPrimary]}>{totals.subs}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsActive')}</AppText>
-                </Card>
-                <Card style={styles.statTile}>
-                    <ScaledText style={styles.statVal}>{totals.orders}</ScaledText>
-                    <AppText variant="caption" numberOfLines={1}>{t('mobile.shop.projectStatsOrders')}</AppText>
-                </Card>
+            <View style={styles.summaryStrip}>
+                <ScaledText style={styles.summaryText} numberOfLines={1}>
+                    <ScaledText style={styles.summaryStrong}>{totals.count}</ScaledText> {t('mobile.shop.projectStatsTotal').toLowerCase()}
+                    {' · '}
+                    <ScaledText style={styles.summaryPrimary}>{totals.subs}</ScaledText> {t('mobile.shop.projectStatsActive').toLowerCase()}
+                    {' · '}
+                    <ScaledText style={styles.summaryStrong}>{totals.orders}</ScaledText> {t('mobile.shop.projectStatsOrders').toLowerCase()}
+                </ScaledText>
             </View>
 
             <View style={styles.controls}>
-                <TextField
-                    placeholder={t('mobile.overnight.projectNamePlaceholder')}
-                    value={search}
-                    onChangeText={setSearch}
-                    clearButtonMode="while-editing"
-                />
+                {projects.length >= 4 || search.length > 0 ? (
+                    <TextField
+                        placeholder={t('common.search')}
+                        value={search}
+                        onChangeText={setSearch}
+                        clearButtonMode="while-editing"
+                    />
+                ) : null}
                 <ChipGroup<ProjectFilter>
                     value={filter}
                     onChange={setFilter}
@@ -181,7 +179,7 @@ export function ProjectListScreen() {
                                     <Image source={cover} style={styles.thumb} resizeMode="cover" accessibilityLabel={cleanName}/>
                                     {project.areaGeoJson ? (
                                         <View style={styles.zoneDot}>
-                                            <Radar size={10} color={colors.white}/>
+                                            <Radar size={10} color={colors.white} strokeWidth={1.5}/>
                                         </View>
                                     ) : null}
                                 </View>
@@ -190,10 +188,10 @@ export function ProjectListScreen() {
                                         <AppText variant="title" numberOfLines={2} style={styles.title}>
                                             {cleanName}
                                         </AppText>
-                                        <ChevronRight size={17} color={colors.muted}/>
+                                        <ChevronRight size={17} color={colors.muted} strokeWidth={1.5}/>
                                     </View>
                                     <View style={styles.metaRow}>
-                                        <MapPin size={12} color={colors.muted}/>
+                                        <MapPin size={12} color={colors.muted} strokeWidth={1.5}/>
                                         <AppText variant="caption" numberOfLines={1} style={styles.flex}>
                                             {project.province}
                                         </AppText>
@@ -207,7 +205,7 @@ export function ProjectListScreen() {
                                             accessibilityLabel={`${t('mobile.shop.projectAddServiceCta')} ${cleanName}`}
                                             onPress={() => router.navigate('/customer/services')}
                                             style={({pressed}) => [styles.addPill, pressed && styles.pressed]}>
-                                            <Plus size={12} color={colors.primary}/>
+                                            <Plus size={12} color={colors.primary} strokeWidth={1.5}/>
                                             <ScaledText style={styles.addPillText} numberOfLines={1}>
                                                 {t('mobile.shop.projectAddServiceCta')}
                                             </ScaledText>
@@ -220,7 +218,7 @@ export function ProjectListScreen() {
                 })
             )}
 
-            {recommended.length > 0 ? (
+            {projects.length === 0 && recommended.length > 0 ? (
                 <View style={styles.recSection}>
                     <SectionTitle
                         title={t('mobile.shop.projectRecommendTitle')}
@@ -251,10 +249,17 @@ export function ProjectListScreen() {
 }
 
 const styles = StyleSheet.create({
-    statsRow: {flexDirection: 'row', gap: spacing.sm},
-    statTile: {flex: 1, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center', gap: spacing.xxs},
-    statVal: {fontSize: 20, fontWeight: '800', color: colors.text},
-    statPrimary: {color: colors.primary},
+    summaryStrip: {
+        backgroundColor: colors.surface,
+        borderRadius: radius.control,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.border,
+        paddingHorizontal: spacing.md,
+        paddingVertical: spacing.xs6 + 2,
+    },
+    summaryText: {fontSize: 12.5, color: colors.textSecondary, fontWeight: '500'},
+    summaryStrong: {fontWeight: '600', color: colors.text},
+    summaryPrimary: {fontWeight: '600', color: colors.primary},
     controls: {gap: spacing.sm},
     projectCard: {padding: spacing.sm + 2, gap: 0},
     cardMain: {flexDirection: 'row', gap: spacing.md, alignItems: 'center'},
@@ -264,12 +269,12 @@ const styles = StyleSheet.create({
     titleRow: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs},
     title: {flex: 1, fontSize: 15, lineHeight: 20},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xxs},
-    bottomRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, marginTop: spacing.xs6},
-    countsText: {fontSize: 12, fontWeight: '700', color: colors.slateDark},
-    addPill: {flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.control, backgroundColor: colors.primaryLight},
-    addPillText: {fontSize: 11.5, fontWeight: '700', color: colors.primary},
+    bottomRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginTop: spacing.xs6},
+    countsText: {flex: 1, minWidth: 0, fontSize: 12, fontWeight: '600', color: colors.slateDark},
+    addPill: {flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.control, backgroundColor: colors.primaryLight},
+    addPillText: {fontSize: 11.5, fontWeight: '600', color: colors.primary},
     recSection: {gap: spacing.sm, marginTop: spacing.xs},
-    viewAll: {color: colors.primary, fontWeight: '700'},
-    flex: {flex: 1},
+    viewAll: {color: colors.primary, fontWeight: '600'},
+    flex: {flex: 1, minWidth: 0},
     pressed: {opacity: 0.72},
 });

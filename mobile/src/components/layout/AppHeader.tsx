@@ -4,11 +4,11 @@ import {router, usePathname, type NativeStackHeaderProps} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChevronLeft, X, type LucideIcon} from 'lucide-react-native';
 import {AppBackground} from '@/components/layout/AppBackground';
-import {GlassSurface, liquidGlass, ScaledText} from '@/components/ui';
+import {ScaledText} from '@/components/ui';
 import {useOptionalAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {resolvePortalEntryHref} from '@/utils/portal-routing';
-import {colors, font} from '@/styles/tokens';
+import {colors, font, iconStroke} from '@/styles/tokens';
 
 const SHEETS = new Set(['modal', 'formSheet', 'pageSheet', 'fullScreenModal']);
 
@@ -23,10 +23,10 @@ export function HeaderIconButton({icon: Icon, label, onPress, count = 0, loading
     return (
         <Pressable onPress={onPress} disabled={loading} hitSlop={8} accessibilityRole="button"
                    accessibilityLabel={count > 0 ? `${label} (${count})` : label}
-                   style={({pressed}) => [pressed && styles.roundPressed]}>
-            <GlassSurface interactive style={styles.roundShape} fallback={styles.round}>
-                {loading ? <ActivityIndicator color={colors.primary}/> : <Icon size={20} color={colors.text} strokeWidth={2}/>}
-            </GlassSurface>
+                   style={({pressed}) => [styles.iconBtn, pressed && styles.roundPressed]}>
+            {loading
+                ? <ActivityIndicator color={colors.primary}/>
+                : <Icon size={18} color={colors.text} strokeWidth={iconStroke}/>}
             {count > 0 && <View style={styles.count}><ScaledText style={styles.countText}>{count > 99 ? '99+' : count}</ScaledText></View>}
         </Pressable>
     );
@@ -47,7 +47,9 @@ export function AppHeader({back, options, route, navigation}: NativeStackHeaderP
     const sheet = SHEETS.has(options.presentation ?? '');
     const title = typeof options.headerTitle === 'string' ? options.headerTitle : options.title ?? route.name;
     // A screen may draw its own title (the home greeting); it fills the title slot.
-    const customTitle = typeof options.headerTitle === 'function' ? options.headerTitle({children: title, tintColor: colors.text}) : null;
+    const customTitle = typeof options.headerTitle === 'function'
+        ? options.headerTitle({children: title, tintColor: colors.text})
+        : null;
     const right = options.headerRight?.({tintColor: colors.primary, canGoBack: !!back});
     const root = options.headerBackVisible === false;
     const leftTitle = options.headerTitleAlign === 'left';
@@ -59,30 +61,39 @@ export function AppHeader({back, options, route, navigation}: NativeStackHeaderP
     const Icon = sheet ? X : ChevronLeft;
     const label = sheet ? t('common.close') : t('common.back');
 
+    const row = (
+        <View style={[styles.row, sheet && styles.rowSheet]}>
+            {!root && (
+                <View style={styles.side}>
+                    <Pressable onPress={leave} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}
+                               style={({pressed}) => [styles.iconBtn, pressed && styles.roundPressed]}>
+                        <Icon size={sheet ? 18 : 20} color={colors.text} strokeWidth={iconStroke}/>
+                    </Pressable>
+                </View>
+            )}
+            {customTitle ? <View style={styles.customTitle}>{customTitle}</View>
+                : (
+                    <ScaledText
+                        style={[styles.title, leftTitle && styles.titleLeft]}
+                        numberOfLines={1}
+                        accessibilityRole="header">
+                        {title}
+                    </ScaledText>
+                )}
+            <View style={[styles.side, styles.sideRight, root && leftTitle && styles.sideAuto]}>{right}</View>
+        </View>
+    );
+
     return (
-        // Fixed opaque header bar: extra top & horizontal clearance on sheets keeps buttons away from rounded top corners.
+        // Fixed opaque minimalist header bar with hairline divider.
         <View
             style={[
                 styles.bar,
                 isCustomer && styles.barCustomer,
-                {paddingTop: sheet ? 14 : insets.top},
+                {paddingTop: sheet ? 12 : insets.top},
             ]}>
             {!isCustomer && <AppBackground/>}
-            <View style={[styles.row, sheet && styles.rowSheet]}>
-                {!root && (
-                    <View style={styles.side}>
-                        <Pressable onPress={leave} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}
-                                   style={({pressed}) => [pressed && styles.roundPressed]}>
-                            <GlassSurface interactive style={styles.roundShape} fallback={styles.round}>
-                                <Icon size={sheet ? 20 : 22} color={colors.text} strokeWidth={2.2}/>
-                            </GlassSurface>
-                        </Pressable>
-                    </View>
-                )}
-                {customTitle ? <View style={styles.customTitle}>{customTitle}</View>
-                    : <ScaledText style={[styles.title, leftTitle && styles.titleLeft]} numberOfLines={1} accessibilityRole="header">{title}</ScaledText>}
-                <View style={[styles.side, styles.sideRight, root && leftTitle && styles.sideAuto]}>{right}</View>
-            </View>
+            {row}
         </View>
     );
 }
@@ -96,26 +107,21 @@ const styles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: colors.border,
     },
-    barCustomer: {backgroundColor: colors.surface},
-    row: {height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8},
-    rowSheet: {paddingHorizontal: 18},
+    barCustomer: {backgroundColor: colors.canvas},
+    row: {height: 46, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8},
+    rowSheet: {paddingHorizontal: 16},
     // Equal side slots keep the title centred whatever sits on the right.
-    side: {minWidth: 44, alignItems: 'flex-start', justifyContent: 'center'},
+    side: {minWidth: 36, alignItems: 'flex-start', justifyContent: 'center'},
     sideRight: {alignItems: 'flex-end'},
-    roundShape: {width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'},
-    // Solid fallback where Liquid Glass is unavailable (older iOS, Android).
-    round: {
-        backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
-        shadowColor: colors.text, shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: {width: 0, height: 2}, elevation: 1,
-    },
-    roundPressed: liquidGlass ? {transform: [{scale: 0.94}]} : {opacity: 0.7},
+    iconBtn: {width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center'},
+    roundPressed: {opacity: 0.65, backgroundColor: colors.slateLight},
     sideAuto: {minWidth: 0},
-    customTitle: {flex: 1, justifyContent: 'center', paddingLeft: 4},
+    customTitle: {flex: 1, justifyContent: 'center', paddingLeft: 2},
     count: {
-        position: 'absolute', top: -4, right: -6, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5,
-        backgroundColor: colors.primary, borderWidth: 1.5, borderColor: colors.surface, alignItems: 'center', justifyContent: 'center',
+        position: 'absolute', top: 0, right: -2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4,
+        backgroundColor: colors.primary, borderWidth: 1.5, borderColor: colors.canvas, alignItems: 'center', justifyContent: 'center',
     },
-    countText: {color: colors.white, fontSize: 11, fontWeight: '700'},
-    title: {flex: 1, textAlign: 'center', fontSize: font.title, fontWeight: '600', color: colors.text},
-    titleLeft: {textAlign: 'left', fontSize: font.heading, fontWeight: '700', paddingLeft: 4},
+    countText: {color: colors.white, fontSize: 10, fontWeight: '600'},
+    title: {flex: 1, textAlign: 'center', fontSize: font.title, fontWeight: '600', letterSpacing: -0.15, color: colors.text},
+    titleLeft: {textAlign: 'left', fontSize: font.heading, fontWeight: '600', letterSpacing: -0.25, paddingLeft: 2},
 });

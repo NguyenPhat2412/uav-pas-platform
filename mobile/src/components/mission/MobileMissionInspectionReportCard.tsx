@@ -43,7 +43,11 @@ export function MobileMissionInspectionReportCard({missionId, portal, onOpenMedi
             `${t('mobile.overnight.reportDistance')}: ${(report.totalDistanceMeters / 1000).toFixed(2)} km · ${t('mobile.overnight.reportMaxAlt')}: ${Math.round(report.maxAltitudeMeters)} m`,
             `${t('mobile.overnight.reportWaypoints')}: ${report.waypointCount} · ${t('mobile.overnight.reportFiles')}: ${report.mediaCount}`,
         ].join('\n');
-        await Share.share({message: summary});
+        try {
+            await Share.share({message: summary});
+        } catch {
+            // Share dialog dismissed or unavailable.
+        }
     };
 
     return (
@@ -61,7 +65,7 @@ export function MobileMissionInspectionReportCard({missionId, portal, onOpenMedi
             />
 
             <View style={styles.certBanner}>
-                <ShieldCheck size={18} color={colors.primary}/>
+                <ShieldCheck size={18} color={colors.primary} strokeWidth={1.5}/>
                 <View style={styles.flex}>
                     <AppText variant="small" style={styles.bold} numberOfLines={1}>
                         {isCustomer
@@ -125,16 +129,20 @@ export function MobileMissionInspectionReportCard({missionId, portal, onOpenMedi
                             accessibilityRole="button"
                             accessibilityLabel={cleanText(pin.fileName)}
                             style={styles.pinRow}>
-                            <FileCheck2 size={16} color={colors.primary}/>
+                            <FileCheck2 size={16} color={colors.primary} strokeWidth={1.5}/>
                             <View style={styles.flex}>
                                 <AppText variant="small" numberOfLines={1} style={styles.bold}>
                                     {cleanText(pin.fileName)}
                                 </AppText>
                                 <AppText variant="caption">
-                                    #{pin.waypointIndex} · {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)} · {Math.round(pin.altitudeMeters)} m
+                                    #{pin.waypointIndex}
+                                    {Number.isFinite(pin.latitude) && Number.isFinite(pin.longitude)
+                                        ? ` · ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`
+                                        : ''}
+                                    {Number.isFinite(pin.altitudeMeters) ? ` · ${Math.round(pin.altitudeMeters)} m` : ''}
                                 </AppText>
                             </View>
-                            <MapPin size={15} color={colors.slate}/>
+                            <MapPin size={15} color={colors.slate} strokeWidth={1.5}/>
                         </Pressable>
                     ))}
                 </View>
@@ -158,7 +166,7 @@ export function MobileMissionInspectionReportCard({missionId, portal, onOpenMedi
 
 const styles = StyleSheet.create({
     flex: {flex: 1, minWidth: 0},
-    bold: {fontWeight: '700', color: colors.text},
+    bold: {fontWeight: '600', color: colors.text},
     certBanner: {
         flexDirection: 'row',
         flexWrap: 'wrap',

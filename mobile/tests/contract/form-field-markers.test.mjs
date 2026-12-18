@@ -35,6 +35,7 @@ test('mobile data-entry screens mark required and optional fields while pure sea
         'src/components/support/AdminSupportThreadCard.tsx',
         'src/components/marketplace/catalog/MarketplaceListingDetailScreen.tsx',
         'src/components/uav/FleetAssetCards.tsx',
+        'src/components/marketplace/provider/ProviderOrdersScreen.tsx',
     ];
     for (const rel of requiredScreens) {
         assert.match(readSrc(rel), /\brequired\b/, `${rel} must mark required fields`);
@@ -44,11 +45,10 @@ test('mobile data-entry screens mark required and optional fields while pure sea
         'src/components/profile/ProfileScreen.tsx',
         'src/components/profile/AccountDeletionModal.tsx',
         'src/components/support/PublicSupportSheetScreen.tsx',
-        'src/components/marketplace/provider/ProviderOnboardingScreen.tsx',
+        'src/components/marketplace/provider/ProviderProfileStep.tsx',
         'src/components/marketplace/provider/ProviderListingsScreen.tsx',
         'src/components/marketplace/provider/ProviderFleetScreen.tsx',
         'src/components/marketplace/provider/ProviderWalletScreen.tsx',
-        'src/components/marketplace/provider/ProviderOrdersScreen.tsx',
         'src/components/marketplace/provider/ProviderRfqBiddingList.tsx',
         'src/components/mission/MissionFormScreen.tsx',
         'src/components/mission/MissionBookingOptionsCard.tsx',
@@ -62,6 +62,8 @@ test('mobile data-entry screens mark required and optional fields while pure sea
         assert.match(src, /\brequired\b/, `${rel} must mark required inputs`);
         assert.match(src, /\boptional\b/, `${rel} must mark optional inputs`);
     }
+    // Accept box fields (UAV, pilot, note) are all optional; the completion note on ProviderOrdersScreen is required.
+    assert.match(readSrc('src/components/marketplace/provider/ProviderOrderRespondBox.tsx'), /\boptional\b/);
 
     const searchFilterScreens = [
         'src/components/training/TrainingCatalogScreen.tsx',

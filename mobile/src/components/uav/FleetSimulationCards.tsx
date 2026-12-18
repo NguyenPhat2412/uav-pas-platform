@@ -48,28 +48,28 @@ export function SimulationSessionCard({
                     <View style={styles.flex}>
                         <AppText variant="caption" style={styles.code}>{state.missionCode}</AppText>
                     </View>
-                    <ChevronRight size={16} color={colors.primary}/>
+                    <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
 
             <View style={styles.telemetryStrip}>
                 <AppText variant="caption">
-                    {t('simulation.hud.altitude')}: {Math.round(state.altitudeMeters)} m
+                    {t('simulation.hud.altitude')}: {Number.isFinite(state.altitudeMeters) ? Math.round(state.altitudeMeters) : 0} m
                 </AppText>
                 <AppText variant="caption">
-                    {t('simulation.hud.speed')}: {state.groundSpeedMs.toFixed(1)} m/s
+                    {t('simulation.hud.speed')}: {Number.isFinite(state.groundSpeedMs) ? state.groundSpeedMs.toFixed(1) : '0.0'} m/s
                 </AppText>
                 <AppText variant="caption">
-                    {t('simulation.hud.battery')}: {Math.round(state.batteryPct)}%
+                    {t('simulation.hud.battery')}: {Number.isFinite(state.batteryPct) ? Math.round(state.batteryPct) : 0}%
                 </AppText>
                 <AppText variant="caption">
-                    {t('simulation.hud.waypoint')}: {Math.min(state.nextWaypoint, state.waypointCount)}/{state.waypointCount}
+                    {t('simulation.hud.waypoint')}: {Math.min(state.nextWaypoint ?? 0, state.waypointCount ?? 0)}/{state.waypointCount ?? 0}
                 </AppText>
                 <AppText variant="caption">
-                    {t('simulation.hud.rtk')}: {state.rtkStatus} ({state.satelliteCount})
+                    {t('simulation.hud.rtk')}: {state.rtkStatus} ({state.satelliteCount ?? 0})
                 </AppText>
                 <AppText variant="caption">
-                    {t('simulation.hud.wind')}: {state.settings.windSpeedMs.toFixed(1)} m/s · {state.settings.timeScale}x
+                    {t('simulation.hud.wind')}: {Number.isFinite(state.settings?.windSpeedMs) ? state.settings.windSpeedMs.toFixed(1) : '0.0'} m/s · {state.settings?.timeScale ?? 1}x
                 </AppText>
             </View>
 
@@ -155,7 +155,7 @@ export function SimulationRunLogCard({
                     color={colors.slateDark}
                 />
                 <Badge
-                    label={`${Math.round(run.altitudeMeters)} m · ${run.windSpeedMs.toFixed(1)} m/s · ${run.timeScale}x`}
+                    label={`${Number.isFinite(run.altitudeMeters) ? Math.round(run.altitudeMeters) : 0} m · ${Number.isFinite(run.windSpeedMs) ? run.windSpeedMs.toFixed(1) : '0.0'} m/s · ${run.timeScale ?? 1}x`}
                 />
                 <Badge
                     label={`${run.waypointsReached}/${run.waypointCount} · ${Math.round(run.startBatteryPct)}% → ${run.endBatteryPct != null ? `${Math.round(run.endBatteryPct)}%` : '—'}`}
@@ -168,7 +168,7 @@ export function SimulationRunLogCard({
                     accessibilityRole="button"
                     style={styles.missionBanner}>
                     <AppText variant="caption" style={[styles.code, styles.flex]}>{run.missionCode}</AppText>
-                    <ChevronRight size={16} color={colors.primary}/>
+                    <ChevronRight size={16} color={colors.primary} strokeWidth={1.5}/>
                 </Pressable>
             ) : null}
         </Card>
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     flex: {flex: 1},
     rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     titleStack: {flex: 1, gap: spacing.xxs},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     pills: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs},
     telemetryStrip: {
         flexDirection: 'row',

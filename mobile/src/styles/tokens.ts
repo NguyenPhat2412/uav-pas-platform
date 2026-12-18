@@ -14,15 +14,16 @@ export const colors = {
     slate900: '#0f172a',
     slate: '#475569',
     slateDark: '#334155',
-    slateLight: '#f1f5f9',
+    slateLight: '#f3f4f6',
     surface: '#ffffff',
+    surfaceSubtle: '#f3f4f6',
     canvas: '#f8fafc',
     customerCanvas: '#f8fafc',
-    text: '#0f172a',
-    textSecondary: '#475569',
-    muted: '#64748b',
-    border: '#e2e8f0',
-    inputBorder: '#cbd5e1',
+    text: '#111827',
+    textSecondary: '#4b5563',
+    muted: '#6b7280',
+    border: '#e8eaef',
+    inputBorder: '#d1d5db',
     danger: '#b42318',
     dangerLight: '#fef3f2',
     warning: '#b54708',
@@ -59,13 +60,13 @@ export const colors = {
 /** Shopee-inspired crimson commerce gradient for Customer Home & Me headers. */
 export const brandGradient = ['#8c1715', '#ab2523', '#cf352e'] as const;
 
-/** Soft iOS elevation shadow shared by cards so surfaces pop cleanly over #f8fafc. */
+/** Calm hairline-first elevation shadow so cards feel layered, never heavy. */
 export const cardShadow = {
     shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: {width: 0, height: 3},
-    elevation: 2,
+    shadowOpacity: 0.025,
+    shadowRadius: 4,
+    shadowOffset: {width: 0, height: 1},
+    elevation: 1,
 } as const;
 
 /** Strict 3-color 60-30-10 category accents (brand crimson tint & structural slate). */
@@ -92,18 +93,26 @@ export const backgroundArt = {
     route: '#334155',
 } as const;
 
+/** 1:1 parity with Web rem unit (1rem = 16pt) for scalable, uniform spacing & type. */
+export const rem = (units: number) => Math.round(units * 16);
+
+/** Uniform thin Lucide icon stroke & size hierarchy (Claude Duet / Linear rhythm). */
+export const iconStroke = 1.5 as const;
+export const iconSize = {xs: 12, sm: 14, md: 16, lg: 18, xl: 20} as const;
+
 export const radius = {control: 8, card: 12, sheet: 16} as const;
 
 /** 1:1 parity with Web rem scale (1rem = 16pt): xxs=0.125rem .. xxl=2rem. */
 export const spacing = {xxs: 2, xs: 4, xs6: 6, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32} as const;
 
+/** Compact, calm desktop-grade typography band (0.72rem .. 1.625rem). */
 export const font = {
-    caption: 12,
-    small: 13,
-    body: 15,
-    title: 17,
-    heading: 22,
-    display: 30,
+    caption: 11.5,
+    small: 12.5,
+    body: 14,
+    title: 15.5,
+    heading: 19,
+    display: 26,
 } as const;
 
 /** Take-off verdict tones, matching CLEARANCE_TONE on the web (GO slate, CAUTION amber, NO_GO red). */

@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {FlatList, RefreshControl, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, RefreshControl, StyleSheet, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Bell, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, Clock, Cpu, MapPin, Megaphone, ShieldCheck, Star, Store} from 'lucide-react-native';
@@ -19,13 +19,12 @@ import {colors, radius, spacing} from '@/styles/tokens';
 type OpsMissionFilter = 'assigned' | 'ready' | 'pending' | 'completed' | 'all';
 
 const ACTIVE_FIELD_STATUSES = new Set(['CONFIRMED', 'RESOURCE_RESERVED', 'READY', 'IN_PROGRESS']);
-const COMPLETED_STATUSES = new Set(['COMPLETED', 'FAILED']);
+const COMPLETED_STATUSES = new Set(['COMPLETED', 'FAILED', 'CANCELLED', 'REJECTED']);
 
 function matchesOpsFilter(mission: Mission, filter: OpsMissionFilter, userId?: number): boolean {
     switch (filter) {
         case 'assigned':
-            if (userId != null && mission.operatorId === userId) return !COMPLETED_STATUSES.has(mission.status);
-            return ACTIVE_FIELD_STATUSES.has(mission.status);
+            return userId != null && mission.operatorId === userId && !COMPLETED_STATUSES.has(mission.status);
         case 'ready':
             return ACTIVE_FIELD_STATUSES.has(mission.status);
         case 'pending':
@@ -62,11 +61,11 @@ function OpsMissionCard({mission, onPress}: { mission: Mission; onPress: () => v
 
             <View style={styles.titleRow}>
                 <AppText variant="title" numberOfLines={2} style={styles.flex}>{mission.title}</AppText>
-                <ChevronRight size={18} color={colors.muted}/>
+                <ChevronRight size={18} color={colors.muted} strokeWidth={1.5}/>
             </View>
 
             <View style={styles.metaRow}>
-                <CalendarClock size={14} color={colors.muted}/>
+                <CalendarClock size={14} color={colors.muted} strokeWidth={1.5}/>
                 <AppText variant="small">
                     {formatDate(mission.startTime, {dateStyle: 'medium', timeStyle: 'short'})}
                 </AppText>
@@ -74,7 +73,7 @@ function OpsMissionCard({mission, onPress}: { mission: Mission; onPress: () => v
 
             {mission.locationName ? (
                 <View style={styles.metaRow}>
-                    <MapPin size={14} color={colors.muted}/>
+                    <MapPin size={14} color={colors.muted} strokeWidth={1.5}/>
                     <AppText variant="small" numberOfLines={1} style={styles.flex}>{mission.locationName}</AppText>
                 </View>
             ) : null}
@@ -181,7 +180,7 @@ export function OperationsMissionsScreen() {
                     directionalLockEnabled
                     alwaysBounceHorizontal={false}
                     showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={[styles.list, {paddingBottom: insets.bottom + spacing.xl}]}
+                    contentContainerStyle={[styles.list, {paddingBottom: insets.bottom + (Platform.OS === 'android' ? 140 : 88)}]}
                     keyboardShouldPersistTaps="handled"
                     ListHeaderComponent={
                         <View style={styles.headerBlock}>
@@ -195,7 +194,7 @@ export function OperationsMissionsScreen() {
                                         <View style={styles.kpiCell}>
                                             <View style={styles.kpiHeader}>
                                                 <View style={styles.kpiIconWrap}>
-                                                    <Clock size={15} color={colors.primary}/>
+                                                    <Clock size={15} color={colors.primary} strokeWidth={1.5}/>
                                                 </View>
                                                 <AppText variant="title">{formatNumber(logbook.data.totalFlightHours)}h</AppText>
                                             </View>
@@ -204,7 +203,7 @@ export function OperationsMissionsScreen() {
                                         <View style={styles.kpiCell}>
                                             <View style={styles.kpiHeader}>
                                                 <View style={styles.kpiIconWrap}>
-                                                    <CheckCircle2 size={15} color={colors.primary}/>
+                                                    <CheckCircle2 size={15} color={colors.primary} strokeWidth={1.5}/>
                                                 </View>
                                                 <AppText variant="title">
                                                     {logbook.data.completedMissions}/{logbook.data.totalAssignedMissions}
@@ -215,7 +214,7 @@ export function OperationsMissionsScreen() {
                                         <View style={styles.kpiCell}>
                                             <View style={styles.kpiHeader}>
                                                 <View style={styles.kpiIconWrap}>
-                                                    <ShieldCheck size={15} color={colors.primary}/>
+                                                    <ShieldCheck size={15} color={colors.primary} strokeWidth={1.5}/>
                                                 </View>
                                                 <AppText variant="title">{formatNumber(logbook.data.preflightComplianceRate)}%</AppText>
                                             </View>
@@ -224,7 +223,7 @@ export function OperationsMissionsScreen() {
                                         <View style={styles.kpiCell}>
                                             <View style={styles.kpiHeader}>
                                                 <View style={styles.kpiIconWrap}>
-                                                    <Star size={15} color={colors.warning}/>
+                                                    <Star size={15} color={colors.warning} strokeWidth={1.5}/>
                                                 </View>
                                                 <AppText variant="title">
                                                     {logbook.data.averageCustomerRating != null
@@ -299,7 +298,7 @@ const styles = StyleSheet.create({
     kpiLabel: {color: colors.textSecondary, fontWeight: '500'},
     topRow: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     badges: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap'},
-    code: {fontWeight: '700', letterSpacing: 0.5},
+    code: {fontWeight: '600', letterSpacing: 0.5},
     titleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     pillsRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap', marginTop: spacing.xxs},

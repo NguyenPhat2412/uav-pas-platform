@@ -97,12 +97,12 @@ function SlidesLesson({slides, onReachedEnd}: { slides: TrainingLessonSlide[]; o
             )}
             <View style={styles.slideNav}>
                 <Pressable onPress={() => go(index - 1)} disabled={index === 0} accessibilityRole="button" hitSlop={8} style={index === 0 && styles.disabled}>
-                    <ChevronLeft size={24} color={colors.slateDark}/>
+                    <ChevronLeft size={24} color={colors.slateDark} strokeWidth={1.5}/>
                 </Pressable>
                 <AppText variant="small">{slideCounter(index, slides.length)}</AppText>
                 <Pressable onPress={() => go(index + 1)} disabled={isLastSlide(index, slides.length)} accessibilityRole="button" hitSlop={8}
                            style={isLastSlide(index, slides.length) && styles.disabled}>
-                    <ChevronRight size={24} color={colors.slateDark}/>
+                    <ChevronRight size={24} color={colors.slateDark} strokeWidth={1.5}/>
                 </Pressable>
             </View>
         </View>
@@ -118,7 +118,7 @@ function OpenRow({icon: Icon, title, detail, url}: { icon: typeof FileText; titl
                 <AppText numberOfLines={2}>{title}</AppText>
                 {detail ? <AppText variant="caption">{detail}</AppText> : null}
             </View>
-            <ExternalLink size={16} color={colors.muted}/>
+            <ExternalLink size={16} color={colors.muted} strokeWidth={1.5}/>
         </Pressable>
     );
 }
@@ -134,7 +134,7 @@ function LessonContent({lesson, onSave}: { lesson: TrainingLessonDetail; onSave:
             ? <VideoLesson url={lesson.video.url} lesson={lesson} onSave={onSave}/>
             : <Button label={t('mobile.training.openVideo')} icon={PlayCircle} tone="secondary" onPress={() => void WebBrowser.openBrowserAsync(lesson.video!.url!)}/>;
     }
-    if (lesson.type === 'SLIDES' && lesson.slides.length > 0) return <SlidesLesson slides={lesson.slides} onReachedEnd={completeAtEnd}/>;
+    if (lesson.type === 'SLIDES' && (lesson.slides?.length ?? 0) > 0) return <SlidesLesson slides={lesson.slides} onReachedEnd={completeAtEnd}/>;
     if (lesson.type === 'DOCUMENT' && lesson.document?.url) {
         const file = lesson.document.kind === 'EMBED' ? null : lesson.document;
         return <Card><OpenRow icon={FileText} title={file?.fileName || t('mobile.training.openDocument')} detail={file ? formatFileSize(file.size) : undefined} url={lesson.document.url}/></Card>;
@@ -154,7 +154,8 @@ export function TrainingLessonScreen() {
     const lessonPathname = pathname.startsWith('/operations') ? '/operations/training/lesson/[id]' : '/customer/training/lesson/[id]';
     const params = useLocalSearchParams<{ id: string; slug?: string }>();
     const lessonId = Number(params.id);
-    const query = useTrainingLesson(lessonId);
+    const validId = Number.isSafeInteger(lessonId) && lessonId > 0;
+    const query = useTrainingLesson(validId ? lessonId : 0);
     const lesson = query.data;
     const progress = useTrainingLessonProgress(params.slug || lesson?.courseSlug || '');
     const {mutate} = progress;
@@ -164,6 +165,9 @@ export function TrainingLessonScreen() {
         mutate({id: lessonId, payload, wasCompleted}, payload.completed ? {onError: () => toast.show(t('mobile.training.saveError'), 'error')} : undefined);
     }, [mutate, lessonId, wasCompleted, toast, t]);
 
+    if (!validId) {
+        return <Screen><ErrorState message={t('mobile.sync.invalidLinkError')} retryLabel={t('mobile.sync.goBackBtn')} onRetry={() => router.back()}/></Screen>;
+    }
     if (query.isPending) return <Screen><LoadingState label={t('mobile.training.lessonLoading')}/></Screen>;
     if (query.isError || !lesson) {
         return <Screen><ErrorState message={t('mobile.training.lessonLoadError')} retryLabel={t('common.retry')} onRetry={() => void query.refetch()}/></Screen>;

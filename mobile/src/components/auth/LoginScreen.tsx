@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, View} from 'react-native';
 import {Link, useRouter} from 'expo-router';
 import {ChevronDown, ChevronUp, KeyRound} from 'lucide-react-native';
 import {AuthLayout} from '@/components/auth/AuthLayout';
@@ -18,7 +18,7 @@ function UavPasIcon() {
 }
 
 /**
- * Google-first Sign-In Screen (docs/overnight/README.md §3):
+ * Google-first Sign-In Screen (docs/archive/overnight/README.md §3):
  * prioritizes 1-tap Google/Apple sign-in for customers & fleet owners, while keeping
  * admin-issued staff credentials accessible via a clean collapsible section.
  */
@@ -73,7 +73,7 @@ export function LoginScreen() {
                 accessibilityState={{expanded: showStaffForm}}
                 onPress={() => setShowStaffForm(prev => !prev)}
                 style={({pressed}) => [styles.staffToggle, pressed && styles.pressed]}>
-                <KeyRound size={15} color={colors.slateDark}/>
+                <KeyRound size={15} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="caption" style={styles.staffToggleLabel} numberOfLines={1}>
                     {showStaffForm
                         ? t('mobile.overnight.hideStaffLoginToggle')
@@ -91,6 +91,8 @@ export function LoginScreen() {
                         onChangeText={setIdentity}
                         autoCapitalize="none"
                         autoCorrect={false}
+                        // Vietnamese Telex keyboards turn "demo_customer" into "demo_cútomer"; usernames are ASCII.
+                        keyboardType={Platform.OS === 'ios' ? 'ascii-capable' : 'email-address'}
                         autoComplete="username"
                         textContentType="username"
                         returnKeyType="next"

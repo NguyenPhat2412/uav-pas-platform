@@ -1,6 +1,6 @@
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
-import {CalendarClock, Check, MapPin, ShieldCheck, Store} from 'lucide-react-native';
+import {ArrowRight, CalendarClock, Check, MapPin, ShieldCheck, Store} from 'lucide-react-native';
 import {AppText, Badge, Card} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {
@@ -16,68 +16,82 @@ import {colors, font, radius, spacing} from '@/styles/tokens';
 export type CheckoutStep = 1 | 2 | 3;
 
 /**
- * Interactive 3-step checkout progress header for the Flight Service booking wizard.
+ * Interactive 3-step progress header for the Flight Service booking wizard; `labels` reuses it for other 3-step flows.
  */
 export function MissionCheckoutStepper({
     step,
     onSelectStep,
+    labels,
 }: {
     step: CheckoutStep;
     onSelectStep: (next: CheckoutStep) => void;
+    labels?: [string, string, string];
 }) {
     const {t} = useI18n();
+    const [l1, l2, l3] = labels ?? [t('mobile.shop.step1Title'), t('mobile.shop.step2Title'), t('mobile.shop.step3Title')];
     const steps: { id: CheckoutStep; label: string }[] = [
-        {id: 1, label: t('mobile.shop.step1Title')},
-        {id: 2, label: t('mobile.shop.step2Title')},
-        {id: 3, label: t('mobile.shop.step3Title')},
+        {id: 1, label: l1},
+        {id: 2, label: l2},
+        {id: 3, label: l3},
     ];
 
     return (
         <View style={styles.bar}>
-            {steps.map(item => {
+            {steps.map((item, idx) => {
                 const active = step === item.id;
                 const done = step > item.id;
                 return (
-                    <Pressable
-                        key={item.id}
-                        accessibilityRole="tab"
-                        accessibilityState={{selected: active}}
-                        onPress={() => onSelectStep(item.id)}
-                        style={({pressed}) => [
-                            styles.stepPill,
-                            active && styles.stepPillActive,
-                            done && styles.stepPillDone,
-                            pressed && styles.pressed,
-                        ]}>
-                        <View
-                            style={[
-                                styles.dot,
-                                active && styles.dotActive,
-                                done && styles.dotDone,
+                    <React.Fragment key={item.id}>
+                        <Pressable
+                            accessibilityRole="tab"
+                            accessibilityLabel={item.label}
+                            accessibilityState={{selected: active}}
+                            onPress={() => onSelectStep(item.id)}
+                            style={({pressed}) => [
+                                styles.stepPill,
+                                active && styles.stepPillActive,
+                                done && styles.stepPillDone,
+                                pressed && styles.pressed,
                             ]}>
-                            {done ? (
-                                <Check size={11} color={colors.white}/>
-                            ) : (
-                                <AppText
-                                    variant="caption"
-                                    style={[
-                                        styles.dotNum,
-                                        active && styles.dotNumActive,
-                                    ]}>
-                                    {item.id}
-                                </AppText>
-                            )}
-                        </View>
-                        <AppText
-                            variant="caption"
-                            style={[
-                                styles.stepLabel,
-                                active && styles.stepLabelActive,
-                            ]}
-                            numberOfLines={1}>
-                            {item.label.replace(/^\d+\.\s*/, '')}
-                        </AppText>
-                    </Pressable>
+                            <View
+                                style={[
+                                    styles.dot,
+                                    active && styles.dotActive,
+                                    done && styles.dotDone,
+                                ]}>
+                                {done ? (
+                                    <Check size={11} color={colors.white} strokeWidth={1.5}/>
+                                ) : (
+                                    <AppText
+                                        variant="caption"
+                                        style={[
+                                            styles.dotNum,
+                                            active && styles.dotNumActive,
+                                        ]}>
+                                        {item.id}
+                                    </AppText>
+                                )}
+                            </View>
+                            <AppText
+                                variant="caption"
+                                style={[
+                                    styles.stepLabel,
+                                    active && styles.stepLabelActive,
+                                ]}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.85}>
+                                {item.label.replace(/^\d+\.\s*/, '')}
+                            </AppText>
+                        </Pressable>
+                        {idx < steps.length - 1 ? (
+                            <ArrowRight
+                                size={12}
+                                color={done ? colors.primary : colors.muted}
+                                style={styles.arrow}
+                             strokeWidth={1.5}/>
+                        ) : null}
+                    </React.Fragment>
                 );
             })}
         </View>
@@ -120,7 +134,7 @@ export function MissionCheckoutSummaryCard({
 
             {listing ? (
                 <View style={styles.row}>
-                    <Store size={15} color={colors.slateDark}/>
+                    <Store size={15} color={colors.slateDark} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.flex} numberOfLines={1}>
                         {listing.title} · {units} {unitLabel}
                     </AppText>
@@ -128,14 +142,14 @@ export function MissionCheckoutSummaryCard({
             ) : null}
 
             <View style={styles.row}>
-                <MapPin size={15} color={colors.slateDark}/>
+                <MapPin size={15} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="small" style={styles.flex}>
                     {form.locationName.trim() || t('mobile.shop.summaryLocationUnset')}
                 </AppText>
             </View>
 
             <View style={styles.row}>
-                <CalendarClock size={15} color={colors.slateDark}/>
+                <CalendarClock size={15} color={colors.slateDark} strokeWidth={1.5}/>
                 <AppText variant="small" style={styles.flex}>
                     {formatDate(form.startTime, {dateStyle: 'medium', timeStyle: 'short'})}
                 </AppText>
@@ -154,15 +168,16 @@ export function MissionCheckoutSummaryCard({
 }
 
 const styles = StyleSheet.create({
-    bar: {flexDirection: 'row', gap: spacing.xs},
+    bar: {flexDirection: 'row', alignItems: 'center', gap: 4},
+    arrow: {flexShrink: 0},
     stepPill: {
         flex: 1,
-        minHeight: 40,
+        height: 34,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: spacing.xs6,
-        paddingHorizontal: spacing.xs,
+        gap: spacing.xs,
+        paddingHorizontal: spacing.xs6,
         borderRadius: radius.control,
         backgroundColor: colors.surface,
         borderWidth: 1,
@@ -186,10 +201,10 @@ const styles = StyleSheet.create({
     },
     dotActive: {backgroundColor: colors.primary},
     dotDone: {backgroundColor: colors.primary},
-    dotNum: {fontSize: 11, fontWeight: '700', color: colors.slateDark},
+    dotNum: {fontSize: 11, fontWeight: '600', color: colors.slateDark},
     dotNumActive: {color: colors.white},
     stepLabel: {fontSize: font.caption, fontWeight: '600', color: colors.slateDark, flexShrink: 1},
-    stepLabelActive: {color: colors.white, fontWeight: '700'},
+    stepLabelActive: {color: colors.white, fontWeight: '600'},
     summaryCard: {
         backgroundColor: colors.surface,
         borderColor: colors.primarySoftBorder,
@@ -211,8 +226,8 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: colors.border,
     },
-    bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '700'},
+    bold: {fontWeight: '600', color: colors.text},
+    price: {color: colors.primary, fontWeight: '600'},
     flex: {flex: 1},
     pressed: {opacity: 0.75},
 });

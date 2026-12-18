@@ -1,5 +1,5 @@
-import React, {useMemo, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {BackHandler, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {Inbox, Radio, Zap} from 'lucide-react-native';
 import {AppForbiddenView} from '@/components/shared/AppStatusViews';
@@ -59,12 +59,21 @@ export function AdminSupportInboxScreen() {
     const selectedThreadId =
         manualThreadId ?? (deepLinkedId !== null && deepLinkedId !== dismissedDeepLinkId ? deepLinkedId : null);
 
-    const setSelectedThreadId = (id: number | null) => {
+    const setSelectedThreadId = useCallback((id: number | null) => {
         setManualThreadId(id);
         if (id === null && deepLinkedId !== null) {
             setDismissedDeepLinkId(deepLinkedId);
         }
-    };
+    }, [deepLinkedId]);
+
+    useEffect(() => {
+        if (selectedThreadId === null) return;
+        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+            setSelectedThreadId(null);
+            return true;
+        });
+        return () => sub.remove();
+    }, [selectedThreadId, setSelectedThreadId]);
 
     const {wsConnected, visitorTypingByThread} = useAdminSupportRealtime(canManage, deletedId => {
         if (selectedThreadId === deletedId) {

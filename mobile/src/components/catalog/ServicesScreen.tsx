@@ -2,41 +2,36 @@ import React, {useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Stack, useLocalSearchParams, useRouter} from 'expo-router';
 import {AssistantMascot} from '@/components/assistant/AssistantMascot';
+import {ServicesSearchBar} from '@/components/catalog/ServicesSearchBar';
 import {
-    ArrowUpDown, Award, Camera, Layers, Package, Plane, Plus, ShieldCheck, SlidersHorizontal, Sparkles, Star,
+    ArrowUpDown, Award, ChevronDown, Layers, Package, Plane, Sparkles, Star, Tag,
 } from 'lucide-react-native';
-import {IllustrativeFooterNote} from '@/components/shared/IllustrativeDisclaimer';
 import {
-    AppText, Badge, Button, Card, ChipGroup, EmptyState, ErrorState, GlassSurface, LoadingState, ScaledText, Screen, SectionTitle, TextField,
+    Button, Card, ChipGroup, EmptyState, ErrorState, GlassSurface, ListingGridSkeleton, ScaledText, Screen, SectionTitle,
 } from '@/components/ui';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
+import {ProvinceSelectField} from '@/components/ui/ProvinceSelectField';
 import {MarketplaceListingGrid} from '@/components/marketplace/catalog/MarketplaceListingGrid';
+import {useAssistantInfo} from '@/hooks/useAssistant';
 import {usePublicListings} from '@/hooks/useMarketplaceCatalog';
-import {useServices} from '@/hooks/useCustomerMissions';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
+import {PRICING_MODEL_OPTIONS} from '@/shared/forms/marketplace-forms';
 import {
     SERVICE_CATEGORIES,
     WEB_SERVICE_CATEGORIES,
 } from '@/shared/lib/marketplace/service-categories';
-import {displayLabel, serviceName} from '@/shared/lib/presentation';
-import type {ListingSortOption, ListingType} from '@/shared/types/marketplace.types';
+import type {ListingSortOption, ListingType, PricingModel} from '@/shared/types/marketplace.types';
 import type {MissionType} from '@/shared/types/mission.types';
-import {colors, radius, spacing} from '@/styles/tokens';
-import {cleanDescriptionText, cleanEntityName} from '@/utils/clean-text';
+import {colors, spacing} from '@/styles/tokens';
 
 type LeaseFilter = ListingType | 'ALL';
 const VALID_LEASE_FILTERS: readonly LeaseFilter[] = ['ALL', 'FLIGHT_SERVICE', 'WET_LEASE', 'DRY_LEASE'];
-const VALID_MISSION_TYPES: readonly MissionType[] = [
-    'AREA_INSPECTION',
-    'DATA_COLLECTION',
-    'AERIAL_RECORDING',
-    'UAV_RENTAL',
-];
+const VALID_MISSION_TYPES: readonly MissionType[] = ['AREA_INSPECTION', 'DATA_COLLECTION', 'AERIAL_RECORDING', 'UAV_RENTAL'];
 
 export function ServicesScreen() {
     const {t, formatNumber} = useI18n();
-    const {status, can} = useAuth();
+    const {status} = useAuth();
     const router = useRouter();
     const params = useLocalSearchParams<{ q?: string; type?: string; category?: string }>();
 
@@ -97,17 +92,23 @@ export function ServicesScreen() {
           : 'all';
 
     const [sortBy, setSortBy] = useState<ListingSortOption>('featured');
+    const [province, setProvince] = useState('');
+    const [pricingModel, setPricingModel] = useState<PricingModel | ''>('');
+    const [pageSize, setPageSize] = useState(20);
     const [filtersExpanded, setFiltersExpanded] = useState(false);
-    const [showStandard, setShowStandard] = useState(false);
+    const [pullRefreshing, setPullRefreshing] = useState(false);
 
     const listingsQuery = usePublicListings({
         keyword: keyword.trim() || undefined,
         listingType: leaseFilter === 'ALL' ? '' : leaseFilter,
         missionType: missionFilter || '',
+        province: province || undefined,
+        pricingModel: pricingModel || undefined,
         sortBy,
-        size: 20,
+        size: pageSize,
     });
-    const services = useServices();
+    const assistantInfo = useAssistantInfo();
+    const chatTarget = status === 'signed-in' && assistantInfo.data?.enabled ? '/customer/assistant' : '/customer/support';
 
     const leaseOptions: GlassOption<LeaseFilter>[] = [
         {value: 'ALL', label: t('mobile.marketplace.filterAll'), description: t('mobile.marketplace.filterAllDesc'), icon: Layers},
@@ -123,31 +124,42 @@ export function ServicesScreen() {
         {value: 'price_desc', label: t('mobile.marketplace.sortPriceDesc'), icon: ArrowUpDown},
     ];
 
-    const sortTabs: { value: ListingSortOption; label: string }[] = [
-        {value: 'featured', label: t('mobile.shop.sortBarPopular')},
-        {value: 'rating', label: t('mobile.shop.sortBarRating')},
-        {value: 'price_asc', label: t('mobile.shop.sortBarPriceAsc')},
-        {value: 'price_desc', label: t('mobile.shop.sortBarPriceDesc')},
+    const sortShortLabel =
+        sortBy === 'rating'
+            ? t('mobile.shop.sortBarRating')
+            : sortBy === 'price_asc'
+              ? t('mobile.shop.sortBarPriceAsc')
+              : sortBy === 'price_desc'
+                ? t('mobile.shop.sortBarPriceDesc')
+                : t('mobile.shop.sortBarPopular');
+
+    const pricingOptions: GlassOption<PricingModel | ''>[] = [
+        {value: '', label: t('mobile.sync.filterAllPricing'), icon: Tag},
+        ...PRICING_MODEL_OPTIONS.map(opt => ({value: opt.value, label: opt.label, badge: `/${opt.unitShort}`, icon: Tag})),
     ];
 
+    const activeFilterCount =
+        (leaseFilter !== 'ALL' ? 1 : 0) +
+        (sortBy !== 'featured' ? 1 : 0) +
+        (province ? 1 : 0) +
+        (pricingModel ? 1 : 0);
     const categoryChips = WEB_SERVICE_CATEGORIES.map(cat => ({value: cat.key, label: t(cat.labelKey)}));
     const listings = listingsQuery.data?.content ?? [];
-    const activeStandard = (services.data ?? []).filter(service => service.active);
+    const totalElements = listingsQuery.data?.totalElements ?? listings.length;
+    const isFiltering = listingsQuery.isFetching && listingsQuery.isPlaceholderData;
 
     const handleRefresh = () => {
-        void listingsQuery.refetch();
-        if (status === 'signed-in') void services.refetch();
+        setPullRefreshing(true);
+        void listingsQuery.refetch().finally(() => setPullRefreshing(false));
     };
 
     return (
-        <Screen
-            onRefresh={handleRefresh}
-            refreshing={listingsQuery.isRefetching || services.isRefetching}>
+        <Screen onRefresh={handleRefresh} refreshing={pullRefreshing}>
             <Stack.Screen
                 options={{
                     headerRight: () => (
                         <Pressable
-                            onPress={() => router.push('/customer/assistant')}
+                            onPress={() => router.push(chatTarget)}
                             hitSlop={8}
                             accessibilityRole="button"
                             accessibilityLabel={t('admin.assistant.open')}
@@ -164,65 +176,19 @@ export function ServicesScreen() {
             />
 
             <View style={styles.topControls}>
-                <View style={styles.searchRow}>
-                    <View style={styles.flex}>
-                        <TextField
-                            placeholder={t('mobile.marketplace.searchPlaceholder')}
-                            value={keyword}
-                            onChangeText={setKeyword}
-                            clearButtonMode="while-editing"
-                        />
-                    </View>
-                    <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t('mobile.shop.filterToggleBtn')}
-                        onPress={() => setFiltersExpanded(prev => !prev)}
-                        style={({pressed}) => [
-                            styles.filterBtn,
-                            filtersExpanded && styles.filterBtnActive,
-                            pressed && styles.pressed,
-                        ]}>
-                        <SlidersHorizontal size={17} color={filtersExpanded ? colors.white : colors.primary}/>
-                        <AppText
-                            variant="caption"
-                            style={[styles.filterBtnText, filtersExpanded && styles.filterBtnTextActive]}>
-                            {t('mobile.shop.filterToggleBtn')}
-                        </AppText>
-                    </Pressable>
-                </View>
+                <ServicesSearchBar
+                    keyword={keyword}
+                    onChangeKeyword={setKeyword}
+                    filtersExpanded={filtersExpanded}
+                    activeFilterCount={activeFilterCount}
+                    onToggleFilters={() => setFiltersExpanded(prev => !prev)}
+                />
 
                 <ChipGroup
                     options={categoryChips}
                     value={activeCategoryKey}
                     onChange={handleSelectCategoryKey}
                 />
-
-                <View style={styles.sortBar} accessibilityRole="tablist">
-                    {sortTabs.map(tab => {
-                        const isActive = sortBy === tab.value;
-                        return (
-                            <Pressable
-                                key={tab.value}
-                                accessibilityRole="tab"
-                                accessibilityLabel={tab.label}
-                                accessibilityState={{selected: isActive}}
-                                onPress={() => setSortBy(tab.value)}
-                                style={({pressed}) => [
-                                    styles.sortTab,
-                                    isActive && styles.sortTabActive,
-                                    pressed && styles.pressed,
-                                ]}>
-                                <ScaledText
-                                    numberOfLines={1}
-                                    adjustsFontSizeToFit
-                                    minimumFontScale={0.78}
-                                    style={[styles.sortText, isActive && styles.sortTextActive]}>
-                                    {tab.label}
-                                </ScaledText>
-                            </Pressable>
-                        );
-                    })}
-                </View>
 
                 {filtersExpanded && (
                     <Card style={styles.filterDrawer}>
@@ -233,6 +199,19 @@ export function ServicesScreen() {
                             options={leaseOptions}
                             onChange={setLeaseFilter}
                         />
+                        <ProvinceSelectField
+                            label={t('mobile.sync.filterProvinceLabel')}
+                            allLabel={t('mobile.sync.filterAllProvinces')}
+                            value={province}
+                            onChange={next => { setProvince(next); setPageSize(20); }}
+                        />
+                        <GlassSelectField<PricingModel | ''>
+                            label={t('mobile.sync.filterPricingLabel')}
+                            sheetTitle={t('mobile.sync.filterPricingLabel')}
+                            value={pricingModel}
+                            options={pricingOptions}
+                            onChange={next => { setPricingModel(next); setPageSize(20); }}
+                        />
                         <GlassSelectField<ListingSortOption>
                             label={t('mobile.marketplace.sortLabel')}
                             sheetTitle={t('mobile.marketplace.sortLabel')}
@@ -242,23 +221,28 @@ export function ServicesScreen() {
                         />
                     </Card>
                 )}
-
-                <View style={styles.escrowBar}>
-                    <ShieldCheck size={15} color={colors.primary}/>
-                    <AppText variant="caption" style={styles.escrowText} numberOfLines={1}>
-                        {t('mobile.shop.escrowMicroHint')}
-                    </AppText>
-                </View>
             </View>
 
             <SectionTitle
                 title={t('mobile.marketplace.catalogTitle', {
                     count: formatNumber(listingsQuery.data?.totalElements ?? listings.length),
                 })}
+                action={
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t('mobile.marketplace.sortLabel')}
+                        onPress={() => setFiltersExpanded(prev => !prev)}
+                        style={({pressed}) => [styles.sortInlineBtn, pressed && styles.pressed]}>
+                        <ScaledText numberOfLines={1} style={styles.sortInlineText}>
+                            {sortShortLabel}
+                        </ScaledText>
+                        <ChevronDown size={13} color={colors.primary} strokeWidth={1.5}/>
+                    </Pressable>
+                }
             />
 
             {listingsQuery.isPending && !listings.length ? (
-                <LoadingState label={t('services.loading')}/>
+                <ListingGridSkeleton count={4} label={t('services.loading')}/>
             ) : listingsQuery.isError && !listings.length ? (
                 <ErrorState
                     message={t('services.loadError')}
@@ -270,91 +254,58 @@ export function ServicesScreen() {
                     icon={Layers}
                     message={t('mobile.marketplace.emptyListings')}
                     action={
-                        keyword.trim() || leaseFilter !== 'ALL' || Boolean(missionFilter) ? (
+                        keyword.trim() || leaseFilter !== 'ALL' || Boolean(missionFilter) || Boolean(province) || Boolean(pricingModel) ? (
                             <Button
                                 size="sm"
                                 tone="secondary"
                                 label={t('mobile.marketplace.filterAll')}
-                                onPress={() =>
+                                onPress={() => {
+                                    setProvince('');
+                                    setPricingModel('');
                                     setFilterState({
                                         sig: paramSignature,
                                         keyword: '',
                                         leaseFilter: 'ALL',
                                         missionFilter: '',
-                                    })
-                                }
+                                    });
+                                }}
                             />
                         ) : undefined
                     }
                 />
             ) : (
-                <MarketplaceListingGrid items={listings}/>
-            )}
-
-            {status === 'signed-in' && activeStandard.length > 0 ? (
-                <Button
-                    tone="ghost"
-                    size="sm"
-                    icon={Camera}
-                    label={
-                        showStandard
-                            ? t('mobile.marketplace.hideStandardCatalog')
-                            : t('mobile.marketplace.showStandardCatalog')
-                    }
-                    onPress={() => setShowStandard(prev => !prev)}
-                />
-            ) : null}
-
-            {showStandard &&
-                activeStandard.map(service => (
-                    <Card key={service.id}>
-                        <Badge
-                            label={displayLabel(service.code)}
-                            background={colors.slateLight}
-                            color={colors.slateDark}
+                <View style={isFiltering ? styles.gridFiltering : undefined}>
+                    <MarketplaceListingGrid items={listings}/>
+                    {listings.length < totalElements ? (
+                        <Button
+                            tone="secondary"
+                            size="sm"
+                            loading={listingsQuery.isFetching}
+                            label={t('mobile.sync.loadMoreBtn')}
+                            onPress={() => setPageSize(prev => prev + 20)}
                         />
-                        <AppText variant="title">{cleanEntityName(serviceName(service))}</AppText>
-                        <AppText variant="small">
-                            {cleanDescriptionText(service.description || t('services.defaultDescription'))}
-                        </AppText>
-                        {can('MISSION_CREATE') ? (
-                            <Button
-                                size="sm"
-                                tone="secondary"
-                                icon={Plus}
-                                label={t('services.book')}
-                                onPress={() =>
-                                    router.push({
-                                        pathname: '/customer/mission/create',
-                                        params: {serviceId: String(service.id)},
-                                    })
-                                }
-                            />
-                        ) : null}
-                    </Card>
-                ))}
-            <IllustrativeFooterNote/>
+                    ) : null}
+                </View>
+            )}
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    topControls: {gap: spacing.sm},
-    searchRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-    filterBtn: {minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, paddingHorizontal: spacing.md, borderRadius: radius.control, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primarySoftBorder},
-    filterBtnActive: {backgroundColor: colors.primary, borderColor: colors.primary},
-    filterBtnText: {color: colors.primary, fontWeight: '700'},
-    filterBtnTextActive: {color: colors.white},
-    sortBar: {flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.card, padding: 3, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
-    sortTab: {flex: 1, minHeight: 34, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xs},
-    sortTabActive: {backgroundColor: colors.primaryLight},
-    sortText: {fontSize: 12, fontWeight: '600', color: colors.textSecondary},
-    sortTextActive: {color: colors.primary, fontWeight: '700'},
+    topControls: {gap: spacing.xs6},
     filterDrawer: {gap: spacing.sm, padding: spacing.md},
-    escrowBar: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, paddingHorizontal: spacing.sm, paddingVertical: 7, borderRadius: radius.control, backgroundColor: colors.primaryLight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.primarySoftBorder},
-    escrowText: {flex: 1, color: colors.slateDark, fontWeight: '600'},
+    sortInlineBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: spacing.sm,
+        paddingVertical: spacing.xxs + 2,
+        borderRadius: 999,
+        backgroundColor: colors.primaryLight,
+    },
+    sortInlineText: {fontSize: 11.5, fontWeight: '600', color: colors.primary},
+    gridFiltering: {opacity: 0.55},
     assistantBtn: {width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'},
     assistantBtnFallback: {backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border},
     pressed: {opacity: 0.72},
-    flex: {flex: 1},
 });

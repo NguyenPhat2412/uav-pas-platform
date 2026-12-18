@@ -11,7 +11,7 @@ export const ORDER_STATUS_GROUPS: readonly OrderStatusGroup[] = [
 
 /**
  * Maps a Mission record to one of the 5 Shopee-style customer order status groups
- * per docs/overnight/CONTRACT.md §1 (honoring `mission.statusGroup` when returned by S0).
+ * per docs/archive/overnight/CONTRACT.md §1 (honoring `mission.statusGroup` when returned by S0).
  */
 export function resolveOrderStatusGroup(
     mission: Pick<Mission, 'status'> & { statusGroup?: OrderStatusGroup | null; reviewed?: boolean | null },
@@ -19,6 +19,7 @@ export function resolveOrderStatusGroup(
     if (mission.statusGroup) return mission.statusGroup;
     const raw = String(mission.status);
     if (
+        raw === 'DRAFT' ||
         raw === 'PENDING_CONFIRMATION' ||
         raw === 'SUBMITTED' ||
         raw === 'PENDING_DISPATCH' ||
@@ -39,7 +40,7 @@ export function resolveOrderStatusGroup(
         return 'IN_FLIGHT';
     }
     if (raw === 'COMPLETED' || raw === 'DELIVERED') {
-        return mission.reviewed === false ? 'TO_REVIEW' : 'DELIVERED';
+        return mission.reviewed === true ? 'DELIVERED' : 'TO_REVIEW';
     }
     if (raw === 'REVIEWED') {
         return 'DELIVERED';
@@ -52,21 +53,6 @@ export function matchesOrderStatusGroup(
     group: OrderStatusGroup | 'ALL',
 ): boolean {
     if (group === 'ALL') return true;
-    const raw = String(mission.status);
-    if (group === 'TO_REVIEW') {
-        return (
-            mission.statusGroup === 'TO_REVIEW' ||
-            ((raw === 'COMPLETED' || raw === 'DELIVERED') && mission.reviewed !== true)
-        );
-    }
-    if (group === 'DELIVERED') {
-        return (
-            mission.statusGroup === 'DELIVERED' ||
-            raw === 'COMPLETED' ||
-            raw === 'DELIVERED' ||
-            raw === 'REVIEWED'
-        );
-    }
     return resolveOrderStatusGroup(mission) === group;
 }
 

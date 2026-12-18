@@ -156,7 +156,7 @@ export function WeatherCard({
                 {onOpen ? (
                     <Pressable onPress={onOpen} style={styles.titleTap} accessibilityRole="button" accessibilityLabel={`${resolvedTitle}. ${t('weather.home.details')}`}>
                         <ScaledText numberOfLines={1} style={[styles.title, {color: textColor}]}>{resolvedTitle}</ScaledText>
-                        <ChevronRight size={16} color={subColor}/>
+                        <ChevronRight size={16} color={subColor} strokeWidth={1.5}/>
                     </Pressable>
                 ) : (
                     <ScaledText numberOfLines={1} style={[styles.title, styles.flex, {color: textColor}]}>{resolvedTitle}</ScaledText>
@@ -169,7 +169,7 @@ export function WeatherCard({
                         accessibilityRole="button"
                         accessibilityLabel={t('weather.workspace.prevDay')}
                         style={[styles.stepBtn, {backgroundColor: chipBg}, dayOffset <= WEATHER_MIN_DAY_OFFSET && styles.stepDisabled]}>
-                        <ChevronLeft size={15} color={textColor}/>
+                        <ChevronLeft size={15} color={textColor} strokeWidth={1.5}/>
                     </Pressable>
                     {dayOffset !== 0 && (
                         <Pressable
@@ -186,7 +186,7 @@ export function WeatherCard({
                         accessibilityRole="button"
                         accessibilityLabel={t('weather.workspace.nextDay')}
                         style={[styles.stepBtn, {backgroundColor: chipBg}, dayOffset >= WEATHER_MAX_DAY_OFFSET && styles.stepDisabled]}>
-                        <ChevronRight size={15} color={textColor}/>
+                        <ChevronRight size={15} color={textColor} strokeWidth={1.5}/>
                     </Pressable>
                 </View>
             </View>
@@ -212,6 +212,7 @@ export function WeatherCard({
                                 <>
                                     <ScaledText style={[styles.hourLabel, {color: subColor}]}>{formatDate(slotIso, {hour: '2-digit', minute: '2-digit'})}</ScaledText>
                                     {hourData ? <WeatherIcon condition={condition} night={!isDaytime(slotIso)} size={22} color={textColor}/>
+                                        : result.isError ? <ScaledText style={[styles.hourTemp, {color: subColor}]}>—</ScaledText>
                                         : <ActivityIndicator size="small" color={subColor}/>}
                                     {hourData?.temperatureC != null && <ScaledText style={[styles.hourTemp, {color: textColor}]}>{Math.round(hourData.temperatureC)}°</ScaledText>}
                                 </>
@@ -253,12 +254,12 @@ const styles = StyleSheet.create({
     temperatureCompact: {fontSize: 28, fontWeight: '400'},
     header: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm},
     titleTap: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
-    title: {fontSize: font.small, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, flexShrink: 1},
+    title: {fontSize: font.small, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, flexShrink: 1},
     dayStepper: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     stepBtn: {width: 28, height: 28, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center'},
     stepDisabled: {opacity: 0.35},
     todayBtn: {height: 28, paddingHorizontal: spacing.sm, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center'},
-    todayBtnText: {fontSize: font.caption, fontWeight: '700'},
+    todayBtnText: {fontSize: font.caption, fontWeight: '600'},
     loading: {marginVertical: spacing.xl},
     error: {fontSize: font.small, marginVertical: spacing.lg},
     conditions: {gap: spacing.md},
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
     temperature: {fontSize: 40, fontWeight: '300'},
     conditionWord: {fontSize: font.title, fontWeight: '600'},
     verdict: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, alignSelf: 'flex-start', borderRadius: radius.control, paddingHorizontal: 10, paddingVertical: 5},
-    verdictText: {fontSize: font.small, fontWeight: '700'},
+    verdictText: {fontSize: font.small, fontWeight: '600'},
     facts: {flexDirection: 'row', gap: spacing.sm},
     fact: {flex: 1, alignItems: 'center', gap: spacing.xs6, borderRadius: radius.card, paddingVertical: spacing.md, paddingHorizontal: spacing.xs},
     factText: {fontSize: font.caption, fontWeight: '600', textAlign: 'center'},

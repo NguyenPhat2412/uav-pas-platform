@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert, Share, StyleSheet, View} from 'react-native';
+import {Alert, Platform, Share, StyleSheet, View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {
     AlertTriangle,
@@ -54,13 +54,14 @@ export function MobileMissionMarketplaceCard({
         mission.quotedSubtotalVnd != null;
 
     const {invoices} = useBilling();
-    const {downloadReceipt} = useBillingActions();
+    const {downloadReceipt, sendEmail} = useBillingActions();
     const bidsQuery = useMissionBids(mission.id, owned && isOpenRfq);
     const acceptBid = useAcceptMissionBid(mission.id);
 
     if (!isMarketplace) return null;
 
     const invoice = invoices.data?.content.find(inv => inv.missionId === mission.id);
+    const isRefundPending = mission.billingStatus === 'REFUND_PENDING';
     const escrowStatus = invoice?.escrowStatus ?? 'NONE';
     const stepIndex =
         escrowStatus === 'RELEASED'
@@ -80,8 +81,19 @@ export function MobileMissionMarketplaceCard({
 
     const shareReceipt = async (invoiceId: number, code: string) => {
         try {
-            const dataUri = await downloadReceipt.mutateAsync(invoiceId);
             const title = t('mobile.billing.receiptShareTitle', {code});
+            if (Platform.OS === 'android') {
+                const res = await sendEmail.mutateAsync(invoiceId);
+                toast.show(
+                    t('mobile.billing.emailSentToast', {
+                        invoiceCode: res.invoiceCode,
+                        recipientEmail: res.recipientEmail,
+                    }),
+                    'success',
+                );
+                return;
+            }
+            const dataUri = await downloadReceipt.mutateAsync(invoiceId);
             await Share.share({title, url: dataUri, message: title});
         } catch (error) {
             toast.show(extractActionableError(error, t('billingPage.loadError')), 'error');
@@ -132,14 +144,14 @@ export function MobileMissionMarketplaceCard({
                                 ? colors.dangerLight
                                 : escrowStatus === 'HELD' || escrowStatus === 'RELEASED'
                                   ? colors.primaryLight
-                                  : colors.warningLight
+                                  : colors.slateLight
                         }
                         color={
                             escrowStatus === 'DISPUTED'
                                 ? colors.danger
                                 : escrowStatus === 'HELD' || escrowStatus === 'RELEASED'
                                   ? colors.primary
-                                  : colors.warning
+                                  : colors.textSecondary
                         }
                     />
                 }
@@ -164,7 +176,7 @@ export function MobileMissionMarketplaceCard({
 
             {!owned && mission.providerDisplayName ? (
                 <View style={styles.metaRow}>
-                    <Building2 size={15} color={colors.primary}/>
+                    <Building2 size={15} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="small" style={styles.bold}>
                         {mission.providerDisplayName}
                     </AppText>
@@ -180,25 +192,32 @@ export function MobileMissionMarketplaceCard({
 
             {mission.quotedSubtotalVnd != null || invoice ? (
                 <View style={styles.amountBox}>
-                    <AppText variant="small">
+                    <AppText variant="small" style={styles.flex}>
                         {t('mobile.marketplace.estimatedEscrow')} · {t('mobile.shop.illustrativePrice')}
                     </AppText>
-                    <AppText variant="title" style={styles.price}>
+                    <AppText variant="title" style={styles.price} numberOfLines={1}>
                         {formatVndCompact(invoice?.amount ?? mission.quotedSubtotalVnd)}
                     </AppText>
                 </View>
             ) : null}
 
-            {escrowStatus === 'DISPUTED' ? (
+            {isRefundPending ? (
                 <View style={styles.alertDanger}>
-                    <AlertTriangle size={16} color={colors.danger}/>
+                    <AlertTriangle size={16} color={colors.danger} strokeWidth={1.5}/>
+                    <AppText variant="caption" style={styles.dangerText}>
+                        {t('mobile.sync.refundPendingTitle')} — {t('mobile.sync.refundPendingBody')}
+                    </AppText>
+                </View>
+            ) : escrowStatus === 'DISPUTED' ? (
+                <View style={styles.alertDanger}>
+                    <AlertTriangle size={16} color={colors.danger} strokeWidth={1.5}/>
                     <AppText variant="caption" style={styles.dangerText}>
                         {t('mobile.escrow.disputedNotice')}
                     </AppText>
                 </View>
             ) : escrowStatus === 'RELEASED' ? (
                 <View style={styles.alertSuccess}>
-                    <CheckCircle2 size={16} color={colors.primary}/>
+                    <CheckCircle2 size={16} color={colors.primary} strokeWidth={1.5}/>
                     <AppText variant="caption" style={styles.primaryText}>
                         {t('mobile.escrow.releasedNotice')}
                     </AppText>
@@ -209,19 +228,14 @@ export function MobileMissionMarketplaceCard({
                 <Button
                     icon={QrCode}
                     label={t('mobile.escrow.payVietQrCta', {code: invoice.code})}
-                    onPress={() =>
-                        router.push({
-                            pathname: '/customer/invoices/[id]',
-                            params: {id: String(invoice.id)},
-                        })
-                    }
+                    onPress={() => router.push({pathname: '/customer/invoices/[id]', params: invoice.missionId ? {id: String(invoice.id), missionId: String(invoice.missionId)} : {id: String(invoice.id)}})}
                 />
             ) : owned && invoice?.status === 'PAID' ? (
                 <Button
                     tone="secondary"
                     size="sm"
                     icon={Download}
-                    loading={downloadReceipt.isPending}
+                    loading={downloadReceipt.isPending || Boolean(sendEmail?.isPending)}
                     label={t('mobile.billing.shareReceiptPdf')}
                     onPress={() => void shareReceipt(invoice.id, invoice.code)}
                 />
@@ -230,7 +244,7 @@ export function MobileMissionMarketplaceCard({
             {owned && isOpenRfq ? (
                 <View style={styles.rfqBlock}>
                     <View style={styles.metaRow}>
-                        <Megaphone size={15} color={colors.primary}/>
+                        <Megaphone size={15} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="small" style={styles.bold}>
                             {t('mobile.escrow.rfqBidsTitle', {
                                 count: bidsQuery.data?.length ?? 0,
@@ -245,19 +259,19 @@ export function MobileMissionMarketplaceCard({
                         bidsQuery.data.map(bid => (
                             <Card key={bid.id} style={styles.bidCard}>
                                 <View style={styles.bidHeader}>
-                                    <AppText variant="small" style={styles.bold}>
+                                    <AppText variant="small" style={[styles.bold, styles.flex]} numberOfLines={2}>
                                         {bid.providerDisplayName}
                                     </AppText>
-                                    <AppText variant="title" style={styles.price}>
+                                    <AppText variant="title" style={styles.price} numberOfLines={1}>
                                         {formatVndCompact(bid.proposedPriceVnd)}
                                     </AppText>
                                 </View>
                                 <View style={styles.metaRow}>
-                                    <Star size={13} color={colors.warning}/>
+                                    <Star size={13} color={colors.primary} fill={colors.primary} strokeWidth={1.5}/>
                                     <AppText variant="caption">
                                         {Number(bid.providerRatingAvg || 0).toFixed(1)}
                                     </AppText>
-                                    <Award size={13} color={colors.primary}/>
+                                    <Award size={13} color={colors.primary} strokeWidth={1.5}/>
                                     <AppText variant="caption">
                                         {bid.providerCompletedMissionsCount}{' '}
                                         {t('mobile.marketplace.completedFlights')}
@@ -298,14 +312,16 @@ const styles = StyleSheet.create({
     stepItem: {flex: 1, gap: spacing.xs, minWidth: 0},
     stepBar: {height: 4, borderRadius: 2, backgroundColor: colors.border},
     stepBarActive: {backgroundColor: colors.primary},
-    stepActiveText: {color: colors.text, fontWeight: '700'},
+    stepActiveText: {color: colors.text, fontWeight: '600'},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6, flexWrap: 'wrap'},
-    bold: {fontWeight: '700', color: colors.text},
-    price: {color: colors.primary, fontWeight: '700'},
+    flex: {flex: 1, minWidth: 0},
+    bold: {fontWeight: '600', color: colors.text},
+    price: {color: colors.primary, fontWeight: '600', flexShrink: 0},
     amountBox: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: spacing.sm,
         backgroundColor: colors.surface,
         borderRadius: radius.control,
         padding: spacing.sm,

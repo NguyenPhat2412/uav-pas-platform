@@ -95,15 +95,15 @@
       "resources": {
         "station": "Station",
         "uav": "UAV",
-        "operator": "Operator",
+        "operator": "Control engineer",
         "equipment": "Equipment",
         "stationPlaceholder": "Select station",
         "uavPlaceholder": "Select UAV",
-        "operatorPlaceholder": "Select operator",
+        "operatorPlaceholder": "Select control engineer",
         "equipmentPlaceholder": "Select equipment",
         "assignStation": "Assign station",
         "assignUav": "Assign UAV",
-        "assignOperator": "Assign operator",
+        "assignOperator": "Assign control engineer",
         "reserveEquipment": "Reserve equipment",
         "assign": "Assign",
         "reserve": "Reserve",
@@ -111,7 +111,17 @@
         "quantity": "Quantity to reserve",
         "available": "Available: {count}",
         "selectEquipmentFirst": "Select equipment first.",
+        "noEquipmentAction": "Create equipment in Inventory",
+        "noOperatorAction": "Add control engineer",
         "title": "Resource allocation"
+      },
+      "steps": {
+        "navLabel": "Mission workflow steps",
+        "overview": "Info & Flight Area",
+        "dispatch": "Dispatch & Preflight",
+        "execution": "Execution & Handover",
+        "prev": "Back",
+        "next": "Next"
       },
       "facts": {
         "type": "Mission type",
@@ -134,8 +144,8 @@
         "forceFail": "Force close"
       },
       "awaitingAcceptance": {
-        "title": "Awaiting operator acceptance",
-        "body": "The assignee must review resources and accept."
+        "title": "Awaiting engineer acceptance",
+        "body": "The assigned engineer must review resources and accept."
       },
       "complete": {
         "evidenceCount": "{count} result files. At least 1 required.",
@@ -325,6 +335,7 @@
         "battery": "Battery",
         "altitude": "Altitude",
         "speed": "Speed",
+        "gnss": "Positioning",
         "liveFix": "Live GPS {lat}, {lng} · {seconds} s ago",
         "staleFix": "Last fix {seconds}s ago at {lat}, {lng} · link lost",
         "liveCount": "Reporting telemetry",

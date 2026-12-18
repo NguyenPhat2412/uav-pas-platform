@@ -70,7 +70,12 @@ export function GoogleSignInButton({mode = 'signin'}: { mode?: 'signin' | 'signu
             if (step.kind === 'verify') router.push({pathname: '/verify', params: step.params});
             else if (step.kind === 'pending-approval') toast.show(t('mobile.auth.pendingApproval'), 'info');
         } catch (failure) {
-            if (isErrorWithCode(failure) && failure.code === statusCodes.IN_PROGRESS) return;
+            if (
+                isErrorWithCode(failure) &&
+                (failure.code === statusCodes.IN_PROGRESS || failure.code === statusCodes.SIGN_IN_CANCELLED)
+            ) {
+                return;
+            }
             await GoogleSignin.signOut().catch(() => undefined);
             toast.show(signInErrorText(failure, t), 'error');
         } finally {

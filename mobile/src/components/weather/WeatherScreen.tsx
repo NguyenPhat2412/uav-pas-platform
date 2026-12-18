@@ -66,7 +66,7 @@ function Details({data, onSelectWindow}: { data: WeatherAssessment; onSelectWind
                         <Metric icon={Wind} label={t('weather.preflight.windFlight')} value={`${ms(data.windSpeed80mMs)} / ${ms(data.windSpeed120mMs)}`}/>
                         <Metric icon={Wind} label={t('weather.preflight.gusts')} value={ms(data.windGustsMs)}/>
                         <Metric icon={Compass} label={t('weather.preflight.direction')} value={data.windDirectionDeg == null ? '—' : `${Math.round(data.windDirectionDeg)}°`}>
-                            {data.windDirectionDeg != null && <View style={{transform: [{rotate: `${data.windDirectionDeg + 180}deg`}]}}><ArrowUp size={16} color={colors.slate}/></View>}
+                            {data.windDirectionDeg != null && <View style={{transform: [{rotate: `${data.windDirectionDeg + 180}deg`}]}}><ArrowUp size={16} color={colors.slate} strokeWidth={1.5}/></View>}
                         </Metric>
                         <Metric icon={Thermometer} label={t('weather.preflight.temperature')}
                                 value={`${data.temperatureC == null ? '—' : Math.round(data.temperatureC) + '°C'} · ${data.humidityPct == null ? '—' : Math.round(data.humidityPct) + '%'}`}/>
@@ -156,17 +156,22 @@ export function WeatherScreen() {
     return (
         <Screen onRefresh={() => void selected.refetch()} refreshing={selected.isRefetching}>
             <Stack.Screen options={{
-                headerTitle: () => (
-                    <View>
-                        <AppText variant="title" numberOfLines={1}>{t('nav.weather')}</AppText>
-                        <View style={styles.place}>
-                            <MapPin size={12} color={colors.muted}/>
-                            <AppText variant="caption" numberOfLines={1}>
-                                {location.source === 'device' ? t('weather.workspace.myLocation') : t('weather.workspace.presets.home')}
-                            </AppText>
+                headerTitle: ({tintColor}) => {
+                    const onBrand = tintColor === colors.white;
+                    const titleColor = tintColor ?? colors.text;
+                    const subColor = onBrand ? colors.headerSubWhite : colors.muted;
+                    return (
+                        <View>
+                            <AppText variant="title" numberOfLines={1} style={{color: titleColor}}>{t('nav.weather')}</AppText>
+                            <View style={styles.place}>
+                                <MapPin size={12} color={subColor} strokeWidth={1.5}/>
+                                <AppText variant="caption" numberOfLines={1} style={{color: subColor}}>
+                                    {location.source === 'device' ? t('weather.workspace.myLocation') : t('weather.workspace.presets.home')}
+                                </AppText>
+                            </View>
                         </View>
-                    </View>
-                ),
+                    );
+                },
                 headerRight: () => <HeaderIconButton icon={LocateFixed} label={t('weather.workspace.myLocation')} loading={location.locating}
                                                      onPress={() => void location.locate()}/>,
             }}/>
@@ -180,12 +185,12 @@ export function WeatherScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={t('weather.workspace.prevDay')}
                         style={[styles.stepButton, dayOffset <= WEATHER_MIN_DAY_OFFSET && styles.disabled]}>
-                        <ChevronLeft size={16} color={colors.text}/>
+                        <ChevronLeft size={16} color={colors.text} strokeWidth={1.5}/>
                         <AppText variant="caption" style={styles.stepLabel}>{t('weather.workspace.prevDay')}</AppText>
                     </Pressable>
 
                     <View style={styles.activeDayBadge}>
-                        <CalendarDays size={14} color={colors.primary}/>
+                        <CalendarDays size={14} color={colors.primary} strokeWidth={1.5}/>
                         <AppText variant="caption" numberOfLines={1} style={styles.activeDayText}>
                             {relativeDayLabel(dayOffset)} · {formatDate(selectedDate, {day: '2-digit', month: '2-digit'})}
                         </AppText>
@@ -198,7 +203,7 @@ export function WeatherScreen() {
                         accessibilityLabel={t('weather.workspace.nextDay')}
                         style={[styles.stepButton, dayOffset >= WEATHER_MAX_DAY_OFFSET && styles.disabled]}>
                         <AppText variant="caption" style={styles.stepLabel}>{t('weather.workspace.nextDay')}</AppText>
-                        <ChevronRight size={16} color={colors.text}/>
+                        <ChevronRight size={16} color={colors.text} strokeWidth={1.5}/>
                     </Pressable>
                 </View>
 
@@ -233,7 +238,7 @@ export function WeatherScreen() {
 
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripRow}>
                     <View style={styles.hourHeader}>
-                        <Clock3 size={13} color={colors.muted}/>
+                        <Clock3 size={13} color={colors.muted} strokeWidth={1.5}/>
                     </View>
                     <Pressable
                         onPress={() => { setDayOffset(0); setHourMode('now'); }}
@@ -291,19 +296,19 @@ const styles = StyleSheet.create({
     stepLabel: {fontWeight: '600', color: colors.text},
     disabled: {opacity: 0.35},
     activeDayBadge: {flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs6, borderRadius: radius.control, backgroundColor: colors.primaryLight},
-    activeDayText: {fontWeight: '700', color: colors.primary},
+    activeDayText: {fontWeight: '600', color: colors.primary},
     stripRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     dayChip: {minWidth: 56, alignItems: 'center', paddingHorizontal: spacing.sm, paddingVertical: spacing.xs6, borderRadius: radius.control, backgroundColor: colors.slateLight},
     dayChipToday: {borderWidth: 1, borderColor: colors.inputBorder},
     dayChipActive: {backgroundColor: colors.primary},
     dayChipSub: {fontSize: 10, fontWeight: '600'},
-    dayChipDate: {fontSize: font.caption, fontWeight: '700'},
+    dayChipDate: {fontSize: font.caption, fontWeight: '600'},
     textLight: {color: colors.white},
     hourHeader: {paddingRight: spacing.xxs},
     hourChip: {paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.control, backgroundColor: colors.slateLight},
     hourChipActive: {backgroundColor: colors.primaryLight, borderWidth: 1, borderColor: colors.glassBorderSelected},
     hourChipText: {fontWeight: '600', color: colors.textSecondary},
-    hourChipTextActive: {fontWeight: '700', color: colors.primary},
+    hourChipTextActive: {fontWeight: '600', color: colors.primary},
     metaText: {marginBottom: spacing.xxs},
     metricGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
     metricTile: {

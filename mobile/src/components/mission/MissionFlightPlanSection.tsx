@@ -1,6 +1,8 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Alert, Pressable, StyleSheet, View} from 'react-native';
-import MapView, {Circle, Marker, Polygon, type MapPressEvent} from 'react-native-maps';
+import type MapView from 'react-native-maps';
+import {Circle, Marker, Polygon, type MapPressEvent} from 'react-native-maps';
+import {SafeMapView} from '@/components/map/SafeMapView';
 import {BookmarkPlus, LocateFixed, MapPinned, Save, Trash2} from 'lucide-react-native';
 import {AppText, Button, Card, ScaledText, SectionTitle, TextField} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
@@ -58,6 +60,7 @@ export function MissionFlightPlanSection({
     onDeleteSite,
 }: MissionFlightPlanSectionProps) {
     const {t} = useI18n();
+    const mapRef = useRef<MapView | null>(null);
     const [showSaveSite, setShowSaveSite] = useState(false);
     const [siteName, setSiteName] = useState('');
 
@@ -98,6 +101,17 @@ export function MissionFlightPlanSection({
               ? preservedCircle.center
               : defaultCenter);
 
+    const hasPoint = point != null;
+    const centerLat = center.latitude;
+    const centerLng = center.longitude;
+    useEffect(() => {
+        if (!hasPoint && !hasPreservedArea) return;
+        mapRef.current?.animateToRegion(
+            {latitude: centerLat, longitude: centerLng, latitudeDelta: 0.02, longitudeDelta: 0.02},
+            300,
+        );
+    }, [centerLat, centerLng, hasPoint, hasPreservedArea]);
+
     const confirmDeleteSite = (site: SavedFlightSite) => {
         Alert.alert(
             t('capabilities.flightSites.deleteTitle'),
@@ -131,7 +145,7 @@ export function MissionFlightPlanSection({
                                     accessibilityRole="button"
                                     onPress={() => onApplySite(site)}
                                     style={({pressed}) => [styles.siteChipBody, pressed && styles.pressed]}>
-                                    <MapPinned size={13} color={colors.primary}/>
+                                    <MapPinned size={13} color={colors.primary} strokeWidth={1.5}/>
                                     <ScaledText style={styles.chipText} numberOfLines={1}>{site.name}</ScaledText>
                                 </Pressable>
                                 <Pressable
@@ -139,7 +153,7 @@ export function MissionFlightPlanSection({
                                     accessibilityLabel={t('capabilities.flightSites.deleteConfirm')}
                                     onPress={() => confirmDeleteSite(site)}
                                     style={({pressed}) => [styles.siteDeleteBtn, pressed && styles.pressed]}>
-                                    <Trash2 size={13} color={colors.muted}/>
+                                    <Trash2 size={13} color={colors.muted} strokeWidth={1.5}/>
                                 </Pressable>
                             </View>
                         ))}
@@ -192,16 +206,17 @@ export function MissionFlightPlanSection({
                     {hasPreservedArea ? t('mobile.missions.preservedGeometry') : t('mobile.missions.tapMap')}
                 </AppText>
                 <View style={styles.map}>
-                    <MapView
+                    <SafeMapView
+                        ref={mapRef}
                         style={StyleSheet.absoluteFill}
-                        region={{...center, latitudeDelta: point || hasPreservedArea ? 0.02 : 0.08, longitudeDelta: point || hasPreservedArea ? 0.02 : 0.08}}
+                        initialRegion={{...center, latitudeDelta: point || hasPreservedArea ? 0.02 : 0.08, longitudeDelta: point || hasPreservedArea ? 0.02 : 0.08}}
                         onPress={(event: MapPressEvent) => onSelectPoint(event.nativeEvent.coordinate.latitude, event.nativeEvent.coordinate.longitude)}>
                         {preservedPolygon.length >= 3 && (
                             <Polygon
                                 coordinates={preservedPolygon}
                                 strokeColor={airspaceMapTone.CORRIDOR.stroke}
                                 fillColor={airspaceMapTone.CORRIDOR.fill}
-                                strokeWidth={2}
+                                strokeWidth={1.5}
                             />
                         )}
                         {preservedCircle && (
@@ -210,11 +225,18 @@ export function MissionFlightPlanSection({
                                 radius={preservedCircle.radius}
                                 strokeColor={airspaceMapTone.CORRIDOR.stroke}
                                 fillColor={airspaceMapTone.CORRIDOR.fill}
-                                strokeWidth={2}
+                                strokeWidth={1.5}
                             />
                         )}
-                        {point && <Marker coordinate={point} pinColor={colors.primary}/>}
-                    </MapView>
+                        {point && (
+                            <Marker
+                                coordinate={point}
+                                pinColor={colors.primary}
+                                draggable
+                                onDragEnd={event => onSelectPoint(event.nativeEvent.coordinate.latitude, event.nativeEvent.coordinate.longitude)}
+                            />
+                        )}
+                    </SafeMapView>
                 </View>
                 <Button label={t('weather.workspace.myLocation')} icon={LocateFixed} tone="secondary" loading={locating} onPress={() => void onLocateCurrent()}/>
                 {errors.latitude || errors.longitude ? <AppText variant="caption" style={styles.error}>{errors.latitude ?? errors.longitude}</AppText> : null}

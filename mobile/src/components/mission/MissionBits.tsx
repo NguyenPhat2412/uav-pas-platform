@@ -14,7 +14,7 @@ const TONE: Record<StatusTone, { background: string; color: string }> = {
     neutral: {background: colors.slateLight, color: colors.textSecondary},
     progress: {background: colors.primaryLight, color: colors.primary},
     success: {background: colors.slateDark, color: colors.white},
-    warning: {background: colors.warningLight, color: colors.warning},
+    warning: {background: colors.primaryLight, color: colors.primary},
     danger: {background: colors.dangerLight, color: colors.danger},
 };
 
@@ -41,19 +41,19 @@ export function MissionRow({mission, onPress}: { mission: Pick<Mission, 'code' |
                 <View style={styles.flex}>
                     <AppText variant="title" numberOfLines={2} style={styles.title}>{cleanTitle}</AppText>
                     <View style={styles.meta}>
-                        <CalendarClock size={13} color={colors.muted}/>
+                        <CalendarClock size={13} color={colors.muted} strokeWidth={1.5}/>
                         <AppText variant="caption" numberOfLines={1}>
                             {formatDate(mission.startTime, {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'})}
                         </AppText>
                     </View>
                     {cleanLoc ? (
                         <View style={styles.meta}>
-                            <MapPin size={13} color={colors.muted}/>
+                            <MapPin size={13} color={colors.muted} strokeWidth={1.5}/>
                             <AppText variant="caption" numberOfLines={1} style={styles.flex}>{cleanLoc}</AppText>
                         </View>
                     ) : null}
                 </View>
-                <ChevronRight size={18} color={colors.muted}/>
+                <ChevronRight size={18} color={colors.muted} strokeWidth={1.5}/>
             </View>
         </Card>
     );
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: colors.border,
     },
-    code: {fontWeight: '700', letterSpacing: 0.4, color: colors.slateDark},
+    code: {fontWeight: '600', letterSpacing: 0.4, color: colors.slateDark},
     mainRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
     thumb: {width: 64, height: 64, borderRadius: radius.control, backgroundColor: colors.slateLight},
     title: {fontSize: 15, lineHeight: 20},

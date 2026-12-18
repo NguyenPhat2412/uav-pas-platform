@@ -7,6 +7,7 @@ import {
     Button,
     Card,
     EmptyState,
+    ErrorState,
     LoadingState,
     SectionTitle,
     TextField,
@@ -18,6 +19,7 @@ import {
     useAdminMarketplacePayouts,
     useAdminMarketplaceProviders,
 } from '@/hooks/useAdminMarketplaceMobile';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {
@@ -31,8 +33,11 @@ type ModQueue = 'PROVIDERS' | 'LISTINGS' | 'PAYOUTS';
 
 export function AdminMarketplaceTabContent() {
     const {t} = useI18n();
+    const {can} = useAuth();
     const toast = useToast();
-    const [queue, setQueue] = useState<ModQueue>('PROVIDERS');
+    const canMod = can('MARKETPLACE_MODERATE');
+    const canPayout = can('PAYOUT_MANAGE');
+    const [queue, setQueue] = useState<ModQueue>(canMod ? 'PROVIDERS' : 'PAYOUTS');
     const [notes, setNotes] = useState<Record<string, string>>({});
     const [refs, setRefs] = useState<Record<number, string>>({});
 
@@ -46,49 +51,44 @@ export function AdminMarketplaceTabContent() {
     const payouts = payoutsQuery.data?.content ?? [];
 
     const queueOptions: GlassOption<ModQueue>[] = [
-        {
-            value: 'PROVIDERS',
-            label: t('mobile.adminQuick.marketplace.kycTab'),
-            badge: `${providers.length}`,
-            icon: Building2,
-        },
-        {
-            value: 'LISTINGS',
-            label: t('mobile.adminQuick.marketplace.listingsTab'),
-            badge: `${listings.length}`,
-            icon: Layers,
-        },
-        {
-            value: 'PAYOUTS',
-            label: t('mobile.adminQuick.marketplace.payoutsTab'),
-            badge: `${payouts.length}`,
-            icon: Wallet,
-        },
+        ...(canMod
+            ? [
+                  {value: 'PROVIDERS' as const, label: t('mobile.adminQuick.marketplace.kycTab'), badge: `${providers.length}`, icon: Building2},
+                  {value: 'LISTINGS' as const, label: t('mobile.adminQuick.marketplace.listingsTab'), badge: `${listings.length}`, icon: Layers},
+              ]
+            : []),
+        ...(canPayout
+            ? [{value: 'PAYOUTS' as const, label: t('mobile.adminQuick.marketplace.payoutsTab'), badge: `${payouts.length}`, icon: Wallet}]
+            : []),
     ];
 
-    const showErr = (err: unknown) =>
-        toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error');
-
+    if (queueOptions.length === 0) return null;
+    const effectiveQueue: ModQueue = queueOptions.some(option => option.value === queue) ? queue : queueOptions[0].value;
+    const showErr = (err: unknown) => toast.show(extractActionableError(err, t('mobile.provider.saveError')), 'error');
     const okToast = () => toast.show(t('mobile.adminQuick.marketplace.moderatedToast'), 'success');
+    const clearNote = (key: string) => setNotes(prev => ({...prev, [key]: ''}));
 
     return (
         <>
-            <GlassSelectCards<ModQueue> columns={1} value={queue} options={queueOptions} onChange={setQueue}/>
+            <GlassSelectCards<ModQueue> columns={1} value={effectiveQueue} options={queueOptions} onChange={setQueue}/>
 
-            {queue === 'PROVIDERS' ? (
-                providersQuery.isPending ? (
+            {effectiveQueue === 'PROVIDERS' ? (
+                providersQuery.isLoading ? (
                     <LoadingState/>
+                ) : providersQuery.isError ? (
+                    <ErrorState message={extractActionableError(providersQuery.error, t('mobile.provider.saveError'))} retryLabel={t('common.retry')} onRetry={() => void providersQuery.refetch()}/>
                 ) : providers.length === 0 ? (
                     <EmptyState icon={Building2} message={t('mobile.adminQuick.marketplace.emptyKyc')}/>
                 ) : (
                     providers.map(prov => {
                         const key = `p-${prov.id}`;
                         const note = notes[key] ?? '';
+                        const busyRow = mutations.moderateProvider.isPending && mutations.moderateProvider.variables?.id === prov.id;
                         return (
                             <Card key={prov.id}>
                                 <AppText variant="title">{prov.displayName}</AppText>
                                 <AppText variant="caption">
-                                    {prov.providerType} · {prov.province} · {prov.taxOrIdNumber ?? '—'}
+                                    {prov.providerType === 'COMPANY' ? t('mobile.provider.typeCompany') : t('mobile.provider.typeIndividual')} · {prov.province} · {prov.taxOrIdNumber ?? '—'}
                                 </AppText>
                                 <TextField
                                     label={t('missionForm.notes')} optional
@@ -101,48 +101,47 @@ export function AdminMarketplaceTabContent() {
                                         size="sm"
                                         icon={CheckCircle2}
                                         style={styles.flex}
-                                        loading={mutations.moderateProvider.isPending}
+                                        disabled={busyRow}
+                                        loading={busyRow && mutations.moderateProvider.variables?.payload.status === 'VERIFIED'}
                                         label={t('mobile.adminQuick.marketplace.approveBtn')}
-                                        onPress={() =>
-                                            mutations.moderateProvider.mutate(
-                                                {id: prov.id, payload: {status: 'VERIFIED', reviewNote: note.trim() || undefined}},
-                                                {onSuccess: okToast, onError: showErr},
-                                            )
-                                        }
+                                        onPress={() => mutations.moderateProvider.mutate(
+                                            {id: prov.id, payload: {status: 'VERIFIED', reviewNote: note.trim() || undefined}},
+                                            {onSuccess: () => { clearNote(key); okToast(); }, onError: showErr},
+                                        )}
                                     />
                                     <Button
                                         size="sm"
                                         tone="danger"
                                         icon={XCircle}
                                         style={styles.flex}
+                                        disabled={!note.trim() || busyRow}
+                                        loading={busyRow && mutations.moderateProvider.variables?.payload.status === 'REJECTED'}
                                         label={t('mobile.adminQuick.marketplace.rejectBtn')}
-                                        onPress={() =>
+                                        onPress={() => {
+                                            if (!note.trim()) { toast.show(t('mobile.sync.adminRejectReasonRequired'), 'error'); return; }
                                             mutations.moderateProvider.mutate(
-                                                {
-                                                    id: prov.id,
-                                                    payload: {
-                                                        status: 'REJECTED',
-                                                        reviewNote: note.trim() || t('mobile.adminQuick.marketplace.defaultRejectNote'),
-                                                    },
-                                                },
-                                                {onError: showErr},
-                                            )
-                                        }
+                                                {id: prov.id, payload: {status: 'REJECTED', reviewNote: note.trim()}},
+                                                {onSuccess: () => { clearNote(key); toast.show(t('mobile.sync.adminRejectedToast'), 'info'); }, onError: showErr},
+                                            );
+                                        }}
                                     />
                                 </View>
                             </Card>
                         );
                     })
                 )
-            ) : queue === 'LISTINGS' ? (
-                listingsQuery.isPending ? (
+            ) : effectiveQueue === 'LISTINGS' ? (
+                listingsQuery.isLoading ? (
                     <LoadingState/>
+                ) : listingsQuery.isError ? (
+                    <ErrorState message={extractActionableError(listingsQuery.error, t('mobile.provider.saveError'))} retryLabel={t('common.retry')} onRetry={() => void listingsQuery.refetch()}/>
                 ) : listings.length === 0 ? (
                     <EmptyState icon={Layers} message={t('mobile.adminQuick.marketplace.emptyListings')}/>
                 ) : (
                     listings.map(item => {
                         const key = `l-${item.id}`;
                         const note = notes[key] ?? '';
+                        const busyRow = mutations.moderateListing.isPending && mutations.moderateListing.variables?.id === item.id;
                         return (
                             <Card key={item.id}>
                                 <Badge label={listingTypeLabel(item.listingType)} background={colors.slateLight} color={colors.slateDark}/>
@@ -161,47 +160,47 @@ export function AdminMarketplaceTabContent() {
                                         size="sm"
                                         icon={CheckCircle2}
                                         style={styles.flex}
-                                        loading={mutations.moderateListing.isPending}
+                                        disabled={busyRow}
+                                        loading={busyRow && mutations.moderateListing.variables?.payload.status === 'PUBLISHED'}
                                         label={t('mobile.adminQuick.marketplace.publishBtn')}
-                                        onPress={() =>
-                                            mutations.moderateListing.mutate(
-                                                {id: item.id, payload: {status: 'PUBLISHED', moderationNote: note.trim() || undefined}},
-                                                {onSuccess: okToast, onError: showErr},
-                                            )
-                                        }
+                                        onPress={() => mutations.moderateListing.mutate(
+                                            {id: item.id, payload: {status: 'PUBLISHED', moderationNote: note.trim() || undefined}},
+                                            {onSuccess: () => { clearNote(key); okToast(); }, onError: showErr},
+                                        )}
                                     />
                                     <Button
                                         size="sm"
                                         tone="danger"
                                         icon={XCircle}
                                         style={styles.flex}
+                                        disabled={!note.trim() || busyRow}
+                                        loading={busyRow && mutations.moderateListing.variables?.payload.status === 'REJECTED'}
                                         label={t('mobile.adminQuick.marketplace.rejectBtn')}
-                                        onPress={() =>
+                                        onPress={() => {
+                                            if (!note.trim()) { toast.show(t('mobile.sync.adminRejectReasonRequired'), 'error'); return; }
                                             mutations.moderateListing.mutate(
-                                                {
-                                                    id: item.id,
-                                                    payload: {
-                                                        status: 'REJECTED',
-                                                        moderationNote: note.trim() || t('mobile.adminQuick.marketplace.defaultRejectNote'),
-                                                    },
-                                                },
-                                                {onError: showErr},
-                                            )
-                                        }
+                                                {id: item.id, payload: {status: 'REJECTED', moderationNote: note.trim()}},
+                                                {onSuccess: () => { clearNote(key); toast.show(t('mobile.sync.adminRejectedToast'), 'info'); }, onError: showErr},
+                                            );
+                                        }}
                                     />
                                 </View>
                             </Card>
                         );
                     })
                 )
-            ) : payoutsQuery.isPending ? (
+            ) : payoutsQuery.isLoading ? (
                 <LoadingState/>
+            ) : payoutsQuery.isError ? (
+                <ErrorState message={extractActionableError(payoutsQuery.error, t('mobile.provider.saveError'))} retryLabel={t('common.retry')} onRetry={() => void payoutsQuery.refetch()}/>
             ) : payouts.length === 0 ? (
                 <EmptyState icon={Wallet} message={t('mobile.adminQuick.marketplace.emptyPayouts')}/>
             ) : (
                 payouts.map(payout => {
                     const ref = refs[payout.id] ?? '';
-                    const note = notes[`w-${payout.id}`] ?? '';
+                    const key = `w-${payout.id}`;
+                    const note = notes[key] ?? '';
+                    const busyRow = mutations.processPayout.isPending && mutations.processPayout.variables?.id === payout.id;
                     return (
                         <Card key={payout.id}>
                             <SectionTitle
@@ -221,36 +220,46 @@ export function AdminMarketplaceTabContent() {
                                 label={t('missionForm.notes')} optional
                                 placeholder={t('mobile.adminQuick.marketplace.notePlaceholder')}
                                 value={note}
-                                onChangeText={val => setNotes(prev => ({...prev, [`w-${payout.id}`]: val}))}
+                                onChangeText={val => setNotes(prev => ({...prev, [key]: val}))}
                             />
                             <View style={styles.row}>
                                 <Button
                                     size="sm"
                                     icon={CheckCircle2}
                                     style={styles.flex}
-                                    disabled={!ref.trim()}
-                                    loading={mutations.processPayout.isPending}
+                                    disabled={!ref.trim() || busyRow}
+                                    loading={busyRow && mutations.processPayout.variables?.payload.approve === true}
                                     label={t('mobile.adminQuick.marketplace.approveBtn')}
-                                    onPress={() =>
-                                        mutations.processPayout.mutate(
-                                            {id: payout.id, payload: {approve: true, bankTransferRef: ref.trim(), adminNote: note.trim() || undefined}},
-                                            {onSuccess: okToast, onError: showErr},
-                                        )
-                                    }
+                                    onPress={() => mutations.processPayout.mutate(
+                                        {id: payout.id, payload: {approve: true, bankTransferRef: ref.trim(), adminNote: note.trim() || undefined}},
+                                        {
+                                            onSuccess: () => {
+                                                setRefs(prev => ({...prev, [payout.id]: ''}));
+                                                clearNote(key);
+                                                okToast();
+                                            },
+                                            onError: showErr,
+                                        },
+                                    )}
                                 />
                                 <Button
                                     size="sm"
                                     tone="danger"
                                     icon={XCircle}
                                     style={styles.flex}
-                                    disabled={!note.trim()}
+                                    disabled={!note.trim() || busyRow}
+                                    loading={busyRow && mutations.processPayout.variables?.payload.approve === false}
                                     label={t('mobile.adminQuick.marketplace.rejectBtn')}
-                                    onPress={() =>
-                                        mutations.processPayout.mutate(
-                                            {id: payout.id, payload: {approve: false, adminNote: note.trim()}},
-                                            {onError: showErr},
-                                        )
-                                    }
+                                    onPress={() => mutations.processPayout.mutate(
+                                        {id: payout.id, payload: {approve: false, adminNote: note.trim()}},
+                                        {
+                                            onSuccess: () => {
+                                                clearNote(key);
+                                                toast.show(t('mobile.sync.adminPayoutRejectedToast'), 'info');
+                                            },
+                                            onError: showErr,
+                                        },
+                                    )}
                                 />
                             </View>
                         </Card>
@@ -264,4 +273,5 @@ export function AdminMarketplaceTabContent() {
 const styles = StyleSheet.create({
     row: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     flex: {flex: 1},
+    danger: {color: colors.danger, fontWeight: '600'},
 });

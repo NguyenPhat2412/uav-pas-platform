@@ -24,8 +24,13 @@ function deviceLocale(): SupportedLocale {
 }
 
 export function I18nProvider({children}: { children: ReactNode }) {
-    const [locale, setLocaleState] = useState<SupportedLocale>(deviceLocale);
+    const [locale, setLocaleState] = useState<SupportedLocale>(() => {
+        const initial = deviceLocale();
+        setPresentationLocale(initial);
+        return initial;
+    });
     const [remoteVersion, setRemoteVersion] = useState(0);
+    const pendingSwitchRef = React.useRef<SupportedLocale | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -38,9 +43,14 @@ export function I18nProvider({children}: { children: ReactNode }) {
     }, []);
 
     useEffect(() => {
+        setPresentationLocale(locale);
         let active = true;
         const controller = new AbortController();
-        void fetchMobileLocaleBundle(locale, controller.signal).then(res => {
+        const request = pendingSwitchRef.current === locale
+            ? switchMobileLocale(locale)
+            : fetchMobileLocaleBundle(locale, controller.signal);
+        pendingSwitchRef.current = null;
+        void request.then(res => {
             if (!active || !res?.messages) return;
             setRemoteCatalog(locale, res.messages);
             setRemoteVersion(v => v + 1);
@@ -51,16 +61,10 @@ export function I18nProvider({children}: { children: ReactNode }) {
         };
     }, [locale]);
 
-    setPresentationLocale(locale);
-
     const setLocale = useCallback((next: SupportedLocale) => {
+        pendingSwitchRef.current = next;
         setLocaleState(next);
         void saveLocale(next);
-        void switchMobileLocale(next).then(res => {
-            if (!res?.messages) return;
-            setRemoteCatalog(next, res.messages);
-            setRemoteVersion(v => v + 1);
-        });
     }, []);
 
     const value = useMemo<I18nValue>(() => {
@@ -77,6 +81,7 @@ export function I18nProvider({children}: { children: ReactNode }) {
                 }
             },
             formatNumber: (value, options) => {
+                if (!Number.isFinite(value)) return '—';
                 try {
                     return new Intl.NumberFormat(locale, options).format(value);
                 } catch {
@@ -84,6 +89,7 @@ export function I18nProvider({children}: { children: ReactNode }) {
                 }
             },
             formatCurrency: (amount, currency = 'VND') => {
+                if (!Number.isFinite(amount)) return '—';
                 try {
                     return new Intl.NumberFormat(locale, {style: 'currency', currency, maximumFractionDigits: 0}).format(amount);
                 } catch {

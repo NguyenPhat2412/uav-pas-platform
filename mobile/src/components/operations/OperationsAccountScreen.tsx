@@ -81,6 +81,8 @@ export function OperationsAccountScreen() {
     const canAdminQuick =
         can('USER_MANAGE') ||
         can('USER_VIEW') ||
+        can('MARKETPLACE_MODERATE') ||
+        can('PAYOUT_MANAGE') ||
         (can('DASHBOARD_VIEW') && can('MISSION_VIEW_ALL'));
 
     const enterCustomerPortal = async () => {
@@ -173,7 +175,7 @@ export function OperationsAccountScreen() {
                     <View style={styles.prefsPanel}>
                         <View style={styles.prefGroup}>
                             <View style={styles.prefHeader}>
-                                <Languages size={15} color={colors.slateDark}/>
+                                <Languages size={15} color={colors.slateDark} strokeWidth={1.5}/>
                                 <AppText variant="caption" style={styles.prefLabel}>{t('common.language')}</AppText>
                             </View>
                             <ChipGroup<SupportedLocale>
@@ -188,7 +190,7 @@ export function OperationsAccountScreen() {
                         </View>
                         <View style={styles.prefGroup}>
                             <View style={styles.prefHeader}>
-                                <ALargeSmall size={15} color={colors.slateDark}/>
+                                <ALargeSmall size={15} color={colors.slateDark} strokeWidth={1.5}/>
                                 <AppText variant="caption" style={styles.prefLabel}>{t('mobile.account.textSize')}</AppText>
                                 <Badge
                                     label={t(`mobile.account.textSizes.${size}`)}
@@ -248,7 +250,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    tileBadgeText: {color: colors.white, fontSize: 10, fontWeight: '700'},
+    tileBadgeText: {color: colors.white, fontSize: 10, fontWeight: '600'},
     tileLabel: {textAlign: 'center', color: colors.text, fontWeight: '600'},
     pressed: {opacity: 0.7},
     moreCard: {paddingVertical: spacing.sm, gap: spacing.xs},
