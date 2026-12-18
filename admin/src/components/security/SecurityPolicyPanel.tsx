@@ -42,9 +42,9 @@ function Body({policy}: { policy: SecurityPolicy }) {
             </Group>
             <Group icon={<Globe size={17}/>} title={t('adminSecurity.policy.groups.cors')}>
                 <li className="px-4 py-2.5">
-                    <span className="block text-xs text-slate-500">{t('adminSecurity.policy.fields.corsOrigins')} <code className="text-[11px]">app.cors.allowed-origins</code></span>
+                    <span className="block text-xs text-slate-500">{t('adminSecurity.policy.fields.corsOrigins')} <code className="text-[0.6875rem]">app.cors.allowed-origins</code></span>
                     <ul className="m-0 mt-1 list-none space-y-0.5 p-0">{policy.corsAllowedOrigins.map(o =>
-                        <li key={o}><code className="break-all text-[12.5px] text-slate-900">{o}</code></li>)}</ul>
+                        <li key={o}><code className="break-all text-[0.7812rem] text-slate-900">{o}</code></li>)}</ul>
                 </li>
             </Group>
             <Group icon={<Server size={17}/>} title={t('adminSecurity.policy.groups.runtime')}>
@@ -59,15 +59,15 @@ function Body({policy}: { policy: SecurityPolicy }) {
 function Group({icon, title, children}: { icon: ReactNode; title: string; children: ReactNode }) {
     return <section className="bg-white">
         <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-slate-500">
-            {icon}<h3 className="m-0 text-[14px] font-bold text-slate-900">{title}</h3>
+            {icon}<h3 className="m-0 text-[0.875rem] font-bold text-slate-900">{title}</h3>
         </header>
         <ul className="m-0 list-none divide-y divide-slate-100 p-0">{children}</ul>
     </section>;
 }
 
 function Row({label, property, children}: { label: string; property?: string; children: ReactNode }) {
-    return <li className="flex items-start justify-between gap-4 px-4 py-2.5 text-[13px]">
-        <span className="min-w-0 text-slate-600">{label}{property && <code className="mt-0.5 block text-[11px] text-slate-400">{property}</code>}</span>
+    return <li className="flex items-start justify-between gap-4 px-4 py-2.5 text-[0.8125rem]">
+        <span className="min-w-0 text-slate-600">{label}{property && <code className="mt-0.5 block text-[0.6875rem] text-slate-400">{property}</code>}</span>
         <span className="text-right font-medium tabular-nums text-slate-900">{children}</span>
     </li>;
 }

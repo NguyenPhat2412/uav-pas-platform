@@ -185,6 +185,8 @@
       },
       "names": {
         "app_jwt_secret": "Khóa ký JWT",
+        "app_crypto_aes_secret": "Khóa mã hóa AES dữ liệu cá nhân",
+        "app_storage_signing_secret": "Khóa ký URL lưu trữ",
         "app_billing_ipn_secret": "Bí mật IPN thanh toán",
         "app_ai_router_secret": "Khóa mã hóa AI router",
         "app_storage_access_key": "Access key lưu trữ",
@@ -224,6 +226,14 @@
           "jwt": {
             "title": "Khóa JWT (APP_JWT_SECRET)",
             "body": "Mọi phiên hết hiệu lực. Nhập lại khóa AI nếu chưa đặt APP_AI_ROUTER_SECRET."
+          },
+          "cryptoAes": {
+            "title": "Khóa AES (APP_CRYPTO_AES_SECRET)",
+            "body": "Mã hóa dữ liệu cá nhân (PII) khi lưu trữ. Không thay trực tiếp: dữ liệu cũ sẽ không giải mã được. Giữ khóa cũ để giải mã, mã hóa lại toàn bộ bằng khóa mới, rồi mới gỡ khóa cũ."
+          },
+          "storageSigning": {
+            "title": "Khóa ký URL lưu trữ (APP_STORAGE_SIGNING_SECRET)",
+            "body": "Ký URL tải ảnh/video. Sau khi đổi, mọi liên kết đã ký trước đó mất hiệu lực; người dùng cần tải lại trang để nhận liên kết mới."
           },
           "billingIpn": {
             "title": "Bí mật IPN (APP_BILLING_IPN_SECRET)",

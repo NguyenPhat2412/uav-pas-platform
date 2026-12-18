@@ -50,41 +50,33 @@ function KpiStrip({data}: { data: PlanStats }) {
     const {t, formatCurrency} = useI18n();
     const s = data.summary;
     const change = percentChange(s.revenueThisMonth, s.revenueLastMonth);
-    return <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
+    return <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-border bg-border md:grid-cols-3">
         <Kpi label={t('admin.plans.stats.kpi.customers')} value={s.totalCustomers}
-             hint={t('admin.plans.stats.kpi.customersSplit', {paying: s.payingCustomers, free: s.freeCustomers})}/>
-        <Kpi label={t('admin.plans.stats.kpi.mrr')} value={formatCurrency(s.mrr)} hint={t('admin.plans.stats.kpi.mrrHint')}/>
+             meta={t('admin.plans.stats.kpi.customersSplit', {paying: s.payingCustomers, free: s.freeCustomers})}/>
+        <Kpi label={t('admin.plans.stats.kpi.mrr')} value={formatCurrency(s.mrr)}/>
         <Kpi label={t('admin.plans.stats.kpi.revenue')} value={formatCurrency(s.revenueThisMonth)}
-             hint={<>
-                 <ChangeBadge change={change}/>
-                 <span className="block">{t('admin.plans.stats.kpi.revenueSplit', {
-                     plan: formatCurrency(s.planRevenueThisMonth),
-                     mission: formatCurrency(s.missionRevenueThisMonth),
-                 })}</span>
-             </>}/>
+             meta={<ChangeBadge change={change}/>}/>
         <Kpi label={t('admin.plans.stats.kpi.pending')} value={s.pendingInvoices.count}
-             suffix={formatCurrency(s.pendingInvoices.amount)}/>
+             meta={formatCurrency(s.pendingInvoices.amount)}/>
         <Kpi label={t('admin.plans.stats.kpi.overdue')} value={s.overdueInvoices.count} alert={s.overdueInvoices.count > 0}
-             suffix={formatCurrency(s.overdueInvoices.amount)}/>
+             meta={formatCurrency(s.overdueInvoices.amount)}/>
         <Kpi label={t('admin.plans.stats.kpi.nearLimit')} value={s.nearLimitCustomers} alert={s.nearLimitCustomers > 0}
-             hint={t('admin.plans.stats.kpi.expiring', {count: s.expiringSoon})}/>
+             meta={t('admin.plans.stats.kpi.expiring', {count: s.expiringSoon})}/>
     </div>;
 }
 
-function Kpi({label, value, suffix, hint, alert = false}: {
+function Kpi({label, value, meta, alert = false}: {
     label: string;
     value: ReactNode;
-    suffix?: string;
-    hint?: ReactNode;
+    meta?: ReactNode;
     alert?: boolean;
 }) {
-    return <div className="min-w-0 bg-card p-4">
-        <span className="text-[11px] font-semibold text-slate-500">{label}</span>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-            <span className={cn('break-words font-mono text-lg font-bold sm:text-2xl', alert ? 'text-[#c43a4a]' : 'text-slate-900')}>{value}</span>
-            {suffix && <span className="font-mono text-xs text-slate-500">· {suffix}</span>}
+    return <div className="min-w-0 bg-card px-4 py-3">
+        <span className="block truncate text-[0.6875rem] font-semibold text-slate-500">{label}</span>
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <span className={cn('whitespace-nowrap text-lg font-bold tracking-tight tabular-nums sm:text-xl', alert ? 'text-[#c43a4a]' : 'text-slate-900')}>{value}</span>
+            {meta && <span className="truncate text-[0.7188rem] tabular-nums text-slate-500">{meta}</span>}
         </div>
-        {hint && <div className="mt-1 text-[11.5px] leading-snug text-slate-500">{hint}</div>}
     </div>;
 }
 
@@ -99,19 +91,15 @@ function ChangeBadge({change}: { change: number | null }) {
     </span>;
 }
 
-function Card({title, hint, action, className, children}: {
+function Card({title, action, className, children}: {
     title: string;
-    hint?: string;
     action?: ReactNode;
     className?: string;
     children: ReactNode;
 }) {
-    return <section className={cn('min-w-0 border border-slate-200 bg-white', className)}>
+    return <section className={cn('min-w-0 rounded-panel border border-border bg-card', className)}>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-            <div className="min-w-0">
-                <h2 className="text-[13px] font-semibold text-slate-900">{title}</h2>
-                {hint && <p className="m-0 text-[11.5px] text-slate-500">{hint}</p>}
-            </div>
+            <h2 className="m-0 text-[0.8125rem] font-semibold text-slate-900">{title}</h2>
             {action}
         </header>
         {children}
@@ -142,7 +130,7 @@ function RevenueCard({monthly, plans, color, months, onMonthsChange, className}:
                     <li key={key} className="inline-flex items-center gap-1.5">
                         <span className="inline-block h-2.5 w-2.5 border border-slate-200" style={{background: color(key)}} aria-hidden="true"/>{label(key)}</li>)}</ul>
                 <StackedColumns monthly={monthly} codes={codes} color={color} label={label}/>
-            </> : <p className="m-0 py-10 text-center text-[13px] text-slate-500">{t('admin.plans.stats.chart.empty', {count: months})}</p>}
+            </> : <p className="m-0 py-10 text-center text-[0.8125rem] text-slate-500">{t('admin.plans.stats.chart.empty', {count: months})}</p>}
         </div>
     </Card>;
 }
@@ -167,10 +155,10 @@ function StackedColumns({monthly, codes, color, label}: {
     const tooltipLeft = (i: number) => Math.min(80, Math.max(20, ((i + 0.5) / columns.length) * 100));
     return <div className="select-none" role="img" aria-label={t('admin.plans.stats.chart.label')}>
         <div className="flex items-stretch gap-2">
-            <div className="flex h-[200px] w-11 shrink-0 flex-col-reverse justify-between text-right text-[10.5px] tabular-nums text-slate-400" aria-hidden="true">
+            <div className="flex h-[12.5rem] w-11 shrink-0 flex-col-reverse justify-between text-right text-[0.6562rem] tabular-nums text-slate-400" aria-hidden="true">
                 {ticks.map(v => <span key={v} className="leading-none">{compact(v)}</span>)}
             </div>
-            <div className="relative h-[200px] min-w-0 flex-1" onMouseLeave={() => setHover(null)}>
+            <div className="relative h-[12.5rem] min-w-0 flex-1" onMouseLeave={() => setHover(null)}>
                 <div className="pointer-events-none absolute inset-0 flex flex-col-reverse justify-between" aria-hidden="true">
                     {ticks.map((v, i) => <div key={v} className={cn('w-full border-b', i === 0 ? 'border-slate-300' : 'border-dashed border-slate-100')}/>)}
                 </div>
@@ -179,7 +167,7 @@ function StackedColumns({monthly, codes, color, label}: {
                                                      aria-label={`${monthLabel(column.month)}: ${formatCurrency(column.total)}`}
                                                      onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
                                                      className={cn('relative flex h-full min-w-0 flex-1 justify-center outline-none focus-visible:ring-2 focus-visible:ring-slate-400', hover === i && 'bg-slate-50')}>
-                        <div className="relative h-full w-full max-w-[36px]">
+                        <div className="relative h-full w-full max-w-[2.25rem]">
                             {column.total > 0 ? column.segments.map(seg => <span key={seg.key} className="absolute inset-x-0 border-t border-white/70"
                                                                                   style={{bottom: `${(seg.offset / top) * 100}%`, height: `${(seg.value / top) * 100}%`, background: color(seg.key)}}/>)
                                 : <span className="absolute inset-x-0 bottom-0 h-[2px] bg-slate-200"/>}
@@ -188,7 +176,7 @@ function StackedColumns({monthly, codes, color, label}: {
                 </div>
                 {/* Full plot width on phones so it never pushes the page sideways; centred on the column from sm up. */}
                 {hover !== null && columns[hover] && <div role="tooltip" style={{'--tip-left': `${tooltipLeft(hover)}%`} as CSSProperties}
-                                                          className="pointer-events-none absolute inset-x-0 top-1 z-20 grid gap-1 border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 shadow-lg sm:right-auto sm:left-[var(--tip-left)] sm:min-w-[190px] sm:-translate-x-1/2">
+                                                          className="pointer-events-none absolute inset-x-0 top-1 z-20 grid gap-1 border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 shadow-lg sm:right-auto sm:left-[var(--tip-left)] sm:min-w-[11.875rem] sm:-translate-x-1/2">
                     <span className="flex items-center justify-between gap-3 border-b border-slate-100 pb-1">
                         <strong className="text-slate-900">{monthLabel(columns[hover].month)}</strong>
                         <strong className="tabular-nums text-slate-900">{formatCurrency(columns[hover].total)}</strong>
@@ -204,7 +192,7 @@ function StackedColumns({monthly, codes, color, label}: {
         </div>
         <div className={cn('mt-2 flex pl-13', many ? 'gap-1' : 'gap-2 sm:gap-4')} aria-hidden="true">
             {columns.map((column, i) => <span key={column.month}
-                                              className={cn('min-w-0 flex-1 text-center text-[10.5px] tabular-nums', many ? 'whitespace-nowrap' : 'truncate',
+                                              className={cn('min-w-0 flex-1 text-center text-[0.6562rem] tabular-nums', many ? 'whitespace-nowrap' : 'truncate',
                                                   hover === i ? 'font-semibold text-slate-900' : 'text-slate-500',
                                                   many && i % 2 === 1 && 'max-sm:invisible')}>{axisLabel(column.month)}</span>)}
         </div>
@@ -216,9 +204,9 @@ function ShareCard({plans}: { plans: PlanStatsRow[] }) {
     const rows = plans.filter(p => p.subscribers > 0).sort((a, b) => b.subscribers - a.subscribers);
     return <Card title={t('admin.plans.stats.share.title')}>
         <div className="p-4">{rows.length ? <>
-            <ul className="m-0 grid list-none gap-3 p-0">{rows.map(p => <li key={p.planId} className="grid gap-1 text-[13px]">
+            <ul className="m-0 grid list-none gap-3 p-0">{rows.map(p => <li key={p.planId} className="grid gap-1 text-[0.8125rem]">
                 <span className="flex min-w-0 items-baseline justify-between gap-2">
-                    <span className="truncate text-slate-800">{planName(p.name)}{!p.active && <span className="ml-1 text-[11px] text-slate-400">({t('admin.plans.stats.share.inactive')})</span>}</span>
+                    <span className="truncate text-slate-800">{planName(p.name)}{!p.active && <span className="ml-1 text-[0.6875rem] text-slate-400">({t('admin.plans.stats.share.inactive')})</span>}</span>
                     <span className="shrink-0 text-xs tabular-nums text-slate-500">{t('admin.plans.stats.share.row', {count: p.subscribers, percent: formatNumber(p.sharePercent, {maximumFractionDigits: 1})})}</span>
                 </span>
                 <span className="relative block h-2 bg-slate-100" aria-hidden="true">
@@ -227,11 +215,11 @@ function ShareCard({plans}: { plans: PlanStatsRow[] }) {
                           style={{width: `${clampPercent(p.subscribers ? p.sharePercent * p.payingSubscribers / p.subscribers : 0)}%`}}/>
                 </span>
             </li>)}</ul>
-            <ul className="m-0 mt-4 flex list-none flex-wrap gap-x-3.5 gap-y-1 p-0 text-[11.5px] text-slate-500">
+            <ul className="m-0 mt-4 flex list-none flex-wrap gap-x-3.5 gap-y-1 p-0 text-[0.7188rem] text-slate-500">
                 <li className="inline-flex items-center gap-1.5"><span className="h-2 w-2.5 bg-slate-700" aria-hidden="true"/>{t('admin.plans.stats.share.paying')}</li>
                 <li className="inline-flex items-center gap-1.5"><span className="h-2 w-2.5 bg-slate-300" aria-hidden="true"/>{t('admin.plans.stats.share.free')}</li>
             </ul>
-        </> : <p className="m-0 py-8 text-center text-[13px] text-slate-500">{t('admin.plans.stats.share.empty')}</p>}</div>
+        </> : <p className="m-0 py-8 text-center text-[0.8125rem] text-slate-500">{t('admin.plans.stats.share.empty')}</p>}</div>
     </Card>;
 }
 
@@ -239,12 +227,12 @@ function NearLimitCard({data}: { data: PlanStats }) {
     const {t, formatNumber} = useI18n();
     const names = new Map(data.plans.map(p => [p.code, planName(p.name)]));
     const hours = (value: number) => formatNumber(value, {maximumFractionDigits: 1});
-    return <Card title={t('admin.plans.stats.nearLimit.title')} hint={t('admin.plans.stats.nearLimit.hint')}>
+    return <Card title={t('admin.plans.stats.nearLimit.title')}>
         {data.nearLimit.length ? <ul className="m-0 list-none divide-y divide-slate-100 p-0">{data.nearLimit.map(c => {
             const name = c.fullName || c.username;
             return <li key={c.userId}>
                 <Link href={QUOTAS_HREF} aria-label={t('admin.plans.stats.nearLimit.open', {name})}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 text-[13px] hover:bg-slate-50">
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 text-[0.8125rem] hover:bg-slate-50">
                     <span className="min-w-0 truncate"><strong className="font-semibold text-slate-900">{name}</strong>
                         <span className="ml-1.5 text-xs text-slate-500">{names.get(c.planCode) ?? c.planCode}</span></span>
                     <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#c43a4a]">
@@ -252,10 +240,10 @@ function NearLimitCard({data}: { data: PlanStats }) {
                     <span className="relative block h-1.5 bg-slate-100" aria-hidden="true">
                         <span className="absolute inset-y-0 left-0 bg-[#c43a4a]" style={{width: `${clampPercent(c.percent)}%`}}/>
                     </span>
-                    <span className="text-right text-[11.5px] tabular-nums text-slate-500">
+                    <span className="text-right text-[0.7188rem] tabular-nums text-slate-500">
                         {t('admin.plans.stats.nearLimit.hours', {used: hours(c.usedHours), limit: hours(c.limitHours)})}</span>
                 </Link>
             </li>;
-        })}</ul> : <p className="m-0 px-4 py-8 text-center text-[13px] text-slate-500">{t('admin.plans.stats.nearLimit.empty')}</p>}
+        })}</ul> : <p className="m-0 px-4 py-8 text-center text-[0.8125rem] text-slate-500">{t('admin.plans.stats.nearLimit.empty')}</p>}
     </Card>;
 }

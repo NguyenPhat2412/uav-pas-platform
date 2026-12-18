@@ -5,10 +5,6 @@ import {Edit3, Users} from 'lucide-react';
 import {
     Badge,
     Button,
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
     StatusBadge,
 } from '@/components/ui';
 import {DataTable, type TableColumn} from '@/components/data/DataTable';
@@ -41,7 +37,7 @@ export function AdminBillingQuotaTable({quotas, onEdit}: AdminBillingQuotaTableP
                         <strong className="block font-semibold text-slate-900">
                             {row.original.fullName ?? row.original.username}
                         </strong>
-                        <span className="text-[11px] tabular-nums text-slate-400">
+                        <span className="text-[0.6875rem] tabular-nums text-slate-400">
                             @{row.original.username}
                         </span>
                     </div>
@@ -123,11 +119,13 @@ export function AdminBillingQuotaTable({quotas, onEdit}: AdminBillingQuotaTableP
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
-                        leftIcon={<Edit3 size={12} />}
+                        variant="ghost"
+                        aria-label={t('admin.billing.edit')}
+                        title={t('admin.billing.edit')}
                         onClick={() => onEdit(row.original)}
+                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
-                        {t('admin.billing.edit')}
+                        <Edit3 size={13} aria-hidden="true"/>
                     </Button>
                 ),
             },
@@ -136,22 +134,20 @@ export function AdminBillingQuotaTable({quotas, onEdit}: AdminBillingQuotaTableP
     );
 
     return (
-        <Card>
-            <CardHeader className="flex-row items-center gap-2 space-y-0">
+        <section className="space-y-3" aria-labelledby="billing-quotas-heading">
+            <div className="flex items-center gap-2">
                 <Users size={16} className="shrink-0 text-primary" aria-hidden="true" />
-                <CardTitle className="text-sm font-bold text-slate-900">
+                <h2 id="billing-quotas-heading" className="m-0 text-sm font-bold text-slate-900">
                     {t('admin.billing.quotasHeading')}
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4">
-                <DataTable
-                    data={rows}
-                    columns={columns}
-                    label={t('admin.billing.dataTable')}
-                    searchLabel={t('admin.billing.searchCustomer')}
-                    pageSize={10}
-                />
-            </CardContent>
-        </Card>
+                </h2>
+            </div>
+            <DataTable
+                data={rows}
+                columns={columns}
+                label={t('admin.billing.dataTable')}
+                searchLabel={t('admin.billing.searchCustomer')}
+                pageSize={10}
+            />
+        </section>
     );
 }

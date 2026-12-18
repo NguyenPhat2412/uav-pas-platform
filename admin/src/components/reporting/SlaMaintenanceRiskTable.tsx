@@ -6,10 +6,6 @@ import {
     Alert,
     Badge,
     Button,
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
     StatusBadge,
 } from '@/components/ui';
 import {DataTable, type TableColumn} from '@/components/data/DataTable';
@@ -55,7 +51,7 @@ export function SlaMaintenanceRiskTable({
                         <div className="font-mono text-xs font-bold text-slate-900">
                             {row.original.serialNumber}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[0.6875rem] text-slate-500">
                             {row.original.model}
                             {row.original.stationName ? ` · ${row.original.stationName}` : ''}
                         </div>
@@ -90,7 +86,7 @@ export function SlaMaintenanceRiskTable({
                                   })
                                 : '—'}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[0.6875rem] text-slate-500">
                             {row.original.daysSinceMaintenance != null
                                 ? t('capabilities.sla.daysAgo', {days: row.original.daysSinceMaintenance})
                                 : t('capabilities.sla.neverMaintained')}
@@ -113,7 +109,7 @@ export function SlaMaintenanceRiskTable({
                                 status={badgeStatus}
                                 label={`${t(`capabilities.sla.riskLevels.${riskKey}`)} · ${row.original.riskScore}`}
                             />
-                            <div className="mt-1 max-w-xs text-[11px] text-slate-600">
+                            <div className="mt-1 max-w-xs text-[0.6875rem] text-slate-600">
                                 {row.original.recommendation}
                             </div>
                         </div>
@@ -146,7 +142,7 @@ export function SlaMaintenanceRiskTable({
                             </Button>
                         );
                     }
-                    return <span className="text-[11px] text-slate-400">—</span>;
+                    return <span className="text-[0.6875rem] text-slate-400">—</span>;
                 },
             },
         ],
@@ -154,13 +150,13 @@ export function SlaMaintenanceRiskTable({
     );
 
     return (
-        <Card>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+        <section className="space-y-3" aria-labelledby="sla-risk-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <Wrench size={16} className="shrink-0 text-primary" aria-hidden="true" />
-                    <CardTitle className="text-sm font-bold text-slate-900">
+                    <h3 id="sla-risk-heading" className="m-0 text-sm font-bold text-slate-900">
                         {t('capabilities.sla.riskTitle')}
-                    </CardTitle>
+                    </h3>
                 </div>
                 <Badge
                     variant="warning"
@@ -171,20 +167,18 @@ export function SlaMaintenanceRiskTable({
                         dueSoon: dueSoonCount,
                     })}
                 </Badge>
-            </CardHeader>
-            <CardContent className="space-y-3 p-4">
-                {feedback && (
-                    <Alert variant={feedback.tone === 'error' ? 'error' : 'success'}>
-                        {feedback.text}
-                    </Alert>
-                )}
-                <DataTable
-                    data={rows}
-                    columns={columns}
-                    label={t('capabilities.sla.riskTitle')}
-                    pageSize={10}
-                />
-            </CardContent>
-        </Card>
+            </div>
+            {feedback && (
+                <Alert variant={feedback.tone === 'error' ? 'error' : 'success'}>
+                    {feedback.text}
+                </Alert>
+            )}
+            <DataTable
+                data={rows}
+                columns={columns}
+                label={t('capabilities.sla.riskTitle')}
+                pageSize={10}
+            />
+        </section>
     );
 }

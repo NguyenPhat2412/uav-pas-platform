@@ -186,7 +186,7 @@ export function MissionAirspaceAdvisor<T extends PlannedAirspaceForm>({
                                                     <Badge
                                                         size="sm"
                                                         className={cn(
-                                                            'border normal-case tracking-normal text-[11px]',
+                                                            'border normal-case tracking-normal text-[0.6875rem]',
                                                             AIRSPACE_ZONE_TYPE_TONE[violation.zoneType],
                                                         )}
                                                     >

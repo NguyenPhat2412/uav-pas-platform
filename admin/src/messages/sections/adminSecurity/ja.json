@@ -185,6 +185,8 @@
       },
       "names": {
         "app_jwt_secret": "JWT署名鍵",
+        "app_crypto_aes_secret": "個人情報暗号化キー (AES)",
+        "app_storage_signing_secret": "ストレージ URL 署名キー",
         "app_billing_ipn_secret": "決済IPNシークレット",
         "app_ai_router_secret": "AIルーター暗号化鍵",
         "app_storage_access_key": "ストレージのアクセスキー",
@@ -224,6 +226,14 @@
           "jwt": {
             "title": "JWT鍵（APP_JWT_SECRET）",
             "body": "全セッション失効。APP_AI_ROUTER_SECRET 未設定ならAIキー再入力。"
+          },
+          "cryptoAes": {
+            "title": "AES キー (APP_CRYPTO_AES_SECRET)",
+            "body": "保存中の個人情報 (PII) を暗号化します。そのまま差し替えないでください。既存データが復号できなくなります。旧キーを復号用に残し、新キーで全データを再暗号化してから旧キーを廃止します。"
+          },
+          "storageSigning": {
+            "title": "ストレージ URL 署名キー (APP_STORAGE_SIGNING_SECRET)",
+            "body": "メディアのダウンロード URL に署名します。変更すると発行済みの署名付きリンクはすべて無効になり、ユーザーは再読み込みで新しいリンクを取得する必要があります。"
           },
           "billingIpn": {
             "title": "IPNシークレット（APP_BILLING_IPN_SECRET）",

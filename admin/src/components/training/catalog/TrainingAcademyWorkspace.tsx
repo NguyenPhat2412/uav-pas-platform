@@ -2,7 +2,7 @@
 
 import {useMemo, useState} from 'react';
 import Link from 'next/link';
-import {BookOpenCheck, Eye, Plus, RefreshCw, ShieldCheck} from 'lucide-react';
+import {Eye, Plus, ShieldCheck} from 'lucide-react';
 import {Button} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {
@@ -78,7 +78,7 @@ export function TrainingAcademyWorkspace({
         emptyTrainingDocumentDraft(defaultPortal),
     );
 
-    const {data, isLoading, isFetching, refetch} = useTrainingOverview(activePortal);
+    const {data, isLoading} = useTrainingOverview(activePortal);
     const allDocuments = useMemo(() => data?.documents ?? [], [data?.documents]);
 
     const filteredDocuments = useMemo(() => {
@@ -188,19 +188,9 @@ export function TrainingAcademyWorkspace({
                     <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
                         {manage ? `Tài liệu đào tạo cho ${portalInfo.audience}` : portalInfo.title}
                     </h1>
-                    <p className="max-w-3xl text-sm text-muted">
-                        {manage
-                            ? `Thêm, sửa hoặc ẩn khóa học, tải tệp PDF và video đào tạo mà ${portalInfo.audience} thấy trong mục Đào tạo.`
-                            : portalInfo.subtitle}
-                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
-                        <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-                        Làm mới
-                    </Button>
-
                     {manage && (
                         <Button
                             type="button"
@@ -250,19 +240,13 @@ export function TrainingAcademyWorkspace({
                             );
                         })}
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-                        <span className="inline-flex items-center gap-1.5">
-                            <BookOpenCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/>
-                            <span>Quản lý tài liệu SOP vận hành và hướng dẫn chuẩn bị 8 hạng mục hồ sơ đối tác.</span>
-                        </span>
-                        <Link
-                            href="/admin/marketplace/providers"
-                            className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-primary hover:underline"
-                        >
-                            <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>
-                            <span>Mở duyệt đối tác</span>
-                        </Link>
-                    </div>
+                    <Link
+                        href="/admin/marketplace/providers"
+                        className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-primary hover:underline"
+                    >
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>
+                        <span>Mở duyệt đối tác</span>
+                    </Link>
                 </div>
             )}
 

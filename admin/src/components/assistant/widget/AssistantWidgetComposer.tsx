@@ -104,7 +104,7 @@ export function AssistantWidgetComposer({
                     {pending.map((a) => (
                         <li key={a.id} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
                             {/* eslint-disable-next-line @next/next/no-img-element -- data URLs need no optimisation */}
-                            <img src={a.thumb} alt={a.name ?? ''} className="h-full w-full object-cover"/>
+                            <img src={a.thumb} alt={a.name ?? ''} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                             {a.kind === 'VIDEO_FRAME' && <Film size={11} className="absolute bottom-1 left-1 text-white drop-shadow" aria-hidden="true"/>}
                             <Button
                                 type="button" variant="ghost" size="sm"
@@ -118,7 +118,7 @@ export function AssistantWidgetComposer({
                     ))}
                     {reading && (
                         <li className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control border border-dashed border-slate-300 px-1 text-center text-slate-500">
-                            <Spinner size={14} label={t('admin.assistant.reading')} className="flex-col gap-0.5 text-[10px]"/>
+                            <Spinner size={14} label={t('admin.assistant.reading')} className="flex-col gap-0.5 text-[0.625rem]"/>
                         </li>
                     )}
                 </ul>
@@ -130,7 +130,7 @@ export function AssistantWidgetComposer({
                     onChange={(e) => onDraftChange(e.target.value)}
                     onKeyDown={handleKeyDown} onPaste={handlePaste} disabled={!enabled}
                     aria-label={t('admin.assistant.input')} placeholder={t('admin.assistant.placeholder')}
-                    className="block max-h-[120px] w-full resize-none bg-transparent px-2.5 pb-1 pt-2 text-[13px] leading-5 placeholder:truncate placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed"
+                    className="block max-h-[7.5rem] w-full resize-none bg-transparent px-2.5 pb-1 pt-2 text-[0.8125rem] leading-5 placeholder:truncate placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed"
                 />
                 <div className="flex items-center gap-1 px-1 pb-1">
                     <div hidden>
@@ -159,7 +159,7 @@ export function AssistantWidgetComposer({
                                     aria-checked={activeMode?.mode === m.mode} disabled={isSending}
                                     onClick={() => onSelectMode(m.mode)} title={portal === 'ADMIN' ? m.model : undefined}
                                     className={cn(
-                                        'h-5 whitespace-nowrap rounded-[3px] px-1.5 py-0 text-[11px] font-semibold leading-5',
+                                        'h-5 whitespace-nowrap rounded-[0.1875rem] px-1.5 py-0 text-[0.6875rem] font-semibold leading-5',
                                         activeMode?.mode === m.mode ? 'bg-white text-primary shadow-sm hover:bg-white' : 'text-slate-500 hover:bg-transparent hover:text-slate-800',
                                     )}
                                 >

@@ -22,7 +22,8 @@
     "actions": "Actions",
     "hideLesson": "Hide lesson",
     "showLesson": "Restore lesson",
-    "hideLessonConfirm": "Hide lesson \"{title}\"? Learners will no longer see it; you can restore it anytime."
+    "hideLessonConfirm": "Hide lesson \"{title}\"? Learners will no longer see it; you can restore it anytime.",
+    "search": "Search"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -134,17 +135,17 @@
   "adminNav": {
     "dashboard": "Dashboard",
     "users": "Users",
-    "accessControl": "User Overrides",
+    "accessControl": "Access Control",
     "roleTemplates": "Role Templates",
     "roleMatrix": "Role Matrix",
     "permissions": "Permissions",
     "billing": "Plans & Quotas",
-    "billingPlans": "Service Plans",
+    "billingPlans": "Plans & Invoices",
     "billingQuotas": "Flight Hour Quotas",
     "billingInvoices": "Invoices & Payments",
     "reports": "Reports & Analytics",
     "webhooks": "Webhooks & Events",
-    "settings": "System Settings",
+    "settings": "Settings",
     "translations": "System Translations (i18n)",
     "auditLogs": "Admin Audit Logs",
     "notifications": "Notifications",
@@ -152,24 +153,24 @@
     "fleetMap": "Fleet Map",
     "uavs": "UAV Fleet",
     "services": "Service Catalog",
-    "marketplaceProviders": "Partner KYC",
+    "marketplaceProviders": "Partners & Listings",
     "marketplaceListings": "Listings",
     "billingPayouts": "Payouts",
     "systemHealth": "System Health",
-    "aiRouter": "AI Router Console",
+    "aiRouter": "AI Assistant",
     "aiConversations": "AI Chat Audit",
     "training": "Curriculum & SOP Manager",
-    "trainingCustomer": "Customer Academy",
+    "trainingCustomer": "Training & SOP",
     "trainingOperations": "Operations & SAR SOP",
     "trainingAdmin": "Governance & Security SOP",
-    "billingTransactions": "Transactions & IPN",
+    "billingTransactions": "Settlement & Payouts",
     "billingOutbox": "Financial outbox",
-    "securitySessions": "Sessions & 2FA",
+    "securitySessions": "Security",
     "securityPolicy": "Sign-in policy",
     "securitySecrets": "Secrets & keys",
     "deviceKeys": "Device API keys",
-    "alerts": "Alert center",
-    "infrastructure": "Infrastructure overview",
+    "alerts": "Alerts & Audit",
+    "infrastructure": "Infrastructure",
     "infrastructureDeployment": "Deployment",
     "infrastructureBackups": "Backups",
     "infrastructureStorage": "File storage",
@@ -181,7 +182,7 @@
     "notificationModules": "Notification modules",
     "marketplaceDispatch": "Dispatch",
     "marketplaceOrders": "Orders",
-    "marketplaceProjects": "Projects",
+    "marketplaceProjects": "Orders & Projects",
     "marketplaceStats": "Analytics"
   },
   "sidebar": {
@@ -235,6 +236,12 @@
       "short": "Apple",
       "loading": "Apple sign-in is still loading, please try again in a moment.",
       "notConfigured": "Apple sign-in is not configured."
+    },
+    "portalSelect": {
+      "title": "Select Portal",
+      "admin": "Admin Portal",
+      "operations": "Operations Portal",
+      "customer": "Customer Portal"
     }
   },
   "dashboard": {
@@ -1132,6 +1139,17 @@
     "testPopupBtn": "Test screen popup",
     "testFired": "Fired live test alert for module {module}",
     "savedModule": "Updated policy for module {module}",
-    "savedPref": "Saved your notification preferences"
+    "savedPref": "Saved your notification preferences",
+    "colModule": "Module",
+    "colEnabled": "Active",
+    "colMandatory": "Mandatory",
+    "colCooldown": "Cooldown",
+    "colTest": "Test",
+    "channelShortInApp": "Bell",
+    "channelShortPopup": "Popup",
+    "channelShortDesktop": "Desktop",
+    "channelShortMobile": "Mobile",
+    "lockedByMandatory": "Locked by Mandatory mode — turn off Mandatory first to edit",
+    "tableFootnote": "Safety-mandatory modules lock Bell & Popup so users cannot mute them. Cooldown 0s sends immediately without throttling."
   }
 }

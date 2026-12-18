@@ -5,7 +5,7 @@ import {Trash2} from 'lucide-react';
 import {Drawer} from '@/components/data/Drawer';
 import {Pagination} from '@/components/data/Pagination';
 import {EmptyState, QueryState} from '@/components/data/WorkspaceState';
-import {Button} from '@/components/ui';
+import {Button, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {FilterSelect} from '@/components/shared/FilterSelect';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -24,9 +24,6 @@ const portalTone: Record<AssistantPortal, string> = {
     ADMIN: 'bg-uav-red-light text-primary',
 };
 
-const th = 'sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500';
-const td = 'px-4 py-3 align-top text-foreground';
-
 /** Admin review of stored assistant chats from all three portals: search, filter, read and delete. */
 export function AssistantConversations({actions}: { actions?: ReactNode } = {}) {
     const {t, formatDate, formatNumber} = useI18n();
@@ -41,12 +38,12 @@ export function AssistantConversations({actions}: { actions?: ReactNode } = {}) 
     const filtered = !!filter.q || !!filter.portal;
     const when = (iso: string) => formatDate(iso, {dateStyle: 'short', timeStyle: 'short'});
 
-    return <div className="min-w-0 overflow-hidden rounded-panel border border-border bg-card">
+    return <div className="min-w-0 overflow-hidden bg-transparent">
         <form onSubmit={search} aria-label={t('admin.assistantChats.filters')}
-              className="flex flex-wrap items-end gap-2.5 border-b border-border px-4 py-3.5">
-            <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs font-semibold text-muted">{t('admin.assistantChats.search')}
+              className="flex flex-wrap items-end gap-2.5 pb-4">
+            <label className="flex min-w-[13.75rem] max-w-sm flex-1 flex-col gap-1 text-xs font-semibold text-muted">{t('admin.assistantChats.search')}
                 <input type="search" value={draft} onChange={e => setDraft(e.target.value)} placeholder={t('admin.assistantChats.searchPlaceholder')}
-                       className="h-9 rounded-control border border-border-input bg-card px-2.5 text-[13px] font-normal text-foreground"/></label>
+                       className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-[0.8125rem] font-normal text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"/></label>
             <FilterSelect<AssistantPortal | ''> label={t('admin.assistantChats.portal')} value={filter.portal}
                                                 onChange={portal => setFilter(f => ({...f, portal, page: 0}))}
                                                 options={(['', ...PORTALS] as const).map(p => ({
@@ -55,38 +52,52 @@ export function AssistantConversations({actions}: { actions?: ReactNode } = {}) 
             <Button type="submit" size="sm">{t('admin.assistantChats.apply')}</Button>
             {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
         </form>
-        <QueryState query={list}>{list.data?.content.length ? <>
-            <div className="overflow-x-auto" tabIndex={0} aria-label={t('admin.assistantChats.table')}>
-                <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
-                    <thead><tr>
-                        <th className={th}>{t('admin.assistantChats.col.user')}</th>
-                        <th className={th}>{t('admin.assistantChats.col.portal')}</th>
-                        <th className={th}>{t('admin.assistantChats.col.title')}</th>
-                        <th className={cn(th, 'text-right')}>{t('admin.assistantChats.col.messages')}</th>
-                        <th className={cn(th, 'text-right')}>{t('admin.assistantChats.col.tokens')}</th>
-                        <th className={th}>{t('admin.assistantChats.col.updated')}</th>
-                    </tr></thead>
-                    <tbody>{list.data.content.map(c => <tr key={c.id} className="cursor-pointer transition-colors hover:bg-background" onClick={() => setOpenId(c.id)}>
-                        <td className={cn(td, 'border-b border-border')}>
-                            <span className="block font-semibold">{c.fullName || c.username}</span>
-                            <span className="block text-xs text-slate-500">@{c.username}</span></td>
-                        <td className={cn(td, 'border-b border-border')}><PortalBadge portal={c.portal}/></td>
-                        <td className={cn(td, 'max-w-[360px] border-b border-border')}>
-                            <button type="button" onClick={e => {
-                                e.stopPropagation();
-                                setOpenId(c.id);
-                            }} className="line-clamp-2 text-left font-medium text-foreground hover:text-primary hover:underline">{c.title}</button></td>
-                        <td className={cn(td, 'border-b border-border text-right tabular-nums')}>{formatNumber(c.messageCount)}</td>
-                        <td className={cn(td, 'border-b border-border text-right tabular-nums')}>{formatNumber(c.totalTokens)}</td>
-                        <td className={cn(td, 'whitespace-nowrap border-b border-border tabular-nums text-slate-600')}>
-                            <time dateTime={c.updatedAt}>{when(c.updatedAt)}</time></td>
-                    </tr>)}</tbody>
-                </table>
-            </div>
-            <Pagination page={filter.page} totalPages={list.data.totalPages} total={list.data.totalElements}
-                        onChange={page => setFilter(f => ({...f, page}))}/>
-        </> : <EmptyState title={t(filtered ? 'admin.assistantChats.noMatch' : 'admin.assistantChats.empty')}
-                          detail={filtered ? undefined : t('admin.assistantChats.emptyDetail')}/>}</QueryState>
+        <QueryState query={list}>
+            <SystemTable
+                label={t('admin.assistantChats.table')}
+                tabIndex={0}
+                minWidthClass="min-w-[47.5rem]"
+                maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
+                isEmpty={!list.data?.content.length}
+                empty={<EmptyState title={t(filtered ? 'admin.assistantChats.noMatch' : 'admin.assistantChats.empty')}
+                                   detail={filtered ? undefined : t('admin.assistantChats.emptyDetail')}/>}
+                footer={list.data ? <Pagination page={filter.page} totalPages={list.data.totalPages} total={list.data.totalElements}
+                                                onChange={page => setFilter(f => ({...f, page}))}/> : undefined}
+            >
+                <SystemTableHead>
+                    <tr>
+                        <SystemTableTh>{t('admin.assistantChats.col.user')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.assistantChats.col.portal')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.assistantChats.col.title')}</SystemTableTh>
+                        <SystemTableTh align="right">{t('admin.assistantChats.col.messages')}</SystemTableTh>
+                        <SystemTableTh align="right">{t('admin.assistantChats.col.tokens')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.assistantChats.col.updated')}</SystemTableTh>
+                    </tr>
+                </SystemTableHead>
+                <SystemTableBody>
+                    {(list.data?.content ?? []).map(c => (
+                        <SystemTableRow key={c.id} className="cursor-pointer" onClick={() => setOpenId(c.id)}>
+                            <SystemTableTd className="align-top text-foreground">
+                                <span className="block font-semibold">{c.fullName || c.username}</span>
+                                <span className="block text-xs text-slate-500">@{c.username}</span>
+                            </SystemTableTd>
+                            <SystemTableTd className="align-top"><PortalBadge portal={c.portal}/></SystemTableTd>
+                            <SystemTableTd className="max-w-[22.5rem] align-top text-foreground">
+                                <button type="button" onClick={e => {
+                                    e.stopPropagation();
+                                    setOpenId(c.id);
+                                }} className="line-clamp-2 text-left font-medium text-foreground hover:text-primary hover:underline">{c.title}</button>
+                            </SystemTableTd>
+                            <SystemTableTd align="right" className="align-top tabular-nums text-foreground">{formatNumber(c.messageCount)}</SystemTableTd>
+                            <SystemTableTd align="right" className="align-top tabular-nums text-foreground">{formatNumber(c.totalTokens)}</SystemTableTd>
+                            <SystemTableTd className="whitespace-nowrap align-top tabular-nums text-slate-600">
+                                <time dateTime={c.updatedAt}>{when(c.updatedAt)}</time>
+                            </SystemTableTd>
+                        </SystemTableRow>
+                    ))}
+                </SystemTableBody>
+            </SystemTable>
+        </QueryState>
         {openId != null && <ConversationDrawer id={openId} onClose={() => setOpenId(null)}/>}
     </div>;
 }
@@ -139,7 +150,7 @@ function ConversationDrawer({id, onClose}: { id: number; onClose: () => void }) 
 
 function Fact({label, value}: { label: string; value: ReactNode }) {
     return <div className="bg-white px-3 py-2.5">
-        <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</dt>
+        <dt className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-500">{label}</dt>
         <dd className="m-0 mt-1 truncate font-semibold text-slate-900">{value}</dd>
     </div>;
 }

@@ -2,36 +2,28 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
 import {useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent} from 'react';
 import {ArrowLeft, ArrowUpRight, MessagesSquare, Send, X, Zap} from 'lucide-react';
-import {OPEN_ADMIN_SUPPORT_DOCK_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {OPEN_ADMIN_SUPPORT_DOCK_EVENT, OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
 import {SupportMessageStatusRow} from '@/components/support/SupportMessageStatusRow';
 import {sanitizeEntityName} from '@/forms/admin-marketplace-form';
 import {
-    personalizeQuickReply,
-    useAdminSupportRealtime,
-    useReplySupportThread,
-    useSupportQuickReplies,
-    useSupportSummary,
-    useSupportThreadDetail,
-    useSupportThreads,
+    personalizeQuickReply, useAdminSupportRealtime, useReplySupportThread,
+    useSupportQuickReplies, useSupportSummary, useSupportThreadDetail, useSupportThreads,
 } from '@/hooks/useAdminSupport';
 import {useSupportOutbox} from '@/hooks/useSupportOutbox';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {toast} from '@/providers/ToastContext';
 import {mergeMessagesWithOutbox, resolveSupportMessageReceipt} from '@/utils/message-status';
-import {
-    formatSupportSource,
-    formatSupportTime,
-    formatSupportTopic,
-    prioritizeQuickReplies,
-    SUPPORT_STATUS_META,
-} from '@/utils/support-format';
+import {formatSupportSource, formatSupportTime, formatSupportTopic, prioritizeQuickReplies, SUPPORT_STATUS_META} from '@/utils/support-format';
 
 export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: boolean } = {}) {
+    const pathname = usePathname();
     const {user, isAuthenticated, permissionsReady, can} = useAuth();
     const allowed = isAuthenticated && permissionsReady && can('SUPPORT_MANAGE');
+    const onSupportPage = pathname === '/admin/support' || pathname?.startsWith('/admin/support/');
 
     const [open, setOpen] = useState(false);
     const [activeThreadId, setActiveThreadId] = useState<number | null>(null);
@@ -39,7 +31,7 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
     const listRef = useRef<HTMLDivElement>(null);
     const stopTypingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const {wsConnected, typingByThread, notifyAdminTyping} = useAdminSupportRealtime(allowed);
+    const {wsConnected, typingByThread, notifyAdminTyping} = useAdminSupportRealtime(allowed && !onSupportPage);
     const summaryQuery = useSupportSummary(allowed);
     const threadsQuery = useSupportThreads({size: 12}, allowed && open);
     const detailQuery = useSupportThreadDetail(open ? activeThreadId : null);
@@ -72,9 +64,14 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
     }, [activeThreadId, messages.length, activeVisitorTyping]);
 
     useEffect(() => {
-        const onToggleEvent = () => setOpen(prev => !prev);
-        window.addEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onToggleEvent);
-        return () => window.removeEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onToggleEvent);
+        const onOpenDock = () => setOpen(true);
+        const onOpenAssistant = () => setOpen(false);
+        window.addEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onOpenDock);
+        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        return () => {
+            window.removeEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onOpenDock);
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        };
     }, []);
 
     useEffect(() => () => {
@@ -124,7 +121,7 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
             {open && (
                 <section role="dialog" aria-label="Hỗ trợ trực tuyến · Trả lời nhanh" onKeyDown={e => e.key === 'Escape' && setOpen(false)}
                          className={cn(
-                             'fixed z-50 flex max-h-[calc(100dvh-8rem)] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-overlay border border-rose-200 bg-white shadow-2xl',
+                             'fixed z-50 flex max-h-[calc(100dvh-8rem)] w-[min(25rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-overlay border border-rose-200 bg-white shadow-2xl',
                              hideLauncher ? 'bottom-18 right-4 sm:right-5' : 'bottom-38 right-5',
                          )}>
                     <header className="flex items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/70 px-3.5 py-2.5">
@@ -134,12 +131,12 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
                             </span>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                    <strong className="truncate text-xs font-extrabold text-slate-900">Hỗ trợ trực tuyến</strong>
+                                    <strong className="truncate text-xs font-semibold text-slate-900">Hỗ trợ trực tuyến</strong>
                                     <span className={cn('h-2 w-2 shrink-0 rounded-full', wsConnected ? 'bg-primary animate-pulse' : 'bg-amber-500')}
-                                          title={wsConnected ? 'Kết nối WebSocket trực tiếp' : 'Đang đồng bộ lại'}/>
+                                          title={wsConnected ? 'Kết nối thời gian thực' : 'Đang đồng bộ lại'}/>
                                 </div>
                                 <Link href="/admin/support" onClick={() => setOpen(false)}
-                                      className="inline-flex items-center gap-0.5 text-[11px] font-bold text-primary hover:underline">
+                                      className="inline-flex items-center gap-0.5 text-[0.6875rem] font-bold text-primary hover:underline">
                                     Mở Hộp thư đầy đủ → <ArrowUpRight size={11}/>
                                 </Link>
                             </div>
@@ -156,7 +153,7 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
                                 <div className="flex flex-col items-center justify-center gap-1.5 px-5 py-10 text-center">
                                     <MessagesSquare size={24} className="text-slate-300"/>
                                     <p className="text-xs font-bold text-slate-700">Chưa có tin nhắn hỗ trợ mới</p>
-                                    <p className="text-[11px] text-slate-500">Mọi tin nhắn từ Cổng Khách hàng & Trang chủ sẽ đẩy tức thì tại đây.</p>
+                                    <p className="text-[0.6875rem] text-slate-500">Mọi tin nhắn từ Cổng Khách hàng & Trang chủ sẽ đẩy tức thì tại đây.</p>
                                 </div>
                             ) : prioritizedThreads.map(item => (
                                 <button key={item.id} type="button" onClick={() => { setActiveThreadId(item.id); setDraft(''); }}
@@ -168,23 +165,23 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
                                         <strong className="truncate text-xs font-bold text-slate-900">{sanitizeEntityName(item.fullName)}</strong>
                                         <div className="flex shrink-0 items-center gap-1.5">
                                             {item.unreadForAdmin > 0 && (
-                                                <span className="rounded-full bg-primary px-1.5 py-0.2 text-[10px] font-extrabold text-white">
+                                                <span className="rounded-full bg-primary px-1.5 py-0.2 text-[0.625rem] font-semibold text-white">
                                                     {item.unreadForAdmin} mới
                                                 </span>
                                             )}
-                                            <span className="text-[10.5px] text-slate-400">{formatSupportTime(item.updatedAt)}</span>
+                                            <span className="text-[0.6562rem] text-slate-400">{formatSupportTime(item.updatedAt)}</span>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-1.5 text-[10.5px] text-slate-500">
+                                    <div className="flex items-center gap-1.5 text-[0.6562rem] text-slate-500">
                                         <span className={cn('rounded-badge px-1.5 py-0.2 font-semibold ring-1 ring-inset', SUPPORT_STATUS_META[item.status].badgeClass)}>
                                             {SUPPORT_STATUS_META[item.status].label}
                                         </span>
                                         <span className="truncate">{formatSupportTopic(item.topic)} · {formatSupportSource(item.source)}</span>
                                     </div>
                                     {typingByThread[item.id] ? (
-                                        <p className="m-0 text-[11px] font-semibold text-primary">Đang nhập tin nhắn...</p>
+                                        <p className="m-0 text-[0.6875rem] font-semibold text-primary">Đang nhập tin nhắn...</p>
                                     ) : (
-                                        <p className="m-0 line-clamp-1 text-[11.5px] text-slate-600">
+                                        <p className="m-0 line-clamp-1 text-[0.7188rem] text-slate-600">
                                             {item.lastSenderRole === 'ADMIN' ? 'Bạn: ' : ''}{item.lastMessagePreview || 'Yêu cầu tư vấn mới'}
                                         </p>
                                     )}
@@ -211,9 +208,9 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
                                     const receipt = resolveSupportMessageReceipt(visibleMessages, idx, 'ADMIN');
                                     return (
                                         <div key={msg.clientKey ?? msg.id} className={cn('flex flex-col', isAdmin ? 'items-end' : 'items-start')}>
-                                            <span className="mb-0.5 text-[10px] text-slate-400">{msg.senderName} · {formatSupportTime(msg.createdAt)}</span>
+                                            <span className="mb-0.5 text-[0.625rem] text-slate-400">{msg.senderName} · {formatSupportTime(msg.createdAt)}</span>
                                             <div className={cn(
-                                                'max-w-[86%] rounded-xl px-3 py-1.5 text-xs leading-relaxed whitespace-pre-wrap transition-opacity',
+                                                'max-w-[86%] rounded-panel px-3 py-1.5 text-xs leading-relaxed whitespace-pre-wrap transition-opacity',
                                                 isAdmin ? 'bg-primary text-primary-foreground' : 'border border-slate-200 bg-white text-slate-800',
                                                 msg.deliveryStatus === 'sending' && 'opacity-70',
                                             )}>
@@ -224,7 +221,7 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
                                     );
                                 })}
                                 {activeVisitorTyping && (
-                                    <p className="m-0 text-[11px] font-medium italic text-primary" role="status">
+                                    <p className="m-0 text-[0.6875rem] font-medium italic text-primary" role="status">
                                         {activeVisitorTyping} đang nhập...
                                     </p>
                                 )}
@@ -232,14 +229,14 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
 
                             {activeThread && quickReplies.length > 0 && (
                                 <div className="border-t border-slate-100 bg-rose-50/35 px-3 py-2">
-                                    <p className="mb-1 flex items-center gap-1 text-[10.5px] font-bold text-primary">
+                                    <p className="mb-1 flex items-center gap-1 text-[0.6562rem] font-bold text-primary">
                                         <Zap size={11}/> Chạm để điền hoặc ⚡ gửi ngay
                                     </p>
                                     <div className="flex gap-1.5 overflow-x-auto pb-1">
                                         {quickReplies.slice(0, 6).map(qr => {
                                             const text = personalizeQuickReply(qr.content, activeThread.fullName);
                                             return (
-                                                <div key={qr.id} className="inline-flex shrink-0 items-center overflow-hidden rounded-control border border-rose-200 bg-white text-[11px]">
+                                                <div key={qr.id} className="inline-flex shrink-0 items-center overflow-hidden rounded-control border border-rose-200 bg-white text-[0.6875rem]">
                                                     <button type="button" onClick={() => setDraft(text)} title={text}
                                                             className="max-w-32 truncate px-2 py-0.5 font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
                                                         {qr.title}
@@ -284,9 +281,9 @@ export function AdminSupportQuickDock({hideLauncher = false}: { hideLauncher?: b
                         ) : (
                             <span aria-hidden="true" className="pointer-events-none absolute -inset-1 rounded-full border border-rose-300/60 animate-pulse"/>
                         )}
-                        <Image src="/uav-pas-logo.svg" alt="UAV PAS Support" width={30} height={30} className="relative z-10 h-[30px] w-[30px] object-contain"/>
+                        <Image src="/uav-pas-logo.svg" alt="UAV PAS Support" width={30} height={30} className="relative z-10 h-[1.875rem] w-[1.875rem] object-contain"/>
                         {unreadMessages > 0 && (
-                            <span className="absolute -right-1 -top-1 z-20 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10.5px] font-extrabold leading-none text-white shadow-sm ring-2 ring-white">
+                            <span className="absolute -right-1 -top-1 z-20 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[0.6562rem] font-semibold leading-none text-white shadow-sm ring-2 ring-white">
                                 {unreadMessages > 99 ? '99+' : unreadMessages}
                             </span>
                         )}

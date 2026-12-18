@@ -1,5 +1,5 @@
-import AdminBillingPanel from '@/components/billing/plans/AdminBillingPanel';
+import {redirect} from 'next/navigation';
 
-export default function AdminBillingRoutePage() {
-    return <AdminBillingPanel/>;
+export default function Page() {
+    redirect('/admin/billing/plans');
 }

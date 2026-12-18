@@ -196,8 +196,6 @@
       "definitions": "回収額: 期間内に支払われた請求書。回収率: 期間内に発行された請求書のうち支払済みの割合（取消は除く）。未収金と年齢は現時点で計算。"
     },
     "marketplace": {
-      "illustrative": "参考表示",
-      "illustrativeFooterNote": "本プラットフォーム上の価格・取引は卒業研究用の参考表示です。",
       "conflicts": {
         "UAV_TIME_CONFLICT": "この機体は同じ時間帯の別の注文に割り当てられています。",
         "OPERATOR_TIME_CONFLICT": "この操縦エンジニアは同じ時間帯の別の注文に割り当てられています。",
@@ -281,11 +279,28 @@
         "notePlaceholder": "却下理由、再提出依頼、または承認メモを入力…",
         "feeInputLabel": "個別手数料 %",
         "feePlaceholder": "例: 10",
-        "approveBtn": "承認する",
+        "approveBtn": "パートナーを認証",
         "requestRevisionBtn": "修正依頼",
         "rejectBtn": "差戻し・却下",
         "suspendBtn": "一時停止",
+        "unsuspendBtn": "ロック解除",
+        "awaitingResubmit": "パートナーの再申請待ち",
         "drawerTitle": "パートナー詳細 · {name}",
+        "bio": "紹介",
+        "col": {
+          "partner": "パートナー",
+          "type": "種別",
+          "status": "ステータス",
+          "dossier": "書類",
+          "commission": "手数料",
+          "actions": "操作"
+        },
+        "docCol": {
+          "type": "書類種別",
+          "document": "書類名・番号",
+          "status": "ステータス",
+          "actions": "操作"
+        },
         "sectionProfile": "法務・運航プロファイル",
         "sectionDocs": "提出済み確認書類",
         "sectionModerate": "審査判定",
@@ -300,14 +315,13 @@
         "workflowShowMatrix": "8種類の書類チェック表を表示（個人 / 法人）",
         "workflowHideMatrix": "書類チェック表を閉じる",
         "workflowMatrixTitle": "パートナー区分別の必須書類一覧（全8種）",
-        "stepProgressChip": "ステップ {step}/5",
         "completenessChip": "必須: {uploaded}/{total}",
         "reviewNoteCurrent": "最新の審査メモ: {note}",
         "workflowSteps": {
           "step1Title": "ステップ1 · 下書き作成",
           "step1Desc": "事業者情報・対応エリア・振込口座を登録します。",
           "step2Title": "ステップ2 · 書類提出・審査待ち",
-          "step2Desc": "必須書類を添付して管理者審査キューへ申請します。",
+          "step2Desc": "事業形態ごとの必須書類（法人 7 種・個人 5 種、全 8 種の書類カタログから）を添付して管理者審査キューへ申請します。",
           "step3Title": "ステップ3 · 承認・有効化",
           "step3Desc": "審査完了後に精算ウォレットと出品権限が有効化されます。",
           "step4Title": "ステップ4 · 修正・再提出依頼",
@@ -326,9 +340,9 @@
         "docNoNumber": "番号未記入",
         "docSubmittedAt": "提出日時 {at}",
         "docReviewerNote": "確認メモ: {note}",
-        "docDownloadBtn": "表示 / 開く",
+        "docDownloadBtn": "ファイルを表示",
         "docNoLink": "ファイル未添付",
-        "moderationHint": "承認すると確認待ちの書類が自動的に承認済みとなり、精算ウォレットが有効化されます。",
+        "moderationHint": "認証には必須書類がすべて承認済みで、銀行口座情報が揃っている必要があります。認証すると精算ウォレットとサービス掲載が有効になります。",
         "checklistTitle": "管理者クイック照合チェックリスト ({checked}/{total})",
         "checklistItems": {
           "identity": "事業者名・税番号・身分証が提出書類と一致している",
@@ -342,6 +356,53 @@
           "unclearDoc": "提出書類が不鮮明、不備あり、または申告番号と一致しません。",
           "missingFleet": "UAV機体登録証および賠償責任保険証券を追加提出してください。",
           "bankMismatch": "精算振込先口座の名義・情報が申請事業者と一致していません。"
+        },
+        "docRejectReasonLabel": "書類の却下理由",
+        "docRejectReasonPlaceholder": "例：画像が不鮮明、有効期限切れ、情報の不一致…",
+        "docRejectConfirm": "却下を確定",
+        "docRejectCancel": "キャンセル",
+        "docRejectReasonRequired": "書類の却下理由を入力してください。",
+        "viewer": {
+          "prev": "前の書類",
+          "next": "次の書類",
+          "counter": "{index}/{total}",
+          "zoomActual": "実寸表示 (100%)",
+          "zoomFit": "画面に合わせる",
+          "rotate": "90°回転",
+          "openTab": "新しいタブで開く",
+          "download": "ダウンロード",
+          "close": "閉じる",
+          "loading": "ファイルを読み込み中…",
+          "loadError": "書類ファイルを読み込めませんでした。",
+          "retry": "再試行",
+          "notStored": "このファイルは外部リンクとして提出され、プラットフォームに保存されていません。",
+          "openOriginal": "元のリンクを開く",
+          "noOriginal": "安全な (https) 元リンクがありません。",
+          "unsupported": "この形式はプレビューできません。ダウンロードして確認してください。",
+          "openThumb": "画像 {name} を表示"
+        },
+        "review": {
+          "stepsAria": "パートナー審査のステップ",
+          "stepLabel": "ステップ {n}",
+          "step1": "パートナー情報",
+          "step2": "書類審査",
+          "step3": "認証と有効化",
+          "bankOk": "銀行口座登録済み",
+          "bankMissingShort": "銀行口座未登録",
+          "bankMissingFull": "銀行情報が不足しています（銀行名・口座番号・口座名義）",
+          "docsMeta": "必須 {approved}/{total} 承認済み",
+          "back": "戻る",
+          "next": "次へ",
+          "summaryTitle": "認証条件のまとめ",
+          "summaryDocs": "承認済みの必須書類",
+          "summaryBank": "受取銀行口座",
+          "ok": "完了",
+          "missing": "不足",
+          "readyHint": "すべての条件を満たしています。パートナーを認証できます。",
+          "blockedTitle": "次の理由により、まだ認証できません：",
+          "blockerDocs": "未承認：{docs}。",
+          "blockerBank": "パートナーの受取銀行情報が未完了です。",
+          "blockerStatus": "認証できるのは審査待ちまたは一時停止中の書類のみです（現在：{status}）。"
         }
       },
       "listingStatus": {
@@ -389,9 +450,19 @@
         "notePlaceholder": "却下・非公開の理由や審査コメントを入力…",
         "publishBtn": "公開承認",
         "pauseBtn": "一時非公開",
+        "reopenBtn": "再公開",
+        "saveFeaturedBtn": "おすすめを保存",
+        "awaitingResubmit": "パートナーの再申請待ち",
         "rejectBtn": "却下",
         "inspectBtn": "詳細",
         "drawerTitle": "サービス詳細 · {title}",
+        "col": {
+          "service": "サービス",
+          "partner": "パートナー",
+          "price": "単価",
+          "status": "ステータス",
+          "actions": "操作"
+        },
         "customerMaskHint": "顧客には UAV PAS ブランドと認証バッジのみ表示され、チーム名は管理者のみ閲覧できます。"
       },
       "dispatch": {
@@ -455,11 +526,20 @@
         "providerStatus": "チーム応答",
         "assignedUav": "割当機体",
         "assignedPilot": "担当操縦士",
-        "drawerTitle": "注文詳細 · {code}"
+        "drawerTitle": "注文詳細 · {code}",
+        "col": {
+          "order": "注文",
+          "customer": "顧客",
+          "provider": "パートナー",
+          "flightDate": "飛行日",
+          "value": "金額",
+          "status": "ステータス",
+          "details": "詳細"
+        }
       },
       "stats": {
         "pageTitle": "マーケット統計",
-        "subtitle": "注文ステータス内訳、稼働パートナー数、および参考売上指標。",
+        "subtitle": "注文ステータス内訳、稼働パートナー数、総売上とプラットフォーム手数料。",
         "loadError": "マーケット統計を読み込めませんでした。",
         "kpiTotalOrders": "総注文数",
         "kpiPendingDispatch": "割当待ち",
@@ -469,7 +549,7 @@
         "kpiPendingProviders": "審査待ちチーム",
         "kpiPublishedListings": "公開サービス数",
         "kpiPendingListings": "審査待ちサービス",
-        "kpiGrossRevenue": "総取扱高",
+        "kpiGrossRevenue": "総売上",
         "kpiPlatformFee": "手数料収益",
         "statusChartTitle": "ステータス別注文数",
         "revenueChartTitle": "取扱高・手数料の推移",
@@ -500,7 +580,38 @@
         "noteInputLabel": "照合メモ",
         "notePlaceholder": "却下理由または経理メモ…",
         "approveBtn": "振込済みを確定",
-        "rejectBtn": "却下して残高戻し"
+        "rejectBtn": "却下して残高戻し",
+        "createBtn": "出金指示を作成",
+        "summary": {
+          "collected30d": "プラットフォーム回収額（30日）",
+          "escrowHeld": "エスクロー保留中",
+          "available": "出金可能残高",
+          "withdrawn": "パートナー振込済み"
+        },
+        "createModal": {
+          "title": "パートナー出金指示を作成",
+          "partnerLabel": "振込先パートナー",
+          "partnerPlaceholder": "運航チームを選択…",
+          "bankMissingWarn": "振込先銀行口座が未設定、または出金可能残高が 0 です。",
+          "amountLabel": "出金額（VND）",
+          "presetMax": "最大",
+          "refLabel": "銀行振込参照番号",
+          "refPlaceholder": "例: FT26319001…",
+          "refHint": "振込参照番号を入力すると即時振込済み（PAID）になり、空欄の場合は精算待ち（PENDING）として作成されます。",
+          "noteLabel": "メモ",
+          "notePlaceholder": "経理メモや精算サイクル…",
+          "submitBtn": "出金指示を作成",
+          "createdToast": "出金指示 {code} を作成しました。",
+          "invalidAmount": "金額は 1,000 VND 以上、出金可能残高以下で入力してください。"
+        },
+        "col": {
+          "code": "申請コード",
+          "partner": "パートナー",
+          "bank": "受取銀行",
+          "amount": "金額",
+          "status": "ステータス",
+          "process": "処理"
+        }
       },
       "projects": {
         "pageTitle": "顧客プロジェクト・定期契約",
@@ -546,7 +657,15 @@
         "cancelConfirmTitle": "サービス契約の解約",
         "cancelConfirmDesc": "プロジェクト {code} の「{title}」を解約しますか？次回以降の自動発注は停止されます。",
         "cancelledToast": "サービス契約を解約しました。",
-        "cancelError": "サービス契約を解約できませんでした。"
+        "cancelError": "サービス契約を解約できませんでした。",
+        "col": {
+          "project": "プロジェクト",
+          "customer": "顧客",
+          "region": "エリア",
+          "plansAndFlights": "契約 / 注文",
+          "status": "ステータス",
+          "actions": "操作"
+        }
       }
     }
   }

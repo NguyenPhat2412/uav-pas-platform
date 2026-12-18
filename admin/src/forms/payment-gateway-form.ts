@@ -28,6 +28,8 @@ export interface PaymentGatewayDraft {
     accountNumber: string;
     accountName: string;
     vatPercent: string;
+    providerEnabled?: boolean;
+    ipnSecret?: string;
 }
 
 export interface PaymentGatewayFieldErrors {
@@ -36,6 +38,7 @@ export interface PaymentGatewayFieldErrors {
     accountNumber?: string;
     accountName?: string;
     vatPercent?: string;
+    ipnSecret?: string;
 }
 
 export function paymentGatewayDraftFromConfig(config: PaymentGatewayConfig): PaymentGatewayDraft {
@@ -46,6 +49,8 @@ export function paymentGatewayDraftFromConfig(config: PaymentGatewayConfig): Pay
         accountNumber: config.accountNumber ?? '',
         accountName: config.accountName ?? '',
         vatPercent: String(vatPct),
+        providerEnabled: Boolean(config.providerEnabled),
+        ipnSecret: '',
     };
 }
 
@@ -80,6 +85,11 @@ export function validatePaymentGatewayDraft(draft: PaymentGatewayDraft): Payment
         errors.vatPercent = 'Thuế suất GTGT phải từ 0% đến 100%.';
     }
 
+    const secret = draft.ipnSecret?.trim() ?? '';
+    if (secret && (secret.length < 32 || secret.length > 128)) {
+        errors.ipnSecret = 'API Key SePay cần từ 32 đến 128 ký tự.';
+    }
+
     return errors;
 }
 
@@ -87,14 +97,28 @@ export function canSubmitPaymentGateway(draft: PaymentGatewayDraft): boolean {
     return Object.keys(validatePaymentGatewayDraft(draft)).length === 0;
 }
 
+export function generateWebhookApiKey(): string {
+    const bytes = new Uint8Array(24);
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export function toPaymentGatewayPayload(draft: PaymentGatewayDraft): PaymentGatewayConfigInput {
     const vatPct = Number(draft.vatPercent.trim());
     const vatRate = Number.isFinite(vatPct) ? Math.round(vatPct * 100) / 10000 : 0.1;
-    return {
+    const payload: PaymentGatewayConfigInput = {
         bankBin: draft.bankBin.trim(),
         bankName: draft.bankName.trim(),
         accountNumber: draft.accountNumber.trim(),
         accountName: draft.accountName.trim().toUpperCase(),
         vatRate,
     };
+    if (typeof draft.providerEnabled === 'boolean') {
+        payload.providerEnabled = draft.providerEnabled;
+    }
+    const secret = draft.ipnSecret?.trim();
+    if (secret) {
+        payload.ipnSecret = secret;
+    }
+    return payload;
 }

@@ -73,7 +73,7 @@ export function AirspaceZoneFormCard({zone, onClose, onSaved, renderDraftMap}: A
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className="w-[min(780px,calc(100vw-32px))] shadow-2xl focus:outline-none"
+                className="w-[min(48.75rem,calc(100vw-2rem))] shadow-2xl focus:outline-none"
             >
                 <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 px-5 py-4">
                     <CardTitle id={titleId} className="m-0 text-base font-bold text-slate-900">

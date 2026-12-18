@@ -12,8 +12,17 @@ import {
     useReactTable,
     type VisibilityState
 } from '@tanstack/react-table';
-import {ArrowDown, ArrowUp, ChevronsUpDown, Search, SlidersHorizontal} from 'lucide-react';
-import {Button} from '@/components/ui';
+import {ArrowDown, ArrowUp, ChevronsUpDown, Rows3, Rows4, Search, SlidersHorizontal} from 'lucide-react';
+import {
+    Button,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTablePagination,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {EmptyState} from "@/components/data/WorkspaceState";
 import {useI18n} from '@/providers/I18nContext';
 import type {TableColumn, TableFilter} from '@/types/ui';
@@ -26,7 +35,9 @@ export function DataTable<T extends { id: number }>({
                                                         label,
                                                         filters = [],
                                                         actions,
+                                                        emptyAction,
                                                         pageSize = 10,
+                                                        maxHeightClass,
                                                         toolbar,
                                                         searchLabel
                                                     }: {
@@ -35,7 +46,9 @@ export function DataTable<T extends { id: number }>({
     label: string;
     filters?: TableFilter[];
     actions?: ReactNode;
+    emptyAction?: ReactNode;
     pageSize?: number;
+    maxHeightClass?: string;
     toolbar?: ReactNode;
     searchLabel?: string
 }) {
@@ -44,7 +57,7 @@ export function DataTable<T extends { id: number }>({
     const [sorting, setSorting] = useState<SortingState>([]);
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [visibility, setVisibility] = useState<VisibilityState>({});
-    const [density, setDensity] = useState<'standard' | 'compact'>('standard');
+    const [density, setDensity] = useState<'standard' | 'compact'>('compact');
     const [pagination, setPagination] = useState({pageIndex: 0, pageSize});
     // TanStack v8 exposes mutable table callbacks; this component intentionally isn't compiler-memoized.
     // eslint-disable-next-line react-hooks/incompatible-library
@@ -92,12 +105,12 @@ export function DataTable<T extends { id: number }>({
         };
     }, []);
     return (
-        <section className="rounded-panel border border-border bg-card overflow-visible" aria-label={label}>
-            <div className="flex flex-wrap items-center gap-2.5 rounded-t-panel border-b border-border bg-slate-50/60 p-3.5">
-                <label className="relative flex min-w-[200px] flex-1 items-center">
-                    <Search size={16} className="pointer-events-none absolute left-3 text-slate-400"/>
+        <section className="min-w-0 w-full overflow-visible bg-transparent" aria-label={label}>
+            <div className="flex flex-wrap items-center gap-2 pb-3">
+                <label className="relative flex min-w-[12.5rem] max-w-sm flex-1 items-center">
+                    <Search size={15} className="pointer-events-none absolute left-3 text-slate-400"/>
                     <input
-                        className="h-9 w-full rounded-control border border-border-input bg-card pl-9 pr-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pl-9 pr-3 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         aria-label={searchLabel || `${t('console.table.search')} ${label}`}
                         placeholder={`${t('console.table.search')}…`}
                         value={search}
@@ -111,7 +124,7 @@ export function DataTable<T extends { id: number }>({
                     <label key={filter.column} className="inline-flex items-center">
                         <span className="sr-only">{filter.label}</span>
                         <select
-                            className="h-9 rounded-control border border-border-input bg-card px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary"
+                            className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             aria-label={filter.label}
                             value={String(table.getColumn(filter.column)?.getFilterValue() || '')}
                             onChange={event => {
@@ -126,18 +139,21 @@ export function DataTable<T extends { id: number }>({
                 ))}
                 <button
                     type="button"
-                    className="inline-flex h-9 items-center rounded-control border border-border-input bg-card px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground cursor-pointer"
                     aria-pressed={density === 'compact'}
+                    aria-label={density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
+                    title={density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
                     onClick={() => setDensity(value => value === 'standard' ? 'compact' : 'standard')}
                 >
-                    {density === 'standard' ? t('console.table.densityCompact') : t('console.table.densityStandard')}
+                    {density === 'standard' ? <Rows4 size={15} aria-hidden="true"/> : <Rows3 size={15} aria-hidden="true"/>}
                 </button>
                 <details ref={columnsMenuRef} className="relative">
                     <summary
-                        className="inline-flex h-9 list-none items-center gap-1.5 rounded-control border border-border-input bg-card px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        className="inline-flex h-9 w-9 list-none items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground cursor-pointer [&::-webkit-details-marker]:hidden"
                         aria-label={t('console.table.columns')}
+                        title={t('console.table.columns')}
                     >
-                        <SlidersHorizontal size={15}/> {t('console.table.columns')}
+                        <SlidersHorizontal size={15} aria-hidden="true"/>
                     </summary>
                     <div className="absolute right-0 z-30 mt-1.5 w-48 space-y-1.5 rounded-overlay border border-border bg-card p-3 shadow-lg">
                         {namedColumns.map(column => (
@@ -155,121 +171,110 @@ export function DataTable<T extends { id: number }>({
                 </details>
                 {actions}
             </div>
-            {toolbar}
-            <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
-                    <caption className="sr-only">{label}</caption>
-                    <thead className="border-b border-border bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500">
-                        {table.getHeaderGroups().map(group => (
-                            <tr key={group.id}>
-                                {group.headers.map(header => (
-                                    <th
-                                        key={header.id}
-                                        className={density === 'compact' ? 'px-3 py-2 whitespace-nowrap' : 'px-4 py-3 whitespace-nowrap'}
-                                        aria-sort={
-                                            header.column.getIsSorted() === 'asc'
-                                                ? 'ascending'
-                                                : header.column.getIsSorted() === 'desc'
-                                                    ? 'descending'
-                                                    : undefined
-                                        }
-                                    >
-                                        {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                                            <button
-                                                type="button"
-                                                className="inline-flex cursor-pointer items-center gap-1 font-bold tracking-wider whitespace-nowrap uppercase text-slate-600 hover:text-slate-900"
-                                                onClick={header.column.getToggleSortingHandler()}
-                                                aria-label={t('console.table.sort', {column: String(header.column.columnDef.header)})}
-                                            >
-                                                {flexRender(header.column.columnDef.header, header.getContext())}
-                                                {header.column.getIsSorted() === 'asc' ? (
-                                                    <ArrowUp size={13}/>
-                                                ) : header.column.getIsSorted() === 'desc' ? (
-                                                    <ArrowDown size={13}/>
-                                                ) : (
-                                                    <ChevronsUpDown size={13}/>
-                                                )}
-                                            </button>
-                                        ) : (
-                                            flexRender(header.column.columnDef.header, header.getContext())
-                                        )}
-                                    </th>
-                                ))}
-                            </tr>
-                        ))}
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                        {table.getRowModel().rows.map(row => (
-                            <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
-                                {row.getVisibleCells().map(cell => (
-                                    <td
-                                        key={cell.id}
-                                        className={density === 'compact' ? 'px-3 py-2 text-xs text-slate-700' : 'px-4 py-3 text-sm text-slate-700'}
-                                    >
-                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                    </td>
-                                ))}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-            {!count && (
-                <EmptyState
-                    title={data.length ? t('console.table.noResults') : t('console.table.noData')}
-                    detail={data.length ? t('console.table.changeFilter') : undefined}
-                    action={
-                        data.length ? (
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                    setSearch('');
-                                    setColumnFilters([]);
-                                }}
-                            >
-                                {t('console.table.clearFilters')}
-                            </Button>
-                        ) : undefined
-                    }
-                />
-            )}
-            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-slate-50/50 px-4 py-3 text-xs text-slate-600">
-                <span>
-                    {count ? pagination.pageIndex * pagination.pageSize + 1 : 0}–{Math.min((pagination.pageIndex + 1) * pagination.pageSize, count)} / {count} {t('console.table.records')}
-                </span>
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <label className="inline-flex items-center gap-1.5">
-                        {t('console.table.showing')}
-                        <select
-                            className="h-8 rounded-control border border-border-input bg-card px-2 text-xs font-semibold text-slate-700"
-                            aria-label={t('console.table.rowsPerPage')}
-                            value={pagination.pageSize}
-                            onChange={event => table.setPageSize(Number(event.target.value))}
-                        >
-                            {[5, 10, 20, 50].map(size => <option key={size} value={size}>{size}</option>)}
-                        </select>
-                    </label>
-                    <Button size="sm" variant="outline" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
-                        {t('console.table.previous')}
-                    </Button>
-                    <span className="font-semibold">
-                        {t('console.table.pageOf', {
-                            page: pagination.pageIndex + 1,
-                            pages: Math.max(1, table.getPageCount())
-                        })}
-                    </span>
-                    <Button size="sm" variant="outline" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
-                        {t('console.table.next')}
-                    </Button>
-                </div>
-            </footer>
+            <SystemTable
+                caption={label}
+                maxHeightClass={maxHeightClass}
+                toolbar={toolbar}
+                isEmpty={count === 0}
+                tableClassName={density === 'standard' ? 'text-sm' : undefined}
+                empty={
+                    <EmptyState
+                        title={data.length ? t('console.table.noResults') : t('console.table.noData')}
+                        detail={data.length ? t('console.table.changeFilter') : undefined}
+                        action={
+                            data.length ? (
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                        setSearch('');
+                                        setColumnFilters([]);
+                                    }}
+                                >
+                                    {t('console.table.clearFilters')}
+                                </Button>
+                            ) : emptyAction
+                        }
+                    />
+                }
+                footer={
+                    <SystemTablePagination
+                        pageIndex={pagination.pageIndex}
+                        pageCount={Math.max(1, table.getPageCount())}
+                        pageSize={pagination.pageSize}
+                        totalCount={count}
+                        visibleCount={table.getRowModel().rows.length}
+                        onPageChange={next => table.setPageIndex(next)}
+                        onPageSizeChange={size => table.setPageSize(size)}
+                        labels={{
+                            showing: t('console.table.showing'),
+                            rowsPerPage: t('console.table.rowsPerPage'),
+                            previous: t('console.table.previous'),
+                            next: t('console.table.next'),
+                        }}
+                    />
+                }
+            >
+                <SystemTableHead>
+                    {table.getHeaderGroups().map(group => (
+                        <tr key={group.id}>
+                            {group.headers.map(header => (
+                                <SystemTableTh
+                                    key={header.id}
+                                    className={density === 'standard' ? 'px-4 py-3 whitespace-nowrap' : undefined}
+                                    aria-sort={
+                                        header.column.getIsSorted() === 'asc'
+                                            ? 'ascending'
+                                            : header.column.getIsSorted() === 'desc'
+                                                ? 'descending'
+                                                : undefined
+                                    }
+                                >
+                                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                                        <button
+                                            type="button"
+                                            className="inline-flex cursor-pointer items-center gap-1 font-bold tracking-wider whitespace-nowrap uppercase text-slate-600 hover:text-slate-900"
+                                            onClick={header.column.getToggleSortingHandler()}
+                                            aria-label={t('console.table.sort', {column: String(header.column.columnDef.header)})}
+                                        >
+                                            {flexRender(header.column.columnDef.header, header.getContext())}
+                                            {header.column.getIsSorted() === 'asc' ? (
+                                                <ArrowUp size={13}/>
+                                            ) : header.column.getIsSorted() === 'desc' ? (
+                                                <ArrowDown size={13}/>
+                                            ) : (
+                                                <ChevronsUpDown size={13}/>
+                                            )}
+                                        </button>
+                                    ) : (
+                                        flexRender(header.column.columnDef.header, header.getContext())
+                                    )}
+                                </SystemTableTh>
+                            ))}
+                        </tr>
+                    ))}
+                </SystemTableHead>
+                <SystemTableBody>
+                    {table.getRowModel().rows.map(row => (
+                        <SystemTableRow key={row.id}>
+                            {row.getVisibleCells().map(cell => (
+                                <SystemTableTd
+                                    key={cell.id}
+                                    className={density === 'standard' ? 'px-4 py-3 text-sm text-slate-700' : undefined}
+                                >
+                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                </SystemTableTd>
+                            ))}
+                        </SystemTableRow>
+                    ))}
+                </SystemTableBody>
+            </SystemTable>
         </section>
     );
 }
 
 export function options(values: (string | undefined)[]) {
-    return [...new Set(values.filter((value): value is string => !!value))].sort().map(value => ({
+    return [...new Set(values.filter((value): value is string => !!value))].sort((a, b) => a.localeCompare(b)).map(value => ({
         value,
         label: displayLabel(value) === value ? value.replaceAll('_', ' ') : displayLabel(value)
     }));

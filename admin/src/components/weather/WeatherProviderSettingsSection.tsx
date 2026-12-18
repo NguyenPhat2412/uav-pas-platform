@@ -22,7 +22,7 @@ import type {WeatherProviderSettings, WeatherProviderType} from '@/types/weather
 
 /**
  * Weather source for flight-safety checks: Open-Meteo (no key) or OpenWeatherMap with a key the
- * server seals with AES-256-GCM, the forecast cache lifetime and whether NO_GO blocks a take-off.
+ * server encrypts at rest, the forecast cache lifetime and whether NO_GO blocks a take-off.
  */
 export function WeatherProviderSettingsSection() {
     const {can, permissionsReady} = useAuth();
@@ -53,26 +53,25 @@ function ProviderForm({settings}: { settings: WeatherProviderSettings }) {
         if (await confirmDialog(t('weather.provider.removeKeyConfirm')))
             save.mutate(toWeatherProviderPayload(draft, {removeKey: true, fallbackTtl: settings.cacheTtlMinutes}));
     };
-    const field = 'mt-1 w-full rounded-control border border-border-input bg-card px-3 py-2 text-sm font-normal text-foreground focus:border-primary focus:outline-none';
-    return <form noValidate onSubmit={submit} className="space-y-4 rounded-panel border border-border bg-card p-6" aria-labelledby="weather-provider-title">
-        <h3 id="weather-provider-title" className="m-0 flex items-center gap-2 border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">
-            <CloudSun size={18} className="text-uav-blue" aria-hidden="true"/>{t('weather.provider.title')}</h3>
-        <p className="m-0 text-xs leading-relaxed text-muted">{t('weather.provider.intro')}</p>
-        <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-[13px] font-semibold text-slate-700">{t('weather.provider.source')}<RequiredMark/>
+    const field = 'mt-1.5 h-9 w-full rounded-control border border-border-input bg-card px-3 text-[0.8125rem] font-normal text-foreground focus:border-primary focus:ring-2 focus:ring-ring/20 focus:outline-none';
+    return <form noValidate onSubmit={submit} className="flex flex-col gap-3.5 rounded-panel border border-border bg-card p-4 sm:p-5" aria-labelledby="weather-provider-title">
+        <h3 id="weather-provider-title" className="m-0 flex items-center gap-2 border-b border-border/70 pb-2.5 text-sm font-semibold text-foreground">
+            <CloudSun size={16} className="text-uav-blue" aria-hidden="true"/>{t('weather.provider.title')}</h3>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <label className="text-xs font-medium text-foreground">{t('weather.provider.source')}<RequiredMark/>
                 <select value={draft.provider} onChange={e => set({provider: e.target.value as WeatherProviderType})} className={field}>
                     {WEATHER_PROVIDERS.map(item => <option key={item} value={item}>{t(`weather.preflight.provider.${item}`)}</option>)}
                 </select>
                 {fieldErrors?.provider && <span className="mt-1 block text-xs font-normal text-danger">{fieldErrors.provider}</span>}
             </label>
-            <label className="text-[13px] font-semibold text-slate-700">{t('weather.provider.cacheTtl')}<RequiredMark/>
+            <label className="text-xs font-medium text-foreground">{t('weather.provider.cacheTtl')}<RequiredMark/>
                 <input type="number" step={1} value={draft.cacheTtlMinutes} onChange={e => set({cacheTtlMinutes: e.target.value})}
                        aria-invalid={Boolean(fieldErrors?.cacheTtlMinutes)} className={cn(field, 'tabular-nums', fieldErrors?.cacheTtlMinutes && 'border-danger')}/>
                 {fieldErrors?.cacheTtlMinutes && <span className="mt-1 block text-xs font-normal text-danger">{fieldErrors.cacheTtlMinutes}</span>}
             </label>
-            <label className="text-[13px] font-semibold text-slate-700 md:col-span-2">
-                <span className="inline-flex items-center gap-1.5">
-                    <KeyRound size={14} aria-hidden="true"/>{t('weather.provider.apiKey')}
+            <label className="text-xs font-medium text-foreground">
+                <span className="inline-flex items-center gap-1">
+                    <KeyRound size={12} aria-hidden="true"/>{t('weather.provider.apiKey')}
                     <FieldLabelMark
                         required={draft.provider !== 'OPEN_METEO' && !settings.apiKeyConfigured}
                         optional={draft.provider === 'OPEN_METEO' || settings.apiKeyConfigured}
@@ -83,14 +82,14 @@ function ProviderForm({settings}: { settings: WeatherProviderSettings }) {
                        aria-invalid={Boolean(fieldErrors?.apiKey)} className={cn(field, 'font-mono', fieldErrors?.apiKey && 'border-danger')}/>
                 {fieldErrors?.apiKey
                     ? <span className="mt-1 block text-xs font-normal text-danger">{fieldErrors.apiKey}</span>
-                    : <span className="mt-1 block text-xs font-normal text-muted">
+                    : <span className="mt-1 block truncate text-[0.6875rem] font-normal text-muted">
                         {settings.apiKeyConfigured ? t('weather.provider.keyStored') : t('weather.provider.keyMissing')}</span>}
             </label>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel bg-slate-50 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-slate-900/[0.03] px-3.5 py-2.5">
             <div className="min-w-0">
-                <p className="m-0 text-[13px] font-semibold text-slate-800">{t('weather.provider.block')}</p>
-                <p className="m-0 text-xs text-muted">{t('weather.provider.blockHint')}</p>
+                <p className="m-0 text-xs font-semibold text-foreground">{t('weather.provider.block')}</p>
+                <p className="m-0 text-[0.6875rem] text-muted">{t('weather.provider.blockHint')}</p>
             </div>
             <Switch checked={draft.enforcePreflightBlock} onCheckedChange={next => set({enforcePreflightBlock: next})} aria-label={t('weather.provider.block')}/>
         </div>

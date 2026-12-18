@@ -2,7 +2,16 @@
 
 import {useState} from 'react';
 import {RotateCw} from 'lucide-react';
-import {Alert, Button, Card, CardContent, StatusBadge} from '@/components/ui';
+import {
+    Button,
+    StatusBadge,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {Pagination} from '@/components/data/Pagination';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
@@ -59,19 +68,18 @@ export function AdminOutboxPanel() {
                 isLoading={retry.isPending && retry.variables === event.id}
                 disabled={retry.isPending}
                 leftIcon={<RotateCw size={13} aria-hidden="true"/>}
+                aria-label={t('adminCommerce.outbox.retry')}
+                title={t('adminCommerce.outbox.retry')}
                 onClick={e => {
                     e.stopPropagation();
                     void askRetry(event);
                 }}
-                className="h-7 whitespace-nowrap px-2 text-xs"
-            >
-                {t('adminCommerce.outbox.retry')}
-            </Button>
+                className="h-7 w-7 shrink-0 justify-center px-0 text-xs"
+            />
         );
 
     return (
         <div className="space-y-4">
-            <Alert variant="info">{t('adminCommerce.outbox.intro')}</Alert>
             <div className="flex flex-wrap items-center gap-2">
                 <FilterSelect
                     label={t('adminCommerce.outbox.col.status')}
@@ -85,64 +93,57 @@ export function AdminOutboxPanel() {
             </div>
             <ErrorNotice error={retry.error}/>
 
-            <Card>
-                <CardContent className="p-0">
-                    <QueryState query={query}>
-                        {query.data && (
-                            <>
-                                {query.data.content.length ? (
-                                    <div className="overflow-x-auto" tabIndex={0} aria-label={t('adminCommerce.outbox.table')}>
-                                        <table className="w-full min-w-[900px] border-collapse text-left text-[13px]">
-                                            <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
-                                            <tr>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.event')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.invoice')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.status')}</th>
-                                                <th className="px-4 py-3 text-right">{t('adminCommerce.outbox.col.attempts')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.lastError')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.nextAttempt')}</th>
-                                                <th className="px-4 py-3">{t('adminCommerce.outbox.col.created')}</th>
-                                                <th className="px-4 py-3 text-right">{t('adminCommerce.outbox.col.actions')}</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            {query.data.content.map(event => (
-                                                <tr
-                                                    key={event.id}
-                                                    tabIndex={0}
-                                                    onClick={() => setSelected(event)}
-                                                    onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && setSelected(event)}
-                                                    className="cursor-pointer border-t border-slate-100 align-top hover:bg-slate-50/70 focus:bg-slate-50 focus:outline-none"
-                                                >
-                                                    <td className="px-4 py-3">
-                                                        <span className="font-mono text-xs font-semibold text-slate-900">{event.eventType}</span>
-                                                        <span className="block break-all font-mono text-[11px] text-slate-500">{event.id}</span>
-                                                    </td>
-                                                    <td className="px-4 py-3 font-mono text-xs text-slate-700">#{event.invoiceId}</td>
-                                                    <td className="px-4 py-3">{statusBadge(event.status)}</td>
-                                                    <td className="px-4 py-3 text-right tabular-nums">{event.attempts}</td>
-                                                    <td className="px-4 py-3 font-mono text-xs text-red-700">{event.lastError ?? '—'}</td>
-                                                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDate(event.nextAttemptAt)}</td>
-                                                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDate(event.createdAt)}</td>
-                                                    <td className="px-4 py-3 text-right">{retryButton(event)}</td>
-                                                </tr>
-                                            ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                ) : (
-                                    <p className="px-6 py-12 text-center text-[13px] text-slate-500">{t('adminCommerce.outbox.empty')}</p>
-                                )}
-                                {query.data.totalPages > 1 && (
-                                    <div className="border-t border-slate-100 px-4 py-2">
-                                        <Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>
-                                    </div>
-                                )}
-                            </>
-                        )}
-                    </QueryState>
-                </CardContent>
-            </Card>
+            <div className="bg-transparent">
+                <QueryState query={query}>
+                    {query.data && (
+                        <SystemTable
+                            label={t('adminCommerce.outbox.table')}
+                            tabIndex={0}
+                            minWidthClass="min-w-[56.25rem]"
+                            maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
+                            isEmpty={!query.data.content.length}
+                            empty={<p className="px-6 py-12 text-center text-[0.8125rem] text-slate-500">{t('adminCommerce.outbox.empty')}</p>}
+                            footer={<Pagination page={page} totalPages={query.data.totalPages} total={query.data.totalElements} onChange={setPage}/>}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('adminCommerce.outbox.col.event')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.outbox.col.invoice')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.outbox.col.status')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.outbox.col.attempts')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.outbox.col.lastError')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.outbox.col.nextAttempt')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.outbox.col.created')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.outbox.col.actions')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {query.data.content.map(event => (
+                                    <SystemTableRow
+                                        key={event.id}
+                                        tabIndex={0}
+                                        onClick={() => setSelected(event)}
+                                        onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && setSelected(event)}
+                                        className="cursor-pointer align-top focus:bg-slate-900/[0.04] focus:outline-none"
+                                    >
+                                        <SystemTableTd>
+                                            <span className="font-mono font-semibold text-slate-900">{event.eventType}</span>
+                                            <span className="block break-all font-mono text-[0.6875rem] text-slate-500">{event.id}</span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="font-mono text-slate-700">#{event.invoiceId}</SystemTableTd>
+                                        <SystemTableTd>{statusBadge(event.status)}</SystemTableTd>
+                                        <SystemTableTd align="right" className="tabular-nums">{event.attempts}</SystemTableTd>
+                                        <SystemTableTd className="font-mono text-red-700">{event.lastError ?? '—'}</SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap text-slate-500">{formatDate(event.nextAttemptAt)}</SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap text-slate-500">{formatDate(event.createdAt)}</SystemTableTd>
+                                        <SystemTableTd align="right">{retryButton(event)}</SystemTableTd>
+                                    </SystemTableRow>
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
+                    )}
+                </QueryState>
+            </div>
 
             {selected && (
                 <Drawer title={t('adminCommerce.outbox.detailTitle', {type: selected.eventType})} onClose={() => setSelected(null)}>

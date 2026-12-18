@@ -2,7 +2,6 @@
 
 import {Calendar, FolderKanban, MapPin, Plane, Send, Sparkles, Star, User, Zap} from 'lucide-react';
 import {Button, OptionalMark} from '@/components/ui';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
 import {formatMarketplaceVnd, sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
 import {useI18n} from '@/providers/I18nContext';
 import type {AdminDispatchQueueItem} from '@/types/marketplace.types';
@@ -73,7 +72,6 @@ export function DispatchQueueCard({
                             <strong className="text-base font-bold text-primary whitespace-nowrap">
                                 {formatMarketplaceVnd(Number(mission.quotedSubtotalVnd))}
                             </strong>
-                            <IllustrativeTag/>
                         </div>
                     )}
                     {canModerate && (

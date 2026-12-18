@@ -4,11 +4,11 @@ import {useState} from 'react';
 import {Calendar, MapPin, Plane, Store, User, XCircle} from 'lucide-react';
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {Alert, Button, RequiredMark, StatusBadge} from '@/components/ui';
-import {IllustrativeTag} from '@/components/marketplace/MarketplaceShared';
 import {
     canAdminCancelMarketplaceOrder,
     formatMarketplaceVnd,
     sanitizeMarketplaceText,
+    toUserFacingAdminError,
     validateAdminOrderCancelReason,
 } from '@/forms/admin-marketplace-form';
 import {useAdminMarketplaceOrderDetail, useCancelMarketplaceOrder} from '@/hooks/useAdminMarketplace';
@@ -61,7 +61,7 @@ export function OrderTwoSidedDrawer({
             onClose={onClose}
         >
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0 space-y-1">
+                <div className="flex min-w-0 flex-col gap-1">
                     <h3 className="m-0 line-clamp-2 text-base font-semibold text-on-surface">{sanitizeMarketplaceText(order.title)}</h3>
                     {order.listingTitle && (
                         <p className="m-0 text-xs text-muted">{sanitizeMarketplaceText(order.listingTitle)}</p>
@@ -75,7 +75,7 @@ export function OrderTwoSidedDrawer({
                 </div>
             </div>
 
-            <section className="space-y-3">
+            <section className="flex flex-col gap-3">
                 <h4 className="m-0 flex items-center gap-2 text-sm font-semibold text-on-surface">
                     <User size={15} className="text-primary" aria-hidden="true"/>
                     {t('adminCommerce.marketplace.orders.customerSide')}
@@ -119,7 +119,6 @@ export function OrderTwoSidedDrawer({
                                     <strong className="text-primary">
                                         {formatMarketplaceVnd(Number(order.quotedSubtotalVnd))}
                                     </strong>
-                                    <IllustrativeTag/>
                                 </span>
                             ) : (
                                 '—'
@@ -128,13 +127,13 @@ export function OrderTwoSidedDrawer({
                     ]}
                 />
                 {order.notes && (
-                    <p className="m-0 rounded-panel border border-border bg-slate-50/70 p-3 text-xs text-muted">
+                    <p className="m-0 rounded-panel bg-slate-900/[0.03] p-3 text-xs text-muted">
                         {order.notes}
                     </p>
                 )}
             </section>
 
-            <section className="space-y-3">
+            <section className="flex flex-col gap-3">
                 <h4 className="m-0 flex items-center gap-2 text-sm font-semibold text-on-surface">
                     <Store size={15} className="text-primary" aria-hidden="true"/>
                     {t('adminCommerce.marketplace.orders.providerSide')}
@@ -171,7 +170,7 @@ export function OrderTwoSidedDrawer({
                     ]}
                 />
                 {(order.providerResponseNote || order.completionNote || order.failureNotes) && (
-                    <div className="space-y-1.5 rounded-panel border border-border bg-slate-50/70 p-3 text-xs text-muted">
+                    <div className="flex flex-col gap-1.5 rounded-panel bg-slate-900/[0.03] p-3 text-xs text-muted">
                         {order.providerResponseNote && <p className="m-0">{order.providerResponseNote}</p>}
                         {order.completionNote && <p className="m-0">{order.completionNote}</p>}
                         {order.failureNotes && <p className="m-0 text-danger">{order.failureNotes}</p>}
@@ -180,45 +179,44 @@ export function OrderTwoSidedDrawer({
             </section>
 
             {canCancel && (
-                <section className="uav-bezel">
-                    <div className="uav-bezel-core space-y-3 p-4">
-                        <h4 className="m-0 text-sm font-semibold text-on-surface">
-                            {t('adminCommerce.marketplace.orders.cancelTitle', {code: order.code})}
-                        </h4>
-                        {(localError || cancelMutation.isError) && (
-                            <Alert variant="error" role="alert" className="text-xs">
-                                {localError ??
-                                    (cancelMutation.error instanceof Error
-                                        ? cancelMutation.error.message
-                                        : t('adminCommerce.marketplace.orders.cancelError'))}
-                            </Alert>
-                        )}
-                        <label className="block space-y-1 text-xs font-semibold text-on-surface">
-                            <span className="block">
-                                {t('adminCommerce.marketplace.orders.cancelReasonLabel')}
-                                <RequiredMark/>
-                            </span>
-                            <input
-                                type="text"
-                                value={cancelReason}
-                                onChange={e => setCancelReason(e.target.value)}
-                                placeholder={t('adminCommerce.marketplace.orders.cancelReasonPlaceholder')}
-                                className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-normal"
-                            />
-                        </label>
-                        <div className="flex justify-end">
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="danger"
-                                disabled={cancelMutation.isPending}
-                                leftIcon={<XCircle size={14} aria-hidden="true"/>}
-                                onClick={handleCancel}
-                                className="whitespace-nowrap"
-                            >
-                                {t('adminCommerce.marketplace.orders.confirmCancelBtn')}
-                            </Button>
-                        </div>
+                <section className="flex flex-col gap-3">
+                    <h4 className="m-0 text-sm font-semibold text-on-surface">
+                        {t('adminCommerce.marketplace.orders.cancelTitle', {code: order.code})}
+                    </h4>
+                    {(localError || cancelMutation.isError) && (
+                        <Alert variant="error" role="alert" className="text-xs">
+                            {localError ??
+                                toUserFacingAdminError(
+                                    cancelMutation.error,
+                                    t('adminCommerce.marketplace.orders.cancelError'),
+                                )}
+                        </Alert>
+                    )}
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-on-surface">
+                        <span className="block">
+                            {t('adminCommerce.marketplace.orders.cancelReasonLabel')}
+                            <RequiredMark/>
+                        </span>
+                        <input
+                            type="text"
+                            value={cancelReason}
+                            onChange={e => setCancelReason(e.target.value)}
+                            placeholder={t('adminCommerce.marketplace.orders.cancelReasonPlaceholder')}
+                            className="h-9 w-full rounded-control border border-border-input bg-card px-3 text-xs font-normal"
+                        />
+                    </label>
+                    <div className="flex justify-end">
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="danger"
+                            disabled={cancelMutation.isPending}
+                            leftIcon={<XCircle size={14} aria-hidden="true"/>}
+                            onClick={handleCancel}
+                            className="whitespace-nowrap"
+                        >
+                            {t('adminCommerce.marketplace.orders.confirmCancelBtn')}
+                        </Button>
                     </div>
                 </section>
             )}

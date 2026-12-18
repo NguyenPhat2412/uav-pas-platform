@@ -59,13 +59,28 @@ export type AdminRealtimeFrame =
           unreadCount: number;
           screenPopup?: boolean;
           desktopOs?: boolean;
-      };
+      }
+    | { type: 'NOTIFICATION_UNREAD_SYNC'; timestamp: string; unreadCount: number };
 
 type FrameListener = (frame: AdminRealtimeFrame) => void;
 type StatusListener = (connected: boolean) => void;
 
 const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || '').trim();
 const SESSION_EVENT_NAME = 'uav:session';
+const SESSION_STORAGE_KEY = 'uav_session';
+
+function readStoredSessionUserId(): number | null {
+    try {
+        if (typeof window === 'undefined' || !window.localStorage) return null;
+        const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+        const prefix = raw?.split(':')[0];
+        if (!prefix) return null;
+        const parsed = Number(prefix);
+        return Number.isFinite(parsed) ? parsed : null;
+    } catch {
+        return null;
+    }
+}
 
 export function buildRealtimeWsUrl(rawApiUrl = API_ORIGIN): string {
     const cleaned = rawApiUrl
@@ -92,11 +107,38 @@ class AdminRealtimeClient {
     private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
     private retryAttempt = 0;
     private windowListenersAttached = false;
+    private connectedUserId: number | null = null;
+    private knownUserId: number | null | undefined = undefined;
     private readonly frameListeners = new Set<FrameListener>();
     private readonly statusListeners = new Set<StatusListener>();
 
-    private readonly handleSessionChanged = () => {
+    private readonly handleSessionChanged = (event?: Event) => {
         if (!this.hasSubscribers()) return;
+        const detail = event && 'detail' in event
+            ? (event as CustomEvent<{ user?: { id?: number | null } | null } | null | undefined>).detail
+            : undefined;
+        let signedOut = false;
+        if (detail !== undefined) {
+            const nextUserId = detail === null
+                ? null
+                : detail.user?.id !== undefined
+                    ? (detail.user.id ?? null)
+                    : this.connectedUserId;
+            const prevUserId = this.knownUserId !== undefined ? this.knownUserId : this.connectedUserId;
+            this.knownUserId = nextUserId;
+            signedOut =
+                nextUserId === null &&
+                (prevUserId !== null ||
+                    (typeof window !== 'undefined' && window.localStorage?.getItem('uav_signed_out') === '1'));
+            if (
+                nextUserId !== null &&
+                prevUserId === nextUserId &&
+                this.socket &&
+                (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)
+            ) {
+                return;
+            }
+        }
         this.clearReconnect();
         this.retryAttempt = 0;
         if (this.socket) {
@@ -107,6 +149,7 @@ class AdminRealtimeClient {
         }
         this.stopHeartbeat();
         this.setConnected(false);
+        if (signedOut) return;
         this.ensureConnected();
     };
 
@@ -186,6 +229,7 @@ class AdminRealtimeClient {
         }
         this.clearReconnect();
         try {
+            this.connectedUserId = this.knownUserId !== undefined ? this.knownUserId : readStoredSessionUserId();
             const ws = new WebSocket(buildRealtimeWsUrl());
             this.socket = ws;
 
@@ -282,6 +326,8 @@ class AdminRealtimeClient {
         this.detachWindowListeners();
         this.clearReconnect();
         this.stopHeartbeat();
+        this.connectedUserId = null;
+        this.knownUserId = undefined;
         if (this.socket) {
             try {
                 this.socket.close();

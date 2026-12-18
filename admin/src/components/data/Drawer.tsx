@@ -33,23 +33,23 @@ export function Drawer({title, onClose, children, wide = false}: {
                 onClose();
             }}
             onMouseDown={e => e.target === e.currentTarget && onClose()}
-            className={`fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full border-l border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-xs ${
+            className={`fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full border-l border-border bg-background p-0 text-foreground shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-xs ${
                 wide ? 'max-w-3xl' : 'max-w-xl'
             }`}
         >
             <div className="flex h-full flex-col">
-                <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-card/95 px-6 py-4 backdrop-blur-md">
-                    <h2 id={label} className="text-lg font-bold tracking-tight text-foreground">{title}</h2>
+                <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-background/95 px-6 py-3.5 backdrop-blur-md">
+                    <h2 id={label} className="m-0 text-base font-bold tracking-tight text-foreground">{title}</h2>
                     <button
                         type="button"
                         aria-label={t('opsShared.state.close')}
                         onClick={onClose}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 cursor-pointer"
                     >
-                        <X size={18}/>
+                        <X size={16}/>
                     </button>
                 </header>
-                <div className="flex-1 space-y-5 overflow-y-auto p-6 max-h-[calc(100dvh-4.5rem)]">{children}</div>
+                <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5 sm:p-6 max-h-[calc(100dvh-4rem)] [&>*]:shrink-0">{children}</div>
             </div>
         </dialog>
     );
@@ -98,11 +98,11 @@ export function Tabs({items, value, onChange}: {
 
 export function Metadata({items}: { items: [string, ReactNode][] }) {
     return (
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <dl className="m-0 grid grid-cols-2 content-start self-start gap-x-5 gap-y-3 border-y border-border/70 py-3.5 sm:grid-cols-3">
             {items.map(([label, value]) => (
-                <div key={label} className="rounded-panel border border-slate-100 bg-slate-50/70 p-3.5">
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
-                    <dd className="mt-1 text-sm font-semibold text-slate-900 break-words">{value ?? '—'}</dd>
+                <div key={label} className="min-w-0">
+                    <dt className="text-[0.6875rem] font-medium text-slate-500">{label}</dt>
+                    <dd className="m-0 mt-0.5 break-words text-[0.8125rem] font-semibold text-slate-900">{value ?? '—'}</dd>
                 </div>
             ))}
         </dl>

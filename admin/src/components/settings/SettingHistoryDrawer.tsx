@@ -1,6 +1,6 @@
 'use client';
 
-import {Badge, Card} from '@/components/ui';
+import {Badge, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {Drawer} from '@/components/data/Drawer';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {useSettingHistory} from '@/hooks/useSettings';
@@ -54,28 +54,37 @@ export function SettingHistoryDrawer({setting, title, onClose}: {
             </Badge>
             <QueryState query={query}>
                 {query.data && (
-                    query.data.length === 0 ? (
-                        <p className="text-sm text-slate-500">{t('adminPlatform.settings.historyEmpty')}</p>
-                    ) : (
-                        <ol className="m-0 list-none space-y-2 p-0">
+                    <SystemTable
+                        maxHeightClass="max-h-[60vh]"
+                        isEmpty={query.data.length === 0}
+                        empty={<p className="text-sm text-slate-500">{t('adminPlatform.settings.historyEmpty')}</p>}
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>{t('admin.notifications.col.time')}</SystemTableTh>
+                                <SystemTableTh>{t('admin.files.col.owner')}</SystemTableTh>
+                                <SystemTableTh>{t('adminPlatform.settings.history')}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
                             {query.data.map(entry => (
-                                <li key={entry.id}>
-                                    <Card variant="surface" className="p-3 text-[13px]">
-                                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                                            <span>{formatDate(entry.changedAt, {dateStyle: 'medium', timeStyle: 'short'})}</span>
-                                            <span>{entry.changedBy ?? '—'}</span>
-                                        </div>
-                                        <p className="m-0 mt-1 break-words text-slate-900">
-                                            <span className="text-slate-500 line-through">{shown(entry.oldValue)}</span>
-                                            <span aria-hidden="true"> → </span>
-                                            <span className="sr-only">{t('adminPlatform.settings.changedTo')}</span>
-                                            <span className="font-semibold">{shown(entry.newValue)}</span>
-                                        </p>
-                                    </Card>
-                                </li>
+                                <SystemTableRow key={entry.id} className="align-top">
+                                    <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
+                                        {formatDate(entry.changedAt, {dateStyle: 'medium', timeStyle: 'short'})}
+                                    </SystemTableTd>
+                                    <SystemTableTd className="whitespace-nowrap text-slate-600">
+                                        {entry.changedBy ?? '—'}
+                                    </SystemTableTd>
+                                    <SystemTableTd className="break-words text-slate-900">
+                                        <span className="text-slate-500 line-through">{shown(entry.oldValue)}</span>
+                                        <span aria-hidden="true"> → </span>
+                                        <span className="sr-only">{t('adminPlatform.settings.changedTo')}</span>
+                                        <span className="font-semibold">{shown(entry.newValue)}</span>
+                                    </SystemTableTd>
+                                </SystemTableRow>
                             ))}
-                        </ol>
-                    )
+                        </SystemTableBody>
+                    </SystemTable>
                 )}
             </QueryState>
         </Drawer>

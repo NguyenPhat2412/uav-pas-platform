@@ -93,6 +93,10 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 export interface LanguageSwitcherProps {
     variant?: 'pill' | 'dropdown' | 'compact';
     className?: string;
+    tone?: 'light' | 'dark';
+    placement?: 'down' | 'up';
+    align?: 'left' | 'right';
+    iconOnly?: boolean;
 }
 
 export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>, FieldLabelMarkProps {
@@ -147,13 +151,6 @@ export interface TableFilter {
     column: string;
     label: string;
     options: { value: string; label: string }[];
-}
-
-/** The static UAV PAS logo (next/image); a fixed square, so only its size, class and text alternative vary. */
-export interface AppLogoProps {
-    size?: number;
-    className?: string;
-    alt?: string;
 }
 
 export type AdminNavGroup =

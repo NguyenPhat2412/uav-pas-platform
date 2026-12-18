@@ -61,7 +61,7 @@ export function AdminBillingQuotaDrawer({
                             <strong className="text-sm font-semibold text-slate-900">
                                 {editingUser.fullName || editingUser.username}
                             </strong>
-                            <span className="ml-2 font-mono text-[11px] text-slate-500">
+                            <span className="ml-2 font-mono text-[0.6875rem] text-slate-500">
                                 @{editingUser.username}
                             </span>
                         </div>

@@ -87,6 +87,7 @@ export function useUpdateWeatherProvider(options?: MutationOptions<WeatherProvid
     const {user} = useAuth();
     const client = useQueryClient();
     return useMutation({
+        meta: QUIET,
         ...options,
         mutationFn: (input: WeatherProviderUpdate) => weatherService.updateProvider(input),
         onSuccess: afterSuccess(options, saved => {

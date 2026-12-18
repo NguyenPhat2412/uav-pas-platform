@@ -11,8 +11,8 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect} from 'react';
 import {
-    Bot, CreditCard, GraduationCap, LayoutDashboard, PanelLeftClose,
-    PanelLeftOpen, Server, Settings2, ShieldCheck, Users, X,
+    Bot, CreditCard, GraduationCap, LayoutDashboard,
+    Server, Settings2, ShieldCheck, Users, X,
 } from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -21,11 +21,11 @@ import {CollapsedNavFlyoutPortal, CollapsedNavGroupTrigger, useCollapsedNavFlyou
 import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
 import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {AdminShellHeader} from '@/components/layout/AdminShellHeader';
+import {findAdminRouteTab, getAdminRouteTabsForHref} from '@/components/layout/AdminRouteTabs';
 import {ADMIN_SIDEBAR_GROUPS, ADMIN_SIDEBAR_ROUTES, ADMIN_SIDEBAR_SUBGROUPS, resolveSidebarActiveItem} from '@/config/sidebar-routes';
 import {cn} from '@/lib/utils';
 import {ADMIN_RECENT_PAGES_KEY, rememberRecentPage} from '@/lib/recent-pages';
 import {FoldingNavGroup, FoldingSubNavGroup, foldedLinkClass, foldedSubLinkClass, useFoldedNavGroups} from '@/components/layout/FoldingNavGroup';
-import {WorkspaceTabs} from '@/components/layout/WorkspaceTabs';
 import {UnsavedChangesContext, useWorkspaceTabs} from '@/hooks/useWorkspaceTabs';
 
 const nav = ADMIN_SIDEBAR_ROUTES;
@@ -50,7 +50,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
     const pathname = usePathname();
     const {can, permissionsReady} = useAuth();
     const {t} = useI18n();
-    const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, menuButton, rail, navList} =
+    const {open, setOpen, railCollapsed, menuButton, rail, navList} =
         useSidebarController('uav_sidebar_collapsed');
     const flyout = useCollapsedNavFlyout(railCollapsed);
 
@@ -83,24 +83,29 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
         const translated = t(key);
         return translated !== key ? translated : (navSubGroups.find(s => s.key === subKey)?.defaultLabel ?? subKey);
     };
-    const searchItems = visibleNav.map(item => {
+    const cleanPath = (pathname ?? '').replace(/\/+$/, '') || '/';
+    const activeTab = findAdminRouteTab(cleanPath);
+    const searchItems = visibleNav.flatMap(item => {
         const groupLabel = t(`adminNavGroups.${item.group}`);
-        return {
+        const subTabs = getAdminRouteTabsForHref(item.href);
+        if (subTabs.length > 1) {
+            return subTabs.map(tab => ({
+                href: tab.href,
+                label: tab.label,
+                group: `${groupLabel} · ${getNavLabel(item)}`,
+            }));
+        }
+        return [{
             href: item.href,
             label: getNavLabel(item),
             group: item.subGroup ? `${groupLabel} · ${getSubGroupLabel(item.subGroup)}` : groupLabel,
-        };
+        }];
     });
     const workspaceTabs = useWorkspaceTabs({storageKey: TABS_KEY, pinnedHref: HOME, activeHref, pathname});
-    const describeTab = (href: string) => {
-        const item = visibleNav.find(entry => entry.href === href);
-        return item && {label: getNavLabel(item), icon: item.icon};
-    };
     const brandLabel = `UAV PAS · ${t('shell.adminTitle')}`;
-    const toggleLabel = `${railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')} (${shortcut})`;
 
     const renderUnreadPill = () => (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white tabular-nums">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[0.625rem] font-semibold leading-none text-white tabular-nums">
             <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white"/>
             {unreadSupport > 99 ? '99+' : unreadSupport}
         </span>
@@ -109,7 +114,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
     return (
         <div className="flex min-h-dvh bg-background text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
                 href="#workspace"
             >
                 {t('shell.skipToContent')}
@@ -118,55 +123,42 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                 ref={rail}
                 id="portal-navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-[60] flex flex-col border-r border-border bg-card px-2.5 py-2.5 transition-[width,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[60px]' : 'w-[min(280px,85vw)] lg:w-[256px]',
-                    open ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
+                    'fixed inset-y-0 left-0 z-[60] flex shrink-0 flex-col border-r border-border bg-[var(--uav-sidebar-bg)] py-[0.625rem] text-foreground transition-[width,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
+                    railCollapsed ? 'w-[3.75rem] px-[0.375rem]' : 'w-[min(17rem,85vw)] px-[0.625rem] lg:w-[15rem]',
+                    open ? 'translate-x-0 shadow-2xl' : 'invisible pointer-events-none -translate-x-full lg:visible lg:pointer-events-auto lg:translate-x-0',
                 )}
             >
-                <div className={cn('mb-2 flex items-center border-b border-slate-100 pb-2', railCollapsed ? 'flex-col justify-center gap-1.5' : 'justify-between gap-1.5')}>
+                <div className={cn('mb-[0.5rem] flex items-center border-b border-border pb-[0.5rem]', railCollapsed ? 'flex-col justify-center gap-[0.375rem]' : 'justify-between gap-[0.375rem]')}>
                     <Link
                         href="/admin/dashboard"
-                        className={cn('flex items-center gap-2 p-0 min-w-0', railCollapsed && 'justify-center')}
+                        className={cn('flex items-center gap-[0.5rem] p-0 min-w-0 text-foreground', railCollapsed && 'justify-center')}
                         onClick={() => setOpen(false)}
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('admin-brand', brandLabel)}
                     >
-                        <span className="flex items-center justify-center bg-white p-0.5 rounded-lg border border-rose-100 shadow-xs overflow-hidden shrink-0">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[26px] h-[26px] object-contain"/>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-control bg-primary/10 p-1 overflow-hidden shrink-0">
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={20} height={20} className="h-5 w-5 object-contain"/>
                         </span>
                         {!railCollapsed && (
                             <span className="flex flex-col leading-tight truncate">
-                                <strong className="text-[13.5px] font-bold text-slate-800 truncate">UAV PAS</strong>
-                                <small className="text-[10.5px] text-slate-500 font-medium truncate">{t('shell.adminTitle')}</small>
+                                <strong className="text-[0.8125rem] font-semibold text-foreground truncate">UAV PAS</strong>
+                                <small className="text-[0.6875rem] text-muted font-medium truncate">{t('shell.adminTitle')}</small>
                             </span>
                         )}
                     </Link>
                     <button
                         type="button"
-                        className="hidden lg:inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg border border-[#ab2523]/20 bg-[#ab2523]/5 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 transition-colors cursor-pointer"
-                        onClick={toggleCollapsed}
-                        aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
-                        aria-keyshortcuts="Control+B Meta+B"
-                        title={railCollapsed ? undefined : toggleLabel}
-                        {...flyout.tooltipTriggerProps('admin-toggle', toggleLabel)}
-                    >
-                        {railCollapsed ? <PanelLeftOpen size={14}/> : <PanelLeftClose size={14}/>}
-                    </button>
-                    <button
-                        type="button"
-                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-slate-600 hover:bg-slate-100"
+                        className="rail-close lg:hidden inline-flex h-[2rem] w-[2rem] shrink-0 items-center justify-center rounded-control text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
-                        <X size={16}/>
+                        <X size={15}/>
                     </button>
                 </div>
-                <div className="mb-2 space-y-2 border-b border-slate-100 pb-2.5 md:hidden">
-                    <PortalSwitcher currentPortal="admin" variant="drawer"/>
-                    <HeaderSearch variant="drawer" items={searchItems}/>
-                    <LanguageSwitcher variant="compact" className="sm:hidden"/>
+                <div className="mb-[0.5rem] border-b border-border pb-[0.625rem] md:hidden">
+                    <HeaderSearch variant="drawer" tone="light" items={searchItems}/>
                 </div>
-                <nav ref={navList} aria-label={t('shell.adminSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-0.5' : 'gap-0.5')}>
+                <nav ref={navList} aria-label={t('shell.adminSection')} className={cn('flex flex-1 flex-col overflow-y-auto', railCollapsed ? 'gap-1.5 py-1.5' : 'gap-0.5')}>
                     {navGroups.map(group => {
                         const items = visibleNav.filter(item => item.group === group);
                         if (!items.length) return null;
@@ -175,6 +167,21 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                         const expanded = !!openGroups[group];
                         const groupActive = items.some(item => item.href === activeNav?.href);
                         const renderLeafItem = (item: typeof nav[0], nested: boolean) => {
+                            const subTabs = getAdminRouteTabsForHref(item.href);
+                            if (subTabs.length > 1) {
+                                return subTabs.map(tab => {
+                                    const active = tab.href === cleanPath;
+                                    const linkCls = nested ? foldedSubLinkClass(active) : foldedLinkClass(active);
+                                    return (
+                                        <li key={tab.href}>
+                                            <Link href={tab.href} onClick={() => setOpen(false)} aria-current={active ? 'page' : undefined}
+                                                  aria-label={tab.label} title={tab.label} className={linkCls}>
+                                                <span className="truncate">{tab.label}</span>
+                                            </Link>
+                                        </li>
+                                    );
+                                });
+                            }
                             const active = item.href === activeNav?.href;
                             const label = getNavLabel(item);
                             const showBadge = item.key === 'supportInbox' && unreadSupport > 0;
@@ -191,6 +198,30 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                         };
                         if (railCollapsed) {
                             const groupHasUnreadSupport = items.some(item => item.key === 'supportInbox') && unreadSupport > 0;
+                            const showHubSubHeaders = items.length > 1;
+                            const flyoutItems = items.flatMap(item => {
+                                const hubLabel = getNavLabel(item);
+                                const subTabs = getAdminRouteTabsForHref(item.href);
+                                if (subTabs.length > 1) {
+                                    const subLabel =
+                                        showHubSubHeaders && hubLabel.toLowerCase() !== groupLabel.toLowerCase()
+                                            ? hubLabel
+                                            : undefined;
+                                    return subTabs.map(tab => ({
+                                        href: tab.href,
+                                        label: tab.label,
+                                        subGroupLabel: subLabel,
+                                        active: tab.href === cleanPath,
+                                    }));
+                                }
+                                return [{
+                                    href: item.href,
+                                    label: hubLabel,
+                                    subGroupLabel: item.subGroup ? getSubGroupLabel(item.subGroup) : undefined,
+                                    active: item.href === activeNav?.href,
+                                    badge: item.key === 'supportInbox' && unreadSupport > 0 ? renderUnreadPill() : undefined,
+                                }];
+                            });
                             return (
                                 <CollapsedNavGroupTrigger
                                     key={group}
@@ -202,17 +233,11 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                                     onNavigate={() => setOpen(false)}
                                     badge={groupHasUnreadSupport ? (
                                         <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
-                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"/>
+                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-zinc-300 opacity-75"/>
                                             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary"/>
                                         </span>
                                     ) : undefined}
-                                    items={items.map(item => ({
-                                        href: item.href,
-                                        label: getNavLabel(item),
-                                        subGroupLabel: item.subGroup ? getSubGroupLabel(item.subGroup) : undefined,
-                                        active: item.href === activeNav?.href,
-                                        badge: item.key === 'supportInbox' && unreadSupport > 0 ? renderUnreadPill() : undefined,
-                                    }))}
+                                    items={flyoutItems}
                                 />
                             );
                         }
@@ -229,17 +254,9 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                                     const subActive = subItems.some(item => item.href === activeNav?.href);
                                     const subHasUnread = subItems.some(item => item.key === 'supportInbox') && unreadSupport > 0;
                                     return (
-                                        <FoldingSubNavGroup
-                                            key={sg.key}
-                                            id={`admin-subnav-${group}-${sg.key}`}
-                                            label={getSubGroupLabel(sg.key)}
-                                            icon={sg.icon}
-                                            count={subItems.length}
-                                            badge={subHasUnread && !subExpanded ? renderUnreadPill() : undefined}
-                                            expanded={subExpanded}
-                                            active={subActive}
-                                            onToggle={() => toggleGroup(stateKey)}
-                                        >
+                                        <FoldingSubNavGroup key={sg.key} id={`admin-subnav-${group}-${sg.key}`} label={getSubGroupLabel(sg.key)}
+                                            icon={sg.icon} count={subItems.length} badge={subHasUnread && !subExpanded ? renderUnreadPill() : undefined}
+                                            expanded={subExpanded} active={subActive} onToggle={() => toggleGroup(stateKey)}>
                                             {subItems.map(item => renderLeafItem(item, true))}
                                         </FoldingSubNavGroup>
                                     );
@@ -248,37 +265,28 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                         );
                     })}
                 </nav>
+                <div className="mt-2 shrink-0 flex flex-col gap-1.5 border-t border-border pt-2">
+                    <PortalSwitcher currentPortal="admin" variant="sidebar" collapsed={railCollapsed}/>
+                    <LanguageSwitcher tone="light" placement="up" align="left" iconOnly={railCollapsed} className="w-full"/>
+                </div>
                 <CollapsedNavFlyoutPortal controller={flyout} onNavigate={() => setOpen(false)}/>
             </aside>
-            {open && (
-                <button
-                    className="fixed inset-0 z-[55] bg-slate-900/40 backdrop-blur-xs lg:hidden"
-                    aria-label={t('shell.closeNavigation')}
-                    onClick={() => setOpen(false)}
-                />
-            )}
-            <div className="flex min-w-0 flex-1 flex-col" inert={open}>
-                <div className="sticky top-0 z-20">
-                    <AdminShellHeader
-                        menuButton={menuButton}
-                        open={open}
-                        onOpenMenu={() => setOpen(true)}
-                        activeNav={activeNav}
-                        pageTitle={pageTitle}
-                        searchItems={searchItems}
-                        getNavLabel={getNavLabel}
-                        getSubGroupLabel={getSubGroupLabel}
-                    />
-                    <WorkspaceTabs tabs={workspaceTabs.tabs} activeHref={activeHref} pinnedHref={HOME} dirtyHref={workspaceTabs.dirtyHref}
-                                   describe={describeTab} onClose={workspaceTabs.close} onCloseOthers={workspaceTabs.closeOthers}/>
+            {open && <button className="fixed inset-0 z-[55] bg-slate-900/40 backdrop-blur-xs lg:hidden" aria-label={t('shell.closeNavigation')} onClick={() => setOpen(false)}/>}
+            <div className="flex min-w-0 flex-1 flex-col bg-background" inert={open}>
+                <div className="sticky top-0 z-30">
+                    <AdminShellHeader menuButton={menuButton} open={open} onOpenMenu={() => setOpen(true)} activeNav={activeNav}
+                        activeTabLabel={activeTab?.label} pageTitle={pageTitle} searchItems={searchItems}
+                        getNavLabel={getNavLabel} getSubGroupLabel={getSubGroupLabel}/>
                 </div>
-                <WelcomeBack/>
-                <main id="workspace" className="flex w-full flex-1 flex-col gap-4 pb-20 outline-none lg:pr-16" tabIndex={-1}>
-                    <UnsavedChangesContext.Provider value={workspaceTabs.reportDirty}>{children}</UnsavedChangesContext.Provider>
-                </main>
-                <AdminSupportQuickDock hideLauncher/>
-                <AssistantWidget portal="ADMIN" hideLauncher/>
-                <UnifiedFloatingLauncher/>
+                <div className="flex min-w-0 flex-1 flex-col bg-background overflow-x-clip">
+                    <WelcomeBack/>
+                    <main id="workspace" className="relative flex min-w-0 w-full flex-1 flex-col gap-[1rem] bg-background pb-20 outline-none" tabIndex={-1}>
+                        <UnsavedChangesContext.Provider value={workspaceTabs.reportDirty}>{children}</UnsavedChangesContext.Provider>
+                    </main>
+                    <AdminSupportQuickDock hideLauncher/>
+                    <AssistantWidget portal="ADMIN" hideLauncher/>
+                    <UnifiedFloatingLauncher/>
+                </div>
             </div>
         </div>
     );

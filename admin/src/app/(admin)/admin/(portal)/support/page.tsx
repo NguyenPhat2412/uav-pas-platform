@@ -5,7 +5,7 @@ export default function AdminSupportInboxPage() {
     return (
         <AdminPage
             title="admin.pages.support.title"
-            permission="DASHBOARD_VIEW"
+            permission="SUPPORT_MANAGE"
             activeResource="support"
         >
             <SupportInboxWorkspace/>

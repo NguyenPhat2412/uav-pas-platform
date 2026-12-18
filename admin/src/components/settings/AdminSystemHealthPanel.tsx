@@ -1,7 +1,7 @@
 'use client';
 
-import {Activity, AlertTriangle, Archive, CheckCircle2, CircleHelp, Cpu, Database, HardDrive, Lock, Mail, RefreshCw, Send, Wallet, XCircle} from 'lucide-react';
-import {Alert, Badge, type BadgeProps, Button, Card, CardHeader, CardTitle, KpiCard, MetricStrip} from '@/components/ui';
+import {Activity, AlertTriangle, Archive, CheckCircle2, CircleHelp, Cpu, Database, HardDrive, Lock, Mail, Send, Wallet, XCircle} from 'lucide-react';
+import {Badge, type BadgeProps, Card, CardHeader, CardTitle} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {cn} from '@/lib/utils';
@@ -39,7 +39,7 @@ function useHealthLabel() {
 }
 
 export function AdminSystemHealthPanel() {
-    const {t, formatDate} = useI18n();
+    const {formatDate} = useI18n();
     const query = useSystemHealth();
     return (
         <div className="space-y-4">
@@ -47,21 +47,16 @@ export function AdminSystemHealthPanel() {
                 {query.data && (
                     <Body
                         data={query.data}
-                        refreshing={query.isFetching}
-                        onRefresh={() => void query.refetch()}
                         checkedAt={formatDate(query.data.checkedAt, {timeStyle: 'medium'})}
                     />
                 )}
             </QueryState>
-            <Alert variant="info" className="py-2.5 text-xs">{t('admin.health.note')}</Alert>
         </div>
     );
 }
 
-function Body({data, refreshing, onRefresh, checkedAt}: {
+function Body({data, checkedAt}: {
     data: SystemHealth;
-    refreshing: boolean;
-    onRefresh: () => void;
     checkedAt: string;
 }) {
     const {t} = useI18n();
@@ -78,7 +73,7 @@ function Body({data, refreshing, onRefresh, checkedAt}: {
                 <OverallIcon size={28} className={overall.text} aria-hidden="true"/>
                 <div className="min-w-0 flex-1">
                     <h2 className={cn('m-0 text-lg font-bold', overall.text)}>{t(`admin.health.overall.${data.status}`)}</h2>
-                    <p className="m-0 text-[13px] text-slate-600">
+                    <p className="m-0 text-[0.8125rem] text-slate-600">
                         {problems.length
                             ? t('admin.health.problems', {list: problems.map(c => label(`component.${c.key}`)).join(', ')})
                             : t('admin.health.allGood')}
@@ -86,16 +81,6 @@ function Body({data, refreshing, onRefresh, checkedAt}: {
                 </div>
                 <div className="flex items-center gap-3 text-xs text-slate-500">
                     <span>{t('admin.health.checkedAt', {time: checkedAt})}</span>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={onRefresh}
-                        disabled={refreshing}
-                        leftIcon={<RefreshCw size={14} className={cn(refreshing && 'animate-spin')} aria-hidden="true"/>}
-                    >
-                        {t('admin.health.refresh')}
-                    </Button>
                 </div>
             </Card>
 
@@ -108,14 +93,14 @@ function Body({data, refreshing, onRefresh, checkedAt}: {
                         <Card key={c.key} className={cn('border-l-4', s.stripe)} aria-labelledby={`health-${c.key}`}>
                             <CardHeader className="flex-row items-center gap-2 space-y-0 px-4 py-3">
                                 <Icon size={17} className="text-slate-500" aria-hidden="true"/>
-                                <CardTitle id={`health-${c.key}`} className="m-0 flex-1 text-[14px] font-bold text-slate-900">
+                                <CardTitle id={`health-${c.key}`} className="m-0 flex-1 text-[0.875rem] font-bold text-slate-900">
                                     {label(`component.${c.key}`)}
                                 </CardTitle>
                                 <Badge variant={s.badge} size="sm" icon={<StatusIcon size={12} aria-hidden="true"/>}>
                                     {label(`status.${c.status}`)}
                                 </Badge>
                             </CardHeader>
-                            <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 px-4 py-3 text-[13px]">
+                            <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 px-4 py-3 text-[0.8125rem]">
                                 {c.latencyMs != null && (
                                     <>
                                         <dt className="text-slate-500">{t('admin.health.latency')}</dt>
@@ -144,25 +129,35 @@ function Body({data, refreshing, onRefresh, checkedAt}: {
             <Card aria-labelledby="health-runtime">
                 <CardHeader className="flex-row items-center gap-2 space-y-0 px-4 py-3">
                     <Cpu size={17} className="text-slate-500" aria-hidden="true"/>
-                    <CardTitle id="health-runtime" className="m-0 text-[14px] font-bold text-slate-900">
+                    <CardTitle id="health-runtime" className="m-0 text-[0.875rem] font-bold text-slate-900">
                         {t('admin.health.runtime')}
                     </CardTitle>
                 </CardHeader>
-                <MetricStrip className="border-0">
-                    <KpiCard label={t('admin.health.uptime')} value={uptime} tone="blue"/>
-                    <KpiCard
-                        label={t('admin.health.heap')}
-                        value={`${data.runtime.heapUsedMb} / ${data.runtime.heapMaxMb} MB`}
-                        meta={`${heapPct}%`}
-                        tone={heapPct >= 85 ? 'red' : heapPct >= 70 ? 'amber' : 'blue'}
-                    />
-                    <KpiCard
-                        label={t('admin.health.load')}
-                        value={data.runtime.systemLoad >= 0 ? `${data.runtime.systemLoad} / ${data.runtime.processors} CPU` : '—'}
-                        tone="slate"
-                    />
-                    <KpiCard label={t('admin.health.java')} value={data.runtime.javaVersion} tone="slate"/>
-                </MetricStrip>
+                <div className="grid grid-cols-2 divide-y divide-border/70 border-t border-border/70 tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.uptime')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">{uptime}</strong>
+                    </div>
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.heap')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">
+                            {`${data.runtime.heapUsedMb} / ${data.runtime.heapMaxMb} MB`}
+                        </strong>
+                        <span className={cn('text-xs font-medium', heapPct >= 85 ? 'text-red-600' : heapPct >= 70 ? 'text-amber-700' : 'text-slate-500')}>
+                            {heapPct}%
+                        </span>
+                    </div>
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.load')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">
+                            {data.runtime.systemLoad >= 0 ? `${data.runtime.systemLoad} / ${data.runtime.processors} CPU` : '—'}
+                        </strong>
+                    </div>
+                    <div className="px-4 py-3.5">
+                        <span className="block text-xs text-slate-500">{t('admin.health.java')}</span>
+                        <strong className="mt-1 block text-lg font-semibold text-slate-900">{data.runtime.javaVersion}</strong>
+                    </div>
+                </div>
                 <div className="px-4 py-2.5 border-t border-slate-100">
                     <div className="h-1.5 bg-slate-100" aria-hidden="true">
                         <span

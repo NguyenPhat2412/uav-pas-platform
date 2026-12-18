@@ -187,22 +187,22 @@ export function GoogleDriveNodeModal({
                         <FormField id="gdrive-display-name" label={t('adminInfra.storage.pool.fieldDisplayName')}
                                    required={Boolean(editing || tab !== 'oauth_redirect')} optional={!editing && tab === 'oauth_redirect'}>
                             <Input id="gdrive-display-name" data-autofocus="true" value={displayName} onChange={e => setDisplayName(e.target.value)}
-                                   placeholder={t('adminInfra.storage.pool.fieldDisplayNamePlaceholder')} className="h-9 text-[13px]" />
+                                   placeholder={t('adminInfra.storage.pool.fieldDisplayNamePlaceholder')} className="h-9 text-[0.8125rem]" />
                         </FormField>
                         <FormField id="gdrive-root-folder" label={t('adminInfra.storage.pool.fieldRootFolder')} optional>
                             <Input id="gdrive-root-folder" value={rootFolderId} onChange={e => setRootFolderId(e.target.value)}
-                                   placeholder={t('adminInfra.storage.pool.fieldRootFolderPlaceholder')} className="h-9 text-[13px]" />
+                                   placeholder={t('adminInfra.storage.pool.fieldRootFolderPlaceholder')} className="h-9 text-[0.8125rem]" />
                         </FormField>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <FormField id="gdrive-max-pct" label={t('adminInfra.storage.pool.fieldMaxUsagePct')} required>
                             <Input id="gdrive-max-pct" type="number" min={50} max={99} value={maxUsagePercent}
-                                   onChange={e => setMaxUsagePercent(e.target.value)} className="h-9 text-[13px] tabular-nums" />
+                                   onChange={e => setMaxUsagePercent(e.target.value)} className="h-9 text-[0.8125rem] tabular-nums" />
                         </FormField>
                         <FormField id="gdrive-weight" label={t('adminInfra.storage.pool.fieldPriorityWeight')} required>
                             <Input id="gdrive-weight" type="number" min={1} max={1000} value={priorityWeight}
-                                   onChange={e => setPriorityWeight(e.target.value)} className="h-9 text-[13px] tabular-nums" />
+                                   onChange={e => setPriorityWeight(e.target.value)} className="h-9 text-[0.8125rem] tabular-nums" />
                         </FormField>
                     </div>
 

@@ -1,14 +1,5 @@
-import {AdminPage} from '@/components/layout/AdminPage';
-import {AdminMarketplaceListings} from '@/components/marketplace/AdminMarketplaceListings';
+import {redirect} from 'next/navigation';
 
-export default function AdminMarketplaceIndexPage() {
-    return (
-        <AdminPage
-            title="adminCommerce.marketplace.listings.pageTitle"
-            permission="MARKETPLACE_MODERATE"
-            activeResource="/admin/marketplace/listings"
-        >
-            <AdminMarketplaceListings/>
-        </AdminPage>
-    );
+export default function Page() {
+    redirect('/admin/marketplace/listings');
 }

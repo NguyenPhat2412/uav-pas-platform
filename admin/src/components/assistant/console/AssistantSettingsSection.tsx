@@ -2,7 +2,7 @@
 
 import {type FormEvent, useState} from 'react';
 import Link from 'next/link';
-import {KeyRound, RefreshCw, Router, Save, Unplug} from 'lucide-react';
+import {KeyRound, Router, Save, Unplug} from 'lucide-react';
 import {KpiCard, MetricStrip} from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {confirmDialog} from '@/providers/ConfirmContext';
@@ -22,7 +22,7 @@ import {SuperheroLogo} from '@/components/assistant/widget/SuperheroLogo';
 import {OptionalMark, RequiredMark} from '@/components/shared/RequiredMark';
 import {cn} from '@/lib/utils';
 
-const field = 'mt-1 w-full rounded-control border border-slate-300 bg-white px-3 py-2 text-[13px] font-normal text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+const field = 'mt-1 w-full rounded-control border border-slate-300 bg-white px-3 py-2 text-[0.8125rem] font-normal text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 /** Error codes from the gateway are open-ended (HTTP_502, …); unknown ones fall back to a generic line carrying the code. */
 function useErrorText() {
     const {t} = useI18n();
@@ -33,21 +33,21 @@ function useErrorText() {
     };
 }
 
-const label = 'block text-[12px] font-semibold uppercase tracking-wide text-slate-600';
+const label = 'block text-[0.75rem] font-semibold uppercase tracking-wide text-slate-600';
 
 /** Assistant connection, API key and the two AI modes; lives in the admin System settings page. */
 export function AssistantSettingsSection() {
     const settings = useRouterSettings();
     const status = useRouterStatus();
     return <div className="space-y-4">
-        <StatusStrip status={status.data} loading={status.isFetching} settings={settings.data} onRefresh={() => void status.refetch()}/>
+        <StatusStrip status={status.data} settings={settings.data}/>
         <QueryState query={settings}>{settings.data &&
             <SettingsForm key={settings.data.version} settings={settings.data} models={status.data?.models ?? []}/>}</QueryState>
     </div>;
 }
 
-function StatusStrip({status, loading, settings, onRefresh}: {
-    status?: AiRouterStatus; loading: boolean; settings?: AiRouterSettings; onRefresh: () => void;
+function StatusStrip({status, settings}: {
+    status?: AiRouterStatus; settings?: AiRouterSettings;
 }) {
     const {t, formatNumber} = useI18n();
     const errorText = useErrorText();
@@ -59,9 +59,6 @@ function StatusStrip({status, loading, settings, onRefresh}: {
                 <Link href="/admin/ai-router"
                                  className="rounded-control inline-flex h-8 items-center border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                                  {t('admin.aiRouter.openConsole')}</Link>
-                <button type="button" onClick={onRefresh} disabled={loading}
-                        className="rounded-control inline-flex h-8 items-center gap-1.5 border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
-                    <RefreshCw size={13} className={cn(loading && 'animate-spin')} aria-hidden="true"/>{t('admin.aiRouter.recheck')}</button>
             </div>
         </header>
         <MetricStrip className="border-0">
@@ -101,6 +98,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        if (save.isPending) return;
         save.mutate(toAiRouterSettingsPayload(draft, settings.version));
     };
     const disconnect = async () => {
@@ -112,7 +110,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
 
     return <form noValidate onSubmit={submit} className="border border-slate-200 bg-white">
         <div className="grid grid-cols-1 gap-px bg-slate-200 lg:grid-cols-2">
-            <fieldset className="m-0 space-y-4 border-0 bg-white p-4">
+            <fieldset className="m-0 flex flex-col gap-4 border-0 bg-white p-5">
                 <legend className="sr-only">{t('admin.aiRouter.connection')}</legend>
                 <h3 className="m-0 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-800">
                     <KeyRound size={15} className="text-primary" aria-hidden="true"/>{t('admin.aiRouter.connection')}</h3>
@@ -126,12 +124,12 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
                 {settings.apiKeyConfigured && <button type="button" onClick={() => void disconnect()} disabled={save.isPending}
                                                       className="rounded-control inline-flex h-8 items-center gap-1.5 border border-rose-200 bg-white px-3 text-xs font-semibold text-primary hover:bg-uav-red-light disabled:opacity-60">
                     <Unplug size={13} aria-hidden="true"/>{t('admin.aiRouter.disconnect')}</button>}
-                <label className="flex items-center gap-2.5 border-t border-slate-200 pt-4 text-[13px] font-semibold text-slate-800">
+                <label className="flex items-center gap-2.5 border-t border-slate-200 pt-4 text-[0.8125rem] font-semibold text-slate-800">
                     <input type="checkbox" checked={draft.enabled} onChange={e => set({enabled: e.target.checked})} className="h-4 w-4 accent-primary"/>
                     {t('admin.aiRouter.enable')}</label>
             </fieldset>
 
-            <fieldset className="m-0 space-y-4 border-0 bg-white p-4">
+            <fieldset className="m-0 flex flex-col gap-4 border-0 bg-white p-5">
                 <legend className="sr-only">{t('admin.aiRouter.modes')}</legend>
                 <h3 className="m-0 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-800">
                     <SuperheroLogo size={18}/>{t('admin.aiRouter.modes')}</h3>
@@ -140,7 +138,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
                     [1, draft.mode1Label, (v: string) => set({mode1Label: v}), draft.mode1Model, (v: string) => set({mode1Model: v}), fieldErrors?.mode1Label, fieldErrors?.mode1Model],
                     [2, draft.mode2Label, (v: string) => set({mode2Label: v}), draft.mode2Model, (v: string) => set({mode2Model: v}), fieldErrors?.mode2Label, fieldErrors?.mode2Model],
                 ] as const).map(([n, name, setName, model, setModel, labelErr, modelErr]) =>
-                    <div key={n} className="grid grid-cols-1 gap-3 border-l-2 border-l-uav-blue pl-3 sm:grid-cols-[160px_minmax(0,1fr)]">
+                    <div key={n} className="grid grid-cols-1 gap-3 border-l-2 border-l-uav-blue pl-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
                         <label className={label}>{t('admin.aiRouter.modeName', {n})}<RequiredMark/>
                             <input aria-required aria-invalid={Boolean(labelErr)} value={name} onChange={e => setName(e.target.value)} className={cn(field, labelErr && 'border-danger')}/>
                             {renderFieldError(labelErr)}</label>
@@ -158,7 +156,7 @@ function SettingsForm({settings, models}: { settings: AiRouterSettings; models: 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3">
             <span className="text-xs text-slate-500">{t('admin.aiRouter.securityNote')}</span>
             <button type="submit" disabled={save.isPending || !canSubmitAiRouterSettings(draft)}
-                    className="rounded-control inline-flex h-9 items-center gap-1.5 bg-primary px-4 text-[13px] font-bold text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+                    className="rounded-control inline-flex h-9 items-center gap-1.5 bg-primary px-4 text-[0.8125rem] font-bold text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
                 <Save size={15} aria-hidden="true"/>{save.isPending ? t('admin.aiRouter.saving') : t('admin.aiRouter.save')}</button>
         </footer>
     </form>;

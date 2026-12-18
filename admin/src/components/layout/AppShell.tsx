@@ -12,8 +12,6 @@ import {
     LayoutDashboard,
     Menu,
     Plane,
-    PanelLeftClose,
-    PanelLeftOpen,
     X
 } from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
@@ -76,7 +74,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
     const pathname = usePathname();
     const {can, permissionsReady} = useAuth();
     const {t} = useI18n();
-    const {open, setOpen, railCollapsed, toggleCollapsed, shortcut, menuButton, rail, navList} =
+    const {open, setOpen, railCollapsed, menuButton, rail, navList} =
         useSidebarController('uav_sidebar_collapsed');
     const flyout = useCollapsedNavFlyout(railCollapsed);
 
@@ -104,12 +102,11 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
     }, []);
 
     const brandLabel = `UAV PAS · ${t('shell.operationsTitle')}`;
-    const toggleLabel = `${railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')} (${shortcut})`;
 
     return (
         <div className="flex min-h-dvh bg-background text-foreground">
             <a
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
                 href="#workspace"
             >
                 {t('shell.skipToContent')}
@@ -119,7 +116,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                 id="portal-navigation"
                 className={cn(
                     'fixed inset-y-0 left-0 z-[60] flex flex-col border-r border-border bg-card px-2.5 py-2.5 transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-40 lg:h-dvh',
-                    railCollapsed ? 'w-[60px]' : 'w-[min(280px,85vw)] lg:w-[220px]',
+                    railCollapsed ? 'w-[3.75rem]' : 'w-[min(17.5rem,85vw)] lg:w-[13.75rem]',
                     open ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
                 )}
             >
@@ -131,30 +128,19 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                         title={railCollapsed ? undefined : brandLabel}
                         {...flyout.tooltipTriggerProps('ops-brand', brandLabel)}
                     >
-                        <span className="flex items-center justify-center bg-white p-0.5 rounded-lg border border-rose-100 shadow-xs overflow-hidden shrink-0">
-                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[26px] h-[26px] object-contain"/>
+                        <span className="flex items-center justify-center bg-white p-0.5 rounded-control border border-border shadow-xs overflow-hidden shrink-0">
+                            <Image src="/uav-pas-logo.svg" alt={t('shell.brandName')} width={26} height={26} className="w-[1.625rem] h-[1.625rem] object-contain"/>
                         </span>
                         {!railCollapsed && (
                             <span className="flex flex-col leading-tight truncate">
-                                <strong className="text-[13.5px] font-bold text-slate-800 truncate">UAV PAS</strong>
-                                <small className="text-[10.5px] text-slate-500 font-medium truncate">{t('shell.operationsTitle')}</small>
+                                <strong className="text-[0.8438rem] font-bold text-slate-800 truncate">UAV PAS</strong>
+                                <small className="text-[0.6562rem] text-slate-500 font-medium truncate">{t('shell.operationsTitle')}</small>
                             </span>
                         )}
                     </Link>
                     <button
                         type="button"
-                        className="hidden lg:inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg border border-[#ab2523]/20 bg-[#ab2523]/5 text-[#ab2523] hover:border-[#ab2523]/40 hover:bg-[#ab2523]/12 transition-colors cursor-pointer"
-                        onClick={toggleCollapsed}
-                        aria-label={railCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
-                        aria-keyshortcuts="Control+B Meta+B"
-                        title={railCollapsed ? undefined : toggleLabel}
-                        {...flyout.tooltipTriggerProps('ops-toggle', toggleLabel)}
-                    >
-                        {railCollapsed ? <PanelLeftOpen size={14}/> : <PanelLeftClose size={14}/>}
-                    </button>
-                    <button
-                        type="button"
-                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-slate-600 hover:bg-slate-100"
+                        className="rail-close lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border text-slate-600 hover:bg-slate-100"
                         aria-label={t('shell.closeNavigation')}
                         onClick={() => setOpen(false)}
                     >
@@ -229,7 +215,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                         >
                             <Menu size={18}/>
                         </button>
-                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-500">
+                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-slate-500">
                             <span className="hidden xl:inline">UAV PAS</span>
                             <span className="hidden xl:inline">/</span>
                             <span className="hidden xl:inline">{t('shell.operationsSection')}</span>

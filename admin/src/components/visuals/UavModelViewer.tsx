@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {Box, Compass, Download, Eye, Fan, Layers, Maximize2, RotateCcw, ZoomIn, ZoomOut} from 'lucide-react';
 import {Button, StatusBadge} from '@/components/ui';
+import {cdnAsset} from '@/lib/cdn';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useI18n} from '@/providers/I18nContext';
 import {
@@ -246,7 +247,7 @@ function ThreeUavCanvas({
     return (
         <div
             ref={hostRef}
-            className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-[#0b1120] text-white select-none cursor-grab active:cursor-grabbing ${expanded ? 'h-[460px]' : 'h-[260px]'}`}
+            className={`relative flex w-full items-center justify-center overflow-hidden rounded-panel border border-slate-800 bg-[#0b1120] text-white select-none cursor-grab active:cursor-grabbing ${expanded ? 'h-[28.75rem]' : 'h-[16.25rem]'}`}
             role="img"
             aria-label={ariaLabel}
             tabIndex={0}
@@ -254,7 +255,7 @@ function ThreeUavCanvas({
         >
             {webglFallback && (
                 <Image
-                    src="/images/uav-blueprint/uav-350-rtk-isometric.jpg"
+                    src={cdnAsset('/images/uav-blueprint/uav-350-rtk-isometric.jpg')}
                     alt={ariaLabel}
                     fill
                     unoptimized
@@ -262,16 +263,16 @@ function ThreeUavCanvas({
                 />
             )}
             <div className="pointer-events-none absolute left-3 top-2.5 flex flex-col items-start gap-1">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-400 backdrop-blur-xs">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-badge border border-white/10 bg-slate-900/80 px-2 py-0.5 font-mono text-[0.625rem] font-semibold text-sky-400 backdrop-blur-xs">
                     <span className={`h-1.5 w-1.5 rounded-full ${spinning ? 'bg-sky-400 animate-ping' : 'bg-slate-400'}`}/>
                     3D WEBGL · {serial}
                 </span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-white/20 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-100 backdrop-blur-xs">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-badge border border-white/20 bg-slate-900/80 px-2 py-0.5 font-mono text-[0.625rem] font-semibold text-slate-100 backdrop-blur-xs">
                     {AIRFRAME_LABELS[airframeClass]}
                 </span>
             </div>
-            <div className="pointer-events-none absolute right-3 top-2.5 flex flex-col items-end gap-1 font-mono text-[10px]">
-                <div className="flex items-center gap-2 rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 text-slate-200 backdrop-blur-xs">
+            <div className="pointer-events-none absolute right-3 top-2.5 flex flex-col items-end gap-1 font-mono text-[0.625rem]">
+                <div className="flex items-center gap-2 rounded-badge border border-white/10 bg-slate-900/80 px-2 py-0.5 text-slate-200 backdrop-blur-xs">
                     <Compass size={11} className="text-sky-400"/>
                     <span>P {pitch.toFixed(1)}°</span>
                     <span>R {roll.toFixed(1)}°</span>
@@ -279,7 +280,7 @@ function ThreeUavCanvas({
                     <span className="text-amber-300">G {gimbalPitch.toFixed(0)}°</span>
                 </div>
                 {(altitudeM != null || speedMps != null || batteryPct != null) && (
-                    <div className="flex items-center gap-2 rounded-md border border-white/10 bg-slate-900/80 px-2 py-0.5 text-sky-300 backdrop-blur-xs">
+                    <div className="flex items-center gap-2 rounded-badge border border-white/10 bg-slate-900/80 px-2 py-0.5 text-sky-300 backdrop-blur-xs">
                         {altitudeM != null && <span>ALT {altitudeM.toFixed(1)}m</span>}
                         {speedMps != null && <span>SPD {speedMps.toFixed(1)}m/s</span>}
                         {batteryPct != null && (
@@ -290,7 +291,7 @@ function ThreeUavCanvas({
                     </div>
                 )}
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[11px] font-medium text-slate-400">
+            <div className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[0.6875rem] font-medium text-slate-400">
                 {rotateHint}
             </div>
         </div>
@@ -343,10 +344,10 @@ export function UavModelViewer({
         setSelectedAirframe(null);
     };
 
-    const iconBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition-colors';
-    const activeIconBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary bg-primary/10 text-primary cursor-pointer transition-colors';
+    const iconBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-control border border-border bg-card text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition-colors';
+    const activeIconBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-control border border-primary bg-primary/10 text-primary cursor-pointer transition-colors';
     const pillClass = (active: boolean) =>
-        `inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-bold transition-colors cursor-pointer ${
+        `inline-flex h-7 items-center gap-1 rounded-control px-2 text-[0.6875rem] font-bold transition-colors cursor-pointer ${
             active
                 ? 'bg-primary text-white shadow-2xs'
                 : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -357,9 +358,9 @@ export function UavModelViewer({
     const renderStage = (isExpanded: boolean) => {
         if (tab === 'blueprint') {
             return (
-                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-[#0f172a] ${isExpanded ? 'h-[460px]' : 'h-[260px]'}`}>
+                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-panel border border-slate-800 bg-[#0f172a] ${isExpanded ? 'h-[28.75rem]' : 'h-[16.25rem]'}`}>
                     <Image
-                        src="/images/uav-blueprint/uav-orthographic-blueprint.svg"
+                        src={cdnAsset('/images/uav-blueprint/uav-orthographic-blueprint.svg')}
                         alt={`2D CAD Blueprint ${serial}`}
                         fill
                         unoptimized
@@ -370,9 +371,9 @@ export function UavModelViewer({
         }
         if (tab === 'turnaround') {
             return (
-                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f4f4f6] ${isExpanded ? 'h-[460px]' : 'h-[260px]'}`}>
+                <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-panel border border-slate-200 bg-[#f4f4f6] ${isExpanded ? 'h-[28.75rem]' : 'h-[16.25rem]'}`}>
                     <Image
-                        src="/images/uav-blueprint/uav-350-rtk-turnaround.jpg"
+                        src={cdnAsset('/images/uav-blueprint/uav-350-rtk-turnaround.jpg')}
                         alt={`2D Turnaround ${serial}`}
                         fill
                         unoptimized
@@ -404,7 +405,7 @@ export function UavModelViewer({
         <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-col">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    <span className="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400">
                         {t('console.viewer.reference').toUpperCase()}
                     </span>
                     <div className="flex items-center gap-2">
@@ -504,7 +505,7 @@ export function UavModelViewer({
     return (
         <>
             <section
-                className={`space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs ${compact ? 'text-xs' : ''}`}
+                className={`space-y-3 rounded-panel border border-border bg-card p-4 shadow-xs ${compact ? 'text-xs' : ''}`}
                 aria-label={ariaLabel}
             >
                 {toolbar}
@@ -515,9 +516,9 @@ export function UavModelViewer({
                     </span>
                     <div className="flex items-center gap-2">
                         <a
-                            href="/models/uav-350-rtk.glb"
+                            href={cdnAsset('/models/uav-350-rtk.glb')}
                             download="uav-350-rtk.glb"
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 no-underline hover:bg-slate-100"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-control border border-slate-200 bg-slate-50 px-2.5 text-[0.6875rem] font-semibold text-slate-700 no-underline hover:bg-slate-100"
                         >
                             <Download size={13}/> .GLB
                         </a>

@@ -19,7 +19,7 @@ interface TabLabel {
     icon: LucideIcon;
 }
 
-const menuItemClass = 'block w-full rounded-md px-3 py-1.5 text-left text-[13px] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
+const menuItemClass = 'block w-full rounded-control px-3 py-1.5 text-left text-[0.8125rem] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
 
 const edgeButton = 'absolute top-0 z-10 flex h-full w-9 items-center justify-center text-slate-500 hover:text-slate-900';
 
@@ -118,7 +118,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
         : t('shell.tabs.all');
 
     return (
-        <div className="relative hidden items-end border-b border-border bg-card/90 pr-2 backdrop-blur-md md:flex">
+        <div className="relative z-10 hidden items-end border-b border-border bg-card/90 pr-2 backdrop-blur-md md:flex">
             <div className="relative min-w-0 flex-1">
                 {edges.left && (
                     <button type="button" onClick={() => scrollBy(-1)} aria-label={t('shell.tabs.scrollLeft')} title={t('shell.tabs.scrollLeft')}
@@ -136,7 +136,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
                         return (
                             <div key={tab.href} role="presentation"
                                  className={cn(
-                                     'group relative flex h-8 shrink-0 items-center rounded-t-lg border border-b-0 text-[12.5px] transition-colors',
+                                     'group relative flex h-8 shrink-0 items-center rounded-t-lg border border-b-0 text-[0.7812rem] transition-colors',
                                      active
                                          ? 'border-border bg-background font-semibold text-slate-900 after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-background before:absolute before:inset-x-2 before:top-0 before:h-0.5 before:rounded-full before:bg-primary'
                                          : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
@@ -207,7 +207,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
                     </button>
                     {listOpen && (
                         <div role="menu" aria-label={t('shell.tabs.all')}
-                             className="absolute right-0 top-full z-50 mt-1 max-h-[60vh] w-64 overflow-y-auto rounded-lg border border-border bg-card p-1 shadow-lg">
+                             className="absolute right-0 top-full z-50 mt-1 max-h-[60vh] w-64 overflow-y-auto rounded-overlay border border-border bg-card p-1 shadow-lg">
                             {(overflow.length > 0 ? overflow : known).map(tab => {
                                 const {label, icon: Icon} = describe(tab.href)!;
                                 const active = tab.href === activeHref;
@@ -240,7 +240,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
             {menuOpen && menuFor && (
                 <div ref={menuRoot} role="menu" aria-label={t('shell.tabs.label')}
                      style={{left: menuFor.x, top: menuFor.y}}
-                     className="fixed z-50 min-w-48 rounded-lg border border-border bg-card p-1 shadow-lg">
+                     className="fixed z-50 min-w-48 rounded-overlay border border-border bg-card p-1 shadow-lg">
                     <button type="button" role="menuitem" className={menuItemClass} disabled={menuFor.href === pinnedHref}
                             onClick={() => runFromMenu(() => void close(menuFor.href))}>
                         {t('shell.tabs.closeThis')}

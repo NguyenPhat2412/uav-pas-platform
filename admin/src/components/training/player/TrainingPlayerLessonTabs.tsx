@@ -113,13 +113,11 @@ function LessonResources({
             <div className="flex max-w-3xl flex-col items-center gap-1 rounded-panel border border-dashed border-border py-10 text-center">
                 <FolderOpen className="h-6 w-6 text-slate-400" strokeWidth={1.5} aria-hidden />
                 <p className="text-sm font-semibold text-foreground">Không có tài liệu đính kèm</p>
-                <p className="text-xs text-muted-foreground">Bài học này không có tệp để tải về.</p>
             </div>
         );
     }
     return (
         <div className="max-w-3xl space-y-3">
-            <p className="text-xs text-muted-foreground">Tài liệu đi kèm bài “{lesson?.title}”. Liên kết tải có hiệu lực trong phiên học.</p>
             <LessonResourceList resources={resources} />
         </div>
     );
@@ -145,7 +143,6 @@ function CourseChecklist({course, slug}: {course: TrainingCourseDetail; slug: st
 
     return (
         <div className="max-w-3xl space-y-3">
-            <p className="text-xs text-muted-foreground">Đánh dấu từng bước khi bạn đã làm được trong thực tế.</p>
             <Card className="overflow-hidden p-0">
                 <ol className="divide-y divide-border">
                     {steps.map((step, index) => {

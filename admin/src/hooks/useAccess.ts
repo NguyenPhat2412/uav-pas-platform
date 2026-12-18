@@ -6,7 +6,7 @@ import {queryKeys} from '@/lib/query';
 import {accessService} from '@/api/access.api';
 import {saveChanges, type Change} from '@/utils/permission-model';
 import {useAdminInvalidation} from '@/hooks/useAdminUsers';
-import type {RoleTemplate, User} from '@/types/admin';
+import type {RoleTemplate, User, UserRole} from '@/types/admin';
 
 /** A user's explicit allow/deny overrides; 'admin-user-permissions' is what user administration invalidates. */
 export function useUserPermissionOverrides(userId: number) {
@@ -32,4 +32,12 @@ export function usePermissionChanges({target, template}: { target?: User; templa
     });
     const reload = useMutation({mutationFn: () => invalidate(target?.id, !target)});
     return {save, reload, invalidate: () => invalidate(target?.id, !target)};
+}
+
+/** Updates a single role-template permission toggle for the multi-role matrix editor. */
+export function useSetRolePermission() {
+    return useMutation({
+        mutationFn: ({role, code, granted}: {role: UserRole; code: string; granted: boolean}) =>
+            accessService.setRolePermission(role, code, granted),
+    });
 }

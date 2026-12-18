@@ -172,23 +172,35 @@ describe('RBAC components (AccessHub, AccessControl, PermissionEditor, TemplateE
         await waitFor(() => expect(screen.getByText('admin.access.noTemplates')).toBeTruthy());
     });
 
-    it('RoleMatrix filters by keyword & onlyDiff, renders error state on failure, and AccessHub switches tabs', async () => {
+    it('RoleMatrix toggles permissions, saves via role-templates API, switches view, filters, and renders error state', async () => {
         let failApi = false;
-        vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+        const putCalls: string[] = [];
+        vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
             if (failApi) return json({message: 'Access service down'}, 500);
-            const path = new URL(String(input)).pathname;
+            const url = String(input);
+            const path = new URL(url).pathname;
+            if (init?.method === 'PUT') {
+                putCalls.push(url);
+                return new Response(null, {status: 204});
+            }
             if (path.endsWith('/permissions')) return json(PERMISSIONS);
             if (path.endsWith('/role-templates')) return json(TEMPLATES);
             return json([]);
         }));
 
         renderWithQuery(<AccessHub tab="matrix" />);
-        await waitFor(() => expect(screen.getByText('USER_VIEW')).toBeTruthy());
+        await waitFor(() => expect(screen.getByText('Xem người dùng')).toBeTruthy());
 
-        // Toggle onlyDiff: MISSION_VIEW is shared by both roles so it should disappear
-        fireEvent.click(screen.getByRole('checkbox'));
-        expect(screen.queryByText('MISSION_VIEW')).toBeNull();
-        expect(screen.getByText('USER_VIEW')).toBeTruthy();
+        // Toggle USER_VIEW for ROLE_PILOT and save
+        const pilotCheckbox = screen.getByRole('checkbox', {name: /Xem người dùng — Khách hàng \/ Phi công/});
+        fireEvent.click(pilotCheckbox);
+        fireEvent.click(screen.getByRole('button', {name: /Lưu \(1\)/}));
+        await waitFor(() => expect(putCalls.some(u => u.includes('ROLE_PILOT') && u.includes('USER_VIEW'))).toBe(true));
+
+        // Switch to "Theo vai trò" view and back
+        fireEvent.click(screen.getByRole('tab', {name: 'Theo vai trò'}));
+        expect(screen.getByRole('tab', {name: 'Theo vai trò'}).getAttribute('aria-selected')).toBe('true');
+        fireEvent.click(screen.getByRole('tab', {name: 'Ma trận'}));
 
         // Filter to non-matching keyword shows empty state
         fireEvent.change(screen.getByPlaceholderText('admin.access.matrix.search'), {target: {value: 'NONEXISTENT_PERM'}});

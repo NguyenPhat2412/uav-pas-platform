@@ -22,6 +22,7 @@ const labelTranslations: Record<'en' | 'ja', Record<string, string>> = {
         RESOURCE_RESERVED: 'Resources reserved', READY: 'Ready', IN_PROGRESS: 'In progress', COMPLETED: 'Completed',
         CANCELLED: 'Cancelled', REJECTED: 'Rejected', FAILED: 'Unsuccessful',
         UAV_RENTAL: 'UAV rental', AREA_INSPECTION: 'Area inspection', AERIAL_RECORDING: 'Aerial recording',
+        QUADCOPTER_GNSS: 'GNSS quadcopter', HEXACOPTER_SAR: 'Heavy-lift SAR hexacopter', VTOL_FIXED_WING: 'VTOL fixed-wing',
         DATA_COLLECTION: 'Data collection', OTHER: 'Other',
         LOW: 'Low', NORMAL: 'Normal', HIGH: 'High', URGENT: 'Urgent',
         INPUT: 'Input data', OUTPUT: 'Result', FLIGHT_DATA: 'Flight data', DOCUMENT: 'Document', IMAGE: 'Image', VIDEO: 'Video',
@@ -64,7 +65,8 @@ const labelTranslations: Record<'en' | 'ja', Record<string, string>> = {
         DRAFT: '下書き', PENDING_CONFIRMATION: '確認待ち', CONFIRMED: '確認済み', RESOURCE_RESERVED: 'リソース手配済み',
         READY: '準備完了', IN_PROGRESS: '実施中', COMPLETED: '完了', CANCELLED: 'キャンセル済み', REJECTED: '却下',
         FAILED: '未完了',
-        UAV_RENTAL: 'UAVレンタル', AREA_INSPECTION: 'エリア調査', AERIAL_RECORDING: '空撮', DATA_COLLECTION: 'データ収集',
+        UAV_RENTAL: 'UAVレンタル', AREA_INSPECTION: 'エリア調査', AERIAL_RECORDING: '空撮',
+        QUADCOPTER_GNSS: 'GNSS クアッドコプター', HEXACOPTER_SAR: '大型捜索救助ヘキサコプター', VTOL_FIXED_WING: 'VTOL 固定翼機', DATA_COLLECTION: 'データ収集',
         OTHER: 'その他',
         LOW: '低', NORMAL: '通常', HIGH: '高', URGENT: '緊急',
         INPUT: '入力データ', OUTPUT: '成果物', FLIGHT_DATA: '飛行データ', DOCUMENT: '文書', IMAGE: '画像', VIDEO: '動画',
@@ -133,6 +135,9 @@ const labels: Record<string, string> = {
     AREA_INSPECTION: 'Khảo sát khu vực',
     AERIAL_RECORDING: 'Quay chụp trên không',
     DATA_COLLECTION: 'Thu thập dữ liệu',
+    QUADCOPTER_GNSS: 'UAV 4 cánh định vị GNSS',
+    HEXACOPTER_SAR: 'UAV 6 cánh tải nặng cứu nạn',
+    VTOL_FIXED_WING: 'UAV cánh bằng VTOL',
     OTHER: 'Khác',
     LOW: 'Thấp',
     NORMAL: 'Bình thường',
@@ -307,7 +312,7 @@ export function auditDetail(value?: string | null): string {
 
 export function serviceName(service: { code: string; name: string }): string {
     const defaults = ['Basic UAV Rental', 'Area Inspection', 'Aerial Video Recording', 'Data Collection'];
-    return defaults.includes(service.name) ? displayLabel(service.code) : service.name;
+    return defaults.includes(service.name) || service.name === service.code ? displayLabel(service.code) : service.name;
 }
 
 export function formatDate(value?: string): string {

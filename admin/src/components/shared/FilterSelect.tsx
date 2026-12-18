@@ -13,10 +13,10 @@ export function FilterSelect<T extends string>({label, value, onChange, options,
     className?: string;
 }) {
     return (
-        <label className={`inline-flex h-9 items-center gap-1.5 rounded-control border border-border-input bg-card pl-3 text-xs text-slate-500 ${className}`}>
+        <label className={`inline-flex h-9 items-center gap-1.5 rounded-control border-0 bg-slate-900/[0.04] pl-3 text-xs text-slate-500 transition-colors hover:bg-slate-900/[0.06] focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15 ${className}`}>
             <span className="whitespace-nowrap">{label}:</span>
             <select
-                className="min-w-0 cursor-pointer appearance-none bg-transparent py-1.5 pr-8 text-xs font-semibold leading-normal text-slate-800 outline-none"
+                className="min-w-0 cursor-pointer appearance-none bg-transparent py-1.5 pr-8 text-xs font-medium leading-normal text-foreground outline-none"
                 value={value}
                 onChange={event => onChange(event.target.value as T)}
             >

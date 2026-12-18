@@ -4,6 +4,7 @@ import {useState} from 'react';
 import {Award, CheckCircle2, Clock, Download, FileCheck2, Layers, MapPin, Printer, ShieldCheck, SlidersHorizontal} from 'lucide-react';
 import {Button} from '@/components/ui';
 import {useMissionInspectionReport} from '@/hooks/useCustomerMissions';
+import {displayLabel} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 
 export interface MissionInspectionReportCardProps {
@@ -17,7 +18,7 @@ export function MissionInspectionReportCard({
     onDownloadMedia,
     downloadingMediaId,
 }: MissionInspectionReportCardProps) {
-    const {locale, formatNumber, formatDate} = useI18n();
+    const {t, locale, formatNumber, formatDate} = useI18n();
     const isEn = locale === 'en';
     const reportQuery = useMissionInspectionReport(missionId, missionId > 0);
     const report = reportQuery.data;
@@ -82,13 +83,13 @@ export function MissionInspectionReportCard({
                                     ? 'Automated Mission Inspection Certificate & Geotagged Deliverables'
                                     : 'Chứng nhận Nghiệm thu Tự động & Bàn giao Định vị Geotag'}
                             </h3>
-                            <span className="rounded-control border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800">
+                            <span className="rounded-control border border-slate-300 bg-white px-2 py-0.5 font-mono text-[0.6875rem] font-bold text-slate-800">
                                 {report.certificateCode}
                             </span>
                         </div>
                         <p className="m-0 mt-0.5 text-xs text-muted">
                             {report.locationName ?? report.title} · {report.uavModel || 'Enterprise GNSS'} ({report.uavSerialNumber || 'GNSS'}) ·{' '}
-                            {isEn ? 'Permit' : 'Giấy phép'}: {report.permitReference ?? report.permitStatus}
+                            {isEn ? 'Permit' : 'Giấy phép'}: {report.permitReference ?? t(`permit.status.${report.permitStatus}`)}
                         </p>
                     </div>
                 </div>
@@ -114,49 +115,49 @@ export function MissionInspectionReportCard({
             <div className="grid gap-5 p-4">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                     <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className="text-[0.6875rem] font-medium text-slate-500">
                             {isEn ? 'Quality Score' : 'Điểm Chất lượng Nghiệm thu'}
                         </span>
                         <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                            <strong className="text-lg font-extrabold text-slate-900">{qualityScorePct}%</strong>
+                            <strong className="text-lg font-semibold text-slate-900">{qualityScorePct}%</strong>
                             <span className="text-xs font-semibold text-slate-600">ISO/GNSS</span>
                         </div>
                     </div>
                     <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className="text-[0.6875rem] font-medium text-slate-500">
                             {isEn ? 'Flight Path Distance' : 'Tổng Quãng đường Khảo sát'}
                         </span>
                         <div className="mt-1 flex items-baseline gap-1.5">
-                            <strong className="text-lg font-extrabold text-slate-900">
+                            <strong className="text-lg font-semibold text-slate-900">
                                 {formatNumber(Math.round(report.totalDistanceMeters))} m
                             </strong>
                         </div>
                     </div>
                     <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className="text-[0.6875rem] font-medium text-slate-500">
                             {isEn ? 'Max Flight Altitude' : 'Độ cao Khảo sát Cực đại'}
                         </span>
                         <div className="mt-1">
-                            <strong className="text-lg font-extrabold text-slate-900">
+                            <strong className="text-lg font-semibold text-slate-900">
                                 {formatNumber(Math.round(report.maxAltitudeMeters))} m AGL
                             </strong>
                         </div>
                     </div>
                     <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className="text-[0.6875rem] font-medium text-slate-500">
                             {isEn ? 'Waypoints Verified' : 'Điểm Waypoint Xác thực'}
                         </span>
                         <div className="mt-1">
-                            <strong className="text-lg font-extrabold text-slate-900">{report.waypointCount}</strong>
+                            <strong className="text-lg font-semibold text-slate-900">{report.waypointCount}</strong>
                             <span className="ml-1 text-xs text-slate-500">pts</span>
                         </div>
                     </div>
                     <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className="text-[0.6875rem] font-medium text-slate-500">
                             {isEn ? 'Geotagged Deliverables' : 'Tệp Bàn giao Geotag'}
                         </span>
                         <div className="mt-1">
-                            <strong className="text-lg font-extrabold text-slate-900">{report.mediaCount}</strong>
+                            <strong className="text-lg font-semibold text-slate-900">{report.mediaCount}</strong>
                             <span className="ml-1 text-xs text-slate-500">{isEn ? 'files' : 'tệp'}</span>
                         </div>
                     </div>
@@ -169,8 +170,8 @@ export function MissionInspectionReportCard({
                     </div>
                     <p className="m-0">
                         {isEn
-                            ? `Mission ${report.missionCode} (${report.missionType}) executed by ${report.operatorName ?? 'Assigned Crew'} from ${report.stationName ?? 'Primary Base'} using ${report.uavModel} (${report.airframeClass}). Preflight verification: ${report.preflightPassed ? 'PASSED' : 'RECORDED'}.`
-                            : `Nhiệm vụ ${report.missionCode} (${report.missionType}) được thực hiện bởi ${report.operatorName ?? 'Tổ bay phân công'} từ trạm ${report.stationName ?? 'Căn cứ chính'} trên thiết bị ${report.uavModel} (${report.airframeClass}). Kiểm tra an toàn trước bay: ${report.preflightPassed ? 'ĐẠT CHUẨN' : 'ĐÃ GHI NHẬN'}.`}
+                            ? `Mission ${report.missionCode} (${displayLabel(report.missionType)}) executed by ${report.operatorName ?? 'Assigned Crew'} from ${report.stationName ?? 'Primary Base'} using ${report.uavModel} (${displayLabel(report.airframeClass)}). Preflight verification: ${report.preflightPassed ? 'PASSED' : 'RECORDED'}.`
+                            : `Nhiệm vụ ${report.missionCode} (${displayLabel(report.missionType)}) được thực hiện bởi ${report.operatorName ?? 'Tổ bay phân công'} từ trạm ${report.stationName ?? 'Căn cứ chính'} trên thiết bị ${report.uavModel} (${displayLabel(report.airframeClass)}). Kiểm tra an toàn trước bay: ${report.preflightPassed ? 'ĐẠT CHUẨN' : 'ĐÃ GHI NHẬN'}.`}
                     </p>
                 </div>
 
@@ -184,7 +185,7 @@ export function MissionInspectionReportCard({
                                         ? 'Before / After Orthomosaic Change Detection'
                                         : 'Đối chiếu Biến động Trước / Sau (Change Detection)'}
                                 </span>
-                                <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                                <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 font-mono text-[0.6875rem] font-bold text-slate-700">
                                     Δ {surfaceDeltaPct}% · {anomaliesCount} {isEn ? 'ROI regions' : 'vùng biến động'}
                                 </span>
                             </div>
@@ -226,17 +227,17 @@ export function MissionInspectionReportCard({
                                     <circle cx={(splitPct / 100) * 600} cy={110} r="11" fill="#0f172a" stroke="#f8fafc" strokeWidth="2" />
                                 </svg>
 
-                                <span className="pointer-events-none absolute top-2 left-2.5 rounded bg-slate-900/85 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-200">
+                                <span className="pointer-events-none absolute top-2 left-2.5 rounded bg-slate-900/85 px-2 py-0.5 font-mono text-[0.625rem] font-bold text-slate-200">
                                     {isEn ? 'BASELINE PASS' : 'BẢN GỐC (TRƯỚC)'}
                                 </span>
-                                <span className="pointer-events-none absolute top-2 right-2.5 rounded bg-sky-950/90 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-300">
+                                <span className="pointer-events-none absolute top-2 right-2.5 rounded bg-sky-950/90 px-2 py-0.5 font-mono text-[0.625rem] font-bold text-sky-300">
                                     {isEn ? 'INSPECTION PASS (GNSS)' : 'BẢN NGHIỆM THU (SAU)'}
                                 </span>
                             </div>
                         </div>
 
                         <div className="mt-3 space-y-1.5">
-                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                            <div className="flex items-center justify-between text-[0.6875rem] font-semibold text-slate-600">
                                 <span>{isEn ? 'Slide to compare Baseline vs Inspection Pass' : 'Kéo thanh trượt để so sánh Trước / Sau'}</span>
                                 <span className="font-mono">{splitPct}%</span>
                             </div>
@@ -294,7 +295,7 @@ export function MissionInspectionReportCard({
                                                         <FileCheck2 size={13} className="shrink-0 text-uav-blue" />
                                                         <span className="truncate">{pin.fileName}</span>
                                                     </div>
-                                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-500">
+                                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[0.6875rem] text-slate-500">
                                                         <span className="inline-flex items-center gap-0.5">
                                                             <MapPin size={11} />
                                                             {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)}
@@ -325,7 +326,7 @@ export function MissionInspectionReportCard({
                         </div>
 
                         {activePin && (
-                            <div className="mt-3 rounded-panel border border-slate-200 bg-white p-2.5 font-mono text-[11px] text-slate-700">
+                            <div className="mt-3 rounded-panel border border-slate-200 bg-white p-2.5 font-mono text-[0.6875rem] text-slate-700">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <strong className="text-slate-900">{activePin.fileName}</strong>
                                     <span>{formatDate(activePin.uploadedAt, {dateStyle: 'short', timeStyle: 'short'})}</span>

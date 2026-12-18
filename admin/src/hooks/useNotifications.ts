@@ -39,6 +39,52 @@ export interface IncomingRealtimeNotificationEvent {
     desktopOs: boolean;
 }
 
+function invalidateAdminNotificationDomain(
+    client: ReturnType<typeof useQueryClient>,
+    userId: number,
+    moduleCode?: string | null,
+    referenceType?: string | null,
+) {
+    const mod = (moduleCode ?? '').toUpperCase();
+    const ref = (referenceType ?? '').toUpperCase();
+    const features = new Set<string>(['admin-dashboard', 'admin-alert-center']);
+
+    if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER'].includes(ref)) {
+        features.add('admin-marketplace');
+        features.add('billing-admin');
+    } else if (mod === 'BILLING' || ['INVOICE', 'BILLING', 'QUOTA', 'PAYMENT'].includes(ref)) {
+        features.add('billing-admin');
+        features.add('admin-marketplace');
+    } else if (mod === 'SUPPORT' || ref === 'SUPPORT') {
+        features.add('admin-support');
+    } else if (mod === 'AIRSPACE' || ref === 'AIRSPACE' || ref === 'PERMIT') {
+        features.add('airspace');
+        features.add('admin-pending-missions');
+    } else if (mod === 'MISSION' || ref === 'MISSION') {
+        features.add('admin-pending-missions');
+        features.add('admin-marketplace');
+        features.add('fleet-map');
+    } else if (mod === 'MAINTENANCE' || ref === 'MAINTENANCE' || ref === 'REPAIR') {
+        features.add('fleet-map');
+        features.add('system-health');
+    } else if (mod === 'STORAGE' || ['STORAGE', 'DRIVE', 'FILE'].includes(ref)) {
+        features.add('storage-pool');
+        features.add('admin-files');
+        features.add('infrastructure');
+    } else if (ref === 'USER') {
+        features.add('admin-users');
+        features.add('admin-user');
+        features.add('admin-security');
+    } else if (mod === 'SAR' || ref === 'SAR') {
+        features.add('sar');
+        features.add('fleet-map');
+    }
+
+    for (const f of features) {
+        void client.invalidateQueries({queryKey: queryKeys.feature(userId, f)});
+    }
+}
+
 export function useRealtimeNotificationFeed(
     onIncoming?: (event: IncomingRealtimeNotificationEvent) => void,
 ) {
@@ -50,16 +96,22 @@ export function useRealtimeNotificationFeed(
         if (userId == null) return;
         const feature = queryKeys.feature(userId, 'notifications');
         const onFrame = (frame: AdminRealtimeFrame) => {
+            if (frame.type === 'NOTIFICATION_UNREAD_SYNC') {
+                client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount ?? 0});
+                void client.invalidateQueries({queryKey: [...feature, 'recent']});
+                void client.invalidateQueries({queryKey: [...feature, 'admin-page']});
+                return;
+            }
             if (frame.type !== 'NOTIFICATION_CREATED') return;
             client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount ?? 0});
             void client.invalidateQueries({queryKey: [...feature, 'recent']});
-            void client.invalidateQueries({queryKey: ['admin-marketplace']});
-            void client.invalidateQueries({
-                predicate: q =>
-                    q.queryKey[0] === 'session' &&
-                    q.queryKey[1] === userId &&
-                    q.queryKey[2] !== 'notifications',
-            });
+            void client.invalidateQueries({queryKey: [...feature, 'admin-page']});
+            invalidateAdminNotificationDomain(
+                client,
+                userId,
+                frame.notification?.moduleCode,
+                frame.notification?.referenceType,
+            );
             if (onIncoming && frame.notification) {
                 onIncoming({
                     notification: frame.notification,

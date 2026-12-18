@@ -49,7 +49,7 @@ test('notification-policy-form enforces mandatory safety invariants, clamps cool
             referenceType: 'SAR',
             referenceId: 8,
         }),
-        '/operations/sar-cockpit',
+        '/operations/overview',
     );
     assert.equal(
         mod.resolveNotificationPortalHref('admin', {

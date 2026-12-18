@@ -39,7 +39,7 @@ export function UserAccountActions({user}: { user: User }) {
                 <div className="flex flex-wrap items-end gap-3">
                     {can('USER_PERMISSION_MANAGE') && (
                         <>
-                            <FormField id="account-role-select" label={t('admin.users.role')} required className="w-auto min-w-[180px]">
+                            <FormField id="account-role-select" label={t('admin.users.role')} required className="w-auto min-w-[11.25rem]">
                                 <Select id="account-role-select" value={role} onChange={e => setRole(e.target.value as UserRole)} disabled={pending}>
                                     {roles.map(r => <option key={r} value={r}>{displayLabel(r)}</option>)}
                                 </Select>
@@ -96,7 +96,7 @@ export function UserActivitySection({user}: { user: User }) {
     return (
         <Card className="border-border">
             <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-border px-4 py-3.5">
-                <CardTitle className="text-[15px] font-bold tracking-tight text-foreground">{t('admin.users.activity.title')}</CardTitle>
+                <CardTitle className="text-[0.9375rem] font-bold tracking-tight text-foreground">{t('admin.users.activity.title')}</CardTitle>
                 <div className="inline-flex rounded-panel border border-border bg-card p-1" role="group" aria-label={t('admin.users.activity.title')}>
                     {(['account', 'actor'] as const).map(m => (
                         <Button
@@ -124,11 +124,11 @@ export function UserActivitySection({user}: { user: User }) {
                     <>
                         <ul className="m-0 list-none px-4 pb-2 pt-1">
                             {query.data.content.map(log => (
-                                <li key={log.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-2.5 text-[13px] last:border-b-0 sm:grid-cols-[130px_auto_minmax(0,1fr)_minmax(0,1.4fr)]">
+                                <li key={log.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-2.5 text-[0.8125rem] last:border-b-0 sm:grid-cols-[8.125rem_auto_minmax(0,1fr)_minmax(0,1.4fr)]">
                                     <time dateTime={log.createdAt} className="text-xs text-muted">{formatDate(log.createdAt)}</time>
                                     <Badge variant="primary" className="w-fit">{displayLabel(log.action)}</Badge>
                                     <span>{mode === 'actor' ? `${displayLabel(log.entityType)} · ${log.entityId}` : (log.actorUsername || t('admin.auditTable.system'))}</span>
-                                    <span className="max-w-[320px] text-[13px] text-foreground">{auditDetail(log.details)}</span>
+                                    <span className="max-w-[20rem] text-[0.8125rem] text-foreground">{auditDetail(log.details)}</span>
                                 </li>
                             ))}
                         </ul>

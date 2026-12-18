@@ -91,8 +91,8 @@ export function AuthPasswordRecoveryStep({
 
     if (mode === 'forgot-password') {
         return (
-            <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
-                <h2 id="auth-modal-title" className="m-0 text-lg font-extrabold text-slate-900">
+            <form onSubmit={handleForgotSubmit} className="flex flex-col gap-4" noValidate>
+                <h2 id="auth-modal-title" className="m-0 text-lg font-semibold text-slate-900">
                     Nhận mã OTP đặt lại mật khẩu
                 </h2>
 
@@ -143,18 +143,18 @@ export function AuthPasswordRecoveryStep({
     }
 
     return (
-        <form onSubmit={handleResetSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleResetSubmit} className="flex flex-col gap-4" noValidate>
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <Badge
                         variant="default"
                         size="sm"
                         icon={<KeyRound size={12}/>}
-                        className="bg-uav-blue-light px-2 py-0.5 font-mono text-[10px] text-uav-blue"
+                        className="bg-uav-blue-light px-2 py-0.5 font-mono text-[0.625rem] text-uav-blue"
                     >
                         Đặt mật khẩu mới
                     </Badge>
-                    <h2 id="auth-modal-title" className="mt-1.5 text-lg font-extrabold text-slate-900">
+                    <h2 id="auth-modal-title" className="mt-1.5 text-lg font-semibold text-slate-900">
                         Xác nhận OTP &amp; Mật khẩu mới
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-500">

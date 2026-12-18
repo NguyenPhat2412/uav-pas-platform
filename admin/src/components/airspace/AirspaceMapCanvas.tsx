@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {FeatureGroup, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
 import {Crosshair, Maximize2, RotateCcw, Trash2} from 'lucide-react';
-import {Badge, Button, Card, CardDescription, CardHeader, CardTitle} from '@/components/ui';
+import {Badge, Button, Card, CardHeader, CardTitle} from '@/components/ui';
 import {MapLayerToolbar} from '@/components/shared/MapLayerToolbar';
 import {AirspaceDraftFooter, AirspaceMapLegend} from '@/components/airspace/AirspaceMapLegend';
 import {
@@ -103,26 +103,24 @@ export function AirspaceOverviewMap({
                     <CardTitle className="m-0 text-sm font-bold text-slate-900">
                         {t('airspace.admin.map.overviewTitle')}
                     </CardTitle>
-                    <CardDescription className="m-0 mt-0.5 text-xs text-slate-500">
-                        {t('airspace.admin.map.overviewHint')}
-                    </CardDescription>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <AirspaceMapLegend />
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="ghost"
                         onClick={fitAllZones}
-                        leftIcon={<Maximize2 size={13} aria-hidden="true" />}
-                        className="h-8 bg-white px-2.5 text-xs font-semibold text-slate-700"
+                        aria-label={t('airspace.admin.map.fitAll')}
+                        title={t('airspace.admin.map.fitAll')}
+                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                     >
-                        {t('airspace.admin.map.fitAll')}
+                        <Maximize2 size={13} aria-hidden="true" />
                     </Button>
                     <MapLayerToolbar basemap={basemap} onBasemapChange={setBasemap} />
                 </div>
             </CardHeader>
-            <div ref={containerRef} className="h-[340px] w-full bg-slate-100" />
+            <div ref={containerRef} className="h-[21.25rem] w-full bg-slate-100" />
         </Card>
     );
 }
@@ -242,13 +240,14 @@ export function AirspaceDraftMap({
                             <Button
                                 type="button"
                                 size="sm"
-                                variant="outline"
+                                variant="ghost"
                                 disabled={polygonPoints.length === 0}
                                 onClick={handleUndoVertex}
-                                leftIcon={<RotateCcw size={12} aria-hidden="true" />}
-                                className="h-7 bg-white px-2 text-[11px]"
+                                aria-label={t('airspace.admin.map.undoVertex')}
+                                title={t('airspace.admin.map.undoVertex')}
+                                className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
                             >
-                                {t('airspace.admin.map.undoVertex')}
+                                <RotateCcw size={12} aria-hidden="true" />
                             </Button>
                             <Button
                                 type="button"
@@ -256,17 +255,18 @@ export function AirspaceDraftMap({
                                 variant="danger"
                                 disabled={polygonPoints.length === 0}
                                 onClick={() => onChange(prev => ({...prev, verticesText: ''}))}
-                                leftIcon={<Trash2 size={12} aria-hidden="true" />}
-                                className="h-7 px-2 text-[11px]"
+                                aria-label={t('airspace.admin.map.clearVertices')}
+                                title={t('airspace.admin.map.clearVertices')}
+                                className="h-7 w-7 shrink-0 px-0"
                             >
-                                {t('airspace.admin.map.clearVertices')}
+                                <Trash2 size={12} aria-hidden="true" />
                             </Button>
                         </>
                     )}
                     <MapLayerToolbar basemap={basemap} onBasemapChange={setBasemap} />
                 </div>
             </CardHeader>
-            <div ref={containerRef} className="h-[260px] w-full cursor-crosshair bg-slate-100" />
+            <div ref={containerRef} className="h-[16.25rem] w-full cursor-crosshair bg-slate-100" />
             <AirspaceDraftFooter draft={draft} onChange={onChange} />
         </Card>
     );

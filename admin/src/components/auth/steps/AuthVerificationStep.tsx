@@ -106,7 +106,7 @@ export function AuthVerificationStep({
                             variant="default"
                             size="sm"
                             icon={<Mail size={12}/>}
-                            className="bg-uav-blue-light px-2 py-0.5 font-mono text-[10px] text-uav-blue"
+                            className="bg-uav-blue-light px-2 py-0.5 font-mono text-[0.625rem] text-uav-blue"
                         >
                             Xác thực Email OTP
                         </Badge>
@@ -115,13 +115,13 @@ export function AuthVerificationStep({
                             variant="primary"
                             size="sm"
                             icon={isTotp ? <Smartphone size={12}/> : <ShieldCheck size={12}/>}
-                            className="border-0 bg-uav-red-light px-2 py-0.5 font-mono text-[10px] text-primary"
+                            className="border-0 bg-uav-red-light px-2 py-0.5 font-mono text-[0.625rem] text-primary"
                         >
                             Bảo mật 2 lớp (2FA · {challenge.mfaMethod})
                         </Badge>
                     )}
 
-                    <h2 id="auth-modal-title" className="mt-1.5 text-lg font-extrabold text-slate-900">
+                    <h2 id="auth-modal-title" className="mt-1.5 text-lg font-semibold text-slate-900">
                         {isEmailVerify
                             ? 'Nhập mã OTP 6 chữ số'
                             : isTotp

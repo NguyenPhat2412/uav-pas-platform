@@ -1,7 +1,7 @@
 'use client';
 
 import {useState, type FormEvent} from 'react';
-import {Save, UserRound} from 'lucide-react';
+import {AtSign, Mail, Save, ShieldCheck, UserRound} from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {displayLabel} from '@/lib/presentation';
@@ -36,6 +36,7 @@ export function AdminProfilePanel() {
     const save = useUpdateProfile();
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        if (save.isPending) return;
         setSaved(false);
         setErrors({});
         try {
@@ -53,86 +54,139 @@ export function AdminProfilePanel() {
     const displayName = profile.data?.fullName || user?.fullName || user?.username || '';
 
     return (
-        <div className="space-y-4">
-            <div className="border border-slate-200 bg-white">
-                <AvatarEditor name={displayName}/>
-            </div>
-            <div className="grid gap-px border border-slate-200 bg-slate-200 [&>*]:border-0 lg:grid-cols-2">
-            <Card className="rounded-none bg-white" aria-labelledby="profile-title">
-                <CardHeader className="flex-row items-center gap-2 space-y-0">
-                    <UserRound size={17} className="text-primary" aria-hidden="true"/>
-                    <CardTitle id="profile-title" className="text-[15px] font-bold text-slate-900">
-                        {t('admin.profile.title')}
-                    </CardTitle>
-                </CardHeader>
-                <QueryState query={profile}>
-                    {profile.data && (
-                        <CardContent>
-                            <form className="space-y-4" onSubmit={e => void submit(e)} noValidate>
-                                <dl className="m-0 grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-control bg-slate-50 px-4 py-3 text-[13px]">
-                                    <dt className="text-slate-500">{t('admin.profile.username')}</dt>
-                                    <dd className="m-0 font-mono text-slate-900">{user?.username}</dd>
-                                    <dt className="text-slate-500">{t('admin.profile.email')}</dt>
-                                    <dd className="m-0 break-all text-slate-900">{user?.email}</dd>
-                                    <dt className="text-slate-500">{t('admin.profile.role')}</dt>
-                                    <dd className="m-0"><Badge variant="primary">{displayLabel(user?.role)}</Badge></dd>
-                                </dl>
+        <div className="mx-auto max-w-5xl space-y-5">
+            {/* Facebook-style Profile Cover + Overlapping Avatar + Quick Actions */}
+            <section className="overflow-hidden rounded-panel border border-slate-200 bg-white shadow-xs">
+                <div className="relative h-32 w-full bg-gradient-to-r from-[#8c1715] via-[#ab2523] to-[#cf352e] sm:h-40">
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0 opacity-20"
+                        style={{
+                            backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
+                            backgroundSize: '20px 20px',
+                        }}
+                    />
+                    <div className="absolute right-5 bottom-3 hidden items-center gap-1.5 rounded-badge bg-black/30 px-2.5 py-1 text-[0.6875rem] font-semibold tracking-wide text-white/80 backdrop-blur-xs sm:inline-flex">
+                        UAV PAS · {displayLabel(user?.role)}
+                    </div>
+                </div>
 
-                                <FormField id="admin-profile-fullname" label={t('admin.profile.fullName')} optional error={errors.fullName}>
-                                    <Input
-                                        id="admin-profile-fullname"
-                                        value={fields.fullName}
-                                        aria-invalid={Boolean(errors.fullName)}
-                                        onChange={e => setFields(f => ({...f, fullName: e.target.value}))}
-                                        className={cn('h-10 px-3 text-sm', errors.fullName && 'border-danger')}
-                                    />
-                                </FormField>
+                <div className="px-5 pb-5 sm:px-7">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-5">
+                            <div className="-mt-14 shrink-0 sm:-mt-16">
+                                <AvatarEditor name={displayName} variant="facebook"/>
+                            </div>
+                            <div className="min-w-0 pb-0.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <h1 className="m-0 truncate text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+                                        {displayName}
+                                    </h1>
+                                    <Badge variant="primary">{displayLabel(user?.role)}</Badge>
+                                </div>
+                                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                                    {user?.username && (
+                                        <span className="inline-flex items-center gap-1 font-mono text-slate-600">
+                                            <AtSign size={12} aria-hidden="true"/>{user.username}
+                                        </span>
+                                    )}
+                                    {user?.email && (
+                                        <span className="inline-flex items-center gap-1 break-all">
+                                            <Mail size={12} aria-hidden="true"/>{user.email}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
 
-                                <FormField id="admin-profile-phone" label={t('admin.profile.phone')} required error={errors.phoneNumber}>
-                                    <Input
-                                        id="admin-profile-phone"
-                                        type="tel"
-                                        required
-                                        value={fields.phoneNumber}
-                                        aria-invalid={Boolean(errors.phoneNumber)}
-                                        onChange={e => setFields(f => ({...f, phoneNumber: e.target.value}))}
-                                        className={cn('h-10 px-3 text-sm', errors.phoneNumber && 'border-danger')}
-                                    />
-                                </FormField>
+                        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pb-1">
+                            <PasswordChangeCard variant="button"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                                {saveError && (
-                                    <Alert variant="error">
-                                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                            <span>{saveError.message}</span>
-                                            {saveError.kind === 'conflict' && (
-                                                <Button type="button" size="sm" variant="outline" onClick={() => void profile.refetch()}>
-                                                    {t('admin.profile.reload')}
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </Alert>
-                                )}
+            {/* Facebook-style 2-Column Content: Left Intro + Right Security */}
+            <div className="grid items-start gap-5 lg:grid-cols-12">
+                <Card className="rounded-panel border-slate-200 bg-white lg:col-span-5" aria-labelledby="profile-title">
+                    <CardHeader className="flex-row items-center gap-2 space-y-0 border-b border-slate-100">
+                        <UserRound size={17} className="text-primary" aria-hidden="true"/>
+                        <CardTitle id="profile-title" className="text-[0.9375rem] font-bold text-slate-900">
+                            {t('admin.profile.title')}
+                        </CardTitle>
+                    </CardHeader>
+                    <QueryState query={profile}>
+                        {profile.data && (
+                            <CardContent className="flex flex-col gap-4">
+                                <ul className="m-0 flex list-none flex-col gap-2.5 border-b border-slate-100 pb-4 text-[0.8125rem]">
+                                    <li className="flex items-center gap-2.5 text-slate-700">
+                                        <AtSign size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                                        <span className="text-slate-500">{t('admin.profile.username')}:</span>
+                                        <span className="font-mono font-semibold text-slate-900">{user?.username}</span>
+                                    </li>
+                                    <li className="flex items-center gap-2.5 text-slate-700">
+                                        <Mail size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                                        <span className="text-slate-500">{t('admin.profile.email')}:</span>
+                                        <span className="min-w-0 break-all font-medium text-slate-900">{user?.email}</span>
+                                    </li>
+                                    <li className="flex items-center gap-2.5 text-slate-700">
+                                        <ShieldCheck size={15} className="shrink-0 text-slate-400" aria-hidden="true"/>
+                                        <span className="text-slate-500">{t('admin.profile.role')}:</span>
+                                        <Badge variant="primary" size="sm">{displayLabel(user?.role)}</Badge>
+                                    </li>
+                                </ul>
 
-                                {saved && <Alert variant="success">{t('admin.profile.saved')}</Alert>}
+                                <form className="space-y-4" onSubmit={e => void submit(e)} noValidate>
+                                    <FormField id="admin-profile-fullname" label={t('admin.profile.fullName')} optional error={errors.fullName}>
+                                        <Input
+                                            id="admin-profile-fullname"
+                                            value={fields.fullName}
+                                            aria-invalid={Boolean(errors.fullName)}
+                                            onChange={e => setFields(f => ({...f, fullName: e.target.value}))}
+                                            className={cn('h-10 px-3 text-sm', errors.fullName && 'border-danger')}
+                                        />
+                                    </FormField>
 
-                                <Button type="submit" size="sm" isLoading={save.isPending} leftIcon={<Save size={15} aria-hidden="true"/>}>
-                                    {t('admin.profile.save')}
-                                </Button>
-                            </form>
-                        </CardContent>
-                    )}
-                </QueryState>
-            </Card>
-            <PasswordChangeCard/>
-            <div className="lg:col-span-2 [&>*]:rounded-none [&>*]:border-0">
-                <TwoFactorSettingsCard/>
-            </div>
-            <div className="lg:col-span-2 [&>*]:rounded-none [&>*]:border-0">
-                <AccountDeletionCard/>
-            </div>
-            <p className="m-0 bg-white py-3 text-center text-xs text-slate-400 lg:col-span-2">
-                NguyenPhat2412 · UAV PAS
-            </p>
+                                    <FormField id="admin-profile-phone" label={t('admin.profile.phone')} required error={errors.phoneNumber}>
+                                        <Input
+                                            id="admin-profile-phone"
+                                            type="tel"
+                                            required
+                                            value={fields.phoneNumber}
+                                            aria-invalid={Boolean(errors.phoneNumber)}
+                                            onChange={e => setFields(f => ({...f, phoneNumber: e.target.value}))}
+                                            className={cn('h-10 px-3 text-sm', errors.phoneNumber && 'border-danger')}
+                                        />
+                                    </FormField>
+
+                                    {saveError && (
+                                        <Alert variant="error">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                                <span>{saveError.message}</span>
+                                                {saveError.kind === 'conflict' && (
+                                                    <Button type="button" size="sm" variant="outline" onClick={() => void profile.refetch()}>
+                                                        {t('admin.profile.reload')}
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </Alert>
+                                    )}
+
+                                    {saved && <Alert variant="success">{t('admin.profile.saved')}</Alert>}
+
+                                    <Button type="submit" size="sm" className="w-full sm:w-auto" isLoading={save.isPending} leftIcon={<Save size={15} aria-hidden="true"/>}>
+                                        {t('admin.profile.save')}
+                                    </Button>
+                                </form>
+                            </CardContent>
+                        )}
+                    </QueryState>
+                </Card>
+
+                <div className="space-y-5 lg:col-span-7">
+                    <TwoFactorSettingsCard/>
+                    <AccountDeletionCard/>
+                </div>
             </div>
         </div>
     );

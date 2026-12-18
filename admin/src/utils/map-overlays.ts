@@ -28,7 +28,8 @@ export const AIRSPACE_ZONE_MAP_STYLES: Record<AirspaceZoneType, PathOptions> = {
     },
 };
 
-function escapeHtml(text: string): string {
+/** Leaflet renders tooltip/popup/divIcon strings as HTML: escape any user-controlled text first. */
+export function escapeHtml(text: string): string {
     return text
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')

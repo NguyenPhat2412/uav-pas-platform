@@ -4,14 +4,30 @@ import {useEffect, useState} from 'react';
 import Link from 'next/link';
 import {
     ArrowDown, ArrowUp, ArrowUpDown, CloudUpload, Eraser, ExternalLink, File as FileIcon,
-    FileImage, FileText, FileVideo, RefreshCw, Search, Trash2, type LucideIcon,
+    FileImage, FileText, FileVideo, Search, Trash2, type LucideIcon,
 } from 'lucide-react';
-import {Alert, Badge, type BadgeProps, Button, Card, FormField, Input, Select} from '@/components/ui';
+import {
+    Alert,
+    Badge,
+    type BadgeProps,
+    Button,
+    Card,
+    FormField,
+    Input,
+    Select,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {Pagination} from '@/components/data/Pagination';
 import {cn} from '@/lib/utils';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {useFileList, useFileSummary, useOpenStoredFile, useRefreshFiles} from '@/hooks/useAdminFiles';
 import {useMigrateSingleFile, useStoragePoolOverview} from '@/hooks/useStoragePool';
 import type {FileSortDirection, FileSortField, StoredFile, StoredFileKind, StoredFileModule, StoredFileStatus} from '@/types/files.types';
@@ -65,7 +81,6 @@ export function AdminFileManager() {
     const summary = useFileSummary();
     const list = useFileList(listQuery);
     const refresh = useRefreshFiles();
-    const busy = summary.isFetching || list.isFetching;
     const filter = (apply: () => void) => {
         apply();
         setPage(0);
@@ -77,18 +92,11 @@ export function AdminFileManager() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-start gap-3">
-                <p className="m-0 min-w-0 flex-1 basis-64 text-[13px] text-slate-600">{t('admin.files.intro')}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={refresh} disabled={busy}
-                            leftIcon={<RefreshCw size={14} className={cn(busy && 'animate-spin')} aria-hidden="true"/>}>
-                        {t('admin.files.refresh')}
-                    </Button>
-                    <Button type="button" variant="primary" size="sm" onClick={() => setCleaning(true)}
-                            leftIcon={<Eraser size={15} aria-hidden="true"/>}>
-                        {t('admin.files.cleanup.open')}
-                    </Button>
-                </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                <Button type="button" variant="primary" size="sm" onClick={() => setCleaning(true)}
+                        leftIcon={<Eraser size={15} aria-hidden="true"/>}>
+                    {t('admin.files.cleanup.open')}
+                </Button>
             </div>
 
             <QueryState query={summary}>{summary.data && <AdminFileSummaryCard data={summary.data}/>}</QueryState>
@@ -96,37 +104,37 @@ export function AdminFileManager() {
             <Card className="p-3.5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <FormField id="file-filter-module" label={t('admin.files.filter.module')} optional={false}>
-                        <Select id="file-filter-module" value={module} className="h-9 text-[13px]"
+                        <Select id="file-filter-module" value={module} className="h-9 text-[0.8125rem]"
                                 onChange={e => filter(() => setModule(e.target.value as All<StoredFileModule>))}>
                             {(['all', ...FILE_MODULES] as const).map(v => <option key={v} value={v}>{t(`admin.files.module.${v}`)}</option>)}
                         </Select>
                     </FormField>
                     <FormField id="file-filter-kind" label={t('admin.files.filter.type')} optional={false}>
-                        <Select id="file-filter-kind" value={kind} className="h-9 text-[13px]"
+                        <Select id="file-filter-kind" value={kind} className="h-9 text-[0.8125rem]"
                                 onChange={e => filter(() => setKind(e.target.value as All<StoredFileKind>))}>
                             {(['all', ...FILE_KINDS] as const).map(v => <option key={v} value={v}>{t(`admin.files.kind.${v}`)}</option>)}
                         </Select>
                     </FormField>
                     <FormField id="file-filter-status" label={t('admin.files.filter.status')} optional={false}>
-                        <Select id="file-filter-status" value={status} className="h-9 text-[13px]"
+                        <Select id="file-filter-status" value={status} className="h-9 text-[0.8125rem]"
                                 onChange={e => filter(() => setStatus(e.target.value as All<StoredFileStatus>))}>
                             {(['all', ...FILE_STATUSES] as const).map(v => <option key={v} value={v}>{t(`admin.files.status.${v}`)}</option>)}
                         </Select>
                     </FormField>
                     <FormField id="file-filter-search" label={t('admin.files.search')} optional={false}>
                         <Input id="file-filter-search" type="search" value={search} onChange={e => setSearch(e.target.value)}
-                               placeholder={t('admin.files.search')} leftIcon={<Search size={15} aria-hidden="true"/>} className="h-9 text-[13px]"/>
+                               placeholder={t('admin.files.search')} leftIcon={<Search size={15} aria-hidden="true"/>} className="h-9 text-[0.8125rem]"/>
                     </FormField>
                 </div>
             </Card>
 
-            <Card>
+            <div className="bg-transparent">
                 <QueryState query={list}>
                     {list.data?.content.length
                         ? <FileTable files={list.data.content} order={order} onSort={sortBy} onDelete={setConfirming} busy={list.isFetching}/>
-                        : <p className="px-6 py-12 text-center text-[13px] text-slate-500">{t('admin.files.empty')}</p>}
+                        : <p className="px-6 py-12 text-center text-[0.8125rem] text-slate-500">{t('admin.files.empty')}</p>}
                 </QueryState>
-            </Card>
+            </div>
 
             {list.data && <Pagination page={list.data.page} totalPages={list.data.totalPages} total={list.data.totalElements} onChange={setPage}/>}
             <Alert variant="info" className="py-2.5 text-xs">{t('admin.files.readOnlyNote')}</Alert>
@@ -150,12 +158,12 @@ function SortHeader({field, label, order, onSort, className}: {
     const active = order.sort === field;
     const Icon = !active ? ArrowUpDown : order.direction === 'asc' ? ArrowUp : ArrowDown;
     return (
-        <th className={cn('px-4 py-3', className)} aria-sort={active ? (order.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
+        <SystemTableTh className={className} aria-sort={active ? (order.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
             <button type="button" onClick={() => onSort(field)} aria-label={t('admin.files.sortBy', {column: label})}
-                    className={cn('inline-flex items-center gap-1 uppercase tracking-wide hover:text-slate-900', active && 'text-slate-900')}>
+                    className={cn('inline-flex cursor-pointer items-center gap-1 uppercase tracking-wider hover:text-slate-900', active && 'text-slate-900')}>
                 {label}<Icon size={13} aria-hidden="true"/>
             </button>
-        </th>
+        </SystemTableTh>
     );
 }
 
@@ -200,28 +208,33 @@ function FileTable({files, order, onSort, onDelete, busy}: {
         }
     };
     return (
-        <div className={cn('overflow-x-auto', busy && 'opacity-70')} tabIndex={0} aria-label={t('admin.files.table')}>
-            <table className="w-full min-w-[980px] border-collapse text-left text-[13px]">
-                <thead className="bg-slate-50 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+        <SystemTable
+            label={t('admin.files.table')}
+            tabIndex={0}
+            minWidthClass="min-w-[61.25rem]"
+            className={cn(busy && 'opacity-70')}
+        >
+            <SystemTableHead>
                 <tr>
-                    <th className="px-4 py-3">{t('admin.files.col.name')}</th>
-                    <th className="w-32 px-4 py-3">{t('admin.files.col.module')}</th>
-                    <th className="w-44 px-4 py-3">{t('admin.files.col.linked')}</th>
-                    <th className="w-36 px-4 py-3">{t('admin.files.col.owner')}</th>
+                    <SystemTableTh>{t('admin.files.col.name')}</SystemTableTh>
+                    <SystemTableTh className="w-32">{t('admin.files.col.module')}</SystemTableTh>
+                    <SystemTableTh className="w-44">{t('admin.files.col.linked')}</SystemTableTh>
+                    <SystemTableTh className="w-36">{t('admin.files.col.owner')}</SystemTableTh>
                     <SortHeader field="sizeBytes" label={t('admin.files.col.size')} order={order} onSort={onSort} className="w-28"/>
                     <SortHeader field="createdAt" label={t('admin.files.col.created')} order={order} onSort={onSort} className="w-36"/>
-                    <th className="w-28 px-4 py-3">{t('admin.files.col.status')}</th>
-                    <th className="w-28 px-4 py-3 text-right">{t('admin.files.col.actions')}</th>
+                    <SystemTableTh className="w-28">{t('admin.files.col.status')}</SystemTableTh>
+                    <SystemTableTh align="right" className="w-28">{t('admin.files.col.actions')}</SystemTableTh>
                 </tr>
-                </thead>
-                <tbody>{files.map(file => {
+            </SystemTableHead>
+            <SystemTableBody>
+                {files.map(file => {
                     const Icon = KIND_ICONS[file.kind] ?? FileIcon;
                     const href = linkHref(file.linkedTo);
                     const deletable = canDeleteFile(file);
                     const onDrive = file.storageBackend === 'GOOGLE_DRIVE';
                     return (
-                        <tr key={file.id} className="border-t border-slate-100 align-top">
-                            <td className="px-4 py-3">
+                        <SystemTableRow key={file.id} className="align-top">
+                            <SystemTableTd>
                                 <div className="flex min-w-0 items-start gap-2.5">
                                     <Icon size={18} className="mt-0.5 shrink-0 text-slate-400" aria-label={t(`admin.files.kind.${file.kind}`)}/>
                                     <div className="min-w-0">
@@ -235,23 +248,27 @@ function FileTable({files, order, onSort, onDelete, busy}: {
                                                     : t('admin.files.storage.r2Badge')}
                                             </Badge>
                                         </div>
-                                        <span className="block truncate font-mono text-[11px] text-slate-400" title={file.storageKey}>{file.storageKey}</span>
+                                        <span className="block truncate font-mono text-[0.6875rem] text-slate-400" title={file.storageKey}>{file.storageKey}</span>
                                     </div>
                                 </div>
-                            </td>
-                            <td className="px-4 py-3 text-slate-600">{t(`admin.files.module.${file.module}`)}</td>
-                            <td className="px-4 py-3">{file.linkedTo?.label
-                                ? href ? <Link href={href} className="break-words font-medium text-slate-800 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600">{file.linkedTo.label}</Link>
+                            </SystemTableTd>
+                            <SystemTableTd className="text-slate-600">{t(`admin.files.module.${file.module}`)}</SystemTableTd>
+                            <SystemTableTd>{file.linkedTo?.label
+                                ? href ? (
+                                    href.startsWith('/admin')
+                                        ? <Link href={href} className="break-words font-medium text-slate-800 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600">{file.linkedTo.label}</Link>
+                                        : <a href={resolvePortalHref(href)} className="break-words font-medium text-slate-800 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600">{file.linkedTo.label}</a>
+                                )
                                     : <span className="break-words text-slate-700">{file.linkedTo.label}</span>
-                                : <span className="text-slate-400">—</span>}</td>
-                            <td className="px-4 py-3">{file.owner
+                                : <span className="text-slate-400">—</span>}</SystemTableTd>
+                            <SystemTableTd>{file.owner
                                 ? file.owner.id != null ? <Link href={`/admin/users/${file.owner.id}`} className="break-words text-slate-700 hover:underline">{file.owner.name}</Link>
                                     : <span className="break-words text-slate-700">{file.owner.name}</span>
-                                : <span className="text-slate-400">—</span>}</td>
-                            <td className="px-4 py-3 tabular-nums text-slate-800">{formatFileSize(file.sizeBytes, formatNumber)}</td>
-                            <td className="px-4 py-3 tabular-nums text-slate-600">{file.createdAt ? formatDate(file.createdAt, {dateStyle: 'medium'}) : '—'}</td>
-                            <td className="px-4 py-3"><StatusBadge status={file.status}/></td>
-                            <td className="px-4 py-3">
+                                : <span className="text-slate-400">—</span>}</SystemTableTd>
+                            <SystemTableTd className="tabular-nums text-slate-800">{formatFileSize(file.sizeBytes, formatNumber)}</SystemTableTd>
+                            <SystemTableTd className="tabular-nums text-slate-600">{file.createdAt ? formatDate(file.createdAt, {dateStyle: 'medium'}) : '—'}</SystemTableTd>
+                            <SystemTableTd><StatusBadge status={file.status}/></SystemTableTd>
+                            <SystemTableTd align="right">
                                 <div className="flex justify-end gap-1">
                                     {!onDrive && hasActiveDrive && file.status !== 'PENDING' && (
                                         <Button type="button" variant="ghost" size="sm" onClick={() => void moveFileToDrive(file)}
@@ -274,11 +291,11 @@ function FileTable({files, order, onSort, onDelete, busy}: {
                                         <Trash2 size={15} aria-hidden="true"/>
                                     </Button>
                                 </div>
-                            </td>
-                        </tr>
+                            </SystemTableTd>
+                        </SystemTableRow>
                     );
-                })}</tbody>
-            </table>
-        </div>
+                })}
+            </SystemTableBody>
+        </SystemTable>
     );
 }

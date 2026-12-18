@@ -25,7 +25,7 @@ export function AuthProvider({children}: { children: ReactNode }) {
         queryKey: ['session', user?.id ?? 'anonymous', 'permissions'],
         queryFn: ({signal}) => apiClient.get<string[]>(API_ROUTES.permissions.me, {signal}),
         enabled: !!user,
-        staleTime: 0,
+        staleTime: 10_000,
         refetchInterval: 15_000,
         refetchOnWindowFocus: true,
         // One retry absorbs a blip; a background failure after that keeps the last good set (see below).
@@ -154,7 +154,7 @@ export function AuthProvider({children}: { children: ReactNode }) {
 
     useEffect(() => {
         if (!permissionQuery.data) return;
-        const signature = [...permissionQuery.data].sort().join(',');
+        const signature = [...permissionQuery.data].sort((a, b) => a.localeCompare(b)).join(',');
         if (permissionSignature.current !== null && permissionSignature.current !== signature) {
             // Discard data whose authorization scope may have changed, including existing Mission queries.
             void client.resetQueries({predicate: query => query.queryKey[2] !== 'permissions'});

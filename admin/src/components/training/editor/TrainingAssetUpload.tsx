@@ -117,7 +117,7 @@ export function TrainingAssetUpload({kind, multiple = false, label, icon, onUplo
                     {icon ?? <Upload className="h-3.5 w-3.5" />}
                     {label}
                 </Button>
-                <span className="text-[11px] text-muted-foreground">{KIND_RULES[kind].hint}</span>
+                <span className="text-[0.6875rem] text-muted-foreground">{KIND_RULES[kind].hint}</span>
                 <input
                     ref={inputRef}
                     type="file"
@@ -133,7 +133,7 @@ export function TrainingAssetUpload({kind, multiple = false, label, icon, onUplo
             </div>
             {status && (
                 <div className="space-y-1" role="status" aria-live="polite">
-                    <div className="flex justify-between gap-2 text-[11px] text-muted">
+                    <div className="flex justify-between gap-2 text-[0.6875rem] text-muted">
                         <span className="truncate">
                             {status.total > 1 && `${status.index + 1}/${status.total} · `}{status.name}
                         </span>
@@ -144,7 +144,7 @@ export function TrainingAssetUpload({kind, multiple = false, label, icon, onUplo
                     </div>
                 </div>
             )}
-            {error && <p className="text-[11px] text-danger" role="alert">{error}</p>}
+            {error && <p className="text-[0.6875rem] text-danger" role="alert">{error}</p>}
         </div>
     );
 }

@@ -84,6 +84,8 @@ export interface PaymentGatewayConfigInput {
     accountNumber: string;
     accountName: string;
     vatRate: number;
+    providerEnabled?: boolean;
+    ipnSecret?: string;
 }
 
 /** GET /billing/admin/statistics — money is whole VND; period figures cover [from, to]. */

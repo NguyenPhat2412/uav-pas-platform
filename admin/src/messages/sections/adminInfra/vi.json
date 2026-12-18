@@ -31,7 +31,7 @@
     "deployment": {
       "note": "Chỉ đọc. Triển khai lại qua SSH (DEPLOY.md mục 8).",
       "banner": "Đang chạy phiên bản {version}",
-      "bannerDetail": "Commit {commit} · Schema Flyway {flyway}",
+      "bannerDetail": "Phiên bản {commit} · Cấu trúc dữ liệu {flyway}",
       "failedMigrations": "{count} migration thất bại. Kiểm tra log ngay.",
       "build": "Bản build",
       "runtime": "Môi trường chạy",
@@ -47,7 +47,7 @@
       "timeZone": "Múi giờ máy chủ",
       "publicUrl": "Địa chỉ công khai",
       "migrations": "Lịch sử migration ({count})",
-      "noMigrations": "Không đọc được lịch sử Flyway.",
+      "noMigrations": "Không đọc được lịch sử cập nhật dữ liệu.",
       "colVersion": "Phiên bản",
       "colDescription": "Mô tả",
       "colInstalled": "Áp dụng lúc",
@@ -113,7 +113,7 @@
       "restoreHint": "Chỉ qua SSH, thử DB tạm trước (mục 9.4)."
     },
     "storage": {
-      "note": "Ẩn endpoint và khóa. Số liệu đệm 10 phút.",
+      "note": "Ẩn địa chỉ máy chủ và khóa truy cập. Số liệu đệm 10 phút.",
       "reachable": {
         "UP": "Kho tệp {provider} hoạt động",
         "DOWN": "Không kết nối được kho tệp {provider}",
@@ -258,7 +258,7 @@
     },
     "database": {
       "note": "Làm mới mỗi 30 giây. Ẩn chuỗi kết nối.",
-      "banner": "PostgreSQL {version}",
+      "banner": "Cơ sở dữ liệu {version}",
       "bannerDetail": "Dung lượng {size} · {used}/{max} kết nối",
       "connections": "Kết nối",
       "active": "Đang chạy truy vấn",

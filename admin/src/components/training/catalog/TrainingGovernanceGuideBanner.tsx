@@ -1,7 +1,6 @@
 'use client';
 
 import {useState} from 'react';
-import Link from 'next/link';
 import {
     BookOpen,
     ChevronDown,
@@ -35,62 +34,26 @@ const WORKFLOW_STEPS = [
     {
         num: 4,
         icon: ShieldCheck,
-        title: '4. Phát hành & đối chiếu KYC',
+        title: '4. Phát hành & đối chiếu hồ sơ đối tác',
         desc: 'Xuất bản tới đúng vai trò và dùng làm bộ tiêu chuẩn đối chiếu khi duyệt hồ sơ đối tác đội bay.',
     },
 ] as const;
 
-const PORTAL_SHORTCUTS: {portal: TrainingPortalTier; href: string; label: string}[] = [
-    {portal: 'CUSTOMER', href: '/admin/training/customer', label: 'Tài liệu Khách hàng'},
-    {portal: 'OPERATIONS', href: '/admin/training/operations', label: 'SOP Điều hành & Đội bay'},
-    {portal: 'ADMIN', href: '/admin/training/admin', label: 'Quy chuẩn Quản trị'},
-];
-
-export function TrainingGovernanceGuideBanner({
-    activePortal,
-}: {
-    activePortal: TrainingPortalTier;
+export function TrainingGovernanceGuideBanner({}: {
+    activePortal?: TrainingPortalTier;
 }) {
-    const [expanded, setExpanded] = useState(true);
+    const [expanded, setExpanded] = useState(false);
 
     return (
         <section
             aria-label="Quy trình quản trị tài liệu vận hành và SOP"
-            className="bg-surface-variant/40 px-5 py-3.5"
+            className="bg-surface-variant/40 px-5 py-3"
         >
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-badge bg-[var(--uav-color-primary-light)] px-2.5 py-0.5 text-xs font-semibold text-primary">
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true"/>
-                        Quy trình quản trị tài liệu & SOP nền tảng
-                    </span>
-                    <nav aria-label="Chuyển nhanh cổng tài liệu" className="flex flex-wrap items-center gap-1.5">
-                        {PORTAL_SHORTCUTS.map(item => {
-                            const active = item.portal === activePortal;
-                            return (
-                                <Link
-                                    key={item.portal}
-                                    href={item.href}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={`rounded-badge border px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                                        active
-                                            ? 'border-primary bg-primary text-white'
-                                            : 'border-border bg-card text-muted hover:border-slate-400 hover:text-foreground'
-                                    }`}
-                                >
-                                    {item.label}
-                                </Link>
-                            );
-                        })}
-                        <Link
-                            href="/admin/marketplace/providers"
-                            className="inline-flex items-center gap-1 rounded-badge border border-slate-300 bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
-                        >
-                            <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true"/>
-                            Duyệt đối tác KYC
-                        </Link>
-                    </nav>
-                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-badge bg-[var(--uav-color-primary-light)] px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true"/>
+                    Quy trình quản trị tài liệu &amp; SOP nền tảng
+                </span>
 
                 <button
                     type="button"
@@ -123,7 +86,7 @@ export function TrainingGovernanceGuideBanner({
                                     <strong className="block text-xs font-semibold text-foreground">
                                         {step.title}
                                     </strong>
-                                    <p className="m-0 text-[11px] leading-relaxed text-muted">
+                                    <p className="m-0 text-[0.6875rem] leading-relaxed text-muted">
                                         {step.desc}
                                     </p>
                                 </div>

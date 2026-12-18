@@ -1,45 +1,61 @@
 import {displayLabel} from '@/lib/presentation';
 import {cn} from '@/lib/utils';
 
+const solidDark = {badge: 'bg-zinc-900 text-white border-zinc-900', dot: 'bg-white'};
+const neutralActive = {badge: 'bg-zinc-100 text-zinc-900 border-zinc-200', dot: 'bg-zinc-900'};
+const subtleWarn = {badge: 'bg-stone-100 text-stone-800 border-stone-200', dot: 'bg-amber-600'};
+const subtleDanger = {badge: 'bg-zinc-50 text-zinc-900 border-zinc-200', dot: 'bg-danger'};
+const mutedTone = {badge: 'bg-zinc-100/70 text-zinc-500 border-zinc-200', dot: 'bg-zinc-400'};
+
 const tones: Record<string, { badge: string; dot: string }> = {
-    AVAILABLE: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    ACTIVE: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    ONLINE: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    COMPLETED: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    CONFIRMED: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    APPROVED: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    RUNNING: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    TAKEOFF: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    MISSION: {badge: 'bg-uav-blue-light text-uav-blue border-blue-200', dot: 'bg-uav-blue'},
-    IN_PROGRESS: {badge: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-600'},
-    READY: {badge: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-600'},
-    RESERVED: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    RESOURCE_RESERVED: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    MAINTENANCE: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    PENDING_CONFIRMATION: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    PENDING: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    WARNING: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    DUE_SOON: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    HOLD: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    RETURN_TO_HOME: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    LANDING: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    FAILSAFE_RTH: {badge: 'bg-amber-50 text-warning border-amber-200', dot: 'bg-warning'},
-    OFFLINE: {badge: 'bg-red-50 text-danger border-red-200', dot: 'bg-danger'},
-    SUSPENDED: {badge: 'bg-red-50 text-danger border-red-200', dot: 'bg-danger'},
-    FAILED: {badge: 'bg-red-50 text-danger border-red-200', dot: 'bg-danger'},
-    ERROR: {badge: 'bg-red-50 text-danger border-red-200', dot: 'bg-danger'},
-    OVERDUE: {badge: 'bg-red-50 text-danger border-red-200', dot: 'bg-danger'},
-    REVOKED: {badge: 'bg-red-50 text-danger border-red-200', dot: 'bg-danger'},
-    EMERGENCY_LANDED: {badge: 'bg-red-50 text-danger border-red-200', dot: 'bg-danger'},
-    CANCELLED: {badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400'},
-    REJECTED: {badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400'},
-    EXPIRED: {badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400'},
-    ABORTED: {badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400'},
-    LANDED: {badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400'},
-    DRAFT: {badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400'},
+    AVAILABLE: neutralActive,
+    ACTIVE: neutralActive,
+    ONLINE: neutralActive,
+    VERIFIED: solidDark,
+    DELIVERED: neutralActive,
+    REVIEWED: solidDark,
+    COMPLETED: neutralActive,
+    ACCEPTED: neutralActive,
+    SCHEDULED: neutralActive,
+    CONFIRMED: neutralActive,
+    APPROVED: neutralActive,
+    RUNNING: neutralActive,
+    TAKEOFF: neutralActive,
+    MISSION: neutralActive,
+    IN_FLIGHT: solidDark,
+    IN_PROGRESS: neutralActive,
+    READY: neutralActive,
+    RESERVED: subtleWarn,
+    RESOURCE_RESERVED: subtleWarn,
+    MAINTENANCE: subtleWarn,
+    PENDING_DISPATCH: subtleWarn,
+    PENDING_PROVIDER: subtleWarn,
+    PENDING_REVIEW: subtleWarn,
+    PENDING_CONFIRMATION: subtleWarn,
+    PENDING: subtleWarn,
+    WARNING: subtleWarn,
+    DUE_SOON: subtleWarn,
+    HOLD: subtleWarn,
+    RETURN_TO_HOME: subtleWarn,
+    LANDING: subtleWarn,
+    FAILSAFE_RTH: subtleWarn,
+    OFFLINE: subtleDanger,
+    SUSPENDED: subtleDanger,
+    LOCKED: subtleDanger,
+    FAILED: subtleDanger,
+    ERROR: subtleDanger,
+    OVERDUE: subtleDanger,
+    REVOKED: subtleDanger,
+    EMERGENCY_LANDED: subtleDanger,
+    CANCELLED: mutedTone,
+    REJECTED: mutedTone,
+    EXPIRED: mutedTone,
+    ABORTED: mutedTone,
+    LANDED: mutedTone,
+    DRAFT: mutedTone,
 };
 
-const defaultTone = {badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400'};
+const defaultTone = mutedTone;
 
 export function StatusBadge({
     status,
@@ -56,7 +72,7 @@ export function StatusBadge({
         <span
             data-status={status}
             className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-badge border px-2.5 py-0.5 text-[11px] font-bold uppercase leading-4 tracking-wider',
+                'inline-flex shrink-0 items-center gap-[0.375rem] whitespace-nowrap rounded-badge border px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold leading-[1rem]',
                 tone.badge,
                 className,
             )}

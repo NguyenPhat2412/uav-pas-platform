@@ -121,15 +121,26 @@ function readStorage(key: string): string | null {
     }
 }
 
+function hasAnySessionPresenceCookie(): boolean {
+    if (readCookie(sessionPresenceCookieName()) === '1') return true;
+    if (typeof window === 'undefined' || !window.location) return false;
+    const {hostname, port} = window.location;
+    if ((hostname !== 'localhost' && hostname !== '127.0.0.1') || !['3100', '3200', '3300'].includes(port)) return false;
+    return readCookie(`${SESSION_PRESENCE_COOKIE}_customer`) === '1'
+        || readCookie(`${SESSION_PRESENCE_COOKIE}_operations`) === '1'
+        || readCookie(`${SESSION_PRESENCE_COOKIE}_admin`) === '1'
+        || readCookie(SESSION_PRESENCE_COOKIE) === '1';
+}
+
 /** True when this browser last knew it had no session and no tab or sibling portal has signed in since. */
 export function knownSignedOut(): boolean {
-    if (readCookie(sessionPresenceCookieName()) === '1') return false;
+    if (hasAnySessionPresenceCookie()) return false;
     return readStorage(SIGNED_OUT_KEY) === '1' && readStorage(SESSION_STORAGE_KEY) === null;
 }
 
 /** True when some tab or sibling portal of this browser holds a session. */
 function sessionMarkerPresent(): boolean {
-    return readStorage(SESSION_STORAGE_KEY) !== null || readCookie(sessionPresenceCookieName()) === '1';
+    return readStorage(SESSION_STORAGE_KEY) !== null || hasAnySessionPresenceCookie();
 }
 
 /** Records the account restored from cookies on page load, telling other tabs only when it differs from theirs. */
@@ -178,6 +189,39 @@ export function setAuthSession(session: SessionLike | null, {broadcast = true}: 
 
 function requireCurrent(generation: number) {
     if (generation !== sessionGeneration) throw new DOMException('Session changed', 'AbortError');
+}
+
+function readAllCookies(name: string): string[] {
+    if (typeof document === 'undefined' || !document.cookie) return [];
+    const results: string[] = [];
+    const prefix = `${name}=`;
+    for (const part of document.cookie.split(';')) {
+        const trimmed = part.trim();
+        if (trimmed.startsWith(prefix)) {
+            results.push(decodeURIComponent(trimmed.slice(prefix.length)));
+        }
+    }
+    return results;
+}
+
+function clearHostOnlyCookie(name: string) {
+    if (typeof document === 'undefined') return;
+    if (typeof Document !== 'undefined' && !(document instanceof Document)) return;
+    try {
+        document.cookie = `${name}=; Path=/; Max-Age=0`;
+    } catch {
+        // Ignore read-only document.cookie environments.
+    }
+}
+
+function readCsrfCookie(): string | null {
+    const all = readAllCookies('XSRF-TOKEN');
+    if (all.length > 1) {
+        clearHostOnlyCookie('XSRF-TOKEN');
+        const remaining = readAllCookies('XSRF-TOKEN');
+        return remaining[remaining.length - 1] ?? all[all.length - 1] ?? null;
+    }
+    return all[0] ?? null;
 }
 
 function readCookie(name: string) {
@@ -267,8 +311,10 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
     const token = isApiOrigin ? currentToken() : null;
     if (token && !headers.has('authorization')) headers.set('authorization', `Bearer ${token}`);
     const method = (options.method ?? 'GET').toUpperCase();
-    if (isApiOrigin && typeof document !== 'undefined' && !['GET', 'HEAD', 'OPTIONS'].includes(method) && !headers.has('x-xsrf-token')) {
-        const csrf = readCookie('XSRF-TOKEN');
+    const isMutating = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+    const callerProvidedCsrf = options.headers !== undefined && new Headers(options.headers).has('x-xsrf-token');
+    if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf) {
+        const csrf = readCsrfCookie();
         if (csrf) headers.set('x-xsrf-token', csrf);
     }
     let response: Response;
@@ -280,9 +326,9 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         throw new ApiError(0, 'NetworkError', error instanceof Error ? error.message : 'Network error', endpoint, 'NETWORK_ERROR');
     }
     if (isApiOrigin) {
-        if (response.status === 502 || response.status === 503 || response.status === 504) {
+        if (response.status === 502 || response.status === 504) {
             emitTransportStatus('maintenance', response.status);
-        } else {
+        } else if (response.status !== 503) {
             emitTransportStatus('online', response.status);
         }
     }
@@ -294,20 +340,55 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         requireCurrent(generation);
         const retryHeaders = new Headers(headers);
         if (accessToken) retryHeaders.set('authorization', `Bearer ${accessToken}`);
+        if (typeof document !== 'undefined' && isMutating && !callerProvidedCsrf) {
+            const freshCsrf = readCsrfCookie();
+            if (freshCsrf) retryHeaders.set('x-xsrf-token', freshCsrf);
+        }
         response = await fetch(url, {credentials: 'include', ...options, headers: retryHeaders});
         requireCurrent(generation);
         if (response.status === 401) setAuthSession(null);
     }
     if (!response.ok) {
-        if (isApiOrigin && typeof window !== 'undefined' && response.status === 403 && endpoint !== '/api/v1/permissions/me') {
-            window.dispatchEvent(new Event(PERMISSIONS_EVENT));
-            const locale = currentLocale();
-            dispatchErrorToast(clientText[locale].forbidden, clientText[locale].forbiddenTitle);
-        }
         let detail: Partial<ApiErrorShape> = {};
         try {
             detail = await response.json();
         } catch { /* Preserve status for non-JSON errors. */
+        }
+        if (isApiOrigin && response.status === 503) {
+            const errCode = typeof detail.code === 'string' ? detail.code.trim().toUpperCase() : '';
+            if (!errCode || errCode === 'MAINTENANCE_MODE' || errCode === 'SERVICE_UNAVAILABLE') {
+                emitTransportStatus('maintenance', response.status);
+            } else {
+                emitTransportStatus('online', response.status);
+            }
+        }
+        if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf && response.status === 403 && detail.code === 'CSRF_INVALID') {
+            clearHostOnlyCookie('XSRF-TOKEN');
+            let freshCsrf = response.headers?.get('x-xsrf-token')?.trim() || readCsrfCookie();
+            if (!freshCsrf || freshCsrf === headers.get('x-xsrf-token')) {
+                try {
+                    const boot = await fetch(`${baseUrl}/api/v1/public/site-info`, {method: 'GET', credentials: 'include'});
+                    freshCsrf = boot.headers?.get('x-xsrf-token')?.trim() || readCsrfCookie();
+                } catch { /* Keep CSRF bootstrap best-effort. */ }
+            }
+            if (freshCsrf && freshCsrf !== headers.get('x-xsrf-token')) {
+                const csrfRetryHeaders = new Headers(headers);
+                csrfRetryHeaders.set('x-xsrf-token', freshCsrf);
+                response = await fetch(url, {...options, credentials: 'include', headers: csrfRetryHeaders});
+                requireCurrent(generation);
+                if (response.ok) return {response, generation};
+                detail = {};
+                try {
+                    detail = await response.json();
+                } catch { /* Preserve status for non-JSON errors. */
+                }
+            }
+        }
+        const csrfRejected = response.status === 403 && detail.code === 'CSRF_INVALID';
+        if (isApiOrigin && typeof window !== 'undefined' && response.status === 403 && !csrfRejected && endpoint !== '/api/v1/permissions/me') {
+            window.dispatchEvent(new Event(PERMISSIONS_EVENT));
+            const locale = currentLocale();
+            dispatchErrorToast(clientText[locale].forbidden, clientText[locale].forbiddenTitle);
         }
         // Rate limiting (auth endpoints): the backend's own wording is not localized, so always say it plainly.
         const limited = response.status === 429;

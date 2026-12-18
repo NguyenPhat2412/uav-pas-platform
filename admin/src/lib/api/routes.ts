@@ -75,6 +75,13 @@ export const API_ROUTES = {
         conversations: '/api/v1/admin/assistant/conversations',
         conversation: (id: number) => `/api/v1/admin/assistant/conversations/${id}`,
     },
+    mcp: {
+        endpoint: '/api/v1/mcp',
+        keys: '/api/v1/mcp/keys',
+        key: (id: number) => `/api/v1/mcp/keys/${id}`,
+        config: '/api/v1/mcp/config',
+        adminKeys: '/api/v1/mcp/admin/keys',
+    },
     uavServices: {
         list: '/api/v1/uav-services',
         all: '/api/v1/uav-services/all',
@@ -336,6 +343,8 @@ export const API_ROUTES = {
             `/api/v1/admin/marketplace/providers/${providerId}/documents`,
         moderateProviderDocument: (providerId: string | number, docId: string | number) =>
             `/api/v1/admin/marketplace/providers/${providerId}/documents/${docId}`,
+        providerDocumentFile: (providerId: string | number, docId: string | number) =>
+            `/api/v1/admin/marketplace/providers/${providerId}/documents/${docId}/file`,
         listings: '/api/v1/admin/marketplace/listings',
         moderateListing: (id: string | number) => `/api/v1/admin/marketplace/listings/${id}/moderate`,
         dispatch: '/api/v1/admin/marketplace/dispatch',
@@ -344,6 +353,7 @@ export const API_ROUTES = {
         dispatchAutoNext: '/api/v1/admin/marketplace/dispatch/auto',
         stats: '/api/v1/admin/marketplace/stats',
         payouts: '/api/v1/admin/marketplace/payouts',
+        payoutsSummary: '/api/v1/admin/marketplace/payouts/summary',
         processPayout: (id: string | number) => `/api/v1/admin/marketplace/payouts/${id}/process`,
     },
 } as const;

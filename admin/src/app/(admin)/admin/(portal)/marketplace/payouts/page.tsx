@@ -1,14 +1,5 @@
-import {AdminPage} from '@/components/layout/AdminPage';
-import {AdminMarketplacePayouts} from '@/components/marketplace/AdminMarketplacePayouts';
+import {redirect} from 'next/navigation';
 
-export default function AdminMarketplacePayoutsAliasPage() {
-    return (
-        <AdminPage
-            title="adminCommerce.marketplace.payouts.pageTitle"
-            permission="PAYOUT_MANAGE"
-            activeResource="/admin/billing/payouts"
-        >
-            <AdminMarketplacePayouts/>
-        </AdminPage>
-    );
+export default function Page() {
+    redirect('/admin/billing/payouts');
 }

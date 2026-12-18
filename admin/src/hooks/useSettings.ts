@@ -7,11 +7,12 @@ import {systemHealthService} from '@/api/system-health.api';
 import {settingsKeys} from '@/hooks/settings-query-keys';
 
 /** Every platform setting with the validation rule the server applies on save. */
-export function usePlatformSettings() {
-    const {user} = useAuth();
+export function usePlatformSettings(enabled = true) {
+    const {user, can, permissionsReady} = useAuth();
     return useQuery({
         queryKey: settingsKeys.all(user?.id),
         queryFn: ({signal}) => platformSettingsService.list(signal),
+        enabled: Boolean(user) && permissionsReady && can('USER_MANAGE') && enabled,
     });
 }
 

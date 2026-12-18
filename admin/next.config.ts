@@ -5,11 +5,19 @@ const customerOrigin = process.env.NEXT_PUBLIC_CUSTOMER_URL || 'http://localhost
 const operationsOrigin = process.env.NEXT_PUBLIC_OPERATIONS_URL || 'http://localhost:3200';
 
 const nextConfig: NextConfig = {
+    poweredByHeader: false,
+    productionBrowserSourceMaps: false,
+    compiler: {
+        removeConsole: process.env.NODE_ENV === 'production' ? {exclude: ['error', 'warn']} : false,
+    },
     output: 'standalone',
     // Production shares uav.all1.vn with the other portals (Next multi-zones): a distinct asset prefix keeps this
     // zone's /_next files apart; nginx routes /admin-static/* here. Dev servers keep their own port and no prefix.
     assetPrefix: process.env.NODE_ENV === 'production' ? '/admin-static' : undefined,
     devIndicators: false,
+    images: {
+        remotePatterns: [{protocol: 'https', hostname: 'cdn.uav.all1.vn'}],
+    },
     async redirects() {
         return [
             {source: '/favicon.ico', destination: '/uav-pas-logo.svg', permanent: false},

@@ -4,6 +4,7 @@ import {Search} from 'lucide-react';
 import {useState} from 'react';
 import {useAdminReferenceData} from '@/hooks/useAdminUsers';
 import {EmptyState, QueryState} from "@/components/data/WorkspaceState";
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 
 export function Registry() {
@@ -11,32 +12,42 @@ export function Registry() {
     const [filter, setFilter] = useState('');
     const {t} = useI18n();
     const rows = permissions.data?.filter(p => (p.code + ' ' + permissionLabel(p.code, p.description)).toLowerCase().includes(filter.toLowerCase()));
-    return <div className="min-w-0 overflow-hidden rounded-panel border border-border bg-card">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border p-4">
-            <label className="flex min-h-[44px] min-w-[160px] max-w-[320px] flex-1 items-center gap-2 rounded-panel border border-border-input bg-card px-2.5 text-muted focus-within:outline-2 focus-within:outline-primary"><Search size={18} aria-hidden="true"/><span
-                className="sr-only">{t('admin.access.registry.search')}</span><input className="min-h-[42px] w-full min-w-0 bg-transparent text-sm text-foreground outline-none" placeholder={t('admin.access.registry.placeholder')} value={filter}
+    return <div className="min-w-0 overflow-hidden bg-transparent">
+        <div className="flex flex-wrap items-center gap-2 pb-4">
+            <label className="flex min-h-[2.75rem] min-w-[10rem] max-w-[20rem] flex-1 items-center gap-2 rounded-panel border border-border-input bg-transparent px-2.5 text-muted focus-within:bg-background focus-within:outline-2 focus-within:outline-primary"><Search size={18} aria-hidden="true"/><span
+                className="sr-only">{t('admin.access.registry.search')}</span><input className="min-h-[2.625rem] w-full min-w-0 bg-transparent text-sm text-foreground outline-none" placeholder={t('admin.access.registry.placeholder')} value={filter}
                                                            onChange={e => setFilter(e.target.value)}/></label>
-            {permissions.data && <span className="ml-auto text-[13px] text-muted" role="status">{t('admin.access.registry.count', {count: rows?.length ?? 0})}</span>}
+            {permissions.data && <span className="ml-auto text-[0.8125rem] text-muted" role="status">{t('admin.access.registry.count', {count: rows?.length ?? 0})}</span>}
         </div>
-        <QueryState query={permissions}>{rows?.length ?
-            <div className="max-h-[640px] overflow-auto" tabIndex={0} aria-label={t('admin.access.registry.table')}>
-                <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
-                    <thead>
+        <QueryState query={permissions}>
+            <SystemTable
+                label={t('admin.access.registry.table')}
+                tabIndex={0}
+                minWidthClass="min-w-[35rem]"
+                maxHeightClass="max-h-[40rem]"
+                isEmpty={!rows?.length}
+                empty={<EmptyState title={t('admin.access.registry.emptyTitle')} detail={t('admin.access.registry.emptyDetail')}/>}
+            >
+                <SystemTableHead>
                     <tr>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.registry.colAccess')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.registry.colGroup')}</th>
-                        <th className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-slate-50 px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.access.registry.colSupport')}</th>
+                        <SystemTableTh>{t('admin.access.registry.colAccess')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.access.registry.colGroup')}</SystemTableTh>
+                        <SystemTableTh>{t('admin.access.registry.colSupport')}</SystemTableTh>
                     </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">{rows.map(p => <tr key={p.code} className="transition-colors hover:bg-background">
-                        <td data-label={t('admin.access.registry.labelPermission')} className="px-4 py-3.5 align-middle text-foreground"><strong
-                            className="font-semibold text-foreground">{permissionLabel(p.code, p.description)}</strong><span
-                            className="mt-0.5 block text-xs text-muted">{p.code}</span></td>
-                        <td data-label={t('admin.access.registry.labelGroup')} className="px-4 py-3.5 align-middle text-foreground">{displayLabel(p.code.split('_')[0])}</td>
-                        <td data-label={t('admin.access.registry.colSupport')} className="px-4 py-3.5 align-middle text-foreground">{t('admin.access.registry.supported')}</td>
-                    </tr>)}</tbody>
-                </table>
-            </div> : <EmptyState title={t('admin.access.registry.emptyTitle')}
-                                 detail={t('admin.access.registry.emptyDetail')}/>}</QueryState>
+                </SystemTableHead>
+                <SystemTableBody>
+                    {(rows ?? []).map(p => (
+                        <SystemTableRow key={p.code}>
+                            <SystemTableTd data-label={t('admin.access.registry.labelPermission')} className="text-foreground">
+                                <strong className="font-semibold text-foreground">{permissionLabel(p.code, p.description)}</strong>
+                                <span className="mt-0.5 block text-xs text-muted">{p.code}</span>
+                            </SystemTableTd>
+                            <SystemTableTd data-label={t('admin.access.registry.labelGroup')} className="text-foreground">{displayLabel(p.code.split('_')[0])}</SystemTableTd>
+                            <SystemTableTd data-label={t('admin.access.registry.colSupport')} className="text-foreground">{t('admin.access.registry.supported')}</SystemTableTd>
+                        </SystemTableRow>
+                    ))}
+                </SystemTableBody>
+            </SystemTable>
+        </QueryState>
     </div>;
 }

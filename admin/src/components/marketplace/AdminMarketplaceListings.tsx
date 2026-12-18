@@ -2,9 +2,8 @@
 
 import {useState} from 'react';
 import {Boxes, CheckCircle2, Clock, Layers, PauseCircle, Search, XCircle} from 'lucide-react';
-import {Alert, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableTh} from '@/components/ui';
 import {
-    IllustrativeFooterNote,
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
     MarketplaceErrorPanel,
@@ -14,7 +13,8 @@ import {
 import {ListingModerationDrawer} from '@/components/marketplace/ListingModerationDrawer';
 import {ListingModerationRow} from '@/components/marketplace/ListingModerationRow';
 import {useAdminListings, useModerateListing} from '@/hooks/useAdminMarketplace';
-import {validateListingModerationInput} from '@/forms/admin-marketplace-form';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
+import {toUserFacingAdminError, validateListingModerationInput} from '@/forms/admin-marketplace-form';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
@@ -31,23 +31,27 @@ export function AdminMarketplaceListings() {
     const [selectedListingId, setSelectedListingId] = useState<number | null>(null);
     const [noteById, setNoteById] = useState<Record<number, string>>({});
     const [featuredById, setFeaturedById] = useState<Record<number, boolean>>({});
-    const [localError, setLocalError] = useState<string | null>(null);
+    // Validation or backend 409 (INVALID_*_TRANSITION, REQUIRED_DOCUMENTS_NOT_APPROVED…) shown on the row/drawer that caused it.
+    const [rowError, setRowError] = useState<{id: number; text: string} | null>(null);
 
-    const query = useAdminListings(status, keyword, page);
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
+    const query = useAdminListings(status, debouncedKeyword, page);
     const moderate = useModerateListing();
     const listings = query.data?.content ?? [];
     const selectedListing: AdminMarketplaceListing | null =
         listings.find(item => item.id === selectedListingId) ?? null;
 
     const handleModerate = (item: AdminMarketplaceListing, nextStatus: ListingModerationStatus) => {
-        setLocalError(null);
+        setRowError(null);
         const checked = validateListingModerationInput({
             status: nextStatus,
             rawNote: noteById[item.id] ?? item.moderationNote ?? undefined,
             featured: featuredById[item.id] ?? item.featured,
         });
         if (!checked.ok) {
-            setLocalError(t('adminCommerce.marketplace.listings.errNoteRequired'));
+            const msg = t('adminCommerce.marketplace.listings.errNoteRequired');
+            if (selectedListingId === item.id) setRowError({id: item.id, text: msg});
+            else toast.error(msg);
             return;
         }
         moderate.mutate(
@@ -55,6 +59,11 @@ export function AdminMarketplaceListings() {
             {
                 onSuccess: () => {
                     toast.success(t('adminCommerce.marketplace.listings.moderatedToast', {title: item.title}));
+                },
+                onError: err => {
+                    const msg = toUserFacingAdminError(err, t('adminCommerce.marketplace.listings.updateError'));
+                    if (selectedListingId === item.id) setRowError({id: item.id, text: msg});
+                    else toast.error(msg);
                 },
             },
         );
@@ -70,17 +79,14 @@ export function AdminMarketplaceListings() {
 
     return (
         <div className="space-y-4">
-            <Card>
-                <CardHeader className="space-y-3 px-5 py-4">
+            <section className="space-y-4">
+                <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                            <h1 className="m-0 flex items-center gap-2 text-lg font-semibold text-on-surface">
                                 <Boxes size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span className="truncate">{t('adminCommerce.marketplace.listings.pageTitle')}</span>
-                            </CardTitle>
-                            <p className="m-0 mt-1 text-xs text-muted">
-                                {t('adminCommerce.marketplace.listings.subtitle')}
-                            </p>
+                            </h1>
                         </div>
                         <label className="relative w-full sm:w-64">
                             <span className="sr-only">{t('adminCommerce.marketplace.listings.searchAria')}</span>
@@ -94,7 +100,7 @@ export function AdminMarketplaceListings() {
                                     setPage(0);
                                 }}
                                 placeholder={t('adminCommerce.marketplace.listings.searchPlaceholder')}
-                                className="h-9 w-full rounded-control border border-border bg-card pr-3 pl-8 text-xs font-medium text-foreground"
+                                className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-xs font-medium text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             />
                         </label>
                     </div>
@@ -107,20 +113,9 @@ export function AdminMarketplaceListings() {
                             setPage(0);
                         }}
                     />
-                </CardHeader>
+                </div>
 
-                {(localError || moderate.isError) && (
-                    <div className="px-5 pt-2">
-                        <Alert variant="error" role="alert" className="text-xs">
-                            {localError ??
-                                (moderate.error instanceof Error
-                                    ? moderate.error.message
-                                    : t('adminCommerce.marketplace.listings.updateError'))}
-                        </Alert>
-                    </div>
-                )}
-
-                <CardContent className="p-0">
+                <div>
                     {query.isLoading ? (
                         <MarketplaceCardListSkeleton rows={3}/>
                     ) : query.isError ? (
@@ -147,22 +142,38 @@ export function AdminMarketplaceListings() {
                             onRefresh={() => void query.refetch()}
                         />
                     ) : (
-                        <div className={`divide-y divide-border transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
-                            {listings.map(item => (
-                                <ListingModerationRow
-                                    key={item.id}
-                                    item={item}
-                                    noteValue={noteById[item.id] ?? item.moderationNote ?? ''}
-                                    isFeatured={featuredById[item.id] ?? item.featured}
-                                    canModerate={canModerate}
-                                    isPending={moderate.isPending}
-                                    onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
-                                    onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
-                                    onInspect={() => setSelectedListingId(item.id)}
-                                    onModerate={nextStatus => handleModerate(item, nextStatus)}
-                                />
-                            ))}
-                        </div>
+                        <SystemTable
+                            minWidthClass="min-w-[48.75rem]"
+                            maxHeightClass="max-h-[calc(100dvh-16.5625rem)]"
+                            className={`relative transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.service')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.partner')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.price')}</SystemTableTh>
+                                    <SystemTableTh>{t('adminCommerce.marketplace.listings.col.status')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('adminCommerce.marketplace.listings.col.actions')}</SystemTableTh>
+                                </tr>
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {listings.map(item => (
+                                    <ListingModerationRow
+                                        key={item.id}
+                                        item={item}
+                                        noteValue={noteById[item.id] ?? item.moderationNote ?? ''}
+                                        isFeatured={featuredById[item.id] ?? item.featured}
+                                        canModerate={canModerate}
+                                        isPending={moderate.isPending}
+                                        error={rowError?.id === item.id && selectedListingId !== item.id ? rowError.text : undefined}
+                                        onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
+                                        onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
+                                        onInspect={() => setSelectedListingId(item.id)}
+                                        onModerate={nextStatus => handleModerate(item, nextStatus)}
+                                    />
+                                ))}
+                            </SystemTableBody>
+                        </SystemTable>
                     )}
                     <MarketplacePagination
                         page={page}
@@ -170,9 +181,8 @@ export function AdminMarketplaceListings() {
                         totalElements={query.data?.totalElements ?? 0}
                         onPageChange={setPage}
                     />
-                </CardContent>
-            </Card>
-            <IllustrativeFooterNote/>
+                </div>
+            </section>
 
             {selectedListing && (
                 <ListingModerationDrawer
@@ -181,6 +191,7 @@ export function AdminMarketplaceListings() {
                     isFeatured={featuredById[selectedListing.id] ?? selectedListing.featured}
                     canModerate={canModerate}
                     isPending={moderate.isPending}
+                    error={rowError?.id === selectedListing.id ? rowError.text : undefined}
                     onNoteChange={val => setNoteById(s => ({...s, [selectedListing.id]: val}))}
                     onFeaturedChange={val => setFeaturedById(s => ({...s, [selectedListing.id]: val}))}
                     onModerate={nextStatus => handleModerate(selectedListing, nextStatus)}

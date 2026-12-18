@@ -12,6 +12,9 @@ export interface AdminProviderDocument {
     fileUrl?: string | null;
     downloadUrl?: string | null;
     mediaAssetId?: number | null;
+    /** Stored file's MIME type and upload name; null for legacy documents that only link an external fileUrl. */
+    contentType?: string | null;
+    originalFileName?: string | null;
     status: string;
     reviewerNote?: string | null;
     createdAt?: string | null;
@@ -121,6 +124,36 @@ export interface ListingModerationInput {
 
 export interface PayoutProcessInput {
     approve: boolean;
+    bankTransferRef?: string;
+    adminNote?: string;
+}
+
+export interface AdminProviderWalletRow {
+    providerId: number;
+    providerDisplayName: string;
+    displayName?: string;
+    verificationStatus?: ProviderVerificationStatus | string;
+    escrowHeldVnd: number;
+    availableBalanceVnd: number;
+    pendingPayoutVnd: number;
+    totalEarnedVnd?: number;
+    totalWithdrawnVnd: number;
+    bankName?: string | null;
+    bankAccountNumber?: string | null;
+    bankAccountHolder?: string | null;
+}
+
+export interface AdminPayoutSummary {
+    totalAvailableVnd: number;
+    totalEscrowHeldVnd: number;
+    totalPendingPayoutVnd: number;
+    totalWithdrawnVnd: number;
+    wallets: AdminProviderWalletRow[];
+}
+
+export interface AdminPayoutCreateInput {
+    providerId: number;
+    amountVnd: number;
     bankTransferRef?: string;
     adminNote?: string;
 }

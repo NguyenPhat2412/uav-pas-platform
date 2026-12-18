@@ -20,7 +20,7 @@ export default function AdminRootNotFound() {
         linksLabel="Khu vực quản trị chính"
         links={[
             {href: '/admin/dashboard', label: 'Bảng điều khiển'},
-            {href: '/admin/missions', label: 'Quản lý nhiệm vụ'},
+            {href: '/admin/marketplace/orders', label: 'Quản lý đơn hàng'},
             {href: '/admin/users', label: 'Người dùng & Vai trò'},
             {href: '/admin/uavs', label: 'Đội tàu bay UAV'},
             {href: '/admin/support', label: 'Hộp thư hỗ trợ'},

@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import {useMemo, useState} from 'react';
-import {AlertTriangle, ChevronRight, CircleAlert, Info, RefreshCw} from 'lucide-react';
+import {AlertTriangle, ChevronRight, CircleAlert, Info} from 'lucide-react';
 import {AdminPage} from '@/components/layout/AdminPage';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {FilterSelect} from '@/components/shared/FilterSelect';
+import {SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 import {SEVERITIES, SOURCES, type AlertSeverity, type AlertSource} from '@/types/alerts.types';
 import {useAlertCenter} from '@/hooks/useAlertCenter';
@@ -51,38 +53,61 @@ function AlertCenterContent() {
                                                    ...SOURCES.map(s => ({value: s, label: t(`adminPlatform.alerts.sources.${s}`)}))]}/>
             <div className="ml-auto flex items-center gap-3 text-xs text-slate-500">
                 {query.data && <span>{t('adminPlatform.alerts.generatedAt', {time: formatDate(query.data.generatedAt, {timeStyle: 'medium'})})}</span>}
-                <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border bg-card px-3 text-[13px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50">
-                    <RefreshCw size={14} className={cn(query.isFetching && 'animate-spin')} aria-hidden="true"/>{t('adminPlatform.alerts.refresh')}
-                </button>
             </div>
         </div>
 
         <QueryState query={query}>
-            {items.length === 0
-                ? <p className="rounded-panel border border-border bg-card px-4 py-8 text-center text-sm text-slate-500" role="status">
-                    {query.data?.items.length ? t('adminPlatform.alerts.noneMatching') : t('adminPlatform.alerts.none')}
-                </p>
-                : <ul className="m-0 list-none divide-y divide-slate-100 overflow-hidden rounded-panel border border-border bg-card p-0">
+            <SystemTable
+                minWidthClass="min-w-[45rem]"
+                isEmpty={items.length === 0}
+                empty={
+                    <p className="border-y border-border bg-transparent px-4 py-8 text-center text-sm text-slate-500" role="status">
+                        {query.data?.items.length ? t('adminPlatform.alerts.noneMatching') : t('adminPlatform.alerts.none')}
+                    </p>
+                }
+            >
+                <SystemTableHead>
+                    <tr>
+                        <SystemTableTh className="w-32">{t('adminPlatform.alerts.filters.severity')}</SystemTableTh>
+                        <SystemTableTh>{t('adminPlatform.alerts.title')}</SystemTableTh>
+                        <SystemTableTh className="w-40">{t('adminPlatform.alerts.filters.source')}</SystemTableTh>
+                        <SystemTableTh className="w-40">{t('admin.notifications.col.time')}</SystemTableTh>
+                        <SystemTableTh align="right" className="w-28">{t('admin.notifications.col.actions')}</SystemTableTh>
+                    </tr>
+                </SystemTableHead>
+                <SystemTableBody>
                     {items.map(alert => {
                         const style = severityStyle[alert.severity] ?? severityStyle.INFO;
                         const Icon = style.icon;
-                        return <li key={alert.id} className={cn('flex flex-wrap items-start gap-3 border-l-[3px] px-4 py-3', style.stripe)}>
-                            <Icon size={17} className={cn('mt-0.5 shrink-0', style.text)} aria-hidden="true"/>
-                            <div className="min-w-0 flex-1">
-                                <p className="m-0 text-sm text-slate-900">{message(alert)}</p>
-                                <p className="m-0 mt-1 flex flex-wrap gap-2 text-xs text-slate-500">
-                                    <span className={cn('rounded-full border px-2 py-0.5 font-semibold', style.chip)}>{t(`adminPlatform.alerts.severity.${alert.severity}`)}</span>
-                                    <span>{t(`adminPlatform.alerts.sources.${alert.source}`)}</span>
-                                    {alert.since && <span>{t('adminPlatform.alerts.since', {time: formatDate(alert.since, {dateStyle: 'short', timeStyle: 'short'})})}</span>}
-                                </p>
-                            </div>
-                            <Link href={alert.href} className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
-                                {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
-                            </Link>
-                        </li>;
+                        return (
+                            <SystemTableRow key={alert.id}>
+                                <SystemTableTd className={cn('border-l-[0.1875rem] whitespace-nowrap', style.stripe)}>
+                                    <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold', style.chip)}>
+                                        <Icon size={13} aria-hidden="true"/>
+                                        {t(`adminPlatform.alerts.severity.${alert.severity}`)}
+                                    </span>
+                                </SystemTableTd>
+                                <SystemTableTd className="text-slate-900">{message(alert)}</SystemTableTd>
+                                <SystemTableTd className="text-slate-600">{t(`adminPlatform.alerts.sources.${alert.source}`)}</SystemTableTd>
+                                <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
+                                    {alert.since ? t('adminPlatform.alerts.since', {time: formatDate(alert.since, {dateStyle: 'short', timeStyle: 'short'})}) : '—'}
+                                </SystemTableTd>
+                                <SystemTableTd align="right">
+                                    {alert.href.startsWith('/admin') ? (
+                                        <Link href={alert.href} className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
+                                            {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
+                                        </Link>
+                                    ) : (
+                                        <a href={resolvePortalHref(alert.href)} className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline">
+                                            {t('adminPlatform.alerts.open')}<ChevronRight size={13} aria-hidden="true"/>
+                                        </a>
+                                    )}
+                                </SystemTableTd>
+                            </SystemTableRow>
+                        );
                     })}
-                </ul>}
+                </SystemTableBody>
+            </SystemTable>
         </QueryState>
     </div>;
 }

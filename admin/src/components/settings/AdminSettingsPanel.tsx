@@ -12,6 +12,7 @@ import {WeatherProviderSettingsSection} from '@/components/weather/WeatherProvid
 import type {TypedSetting} from '@/types/platform-settings.types';
 import {changedSettings, settingEmptyProblem, settingServerError, sortedSettingsToSave, toSettingUpdatePayload} from '@/forms/settings-form';
 import {usePlatformSettings, useSaveSetting} from '@/hooks/useSettings';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useUnsavedChanges} from '@/hooks/useWorkspaceTabs';
 import {buildSettingHint, flatKey, SettingHistoryDrawer} from './SettingHistoryDrawer';
@@ -106,33 +107,37 @@ function AdminSettingsContent() {
     };
 
     return (
-        <div className="space-y-6 pb-12">
-            <Card className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="m-0 text-sm text-slate-600">
-                    {changed.length ? t('adminPlatform.settings.pending', {count: changed.length}) : t('adminPlatform.settings.noPending')}
-                </p>
-                <Button type="button" variant="primary" onClick={() => void handleSaveAll()} isLoading={isSaving}
+        <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-muted">
+                    {changed.length > 0 ? (
+                        <strong className="font-semibold text-primary">
+                            {t('adminPlatform.settings.pending', {count: changed.length})}
+                        </strong>
+                    ) : null}
+                </span>
+                <Button type="button" size="sm" variant="primary" onClick={() => void handleSaveAll()} isLoading={isSaving}
                         loadingText={t('admin.settings.saving')} disabled={query.isPending || changed.length === 0}
-                        leftIcon={<Save size={16} aria-hidden="true"/>} className="min-h-[44px] shrink-0 text-xs font-bold">
+                        leftIcon={<Save size={14} aria-hidden="true"/>} className="shrink-0">
                     {t('admin.settings.saveAll')}
                 </Button>
-            </Card>
+            </div>
 
-            {errorMsg && <Alert variant="error" role="alert" className="text-sm">{errorMsg}</Alert>}
-            <p className="m-0 text-xs text-slate-500">{t('admin.settings.invoiceNote')}</p>
-            {successMsg && <Alert variant="success" role="status" className="text-xs font-semibold">{successMsg}</Alert>}
+            {errorMsg && <Alert variant="error" role="alert" className="text-xs">{errorMsg}</Alert>}
+            {successMsg && <Alert variant="success" role="status" className="text-xs font-medium">{successMsg}</Alert>}
 
+            <div className="flex min-h-[60rem] flex-col gap-4">
             <QueryState query={query}>
                 {GROUPS.map(group => {
                     const items = settings.filter(s => groupOf(s.category) === group.id);
                     if (!items.length) return null;
                     const Icon = group.icon;
                     return (
-                        <Card key={group.id} role="region" aria-labelledby={`settings-group-${group.id}`} className="space-y-4 p-6">
-                            <h3 id={`settings-group-${group.id}`} className="flex items-center gap-2 border-b border-slate-100 pb-3 text-sm font-bold text-slate-900">
-                                <Icon size={18} className={group.tone}/> {t(group.title)}
+                        <Card key={group.id} role="region" aria-labelledby={`settings-group-${group.id}`} className="flex flex-col gap-3.5 p-4 sm:p-5">
+                            <h3 id={`settings-group-${group.id}`} className="m-0 flex items-center gap-2 border-b border-border/70 pb-2.5 text-sm font-semibold text-foreground">
+                                <Icon size={16} className={group.tone} aria-hidden="true"/> {t(group.title)}
                             </h3>
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                                 {items.map(s => {
                                     const value = valueOf(s);
                                     const dirty = drafts[s.configKey] !== undefined && drafts[s.configKey] !== s.configValue;
@@ -140,27 +145,25 @@ function AdminSettingsContent() {
                                     const error = serverErrors[s.configKey] ?? (problem ? t(`adminPlatform.settings.errors.${problem}`) : null);
                                     const id = `setting-${flatKey(s.configKey)}`;
                                     const help = `${id}-help`;
+                                    const hint = buildSettingHint(s, t, formatNumber);
                                     return (
-                                        <div key={s.configKey} className="space-y-1.5">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <label htmlFor={id} className="text-sm font-semibold text-slate-800">
+                                        <div key={s.configKey} className="flex flex-col gap-1">
+                                            <div className="flex items-center justify-between gap-1.5">
+                                                <label htmlFor={id} title={s.description || undefined} className="truncate text-xs font-medium text-foreground">
                                                     {label(s)}
                                                     {s.valueType !== 'BOOLEAN' && (
                                                         <FieldLabelMark required={!s.emptyAllowed} optional={s.emptyAllowed}/>
                                                     )}
                                                 </label>
                                                 <Button type="button" variant="ghost" size="sm" onClick={() => setHistoryFor(s)}
-                                                        leftIcon={<History size={13} aria-hidden="true"/>} className="h-7 px-2 text-xs font-semibold">
-                                                    {t('adminPlatform.settings.history')}
+                                                        aria-label={t('adminPlatform.settings.history')}
+                                                        title={t('adminPlatform.settings.history')}
+                                                        className="h-6 w-6 shrink-0 px-0 text-slate-400 hover:text-foreground">
+                                                    <History size={13} aria-hidden="true"/>
                                                 </Button>
                                             </div>
                                             <FormField id={id} optional={false} error={error ?? undefined} helperText={
-                                                <span id={help}>
-                                                    {buildSettingHint(s, t, formatNumber)}
-                                                    {s.description && s.description !== label(s)
-                                                        ? <span className="block truncate text-[11px] text-slate-400" title={s.description}>{s.description}</span>
-                                                        : null}
-                                                </span>
+                                                hint ? <span id={help} className="block truncate text-[0.6875rem] text-muted" title={s.description || undefined}>{hint}</span> : undefined
                                             }>
                                                 <SettingInput setting={s} id={id} labelText={label(s)} describedBy={help} value={value}
                                                               disabled={isSaving} invalid={!!error} onChange={v => handleChange(s.configKey, v)}/>
@@ -173,6 +176,7 @@ function AdminSettingsContent() {
                     );
                 })}
             </QueryState>
+            </div>
             {historyFor && <SettingHistoryDrawer setting={historyFor} title={label(historyFor)} onClose={() => setHistoryFor(null)}/>}
         </div>
     );
@@ -185,7 +189,7 @@ function SettingInput({setting, id, labelText, describedBy, value, disabled, inv
     const {t} = useI18n();
     if (setting.valueType === 'BOOLEAN') {
         return (
-            <div className="flex min-h-[44px] items-center">
+            <div className="flex min-h-[2.25rem] items-center">
                 <Switch checked={value === 'true'} disabled={disabled} aria-label={labelText}
                         label={value === 'true' ? t('adminPlatform.settings.on') : t('adminPlatform.settings.off')}
                         onCheckedChange={next => onChange(next ? 'true' : 'false')}/>
@@ -196,7 +200,7 @@ function SettingInput({setting, id, labelText, describedBy, value, disabled, inv
         return (
             <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} disabled={disabled} value={value}
                     onChange={e => onChange(e.target.value)}
-                    className={invalid ? 'border-danger bg-slate-50 text-xs font-semibold' : 'bg-slate-50 text-xs font-semibold'}>
+                    className={invalid ? 'border-danger' : undefined}>
                 {!setting.allowedValues.includes(value) && <option value={value}>{value || '—'}</option>}
                 {setting.allowedValues.map(option => {
                     const key = `adminPlatform.settings.options.${option}`;
@@ -216,17 +220,22 @@ function SettingInput({setting, id, labelText, describedBy, value, disabled, inv
                step={setting.valueType === 'INTEGER' ? 1 : numeric ? 'any' : undefined}
                maxLength={!numeric && setting.valueType === 'STRING' && setting.maxValue != null ? setting.maxValue : 500}
                onChange={e => onChange(e.target.value)}
-               className={`bg-slate-50 text-xs font-semibold ${invalid ? 'border-danger' : ''} ${numeric ? 'tabular-nums' : ''}`}/>
+               className={`${invalid ? 'border-danger' : ''} ${numeric ? 'tabular-nums' : ''}`}/>
     );
 }
 
 export default function AdminSettingsPage() {
+    const {can} = useAuth();
     return (
         <AdminPage title="admin.pages.settings.title" permission="USER_MANAGE" activeResource="settings">
-            <AdminSettingsContent/>
-            <section id="payment-gateway" className="mb-6 scroll-mt-16"><PaymentGatewaySettingsSection/></section>
-            <section id="weather" className="mb-6 scroll-mt-16"><WeatherProviderSettingsSection/></section>
-            <section id="assistant" className="scroll-mt-16"><AssistantSettingsSection/></section>
+            <div className="flex max-w-5xl flex-col gap-4 pb-10">
+                <AdminSettingsContent/>
+                <section id="payment-gateway" className="scroll-mt-16"><PaymentGatewaySettingsSection/></section>
+                <section id="weather" className="scroll-mt-16"><WeatherProviderSettingsSection/></section>
+                {can('USER_PERMISSION_MANAGE') && (
+                    <section id="assistant" className="scroll-mt-16"><AssistantSettingsSection/></section>
+                )}
+            </div>
         </AdminPage>
     );
 }

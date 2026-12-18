@@ -58,7 +58,7 @@ export function GoogleDriveOAuthSetupBox({
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <ShieldCheck size={16} className="text-on-surface" />
-                    <span className="text-[13px] font-semibold text-on-surface">
+                    <span className="text-[0.8125rem] font-semibold text-on-surface">
                         {t('adminInfra.storage.pool.oauthAppHeader')}
                     </span>
                     <Badge variant={overview.oauthConfigured ? 'success' : 'warning'} size="sm">
@@ -93,11 +93,11 @@ export function GoogleDriveOAuthSetupBox({
                                 variant="outline"
                                 size="sm"
                                 onClick={() => void copyRedirectUri()}
-                                leftIcon={copiedRedirect ? <Check size={13} /> : <Copy size={13} />}
+                                aria-label={copiedRedirect ? t('adminInfra.storage.pool.copied') : t('adminInfra.storage.pool.copy')}
+                                title={copiedRedirect ? t('adminInfra.storage.pool.copied') : t('adminInfra.storage.pool.copy')}
+                                className="h-8 w-8 shrink-0 px-0"
                             >
-                                {copiedRedirect
-                                    ? t('adminInfra.storage.pool.copied')
-                                    : t('adminInfra.storage.pool.copy')}
+                                {copiedRedirect ? <Check size={13} aria-hidden="true"/> : <Copy size={13} aria-hidden="true"/>}
                             </Button>
                         </div>
                     </div>
@@ -108,7 +108,7 @@ export function GoogleDriveOAuthSetupBox({
                                 value={oauthClientId}
                                 onChange={e => setOauthClientId(e.target.value)}
                                 placeholder="123456-abc.apps.googleusercontent.com"
-                                className="h-9 text-[13px]"
+                                className="h-9 text-[0.8125rem]"
                             />
                         </FormField>
                         <FormField
@@ -122,7 +122,7 @@ export function GoogleDriveOAuthSetupBox({
                                 value={oauthClientSecret}
                                 onChange={e => setOauthClientSecret(e.target.value)}
                                 placeholder="GOCSPX-..."
-                                className="h-9 text-[13px]"
+                                className="h-9 text-[0.8125rem]"
                             />
                         </FormField>
                     </div>

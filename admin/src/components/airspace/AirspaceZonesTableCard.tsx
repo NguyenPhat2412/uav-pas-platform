@@ -66,7 +66,7 @@ export function AirspaceZonesTableCard({
                     >
                         {t('capabilities.notam.scheduledBadge')}
                     </Badge>
-                    <span className="text-[11px] font-medium tabular-nums text-slate-600">
+                    <span className="text-[0.6875rem] font-medium tabular-nums text-slate-600">
                         {t('capabilities.notam.windowSummary', {
                             from: zone.effectiveFrom ? formatDate(zone.effectiveFrom) : '—',
                             until: zone.effectiveUntil ? formatDate(zone.effectiveUntil) : '—',
@@ -105,35 +105,41 @@ export function AirspaceZonesTableCard({
             status={zone.active ? 'ACTIVE' : 'INACTIVE'}
             label={zone.active ? t('airspace.admin.status.active') : t('airspace.admin.status.inactive')}
         />,
-        <div key={`actions-${zone.id}`} className="flex flex-wrap items-center justify-end gap-1.5">
+        <div key={`actions-${zone.id}`} className="flex flex-wrap items-center justify-end gap-1">
             <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 isLoading={togglingId === zone.id}
                 disabled={togglingId !== null}
-                leftIcon={<Power size={13} />}
+                aria-label={zone.active ? t('airspace.admin.actions.deactivate') : t('airspace.admin.actions.activate')}
+                title={zone.active ? t('airspace.admin.actions.deactivate') : t('airspace.admin.actions.activate')}
                 onClick={() => onToggleActive(zone)}
+                className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
             >
-                {zone.active ? t('airspace.admin.actions.deactivate') : t('airspace.admin.actions.activate')}
+                <Power size={13} aria-hidden="true"/>
             </Button>
             <Button
                 type="button"
                 size="sm"
-                variant="outline"
-                leftIcon={<PencilLine size={13} />}
+                variant="ghost"
+                aria-label={t('airspace.admin.actions.edit')}
+                title={t('airspace.admin.actions.edit')}
                 onClick={() => onEditZone(zone)}
+                className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
             >
-                {t('airspace.admin.actions.edit')}
+                <PencilLine size={13} aria-hidden="true"/>
             </Button>
             <Button
                 type="button"
                 size="sm"
                 variant="danger"
-                leftIcon={<Trash2 size={13} />}
+                aria-label={t('airspace.admin.actions.delete')}
+                title={t('airspace.admin.actions.delete')}
                 onClick={() => onDeleteZone(zone)}
+                className="h-8 w-8 shrink-0 px-0"
             >
-                {t('airspace.admin.actions.delete')}
+                <Trash2 size={13} aria-hidden="true"/>
             </Button>
         </div>,
     ]);
@@ -183,11 +189,9 @@ export function AirspaceZonesTableCard({
             </Card>
 
             {zones.length === 0 ? (
-                <Card>
-                    <CardContent className="p-0">
-                        <EmptyState title={t('airspace.admin.empty')} />
-                    </CardContent>
-                </Card>
+                <div className="border-y border-border bg-transparent py-4">
+                    <EmptyState title={t('airspace.admin.empty')} />
+                </div>
             ) : (
                 <DataTable headers={headers} rows={rows} />
             )}

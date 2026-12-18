@@ -59,7 +59,7 @@ export function TrainingPlayerCurriculumSidebar({
         <aside
             id="course-curriculum"
             aria-label="Nội dung khóa học"
-            className="w-full shrink-0 border-t border-border bg-card lg:sticky lg:top-13 lg:max-h-[calc(100vh-3.25rem)] lg:w-[22rem] lg:overflow-y-auto lg:border-t-0 lg:border-l xl:w-[25rem]"
+            className="w-full shrink-0 border-t border-border bg-card lg:sticky lg:top-[5.75rem] lg:max-h-[calc(100vh-5.75rem)] lg:w-[22rem] lg:overflow-y-auto lg:border-t-0 lg:border-l xl:w-[25rem]"
         >
             <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border bg-card px-4 py-3">
                 <h2 className="text-base font-bold text-foreground">Nội dung khóa học</h2>

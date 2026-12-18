@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import {
     BarChart3,
     Boxes,
@@ -10,15 +9,12 @@ import {
     PlaneTakeoff,
     Radio,
     ReceiptText,
-    RefreshCw,
     Store,
     Wallet,
 } from 'lucide-react';
 import {BarList, SegmentBar, seriesColors} from '@/components/dashboard/analytics/AdminCharts';
-import {Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
+import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {
-    IllustrativeFooterNote,
-    IllustrativeTag,
     MarketplaceErrorPanel,
 } from '@/components/marketplace/MarketplaceShared';
 import {formatMarketplaceVnd} from '@/forms/admin-marketplace-form';
@@ -54,24 +50,16 @@ export function AdminMarketplaceStats() {
     const query = useAdminMarketplaceStats();
     const s = query.data;
 
-    const shortcuts = [
-        {href: '/admin/marketplace/dispatch', label: t('adminNav.marketplaceDispatch'), icon: PlaneTakeoff},
-        {href: '/admin/marketplace/orders', label: t('adminNav.marketplaceOrders'), icon: ClipboardList},
-        {href: '/admin/marketplace/providers', label: t('adminNav.marketplaceProviders'), icon: Store},
-        {href: '/admin/marketplace/listings', label: t('adminNav.marketplaceListings'), icon: Boxes},
-        {href: '/admin/billing/payouts', label: t('adminNav.billingPayouts'), icon: Wallet},
-    ];
-
     const kpis = s
         ? [
-              {key: 'total', label: t('adminCommerce.marketplace.stats.kpiTotalOrders'), value: formatNumber(s.totalOrders), icon: ClipboardList, illustrative: false},
-              {key: 'pendingDispatch', label: t('adminCommerce.marketplace.stats.kpiPendingDispatch'), value: formatNumber(s.pendingDispatchCount), icon: Clock, illustrative: false},
-              {key: 'inFlight', label: t('adminCommerce.marketplace.stats.kpiInFlight'), value: formatNumber(s.inFlightCount), icon: PlaneTakeoff, illustrative: false},
-              {key: 'completed', label: t('adminCommerce.marketplace.stats.kpiCompleted'), value: formatNumber(s.deliveredCount ?? 0), icon: CheckCircle2, illustrative: false},
-              {key: 'providers', label: t('adminCommerce.marketplace.stats.kpiActiveProviders'), value: formatNumber(s.activeProvidersCount), icon: Store, illustrative: false},
-              {key: 'listings', label: t('adminCommerce.marketplace.stats.kpiPublishedListings'), value: formatNumber(s.publishedListingsCount), icon: Boxes, illustrative: false},
-              {key: 'gross', label: t('adminCommerce.marketplace.stats.kpiGrossRevenue'), value: formatMarketplaceVnd(Number(s.illustrativeGrossRevenueVnd ?? 0)), icon: Wallet, illustrative: true},
-              {key: 'fee', label: t('adminCommerce.marketplace.stats.kpiPlatformFee'), value: formatMarketplaceVnd(Number(s.illustrativePlatformFeeVnd ?? 0)), icon: ReceiptText, illustrative: true},
+              {key: 'total', label: t('adminCommerce.marketplace.stats.kpiTotalOrders'), value: formatNumber(s.totalOrders), icon: ClipboardList},
+              {key: 'pendingDispatch', label: t('adminCommerce.marketplace.stats.kpiPendingDispatch'), value: formatNumber(s.pendingDispatchCount), icon: Clock},
+              {key: 'inFlight', label: t('adminCommerce.marketplace.stats.kpiInFlight'), value: formatNumber(s.inFlightCount), icon: PlaneTakeoff},
+              {key: 'completed', label: t('adminCommerce.marketplace.stats.kpiCompleted'), value: formatNumber(s.deliveredCount ?? 0), icon: CheckCircle2},
+              {key: 'providers', label: t('adminCommerce.marketplace.stats.kpiActiveProviders'), value: formatNumber(s.activeProvidersCount), icon: Store},
+              {key: 'listings', label: t('adminCommerce.marketplace.stats.kpiPublishedListings'), value: formatNumber(s.publishedListingsCount), icon: Boxes},
+              {key: 'gross', label: t('adminCommerce.marketplace.stats.kpiGrossRevenue'), value: formatMarketplaceVnd(Number(s.illustrativeGrossRevenueVnd ?? 0)), icon: Wallet},
+              {key: 'fee', label: t('adminCommerce.marketplace.stats.kpiPlatformFee'), value: formatMarketplaceVnd(Number(s.illustrativePlatformFeeVnd ?? 0)), icon: ReceiptText},
           ]
         : [];
 
@@ -111,7 +99,6 @@ export function AdminMarketplaceStats() {
                             <BarChart3 size={20} className="shrink-0 text-primary" aria-hidden="true"/>
                             <span>{t('adminCommerce.marketplace.stats.pageTitle')}</span>
                         </CardTitle>
-                        <p className="m-0 mt-1 text-xs text-muted">{t('adminCommerce.marketplace.stats.subtitle')}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <span
@@ -126,37 +113,8 @@ export function AdminMarketplaceStats() {
                                 ? t('adminCommerce.marketplace.dispatch.liveConnected')
                                 : t('adminCommerce.marketplace.dispatch.liveReconnecting')}
                         </span>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => void query.refetch()}
-                            leftIcon={<RefreshCw size={13} aria-hidden="true"/>}
-                            className="whitespace-nowrap"
-                        >
-                            {t('adminCommerce.marketplace.refresh')}
-                        </Button>
                     </div>
                 </CardHeader>
-                <CardContent className="border-t border-border px-5 py-3.5">
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                        {shortcuts.map(item => {
-                            const Icon = item.icon;
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    className="flex min-h-11 items-center gap-2.5 rounded-control border border-border bg-surface-container-low px-3 py-2 text-xs font-semibold text-on-surface transition-colors hover:border-slate-400"
-                                >
-                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--uav-color-primary-light)] text-primary">
-                                        <Icon size={14} aria-hidden="true"/>
-                                    </span>
-                                    <span className="break-words whitespace-normal leading-tight">{item.label}</span>
-                                </Link>
-                            );
-                        })}
-                    </div>
-                </CardContent>
             </Card>
 
             {query.isLoading ? (
@@ -188,7 +146,6 @@ export function AdminMarketplaceStats() {
                                         <strong className="text-lg font-bold text-on-surface tabular-nums">
                                             {kpi.value}
                                         </strong>
-                                        {kpi.illustrative && <IllustrativeTag/>}
                                     </div>
                                 </article>
                             );
@@ -233,8 +190,6 @@ export function AdminMarketplaceStats() {
                             </CardContent>
                         </Card>
                     </div>
-
-                    <IllustrativeFooterNote/>
                 </>
             ) : null}
         </div>

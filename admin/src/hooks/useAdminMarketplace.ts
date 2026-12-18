@@ -3,13 +3,16 @@
 import {useEffect, useState} from 'react';
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {adminMarketplaceApi} from '@/api/marketplace.api';
+import {QUIET} from '@/lib/query';
 import {adminRealtimeClient} from '@/lib/realtime-ws';
 import {useAuth} from '@/providers/AuthContext';
 import {toast} from '@/providers/ToastContext';
 import type {
     AdminOrderFilter,
+    AdminPayoutCreateInput,
     AdminProjectFilter,
     AdminProviderDocument,
+    AdminProviderPage,
     AdminSubscriptionStatus,
     AutoDispatchInput,
     ListingModerationInput,
@@ -72,6 +75,7 @@ export function useModerateProvider() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, payload}: { id: number; payload: ProviderModerationInput }) =>
             adminMarketplaceApi.moderateProvider(id, payload),
         onSettled: () => {
@@ -85,6 +89,7 @@ export function useModerateProviderDocument() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({
             providerId,
             docId,
@@ -96,10 +101,103 @@ export function useModerateProviderDocument() {
             status: 'PENDING' | 'APPROVED' | 'REJECTED';
             reviewerNote?: string;
         }) => adminMarketplaceApi.moderateProviderDocument(providerId, docId, {status, reviewerNote}),
+        // Optimistic: the KYC drawer's checklist and step-3 readiness flip at once; rolled back if the PATCH fails.
+        onMutate: async vars => {
+            const queryKey = ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'providers'];
+            await qc.cancelQueries({queryKey});
+            const previous = qc.getQueriesData<AdminProviderPage>({queryKey});
+            qc.setQueriesData<AdminProviderPage>({queryKey}, page => page?.content && {
+                ...page,
+                content: page.content.map(p => p.id !== vars.providerId ? p : {
+                    ...p,
+                    documents: (p.documents ?? []).map(d => d.id !== vars.docId ? d : {
+                        ...d,
+                        status: vars.status,
+                        reviewerNote: vars.reviewerNote ?? d.reviewerNote,
+                    }),
+                }),
+            });
+            return {previous};
+        },
+        onError: (_error, _vars, context) => {
+            context?.previous.forEach(([key, data]) => qc.setQueryData(key, data));
+        },
         onSettled: () => {
             void qc.invalidateQueries({queryKey: ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'providers']});
         },
     });
+}
+
+/** Thumbnails share this many concurrent file downloads so a long dossier does not flood the API. */
+const THUMBNAIL_SLOTS = 6;
+let activeThumbnailLoads = 0;
+const thumbnailQueue: Array<() => void> = [];
+
+function acquireThumbnailSlot(): Promise<() => void> {
+    return new Promise(resolve => {
+        const grant = () => {
+            activeThumbnailLoads += 1;
+            let released = false;
+            resolve(() => {
+                if (released) return;
+                released = true;
+                activeThumbnailLoads -= 1;
+                thumbnailQueue.shift()?.();
+            });
+        };
+        if (activeThumbnailLoads < THUMBNAIL_SLOTS) grant();
+        else thumbnailQueue.push(grant);
+    });
+}
+
+export type ProviderDocumentFileState =
+    | { status: 'idle' | 'loading' }
+    | { status: 'ready'; url: string; blob: Blob }
+    | { status: 'error'; error: unknown };
+
+/**
+ * Downloads a provider document through the admin API (session cookie, MARKETPLACE_MODERATE) and exposes it as an
+ * object URL, revoked when the document changes or the caller unmounts. `throttled` queues behind other thumbnails.
+ */
+export function useProviderDocumentFile(
+    providerId: number,
+    docId: number | null,
+    {enabled = true, throttled = false}: { enabled?: boolean; throttled?: boolean } = {},
+) {
+    const [attempt, setAttempt] = useState(0);
+    const key = enabled && docId != null ? `${providerId}:${docId}:${attempt}` : null;
+    const [state, setState] = useState<{ key: string | null } & ProviderDocumentFileState>({key: null, status: 'idle'});
+
+    useEffect(() => {
+        if (key == null || docId == null) return;
+        const controller = new AbortController();
+        let objectUrl: string | null = null;
+        let release: (() => void) | undefined;
+        void (async () => {
+            try {
+                if (throttled) {
+                    release = await acquireThumbnailSlot();
+                    if (controller.signal.aborted) return;
+                }
+                const blob = await adminMarketplaceApi.providerDocumentFile(providerId, docId, controller.signal);
+                if (controller.signal.aborted) return;
+                objectUrl = URL.createObjectURL(blob);
+                setState({key, status: 'ready', url: objectUrl, blob});
+            } catch (error) {
+                if (!controller.signal.aborted) setState({key, status: 'error', error});
+            } finally {
+                release?.();
+            }
+        })();
+        return () => {
+            controller.abort();
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [key, providerId, docId, throttled]);
+
+    const current: ProviderDocumentFileState =
+        state.key === key && key != null ? state : {status: key == null ? 'idle' : 'loading'};
+    return {...current, retry: () => setAttempt(n => n + 1)};
 }
 
 export function useAdminListings(status: ListingModerationStatus | '', keyword: string, page = 0) {
@@ -116,6 +214,7 @@ export function useModerateListing() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, payload}: { id: number; payload: ListingModerationInput }) =>
             adminMarketplaceApi.moderateListing(id, payload),
         onSettled: () => {
@@ -139,6 +238,7 @@ export function useManualDispatchOrder() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({missionId, payload}: { missionId: number; payload: ManualDispatchInput }) =>
             adminMarketplaceApi.dispatchManual(missionId, payload),
         onSettled: () => {
@@ -154,6 +254,7 @@ export function useAutoDispatchOrder() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({missionId, payload}: { missionId: number; payload?: AutoDispatchInput }) =>
             adminMarketplaceApi.dispatchAuto(missionId, payload),
         onSettled: () => {
@@ -201,6 +302,7 @@ export function useCancelMarketplaceOrder() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, reason}: { id: number; reason: string }) =>
             adminMarketplaceApi.cancelOrder(id, reason),
         onSettled: (_data, _err, vars) => {
@@ -223,13 +325,41 @@ export function useAdminPayouts(status: PayoutStatus | '', page = 0) {
     });
 }
 
+export function useAdminPayoutSummary() {
+    const {user, can, permissionsReady} = useAuth();
+    return useQuery({
+        queryKey: ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'payout-summary'],
+        queryFn: ({signal}) => adminMarketplaceApi.getPayoutSummary(signal),
+        enabled: permissionsReady && can('PAYOUT_MANAGE'),
+    });
+}
+
+export function useCreateAdminPayout() {
+    const {user} = useAuth();
+    const qc = useQueryClient();
+    return useMutation({
+        meta: QUIET,
+        mutationFn: (payload: AdminPayoutCreateInput) => adminMarketplaceApi.createPayout(payload),
+        onSettled: () => {
+            const base = ['session', user?.id ?? 'anonymous', 'admin-marketplace'];
+            void qc.invalidateQueries({queryKey: [...base, 'payouts']});
+            void qc.invalidateQueries({queryKey: [...base, 'payout-summary']});
+        },
+    });
+}
+
 export function useProcessPayout() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, payload}: { id: number; payload: PayoutProcessInput }) =>
             adminMarketplaceApi.processPayout(id, payload),
-        onSettled: () => void qc.invalidateQueries({queryKey: ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'payouts']}),
+        onSettled: () => {
+            const base = ['session', user?.id ?? 'anonymous', 'admin-marketplace'];
+            void qc.invalidateQueries({queryKey: [...base, 'payouts']});
+            void qc.invalidateQueries({queryKey: [...base, 'payout-summary']});
+        },
     });
 }
 
@@ -289,6 +419,7 @@ export function useCancelAdminProjectSubscription() {
     const {user} = useAuth();
     const qc = useQueryClient();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({projectId, subscriptionId}: { projectId: number; subscriptionId: number }) =>
             adminMarketplaceApi.cancelProjectSubscription(projectId, subscriptionId),
         onSettled: (_data, _err, vars) => {

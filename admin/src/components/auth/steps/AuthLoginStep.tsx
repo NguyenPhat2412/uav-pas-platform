@@ -56,7 +56,7 @@ export function AuthLoginStep({
     return (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="text-center">
-                <h2 id="auth-modal-title" className="text-lg font-extrabold tracking-tight text-slate-900">
+                <h2 id="auth-modal-title" className="text-lg font-semibold tracking-tight text-slate-900">
                     Đăng nhập hệ thống
                 </h2>
             </div>

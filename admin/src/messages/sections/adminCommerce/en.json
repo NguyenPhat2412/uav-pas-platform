@@ -196,8 +196,6 @@
       "definitions": "Collected: invoices paid in the period. Collection rate: share of invoices issued in the period already paid (cancelled excluded). Outstanding and aging are measured now."
     },
     "marketplace": {
-      "illustrative": "illustrative",
-      "illustrativeFooterNote": "Prices and transactions on this platform are illustrative for this academic project.",
       "conflicts": {
         "UAV_TIME_CONFLICT": "This UAV is already assigned to another order during an overlapping time slot.",
         "OPERATOR_TIME_CONFLICT": "This control engineer is already assigned to another order during an overlapping time slot.",
@@ -285,7 +283,24 @@
         "requestRevisionBtn": "Request revision",
         "rejectBtn": "Reject / Revise",
         "suspendBtn": "Suspend",
+        "unsuspendBtn": "Unlock",
+        "awaitingResubmit": "Waiting for the partner to resubmit",
         "drawerTitle": "Partner dossier · {name}",
+        "bio": "About",
+        "col": {
+          "partner": "Partner",
+          "type": "Type",
+          "status": "Status",
+          "dossier": "Dossier",
+          "commission": "Commission",
+          "actions": "Actions"
+        },
+        "docCol": {
+          "type": "Document type",
+          "document": "Document & number",
+          "status": "Status",
+          "actions": "Actions"
+        },
         "sectionProfile": "Legal & operational details",
         "sectionDocs": "Submitted verification documents",
         "sectionModerate": "Moderation decision",
@@ -300,14 +315,13 @@
         "workflowShowMatrix": "View 8-document matrix (Individual / Company)",
         "workflowHideMatrix": "Hide document matrix",
         "workflowMatrixTitle": "Mandatory checklist across all 8 document types by partner type",
-        "stepProgressChip": "Step {step}/5",
         "completenessChip": "Required: {uploaded}/{total}",
         "reviewNoteCurrent": "Latest review note: {note}",
         "workflowSteps": {
           "step1Title": "Step 1 · Draft Dossier",
           "step1Desc": "Partner enters entity/individual profile, service area, and payout bank details.",
           "step2Title": "Step 2 · Submit for Review",
-          "step2Desc": "Partner attaches mandatory documents across 8 categories and submits to queue.",
+          "step2Desc": "Partner attaches the documents required for its type (company 7, individual 5) from the 8-type catalogue and submits to the queue.",
           "step3Title": "Step 3 · Verify & Activate",
           "step3Desc": "Approved partner gets settlement wallet activated and can list services.",
           "step4Title": "Step 4 · Request Revision",
@@ -326,9 +340,9 @@
         "docNoNumber": "No reference number",
         "docSubmittedAt": "Submitted {at}",
         "docReviewerNote": "Review note: {note}",
-        "docDownloadBtn": "View / Open file",
+        "docDownloadBtn": "View file",
         "docNoLink": "No file attached",
-        "moderationHint": "Approving automatically marks pending documents as Valid and activates the partner settlement wallet.",
+        "moderationHint": "Verification requires every mandatory document to be approved and complete bank details. Verifying activates the settlement wallet and service listings.",
         "checklistTitle": "Quick Admin Verification Checklist ({checked}/{total})",
         "checklistItems": {
           "identity": "Legal entity / Tax ID / National ID matches submitted identity documents",
@@ -342,6 +356,53 @@
           "unclearDoc": "Document scan is blurry, incomplete, or does not match the declared number.",
           "missingFleet": "Please attach UAV airframe registration and liability insurance policy.",
           "bankMismatch": "Settlement bank account details do not match the legal entity."
+        },
+        "docRejectReasonLabel": "Reason for rejecting this document",
+        "docRejectReasonPlaceholder": "e.g. Blurry photo, expired document, mismatched details…",
+        "docRejectConfirm": "Confirm rejection",
+        "docRejectCancel": "Cancel",
+        "docRejectReasonRequired": "Please enter a reason for rejecting the document.",
+        "viewer": {
+          "prev": "Previous document",
+          "next": "Next document",
+          "counter": "{index}/{total}",
+          "zoomActual": "Actual size (100%)",
+          "zoomFit": "Fit to window",
+          "rotate": "Rotate 90°",
+          "openTab": "Open in new tab",
+          "download": "Download",
+          "close": "Close",
+          "loading": "Loading file…",
+          "loadError": "Could not load the document file.",
+          "retry": "Retry",
+          "notStored": "This file was submitted as an external link and is not stored on the platform.",
+          "openOriginal": "Open original link",
+          "noOriginal": "No safe (https) original link is available.",
+          "unsupported": "This file type cannot be previewed. Download it to check.",
+          "openThumb": "View image {name}"
+        },
+        "review": {
+          "stepsAria": "Partner review steps",
+          "stepLabel": "Step {n}",
+          "step1": "Partner details",
+          "step2": "Review documents",
+          "step3": "Verify & activate",
+          "bankOk": "Bank account on file",
+          "bankMissingShort": "Bank account missing",
+          "bankMissingFull": "Bank details missing (bank name, account number, account holder)",
+          "docsMeta": "{approved}/{total} required approved",
+          "back": "Back",
+          "next": "Next",
+          "summaryTitle": "Verification checklist",
+          "summaryDocs": "Required documents approved",
+          "summaryBank": "Payout bank account",
+          "ok": "Complete",
+          "missing": "Missing",
+          "readyHint": "All conditions are met. The partner can be verified.",
+          "blockedTitle": "The partner cannot be verified yet because:",
+          "blockerDocs": "Not approved yet: {docs}.",
+          "blockerBank": "The partner has not completed payout bank details.",
+          "blockerStatus": "Only Pending review or Suspended dossiers can be verified (current: {status})."
         }
       },
       "listingStatus": {
@@ -389,9 +450,19 @@
         "notePlaceholder": "Enter reason for rejection, pause, or review note…",
         "publishBtn": "Publish",
         "pauseBtn": "Pause",
+        "reopenBtn": "Reopen",
+        "saveFeaturedBtn": "Save featured",
+        "awaitingResubmit": "Waiting for the partner to resubmit",
         "rejectBtn": "Reject",
         "inspectBtn": "Details",
         "drawerTitle": "Service details · {title}",
+        "col": {
+          "service": "Service",
+          "partner": "Partner",
+          "price": "Unit price",
+          "status": "Status",
+          "actions": "Actions"
+        },
         "customerMaskHint": "Customers only see the UAV PAS brand and verified badge; fleet team names are visible to admins only."
       },
       "dispatch": {
@@ -455,11 +526,20 @@
         "providerStatus": "Team response",
         "assignedUav": "Assigned UAV",
         "assignedPilot": "Assigned pilot",
-        "drawerTitle": "Order · {code}"
+        "drawerTitle": "Order · {code}",
+        "col": {
+          "order": "Order",
+          "customer": "Customer",
+          "provider": "Partner",
+          "flightDate": "Flight date",
+          "value": "Value",
+          "status": "Status",
+          "details": "Details"
+        }
       },
       "stats": {
         "pageTitle": "Marketplace Analytics",
-        "subtitle": "Order pipeline metrics, active partner fleet capacity, and illustrative revenue.",
+        "subtitle": "Order pipeline metrics, active partner fleet capacity, gross revenue and platform fees.",
         "loadError": "Could not load marketplace analytics.",
         "kpiTotalOrders": "Total orders",
         "kpiPendingDispatch": "Pending dispatch",
@@ -469,7 +549,7 @@
         "kpiPendingProviders": "Pending teams",
         "kpiPublishedListings": "Live listings",
         "kpiPendingListings": "Pending listings",
-        "kpiGrossRevenue": "Gross order value",
+        "kpiGrossRevenue": "Gross revenue",
         "kpiPlatformFee": "Platform fee",
         "statusChartTitle": "Orders by lifecycle status",
         "revenueChartTitle": "Revenue & platform fee trend",
@@ -479,7 +559,7 @@
       },
       "payouts": {
         "pageTitle": "Partner Payouts",
-        "subtitle": "Reconcile partner withdrawal requests and record illustrative bank transfer references.",
+        "subtitle": "Reconcile partner withdrawal requests and record bank transfer references.",
         "filterAria": "Filter payout status",
         "allStatuses": "All ({count})",
         "statusPending": "Pending",
@@ -500,7 +580,38 @@
         "noteInputLabel": "Reconciliation note",
         "notePlaceholder": "Rejection reason or accounting note…",
         "approveBtn": "Confirm transfer",
-        "rejectBtn": "Reject & refund"
+        "rejectBtn": "Reject & refund",
+        "createBtn": "Create payout",
+        "summary": {
+          "collected30d": "Collected by platform (30d)",
+          "escrowHeld": "Held in escrow",
+          "available": "Available for payout",
+          "withdrawn": "Disbursed to partners"
+        },
+        "createModal": {
+          "title": "Create partner payout",
+          "partnerLabel": "Recipient partner",
+          "partnerPlaceholder": "Select a fleet team…",
+          "bankMissingWarn": "This fleet team has incomplete bank details or zero available balance.",
+          "amountLabel": "Payout amount (VND)",
+          "presetMax": "Max",
+          "refLabel": "Bank transfer reference",
+          "refPlaceholder": "e.g. FT26319001…",
+          "refHint": "Enter a bank transfer reference to confirm as PAID immediately, or leave blank to create a PENDING payout.",
+          "noteLabel": "Note",
+          "notePlaceholder": "Accounting note or settlement batch…",
+          "submitBtn": "Create payout",
+          "createdToast": "Created payout {code}.",
+          "invalidAmount": "Amount must be at least 1,000 VND and within the available balance."
+        },
+        "col": {
+          "code": "Code",
+          "partner": "Partner",
+          "bank": "Receiving bank",
+          "amount": "Amount",
+          "status": "Status",
+          "process": "Process"
+        }
       },
       "projects": {
         "pageTitle": "Customer Projects & Subscriptions",
@@ -546,7 +657,15 @@
         "cancelConfirmTitle": "Cancel service subscription",
         "cancelConfirmDesc": "End subscription \"{title}\" under project {code}? Future recurring runs will stop.",
         "cancelledToast": "Cancelled project subscription.",
-        "cancelError": "Could not cancel this subscription."
+        "cancelError": "Could not cancel this subscription.",
+        "col": {
+          "project": "Project",
+          "customer": "Customer",
+          "region": "Region",
+          "plansAndFlights": "Plans / Flights",
+          "status": "Status",
+          "actions": "Actions"
+        }
       }
     }
   }

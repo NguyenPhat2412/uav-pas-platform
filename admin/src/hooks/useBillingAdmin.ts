@@ -60,12 +60,16 @@ export function useUpdatePaymentGatewayConfig(
     const client = useQueryClient();
     const {user} = useAuth();
     return useMutation({
+        meta: QUIET,
         ...options,
         mutationFn: billingAdminService.updatePaymentGateway,
         onSuccess: afterSuccess(options, updated => {
             client.setQueryData(billingKeys.paymentGateway(user?.id), updated);
             void client.invalidateQueries({queryKey: billingKeys.admin(user?.id)});
-            void client.invalidateQueries({predicate: q => q.queryKey.includes('settings')});
+            void client.invalidateQueries({
+                predicate: q =>
+                    q.queryKey.includes('settings') || q.queryKey.includes('platform-settings'),
+            });
         }),
     });
 }
@@ -101,11 +105,13 @@ function useRefreshPlans() {
 export function usePlanMutations() {
     const refreshPlans = useRefreshPlans();
     const toggle = useMutation({
+        meta: QUIET,
         mutationFn: ({id, active}: { id: number; active: boolean }) => plansService.setActive(id, active),
         onSuccess: refreshPlans,
     });
     /** Updates when `id` is given, otherwise creates; the caller refreshes the list after closing its dialog. */
     const save = useMutation({
+        meta: QUIET,
         mutationFn: ({id, body}: { id?: number; body: PlanInput }) => {
             if (id == null) return plansService.create(body);
             const changes: Omit<PlanInput, 'code'> & { code?: string } = {...body};
@@ -125,6 +131,7 @@ export function useUpdateQuota() {
     const client = useQueryClient();
     const {user} = useAuth();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({userId, planCode, flightHoursLimit}: { userId: number; planCode: string; flightHoursLimit: number }) =>
             quotasService.updateQuota(userId, {planCode, flightHoursLimit}),
         onSuccess: () => client.invalidateQueries({queryKey: billingKeys.quotas(user?.id)}),
@@ -145,6 +152,7 @@ export function useCreateInvoice() {
     const client = useQueryClient();
     const {user} = useAuth();
     return useMutation({
+        meta: QUIET,
         mutationFn: invoicesService.create,
         onSuccess: () => client.invalidateQueries({queryKey: billingKeys.invoices(user?.id)}),
     });
@@ -155,6 +163,7 @@ export function useConfirmBankTransfer(options?: MutationOptions<Invoice, { id: 
     const client = useQueryClient();
     const {user} = useAuth();
     return useMutation({
+        meta: options?.onError ? QUIET : undefined,
         ...options,
         mutationFn: ({id, reference}: { id: number; reference: string }) => bankTransferService.confirm(id, reference),
         onSuccess: afterSuccess(options, () => void client.invalidateQueries({queryKey: billingKeys.admin(user?.id)})),
@@ -184,6 +193,7 @@ export function useRetryOutbox(options?: MutationOptions<FinancialOutboxEvent, s
     const client = useQueryClient();
     const {user} = useAuth();
     return useMutation({
+        meta: options?.onError ? QUIET : undefined,
         ...options,
         mutationFn: billingAdminService.retryOutbox,
         onSuccess: afterSuccess(options, () => void client.invalidateQueries({queryKey: billingKeys.outbox(user?.id)})),
@@ -236,6 +246,7 @@ export function useRefundTransaction() {
     const client = useQueryClient();
     const {user} = useAuth();
     return useMutation({
+        meta: QUIET,
         mutationFn: ({id, bankReference, note}: {id: number; bankReference: string; note?: string}) =>
             billingAdminService.refundTransaction(id, {bankReference, note}),
         onSuccess: () => {

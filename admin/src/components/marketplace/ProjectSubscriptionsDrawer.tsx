@@ -14,7 +14,6 @@ import {
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {Alert, Button} from '@/components/ui';
 import {
-    IllustrativeTag,
     MarketplaceCardListSkeleton,
     MarketplaceErrorPanel,
 } from '@/components/marketplace/MarketplaceShared';
@@ -22,6 +21,7 @@ import {
     canAdminCancelSubscription,
     formatMarketplaceVnd,
     sanitizeMarketplaceText,
+    toUserFacingAdminError,
 } from '@/forms/admin-marketplace-form';
 import {
     useAdminProjectSubscriptions,
@@ -76,11 +76,7 @@ export function ProjectSubscriptionsDrawer({
             });
             toast.success(t('adminCommerce.marketplace.projects.cancelledToast'));
         } catch (err) {
-            toast.error(
-                err instanceof Error && err.message
-                    ? err.message
-                    : t('adminCommerce.marketplace.projects.cancelError'),
-            );
+            toast.error(toUserFacingAdminError(err, t('adminCommerce.marketplace.projects.cancelError')));
         }
     };
 
@@ -94,7 +90,7 @@ export function ProjectSubscriptionsDrawer({
                 {t('adminCommerce.marketplace.projects.readOnlyHint')}
             </Alert>
 
-            <section className="space-y-3">
+            <section className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="m-0 flex items-center gap-2 text-sm font-semibold text-on-surface">
                         <FolderKanban size={16} className="text-primary" aria-hidden="true"/>
@@ -142,13 +138,13 @@ export function ProjectSubscriptionsDrawer({
                 />
 
                 {project.note && (
-                    <p className="m-0 rounded-panel border border-border bg-slate-50/70 p-3 text-xs text-muted">
+                    <p className="m-0 rounded-panel bg-slate-900/[0.03] p-3 text-xs text-muted">
                         {sanitizeMarketplaceText(project.note)}
                     </p>
                 )}
             </section>
 
-            <section className="space-y-3">
+            <section className="flex flex-col gap-3">
                 <h3 className="m-0 flex items-center gap-2 text-sm font-semibold text-on-surface tabular-nums">
                     <Layers size={16} className="text-primary" aria-hidden="true"/>
                     {t('adminCommerce.marketplace.projects.subsSection', {
@@ -227,7 +223,6 @@ export function ProjectSubscriptionsDrawer({
                                                 <strong className="text-sm font-bold text-primary whitespace-nowrap">
                                                     {formatMarketplaceVnd(Number(sub.estimatedTotalVnd ?? 0))}
                                                 </strong>
-                                                <IllustrativeTag/>
                                             </div>
                                             {cancellable && (
                                                 <Button

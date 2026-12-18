@@ -50,7 +50,7 @@ export function SegmentBar({
                 {items.map(item => (
                     <li
                         key={item.label}
-                        className="grid grid-cols-[12px_1fr_auto_48px] items-center gap-2.5 border-b border-dashed border-rose-100 py-1.5 text-[13px] last:border-b-0"
+                        className="grid grid-cols-[0.75rem_1fr_auto_3rem] items-center gap-2.5 border-b border-dashed border-rose-100 py-1.5 text-[0.8125rem] last:border-b-0"
                     >
                         <span
                             className="h-2.5 w-2.5 rounded-panel"
@@ -89,14 +89,14 @@ export function BarList({
             {items.map(item => (
                 <li
                     key={item.label}
-                    className="grid grid-cols-[minmax(90px,140px)_1fr_auto] items-center gap-2.5 text-[13px]"
+                    className="grid grid-cols-[minmax(5.625rem,8.75rem)_1fr_auto] items-center gap-2.5 text-[0.8125rem]"
                 >
                     <span className="truncate text-primary/80" title={item.label}>
                         {item.label}
                     </span>
                     <span className="h-2.5 rounded-full bg-rose-50">
                         <span
-                            className="block h-full min-w-[4px] rounded-full"
+                            className="block h-full min-w-[0.25rem] rounded-full"
                             style={{width: `${(item.value / peak) * 100}%`, background: color}}
                         />
                     </span>
@@ -127,7 +127,7 @@ export function ColumnChart({
 
     return (
         <div className="relative select-none" role="img" aria-label={ariaLabel}>
-            <div className="relative h-[190px]">
+            <div className="relative h-[11.875rem]">
                 <div
                     className="pointer-events-none absolute inset-0 flex flex-col justify-between"
                     aria-hidden="true"
@@ -149,7 +149,7 @@ export function ColumnChart({
                         <div
                             key={group.label}
                             className={cn(
-                                'relative flex min-w-0 flex-1 flex-col rounded-t-[4px] px-1 transition-colors',
+                                'relative flex min-w-0 flex-1 flex-col rounded-t-[0.25rem] px-1 transition-colors',
                                 hover === gi ? 'bg-rose-100/70' : 'hover:bg-rose-50/70',
                             )}
                             onMouseEnter={() => setHover(gi)}
@@ -158,7 +158,7 @@ export function ColumnChart({
                             {hover === gi && (
                                 <Card
                                     role="tooltip"
-                                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 grid min-w-[155px] -translate-x-1/2 gap-1 rounded-overlay border-rose-200 bg-white/95 px-3 py-2 text-xs text-primary shadow-lg backdrop-blur-xs"
+                                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 grid min-w-[9.6875rem] -translate-x-1/2 gap-1 rounded-overlay border-rose-200 bg-white/95 px-3 py-2 text-xs text-primary shadow-lg backdrop-blur-xs"
                                 >
                                     <strong className="border-b border-rose-100 pb-1 font-bold tabular-nums text-primary">
                                         {group.label}
@@ -190,9 +190,9 @@ export function ColumnChart({
                                         <span
                                             key={s.label}
                                             className={cn(
-                                                'w-[min(22px,42%)] transition-opacity',
+                                                'w-[min(1.375rem,42%)] transition-opacity',
                                                 val > 0
-                                                    ? 'rounded-t-[3px]'
+                                                    ? 'rounded-t-[0.1875rem]'
                                                     : 'h-[2px] rounded-full bg-rose-200',
                                             )}
                                             style={
@@ -213,7 +213,7 @@ export function ColumnChart({
                     <small
                         key={group.label}
                         className={cn(
-                            'min-w-0 flex-1 truncate text-center text-[11px] font-medium tabular-nums transition-colors',
+                            'min-w-0 flex-1 truncate text-center text-[0.6875rem] font-medium tabular-nums transition-colors',
                             hover === gi ? 'font-bold text-primary' : 'text-primary/70',
                         )}
                     >
@@ -241,12 +241,12 @@ export function Heatmap({
     return (
         <div className="flex flex-col gap-1 overflow-x-auto" role="img" aria-label={ariaLabel}>
             <div
-                className="grid min-w-[440px] grid-cols-[32px_repeat(24,minmax(14px,1fr))] items-center gap-1"
+                className="grid min-w-[27.5rem] grid-cols-[2rem_repeat(24,minmax(0.875rem,1fr))] items-center gap-1"
                 aria-hidden="true"
             >
                 <span />
                 {Array.from({length: 24}, (_, h) => (
-                    <small key={h} className="text-[10.5px] text-primary/60">
+                    <small key={h} className="text-[0.6562rem] text-primary/60">
                         {h % 3 === 0 ? h : ''}
                     </small>
                 ))}
@@ -254,13 +254,13 @@ export function Heatmap({
             {grid.map((row, r) => (
                 <div
                     key={rowLabels[r]}
-                    className="grid min-w-[440px] grid-cols-[32px_repeat(24,minmax(14px,1fr))] items-center gap-1"
+                    className="grid min-w-[27.5rem] grid-cols-[2rem_repeat(24,minmax(0.875rem,1fr))] items-center gap-1"
                 >
-                    <small className="text-[10.5px] text-primary/60">{rowLabels[r]}</small>
+                    <small className="text-[0.6562rem] text-primary/60">{rowLabels[r]}</small>
                     {row.map((value, h) => (
                         <span
                             key={h}
-                            className="h-[18px] rounded-panel bg-rose-50"
+                            className="h-[1.125rem] rounded-panel bg-rose-50"
                             title={cellTitle(r, h, value)}
                             style={{
                                 background: value

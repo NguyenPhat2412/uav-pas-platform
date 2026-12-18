@@ -157,8 +157,7 @@ function PoolBody({overview}: { overview: StoragePoolOverview }) {
                 icon={FolderTree}
             >
                 <div className="p-4">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <p className="m-0 text-[13px] text-muted">{t('adminInfra.storage.pool.nodesIntro')}</p>
+                    <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
                         <Button
                             type="button"
                             variant="primary"

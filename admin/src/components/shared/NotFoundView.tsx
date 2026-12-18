@@ -50,7 +50,7 @@ export function NotFoundView({title, detail, homeHref, homeLabel, backLabel, lin
             )}
             <div className="m-auto flex w-full max-w-2xl flex-col items-center text-center">
                 <LostDrone/>
-                <p className="mt-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                <p className="mt-6 inline-flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-slate-500">
                     <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true"/>
                     Lỗi 404
                 </p>
@@ -73,7 +73,7 @@ export function NotFoundView({title, detail, homeHref, homeLabel, backLabel, lin
                             {shownLinks.map(link => (
                                 <li key={link.href}>
                                     <Link href={link.href}
-                                          className="inline-flex h-8 items-center rounded-control border border-slate-200 bg-slate-50 px-3 text-[13px] text-slate-700 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-900">
+                                          className="inline-flex h-8 items-center rounded-control border border-slate-200 bg-slate-50 px-3 text-[0.8125rem] text-slate-700 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-900">
                                         {link.label}
                                     </Link>
                                 </li>

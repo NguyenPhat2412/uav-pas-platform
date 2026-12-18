@@ -87,7 +87,8 @@ export function useCollapsedNavFlyout(railCollapsed: boolean): CollapsedNavFlyou
             const top = Math.max(8, Math.min(rect.top - 4, window.innerHeight - estimatedHeight - 12));
             setRawFlyout({id, label, items, top, left, pathname});
         } else {
-            setRawFlyout({id, label, top: rect.top + rect.height / 2, left, pathname});
+            const top = Math.max(20, Math.min(rect.top + rect.height / 2, window.innerHeight - 20));
+            setRawFlyout({id, label, top, left, pathname});
         }
     };
 
@@ -99,15 +100,21 @@ export function useCollapsedNavFlyout(railCollapsed: boolean): CollapsedNavFlyou
             window.clearTimeout(closeTimer.current);
             setRawFlyout(null);
         };
+        const onScroll = (event: Event) => {
+            if (event.target instanceof Element && event.target.closest('[data-sidebar-flyout]')) {
+                return;
+            }
+            dismiss();
+        };
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') dismiss();
         };
         window.addEventListener('resize', dismiss);
-        window.addEventListener('scroll', dismiss, true);
+        window.addEventListener('scroll', onScroll, true);
         document.addEventListener('keydown', onKeyDown);
         return () => {
             window.removeEventListener('resize', dismiss);
-            window.removeEventListener('scroll', dismiss, true);
+            window.removeEventListener('scroll', onScroll, true);
             document.removeEventListener('keydown', onKeyDown);
         };
     }, [isFlyoutOpen]);
@@ -169,15 +176,15 @@ export function CollapsedNavGroupTrigger({
             onMouseLeave={controller.hideFlyout}
             onBlur={controller.hideFlyout}
             className={cn(
-                'relative mx-auto flex h-10 w-10 items-center justify-center rounded-xl transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+                'relative mx-auto flex h-[2.25rem] w-[2.25rem] items-center justify-center rounded-control transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary/60',
                 active
-                    ? 'bg-[#ab2523]/10 text-[#ab2523] shadow-2xs'
+                    ? 'bg-primary/10 text-primary'
                     : isHovered
-                        ? 'bg-slate-100 text-[#ab2523]'
-                        : 'text-[#ab2523] hover:bg-slate-100 hover:text-[#8f1c1a]',
+                        ? 'bg-slate-900/[0.06] text-foreground'
+                        : 'text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground',
             )}
         >
-            <Icon size={18} className="shrink-0 text-[#ab2523]" aria-hidden="true"/>
+            <Icon size={17} className="shrink-0" aria-hidden="true"/>
             {badge}
         </Link>
     );
@@ -198,7 +205,7 @@ export function CollapsedNavFlyoutPortal({
             <div
                 role="tooltip"
                 style={{top: flyout.top, left: flyout.left}}
-                className="pointer-events-none fixed z-[80] -translate-y-1/2 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_10px_24px_-6px_rgba(15,23,42,0.14)]"
+                className="pointer-events-none fixed z-[1200] -translate-y-1/2 whitespace-nowrap rounded-overlay border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_10px_24px_-6px_rgba(15,23,42,0.14)]"
             >
                 {flyout.label}
             </div>,
@@ -216,11 +223,11 @@ export function CollapsedNavFlyoutPortal({
             onMouseLeave={hideFlyout}
             onFocus={keepFlyout}
             onBlur={hideFlyout}
-            className="fixed z-[80] min-w-[212px] max-w-[272px] rounded-2xl border border-slate-200/90 bg-white p-2.5 text-slate-800 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.14),0_4px_12px_-4px_rgba(15,23,42,0.06)]"
+            className="fixed z-[1200] min-w-[13.25rem] max-w-[17rem] rounded-2xl border border-slate-200/90 bg-white p-2.5 text-slate-800 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.14),0_4px_12px_-4px_rgba(15,23,42,0.06)]"
         >
             {/* Cầu nối vô hình phủ khoảng hở giữa thanh icon thu gọn và thẻ popover để chuột đi qua không bị ngắt */}
             <span aria-hidden="true" className="absolute inset-y-0 -left-5 w-5"/>
-            <p className="px-2.5 pb-1.5 pt-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">
+            <p className="px-2.5 pb-1.5 pt-0.5 text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-slate-500">
                 {flyout.label}
             </p>
             <ul className="m-0 max-h-[calc(100dvh-4rem)] list-none space-y-0.5 overflow-y-auto p-0">
@@ -231,7 +238,7 @@ export function CollapsedNavFlyoutPortal({
                         <li key={item.href}>
                             {showSubGroupHeader && (
                                 <p className={cn(
-                                    'px-2.5 pb-0.5 text-[10.5px] font-semibold tracking-[0.03em] text-slate-400',
+                                    'px-2.5 pb-0.5 text-[0.6562rem] font-semibold tracking-[0.03em] text-slate-400',
                                     idx > 0 ? 'mt-1.5 border-t border-slate-100 pt-1.5' : 'pt-0.5',
                                 )}>
                                     {item.subGroupLabel}
@@ -246,7 +253,7 @@ export function CollapsedNavFlyoutPortal({
                                     onNavigate?.();
                                 }}
                                 className={cn(
-                                    'group/flyout-item flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-1.5 text-[13.5px] leading-5 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
+                                    'group/flyout-item flex items-center justify-between gap-2.5 rounded-control px-2.5 py-1.5 text-[0.8438rem] leading-5 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ab2523]',
                                     item.active
                                         ? 'bg-[#ab2523]/10 font-semibold text-[#ab2523]'
                                         : 'font-normal text-slate-700 hover:bg-slate-100 hover:text-slate-900',

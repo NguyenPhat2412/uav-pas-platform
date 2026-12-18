@@ -1,8 +1,9 @@
 'use client';
 
-import React, {useState} from 'react';
-import {Lock, Send} from 'lucide-react';
-import {Badge, Button, Card, FormField, Input, Select, Switch} from '@/components/ui';
+import React, {useEffect, useState} from 'react';
+import {Check, Lock, Send} from 'lucide-react';
+import {Badge, Button, Input, Select, Switch, SystemTableRow, SystemTableTd} from '@/components/ui';
+import {cn} from '@/lib/utils';
 import {
     pickLocalizedModuleCopy,
     toUpdateModulePolicyPayload,
@@ -28,6 +29,12 @@ interface NotificationModuleRowCardProps {
     onTest: (moduleCode: NotificationModuleCode) => void;
 }
 
+const SEVERITY_SELECT_TONE: Record<NotificationSeverity, string> = {
+    CRITICAL: 'border-red-200 bg-red-50/70 text-red-700 font-semibold',
+    ACTION: 'border-amber-200 bg-amber-50/70 text-amber-800 font-medium',
+    INFO: 'border-slate-200 bg-white text-slate-700',
+};
+
 export function NotificationModuleRowCard({
     policy,
     canEdit,
@@ -40,6 +47,10 @@ export function NotificationModuleRowCard({
     const copy = pickLocalizedModuleCopy(policy, locale);
     const [cooldownDraft, setCooldownDraft] = useState(String(policy.cooldownSeconds ?? 0));
 
+    useEffect(() => {
+        setCooldownDraft(String(policy.cooldownSeconds ?? 0));
+    }, [policy.cooldownSeconds]);
+
     const applyPatch = (patch: Partial<UpdateNotificationModulePolicyInput>) => {
         onUpdate(policy.moduleCode, toUpdateModulePolicyPayload(policy, patch));
     };
@@ -48,157 +59,228 @@ export function NotificationModuleRowCard({
     const cooldownChanged =
         Number.isFinite(parsedCooldown) && parsedCooldown !== policy.cooldownSeconds;
 
-    const severityVariant =
-        policy.severity === 'CRITICAL'
-            ? 'error'
-            : policy.severity === 'ACTION'
-              ? 'primary'
-              : 'secondary';
+    const channelMutedClass = policy.enabled ? '' : 'opacity-45';
 
     return (
-        <Card variant="machined" className="p-4">
-            <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-badge bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
-                                {policy.moduleCode}
-                            </span>
-                            <h3 className="text-sm font-bold text-on-surface">{copy.name}</h3>
-                            <Badge variant={severityVariant} size="sm">
-                                {t(`notificationCenter.severity${policy.severity}`)}
-                            </Badge>
-                            {policy.mandatory && (
-                                <Badge variant="error" size="sm">
-                                    <Lock size={11} className="mr-1 inline"/>
-                                    {t('notificationCenter.mandatoryBadge')}
-                                </Badge>
-                            )}
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-muted">
-                            {copy.description}
-                        </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Switch
-                            checked={policy.enabled}
-                            disabled={!canEdit || busy}
-                            onCheckedChange={checked => applyPatch({enabled: checked})}
-                            label={t('notificationCenter.receiveModule')}
-                        />
-                        {canEdit && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={!policy.enabled || testing}
-                                leftIcon={<Send size={13}/>}
-                                onClick={() => onTest(policy.moduleCode)}
-                            >
-                                {t('notificationCenter.testPopupBtn')}
-                            </Button>
+        <SystemTableRow className={cn(!policy.enabled && 'bg-slate-50/50')}>
+            <SystemTableTd className="max-w-[16.875rem]">
+                <div className="flex items-center gap-1.5">
+                    <span
+                        className={cn(
+                            'truncate text-[0.8125rem] font-semibold text-on-surface',
+                            !policy.enabled && 'text-slate-400',
                         )}
-                    </div>
+                        title={copy.name}
+                    >
+                        {copy.name}
+                    </span>
+                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.625rem] font-medium text-slate-600">
+                        {policy.moduleCode}
+                    </span>
+                    {policy.mandatory && (
+                        <Badge variant="error" size="sm" className="shrink-0">
+                            <Lock size={10} className="mr-0.5 inline"/>
+                            {t('notificationCenter.mandatoryBadge')}
+                        </Badge>
+                    )}
                 </div>
+                {copy.description && (
+                    <p
+                        className="mt-0.5 mb-0 truncate text-xs text-slate-500"
+                        title={copy.description}
+                    >
+                        {copy.description}
+                    </p>
+                )}
+            </SystemTableTd>
 
-                <div className="grid gap-3 border-t border-border pt-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            <SystemTableTd align="center" className="px-2">
+                <div className="flex justify-center">
+                    <Switch
+                        checked={policy.enabled}
+                        disabled={!canEdit || busy}
+                        onCheckedChange={checked => applyPatch({enabled: checked})}
+                        aria-label={`${copy.name} — ${t('notificationCenter.receiveModule')}`}
+                        title={t('notificationCenter.receiveModule')}
+                    />
+                </div>
+            </SystemTableTd>
+
+            <SystemTableTd align="center" className={cn('border-l border-slate-100 px-1.5', channelMutedClass)}>
+                <div
+                    className="inline-flex items-center justify-center gap-1"
+                    title={
+                        policy.mandatory
+                            ? t('notificationCenter.lockedByMandatory')
+                            : t('notificationCenter.channelInApp')
+                    }
+                >
                     <Switch
                         checked={policy.inAppEnabled}
                         disabled={!canEdit || busy || !policy.enabled || policy.mandatory}
                         onCheckedChange={checked => applyPatch({inAppEnabled: checked})}
-                        label={t('notificationCenter.channelInApp')}
+                        aria-label={`${copy.name} — ${t('notificationCenter.channelInApp')}`}
+                        title={
+                            policy.mandatory
+                                ? t('notificationCenter.lockedByMandatory')
+                                : t('notificationCenter.channelInApp')
+                        }
                     />
+                    {policy.mandatory && (
+                        <Lock size={11} className="shrink-0 text-red-400" aria-hidden="true"/>
+                    )}
+                </div>
+            </SystemTableTd>
+
+            <SystemTableTd align="center" className={cn('px-1.5', channelMutedClass)}>
+                <div
+                    className="inline-flex items-center justify-center gap-1"
+                    title={
+                        policy.mandatory
+                            ? t('notificationCenter.lockedByMandatory')
+                            : t('notificationCenter.channelScreenPopup')
+                    }
+                >
                     <Switch
                         checked={policy.screenPopupEnabled}
                         disabled={!canEdit || busy || !policy.enabled || policy.mandatory}
                         onCheckedChange={checked => applyPatch({screenPopupEnabled: checked})}
-                        label={t('notificationCenter.channelScreenPopup')}
+                        aria-label={`${copy.name} — ${t('notificationCenter.channelScreenPopup')}`}
+                        title={
+                            policy.mandatory
+                                ? t('notificationCenter.lockedByMandatory')
+                                : t('notificationCenter.channelScreenPopup')
+                        }
                     />
+                    {policy.mandatory && (
+                        <Lock size={11} className="shrink-0 text-red-400" aria-hidden="true"/>
+                    )}
+                </div>
+            </SystemTableTd>
+
+            <SystemTableTd align="center" className={cn('px-1.5', channelMutedClass)}>
+                <div className="flex justify-center">
                     <Switch
                         checked={policy.desktopOsEnabled}
                         disabled={!canEdit || busy || !policy.enabled}
                         onCheckedChange={checked => applyPatch({desktopOsEnabled: checked})}
-                        label={t('notificationCenter.channelDesktopOs')}
+                        aria-label={`${copy.name} — ${t('notificationCenter.channelDesktopOs')}`}
+                        title={t('notificationCenter.channelDesktopOs')}
                     />
+                </div>
+            </SystemTableTd>
+
+            <SystemTableTd align="center" className={cn('px-1.5', channelMutedClass)}>
+                <div className="flex justify-center">
                     <Switch
                         checked={policy.mobilePushEnabled}
                         disabled={!canEdit || busy || !policy.enabled}
                         onCheckedChange={checked => applyPatch({mobilePushEnabled: checked})}
-                        label={t('notificationCenter.channelMobilePush')}
+                        aria-label={`${copy.name} — ${t('notificationCenter.channelMobilePush')}`}
+                        title={t('notificationCenter.channelMobilePush')}
                     />
+                </div>
+            </SystemTableTd>
+
+            <SystemTableTd align="center" className={cn('border-r border-slate-100 px-1.5', channelMutedClass)}>
+                <div className="flex justify-center">
                     <Switch
                         checked={policy.emailEnabled}
                         disabled={!canEdit || busy || !policy.enabled}
                         onCheckedChange={checked => applyPatch({emailEnabled: checked})}
-                        label={t('notificationCenter.channelEmail')}
+                        aria-label={`${copy.name} — ${t('notificationCenter.channelEmail')}`}
+                        title={t('notificationCenter.channelEmail')}
                     />
                 </div>
+            </SystemTableTd>
 
-                <div className="grid items-end gap-3 border-t border-border pt-3.5 sm:grid-cols-3">
-                    <FormField
-                        id={`severity-${policy.moduleCode}`}
-                        label={t('notificationCenter.severityLabel')}
-                        required
-                    >
-                        <Select
-                            id={`severity-${policy.moduleCode}`}
-                            value={policy.severity}
-                            disabled={!canEdit || busy}
-                            onChange={e =>
-                                applyPatch({severity: e.target.value as NotificationSeverity})
-                            }
-                            className="h-9 text-[13px]"
-                        >
-                            {notificationSeverities.map(sev => (
-                                <option key={sev} value={sev}>
-                                    {t(`notificationCenter.severity${sev}`)} ({sev})
-                                </option>
-                            ))}
-                        </Select>
-                    </FormField>
+            <SystemTableTd className={cn(channelMutedClass)}>
+                <Select
+                    id={`severity-${policy.moduleCode}`}
+                    aria-label={t('notificationCenter.severityLabel')}
+                    value={policy.severity}
+                    disabled={!canEdit || busy}
+                    onChange={e =>
+                        applyPatch({severity: e.target.value as NotificationSeverity})
+                    }
+                    className={cn('h-8 text-xs', SEVERITY_SELECT_TONE[policy.severity])}
+                >
+                    {notificationSeverities.map(sev => (
+                        <option key={sev} value={sev}>
+                            {t(`notificationCenter.severity${sev}`)}
+                        </option>
+                    ))}
+                </Select>
+            </SystemTableTd>
 
-                    <div className="flex items-end gap-2">
-                        <FormField
+            <SystemTableTd className={cn('px-2.5', channelMutedClass)}>
+                <div className="flex items-center gap-1">
+                    <div className="relative w-20">
+                        <Input
                             id={`cooldown-${policy.moduleCode}`}
-                            label={t('notificationCenter.cooldownLabel')}
-                            optional
-                            className="flex-1"
-                        >
-                            <Input
-                                id={`cooldown-${policy.moduleCode}`}
-                                type="number"
-                                min={0}
-                                max={86400}
-                                value={cooldownDraft}
-                                disabled={!canEdit || busy}
-                                onChange={e => setCooldownDraft(e.target.value)}
-                                className="h-9 font-mono text-[13px] tabular-nums"
-                            />
-                        </FormField>
-                        {canEdit && cooldownChanged && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="primary"
-                                disabled={busy}
-                                onClick={() => applyPatch({cooldownSeconds: parsedCooldown})}
-                            >
-                                {t('notificationCenter.saveCooldown')}
-                            </Button>
-                        )}
-                    </div>
-
-                    <div className="flex items-center justify-start sm:justify-end">
-                        <Switch
-                            checked={policy.mandatory}
+                            aria-label={t('notificationCenter.cooldownLabel')}
+                            type="number"
+                            min={0}
+                            max={86400}
+                            value={cooldownDraft}
                             disabled={!canEdit || busy}
-                            onCheckedChange={checked => applyPatch({mandatory: checked})}
-                            label={t('notificationCenter.mandatoryToggle')}
+                            onChange={e => setCooldownDraft(e.target.value)}
+                            onKeyDown={e => {
+                                if (e.key === 'Enter' && canEdit && cooldownChanged && !busy) {
+                                    applyPatch({cooldownSeconds: parsedCooldown});
+                                }
+                            }}
+                            className="h-8 w-full pr-6 font-mono text-xs tabular-nums"
                         />
+                        <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[0.6875rem] font-medium text-slate-400">
+                            s
+                        </span>
                     </div>
+                    {canEdit && cooldownChanged && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="primary"
+                            disabled={busy}
+                            aria-label={t('notificationCenter.saveCooldown')}
+                            title={t('notificationCenter.saveCooldown')}
+                            onClick={() => applyPatch({cooldownSeconds: parsedCooldown})}
+                            className="h-8 w-8 shrink-0 px-0"
+                        >
+                            <Check size={14} aria-hidden="true"/>
+                        </Button>
+                    )}
                 </div>
-            </div>
-        </Card>
+            </SystemTableTd>
+
+            <SystemTableTd align="center" className="px-2">
+                <div className="flex justify-center">
+                    <Switch
+                        checked={policy.mandatory}
+                        disabled={!canEdit || busy}
+                        onCheckedChange={checked => applyPatch({mandatory: checked})}
+                        aria-label={`${copy.name} — ${t('notificationCenter.mandatoryToggle')}`}
+                        title={t('notificationCenter.mandatoryToggle')}
+                    />
+                </div>
+            </SystemTableTd>
+
+            <SystemTableTd align="center">
+                {canEdit && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={!policy.enabled || testing}
+                        aria-label={t('notificationCenter.testPopupBtn')}
+                        title={t('notificationCenter.testPopupBtn')}
+                        onClick={() => onTest(policy.moduleCode)}
+                        className="h-8 w-8 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
+                    >
+                        <Send size={13} aria-hidden="true"/>
+                    </Button>
+                )}
+            </SystemTableTd>
+        </SystemTableRow>
     );
 }

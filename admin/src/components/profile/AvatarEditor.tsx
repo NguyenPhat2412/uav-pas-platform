@@ -11,7 +11,7 @@ import {useAvatarMutations} from '@/hooks/useProfile';
 import type {AvatarUploadStatus as Status} from '@/types/profile.types';
 
 /** Upload, replace or remove the signed-in officer/admin's avatar using standard UI primitives. */
-export function AvatarEditor({name}: { name: string }) {
+export function AvatarEditor({name, variant = 'card'}: { name: string; variant?: 'card' | 'facebook' }) {
     const {user, refreshUser} = useAuth();
     const {t} = useI18n();
     const input = useRef<HTMLInputElement>(null);
@@ -45,11 +45,68 @@ export function AvatarEditor({name}: { name: string }) {
         void run('upload', () => avatar.upload.mutateAsync(file), 'avatar.saved');
     };
 
+    const uploadLabel = busy === 'upload' ? t('avatar.uploading') : user?.avatarUrl ? t('avatar.change') : t('avatar.upload');
+    const removeLabel = busy === 'remove' ? t('avatar.removing') : t('avatar.remove');
+
+    if (variant === 'facebook') {
+        return (
+            <div className="flex flex-col items-start gap-2">
+                <div className="relative inline-block">
+                    <Avatar
+                        name={name}
+                        avatarUrl={user?.avatarUrl}
+                        size={116}
+                        className="border-4 border-white bg-slate-900 text-3xl shadow-md"
+                    />
+                    <input
+                        ref={input}
+                        type="file"
+                        accept={AVATAR_TYPES.join(',')}
+                        className="sr-only"
+                        id="officer-avatar-file"
+                        onChange={event => choose(event.target.files?.[0])}
+                        disabled={busy !== null}
+                    />
+                    <button
+                        type="button"
+                        aria-label={uploadLabel}
+                        title={uploadLabel}
+                        onClick={() => input.current?.click()}
+                        disabled={busy !== null}
+                        className="absolute right-1 bottom-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-slate-100 text-slate-800 ring-2 ring-white shadow-sm transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        <Camera size={16} aria-hidden="true"/>
+                    </button>
+                    {user?.avatarUrl && (
+                        <button
+                            type="button"
+                            aria-label={removeLabel}
+                            title={removeLabel}
+                            disabled={busy !== null}
+                            onClick={() => void run('remove', () => avatar.remove.mutateAsync(), 'avatar.removed')}
+                            className="absolute top-1 right-1 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-white/95 text-slate-600 ring-2 ring-white shadow-sm transition-colors hover:bg-red-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            <Trash2 size={13} aria-hidden="true"/>
+                        </button>
+                    )}
+                </div>
+                {status && (
+                    <p
+                        role={status.kind === 'error' ? 'alert' : 'status'}
+                        className={`m-0 text-xs font-semibold ${status.kind === 'error' ? 'text-danger' : 'text-slate-700'}`}
+                    >
+                        {t(status.key)}
+                    </p>
+                )}
+            </div>
+        );
+    }
+
     return (
         <Card className="rounded-none bg-white" aria-labelledby="avatar-editor-title">
             <CardHeader className="flex-row items-center gap-2 space-y-0">
                 <ImagePlus size={17} className="text-primary" aria-hidden="true"/>
-                <CardTitle id="avatar-editor-title" className="text-[15px] font-bold text-slate-900">
+                <CardTitle id="avatar-editor-title" className="text-[0.9375rem] font-bold text-slate-900">
                     {t('avatar.title')}
                 </CardTitle>
             </CardHeader>

@@ -1,7 +1,7 @@
 'use client';
 
 import {useMemo, useState} from 'react';
-import {BarChart3, Grid2x2, MapPin, TrendingUp} from 'lucide-react';
+import {BarChart3, Grid2x2, TrendingUp} from 'lucide-react';
 import {
     Badge,
     Button,
@@ -9,7 +9,6 @@ import {
     CardContent,
     CardHeader,
     CardTitle,
-    KpiCard,
 } from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {
@@ -42,63 +41,61 @@ export function AdminAnalytics() {
     if (!can('DASHBOARD_VIEW')) return null;
 
     return (
-        <section className="space-y-5">
-            <Card className="flex flex-wrap items-center justify-between gap-3 border-rose-200 bg-white px-4 py-3">
+        <section className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                        variant="primary"
-                        icon={<MapPin size={12} aria-hidden="true" />}
-                        className="bg-primary text-white"
-                    >
-                        Bản đồ & Thống kê Điều hành
-                    </Badge>
+                    <h2 className="m-0 mr-1 text-base font-bold tracking-tight text-foreground">
+                        Bản đồ &amp; Thống kê Điều hành
+                    </h2>
                     <a
                         href="#admin-mission-map"
-                        className="rounded-control border border-rose-200 bg-uav-red-light px-2.5 py-1 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
+                        className="rounded-control bg-slate-900/[0.04] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-slate-900/[0.08]"
                     >
                         Bản đồ Nhiệm vụ ({query.data?.missionLocations.length ?? 0})
                     </a>
                     <a
                         href="#admin-daily-trend"
-                        className="rounded-control border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-uav-red-light"
+                        className="rounded-control bg-slate-900/[0.04] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-slate-900/[0.08]"
                     >
                         Biểu đồ Xu hướng
                     </a>
                     <a
                         href="#admin-revenue-quota"
-                        className="rounded-control border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-uav-red-light"
+                        className="rounded-control bg-slate-900/[0.04] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-slate-900/[0.08]"
                     >
-                        Doanh thu & Quota ({query.data?.quotaWarnings.length ?? 0})
+                        Doanh thu &amp; Quota ({query.data?.quotaWarnings.length ?? 0})
                     </a>
                     {can('USER_MANAGE') && (
                         <a
                             href="#admin-payments"
-                            className="rounded-control border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-uav-red-light"
+                            className="rounded-control bg-slate-900/[0.04] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-slate-900/[0.08]"
                         >
                             {t('adminCommerce.payments.anchor')}
                         </a>
                     )}
                 </div>
                 <div
-                    className="inline-flex gap-1 rounded-panel border border-rose-200 bg-rose-50/60 p-1"
+                    className="inline-flex items-center gap-0.5 rounded-control bg-slate-900/[0.05] p-0.5"
                     role="group"
                     aria-label={t('admin.analytics.range')}
                 >
                     {ranges.map(range => (
-                        <Button
+                        <button
                             key={range}
                             type="button"
-                            size="sm"
-                            variant={days === range ? 'primary' : 'ghost'}
                             aria-pressed={days === range}
-                            className="h-7 px-3 text-xs"
                             onClick={() => setDays(range)}
+                            className={`h-7 cursor-pointer rounded-[0.375rem] px-3 text-xs font-semibold transition-colors ${
+                                days === range
+                                    ? 'bg-card text-foreground shadow-2xs'
+                                    : 'text-muted hover:text-foreground'
+                            }`}
                         >
                             {t('admin.analytics.days', {count: range})}
-                        </Button>
+                        </button>
                     ))}
                 </div>
-            </Card>
+            </div>
             <QueryState query={query}>
                 {query.data && <AnalyticsBody data={query.data} money={money} />}
             </QueryState>
@@ -114,7 +111,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
     const vs = t('admin.analytics.vsPrevious');
     const shortDate = (iso: string) => `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}`;
     const missionsVisible = can('MISSION_VIEW_ALL');
-    const billingVisible = can('USER_PERMISSION_MANAGE');
+    const billingVisible = can('USER_MANAGE');
     const webhooksVisible = can('USER_MANAGE');
 
     const totalDailyCompleted = data.daily.reduce((sum, d) => sum + d.completed, 0);
@@ -165,33 +162,37 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
     return (
         <>
             {kpis.length > 0 && (
-                <Card className="border-rose-200 bg-white">
-                    <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] divide-x divide-y divide-rose-200">
-                        {kpis.map(kpi => (
-                            <div key={kpi.key} className="flex flex-col justify-between bg-white">
-                                <KpiCard
-                                    label={t(`admin.analytics.kpi.${kpi.key}`)}
-                                    value={kpi.value}
-                                    tone="red"
-                                />
-                                <div className="-mt-2 px-4 pb-3.5">{kpi.delta}</div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    {kpis.map(kpi => (
+                        <article
+                            key={kpi.key}
+                            className="flex flex-col justify-between gap-2 rounded-panel border border-border bg-card p-4"
+                        >
+                            <div>
+                                <span className="block text-xs font-medium text-muted">
+                                    {t(`admin.analytics.kpi.${kpi.key}`)}
+                                </span>
+                                <strong className="mt-1 block text-[1.375rem] font-semibold leading-tight tracking-tight text-foreground tabular-nums">
+                                    {kpi.value}
+                                </strong>
                             </div>
-                        ))}
-                    </div>
-                </Card>
+                            <div className="text-xs">{kpi.delta}</div>
+                        </article>
+                    ))}
+                </div>
             )}
 
-            <div className="grid grid-cols-1 gap-px border border-rose-200 bg-rose-200 [&>*]:border-0 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-full">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-full">
                 {missionsVisible && <AdminAnalyticsMapSection locations={data.missionLocations} />}
 
                 {missionsVisible && (
-                    <Card id="admin-daily-trend" className="col-span-full min-w-0 rounded-none border-0 bg-white">
-                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0 border-b border-rose-200 px-4 py-3.5">
-                            <div className="flex flex-wrap items-center gap-3">
-                                <CardTitle className="text-[15px] font-bold tracking-tight text-primary">
+                    <Card id="admin-daily-trend" className="col-span-full min-w-0 rounded-panel border border-border bg-card">
+                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
                                     {t('admin.analytics.dailyTitle')}
                                 </CardTitle>
-                                <Badge variant="primary" size="sm" className="tabular-nums">
+                                <Badge variant="default" size="sm" className="tabular-nums">
                                     {shortDate(data.from)} – {shortDate(data.to)}
                                 </Badge>
                             </div>
@@ -203,7 +204,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
                                     ]}
                                 />
                                 <div
-                                    className="inline-flex items-center gap-1 rounded-control border border-rose-200 bg-rose-50/80 p-0.5"
+                                    className="inline-flex items-center gap-0.5 rounded-control bg-slate-900/[0.05] p-0.5"
                                     role="group"
                                     aria-label={t('admin.analytics.viewMode')}
                                 >
@@ -222,7 +223,7 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
                                             aria-pressed={dailyMode === id}
                                             onClick={() => setDailyMode(id)}
                                             leftIcon={<Icon size={13} aria-hidden="true" />}
-                                            className="h-7 px-2.5 py-1 text-[11.5px]"
+                                            className="h-7 px-2.5 py-1 text-[0.7188rem]"
                                         >
                                             {label}
                                         </Button>
@@ -231,35 +232,35 @@ function AnalyticsBody({data, money}: {data: Analytics; money: Intl.NumberFormat
                             </div>
                         </CardHeader>
 
-                        <div className="grid grid-cols-2 divide-x divide-y divide-rose-200/80 border-b border-rose-200/80 bg-rose-50/40 sm:grid-cols-4 sm:divide-y-0">
-                            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-                                <span className="text-xs font-medium text-primary/75">{t('admin.analytics.completed')}</span>
-                                <strong className="text-sm font-bold tabular-nums text-primary">{formatNumber(totalDailyCompleted)}</strong>
+                        <div className="grid grid-cols-2 divide-x divide-y divide-border/70 border-b border-border/70 bg-slate-50/50 sm:grid-cols-4 sm:divide-y-0">
+                            <div className="flex items-center justify-between gap-2 px-5 py-2.5">
+                                <span className="text-xs font-medium text-muted">{t('admin.analytics.completed')}</span>
+                                <strong className="text-sm font-semibold tabular-nums text-foreground">{formatNumber(totalDailyCompleted)}</strong>
                             </div>
-                            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-                                <span className="text-xs font-medium text-primary/75">{t('admin.analytics.failed')}</span>
-                                <Badge variant="primary" size="sm" className="bg-primary text-white tabular-nums">
+                            <div className="flex items-center justify-between gap-2 px-5 py-2.5">
+                                <span className="text-xs font-medium text-muted">{t('admin.analytics.failed')}</span>
+                                <strong className="text-sm font-semibold tabular-nums text-primary">
                                     {formatNumber(totalDailyFailed)}
-                                </Badge>
+                                </strong>
                             </div>
-                            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-                                <span className="text-xs font-medium text-primary/75">{t('admin.analytics.dailyAvg')}</span>
-                                <strong className="text-sm font-bold tabular-nums text-primary">
+                            <div className="flex items-center justify-between gap-2 px-5 py-2.5">
+                                <span className="text-xs font-medium text-muted">{t('admin.analytics.dailyAvg')}</span>
+                                <strong className="text-sm font-semibold tabular-nums text-foreground">
                                     {formatNumber(avgDaily)}{' '}
-                                    <small className="font-normal text-primary/65">
+                                    <small className="font-normal text-muted">
                                         ({activeDaysCount}/{data.daily.length}d)
                                     </small>
                                 </strong>
                             </div>
-                            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-                                <span className="text-xs font-medium text-primary/75">{t('admin.analytics.peakDay')}</span>
-                                <strong className="text-sm font-bold tabular-nums text-primary">
+                            <div className="flex items-center justify-between gap-2 px-5 py-2.5">
+                                <span className="text-xs font-medium text-muted">{t('admin.analytics.peakDay')}</span>
+                                <strong className="text-sm font-semibold tabular-nums text-foreground">
                                     {peakEntry ? `${formatNumber(peakEntry.total)} (${peakEntry.date})` : '—'}
                                 </strong>
                             </div>
                         </div>
 
-                        <CardContent className="p-6">
+                        <CardContent className="p-5">
                             <TrendChart
                                 mode={dailyMode}
                                 labels={data.daily.map(d => shortDate(d.date))}

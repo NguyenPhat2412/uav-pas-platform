@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import {AlertCircle, AlertTriangle, CheckCircle2, Info, X} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import type {ToastItem, ToastOptions, ToastType, ToastViewportProps} from '@/types/ui';
@@ -9,9 +9,24 @@ import type {ToastItem, ToastOptions, ToastType, ToastViewportProps} from '@/typ
 export type {ToastItem, ToastOptions, ToastType, ToastViewportProps};
 
 export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewportProps) {
+    const hostRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const el = hostRef.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
+        if (!el || typeof el.showPopover !== 'function') return;
+        if (!el.hasAttribute('popover')) el.setAttribute('popover', 'manual');
+        try {
+            if (toasts.length > 0) el.showPopover();
+            else el.hidePopover?.();
+        } catch {
+            // Ignore when popover is already in the target state.
+        }
+    }, [toasts.length]);
+
     return (
         <div
-            className="pointer-events-none fixed top-4 right-4 left-4 z-[999999] flex w-auto max-w-[calc(100vw-2rem)] flex-col gap-3 sm:top-5 sm:right-5 sm:left-auto sm:w-96 sm:max-w-md"
+            ref={hostRef}
+            className="pointer-events-none fixed inset-auto top-4 right-4 left-4 z-[999999] m-0 flex w-auto max-w-[calc(100vw-2rem)] flex-col gap-3 border-0 bg-transparent p-0 sm:top-5 sm:right-5 sm:left-auto sm:w-96 sm:max-w-md"
             aria-live="polite"
             aria-atomic="true"
         >
@@ -65,7 +80,7 @@ export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewp
                                 </h4>
                                 <span
                                     className={cn(
-                                        'shrink-0 rounded-badge px-1.5 py-0.5 text-[10px] font-semibold tracking-wider whitespace-nowrap uppercase',
+                                        'shrink-0 rounded-badge px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-wider whitespace-nowrap uppercase',
                                         item.type === 'success' && 'bg-uav-blue-light text-uav-blue border border-blue-200',
                                         item.type === 'error' && 'bg-red-50 text-red-700 border border-red-200',
                                         item.type === 'warning' && 'bg-amber-50 text-amber-700 border border-amber-200',

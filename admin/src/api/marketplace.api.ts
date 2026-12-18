@@ -8,7 +8,9 @@ import type {
     AdminMarketplaceOrderPage,
     AdminMarketplaceStats,
     AdminOrderFilter,
+    AdminPayoutCreateInput,
     AdminPayoutPage,
+    AdminPayoutSummary,
     AdminProjectFilter,
     AdminProjectSubscriptionPage,
     AdminProviderPage,
@@ -46,6 +48,8 @@ export const adminMarketplaceApi = {
         payload: { status: 'PENDING' | 'APPROVED' | 'REJECTED'; reviewerNote?: string },
     ) =>
         apiClient.patch(API_ROUTES.adminMarketplace.moderateProviderDocument(providerId, docId), payload),
+    providerDocumentFile: (providerId: number, docId: number, signal?: AbortSignal) =>
+        apiClient.getBlob(API_ROUTES.adminMarketplace.providerDocumentFile(providerId, docId), {signal}),
 
     listListings: (
         params: { status?: ListingModerationStatus | ''; keyword?: string; page?: number; size?: number },
@@ -97,6 +101,10 @@ export const adminMarketplaceApi = {
         qs.set('size', String(params.size ?? 20));
         return apiClient.get<AdminPayoutPage>(`${API_ROUTES.adminMarketplace.payouts}?${qs.toString()}`, {signal});
     },
+    getPayoutSummary: (signal?: AbortSignal) =>
+        apiClient.get<AdminPayoutSummary>(API_ROUTES.adminMarketplace.payoutsSummary, {signal}),
+    createPayout: (payload: AdminPayoutCreateInput) =>
+        apiClient.post<AdminProviderPayout>(API_ROUTES.adminMarketplace.payouts, payload),
     processPayout: (id: number, payload: PayoutProcessInput) =>
         apiClient.post<AdminProviderPayout>(API_ROUTES.adminMarketplace.processPayout(id), payload),
 

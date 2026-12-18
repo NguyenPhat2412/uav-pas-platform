@@ -1,8 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import {AlertTriangle, ArrowRight, Wallet} from 'lucide-react';
-import {Badge, Card, CardContent, CardHeader, CardTitle, KpiCard} from '@/components/ui';
+import {AlertTriangle, ArrowRight} from 'lucide-react';
+import {
+    Badge,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {BarList, ColumnChart, Delta, Legend, SegmentBar, seriesColors} from '@/components/dashboard/analytics/AdminCharts';
 import {useAdminPaymentStatistics} from '@/hooks/useAdminDashboard';
@@ -34,7 +46,7 @@ export function AdminPaymentStatistics({days, money}: {days: number; money: Intl
     const query = useAdminPaymentStatistics(from, to);
     if (!can('USER_MANAGE')) return null;
     return (
-        <section id="admin-payments" className="space-y-px">
+        <section id="admin-payments" className="flex flex-col gap-4">
             <QueryState query={query}>
                 {query.data && <PaymentBody data={query.data} money={money} />}
             </QueryState>
@@ -77,43 +89,51 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
 
     return (
         <>
-            <Card className="flex flex-wrap items-center justify-between gap-3 border-rose-200 bg-white px-4 py-3">
-                <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="primary" icon={<Wallet size={12} aria-hidden="true" />} className="bg-primary text-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="m-0 text-base font-bold tracking-tight text-foreground">
                         {t(`${P}.title`)}
-                    </Badge>
-                    <Badge variant="primary" size="sm" className="tabular-nums">
+                    </h2>
+                    <Badge variant="default" size="sm" className="tabular-nums">
                         {t(`${P}.range`, {from: short(data.from), to: short(data.to)})}
                     </Badge>
                 </div>
                 <Link
                     href="/admin/billing/transactions"
-                    className="inline-flex items-center gap-1 rounded-control border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-uav-red-light"
+                    className="inline-flex items-center gap-1 rounded-control bg-slate-900/[0.04] px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-slate-900/[0.08]"
                 >
                     {t(`${P}.review.open`)}
                     <ArrowRight size={12} aria-hidden="true" />
                 </Link>
-            </Card>
+            </div>
 
-            <Card className="border-rose-200 bg-white">
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] divide-x divide-y divide-rose-200">
-                    {kpis.map(kpi => (
-                        <div key={kpi.key} className="flex flex-col justify-between bg-white">
-                            <KpiCard label={t(`${P}.kpi.${kpi.key}`)} value={kpi.value} tone="red" />
-                            <div className="-mt-2 px-4 pb-3.5 text-xs text-primary/70">
-                                {kpi.delta ?? (
-                                    <span className={kpi.alert ? 'inline-flex items-center gap-1 font-semibold text-primary' : undefined}>
-                                        {kpi.alert && <AlertTriangle size={12} aria-hidden="true" />}
-                                        {kpi.sub}
-                                    </span>
-                                )}
-                            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {kpis.map(kpi => (
+                    <article
+                        key={kpi.key}
+                        className="flex flex-col justify-between gap-2 rounded-panel border border-border bg-card p-4"
+                    >
+                        <div>
+                            <span className="block text-xs font-medium text-muted">
+                                {t(`${P}.kpi.${kpi.key}`)}
+                            </span>
+                            <strong className="mt-1 block text-[1.375rem] font-semibold leading-tight tracking-tight text-foreground tabular-nums">
+                                {kpi.value}
+                            </strong>
                         </div>
-                    ))}
-                </div>
-            </Card>
+                        <div className="text-xs text-muted">
+                            {kpi.delta ?? (
+                                <span className={kpi.alert ? 'inline-flex items-center gap-1 font-semibold text-primary' : undefined}>
+                                    {kpi.alert && <AlertTriangle size={12} aria-hidden="true" />}
+                                    {kpi.sub}
+                                </span>
+                            )}
+                        </div>
+                    </article>
+                ))}
+            </div>
 
-            <div className="grid grid-cols-1 gap-px border border-rose-200 bg-rose-200 [&>*]:border-0 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 <Panel title={t(`${P}.trendTitle`)} wide
                        aside={<Legend items={[
                            {label: t(`${P}.issuedSeries`), color: seriesColors.orange},
@@ -162,7 +182,7 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
                     {review.pendingCount === 0 && review.refundedCount === 0 ? (
                         <p className="text-sm text-primary/70">{t(`${P}.noReview`)}</p>
                     ) : (
-                        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[13px]">
+                        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[0.8125rem]">
                             <Stat term={t(`${P}.review.pending`)} value={`${review.pendingCount} · ${vnd(review.pendingAmount)}`} strong />
                             <Stat term={t(`${P}.review.refunded`)} value={`${review.refundedCount} · ${vnd(review.refundedAmount)}`} />
                             <Stat term={t(`${P}.review.mismatch`)} value={String(review.mismatchCount)} />
@@ -172,62 +192,61 @@ function PaymentBody({data, money}: {data: PaymentStatistics; money: Intl.Number
                 </Panel>
 
                 <Panel title={t(`${P}.topTitle`)} wide>
-                    {data.topCustomers.length === 0 ? (
-                        <p className="text-sm text-primary/70">{t(`${P}.empty`)}</p>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full min-w-[420px] text-left text-[13px]">
-                                <thead className="text-xs text-primary/70">
-                                    <tr className="border-b border-rose-200">
-                                        <th className="py-2 font-semibold">{t(`${P}.col.customer`)}</th>
-                                        <th className="py-2 text-right font-semibold">{t(`${P}.col.count`)}</th>
-                                        <th className="py-2 text-right font-semibold">{t(`${P}.col.paid`)}</th>
-                                        <th className="py-2 text-right font-semibold">{t(`${P}.col.outstanding`)}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {data.topCustomers.map(c => (
-                                        <tr key={c.userId} className="border-b border-dashed border-rose-100 last:border-0">
-                                            <td className="py-2 text-primary">{c.name}</td>
-                                            <td className="py-2 text-right tabular-nums text-primary/80">{c.paidCount}</td>
-                                            <td className="py-2 text-right font-semibold tabular-nums text-primary">{vnd(c.paid)}</td>
-                                            <td className="py-2 text-right tabular-nums text-primary/80">{c.outstanding > 0 ? vnd(c.outstanding) : '—'}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                    <SystemTable
+                        minWidthClass="min-w-[26.25rem]"
+                        maxHeightClass="max-h-[22.5rem]"
+                        isEmpty={data.topCustomers.length === 0}
+                        empty={<p className="text-sm text-primary/70">{t(`${P}.empty`)}</p>}
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>{t(`${P}.col.customer`)}</SystemTableTh>
+                                <SystemTableTh align="right">{t(`${P}.col.count`)}</SystemTableTh>
+                                <SystemTableTh align="right">{t(`${P}.col.paid`)}</SystemTableTh>
+                                <SystemTableTh align="right">{t(`${P}.col.outstanding`)}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {data.topCustomers.map(c => (
+                                <SystemTableRow key={c.userId}>
+                                    <SystemTableTd className="font-medium text-foreground">{c.name}</SystemTableTd>
+                                    <SystemTableTd align="right" className="tabular-nums text-muted">{c.paidCount}</SystemTableTd>
+                                    <SystemTableTd align="right" className="font-semibold tabular-nums text-foreground">{vnd(c.paid)}</SystemTableTd>
+                                    <SystemTableTd align="right" className="tabular-nums text-muted">{c.outstanding > 0 ? vnd(c.outstanding) : '—'}</SystemTableTd>
+                                </SystemTableRow>
+                            ))}
+                        </SystemTableBody>
+                    </SystemTable>
                 </Panel>
             </div>
-            <p className="px-1 pt-2 text-xs leading-relaxed text-primary/60">{t(`${P}.definitions`)}</p>
+            <p className="m-0 px-1 text-xs leading-relaxed text-muted">{t(`${P}.definitions`)}</p>
         </>
     );
 }
 
 function Panel({title, aside, wide, children}: {title: string; aside?: React.ReactNode; wide?: boolean; children: React.ReactNode}) {
     return (
-        <Card className={`min-w-0 rounded-none border-0 bg-white${wide ? ' col-span-full' : ''}`}>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-rose-200 px-4 py-3.5">
-                <CardTitle className="text-[15px] font-bold tracking-tight text-primary">{title}</CardTitle>
+        <Card className={`min-w-0 rounded-panel border border-border bg-card${wide ? ' col-span-full' : ''}`}>
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+                <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-foreground">{title}</CardTitle>
                 {aside}
             </CardHeader>
-            <CardContent className="p-6">{children}</CardContent>
+            <CardContent className="p-5">{children}</CardContent>
         </Card>
     );
 }
 
 function Bars({items, format}: {items: {label: string; value: number}[]; format: (value: number) => string}) {
     const {t} = useI18n();
-    if (items.every(i => i.value === 0)) return <p className="text-sm text-primary/70">{t(`${P}.empty`)}</p>;
+    if (items.every(i => i.value === 0)) return <p className="m-0 text-sm text-muted">{t(`${P}.empty`)}</p>;
     return <BarList items={items} format={format} />;
 }
 
 function Stat({term, value, strong}: {term: string; value: string; strong?: boolean}) {
     return (
         <div>
-            <dt className="text-xs text-primary/70">{term}</dt>
-            <dd className={`m-0 tabular-nums text-primary ${strong ? 'font-bold' : 'font-medium'}`}>{value}</dd>
+            <dt className="text-xs text-muted">{term}</dt>
+            <dd className={`m-0 tabular-nums text-foreground ${strong ? 'font-bold' : 'font-medium'}`}>{value}</dd>
         </div>
     );
 }

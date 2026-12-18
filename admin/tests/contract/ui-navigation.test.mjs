@@ -9,7 +9,7 @@ test('centralized sidebar-routes config separates Admin access-control sub-pages
         '/admin/access-control/role-templates',
         '/admin/access-control/role-matrix',
         '/admin/access-control/permissions',
-        '/operations/sar-cockpit',
+        '/operations/provider/listings',
         '/operations/dispatch/missions',
         '/operations/assigned-missions',
         '/customer/dashboard',
