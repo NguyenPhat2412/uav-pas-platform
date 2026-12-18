@@ -177,6 +177,7 @@ describe('Provider studio branch coverage', () => {
         });
         fireEvent.click(screen.getByRole('button', {name: /chọn ảnh bìa/i}));
         await waitFor(() => expect(h.mutations.uploadListingCover.mutateAsync).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(screen.getByRole('button', {name: /đổi ảnh bìa/i})).toBeTruthy());
         fireEvent.click(screen.getByRole('button', {name: /lưu nháp/i}));
         expect(h.mutations.createListing.mutate).toHaveBeenLastCalledWith(
             expect.objectContaining({submitForReview: false, coverImageUrl: '/api/v1/public/marketplace/covers/77', onSiteSlaHours: 24}),
