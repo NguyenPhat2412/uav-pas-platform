@@ -123,6 +123,59 @@ describe('Marketplace Components Suite (Listings, Orders, Payouts, Projects, Dis
                     size: 20, totalElements: 1, totalPages: 1,
                 });
             }
+            if (path.includes('/payouts/summary') && method === 'GET') {
+                return json({
+                    totalAvailableVnd: 5_400_000,
+                    totalEscrowHeldVnd: 2_100_000,
+                    totalPendingPayoutVnd: 1_800_000,
+                    totalWithdrawnVnd: 12_000_000,
+                    wallets: [
+                        {
+                            providerId: 5,
+                            providerDisplayName: 'Mekong Drones',
+                            verificationStatus: 'VERIFIED',
+                            escrowHeldVnd: 2_100_000,
+                            availableBalanceVnd: 5_400_000,
+                            pendingPayoutVnd: 1_800_000,
+                            totalEarnedVnd: 19_200_000,
+                            totalWithdrawnVnd: 12_000_000,
+                            bankName: 'Vietcombank',
+                            bankAccountNumber: '0123456789',
+                            bankAccountHolder: 'MEKONG CO',
+                        },
+                        {
+                            providerId: 6,
+                            providerDisplayName: 'No Bank Team',
+                            verificationStatus: 'VERIFIED',
+                            escrowHeldVnd: 0,
+                            availableBalanceVnd: 500_000,
+                            pendingPayoutVnd: 0,
+                            totalEarnedVnd: 500_000,
+                            totalWithdrawnVnd: 0,
+                            bankName: null,
+                            bankAccountNumber: null,
+                            bankAccountHolder: null,
+                        },
+                    ],
+                });
+            }
+            if (path.includes('/payouts') && method === 'POST' && !path.includes('/process')) {
+                return json({
+                    id: 42,
+                    code: 'PO-042',
+                    status: 'PAID',
+                    providerId: 5,
+                    providerDisplayName: 'Mekong Drones',
+                    amountVnd: 5_400_000,
+                    bankName: 'Vietcombank',
+                    bankAccountNumber: '0123456789',
+                    bankAccountHolder: 'MEKONG CO',
+                    bankTransferRef: 'FT-NEW-01',
+                });
+            }
+            if (path.includes('/billing/admin/statistics') && method === 'GET') {
+                return json({period: {collected: 45_000_000}});
+            }
             if (path.includes('/payouts') && method === 'GET') {
                 return json({
                     content: [{
@@ -243,6 +296,25 @@ describe('Marketplace Components Suite (Listings, Orders, Payouts, Projects, Dis
         fireEvent.change(screen.getByLabelText(/adminCommerce\.marketplace\.payouts\.refInputLabel/), {target: {value: 'VCB-2026-999'}});
         fireEvent.click(screen.getByRole('button', {name: 'adminCommerce.marketplace.payouts.approveBtn'}));
         await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('adminCommerce.marketplace.payouts.processedToast:code=PO-041'));
+
+        // Verify 4 financial summary cards render
+        expect(screen.getByText('adminCommerce.marketplace.payouts.summary.collected30d')).toBeTruthy();
+        expect(screen.getByText('adminCommerce.marketplace.payouts.summary.escrowHeld')).toBeTruthy();
+        expect(screen.getByText('adminCommerce.marketplace.payouts.summary.available')).toBeTruthy();
+        expect(screen.getByText('adminCommerce.marketplace.payouts.summary.withdrawn')).toBeTruthy();
+
+        // Open create payout modal, test bank-missing warning, then select verified wallet, use Max preset & submit
+        fireEvent.click(screen.getByRole('button', {name: /adminCommerce\.marketplace\.payouts\.createBtn/}));
+        const dialog = await screen.findByRole('dialog');
+        const partnerSelect = within(dialog).getByLabelText(/adminCommerce\.marketplace\.payouts\.createModal\.partnerLabel/);
+        fireEvent.change(partnerSelect, {target: {value: '6'}});
+        expect(within(dialog).getByText('adminCommerce.marketplace.payouts.createModal.bankMissingWarn')).toBeTruthy();
+
+        fireEvent.change(partnerSelect, {target: {value: '5'}});
+        fireEvent.click(within(dialog).getByRole('button', {name: 'adminCommerce.marketplace.payouts.createModal.presetMax'}));
+        fireEvent.change(within(dialog).getByLabelText(/adminCommerce\.marketplace\.payouts\.createModal\.refLabel/), {target: {value: 'FT-NEW-01'}});
+        fireEvent.click(within(dialog).getByRole('button', {name: 'adminCommerce.marketplace.payouts.createModal.submitBtn'}));
+        await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('adminCommerce.marketplace.payouts.createModal.createdToast:code=PO-042'));
     });
 
     it('AdminMarketplaceDispatch & AdminMarketplaceStats render queue, trigger manual/auto dispatch, and render charts', async () => {

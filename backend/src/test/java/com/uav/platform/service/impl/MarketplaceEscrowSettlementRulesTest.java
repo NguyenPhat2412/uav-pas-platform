@@ -168,7 +168,13 @@ class MarketplaceEscrowSettlementRulesTest {
         verify(missions).findIdsWithHeldEscrowCompletedBefore(cutoff.capture());
         LocalDateTime expected = LocalDateTime.now().minusDays(3);
         assertTrue(
-                Math.abs(java.time.Duration.between(expected, cutoff.getValue()).toSeconds()) < 5);
+                Math.abs(
+                                java.time.Duration.between(
+                                                expected.toInstant(java.time.ZoneOffset.UTC),
+                                                cutoff.getValue()
+                                                        .toInstant(java.time.ZoneOffset.UTC))
+                                        .toSeconds())
+                        < 5);
         verify(service).autoReleaseEscrow(2L, cutoff.getValue());
 
         job.workerEnabled = false;

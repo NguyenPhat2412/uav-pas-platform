@@ -195,7 +195,13 @@
         "status": "状態",
         "setReady": "待機",
         "setFlying": "飛行中",
-        "setMaintenance": "整備中"
+        "setMaintenance": "整備中",
+        "col": {
+          "modelSerial": "UAVモデル / シリアル",
+          "manufacturer": "メーカー",
+          "status": "状態",
+          "actions": "操作"
+        }
       },
       "pilots": {
         "title": "操縦エンジニア",
@@ -214,7 +220,14 @@
         "assignedUav": "担当UAV",
         "noUav": "未割当",
         "status": "状態",
-        "missionsDone": "{count}回飛行"
+        "missionsDone": "{count}回飛行",
+        "col": {
+          "engineer": "エンジニア / 連絡先",
+          "certSpec": "資格 / 専門分野",
+          "assignedUav": "担当UAV",
+          "status": "状態",
+          "actions": "操作"
+        }
       }
     },
     "listings": {
@@ -316,6 +329,14 @@
         "DELIVERED": "納品済み"
       },
       "empty": "該当する案件はありません。",
+      "col": {
+        "orderService": "案件 / サービス",
+        "scheduleArea": "予定 / エリア",
+        "valueAssignment": "金額 / 割当",
+        "status": "ステータス",
+        "actions": "操作"
+      },
+      "manage": "案件対応",
       "sourcePlatformFleet": "担当機隊: {name}",
       "sourcePlatformPending": "機隊手配待ち",
       "sourceInternal": "直轄運航チーム",
@@ -379,6 +400,21 @@
         "title": "精算受取口座",
         "empty": "受取口座が未設定です。",
         "updateLink": "パートナー登録で更新"
+      },
+      "withdraw": {
+        "openBtn": "出金申請",
+        "title": "出金申請",
+        "availableLabel": "利用可能残高",
+        "amountLabel": "出金額 (VND)",
+        "amountPlaceholder": "出金額を入力してください",
+        "presetHalf": "50%",
+        "presetMax": "全額",
+        "noteLabel": "メモ",
+        "notePlaceholder": "経理担当への連絡事項（必要な場合）…",
+        "submitBtn": "出金申請を送信",
+        "successToast": "出金申請を送信しました。",
+        "bankRequiredHint": "出金申請には受取口座の設定と 0 VND を超える利用可能残高が必要です。",
+        "invalidAmountError": "1,000 VND 以上、利用可能残高以下の金額を入力してください。"
       },
       "transactions": {
         "title": "取引履歴",

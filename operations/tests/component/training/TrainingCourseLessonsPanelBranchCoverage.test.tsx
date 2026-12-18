@@ -33,16 +33,16 @@ const state = {
     coverOnSuccess: undefined as ((saved: {coverUrl?: string | null} | null, assetId: number | null) => void) | undefined,
 };
 
-let updateCallIdx = 0;
 vi.mock('@/hooks/useTraining', () => ({
     useAdminTrainingLessons: () => state.lessonsQuery,
     useTrainingCourses: () => state.coursesQuery,
     useTrainingLesson: () => state.previewLessonQuery,
     useRefreshTrainingCourse: () => state.refresh,
-    useUpdateTrainingLessons: () => {
-        updateCallIdx += 1;
-        return {mutate: state.reorderMutate, isPending: state.reorderPending, error: state.reorderError};
-    },
+    useUpdateTrainingLessons: () => ({
+        mutate: state.reorderMutate,
+        isPending: state.reorderPending,
+        error: state.reorderError,
+    }),
     useSetTrainingCover: (_id: number, _portal: string, opts?: {onSuccess?: typeof state.coverOnSuccess}) => {
         state.coverOnSuccess = opts?.onSuccess;
         return {mutate: state.coverMutate, isPending: state.coverPending, error: state.coverError};
@@ -123,7 +123,6 @@ const lesson2: AdminTrainingLesson = {
 describe('TrainingCourseLessonsPanel branch coverage', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        updateCallIdx = 0;
         confirmMock.mockResolvedValue(true);
         state.lessonsQuery = {data: [lesson1, lesson2], isPending: false, error: null};
         state.coursesQuery = {data: []};

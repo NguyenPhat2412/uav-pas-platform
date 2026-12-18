@@ -17,6 +17,7 @@ import type {
     ProviderOrderActionInput,
     ProviderOrderAssignInput,
     ProviderOrderCompleteInput,
+    ProviderPayoutRequestInput,
     ProviderPilotUpsertInput,
     ProviderUavCreateInput,
     ProviderUavUpdateInput,
@@ -247,6 +248,17 @@ export function useMyProviderWallet(enabled = true) {
         queryFn: () => marketplaceApi.getMyWallet(),
         placeholderData: keepPreviousData,
         enabled,
+        retry: false,
+    });
+}
+
+export function useRequestProviderPayout() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (payload: ProviderPayoutRequestInput) => marketplaceApi.requestPayout(payload),
+        onSettled: () => {
+            void qc.invalidateQueries({queryKey: ['marketplace', 'provider-wallet']});
+        },
     });
 }
 
@@ -290,12 +302,28 @@ export function usePilotTodayActions() {
             equipmentCondition: string;
         }) => {
             if (mission.providerId) {
+                if (mission.status !== 'IN_PROGRESS') {
+                    await marketplaceApi.startOrder(mission.id);
+                }
                 return marketplaceApi.completeOrder(mission.id, {
                     completionNote,
                     equipmentCondition,
                 });
             }
-            return missionService.complete(mission.id, completionNote, equipmentCondition);
+            let current = mission;
+            if (
+                ['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(current.status) &&
+                !current.operatorAccepted
+            ) {
+                current = await missionService.accept(current.id, current.version);
+            }
+            if (current.status === 'RESOURCE_RESERVED') {
+                current = await missionService.ready(current.id);
+            }
+            if (current.status === 'READY') {
+                current = await missionService.start(current.id);
+            }
+            return missionService.complete(current.id, completionNote, equipmentCondition);
         },
         onSettled: invalidate,
     });

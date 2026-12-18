@@ -18,6 +18,7 @@ import {
     useProviderOrders,
     useProviderPilotActions,
     useProviderPilots,
+    useRequestProviderPayout,
     useServiceTemplates,
     useUploadListingCover,
 } from '@/hooks/useMarketplace';
@@ -139,6 +140,7 @@ describe('hooks/useMarketplace', () => {
             fleet: useProviderFleetActions(),
             pilots: useProviderPilotActions(),
             orders: useProviderOrderActions(),
+            requestPayout: useRequestProviderPayout(),
         }), {wrapper: Wrapper});
 
         await act(async () => {
@@ -171,6 +173,7 @@ describe('hooks/useMarketplace', () => {
             await result.current.orders.assignOrder.mutateAsync({missionId: 7, payload: {uavId: 4} as never});
             await result.current.orders.startOrder.mutateAsync(7);
             await result.current.orders.completeOrder.mutateAsync({missionId: 7, payload: {completionNote: 'Done'} as never});
+            await result.current.requestPayout.mutateAsync({amountVnd: 500_000, providerNote: 'Rút đợt 1'});
         });
 
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: ['marketplace', 'provider-me']});
@@ -212,12 +215,12 @@ describe('hooks/useMarketplace', () => {
             expect(uploadedName).toBe('ortho.tif');
 
             await result.current.completeTask.mutateAsync({
-                mission: marketplaceMission,
+                mission: {...marketplaceMission, status: 'IN_PROGRESS'},
                 completionNote: 'Done MP',
                 equipmentCondition: 'GOOD',
             });
             await result.current.completeTask.mutateAsync({
-                mission: internalMission,
+                mission: {...internalMission, status: 'IN_PROGRESS'},
                 completionNote: 'Done INT',
                 equipmentCondition: 'GOOD',
             });

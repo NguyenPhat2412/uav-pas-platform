@@ -34,7 +34,8 @@ export function uavHealthTierMeta(tier: UavHealthProfile['healthTier'], isEn: bo
  * Compact 4-KPI fleet health summary strip rendered above the single unified UAV DataTable.
  * Detailed per-UAV health metrics are merged directly into the table columns and UAV Detail Drawer.
  */
-export function UavHealthAnalyticsSection(_props: UavHealthAnalyticsSectionProps) {
+export function UavHealthAnalyticsSection(props: UavHealthAnalyticsSectionProps) {
+    void props;
     const {locale} = useI18n();
     const isEn = locale === 'en';
     const analyticsQuery = useUavHealthAnalytics();

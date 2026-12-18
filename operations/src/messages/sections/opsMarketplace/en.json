@@ -195,7 +195,13 @@
         "status": "Status",
         "setReady": "Ready",
         "setFlying": "Flying",
-        "setMaintenance": "Maintenance"
+        "setMaintenance": "Maintenance",
+        "col": {
+          "modelSerial": "UAV Model / Serial",
+          "manufacturer": "Manufacturer",
+          "status": "Status",
+          "actions": "Actions"
+        }
       },
       "pilots": {
         "title": "Control Engineers",
@@ -214,7 +220,14 @@
         "assignedUav": "Assigned UAV",
         "noUav": "Unassigned",
         "status": "Status",
-        "missionsDone": "{count} flights"
+        "missionsDone": "{count} flights",
+        "col": {
+          "engineer": "Engineer & Contact",
+          "certSpec": "Certificate & Specialty",
+          "assignedUav": "Assigned UAV",
+          "status": "Status",
+          "actions": "Actions"
+        }
       }
     },
     "listings": {
@@ -316,6 +329,14 @@
         "DELIVERED": "Delivered"
       },
       "empty": "No orders in this tab.",
+      "col": {
+        "orderService": "Order & Service",
+        "scheduleArea": "Schedule & Area",
+        "valueAssignment": "Value / Assignment",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "manage": "Manage order",
       "sourcePlatformFleet": "Fleet partner: {name}",
       "sourcePlatformPending": "Awaiting fleet dispatch",
       "sourceInternal": "Managed fleet",
@@ -379,6 +400,21 @@
         "title": "Settlement Bank Account",
         "empty": "No settlement bank account configured.",
         "updateLink": "Update in Partner Profile"
+      },
+      "withdraw": {
+        "openBtn": "Request payout",
+        "title": "Request payout",
+        "availableLabel": "Available balance",
+        "amountLabel": "Withdrawal amount (VND)",
+        "amountPlaceholder": "Enter amount to withdraw",
+        "presetHalf": "50%",
+        "presetMax": "Max",
+        "noteLabel": "Note",
+        "notePlaceholder": "Note for the finance team (if needed)…",
+        "submitBtn": "Submit payout request",
+        "successToast": "Payout request submitted.",
+        "bankRequiredHint": "Configure a bank account and have an available balance above 0 VND to request a payout.",
+        "invalidAmountError": "Enter an amount of at least 1,000 VND and within your available balance."
       },
       "transactions": {
         "title": "Ledger Entries",

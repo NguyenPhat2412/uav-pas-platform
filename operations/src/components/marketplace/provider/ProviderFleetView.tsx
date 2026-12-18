@@ -13,7 +13,20 @@ import {
     Trash2,
     Wrench,
 } from 'lucide-react';
-import {Alert, Button, ModalDialog, OptionalMark, RequiredMark} from '@/components/ui';
+import {
+    Alert,
+    Button,
+    ModalDialog,
+    OptionalMark,
+    RequiredMark,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTablePagination,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {
     useMyProviderFleet,
@@ -48,6 +61,8 @@ export function ProviderFleetView() {
     const isMutating = registerUav.isPending || updateUav.isPending || deleteUav.isPending;
 
     const [filter, setFilter] = useState<'ALL' | 'READY' | 'FLYING' | 'MAINTENANCE'>('ALL');
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
     const [showForm, setShowForm] = useState(false);
     const [editingUavId, setEditingUavId] = useState<number | null>(null);
     const [uavForm, setUavForm] = useState<ProviderUavCreateInput>(initialUavForm);
@@ -64,6 +79,10 @@ export function ProviderFleetView() {
     const filteredUavs = filter === 'ALL'
         ? uavs
         : uavs.filter(u => normalizeUavStatusCardKey(u.status) === filter);
+
+    const pageCount = Math.max(1, Math.ceil(filteredUavs.length / pageSize));
+    const safePageIndex = Math.min(pageIndex, pageCount - 1);
+    const pagedUavs = filteredUavs.slice(safePageIndex * pageSize, (safePageIndex + 1) * pageSize);
 
     const openAdd = () => {
         setErrorMsg('');
@@ -148,11 +167,7 @@ export function ProviderFleetView() {
                             <div key={n} className="h-16 animate-pulse rounded-panel bg-slate-200/70"/>
                         ))}
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {[1, 2, 3].map(n => (
-                            <div key={n} className="h-44 animate-pulse rounded-panel bg-slate-200/70"/>
-                        ))}
-                    </div>
+                    <div className="h-56 animate-pulse rounded-panel bg-slate-200/70"/>
                 </div>
             ) : !profile && uavs.length === 0 ? (
                 <div className="mx-auto max-w-xl rounded-panel border border-border bg-card p-6 text-center" role="status">
@@ -199,7 +214,10 @@ export function ProviderFleetView() {
                                         type="button"
                                         role="tab"
                                         aria-selected={active}
-                                        onClick={() => setFilter(item.key)}
+                                        onClick={() => {
+                                            setFilter(item.key);
+                                            setPageIndex(0);
+                                        }}
                                         className={`inline-flex cursor-pointer items-center gap-[0.375rem] rounded-control px-[0.625rem] py-[0.3125rem] text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
                                             active
                                                 ? 'bg-card text-foreground'
@@ -336,19 +354,48 @@ export function ProviderFleetView() {
                         </form>
                     </ModalDialog>
 
-                    {/* Lưới thẻ icon trạng thái UAV */}
-                    {filteredUavs.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center gap-[0.625rem] rounded-panel border border-dashed border-border bg-transparent px-[1rem] py-[1.5rem] text-center">
-                            <Plane size={20} className="text-slate-400" aria-hidden="true"/>
-                            <p className="m-0 text-[0.8125rem] text-slate-500">{t('opsMarketplace.fleet.uavs.empty')}</p>
-                            <Button type="button" size="sm" variant="outline" onClick={openAdd}>
-                                <Plus size={13} aria-hidden="true"/>
-                                {t('opsMarketplace.fleet.uavs.add')}
-                            </Button>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {filteredUavs.map(uav => {
+                    <SystemTable
+                        label={t('opsMarketplace.fleet.uavs.title')}
+                        caption={t('opsMarketplace.fleet.uavs.title')}
+                        minWidthClass="min-w-[44rem]"
+                        isEmpty={filteredUavs.length === 0}
+                        empty={
+                            <div className="flex flex-col items-center justify-center gap-2 rounded-panel border border-dashed border-border bg-card px-[1.25rem] py-[2rem] text-center">
+                                <Plane size={20} className="text-slate-400" aria-hidden="true"/>
+                                <p className="m-0 text-[0.8125rem] text-muted">{t('opsMarketplace.fleet.uavs.empty')}</p>
+                            </div>
+                        }
+                        footer={
+                            <SystemTablePagination
+                                pageIndex={safePageIndex}
+                                pageCount={pageCount}
+                                pageSize={pageSize}
+                                totalCount={filteredUavs.length}
+                                visibleCount={pagedUavs.length}
+                                onPageChange={setPageIndex}
+                                onPageSizeChange={size => {
+                                    setPageSize(size);
+                                    setPageIndex(0);
+                                }}
+                                labels={{
+                                    showing: t('console.table.showing'),
+                                    rowsPerPage: t('console.table.rowsPerPage'),
+                                    previous: t('console.table.previous'),
+                                    next: t('console.table.next'),
+                                }}
+                            />
+                        }
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>{t('opsMarketplace.fleet.uavs.col.modelSerial')}</SystemTableTh>
+                                <SystemTableTh>{t('opsMarketplace.fleet.uavs.col.manufacturer')}</SystemTableTh>
+                                <SystemTableTh>{t('opsMarketplace.fleet.uavs.col.status')}</SystemTableTh>
+                                <SystemTableTh align="right">{t('opsMarketplace.fleet.uavs.col.actions')}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {pagedUavs.map(uav => {
                                 const stateKey = normalizeUavStatusCardKey(uav.status);
                                 const StateIcon =
                                     stateKey === 'FLYING'
@@ -358,52 +405,35 @@ export function ProviderFleetView() {
                                           : CheckCircle2;
 
                                 return (
-                                    <article
-                                        key={uav.id}
-                                        className="flex flex-col justify-between rounded-panel border border-border bg-card p-4"
-                                    >
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="flex items-start gap-3 min-w-0">
+                                    <SystemTableRow key={uav.id}>
+                                        <SystemTableTd>
+                                            <div className="flex items-center gap-2.5 min-w-0">
                                                 <span
-                                                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control ${
+                                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control border ${
                                                         stateKey === 'FLYING'
-                                                            ? 'bg-primary text-white'
+                                                            ? 'border-primary/20 bg-primary/10 text-primary'
                                                             : stateKey === 'MAINTENANCE'
-                                                              ? 'bg-amber-100 text-amber-800'
-                                                              : 'bg-uav-red-light text-primary'
+                                                              ? 'border-amber-200 bg-amber-50 text-warning'
+                                                              : 'border-border bg-[#fafafa] text-slate-600'
                                                     }`}
                                                 >
-                                                    <StateIcon size={20} aria-hidden="true"/>
+                                                    <StateIcon size={15} aria-hidden="true"/>
                                                 </span>
                                                 <div className="min-w-0">
-                                                    <h3 className="m-0 line-clamp-2 break-words text-base font-semibold text-slate-900">
+                                                    <div className="truncate font-semibold text-foreground">
                                                         {sanitizeMarketplaceText(uav.model)}
-                                                    </h3>
-                                                    <p className="m-0 mt-0.5 font-mono text-xs font-medium whitespace-nowrap text-slate-600">
+                                                    </div>
+                                                    <div className="font-mono text-[0.6875rem] whitespace-nowrap text-muted">
                                                         {sanitizeMarketplaceText(uav.serialNumber)}
-                                                    </p>
-                                                    {uav.manufacturer && (
-                                                        <p className="m-0 mt-0.5 line-clamp-2 break-words text-xs text-slate-500">
-                                                            {sanitizeMarketplaceText(uav.manufacturer)}
-                                                        </p>
-                                                    )}
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <span
-                                                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
-                                                    stateKey === 'FLYING'
-                                                        ? 'bg-primary text-white'
-                                                        : stateKey === 'MAINTENANCE'
-                                                          ? 'bg-amber-100 text-amber-800'
-                                                          : 'bg-slate-100 text-slate-800'
-                                                }`}
-                                            >
-                                                {t(`opsMarketplace.fleet.status.${stateKey}`)}
-                                            </span>
-                                        </div>
-
-                                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-                                            <div className="flex items-center gap-1">
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap text-slate-600">
+                                            {uav.manufacturer ? sanitizeMarketplaceText(uav.manufacturer) : '—'}
+                                        </SystemTableTd>
+                                        <SystemTableTd>
+                                            <div className="inline-flex items-center gap-1">
                                                 {([
                                                     {code: 'AVAILABLE' as const, key: 'READY' as const},
                                                     {code: 'IN_USE' as const, key: 'FLYING' as const},
@@ -414,7 +444,7 @@ export function ProviderFleetView() {
                                                         type="button"
                                                         disabled={isMutating}
                                                         onClick={() => void handleStatusChange(uav, btn.code)}
-                                                        className={`min-h-8 rounded-control px-2 text-xs font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                        className={`h-7 cursor-pointer rounded-control px-2 text-[0.6875rem] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                                             stateKey === btn.key
                                                                 ? 'bg-slate-900 text-white'
                                                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -424,13 +454,14 @@ export function ProviderFleetView() {
                                                     </button>
                                                 ))}
                                             </div>
-
-                                            <div className="flex items-center gap-1">
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right">
+                                            <div className="inline-flex items-center justify-end gap-1">
                                                 <button
                                                     type="button"
                                                     disabled={isMutating}
                                                     onClick={() => openEdit(uav)}
-                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                                                     aria-label={t('opsMarketplace.common.edit')}
                                                     title={t('opsMarketplace.common.edit')}
                                                 >
@@ -440,19 +471,19 @@ export function ProviderFleetView() {
                                                     type="button"
                                                     disabled={isMutating}
                                                     onClick={() => void handleDelete(uav.id)}
-                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-control text-slate-400 hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-slate-400 transition-colors hover:bg-rose-50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                                                     aria-label={t('opsMarketplace.common.delete')}
                                                     title={t('opsMarketplace.common.delete')}
                                                 >
                                                     <Trash2 size={14} aria-hidden="true"/>
                                                 </button>
                                             </div>
-                                        </div>
-                                    </article>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
                                 );
                             })}
-                        </div>
-                    )}
+                        </SystemTableBody>
+                    </SystemTable>
 
                 </div>
             )}

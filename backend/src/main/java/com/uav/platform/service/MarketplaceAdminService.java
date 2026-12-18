@@ -1,10 +1,12 @@
 package com.uav.platform.service;
 
 import com.uav.platform.common.dto.response.PageResponse;
+import com.uav.platform.dto.request.AdminPayoutCreateRequest;
 import com.uav.platform.dto.request.ListingModerationRequest;
 import com.uav.platform.dto.request.PayoutProcessRequest;
 import com.uav.platform.dto.request.ProviderDocumentModerationRequest;
 import com.uav.platform.dto.request.ProviderModerationRequest;
+import com.uav.platform.dto.response.AdminPayoutSummaryResponse;
 import com.uav.platform.dto.response.MarketplaceListingResponse;
 import com.uav.platform.dto.response.ProviderDocumentResponse;
 import com.uav.platform.dto.response.ProviderPayoutResponse;
@@ -45,6 +47,10 @@ public interface MarketplaceAdminService {
             Long listingId, ListingModerationRequest request, String adminUsername);
 
     PageResponse<ProviderPayoutResponse> listPayouts(PayoutStatus status, Pageable pageable);
+
+    AdminPayoutSummaryResponse getPayoutSummary();
+
+    ProviderPayoutResponse createPayout(AdminPayoutCreateRequest request, String adminUsername);
 
     ProviderPayoutResponse processPayout(
             Long payoutId, PayoutProcessRequest request, String adminUsername);

@@ -581,6 +581,29 @@
         "notePlaceholder": "却下理由または経理メモ…",
         "approveBtn": "振込済みを確定",
         "rejectBtn": "却下して残高戻し",
+        "createBtn": "出金指示を作成",
+        "summary": {
+          "collected30d": "プラットフォーム回収額（30日）",
+          "escrowHeld": "エスクロー保留中",
+          "available": "出金可能残高",
+          "withdrawn": "パートナー振込済み"
+        },
+        "createModal": {
+          "title": "パートナー出金指示を作成",
+          "partnerLabel": "振込先パートナー",
+          "partnerPlaceholder": "運航チームを選択…",
+          "bankMissingWarn": "振込先銀行口座が未設定、または出金可能残高が 0 です。",
+          "amountLabel": "出金額（VND）",
+          "presetMax": "最大",
+          "refLabel": "銀行振込参照番号",
+          "refPlaceholder": "例: FT26319001…",
+          "refHint": "振込参照番号を入力すると即時振込済み（PAID）になり、空欄の場合は精算待ち（PENDING）として作成されます。",
+          "noteLabel": "メモ",
+          "notePlaceholder": "経理メモや精算サイクル…",
+          "submitBtn": "出金指示を作成",
+          "createdToast": "出金指示 {code} を作成しました。",
+          "invalidAmount": "金額は 1,000 VND 以上、出金可能残高以下で入力してください。"
+        },
         "col": {
           "code": "申請コード",
           "partner": "パートナー",

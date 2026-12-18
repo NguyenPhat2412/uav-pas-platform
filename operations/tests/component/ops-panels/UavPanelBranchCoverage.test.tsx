@@ -73,12 +73,6 @@ vi.mock('@/hooks/useUavs', () => ({
     useUavMutations: () => ({create: createMut}),
 }));
 
-vi.mock('@/components/visuals/UavModelViewer', () => ({
-    UavModelViewer: ({serial, model, status}: {serial: string; model: string; status: string}) => (
-        <div data-testid="uav-3d">{serial}|{model}|{status}</div>
-    ),
-}));
-
 vi.mock('@/components/uav/UavHealthAnalyticsSection', () => ({
     UavHealthAnalyticsSection: ({onSelectUav}: {onSelectUav: (id: number, tab?: string) => void}) => (
         <button type="button" onClick={() => onSelectUav(99, 'maintenance')}>health-select-99</button>
@@ -155,11 +149,6 @@ describe('UavPanel branch coverage', () => {
         // Trigger refreshUav with STATION_VIEW
         fireEvent.click(screen.getByText('trigger-refresh'));
         await waitFor(() => expect(stationsQuery.refetch).toHaveBeenCalled());
-
-        // Toggle 3D inside drawer off -> shows modelOnDemand placeholder
-        fireEvent.click(screen.getByText('opsAssets.uav.close3d'));
-        expect(screen.getByText('opsAssets.uav.modelOnDemand')).toBeTruthy();
-        fireEvent.click(screen.getByText('opsAssets.uav.view3d'));
 
         // Switch tabs: assignment (with stations.error), activity (history items)
         stationsQuery.error = new Error('Station err');

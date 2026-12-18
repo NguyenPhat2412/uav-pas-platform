@@ -298,7 +298,12 @@ public class AlertCenterServiceImpl implements AlertCenterService {
                     Map<String, Object> params = new LinkedHashMap<>();
                     params.put("code", rs.getString("code"));
                     params.put("status", status);
-                    params.put("hours", Duration.between(due, now).toHours());
+                    params.put(
+                            "hours",
+                            Duration.between(
+                                            due.atZone(BUSINESS_ZONE).toInstant(),
+                                            now.atZone(BUSINESS_ZONE).toInstant())
+                                    .toHours());
                     items.add(
                             alert(
                                     "mission-overdue-" + rs.getLong("id"),

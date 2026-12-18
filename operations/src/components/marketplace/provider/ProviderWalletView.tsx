@@ -1,8 +1,10 @@
 'use client';
 
+import {type FormEvent, useState} from 'react';
 import Link from 'next/link';
 import {
     ArrowUpRight,
+    Banknote,
     Clock,
     CreditCard,
     Landmark,
@@ -13,7 +15,11 @@ import {
     Wallet,
 } from 'lucide-react';
 import {
+    Alert,
     Button,
+    ModalDialog,
+    OptionalMark,
+    RequiredMark,
     SystemTable,
     SystemTableBody,
     SystemTableHead,
@@ -22,7 +28,11 @@ import {
     SystemTableTh,
 } from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
-import {useMyProviderProfile, useMyProviderWallet} from '@/hooks/useMarketplace';
+import {
+    useMyProviderProfile,
+    useMyProviderWallet,
+    useRequestProviderPayout,
+} from '@/hooks/useMarketplace';
 import {
     extractActionableError,
     formatVndCompact,
@@ -30,6 +40,10 @@ import {
 } from '@/forms/marketplace-forms';
 import {displayLabel} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
+import {toast} from '@/providers/ToastContext';
+
+const INPUT_CLASS =
+    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 export function ProviderWalletView() {
     const {t, formatDate} = useI18n();
@@ -37,6 +51,72 @@ export function ProviderWalletView() {
     const profile = profileQuery.data;
     const walletQuery = useMyProviderWallet(Boolean(profile));
     const wallet = walletQuery.data;
+    const requestPayout = useRequestProviderPayout();
+
+    const [withdrawOpen, setWithdrawOpen] = useState(false);
+    const [withdrawAmount, setWithdrawAmount] = useState('');
+    const [withdrawNote, setWithdrawNote] = useState('');
+    const [withdrawError, setWithdrawError] = useState('');
+
+    const hasBank = Boolean(wallet?.bankName && wallet?.bankAccountNumber);
+    const canWithdraw = Boolean(wallet && hasBank && wallet.availableBalanceVnd > 0);
+    const bankSummary =
+        wallet && hasBank
+            ? `${wallet.bankName} · ${wallet.bankAccountNumber}${wallet.bankAccountHolder ? ` · ${sanitizeEntityName(wallet.bankAccountHolder)}` : ''}`
+            : '';
+
+    const openWithdrawModal = () => {
+        setWithdrawAmount('');
+        setWithdrawNote('');
+        setWithdrawError('');
+        setWithdrawOpen(true);
+    };
+
+    const closeWithdrawModal = () => {
+        if (requestPayout.isPending) return;
+        setWithdrawOpen(false);
+        setWithdrawAmount('');
+        setWithdrawNote('');
+        setWithdrawError('');
+    };
+
+    const handlePresetHalf = () => {
+        if (!wallet) return;
+        const half = Math.floor(wallet.availableBalanceVnd / 2);
+        const rounded = half >= 1000 ? Math.floor(half / 1000) * 1000 : half;
+        setWithdrawAmount(String(rounded));
+        setWithdrawError('');
+    };
+
+    const handlePresetMax = () => {
+        if (!wallet) return;
+        setWithdrawAmount(String(Math.floor(wallet.availableBalanceVnd)));
+        setWithdrawError('');
+    };
+
+    const handleWithdrawSubmit = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!wallet) return;
+        const amountVnd = Number(withdrawAmount);
+        if (!Number.isFinite(amountVnd) || amountVnd < 1000 || amountVnd > wallet.availableBalanceVnd) {
+            setWithdrawError(t('opsMarketplace.wallet.withdraw.invalidAmountError'));
+            return;
+        }
+        setWithdrawError('');
+        try {
+            await requestPayout.mutateAsync({
+                amountVnd: Math.trunc(amountVnd),
+                providerNote: withdrawNote.trim() || undefined,
+            });
+            toast.success(t('opsMarketplace.wallet.withdraw.successToast'));
+            setWithdrawOpen(false);
+            setWithdrawAmount('');
+            setWithdrawNote('');
+            setWithdrawError('');
+        } catch (err) {
+            setWithdrawError(extractActionableError(err, t('opsMarketplace.common.retry')));
+        }
+    };
 
     const balanceCards = wallet
         ? [
@@ -106,8 +186,6 @@ export function ProviderWalletView() {
                 </div>
             ) : (
                 <div className="flex w-full flex-col gap-4">
-                    <p className="sr-only">{t('opsMarketplace.wallet.readOnlyNotice')}</p>
-
                     {/* 4 thẻ số dư theo chuẩn KpiCard đồng nhất toàn cổng */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                         {balanceCards.map(card => {
@@ -144,20 +222,30 @@ export function ProviderWalletView() {
                                     {t('opsMarketplace.wallet.bankSection.title')}
                                 </h2>
                                 <p className="m-0 mt-[0.125rem] text-[0.75rem] text-muted tabular-nums">
-                                    {wallet.bankName && wallet.bankAccountNumber
-                                        ? `${wallet.bankName} · ${wallet.bankAccountNumber} · ${sanitizeEntityName(wallet.bankAccountHolder)}`
-                                        : t('opsMarketplace.wallet.bankSection.empty')}
+                                    {hasBank ? bankSummary : t('opsMarketplace.wallet.bankSection.empty')}
                                 </p>
                             </div>
                         </div>
-                        <Link
-                            href="/operations/provider/onboarding"
-                            aria-label={t('opsMarketplace.wallet.bankSection.updateLink')}
-                            title={t('opsMarketplace.wallet.bankSection.updateLink')}
-                            className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground transition-colors hover:bg-[#fafafa]"
-                        >
-                            <ArrowUpRight size={15} aria-hidden="true"/>
-                        </Link>
+                        <div className="flex items-center gap-[0.5rem]">
+                            <Button
+                                type="button"
+                                size="sm"
+                                disabled={!canWithdraw}
+                                title={!canWithdraw ? t('opsMarketplace.wallet.withdraw.bankRequiredHint') : undefined}
+                                leftIcon={<Banknote size={14} aria-hidden="true"/>}
+                                onClick={openWithdrawModal}
+                            >
+                                {t('opsMarketplace.wallet.withdraw.openBtn')}
+                            </Button>
+                            <Link
+                                href="/operations/provider/onboarding"
+                                aria-label={t('opsMarketplace.wallet.bankSection.updateLink')}
+                                title={t('opsMarketplace.wallet.bankSection.updateLink')}
+                                className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-control border border-border-input bg-card text-foreground transition-colors hover:bg-[#fafafa]"
+                            >
+                                <ArrowUpRight size={15} aria-hidden="true"/>
+                            </Link>
+                        </div>
                     </section>
 
                     <div className="grid grid-cols-1 gap-[1.25rem] lg:grid-cols-2">
@@ -260,6 +348,120 @@ export function ProviderWalletView() {
                         </section>
                     </div>
 
+                    <ModalDialog
+                        open={withdrawOpen}
+                        onClose={closeWithdrawModal}
+                        title={t('opsMarketplace.wallet.withdraw.title')}
+                        closeLabel={t('opsShared.state.close')}
+                        maxWidth="md"
+                        footer={
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    disabled={requestPayout.isPending}
+                                    onClick={closeWithdrawModal}
+                                >
+                                    {t('opsMarketplace.common.cancel')}
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    form="provider-withdraw-form"
+                                    isLoading={requestPayout.isPending}
+                                    disabled={requestPayout.isPending}
+                                >
+                                    {t('opsMarketplace.wallet.withdraw.submitBtn')}
+                                </Button>
+                            </>
+                        }
+                    >
+                        <form
+                            id="provider-withdraw-form"
+                            noValidate
+                            onSubmit={handleWithdrawSubmit}
+                            className="flex flex-col gap-4"
+                        >
+                            <div className="rounded-control border border-border bg-slate-50 p-3.5">
+                                <div className="flex items-baseline justify-between gap-2">
+                                    <span className="text-xs font-medium text-muted">
+                                        {t('opsMarketplace.wallet.withdraw.availableLabel')}
+                                    </span>
+                                    <strong className="text-base font-semibold text-foreground tabular-nums">
+                                        {formatVndCompact(wallet.availableBalanceVnd)}
+                                    </strong>
+                                </div>
+                                <p className="m-0 mt-1.5 text-xs text-muted tabular-nums">
+                                    {bankSummary}
+                                </p>
+                            </div>
+
+                            {withdrawError && (
+                                <Alert variant="error" className="py-2.5 text-xs font-semibold">
+                                    {withdrawError}
+                                </Alert>
+                            )}
+
+                            <div className="grid gap-1.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <label
+                                        htmlFor="provider-withdraw-amount"
+                                        className="text-xs font-semibold text-slate-700"
+                                    >
+                                        {t('opsMarketplace.wallet.withdraw.amountLabel')}
+                                        <RequiredMark/>
+                                    </label>
+                                    <div className="flex items-center gap-1.5">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={handlePresetHalf}
+                                        >
+                                            {t('opsMarketplace.wallet.withdraw.presetHalf')}
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={handlePresetMax}
+                                        >
+                                            {t('opsMarketplace.wallet.withdraw.presetMax')}
+                                        </Button>
+                                    </div>
+                                </div>
+                                <input
+                                    id="provider-withdraw-amount"
+                                    type="number"
+                                    min={1000}
+                                    max={wallet.availableBalanceVnd}
+                                    step={1000}
+                                    required
+                                    className={INPUT_CLASS}
+                                    value={withdrawAmount}
+                                    onChange={e => {
+                                        setWithdrawAmount(e.target.value);
+                                        if (withdrawError) setWithdrawError('');
+                                    }}
+                                    placeholder={t('opsMarketplace.wallet.withdraw.amountPlaceholder')}
+                                />
+                            </div>
+
+                            <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                                <span>
+                                    {t('opsMarketplace.wallet.withdraw.noteLabel')}
+                                    <OptionalMark/>
+                                </span>
+                                <input
+                                    type="text"
+                                    maxLength={500}
+                                    className={INPUT_CLASS}
+                                    value={withdrawNote}
+                                    onChange={e => setWithdrawNote(e.target.value)}
+                                    placeholder={t('opsMarketplace.wallet.withdraw.notePlaceholder')}
+                                />
+                            </label>
+                        </form>
+                    </ModalDialog>
                 </div>
             )}
         </ProviderStudioShell>

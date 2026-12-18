@@ -195,7 +195,13 @@
         "status": "Trạng thái",
         "setReady": "Sẵn sàng",
         "setFlying": "Đang bay",
-        "setMaintenance": "Bảo trì"
+        "setMaintenance": "Bảo trì",
+        "col": {
+          "modelSerial": "Mẫu UAV / Số sê-ri",
+          "manufacturer": "Hãng sản xuất",
+          "status": "Trạng thái",
+          "actions": "Thao tác"
+        }
       },
       "pilots": {
         "title": "Kỹ sư điều khiển",
@@ -214,7 +220,14 @@
         "assignedUav": "UAV phụ trách",
         "noUav": "Chưa gán UAV",
         "status": "Trạng thái",
-        "missionsDone": "{count} chuyến"
+        "missionsDone": "{count} chuyến",
+        "col": {
+          "engineer": "Kỹ sư & SĐT/Email",
+          "certSpec": "Chứng chỉ & Chuyên môn",
+          "assignedUav": "UAV gán",
+          "status": "Trạng thái",
+          "actions": "Thao tác"
+        }
       }
     },
     "listings": {
@@ -316,6 +329,14 @@
         "DELIVERED": "Đã bàn giao"
       },
       "empty": "Không có đơn nào trong mục này.",
+      "col": {
+        "orderService": "Mã đơn & Dịch vụ",
+        "scheduleArea": "Lịch bay & Khu vực",
+        "valueAssignment": "Giá trị / Phân công",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "manage": "Xử lý đơn",
       "sourcePlatformFleet": "Đội bay đối tác: {name}",
       "sourcePlatformPending": "Chờ điều phối đội bay",
       "sourceInternal": "Đội bay điều phối",
@@ -379,6 +400,21 @@
         "title": "Tài khoản ngân hàng đối soát",
         "empty": "Chưa khai báo tài khoản ngân hàng.",
         "updateLink": "Cập nhật tại Hồ sơ đối tác"
+      },
+      "withdraw": {
+        "openBtn": "Yêu cầu rút tiền",
+        "title": "Yêu cầu rút tiền",
+        "availableLabel": "Số dư khả dụng",
+        "amountLabel": "Số tiền rút (VNĐ)",
+        "amountPlaceholder": "Nhập số tiền muốn rút",
+        "presetHalf": "50%",
+        "presetMax": "Tối đa",
+        "noteLabel": "Ghi chú",
+        "notePlaceholder": "Nội dung gửi bộ phận tài chính (nếu cần)…",
+        "submitBtn": "Gửi yêu cầu rút tiền",
+        "successToast": "Đã gửi yêu cầu rút tiền thành công.",
+        "bankRequiredHint": "Cần khai báo tài khoản ngân hàng và có số dư khả dụng lớn hơn 0 đ để rút tiền.",
+        "invalidAmountError": "Vui lòng nhập số tiền rút tối thiểu 1.000 đ và không vượt quá số dư khả dụng."
       },
       "transactions": {
         "title": "Biến động số dư",

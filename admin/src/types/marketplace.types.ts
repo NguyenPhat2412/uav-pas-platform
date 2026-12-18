@@ -128,6 +128,36 @@ export interface PayoutProcessInput {
     adminNote?: string;
 }
 
+export interface AdminProviderWalletRow {
+    providerId: number;
+    providerDisplayName: string;
+    displayName?: string;
+    verificationStatus?: ProviderVerificationStatus | string;
+    escrowHeldVnd: number;
+    availableBalanceVnd: number;
+    pendingPayoutVnd: number;
+    totalEarnedVnd?: number;
+    totalWithdrawnVnd: number;
+    bankName?: string | null;
+    bankAccountNumber?: string | null;
+    bankAccountHolder?: string | null;
+}
+
+export interface AdminPayoutSummary {
+    totalAvailableVnd: number;
+    totalEscrowHeldVnd: number;
+    totalPendingPayoutVnd: number;
+    totalWithdrawnVnd: number;
+    wallets: AdminProviderWalletRow[];
+}
+
+export interface AdminPayoutCreateInput {
+    providerId: number;
+    amountVnd: number;
+    bankTransferRef?: string;
+    adminNote?: string;
+}
+
 export interface SignedMediaDownloadUrl {
     mediaId?: number;
     url: string;

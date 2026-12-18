@@ -213,23 +213,43 @@ export function ProviderHubScreen() {
                 ) : null}
             </GlassSurface>
 
-            <View style={styles.kpiRow}>
-                <Card style={styles.kpiCard} onPress={() => router.push('/customer/provider/wallet')}>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {t('mobile.provider.availableBalance')}
-                    </AppText>
-                    <AppText variant="title" style={styles.price} numberOfLines={1}>
-                        {formatVndCompact(wallet?.availableBalanceVnd ?? 0)}
-                    </AppText>
-                </Card>
-                <Card style={styles.kpiCard} onPress={() => router.push('/customer/provider/wallet')}>
-                    <AppText variant="caption" numberOfLines={1}>
-                        {t('mobile.provider.escrowHeld')}
-                    </AppText>
-                    <AppText variant="title" numberOfLines={1}>
-                        {formatVndCompact(wallet?.escrowHeldVnd ?? 0)}
-                    </AppText>
-                </Card>
+            <View style={styles.kpiGrid}>
+                <View style={styles.kpiRow}>
+                    <Card style={styles.kpiCard} onPress={() => router.push('/customer/provider/wallet')}>
+                        <AppText variant="caption" numberOfLines={1}>
+                            {t('mobile.provider.availableBalance')}
+                        </AppText>
+                        <AppText variant="title" style={styles.price} numberOfLines={1}>
+                            {formatVndCompact(wallet?.availableBalanceVnd ?? 0)}
+                        </AppText>
+                    </Card>
+                    <Card style={styles.kpiCard} onPress={() => router.push('/customer/provider/wallet')}>
+                        <AppText variant="caption" numberOfLines={1}>
+                            {t('mobile.provider.escrowHeld')}
+                        </AppText>
+                        <AppText variant="title" numberOfLines={1}>
+                            {formatVndCompact(wallet?.escrowHeldVnd ?? 0)}
+                        </AppText>
+                    </Card>
+                </View>
+                <View style={styles.kpiRow}>
+                    <Card style={styles.kpiCard} onPress={() => router.push('/customer/provider/wallet')}>
+                        <AppText variant="caption" numberOfLines={1}>
+                            {t('mobile.provider.pendingPayout')}
+                        </AppText>
+                        <AppText variant="title" numberOfLines={1}>
+                            {formatVndCompact(wallet?.pendingPayoutVnd ?? 0)}
+                        </AppText>
+                    </Card>
+                    <Card style={styles.kpiCard} onPress={() => router.push('/customer/provider/wallet')}>
+                        <AppText variant="caption" numberOfLines={1}>
+                            {t('mobile.sync.totalEarnedLabel')}
+                        </AppText>
+                        <AppText variant="title" numberOfLines={1}>
+                            {formatVndCompact(wallet?.totalEarnedVnd ?? 0)}
+                        </AppText>
+                    </Card>
+                </View>
             </View>
 
             <SectionTitle title={t('mobile.provider.studioMenuTitle')}/>
@@ -302,6 +322,7 @@ const styles = StyleSheet.create({
         padding: spacing.sm,
     },
     dangerText: {color: colors.danger, fontWeight: '600'},
+    kpiGrid: {gap: spacing.sm},
     kpiRow: {flexDirection: 'row', gap: spacing.sm},
     kpiCard: {flex: 1, gap: spacing.xxs},
     price: {color: colors.primary, fontWeight: '600'},

@@ -131,6 +131,23 @@ vi.mock('@/hooks/useCustomerMissions', () => ({
     useMissions: () => mocks.missions,
     useServices: () => ({isError: false, data: [{id: 1, name: 'Spray'}]}),
 }));
+vi.mock('@/hooks/useCustomerBilling', () => ({
+    useBilling: () => ({
+        quota: {data: undefined, isLoading: false},
+        invoices: {
+            isLoading: false,
+            data: {
+                content: [
+                    {id: 37, code: 'INV-MKT-43', amount: 2000, status: 'PAID', paidAt: '2026-12-18T15:38:48Z'},
+                    {id: 36, code: 'INV-MKT-42', amount: 2000, status: 'PAID', paidAt: '2026-12-18T15:09:54Z'},
+                ],
+                totalElements: 2,
+            },
+        },
+        plans: {data: [], isLoading: false},
+        pay: {mutateAsync: vi.fn()},
+    }),
+}));
 vi.mock('@/hooks/useCustomerProjects', () => ({
     useOrderSummary: () => ({isSuccess: true, data: {inFlight: 2, pending: 1, completed: 5}}),
     useCustomerProjects: () => ({isSuccess: true, data: {totalElements: 3, content: []}}),
@@ -270,6 +287,7 @@ describe('MissionMap & Customer dashboard views', () => {
 
         expect(screen.getAllByText(/MSN-50/).length).toBeGreaterThan(0);
         expect(screen.getByText('Agri Drone Spray')).toBeTruthy();
+        expect(screen.getAllByText(/4000₫/).length).toBeGreaterThan(0);
 
         // Submit Shopee search form
         const searchInput = screen.getByPlaceholderText('marketplaceShop.searchPlaceholder');

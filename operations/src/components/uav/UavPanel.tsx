@@ -1,6 +1,5 @@
 'use client';
 import {useMemo, useState} from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {BatteryCharging, Eye, Plus, Wrench} from 'lucide-react';
 import {Button, Input, ModalDialog, StatusBadge} from '@/components/ui';
@@ -11,11 +10,6 @@ import {DataTable, options} from '@/components/data/DataTable';
 import {Drawer, Metadata, Tabs} from '@/components/data/Drawer';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {UavHealthAnalyticsSection, UavHealthDetailBlock, uavHealthTierMeta} from '@/components/uav/UavHealthAnalyticsSection';
-
-const UavModelViewer = dynamic(
-    () => import('@/components/visuals/UavModelViewer').then(m => m.UavModelViewer),
-    {ssr: false, loading: () => <div className="h-[20rem] animate-pulse rounded-panel bg-slate-100/80"/>},
-);
 import {Pagination} from "@/components/data/ResourceState";
 import {UavLifecyclePanel} from "@/components/uav/UavLifecyclePanel";
 import {
@@ -49,7 +43,6 @@ export function UavPanel() {
     const [historyPage, setHistoryPage] = useState(0);
     const history = useUavHistory(selected, historyPage);
     const [tab, setTab] = useState('maintenance');
-    const [show3d, setShow3d] = useState(true);
     const [openCreate, setOpenCreate] = useState(false);
     const [form, setForm] = useState(emptyUavCreateDraft);
     const {create} = useUavMutations();
@@ -96,7 +89,6 @@ export function UavPanel() {
         setSelected(id);
         setHistoryPage(0);
         setTab(resolvedTab);
-        setShow3d(true);
         syncUavUrl(id, resolvedTab);
     };
     const columns = [
@@ -292,21 +284,6 @@ export function UavPanel() {
                 ]}
             />
             <UavHealthDetailBlock profile={healthByUavId.get(detail.data.id)}/>
-            <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-2">
-                    <h3 className="m-0 text-xs font-bold uppercase tracking-wider text-slate-500">{t('opsAssets.uav.visualCheck')}</h3>
-                    <Button size="sm" variant="outline" onClick={() => setShow3d(value => !value)}>
-                        {show3d ? t('opsAssets.uav.close3d') : t('opsAssets.uav.view3d')}
-                    </Button>
-                </div>
-                {show3d ? (
-                    <UavModelViewer serial={detail.data.serialNumber} model={detail.data.model} status={detail.data.status}/>
-                ) : (
-                    <div className="flex min-h-[7rem] items-center justify-center rounded-panel border border-dashed border-border bg-transparent p-5 text-center text-xs text-slate-500">
-                        {t('opsAssets.uav.modelOnDemand')}
-                    </div>
-                )}
-            </div>
             <div className="space-y-4 border-t border-border/70 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <Tabs

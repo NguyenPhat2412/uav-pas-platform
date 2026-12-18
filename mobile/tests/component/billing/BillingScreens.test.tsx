@@ -68,6 +68,19 @@ describe('InvoicePaymentScreen', () => {
         expect(router.replace).toHaveBeenCalledWith('/customer/billing');
     });
 
+    test('paid mission invoice shows primary button back to the booked order', () => {
+        h.record = invoice({id: 37, code: 'INV-MKT-43', status: 'PAID', missionId: 43, amount: 2000});
+        h.instructions = q(bankTransfer({invoiceId: 37, invoiceCode: 'INV-MKT-43', status: 'PAID', kind: 'MISSION', qrPayload: null}));
+        router.replace.mockClear();
+        renderWithProviders(<InvoicePaymentScreen/>);
+        const backBtn = screen.getByRole('button', {name: 'Về đơn vừa đặt'});
+        fireEvent.click(backBtn);
+        expect(router.replace).toHaveBeenCalledWith({
+            pathname: '/customer/mission/[id]',
+            params: {id: '43'},
+        });
+    });
+
     test('overdue invoice warns; load failure still offers receipt actions', async () => {
         h.instructions = q(bankTransfer({dueDate: '2000-01-01'}));
         const {unmount} = renderWithProviders(<InvoicePaymentScreen/>);

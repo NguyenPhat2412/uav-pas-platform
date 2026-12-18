@@ -31,6 +31,7 @@ test('S3 marketplace API boundary uses CONTRACT.md provider endpoints through sh
         '/api/v1/marketplace/provider/pilots',
         '/api/v1/marketplace/provider/orders',
         '/api/v1/marketplace/provider/wallet',
+        '/api/v1/marketplace/provider/payouts',
     ]) {
         assert.match(routes, new RegExp(expected.replaceAll('/', '\\/')), expected);
     }
@@ -43,14 +44,15 @@ test('S3 marketplace API boundary uses CONTRACT.md provider endpoints through sh
     assert.match(api, /API_ROUTES\.marketplace\.providerOrderAssign/);
     assert.match(api, /API_ROUTES\.marketplace\.providerOrderStart/);
     assert.match(api, /API_ROUTES\.marketplace\.providerOrderComplete/);
+    assert.match(api, /API_ROUTES\.marketplace\.providerPayouts/);
     assert.doesNotMatch(api, /\bfetch\s*\(/);
 });
 
-test('S3 wallet view is read-only, shows no illustrative/demo labels, and has no withdrawal mutations', () => {
+test('S3 wallet view shows no illustrative/demo labels and wires useRequestProviderPayout with ModalDialog', () => {
     const walletView = read('src/components/marketplace/provider/ProviderWalletView.tsx');
     assert.doesNotMatch(walletView, /Illustrative(Badge|FooterNote)/);
-    assert.match(walletView, /opsMarketplace\.wallet\.readOnlyNotice/);
-    assert.doesNotMatch(walletView, /useRequestPayout|requestPayout/);
+    assert.match(walletView, /useRequestProviderPayout/);
+    assert.match(walletView, /ModalDialog/);
 });
 
 test('S3 opsMarketplace i18n catalog has identical keys across vi, en, and ja', () => {

@@ -30,6 +30,19 @@ const state = {
     overview: {summary: undefined as {availableUavs?: number} | undefined, missions: undefined as {totalMissions?: number; inProgressMissions?: number; pendingMissions?: number} | undefined, error: false},
     fleet: {data: undefined as {uavs: Array<{status: string}>} | undefined},
     orders: {data: undefined as Array<{status: string; requestedDate?: string | null}> | undefined},
+    wallet: {
+        data: undefined as
+            | {
+                  availableBalanceVnd: number;
+                  escrowHeldVnd: number;
+                  pendingPayoutVnd: number;
+                  totalEarnedVnd: number;
+                  bankName?: string | null;
+                  bankAccountNumber?: string | null;
+                  bankAccountHolder?: string | null;
+              }
+            | undefined,
+    },
     uavs: {data: undefined as Array<{status: string}> | undefined},
     telemetry: {data: undefined as Array<{stale: boolean; batteryPct?: number | null}> | undefined},
 };
@@ -38,6 +51,7 @@ vi.mock('@/providers/AuthContext', () => ({useAuth: () => state.auth}));
 vi.mock('@/hooks/useOperationsOverview', () => ({useOperationsOverview: () => state.overview}));
 vi.mock('@/hooks/useMarketplace', () => ({
     useMyProviderFleet: () => state.fleet,
+    useMyProviderWallet: () => state.wallet,
     useProviderOrders: () => state.orders,
 }));
 vi.mock('@/hooks/useCollection', () => ({useCollection: () => state.uavs}));
@@ -52,6 +66,7 @@ describe('OperationsOverviewPanel branch coverage', () => {
         state.overview = {summary: undefined, missions: undefined, error: false};
         state.fleet = {data: undefined};
         state.orders = {data: undefined};
+        state.wallet = {data: undefined};
         state.uavs = {data: undefined};
         state.telemetry = {data: undefined};
     });
@@ -78,11 +93,24 @@ describe('OperationsOverviewPanel branch coverage', () => {
             ],
         };
         state.fleet = {data: {uavs: [{status: 'AVAILABLE'}, {status: 'MAINTENANCE'}]}};
+        state.wallet = {
+            data: {
+                availableBalanceVnd: 18450000,
+                escrowHeldVnd: 4800000,
+                pendingPayoutVnd: 0,
+                totalEarnedVnd: 42600000,
+                bankName: 'MB Bank',
+                bankAccountNumber: '0344888321',
+                bankAccountHolder: 'NGUYEN XUAN PHAT',
+            },
+        };
         state.telemetry = {data: [{stale: false, batteryPct: 88}]};
 
         const {rerender} = render(<HomePage />);
         expect(screen.getByText(/88%/)).toBeTruthy();
         expect(screen.getByText(/opsMarketplace\.home\.signalStable/)).toBeTruthy();
+        expect(screen.getByText('opsMarketplace.wallet.title')).toBeTruthy();
+        expect(screen.getByText(/MB Bank · 0344888321/)).toBeTruthy();
 
         // Provider orders none matching today -> falls back to providerOrders.length
         state.orders = {data: [{status: 'COMPLETED', requestedDate: '2020-01-01'}]};

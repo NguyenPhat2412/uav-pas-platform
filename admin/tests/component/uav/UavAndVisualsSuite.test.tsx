@@ -555,10 +555,7 @@ describe('UavPanel, UavHealthAnalyticsSection & UavLifecyclePanel', () => {
             expect(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.maintenance'})).toBeTruthy();
         });
 
-        // Toggle drawer 3D viewer off
-        const close3dButtons = screen.getAllByRole('button', {name: 'opsAssets.uav.close3d'});
-        fireEvent.click(close3dButtons[close3dButtons.length - 1]);
-        expect(screen.getByText('opsAssets.uav.modelOnDemand')).toBeTruthy();
+        expect(screen.queryByRole('button', {name: 'opsAssets.uav.close3d'})).toBeNull();
 
         // Switch to maintenance tab and submit maintenance reason
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.maintenance'}));

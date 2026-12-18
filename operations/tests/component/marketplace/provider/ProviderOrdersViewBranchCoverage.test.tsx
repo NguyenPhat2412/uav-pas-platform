@@ -173,6 +173,9 @@ describe('ProviderOrdersView branch coverage', () => {
         state.ordersQuery.data = [makeOrder(10, 'PENDING_CONFIRMATION')];
         render(<ProviderOrdersView />);
 
+        // Open order modal
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-10/}));
+
         // Toggle reject twice (open & close)
         fireEvent.click(screen.getByText('toggle-reject'));
         expect(screen.getByTestId('order-card-10').getAttribute('data-rejecting')).toBe('true');
@@ -215,6 +218,7 @@ describe('ProviderOrdersView branch coverage', () => {
 
         // Respond error displays alert
         fireEvent.click(screen.getByText('tab-PENDING_ACCEPT-1'));
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-10/}));
         state.respondToOrder.mutateAsync.mockRejectedValueOnce(new Error('Conflict 409'));
         fireEvent.click(screen.getByText('sel-uav-empty'));
         fireEvent.click(screen.getByText('sel-pilot-empty'));
@@ -230,6 +234,7 @@ describe('ProviderOrdersView branch coverage', () => {
         }));
         render(<ProviderOrdersView />);
 
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-11/}));
         // No pre-filled pilot any more: empty means the fleet owner operates
         expect(screen.getByText('pilot:')).toBeTruthy();
         fireEvent.click(screen.getByText('accept-order'));
@@ -247,6 +252,8 @@ describe('ProviderOrdersView branch coverage', () => {
     it('handles assign (no uav guard, success clearing overrides, error) and startSimulation (with & without uavId, error)', async () => {
         state.ordersQuery.data = [makeOrder(20, 'CONFIRMED', {uavId: null, operatorId: null})];
         render(<ProviderOrdersView />);
+
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-20/}));
 
         // Guard: no UAV selected -> does not call assignOrder
         fireEvent.click(screen.getByText('assign-order'));
@@ -276,6 +283,7 @@ describe('ProviderOrdersView branch coverage', () => {
 
         // Start simulation error
         fireEvent.click(screen.getByText('tab-WAITING_FLIGHT-1'));
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-20/}));
         state.startOrder.mutateAsync.mockRejectedValueOnce(new Error('Start failed'));
         fireEvent.click(screen.getByText('start-sim'));
         await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
@@ -284,6 +292,8 @@ describe('ProviderOrdersView branch coverage', () => {
     it('handles deliverable upload error and complete order (empty note guard, custom condition, error)', async () => {
         state.ordersQuery.data = [makeOrder(30, 'IN_PROGRESS', {uavId: 201})];
         render(<ProviderOrdersView />);
+
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.orders\.manage ORD-30/}));
 
         // Empty handover note guard -> inline error on the note field
         fireEvent.click(screen.getByText('complete-order'));

@@ -153,9 +153,7 @@ describe('UavPanel branch coverage', () => {
         window.history.replaceState({}, '', '/admin/uavs?uav=2&tab=maintenance');
         const {rerender} = render(<UavPanel/>);
 
-        // Toggle drawer 3D off to hit modelOnDemand fallback
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.close3d'}));
-        expect(screen.getByText('opsAssets.uav.modelOnDemand')).toBeTruthy();
+        expect(screen.queryByTestId('uav-3d')).toBeNull();
 
         // Trigger lifecycle refresh & busy guard
         fireEvent.click(screen.getByText('lc-refresh'));

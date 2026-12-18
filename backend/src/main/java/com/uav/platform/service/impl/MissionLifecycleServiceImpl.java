@@ -86,6 +86,9 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     private com.uav.platform.dao.IInvoiceDao invoiceDao;
 
     @Autowired(required = false)
+    private com.uav.platform.dao.IProviderProfileDao providerProfiles;
+
+    @Autowired(required = false)
     private com.uav.platform.service.SystemConfigService systemConfig;
 
     @Autowired(required = false)
@@ -123,6 +126,18 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
 
     public void setPreflightSignoffRequired(boolean preflightSignoffRequired) {
         this.preflightSignoffRequired = preflightSignoffRequired;
+    }
+
+    void setProviderProfiles(com.uav.platform.dao.IProviderProfileDao providerProfiles) {
+        this.providerProfiles = providerProfiles;
+    }
+
+    void setInvoiceDao(com.uav.platform.dao.IInvoiceDao invoiceDao) {
+        this.invoiceDao = invoiceDao;
+    }
+
+    void setMarketplaceEscrow(com.uav.platform.service.MarketplaceEscrowService marketplaceEscrow) {
+        this.marketplaceEscrow = marketplaceEscrow;
     }
 
     public MissionLifecycleServiceImpl(
@@ -215,6 +230,8 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
                 weather,
                 preflightLogs,
                 marketplaceEscrow,
+                providerProfiles,
+                invoiceDao,
                 preflightSignoffRequired);
     }
 

@@ -18,7 +18,7 @@ function UavPasIcon() {
 }
 
 /**
- * Google-first Sign-In Screen (docs/overnight/README.md §3):
+ * Google-first Sign-In Screen (docs/archive/overnight/README.md §3):
  * prioritizes 1-tap Google/Apple sign-in for customers & fleet owners, while keeping
  * admin-issued staff credentials accessible via a clean collapsible section.
  */

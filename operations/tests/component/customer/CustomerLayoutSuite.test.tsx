@@ -2,8 +2,7 @@
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import React, {type ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {AppShell, CustomerPortalFrame, PageGuard} from '@/components/customer/CustomerLayout';
-import {CustomerAccountMenu} from '@/components/customer/CustomerAccountMenu';
+import {CustomerPortalFrame, PageGuard} from '@/components/customer/CustomerLayout';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 
 const replaceMock = vi.fn();

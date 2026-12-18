@@ -18,7 +18,7 @@ import {useStation, useStationMutations} from '@/hooks/useStations';
 import {useMediaMutations} from '@/hooks/useMedia';
 import {useEquipmentMutations, useInventoryHistory} from '@/hooks/useInventory';
 import {useOperationsOverview} from '@/hooks/useOperationsOverview';
-import {useMyProviderFleet, useProviderOrders} from '@/hooks/useMarketplace';
+import {useMyProviderFleet, useMyProviderWallet, useProviderOrders} from '@/hooks/useMarketplace';
 import {useFleetTelemetry} from '@/hooks/useTelemetry';
 import {useStationsWeather} from '@/hooks/useWeather';
 
@@ -54,10 +54,6 @@ vi.mock('@/providers/I18nContext', () => ({
     }),
 }));
 
-vi.mock('@/components/visuals/UavModelViewer', () => ({
-    UavModelViewer: ({serial}: { serial: string }) => <div data-testid="uav-3d">{serial}</div>,
-}));
-
 vi.mock('@/components/layout/AppShell', () => ({
     AppShell: ({children}: { children: ReactNode }) => <div data-testid="app-shell">{children}</div>,
 }));
@@ -85,6 +81,7 @@ vi.mock('@/hooks/useInventory', () => ({
 vi.mock('@/hooks/useOperationsOverview', () => ({useOperationsOverview: vi.fn()}));
 vi.mock('@/hooks/useMarketplace', () => ({
     useMyProviderFleet: vi.fn(),
+    useMyProviderWallet: vi.fn(),
     useProviderOrders: vi.fn(),
 }));
 vi.mock('@/hooks/useTelemetry', () => ({useFleetTelemetry: vi.fn()}));
@@ -232,6 +229,9 @@ describe('FleetAndOpsPanelsSuite', () => {
             error: new Error('Partial'),
         } as never);
         vi.mocked(useMyProviderFleet).mockReturnValue({data: {uavs: [{status: 'AVAILABLE'}]}} as never);
+        vi.mocked(useMyProviderWallet).mockReturnValue({
+            data: {availableBalanceVnd: 18450000, escrowHeldVnd: 4800000, pendingPayoutVnd: 0, totalEarnedVnd: 42600000},
+        } as never);
         vi.mocked(useProviderOrders).mockReturnValue({data: [{requestedDate: new Date().toISOString(), status: 'IN_PROGRESS'}]} as never);
         vi.mocked(useFleetTelemetry).mockReturnValue({data: [{uavId: 10, stale: false, batteryPct: 87}]} as never);
     });
@@ -249,10 +249,10 @@ describe('FleetAndOpsPanelsSuite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.create'}));
         await waitFor(() => expect(createUavAsync).toHaveBeenCalled());
 
-        // Open detail drawer from merged UAV table action button (contains dynamically imported 3D viewer inside drawer)
+        // Open detail drawer from merged UAV table action button (no fake 3D mockup inside drawer)
         fireEvent.click(screen.getAllByRole('button', {name: 'opsAssets.uav.openDetail'})[0]);
         expect(screen.getByText('opsAssets.uav.detailTitle')).toBeTruthy();
-        expect(await screen.findByTestId('uav-3d')).toBeTruthy();
+        expect(screen.queryByTestId('uav-3d')).toBeNull();
 
         // Switch tabs: maintenance -> enter maintenance -> submit reason
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.maintenance'}));

@@ -307,8 +307,6 @@ describe('MissionMonitoring', () => {
                 position: {latitude: 11.562, longitude: 108.982, headingDeg: 120},
             },
         };
-        h.replay = {data: sampleReplay, isLoading: false, isError: false};
-
         render(<MissionMonitoring mission={baseMission()}/>);
 
         expect(screen.getByText('missionMonitor.live')).toBeTruthy();
@@ -316,6 +314,7 @@ describe('MissionMonitoring', () => {
         expect(screen.getByText('22%')).toBeTruthy();
         expect(screen.getByText('RTK_FIXED')).toBeTruthy();
         expect(screen.getByText('missionMonitor.planTitle')).toBeTruthy();
+        expect(screen.queryByTestId('uav-model-viewer-stub')).toBeNull();
 
         await waitFor(() => {
             expect(screen.getByRole('application')).toBeTruthy();

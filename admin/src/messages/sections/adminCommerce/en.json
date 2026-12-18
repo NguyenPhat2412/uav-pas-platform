@@ -581,6 +581,29 @@
         "notePlaceholder": "Rejection reason or accounting note…",
         "approveBtn": "Confirm transfer",
         "rejectBtn": "Reject & refund",
+        "createBtn": "Create payout",
+        "summary": {
+          "collected30d": "Collected by platform (30d)",
+          "escrowHeld": "Held in escrow",
+          "available": "Available for payout",
+          "withdrawn": "Disbursed to partners"
+        },
+        "createModal": {
+          "title": "Create partner payout",
+          "partnerLabel": "Recipient partner",
+          "partnerPlaceholder": "Select a fleet team…",
+          "bankMissingWarn": "This fleet team has incomplete bank details or zero available balance.",
+          "amountLabel": "Payout amount (VND)",
+          "presetMax": "Max",
+          "refLabel": "Bank transfer reference",
+          "refPlaceholder": "e.g. FT26319001…",
+          "refHint": "Enter a bank transfer reference to confirm as PAID immediately, or leave blank to create a PENDING payout.",
+          "noteLabel": "Note",
+          "notePlaceholder": "Accounting note or settlement batch…",
+          "submitBtn": "Create payout",
+          "createdToast": "Created payout {code}.",
+          "invalidAmount": "Amount must be at least 1,000 VND and within the available balance."
+        },
         "col": {
           "code": "Code",
           "partner": "Partner",

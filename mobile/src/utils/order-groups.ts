@@ -11,7 +11,7 @@ export const ORDER_STATUS_GROUPS: readonly OrderStatusGroup[] = [
 
 /**
  * Maps a Mission record to one of the 5 Shopee-style customer order status groups
- * per docs/overnight/CONTRACT.md §1 (honoring `mission.statusGroup` when returned by S0).
+ * per docs/archive/overnight/CONTRACT.md §1 (honoring `mission.statusGroup` when returned by S0).
  */
 export function resolveOrderStatusGroup(
     mission: Pick<Mission, 'status'> & { statusGroup?: OrderStatusGroup | null; reviewed?: boolean | null },

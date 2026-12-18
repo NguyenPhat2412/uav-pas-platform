@@ -8,6 +8,7 @@ import {
     Clock,
     Crosshair,
     PlaneTakeoff,
+    Wallet,
 } from 'lucide-react';
 import {AppShell} from '@/components/layout/AppShell';
 import {UavLoader} from '@/components/ui';
@@ -15,11 +16,14 @@ import {useAuth} from '@/providers/AuthContext';
 import {useOperationsOverview} from '@/hooks/useOperationsOverview';
 import {
     useMyProviderFleet,
+    useMyProviderWallet,
     useProviderOrders,
 } from '@/hooks/useMarketplace';
 import {
     classifySellerOrderTab,
+    formatVndCompact,
     normalizeUavStatusCardKey,
+    sanitizeEntityName,
 } from '@/forms/marketplace-forms';
 import {useCollection} from '@/hooks/useCollection';
 import {useFleetTelemetry} from '@/hooks/useTelemetry';
@@ -32,6 +36,7 @@ export default function HomePage() {
 
     const providerFleetQuery = useMyProviderFleet(isAuthenticated);
     const providerOrdersQuery = useProviderOrders(isAuthenticated);
+    const providerWalletQuery = useMyProviderWallet(isAuthenticated);
     const uavsQuery = useCollection('uavs', can('UAV_VIEW'));
     const fleetTelemetry = useFleetTelemetry();
 
@@ -41,6 +46,7 @@ export default function HomePage() {
 
     const providerOrders = providerOrdersQuery.data ?? [];
     const providerUavs = providerFleetQuery.data?.uavs ?? [];
+    const providerWallet = providerWalletQuery.data;
     const internalUavs = uavsQuery.data ?? [];
 
     const todayIso = new Date().toISOString().slice(0, 10);
@@ -144,6 +150,74 @@ export default function HomePage() {
                         );
                     })}
                 </section>
+
+                {/* Ví đối soát & Doanh thu đối tác (hiển thị khi tài khoản có ví đối tác) */}
+                {providerWallet && (
+                    <section
+                        aria-label={t('opsMarketplace.wallet.title')}
+                        className="flex flex-col gap-[0.875rem] rounded-panel border border-border bg-card p-[1rem]"
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
+                            <div className="flex items-center gap-[0.75rem]">
+                                <span className="inline-flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-control bg-primary/10 text-primary">
+                                    <Wallet size={16} aria-hidden="true"/>
+                                </span>
+                                <div>
+                                    <h3 className="m-0 text-[0.875rem] font-semibold text-foreground">
+                                        {t('opsMarketplace.wallet.title')}
+                                    </h3>
+                                    {providerWallet.bankName && providerWallet.bankAccountNumber && (
+                                        <p className="m-0 mt-[0.125rem] text-[0.75rem] text-muted tabular-nums">
+                                            {providerWallet.bankName} · {providerWallet.bankAccountNumber}
+                                            {providerWallet.bankAccountHolder
+                                                ? ` · ${sanitizeEntityName(providerWallet.bankAccountHolder)}`
+                                                : ''}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                            <Link
+                                href="/operations/provider/wallet"
+                                className="inline-flex min-h-[2rem] items-center gap-[0.375rem] rounded-control border border-border-input bg-card px-[0.75rem] text-[0.75rem] font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-[#fafafa]"
+                            >
+                                {t('opsMarketplace.home.viewDetails')}
+                                <ArrowUpRight size={14} aria-hidden="true"/>
+                            </Link>
+                        </div>
+                        <div className="grid grid-cols-2 gap-[0.75rem] lg:grid-cols-4">
+                            {[
+                                {
+                                    label: t('opsMarketplace.wallet.cards.available'),
+                                    amount: providerWallet.availableBalanceVnd,
+                                },
+                                {
+                                    label: t('opsMarketplace.wallet.cards.escrowHeld'),
+                                    amount: providerWallet.escrowHeldVnd,
+                                },
+                                {
+                                    label: t('opsMarketplace.wallet.cards.pendingPayout'),
+                                    amount: providerWallet.pendingPayoutVnd,
+                                },
+                                {
+                                    label: t('opsMarketplace.wallet.cards.totalEarned'),
+                                    amount: providerWallet.totalEarnedVnd,
+                                },
+                            ].map(item => (
+                                <div
+                                    key={item.label}
+                                    className="rounded-control border border-border/80 bg-[#fafafa] px-[0.75rem] py-[0.625rem]"
+                                >
+                                    <span className="block text-[0.6875rem] font-medium text-muted">
+                                        {item.label}
+                                    </span>
+                                    <strong className="mt-[0.25rem] block text-[1rem] font-semibold text-foreground tabular-nums">
+                                        {formatVndCompact(item.amount)}
+                                    </strong>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
 
                 {/* Khối tóm tắt trạng thái bay gọn nhẹ + liên kết sang trang chi tiết */}
                 <section className="flex flex-wrap items-center justify-between gap-[0.75rem] rounded-panel border border-border bg-card px-[1rem] py-[0.875rem]">

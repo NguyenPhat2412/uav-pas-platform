@@ -206,6 +206,7 @@ describe('Dashboard & Analytics Components Suite', () => {
 
         await waitFor(() => expect(screen.getByText('Pending Mission')).toBeTruthy());
         await waitFor(() => expect(screen.getByText('admin.health.component.db')).toBeTruthy());
+        await waitFor(() => expect(screen.getByText('adminCommerce.payments.title')).toBeTruthy());
         expect(screen.getByTestId('home-weather-widget')).toBeTruthy();
         expect(screen.getByText('admin.dashboard.status.lowBattery')).toBeTruthy();
     });

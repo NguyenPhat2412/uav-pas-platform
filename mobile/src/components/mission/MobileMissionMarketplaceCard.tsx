@@ -228,7 +228,7 @@ export function MobileMissionMarketplaceCard({
                 <Button
                     icon={QrCode}
                     label={t('mobile.escrow.payVietQrCta', {code: invoice.code})}
-                    onPress={() => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}})}
+                    onPress={() => router.push({pathname: '/customer/invoices/[id]', params: invoice.missionId ? {id: String(invoice.id), missionId: String(invoice.missionId)} : {id: String(invoice.id)}})}
                 />
             ) : owned && invoice?.status === 'PAID' ? (
                 <Button

@@ -129,16 +129,14 @@ export function ProviderOrdersScreen() {
 
     return (
         <Screen onRefresh={() => void handleRefresh()} refreshing={pullRefreshing}>
-            <ChipGroup<SellerOrderTab>
-                value={mode}
-                onChange={setMode}
-                options={[
+            {rfqEnabled ? (
+                <ChipGroup<SellerOrderTab> value={mode} onChange={setMode} options={[
                     {value: 'DIRECT', label: t('mobile.sync.ordersTabDirect')},
                     {value: 'RFQ', label: t('mobile.sync.ordersTabRfq')},
-                ]}
-            />
+                ]}/>
+            ) : null}
 
-            {mode === 'RFQ' ? (
+            {rfqEnabled && mode === 'RFQ' ? (
                 <ProviderRfqBiddingList
                     rfqs={rfqsQuery.data ?? []}
                     myBids={myBidsQuery.data ?? []}

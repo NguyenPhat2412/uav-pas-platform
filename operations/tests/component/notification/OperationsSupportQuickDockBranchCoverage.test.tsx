@@ -6,6 +6,7 @@ import {OPEN_OPS_SUPPORT_DOCK_EVENT} from '@/components/shared/UnifiedFloatingLa
 
 const toastError = vi.fn();
 vi.mock('next/image', () => ({
+    // eslint-disable-next-line @next/next/no-img-element
     default: (props: Record<string, unknown>) => <img alt={String(props.alt ?? '')} />,
 }));
 

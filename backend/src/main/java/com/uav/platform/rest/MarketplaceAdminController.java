@@ -2,12 +2,14 @@ package com.uav.platform.rest;
 
 import com.uav.platform.common.dto.response.PageResponse;
 import com.uav.platform.config.ApiRoutes;
+import com.uav.platform.dto.request.AdminPayoutCreateRequest;
 import com.uav.platform.dto.request.AutoDispatchRequest;
 import com.uav.platform.dto.request.ListingModerationRequest;
 import com.uav.platform.dto.request.ManualDispatchRequest;
 import com.uav.platform.dto.request.PayoutProcessRequest;
 import com.uav.platform.dto.request.ProviderDocumentModerationRequest;
 import com.uav.platform.dto.request.ProviderModerationRequest;
+import com.uav.platform.dto.response.AdminPayoutSummaryResponse;
 import com.uav.platform.dto.response.DispatchQueueItemResponse;
 import com.uav.platform.dto.response.MarketplaceAdminStatsResponse;
 import com.uav.platform.dto.response.MarketplaceListingResponse;
@@ -188,6 +190,19 @@ public class MarketplaceAdminController {
         return ResponseEntity.ok(
                 adminService.listPayouts(
                         status, PageRequest.of(Math.max(0, page), Math.max(1, size))));
+    }
+
+    @GetMapping(ApiRoutes.Marketplace.ADMIN_PAYOUTS_SUMMARY)
+    @PreAuthorize("@permissionService.has(authentication, 'PAYOUT_MANAGE')")
+    public ResponseEntity<AdminPayoutSummaryResponse> getPayoutSummary() {
+        return ResponseEntity.ok(adminService.getPayoutSummary());
+    }
+
+    @PostMapping(ApiRoutes.Marketplace.ADMIN_PAYOUTS)
+    @PreAuthorize("@permissionService.has(authentication, 'PAYOUT_MANAGE')")
+    public ResponseEntity<ProviderPayoutResponse> createPayout(
+            @Valid @RequestBody AdminPayoutCreateRequest request, Authentication auth) {
+        return ResponseEntity.ok(adminService.createPayout(request, auth.getName()));
     }
 
     @PostMapping(ApiRoutes.Marketplace.ADMIN_PAYOUT_PROCESS)

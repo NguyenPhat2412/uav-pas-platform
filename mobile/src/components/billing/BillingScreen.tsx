@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Alert, Pressable, StyleSheet, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import {CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Crown, Gauge, MessageCircle, Receipt} from 'lucide-react-native';
+import {CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Crown, Gauge, MessageCircle, Receipt, Wallet} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, ChipGroup, EmptyState, ErrorState, LoadingState, Screen} from '@/components/ui';
 import {useBilling, useBillingActions} from '@/hooks/useCustomerBilling';
 import {useI18n} from '@/providers/I18nContext';
@@ -69,6 +69,9 @@ export function BillingScreen() {
     };
     const current = quota.data;
     const percent = current && current.flightHoursLimit > 0 ? Math.min(100, Math.round(current.flightHoursUsed / current.flightHoursLimit * 100)) : 0;
+    const paidInvoices = (invoices.data?.content ?? []).filter(inv => inv.status === 'PAID');
+    const paidTotal = paidInvoices.reduce((sum, inv) => sum + Number(inv.amount ?? 0), 0);
+    const latestPaid = paidInvoices[0] ?? null;
 
     return (
         <Screen refreshing={refreshing} onRefresh={() => void handleRefresh()}>
@@ -89,6 +92,27 @@ export function BillingScreen() {
                     </>
                 )}
             </Card>
+
+            {paidInvoices.length > 0 ? (
+                <Card>
+                    <View style={styles.row}>
+                        <Wallet size={18} color={colors.primary} strokeWidth={1.5}/>
+                        <View style={styles.flex}>
+                            <AppText variant="caption">
+                                {t('mobile.billing.paidTotalTitle')} · {t('mobile.billing.paidCountLabel', {count: paidInvoices.length})}
+                            </AppText>
+                            <AppText variant="title" style={styles.paidTotalValue}>
+                                {formatCurrency(paidTotal)}
+                            </AppText>
+                            {latestPaid ? (
+                                <AppText variant="caption" numberOfLines={1}>
+                                    {latestPaid.code} · {formatCurrency(latestPaid.amount)}
+                                </AppText>
+                            ) : null}
+                        </View>
+                    </View>
+                </Card>
+            ) : null}
 
             {lastSettledInvoice?.status === 'PAID' ? (
                 <Card style={styles.settledCard}>
@@ -118,7 +142,17 @@ export function BillingScreen() {
                                 : invoices.data.content.map(invoice => {
                                     const tone = INVOICE_TONE[invoice.status] ?? INVOICE_TONE.PENDING;
                                     return (
-                                        <Card key={invoice.id} onPress={() => router.push({pathname: '/customer/invoices/[id]', params: {id: String(invoice.id)}})}>
+                                        <Card
+                                            key={invoice.id}
+                                            onPress={() =>
+                                                router.push({
+                                                    pathname: '/customer/invoices/[id]',
+                                                    params: {
+                                                        id: String(invoice.id),
+                                                        ...(invoice.missionId ? {missionId: String(invoice.missionId)} : {}),
+                                                    },
+                                                })
+                                            }>
                                             <View style={styles.row}>
                                                 <AppText variant="caption" style={styles.code} numberOfLines={1}>{invoice.code}</AppText>
                                                 <Badge label={t(`billingPage.status.${invoice.status}`)} background={tone.background} color={tone.color}/>
@@ -229,6 +263,7 @@ const styles = StyleSheet.create({
     highlightBadgeRow: {flexDirection: 'row', alignItems: 'center'},
     settledCard: {borderColor: colors.primary, backgroundColor: colors.primaryLight},
     settledText: {flex: 1, fontWeight: '600', color: colors.primary},
+    paidTotalValue: {color: colors.primary, fontWeight: '700'},
     planToggle: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', paddingVertical: spacing.xxs},
     planToggleText: {color: colors.primary, fontWeight: '600'},
     planBenefits: {

@@ -17,7 +17,6 @@ import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
 import {useAirspaceZones} from '@/hooks/useAirspace';
 import {escapeHtml, renderAirspaceZonesLayer} from '@/utils/map-overlays';
-import {Mission3DReplayAndTerrainCard} from '@/components/mission/Mission3DReplayAndTerrainCard';
 
 const LIVE_STATUSES = ['READY', 'IN_FLIGHT', 'IN_PROGRESS'];
 const ENDED_STATUSES = ['DELIVERED', 'COMPLETED', 'REVIEWED', 'FAILED'];
@@ -102,12 +101,6 @@ export function MissionMonitoring({mission}: { mission: Mission }) {
                 <div><dt>{t('missionMonitor.sensors')}</dt><dd>{plan.sensors.map(s => t(`flightSpec.sensor.${s}.name`)).join(', ')}</dd></div>
             </dl>
         </div>}
-
-        <Mission3DReplayAndTerrainCard
-            missionId={mission.id}
-            missionCode={mission.code}
-            status={mission.status}
-        />
     </div>;
 }
 

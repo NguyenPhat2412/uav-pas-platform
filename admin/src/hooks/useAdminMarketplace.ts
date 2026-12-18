@@ -9,6 +9,7 @@ import {useAuth} from '@/providers/AuthContext';
 import {toast} from '@/providers/ToastContext';
 import type {
     AdminOrderFilter,
+    AdminPayoutCreateInput,
     AdminProjectFilter,
     AdminProviderDocument,
     AdminProviderPage,
@@ -324,6 +325,29 @@ export function useAdminPayouts(status: PayoutStatus | '', page = 0) {
     });
 }
 
+export function useAdminPayoutSummary() {
+    const {user, can, permissionsReady} = useAuth();
+    return useQuery({
+        queryKey: ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'payout-summary'],
+        queryFn: ({signal}) => adminMarketplaceApi.getPayoutSummary(signal),
+        enabled: permissionsReady && can('PAYOUT_MANAGE'),
+    });
+}
+
+export function useCreateAdminPayout() {
+    const {user} = useAuth();
+    const qc = useQueryClient();
+    return useMutation({
+        meta: QUIET,
+        mutationFn: (payload: AdminPayoutCreateInput) => adminMarketplaceApi.createPayout(payload),
+        onSettled: () => {
+            const base = ['session', user?.id ?? 'anonymous', 'admin-marketplace'];
+            void qc.invalidateQueries({queryKey: [...base, 'payouts']});
+            void qc.invalidateQueries({queryKey: [...base, 'payout-summary']});
+        },
+    });
+}
+
 export function useProcessPayout() {
     const {user} = useAuth();
     const qc = useQueryClient();
@@ -331,7 +355,11 @@ export function useProcessPayout() {
         meta: QUIET,
         mutationFn: ({id, payload}: { id: number; payload: PayoutProcessInput }) =>
             adminMarketplaceApi.processPayout(id, payload),
-        onSettled: () => void qc.invalidateQueries({queryKey: ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'payouts']}),
+        onSettled: () => {
+            const base = ['session', user?.id ?? 'anonymous', 'admin-marketplace'];
+            void qc.invalidateQueries({queryKey: [...base, 'payouts']});
+            void qc.invalidateQueries({queryKey: [...base, 'payout-summary']});
+        },
     });
 }
 

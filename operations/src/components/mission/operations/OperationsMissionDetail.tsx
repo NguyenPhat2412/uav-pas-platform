@@ -136,7 +136,7 @@ function MissionDetail({id}: {id: string}) {
             }, 'operators'),
         ]);
         if (isCurrent()) setData(prev => ({...prev, ...patch, sectionErrors: failures}));
-    }, [missions, sources, missionId, readTimeline, readMedia, readStations, readUavs, readEquipment, readOperators]);
+    }, [missions, sources, listProviderPilots, missionId, readTimeline, readMedia, readStations, readUavs, readEquipment, readOperators]);
 
     useEffect(() => {
         if (isAuthenticated && permissionsReady && Number.isSafeInteger(missionId) && missionId > 0) {
@@ -174,7 +174,8 @@ function MissionDetail({id}: {id: string}) {
         );
     }
 
-    const controls = missionControls(mission, user?.id, can);
+    const canOperateOnBehalf = can('MISSION_CONFIRM') || can('USER_MANAGE') || Boolean(mission.providerId);
+    const controls = missionControls(mission, user?.id, can, canOperateOnBehalf);
     const disabled = busy || uploading || stale;
     const evidence = handoverEvidence(mission.missionType, data.media);
     const evidenceKnown = readMedia && !data.sectionErrors.includes('media');

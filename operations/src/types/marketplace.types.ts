@@ -280,6 +280,11 @@ export interface WalletTransaction {
     createdAt?: string;
 }
 
+export interface ProviderPayoutRequestInput {
+    amountVnd: number;
+    providerNote?: string;
+}
+
 export interface ProviderPayout {
     id: number;
     code: string;

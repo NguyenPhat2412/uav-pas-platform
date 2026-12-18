@@ -16,6 +16,7 @@ import {
     CustomerUpcomingStrip,
 } from "@/components/dashboard/CustomerAnalytics";
 import {useCustomerAnalytics} from '@/hooks/useCustomerAnalytics';
+import {useBilling} from '@/hooks/useCustomerBilling';
 import {Delta} from "@/components/dashboard/AdminCharts";
 import {useMissions, useServices} from '@/hooks/useCustomerMissions';
 import {formatShortDate} from "@/lib/format";
@@ -72,7 +73,11 @@ function Dashboard() {
     const missions = useMissions();
     const services = useServices();
     const analyticsQuery = useCustomerAnalytics();
+    const billing = useBilling(0);
     const analytics = analyticsQuery.data;
+    const paidInvoices = (billing.invoices.data?.content ?? []).filter(inv => inv.status === 'PAID');
+    const paidTotal = paidInvoices.reduce((sum, inv) => sum + Number(inv.amount ?? 0), 0);
+    const latestPaid = paidInvoices[0] ?? null;
 
     const rows = missions.data?.content ?? [];
     const totalMissions = missions.data?.totalElements ?? 0;
@@ -135,6 +140,34 @@ function Dashboard() {
                     </span>
                     <Link href="/customer/billing" className="inline-flex items-center gap-0.5 whitespace-nowrap text-[0.7812rem] font-semibold hover:underline">
                         {t('dashboard.analytics.payNow')}
+                        <ChevronRight size={14} aria-hidden="true"/>
+                    </Link>
+                </div>
+            )}
+
+            {/* Paid Payments Summary Strip */}
+            {paidInvoices.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border bg-[#fafafa] px-4 py-2.5 text-xs text-foreground sm:px-5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                            <Wallet size={14} aria-hidden="true" className="text-primary"/>
+                            {t('marketplaceShop.homePaidTotal')}:{' '}
+                            <strong className="tabular-nums text-primary">{formatCurrency(paidTotal)}</strong>
+                        </span>
+                        <span className="text-muted tabular-nums">
+                            {t('marketplaceShop.homePaidCount', {count: paidInvoices.length})}
+                        </span>
+                        {latestPaid && (
+                            <span className="text-muted tabular-nums">
+                                {t('marketplaceShop.homeLatestPayment', {
+                                    code: latestPaid.code,
+                                    amount: formatCurrency(latestPaid.amount),
+                                })}
+                            </span>
+                        )}
+                    </div>
+                    <Link href="/customer/billing" className="inline-flex items-center gap-0.5 whitespace-nowrap font-semibold text-primary hover:underline">
+                        {t('dashboard.manageBilling')}
                         <ChevronRight size={14} aria-hidden="true"/>
                     </Link>
                 </div>

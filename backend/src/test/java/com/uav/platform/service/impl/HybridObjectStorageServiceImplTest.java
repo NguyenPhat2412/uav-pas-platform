@@ -393,4 +393,191 @@ class HybridObjectStorageServiceImplTest {
         when(driveNodes.findByEnabledTrueOrderByPriorityWeightDescIdAsc()).thenReturn(List.of());
         assertThrows(RuntimeException.class, () -> service.usage(100L));
     }
+
+    @Test
+    void twoArgAndFourArgSignedUploadUrlsCoverRemainingBranches() {
+        // 2-arg: R2 primary, fallbackToR2 true, and exhausted
+        when(allocator.selectNode("k1", "image/png", 0L)).thenReturn(Optional.empty());
+        when(allocator.primaryBackend()).thenReturn(StorageBackendMode.R2);
+        when(r2Delegate.createSignedUploadUrl("k1", "image/png")).thenReturn("https://r2/k1");
+        assertEquals("https://r2/k1", service.createSignedUploadUrl("k1", "image/png"));
+
+        when(allocator.primaryBackend()).thenReturn(StorageBackendMode.GOOGLE_DRIVE);
+        when(allocator.fallbackToR2()).thenReturn(true);
+        assertEquals("https://r2/k1", service.createSignedUploadUrl("k1", "image/png"));
+
+        when(allocator.fallbackToR2()).thenReturn(false);
+        assertThrows(SystemException.class, () -> service.createSignedUploadUrl("k1", "image/png"));
+
+        // 4-arg: Drive node selected -> signed gateway upload URL
+        StorageDriveNode n = node("drv-4", 0L, DriveNodeHealth.UP);
+        when(allocator.selectNode("k2", "image/png", 128L)).thenReturn(Optional.of(n));
+        when(allocator.buildSignedGatewayUploadUrl(
+                        "drv-4", "k2", "image/png", 128L, Duration.ofMinutes(10)))
+                .thenReturn("https://gw/k2");
+        assertEquals(
+                "https://gw/k2",
+                service.createSignedUploadUrl("k2", "image/png", 128L, Duration.ofMinutes(10)));
+    }
+
+    @Test
+    void encryptedReadHeaderAndRangedDecryptCoverAllSlicingBranches() throws Exception {
+        DocumentEncryptionServiceImpl enc = new DocumentEncryptionServiceImpl();
+        byte[] plain = "0123456789ABCDEF".getBytes(StandardCharsets.UTF_8);
+        byte[] sealed = enc.encryptDocument(plain);
+
+        when(driveObjects.findByObjectKey("doc/range.pdf")).thenReturn(Optional.empty());
+
+        // 1. readHeader on encrypted object decrypts and returns first bytes
+        when(r2Delegate.readHeader("doc/range.pdf")).thenReturn(sealed);
+        when(r2Delegate.openStream("doc/range.pdf", null))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(sealed),
+                                "application/pdf",
+                                sealed.length,
+                                null,
+                                "bytes",
+                                "e-hdr"));
+        assertArrayEquals(plain, service.readHeader("doc/range.pdf"));
+
+        // readHeader when openStream returns null falls back to raw
+        when(r2Delegate.openStream("doc/range.pdf", null)).thenReturn(null);
+        assertArrayEquals(sealed, service.readHeader("doc/range.pdf"));
+
+        // readHeader when decrypted body throws IOException -> DOCUMENT_STREAM_DECRYPT_FAILED
+        when(r2Delegate.openStream("doc/range.pdf", null))
+                .thenReturn(
+                        new ObjectStream(
+                                new InputStream() {
+                                    @Override
+                                    public int read() throws IOException {
+                                        throw new IOException("broken");
+                                    }
+                                },
+                                "image/png",
+                                10L,
+                                null,
+                                "bytes",
+                                null));
+        assertThrows(SystemException.class, () -> service.readHeader("doc/range.pdf"));
+
+        // 2. openStream with full sealed payload + valid bounded range
+        when(r2Delegate.openStream("doc/range.pdf", "bytes=2-5"))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(sealed),
+                                "application/pdf",
+                                sealed.length,
+                                null,
+                                "bytes",
+                                "e1"));
+        ObjectStream bounded = service.openStream("doc/range.pdf", "bytes=2-5");
+        assertEquals("2345", new String(bounded.body().readAllBytes(), StandardCharsets.UTF_8));
+        assertEquals("bytes 2-5/16", bounded.contentRange());
+        assertEquals(4L, bounded.contentLength());
+
+        // 3. openStream with truncated encrypted range -> decryptFullAndSlice (encrypted full)
+        byte[] truncated = java.util.Arrays.copyOf(sealed, 20);
+        when(r2Delegate.openStream("doc/range.pdf", "bytes=-4"))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(truncated),
+                                "application/pdf",
+                                truncated.length,
+                                null,
+                                "bytes",
+                                "e2"));
+        when(r2Delegate.openStream("doc/range.pdf", null))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(sealed),
+                                "application/pdf",
+                                sealed.length,
+                                null,
+                                "bytes",
+                                "e-full"));
+        ObjectStream suffix = service.openStream("doc/range.pdf", "bytes=-4");
+        assertEquals("CDEF", new String(suffix.body().readAllBytes(), StandardCharsets.UTF_8));
+        assertEquals("bytes 12-15/16", suffix.contentRange());
+
+        // 4. openStream with mid-file raw bytes (no magic header) while header IS encrypted ->
+        // decryptFullAndSlice
+        when(r2Delegate.openStream("doc/range.pdf", "bytes=10-"))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(
+                                        "midbytes".getBytes(StandardCharsets.UTF_8)),
+                                "application/pdf",
+                                8L,
+                                null,
+                                "bytes",
+                                "e3"));
+        when(r2Delegate.openStream("doc/range.pdf", null))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(sealed),
+                                "application/pdf",
+                                sealed.length,
+                                null,
+                                "bytes",
+                                "e-full"));
+        ObjectStream openEnded = service.openStream("doc/range.pdf", "bytes=10-");
+        assertEquals("ABCDEF", new String(openEnded.body().readAllBytes(), StandardCharsets.UTF_8));
+        assertEquals("bytes 10-15/16", openEnded.contentRange());
+
+        // 5. decryptFullAndSlice when full stream is null -> returns fallback stream
+        ObjectStream fallbackStream =
+                new ObjectStream(
+                        new ByteArrayInputStream(truncated),
+                        "application/pdf",
+                        truncated.length,
+                        null,
+                        "bytes",
+                        "e-fb");
+        when(r2Delegate.openStream("doc/range.pdf", "bytes=0-3")).thenReturn(fallbackStream);
+        when(r2Delegate.openStream("doc/range.pdf", null)).thenReturn(null);
+        assertSame(fallbackStream, service.openStream("doc/range.pdf", "bytes=0-3"));
+
+        // 6. decryptFullAndSlice when full stream is unencrypted plaintext
+        when(r2Delegate.openStream("doc/range.pdf", "bytes=0-1, 4-5"))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(truncated),
+                                "application/pdf",
+                                truncated.length,
+                                null,
+                                "bytes",
+                                "e4"));
+        when(r2Delegate.openStream("doc/range.pdf", null))
+                .thenReturn(
+                        new ObjectStream(
+                                new ByteArrayInputStream(plain),
+                                "application/pdf",
+                                plain.length,
+                                null,
+                                "bytes",
+                                "e-plain"));
+        ObjectStream multiRange = service.openStream("doc/range.pdf", "bytes=0-1, 4-5");
+        assertEquals("01", new String(multiRange.body().readAllBytes(), StandardCharsets.UTF_8));
+        assertEquals("bytes 0-1/16", multiRange.contentRange());
+
+        // 7. slicePlaintext fallback cases: invalid prefix, missing dash, out of bounds, reversed,
+        // non-numeric
+        for (String badRange :
+                new String[] {"items=0-5", "bytes=5", "bytes=99-100", "bytes=8-2", "bytes=a-b"}) {
+            when(r2Delegate.openStream("doc/range.pdf", badRange))
+                    .thenReturn(
+                            new ObjectStream(
+                                    new ByteArrayInputStream(sealed),
+                                    "application/pdf",
+                                    sealed.length,
+                                    null,
+                                    "bytes",
+                                    "e-bad"));
+            ObjectStream res = service.openStream("doc/range.pdf", badRange);
+            assertArrayEquals(plain, res.body().readAllBytes(), badRange);
+            assertNull(res.contentRange(), badRange);
+        }
+    }
 }

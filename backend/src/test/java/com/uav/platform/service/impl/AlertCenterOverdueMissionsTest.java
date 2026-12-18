@@ -18,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 /** #79/#54: accepted orders that never flew or never landed raise one admin alert each. */
@@ -77,7 +78,13 @@ class AlertCenterOverdueMissionsTest {
                         cutoff.capture(),
                         any());
         LocalDateTime used = ((Timestamp) cutoff.getValue()).toLocalDateTime();
-        assertTrue(Math.abs(Duration.between(now.minusHours(12), used).toSeconds()) < 5);
+        assertTrue(
+                Math.abs(
+                                Duration.between(
+                                                now.minusHours(12).toInstant(ZoneOffset.UTC),
+                                                used.toInstant(ZoneOffset.UTC))
+                                        .toSeconds())
+                        < 5);
     }
 
     private static ResultSet row(

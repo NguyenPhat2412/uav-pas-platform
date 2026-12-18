@@ -120,9 +120,6 @@ vi.mock('@/providers/ConfirmContext', () => ({
 vi.mock('@/components/customer/CustomerLayout', () => ({
     PageGuard: ({children}: {children: ReactNode}) => <>{children}</>,
 }));
-vi.mock('@/components/visuals/UavModelViewer', () => ({
-    UavModelViewer: () => <div data-testid="uav-3d-stub" />,
-}));
 vi.mock('@/components/mission/customer/MissionMonitoring', () => ({
     MissionMonitoring: () => <div data-testid="mission-monitoring-stub" />,
 }));
@@ -384,6 +381,7 @@ describe('CustomerMissionDetail, CustomerMissionsList & mission detail subcompon
 
         expect(screen.getByText('DJI M350')).toBeTruthy();
         expect(screen.getByText('report.pdf')).toBeTruthy();
+        expect(screen.queryByText(/UAV-350-PRO/i)).toBeNull();
 
         // Open MediaPreview lightbox
         fireEvent.click(screen.getByAltText('aerial.jpg').closest('button')!);

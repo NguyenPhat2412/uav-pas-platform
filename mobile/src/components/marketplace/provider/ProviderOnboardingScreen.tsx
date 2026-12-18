@@ -97,6 +97,14 @@ export function ProviderOnboardingScreen() {
             toast.show(t('mobile.provider.displayNameRequired'), 'error');
             return;
         }
+        if (
+            !form.bankName?.trim() ||
+            !form.bankAccountNumber?.trim() ||
+            !form.bankAccountHolder?.trim()
+        ) {
+            toast.show(t('mobile.sync.bankRequiredNotice'), 'error');
+            return;
+        }
         const runMutate = () => {
             const wasVerified = profile?.verificationStatus === 'VERIFIED';
             mutations.upsertProfile.mutate(

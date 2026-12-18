@@ -20,6 +20,8 @@ import type {
     ProviderOrderCompleteInput,
     ProviderPilot,
     ProviderPilotUpsertInput,
+    ProviderPayout,
+    ProviderPayoutRequestInput,
     ProviderProfile,
     ProviderUav,
     ProviderUavCreateInput,
@@ -134,7 +136,9 @@ export const marketplaceApi = {
     completeOrder: (missionId: number, payload: ProviderOrderCompleteInput) =>
         apiClient.post<Mission>(API_ROUTES.marketplace.providerOrderComplete(missionId), payload),
 
-    // 6. Ví & Đối soát minh hoạ (/api/v1/marketplace/provider/wallet)
+    // 6. Ví & Đối soát (/api/v1/marketplace/provider/wallet & /payouts)
     getMyWallet: () =>
         apiClient.get<ProviderWallet>(API_ROUTES.marketplace.providerWallet),
+    requestPayout: (payload: ProviderPayoutRequestInput) =>
+        apiClient.post<ProviderPayout>(API_ROUTES.marketplace.providerPayouts, payload),
 };

@@ -3,7 +3,7 @@ import {Alert, Platform, Pressable, Share, StyleSheet, View} from 'react-native'
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
-import {AlertTriangle, Ban, CalendarClock, CheckCircle2, Copy, Download, ImageDown, Landmark, Mail, MessageCircle, Radio, Receipt, RefreshCw, XCircle} from 'lucide-react-native';
+import {AlertTriangle, Ban, CalendarClock, CheckCircle2, ClipboardList, Copy, Download, ImageDown, Landmark, Mail, MessageCircle, Radio, Receipt, RefreshCw, XCircle} from 'lucide-react-native';
 import {AppText, Badge, Button, Card, ErrorState, LoadingState, Screen, SectionTitle} from '@/components/ui';
 import {isBankTransferUnconfiguredError, useBankTransferInstructions, useBillingActions, useBillingRealtime, useInvoiceRecord} from '@/hooks/useCustomerBilling';
 import {useI18n} from '@/providers/I18nContext';
@@ -37,10 +37,12 @@ export function InvoicePaymentScreen() {
     const toast = useToast();
     const router = useRouter();
     const qrRef = useRef<{ toDataURL: (callback: (base64: string) => void) => void } | null>(null);
-    const {id} = useLocalSearchParams<{ id: string }>();
+    const {id, missionId: missionIdParam} = useLocalSearchParams<{ id: string; missionId?: string }>();
     const invoiceId = Number(id);
     const instructions = useBankTransferInstructions(invoiceId);
     const invoiceRecord = useInvoiceRecord(invoiceId);
+    const parsedMissionId = Number(missionIdParam);
+    const linkedMissionId = invoiceRecord?.missionId ?? (Number.isSafeInteger(parsedMissionId) && parsedMissionId > 0 ? parsedMissionId : null);
     const {wsConnected} = useBillingRealtime(invoiceId);
     const {refresh, downloadReceipt, sendEmail, cancel} = useBillingActions();
     const [checkingStatus, setCheckingStatus] = useState(false);
@@ -137,11 +139,7 @@ export function InvoicePaymentScreen() {
                             <AppText variant="title" style={styles.flex}>{t('payment.notConfiguredTitle')}</AppText>
                         </View>
                         <AppText variant="small">{t('payment.notConfiguredDesc')}</AppText>
-                        <Button
-                            label={t('mobile.billing.contactSupportButton')}
-                            icon={MessageCircle}
-                            onPress={() => router.push('/customer/support')}
-                        />
+                        <Button label={t('mobile.billing.contactSupportButton')} icon={MessageCircle} onPress={() => router.push('/customer/support')}/>
                     </Card>
                 ) : (
                     <ErrorState message={t('billingPage.loadError')} retryLabel={t('common.retry')} onRetry={() => void instructions.refetch()}/>
@@ -151,20 +149,8 @@ export function InvoicePaymentScreen() {
                         <SectionTitle title={t('mobile.billing.receiptTitle')}/>
                         <AppText variant="small">{invoiceRecord?.status === 'PAID' ? t('mobile.billing.receiptPaidHint') : t('mobile.billing.receiptPendingHint')}</AppText>
                         {lastEmailedTo ? <AppText variant="caption">{t('mobile.billing.lastEmailedTo', {email: lastEmailedTo})}</AppText> : null}
-                        <Button
-                            label={t('mobile.billing.sendInvoiceEmail')}
-                            tone="secondary"
-                            icon={Mail}
-                            loading={sendEmail.isPending}
-                            onPress={() => void handleSendEmail(invoiceId)}
-                        />
-                        <Button
-                            label={t('mobile.billing.shareReceiptPdf')}
-                            tone="secondary"
-                            icon={Download}
-                            loading={downloadReceipt.isPending}
-                            onPress={() => void shareReceipt(invoiceId, fallbackCode)}
-                        />
+                        <Button label={t('mobile.billing.sendInvoiceEmail')} tone="secondary" icon={Mail} loading={sendEmail.isPending} onPress={() => void handleSendEmail(invoiceId)}/>
+                        <Button label={t('mobile.billing.shareReceiptPdf')} tone="secondary" icon={Download} loading={downloadReceipt.isPending} onPress={() => void shareReceipt(invoiceId, fallbackCode)}/>
                     </Card>
                 )}
             </Screen>
@@ -243,7 +229,19 @@ export function InvoicePaymentScreen() {
                     </View>
                 ) : null}
                 {paid ? (
-                    <View style={styles.paid}><CheckCircle2 size={20} color={colors.slateDark} strokeWidth={1.5}/><AppText variant="title">{t('billingPage.status.PAID')}</AppText></View>
+                    <View style={styles.paidBlock}>
+                        <View style={styles.paid}>
+                            <CheckCircle2 size={20} color={colors.primary} strokeWidth={1.5}/>
+                            <AppText variant="title">{t('billingPage.status.PAID')}</AppText>
+                        </View>
+                        {linkedMissionId ? (
+                            <Button label={t('mobile.billing.viewBookedOrder')} icon={ClipboardList} onPress={() => router.replace({pathname: '/customer/mission/[id]', params: {id: String(linkedMissionId)}})}/>
+                        ) : data.kind === 'MISSION' ? (
+                            <Button label={t('mobile.billing.viewBookedOrders')} icon={ClipboardList} onPress={() => router.replace('/customer/orders')}/>
+                        ) : (
+                            <Button label={t('mobile.billing.backToBilling')} icon={Receipt} onPress={() => router.replace('/customer/billing')}/>
+                        )}
+                    </View>
                 ) : closed ? (
                     <View style={styles.paid}><Ban size={20} color={colors.textSecondary} strokeWidth={1.5}/><AppText variant="title">{t(`billingPage.status.${data.status}`)}</AppText></View>
                 ) : data.qrPayload ? (
@@ -320,20 +318,8 @@ export function InvoicePaymentScreen() {
                         <AppText variant="caption">{t('mobile.billing.lastEmailedTo', {email: lastEmailedTo})}</AppText>
                     </View>
                 ) : null}
-                <Button
-                    label={t('mobile.billing.sendInvoiceEmail')}
-                    tone="secondary"
-                    icon={Mail}
-                    loading={sendEmail.isPending}
-                    onPress={() => void handleSendEmail(data.invoiceId)}
-                />
-                <Button
-                    label={t('mobile.billing.shareReceiptPdf')}
-                    tone="primary"
-                    icon={Download}
-                    loading={downloadReceipt.isPending}
-                    onPress={() => void shareReceipt(data.invoiceId, data.invoiceCode)}
-                />
+                <Button label={t('mobile.billing.sendInvoiceEmail')} tone="secondary" icon={Mail} loading={sendEmail.isPending} onPress={() => void handleSendEmail(data.invoiceId)}/>
+                <Button label={t('mobile.billing.shareReceiptPdf')} tone="secondary" icon={Download} loading={downloadReceipt.isPending} onPress={() => void shareReceipt(data.invoiceId, data.invoiceCode)}/>
             </Card>}
         </Screen>
     );
@@ -344,6 +330,7 @@ const styles = StyleSheet.create({
     center: {alignItems: 'center'},
     centerText: {textAlign: 'center'},
     qr: {padding: spacing.md, backgroundColor: colors.white, borderRadius: radius.card, marginVertical: spacing.sm},
+    paidBlock: {width: '100%', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs},
     paid: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm},
     due: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs},
     dueLate: {color: colors.danger, fontWeight: '600'},

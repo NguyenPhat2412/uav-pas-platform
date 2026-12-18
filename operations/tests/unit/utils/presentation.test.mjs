@@ -80,6 +80,9 @@ test('execution belongs to the assigned operator and the matching lifecycle stag
     assert.equal(missionControls(mission, 10, all).start, false);
     assert.equal(missionControls({...mission, operatorAccepted: true}, 10, all).start, true);
     assert.equal(missionControls(mission, 11, all).start, false);
+    assert.equal(missionControls(mission, 11, all, true).accept, true);
+    assert.equal(missionControls({...mission, operatorAccepted: true}, 11, all, true).start, true);
+    assert.equal(missionControls({...mission, status: 'IN_PROGRESS'}, 11, all, true).complete, true);
     assert.equal(missionControls({...mission, status: 'IN_PROGRESS'}, 10, all).complete, true);
     assert.equal(missionControls({...mission, status: 'IN_PROGRESS'}, 10, all).start, false);
     assert.equal(missionControls({...mission, status: 'IN_PROGRESS'}, 10, all).conflict, false);

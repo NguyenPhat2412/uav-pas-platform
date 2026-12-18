@@ -10,6 +10,7 @@ import {
     Plane,
     PlaneTakeoff,
     Search,
+    Wallet,
 } from 'lucide-react';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {MarketplaceListingCard} from '@/components/marketplace/catalog/MarketplaceListingCard';
@@ -18,6 +19,7 @@ import {OrderStatusBar} from '@/components/mission/customer/OrderStatusBar';
 import {Alert, Button} from '@/components/ui';
 import {summarizeOrdersFromMissions} from '@/forms/project-form';
 import {usePublicListings} from '@/hooks/useMarketplace';
+import {useBilling} from '@/hooks/useCustomerBilling';
 import {useMissions} from '@/hooks/useCustomerMissions';
 import {useCustomerProjects, useOrderSummary} from '@/hooks/useCustomerProjects';
 import {useForecastTimeline} from '@/hooks/useWeather';
@@ -34,7 +36,7 @@ export default function CustomerShopeeHome() {
 }
 
 function CustomerShopeeHomeBody() {
-    const {t} = useI18n();
+    const {t, formatCurrency} = useI18n();
     const router = useRouter();
     const {config} = useMapConfig();
     const [searchText, setSearchText] = useState('');
@@ -51,6 +53,7 @@ function CustomerShopeeHomeBody() {
     const orderSummaryQuery = useOrderSummary();
     const missionsQuery = useMissions('', 0);
     const projectsQuery = useCustomerProjects(0, '', 20);
+    const billing = useBilling(0);
     const featuredQuery = usePublicListings({sortBy: 'featured', page: 0, size: 4});
 
     const fallbackSummary = summarizeOrdersFromMissions(missionsQuery.data?.content ?? []);
@@ -58,6 +61,9 @@ function CustomerShopeeHomeBody() {
         ? orderSummaryQuery.data.inFlight
         : fallbackSummary.inFlight;
     const projectCount = projectsQuery.isSuccess ? projectsQuery.data.totalElements : null;
+    const paidInvoices = (billing.invoices.data?.content ?? []).filter(inv => inv.status === 'PAID');
+    const paidTotal = paidInvoices.reduce((sum, inv) => sum + Number(inv.amount ?? 0), 0);
+    const latestPaid = paidInvoices[0] ?? null;
     const featured = featuredQuery.data?.content ?? [];
 
     const flyable = weatherData?.clearance === 'GO';
@@ -101,8 +107,8 @@ function CustomerShopeeHomeBody() {
                 </Link>
             </form>
 
-            {/* 3 Compact Live Icon Widgets: Weather · Active Flights · Projects */}
-            <section className="grid grid-cols-3 gap-3">
+            {/* 4 Compact Live Icon Widgets: Weather · Active Flights · Projects · Total Paid */}
+            <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Link
                     href="/customer/weather"
                     className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-slate-300 sm:p-4"
@@ -164,6 +170,27 @@ function CustomerShopeeHomeBody() {
                     )}
                     <span className="line-clamp-2 text-[0.6875rem] leading-tight font-medium text-muted sm:text-xs">
                         {t('marketplaceShop.homeProjects')}
+                    </span>
+                </Link>
+
+                <Link
+                    href="/customer/billing"
+                    className="flex min-w-0 flex-col justify-between gap-1.5 rounded-panel border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-slate-300 sm:p-4"
+                >
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+                        <Wallet size={15} aria-hidden="true"/>
+                    </span>
+                    {billing.invoices.isLoading ? (
+                        <span className="mt-1 h-5 w-20 animate-pulse rounded bg-slate-100"/>
+                    ) : (
+                        <strong className="mt-1 block text-lg leading-none font-semibold text-foreground tabular-nums sm:text-xl">
+                            {formatCurrency(paidTotal)}
+                        </strong>
+                    )}
+                    <span className="line-clamp-2 text-[0.6875rem] leading-tight font-medium text-muted sm:text-xs">
+                        {latestPaid
+                            ? `${t('marketplaceShop.homePaidTotal')} · ${latestPaid.code} (${formatCurrency(latestPaid.amount)})`
+                            : `${t('marketplaceShop.homePaidTotal')} · ${t('marketplaceShop.homePaidCount', {count: paidInvoices.length})}`}
                     </span>
                 </Link>
             </section>

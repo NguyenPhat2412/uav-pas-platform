@@ -12,10 +12,12 @@ import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.IWalletTransactionDao;
 import com.uav.platform.dao.base.HibernateSpecification;
 import com.uav.platform.dto.record.ObjectStream;
+import com.uav.platform.dto.request.AdminPayoutCreateRequest;
 import com.uav.platform.dto.request.ListingModerationRequest;
 import com.uav.platform.dto.request.PayoutProcessRequest;
 import com.uav.platform.dto.request.ProviderDocumentModerationRequest;
 import com.uav.platform.dto.request.ProviderModerationRequest;
+import com.uav.platform.dto.response.AdminPayoutSummaryResponse;
 import com.uav.platform.dto.response.MarketplaceListingResponse;
 import com.uav.platform.dto.response.ProviderDocumentResponse;
 import com.uav.platform.dto.response.ProviderPayoutResponse;
@@ -56,6 +58,8 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -514,6 +518,147 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public AdminPayoutSummaryResponse getPayoutSummary() {
+        BigDecimal totalAvailable = BigDecimal.ZERO;
+        BigDecimal totalEscrow = BigDecimal.ZERO;
+        BigDecimal totalPending = BigDecimal.ZERO;
+        BigDecimal totalWithdrawn = BigDecimal.ZERO;
+        List<AdminPayoutSummaryResponse.ProviderWalletRow> rows = new ArrayList<>();
+
+        for (ProviderWallet wallet : wallets.findAll()) {
+            BigDecimal available = safeAmount(wallet.getAvailableBalanceVnd());
+            BigDecimal escrow = safeAmount(wallet.getEscrowHeldVnd());
+            BigDecimal pending = safeAmount(wallet.getPendingPayoutVnd());
+            BigDecimal withdrawn = safeAmount(wallet.getTotalWithdrawnVnd());
+
+            totalAvailable = totalAvailable.add(available);
+            totalEscrow = totalEscrow.add(escrow);
+            totalPending = totalPending.add(pending);
+            totalWithdrawn = totalWithdrawn.add(withdrawn);
+
+            ProviderProfile provider = wallet.getProvider();
+            if (provider != null) {
+                rows.add(
+                        new AdminPayoutSummaryResponse.ProviderWalletRow(
+                                provider.getId(),
+                                provider.getDisplayName(),
+                                provider.getVerificationStatus() != null
+                                        ? provider.getVerificationStatus().name()
+                                        : null,
+                                provider.getBankName(),
+                                provider.getBankAccountNumber(),
+                                provider.getBankAccountHolder(),
+                                available,
+                                escrow,
+                                pending,
+                                safeAmount(wallet.getTotalEarnedVnd()),
+                                withdrawn));
+            }
+        }
+
+        rows.sort(
+                Comparator.comparing(
+                                AdminPayoutSummaryResponse.ProviderWalletRow::availableBalanceVnd,
+                                Comparator.reverseOrder())
+                        .thenComparing(
+                                AdminPayoutSummaryResponse.ProviderWalletRow::providerId,
+                                Comparator.nullsLast(Comparator.naturalOrder())));
+
+        return new AdminPayoutSummaryResponse(
+                totalAvailable, totalEscrow, totalPending, totalWithdrawn, rows);
+    }
+
+    @Override
+    public ProviderPayoutResponse createPayout(
+            AdminPayoutCreateRequest request, String adminUsername) {
+        ProviderProfile provider =
+                providers
+                        .findById(request.providerId())
+                        .orElseThrow(() -> SystemException.notFound("PROVIDER_NOT_FOUND"));
+        MarketplaceProviderOperations.requireBankInfo(provider);
+        ProviderWallet wallet =
+                wallets.findByProviderIdForUpdate(provider.getId())
+                        .orElseThrow(() -> SystemException.notFound("WALLET_NOT_FOUND"));
+
+        BigDecimal amount = request.amountVnd();
+        BigDecimal available = safeAmount(wallet.getAvailableBalanceVnd());
+        if (amount == null || amount.signum() <= 0 || amount.compareTo(available) > 0) {
+            throw SystemException.badRequest(
+                            "Số tiền giải ngân vượt quá số dư khả dụng của đối tác.",
+                            "INSUFFICIENT_BALANCE")
+                    .at("amountVnd");
+        }
+
+        wallet.setAvailableBalanceVnd(available.subtract(amount));
+
+        ProviderPayout payout = MarketplaceProviderOperations.buildPayout(provider, amount, null);
+        payout.setAdminNote(trimOrNull(request.adminNote()));
+
+        String transferRef = trimOrNull(request.bankTransferRef());
+        ProviderPayout saved;
+        if (transferRef != null) {
+            if (payouts.existsByBankTransferRefIgnoreCaseAndStatusAndIdNot(
+                    transferRef, PayoutStatus.PAID, -1L)) {
+                throw SystemException.conflict(
+                                "Mã giao dịch ngân hàng (UNC) này đã được dùng cho một lệnh rút tiền khác.",
+                                "DUPLICATE_BANK_TRANSFER_REF")
+                        .at("bankTransferRef");
+            }
+            payout.setStatus(PayoutStatus.PAID);
+            payout.setBankTransferRef(transferRef);
+            payout.setProcessedBy(adminUsername);
+            payout.setProcessedAt(LocalDateTime.now());
+            wallet.setTotalWithdrawnVnd(safeAmount(wallet.getTotalWithdrawnVnd()).add(amount));
+
+            wallets.save(wallet);
+            saved = payouts.save(payout);
+
+            WalletTransaction tx = new WalletTransaction();
+            tx.setWallet(wallet);
+            tx.setPayout(saved);
+            tx.setTransactionType(WalletTransactionType.PAYOUT_COMPLETED);
+            tx.setGrossAmountVnd(amount);
+            tx.setFeeAmountVnd(BigDecimal.ZERO);
+            tx.setNetAmountVnd(amount.negate());
+            tx.setBalanceAfterVnd(wallet.getAvailableBalanceVnd());
+            tx.setDescription(
+                    "Admin giải ngân trực tiếp " + saved.getCode() + " (UNC: " + transferRef + ")");
+            ledger.save(tx);
+
+            notifyProvider(
+                    provider,
+                    "Đã giải ngân " + saved.getCode(),
+                    "Quản trị viên đã giải ngân trực tiếp (UNC: " + transferRef + ").",
+                    com.uav.platform.enums.NotificationType.PAYMENT,
+                    "PAYOUT",
+                    saved.getId());
+        } else {
+            wallet.setPendingPayoutVnd(safeAmount(wallet.getPendingPayoutVnd()).add(amount));
+
+            wallets.save(wallet);
+            saved = payouts.save(payout);
+
+            ledger.save(MarketplaceProviderOperations.buildPayoutLedgerTx(wallet, saved, amount));
+
+            notifyProvider(
+                    provider,
+                    "Đã tạo lệnh giải ngân " + saved.getCode(),
+                    "Quản trị viên đã tạo lệnh giải ngân chờ chuyển khoản.",
+                    com.uav.platform.enums.NotificationType.PAYMENT,
+                    "PAYOUT",
+                    saved.getId());
+        }
+
+        recordAudit(
+                adminUsername,
+                "PROVIDER_PAYOUT_CREATE",
+                saved.getId().toString(),
+                saved.getStatus().name());
+        return mapper.toPayoutResponse(saved);
+    }
+
+    @Override
     public ProviderPayoutResponse processPayout(
             Long payoutId, PayoutProcessRequest request, String adminUsername) {
         ProviderPayout payout =
@@ -718,6 +863,10 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
     private void recordAudit(String username, String resource, String resourceId, String detail) {
         Long actorId = users.findByUsername(username).map(u -> u.getId()).orElse(null);
         audit.record(actorId, username, AuditAction.UPDATE, resource, resourceId, detail);
+    }
+
+    private static BigDecimal safeAmount(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
     }
 
     private static String trimOrNull(String value) {

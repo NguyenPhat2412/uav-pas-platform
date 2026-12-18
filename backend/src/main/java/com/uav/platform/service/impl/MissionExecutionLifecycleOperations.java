@@ -1,19 +1,27 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMissionMediaDao;
 import com.uav.platform.dao.IMissionPreflightLogDao;
+import com.uav.platform.dao.IProviderProfileDao;
 import com.uav.platform.dto.request.AirspaceCheckRequest;
 import com.uav.platform.dto.request.MissionCompletionRequest;
 import com.uav.platform.dto.request.MissionFailureRequest;
 import com.uav.platform.dto.request.MissionForceFailRequest;
 import com.uav.platform.dto.response.AirspaceCheckResponse;
 import com.uav.platform.dto.response.MissionResponse;
+import com.uav.platform.entity.Invoice;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.entity.MissionPreflightLog;
+import com.uav.platform.entity.ProviderProfile;
 import com.uav.platform.enums.AuditAction;
+import com.uav.platform.enums.EscrowStatus;
+import com.uav.platform.enums.InvoiceStatus;
 import com.uav.platform.enums.MediaRole;
 import com.uav.platform.enums.MissionEventType;
 import com.uav.platform.enums.MissionStatus;
+import com.uav.platform.enums.ProviderOrderStatus;
+import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.service.AuditLogService;
@@ -50,6 +58,8 @@ final class MissionExecutionLifecycleOperations {
     private final ObjectProvider<WeatherService> weather;
     private final ObjectProvider<IMissionPreflightLogDao> preflightLogs;
     private final MarketplaceEscrowService marketplaceEscrow;
+    private final IProviderProfileDao providerProfiles;
+    private final IInvoiceDao invoiceDao;
     private final boolean preflightSignoffRequired;
 
     MissionExecutionLifecycleOperations(
@@ -62,6 +72,8 @@ final class MissionExecutionLifecycleOperations {
             ObjectProvider<WeatherService> weather,
             ObjectProvider<IMissionPreflightLogDao> preflightLogs,
             MarketplaceEscrowService marketplaceEscrow,
+            IProviderProfileDao providerProfiles,
+            IInvoiceDao invoiceDao,
             boolean preflightSignoffRequired) {
         this.audit = audit;
         this.missionMedia = missionMedia;
@@ -72,6 +84,8 @@ final class MissionExecutionLifecycleOperations {
         this.weather = weather;
         this.preflightLogs = preflightLogs;
         this.marketplaceEscrow = marketplaceEscrow;
+        this.providerProfiles = providerProfiles;
+        this.invoiceDao = invoiceDao;
         this.preflightSignoffRequired = preflightSignoffRequired;
     }
 
@@ -83,6 +97,7 @@ final class MissionExecutionLifecycleOperations {
         Mission mission = access.accessibleForUpdate(id, authentication);
         MissionStatus old = mission.getStatus();
         MissionOperations.transitionTo(mission, MissionStatus.CONFIRMED);
+        syncConfirmedMissionProvider(mission, authentication);
         missionEvents.record(
                 mission,
                 MissionEventType.STATUS_CHANGED,
@@ -354,6 +369,35 @@ final class MissionExecutionLifecycleOperations {
                 id.toString(),
                 "FORCE_FAILED from " + old + " (operator " + operator + "): " + reason);
         return toViewerSafeResponse.apply(mission, authentication);
+    }
+
+    private void syncConfirmedMissionProvider(Mission mission, Authentication authentication) {
+        if (mission.getProvider() != null
+                || providerProfiles == null
+                || authentication == null
+                || authentication.getName() == null) {
+            return;
+        }
+        ProviderProfile provider =
+                providerProfiles.findByUserUsername(authentication.getName()).orElse(null);
+        if (provider == null
+                || provider.getVerificationStatus() != ProviderVerificationStatus.VERIFIED) {
+            return;
+        }
+        mission.setProvider(provider);
+        mission.setProviderResponseStatus(ProviderOrderStatus.ACCEPTED);
+        mission.setProviderRespondedAt(LocalDateTime.now());
+        if (invoiceDao != null && marketplaceEscrow != null && mission.getId() != null) {
+            List<Invoice> paidInvoices =
+                    invoiceDao.findByMissionIdAndStatus(mission.getId(), InvoiceStatus.PAID);
+            for (Invoice paid : paidInvoices) {
+                if (paid.getProvider() == null && paid.getEscrowStatus() == EscrowStatus.NONE) {
+                    paid.setProvider(provider);
+                    invoiceDao.save(paid);
+                    marketplaceEscrow.onInvoicePaid(paid.getId());
+                }
+            }
+        }
     }
 
     void requirePreflightClearance(Mission mission) {

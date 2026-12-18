@@ -18,6 +18,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 /** #79/#54: unaccepted marketplace orders past their start are cancelled by the system. */
@@ -44,7 +45,13 @@ class MarketplaceStaleOrderServiceImplTest {
         ArgumentCaptor<LocalDateTime> cutoff = ArgumentCaptor.forClass(LocalDateTime.class);
         verify(missions).findIdsOfUnacceptedMarketplaceOrdersStartedBefore(cutoff.capture());
         LocalDateTime expected = LocalDateTime.now().minusHours(6);
-        assertTrue(Math.abs(Duration.between(expected, cutoff.getValue()).toSeconds()) < 5);
+        assertTrue(
+                Math.abs(
+                                Duration.between(
+                                                expected.toInstant(ZoneOffset.UTC),
+                                                cutoff.getValue().toInstant(ZoneOffset.UTC))
+                                        .toSeconds())
+                        < 5);
         verify(lifecycle)
                 .autoCancelUnacceptedOrder(
                         2L, cutoff.getValue(), MarketplaceStaleOrderServiceImpl.AUTO_CANCEL_REASON);
@@ -66,6 +73,12 @@ class MarketplaceStaleOrderServiceImplTest {
         ArgumentCaptor<LocalDateTime> cutoff = ArgumentCaptor.forClass(LocalDateTime.class);
         verify(missions).findIdsOfUnacceptedMarketplaceOrdersStartedBefore(cutoff.capture());
         LocalDateTime expected = LocalDateTime.now().minusHours(24);
-        assertTrue(Math.abs(Duration.between(expected, cutoff.getValue()).toSeconds()) < 5);
+        assertTrue(
+                Math.abs(
+                                Duration.between(
+                                                expected.toInstant(ZoneOffset.UTC),
+                                                cutoff.getValue().toInstant(ZoneOffset.UTC))
+                                        .toSeconds())
+                        < 5);
     }
 }

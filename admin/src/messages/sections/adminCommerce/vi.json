@@ -581,6 +581,29 @@
         "notePlaceholder": "Lý do từ chối hoặc ghi chú kế toán…",
         "approveBtn": "Xác nhận đã chuyển",
         "rejectBtn": "Từ chối & hoàn ví",
+        "createBtn": "Tạo lệnh giải ngân",
+        "summary": {
+          "collected30d": "Đã thu vào Sàn (30 ngày)",
+          "escrowHeld": "Đang tạm giữ ký quỹ",
+          "available": "Khả dụng chờ giải ngân",
+          "withdrawn": "Đã giải ngân đối tác"
+        },
+        "createModal": {
+          "title": "Tạo lệnh giải ngân đối tác",
+          "partnerLabel": "Đối tác nhận giải ngân",
+          "partnerPlaceholder": "Lựa chọn đội bay nhận tiền…",
+          "bankMissingWarn": "Đội bay chưa cấu hình đủ tài khoản ngân hàng hoặc số dư khả dụng bằng 0.",
+          "amountLabel": "Số tiền giải ngân (VND)",
+          "presetMax": "Tối đa",
+          "refLabel": "Mã UNC ngân hàng",
+          "refPlaceholder": "VD: FT26319001…",
+          "refHint": "Nhập mã UNC để xác nhận đã chuyển khoản ngay (PAID), hoặc để trống để tạo lệnh chờ duyệt (PENDING).",
+          "noteLabel": "Ghi chú",
+          "notePlaceholder": "Ghi chú kế toán hoặc đợt đối soát…",
+          "submitBtn": "Tạo lệnh giải ngân",
+          "createdToast": "Đã tạo lệnh giải ngân {code}.",
+          "invalidAmount": "Số tiền phải từ 1.000 ₫ và không vượt quá số dư khả dụng."
+        },
         "col": {
           "code": "Mã lệnh",
           "partner": "Đối tác",

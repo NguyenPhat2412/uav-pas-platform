@@ -12,11 +12,13 @@ import {
     useAdminMarketplaceRealtime,
     useAdminMarketplaceStats,
     useAdminPayouts,
+    useAdminPayoutSummary,
     useAdminProjectSubscriptions,
     useAdminProviders,
     useAutoDispatchOrder,
     useCancelAdminProjectSubscription,
     useCancelMarketplaceOrder,
+    useCreateAdminPayout,
     useManualDispatchOrder,
     useModerateListing,
     useModerateProvider,
@@ -104,9 +106,11 @@ describe('useAdminMarketplace hooks', () => {
 
         const deniedProviders = renderHook(() => useAdminProviders('', ''), {wrapper});
         const deniedPayouts = renderHook(() => useAdminPayouts(''), {wrapper});
+        const deniedPayoutSummary = renderHook(() => useAdminPayoutSummary(), {wrapper});
         const deniedRealtime = renderHook(() => useAdminMarketplaceRealtime(true), {wrapper});
         expect(deniedProviders.result.current.fetchStatus).toBe('idle');
         expect(deniedPayouts.result.current.fetchStatus).toBe('idle');
+        expect(deniedPayoutSummary.result.current.fetchStatus).toBe('idle');
         expect(wsState.frameListeners).toHaveLength(0);
         expect(deniedRealtime.result.current.wsConnected).toBe(false);
 
@@ -140,6 +144,7 @@ describe('useAdminMarketplace hooks', () => {
         const orderDetail = renderHook(() => useAdminMarketplaceOrderDetail(15), {wrapper});
         const orderNull = renderHook(() => useAdminMarketplaceOrderDetail(null), {wrapper});
         const payouts = renderHook(() => useAdminPayouts('PENDING', 0), {wrapper});
+        const payoutSummary = renderHook(() => useAdminPayoutSummary(), {wrapper});
         const projects = renderHook(() => useAdminCustomerProjects({page: 0}), {wrapper});
         const subs = renderHook(() => useAdminProjectSubscriptions(21, 'ACTIVE', 0), {wrapper});
         const subsNull = renderHook(() => useAdminProjectSubscriptions(null), {wrapper});
@@ -155,6 +160,7 @@ describe('useAdminMarketplace hooks', () => {
             expect(orders.result.current.isSuccess).toBe(true);
             expect(orderDetail.result.current.isSuccess).toBe(true);
             expect(payouts.result.current.isSuccess).toBe(true);
+            expect(payoutSummary.result.current.isSuccess).toBe(true);
             expect(projects.result.current.isSuccess).toBe(true);
             expect(subs.result.current.isSuccess).toBe(true);
         });
@@ -165,6 +171,7 @@ describe('useAdminMarketplace hooks', () => {
         const manualDispatch = renderHook(() => useManualDispatchOrder(), {wrapper});
         const autoDispatch = renderHook(() => useAutoDispatchOrder(), {wrapper});
         const cancelOrder = renderHook(() => useCancelMarketplaceOrder(), {wrapper});
+        const createPayout = renderHook(() => useCreateAdminPayout(), {wrapper});
         const processPayout = renderHook(() => useProcessPayout(), {wrapper});
         const cancelSub = renderHook(() => useCancelAdminProjectSubscription(), {wrapper});
 
@@ -175,6 +182,7 @@ describe('useAdminMarketplace hooks', () => {
             await manualDispatch.result.current.mutateAsync({missionId: 15, payload: {providerId: 3}});
             await autoDispatch.result.current.mutateAsync({missionId: 15});
             await cancelOrder.result.current.mutateAsync({id: 15, reason: 'Weather'});
+            await createPayout.result.current.mutateAsync({providerId: 3, amountVnd: 200_000, bankTransferRef: 'TX-8'});
             await processPayout.result.current.mutateAsync({id: 7, payload: {status: 'COMPLETED', bankReference: 'TX-7'}});
             await cancelSub.result.current.mutateAsync({projectId: 21, subscriptionId: 5});
         });

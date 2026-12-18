@@ -1,8 +1,9 @@
 'use client';
 
-import {useState} from 'react';
-import {CheckCircle2, Clock, Landmark, Layers, Wallet, XCircle} from 'lucide-react';
+import {useMemo, useState} from 'react';
+import {CheckCircle2, Clock, Landmark, Layers, Plus, Wallet, XCircle} from 'lucide-react';
 import {Alert, Button, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
+import {AdminCreatePayoutDialog} from '@/components/marketplace/AdminCreatePayoutDialog';
 import {
     MarketplaceCardListSkeleton,
     MarketplaceEmptyPanel,
@@ -10,7 +11,8 @@ import {
     MarketplacePagination,
     MarketplaceStatusTabs,
 } from '@/components/marketplace/MarketplaceShared';
-import {useAdminPayouts, useProcessPayout} from '@/hooks/useAdminMarketplace';
+import {useAdminPaymentStatistics} from '@/hooks/useAdminDashboard';
+import {useAdminPayouts, useAdminPayoutSummary, useProcessPayout} from '@/hooks/useAdminMarketplace';
 import {
     formatMarketplaceVnd,
     sanitizeMarketplaceText,
@@ -21,20 +23,40 @@ import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import type {AdminProviderPayout, PayoutStatus} from '@/types/marketplace.types';
 
+const isoDay = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 export function AdminMarketplacePayouts() {
     const {t} = useI18n();
     const {can} = useAuth();
     const canManagePayout = can('PAYOUT_MANAGE');
+    const canViewPayments = can('USER_MANAGE');
+
+    const {from: paymentFrom, to: paymentTo} = useMemo(() => {
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
+        return {from: isoDay(start), to: isoDay(today)};
+    }, []);
 
     const [status, setStatus] = useState<PayoutStatus | ''>('');
     const [page, setPage] = useState(0);
     const [refById, setRefById] = useState<Record<number, string>>({});
     const [noteById, setNoteById] = useState<Record<number, string>>({});
     const [localError, setLocalError] = useState<string | null>(null);
+    const [createOpen, setCreateOpen] = useState(false);
 
     const query = useAdminPayouts(status, page);
+    const summary = useAdminPayoutSummary();
+    const paymentStats = useAdminPaymentStatistics(paymentFrom, paymentTo);
     const processPayout = useProcessPayout();
     const payouts = query.data?.content ?? [];
+    const fmtOrDash = (value?: number | null) => (value != null ? formatMarketplaceVnd(Number(value)) : '—');
+    const summaryCards = [
+        {label: t('adminCommerce.marketplace.payouts.summary.collected30d'), value: canViewPayments ? fmtOrDash(paymentStats.data?.period?.collected) : '—', accent: false},
+        {label: t('adminCommerce.marketplace.payouts.summary.escrowHeld'), value: fmtOrDash(summary.data?.totalEscrowHeldVnd), accent: false},
+        {label: t('adminCommerce.marketplace.payouts.summary.available'), value: fmtOrDash(summary.data?.totalAvailableVnd), accent: true},
+        {label: t('adminCommerce.marketplace.payouts.summary.withdrawn'), value: fmtOrDash(summary.data?.totalWithdrawnVnd), accent: false},
+    ];
 
     const handleProcess = (payout: AdminProviderPayout, approve: boolean) => {
         setLocalError(null);
@@ -86,6 +108,22 @@ export function AdminMarketplacePayouts() {
                                 <span className="truncate">{t('adminCommerce.marketplace.payouts.pageTitle')}</span>
                             </h1>
                         </div>
+                        {canManagePayout && (
+                            <Button type="button" size="sm" onClick={() => setCreateOpen(true)} className="shrink-0 gap-1.5">
+                                <Plus size={15} aria-hidden="true"/>
+                                {t('adminCommerce.marketplace.payouts.createBtn')}
+                            </Button>
+                        )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {summaryCards.map(card => (
+                            <div key={card.label} className="rounded-control border border-border bg-card px-3 py-2.5">
+                                <span className="block text-[0.6875rem] font-medium text-muted">{card.label}</span>
+                                <strong className={`mt-1 block text-base font-semibold leading-tight tabular-nums ${card.accent ? 'text-primary' : 'text-on-surface'}`}>
+                                    {card.value}
+                                </strong>
+                            </div>
+                        ))}
                     </div>
                     <MarketplaceStatusTabs
                         ariaLabel={t('adminCommerce.marketplace.payouts.filterAria')}
@@ -248,6 +286,11 @@ export function AdminMarketplacePayouts() {
                     />
                 </div>
             </section>
+            <AdminCreatePayoutDialog
+                open={createOpen}
+                onClose={() => setCreateOpen(false)}
+                wallets={summary.data?.wallets ?? []}
+            />
         </div>
     );
 }

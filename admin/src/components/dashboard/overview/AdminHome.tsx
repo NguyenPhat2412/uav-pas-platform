@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {useMemo} from 'react';
 import type {ReactNode} from 'react';
-import {AlertTriangle, ChevronRight, CircleAlert, ClipboardList, History, Info} from 'lucide-react';
+import {AlertTriangle, ArrowUpRight, ChevronRight, CircleAlert, ClipboardList, History, Info, Wallet} from 'lucide-react';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {ADMIN_SIDEBAR_ROUTES} from '@/config/sidebar-routes';
@@ -11,13 +11,18 @@ import {resolvePortalHref} from '@/utils/auth-entry';
 import {ADMIN_RECENT_PAGES_KEY, parseRecentPages} from '@/lib/recent-pages';
 import {useBrowserStorage} from '@/hooks/useBrowserStorage';
 import {formatDate} from '@/lib/presentation';
-import {useAdminPendingMissions} from '@/hooks/useAdminDashboard';
+import {useAdminPaymentStatistics, useAdminPendingMissions} from '@/hooks/useAdminDashboard';
 import {useAlertCenter} from '@/hooks/useAlertCenter';
 import {useAlertMessage} from '@/hooks/useAlertMessage';
 import {cn} from '@/lib/utils';
 import {HomeWeatherWidget} from '@/components/weather/HomeWeatherWidget';
 
 const LIST_SIZE = 5;
+const PAYMENT_WINDOW_DAYS = 30;
+const isoDay = (date: Date) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
 const severityIcon = {
     CRITICAL: {icon: CircleAlert, tone: 'text-primary'},
     WARNING: {icon: AlertTriangle, tone: 'text-primary'},
@@ -30,8 +35,13 @@ const severityIcon = {
  */
 export function AdminHome() {
     const {can, permissionsReady} = useAuth();
-    const {t} = useI18n();
+    const {t, formatNumber} = useI18n();
     const alertMessage = useAlertMessage();
+    const {from: paymentFrom, to: paymentTo} = useMemo(() => {
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (PAYMENT_WINDOW_DAYS - 1));
+        return {from: isoDay(start), to: isoDay(today)};
+    }, []);
     // The list lives in this browser's storage, which the server cannot see (null until hydrated).
     const recentRaw = useBrowserStorage(ADMIN_RECENT_PAGES_KEY);
     const recent = useMemo(() => parseRecentPages(recentRaw).filter(href => href !== '/admin/dashboard'), [recentRaw]);
@@ -49,6 +59,9 @@ export function AdminHome() {
 
     const pending = useAdminPendingMissions();
     const alerts = useAlertCenter();
+    const paymentStats = useAdminPaymentStatistics(paymentFrom, paymentTo);
+    const payments = paymentStats.data;
+    const formatVnd = (amount: number) => `${formatNumber(Math.round(amount))} ₫`;
 
 
     const recentItems = recent.map(href => byHref.get(href)).filter(item => item !== undefined).slice(0, LIST_SIZE);
@@ -76,6 +89,72 @@ export function AdminHome() {
         </section>
 
         <HomeWeatherWidget detailsHref="/admin/weather"/>
+
+        {can('USER_MANAGE') && payments && (
+            <section
+                aria-label={t('adminCommerce.payments.title')}
+                className="flex flex-col gap-3 rounded-panel border border-border bg-card p-4"
+            >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-control bg-primary/10 text-primary">
+                            <Wallet size={15} aria-hidden="true"/>
+                        </span>
+                        <h2 className="m-0 text-sm font-semibold text-foreground">
+                            {t('adminCommerce.payments.title')}
+                        </h2>
+                        <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-muted">
+                            {t('admin.analytics.days', {count: PAYMENT_WINDOW_DAYS})}
+                        </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                        <Link href="/admin/billing/transactions" className="inline-flex items-center gap-1 text-primary hover:underline">
+                            {t('adminNav.billingTransactions')}
+                            <ArrowUpRight size={13} aria-hidden="true"/>
+                        </Link>
+                        <Link href="/admin/billing/invoices" className="inline-flex items-center gap-1 text-muted hover:text-foreground hover:underline">
+                            {t('adminNav.billingInvoices')}
+                            <ArrowUpRight size={13} aria-hidden="true"/>
+                        </Link>
+                    </div>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="rounded-control border border-border/80 bg-[#fafafa] px-3 py-2.5">
+                        <span className="block text-[0.6875rem] font-medium text-muted">
+                            {t('adminCommerce.payments.kpi.collected')}
+                        </span>
+                        <strong className="mt-1 block text-lg font-semibold leading-tight text-foreground tabular-nums">
+                            {formatVnd(payments.period.collected)}
+                        </strong>
+                        <span className="mt-0.5 block text-[0.6875rem] text-muted tabular-nums">
+                            {t('adminCommerce.payments.invoices', {count: payments.period.issuedCount})}
+                        </span>
+                    </div>
+                    <div className="rounded-control border border-border/80 bg-[#fafafa] px-3 py-2.5">
+                        <span className="block text-[0.6875rem] font-medium text-muted">
+                            {t('adminCommerce.payments.kpi.outstanding')}
+                        </span>
+                        <strong className="mt-1 block text-lg font-semibold leading-tight text-foreground tabular-nums">
+                            {formatVnd(payments.outstanding.pendingAmount)}
+                        </strong>
+                        <span className="mt-0.5 block text-[0.6875rem] text-muted tabular-nums">
+                            {t('adminCommerce.payments.invoices', {count: payments.outstanding.pendingCount})}
+                        </span>
+                    </div>
+                    <div className="rounded-control border border-border/80 bg-[#fafafa] px-3 py-2.5">
+                        <span className="block text-[0.6875rem] font-medium text-muted">
+                            {t('adminCommerce.payments.kpi.payingCustomers')}
+                        </span>
+                        <strong className="mt-1 block text-lg font-semibold leading-tight text-foreground tabular-nums">
+                            {formatNumber(payments.period.payingCustomers)}
+                        </strong>
+                        <span className="mt-0.5 block text-[0.6875rem] text-muted tabular-nums">
+                            {t('adminCommerce.payments.kpi.averageInvoice')}: {formatVnd(payments.period.averageInvoice)}
+                        </span>
+                    </div>
+                </div>
+            </section>
+        )}
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {can('MISSION_VIEW_ALL') && <HomeColumn title={t('admin.dashboard.home.pending')} count={pending.data?.totalElements}

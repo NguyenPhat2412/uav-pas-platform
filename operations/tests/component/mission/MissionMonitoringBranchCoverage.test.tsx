@@ -141,12 +141,6 @@ vi.mock('@/utils/map-overlays', () => ({
     renderAirspaceZonesLayer: vi.fn(),
 }));
 
-vi.mock('@/components/mission/Mission3DReplayAndTerrainCard', () => ({
-    Mission3DReplayAndTerrainCard: ({missionId, status}: {missionId: number; status: string}) => (
-        <div data-testid="replay-card">{missionId}:{status}</div>
-    ),
-}));
-
 vi.mock('@/components/shared/MapLayerToolbar', () => ({
     MapLayerToolbar: ({onBasemapChange, onResetView}: {
         onBasemapChange: (b: string) => void;
