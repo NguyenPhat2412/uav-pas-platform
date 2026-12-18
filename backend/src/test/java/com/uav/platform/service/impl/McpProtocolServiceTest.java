@@ -150,4 +150,37 @@ class McpProtocolServiceTest {
                         eq("uav_get_whoami"),
                         any());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void writeToolsExposeReadOnlyHintFalseAndEnforceRbac() {
+        var auth = mcpAuth("ops_lead", UserRole.ROLE_COMMANDER, McpPortalScope.OPERATIONS);
+        when(permissions.has(auth, "UAV_CREATE")).thenReturn(true);
+        when(permissions.has(auth, "STATION_CREATE")).thenReturn(false);
+
+        var listed = protocol.handleMessage(new McpRpcRequest("2.0", 5, "tools/list", null), auth);
+        var tools =
+                (List<Map<String, Object>>) ((Map<String, Object>) listed.result()).get("tools");
+        var createUav =
+                tools.stream().filter(t -> "uav_create_uav".equals(t.get("name"))).findFirst();
+        assertTrue(createUav.isPresent());
+        assertEquals(
+                false,
+                ((Map<String, Object>) createUav.get().get("annotations")).get("readOnlyHint"));
+        assertTrue(tools.stream().noneMatch(t -> "uav_create_station".equals(t.get("name"))));
+
+        var deniedStation =
+                protocol.handleMessage(
+                        new McpRpcRequest(
+                                "2.0",
+                                6,
+                                "tools/call",
+                                Map.of(
+                                        "name",
+                                        "uav_create_station",
+                                        "arguments",
+                                        Map.of("code", "ST-1", "name", "Station 1"))),
+                        auth);
+        assertEquals(true, ((Map<String, Object>) deniedStation.result()).get("isError"));
+    }
 }

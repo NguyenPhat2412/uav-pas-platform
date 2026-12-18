@@ -60,7 +60,6 @@ public class UiTranslationServiceImpl implements UiTranslationService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public PublicLocaleBundleResponse getPublicBundle(String locale, String namespace) {
         String canonical = normalizeLocaleCode(locale);
         String ns = StringUtils.hasText(namespace) ? namespace.trim() : "";

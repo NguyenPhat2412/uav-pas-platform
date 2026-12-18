@@ -13,6 +13,8 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
+
 /**
  * Unauthenticated endpoints serving PostgreSQL-backed translations (vi, en, ja) and handling
  * runtime language switching via API across Web portals and Mobile.
@@ -28,7 +30,7 @@ public class PublicI18nController {
     public ResponseEntity<PublicLocaleBundleResponse> getBundle(
             @PathVariable String locale, @RequestParam(required = false) String namespace) {
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.noCache())
+                .cacheControl(CacheControl.maxAge(Duration.ofSeconds(60)).cachePublic())
                 .body(translationService.getPublicBundle(locale, namespace));
     }
 
