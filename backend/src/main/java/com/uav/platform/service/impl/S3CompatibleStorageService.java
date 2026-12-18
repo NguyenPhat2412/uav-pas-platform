@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -99,6 +101,7 @@ public class S3CompatibleStorageService implements ObjectStorageService {
         var serviceConfiguration =
                 S3Configuration.builder()
                         .pathStyleAccessEnabled("minio".equals(provider) || "test".equals(provider))
+                        .chunkedEncodingEnabled(false)
                         .build();
         var builder =
                 S3Presigner.builder()
@@ -116,6 +119,8 @@ public class S3CompatibleStorageService implements ObjectStorageService {
                                 config ->
                                         config.apiCallTimeout(Duration.ofSeconds(15))
                                                 .apiCallAttemptTimeout(Duration.ofSeconds(5)))
+                        .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+                        .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                         .region(Region.of(region))
                         .credentialsProvider(credentials)
                         .serviceConfiguration(serviceConfiguration);
@@ -327,7 +332,14 @@ public class S3CompatibleStorageService implements ObjectStorageService {
 
     @Override
     public ObjectStream openStream(String objectKey, String range) {
-        GetObjectRequest.Builder builder = GetObjectRequest.builder().bucket(bucket).key(objectKey);
+        GetObjectRequest.Builder builder =
+                GetObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(objectKey)
+                        .overrideConfiguration(
+                                c ->
+                                        c.apiCallTimeout(Duration.ofMinutes(10))
+                                                .apiCallAttemptTimeout(Duration.ofMinutes(10)));
         if (range != null && !range.isBlank()) {
             builder.range(range.trim());
         }
@@ -355,6 +367,10 @@ public class S3CompatibleStorageService implements ObjectStorageService {
                         .key(objectKey)
                         .contentType(contentType)
                         .contentLength(size)
+                        .overrideConfiguration(
+                                c ->
+                                        c.apiCallTimeout(Duration.ofMinutes(10))
+                                                .apiCallAttemptTimeout(Duration.ofMinutes(10)))
                         .build();
         client.putObject(request, RequestBody.fromInputStream(body, size));
     }
