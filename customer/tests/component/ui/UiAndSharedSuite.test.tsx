@@ -87,7 +87,6 @@ import {LanguageSelect} from '@/components/shared/LanguageSelect';
 import {LocaleFlag} from '@/components/shared/LocaleFlag';
 import {FieldLabelMark} from '@/components/shared/RequiredMark';
 import {EmptyState, ErrorNotice, LoadingRows, PermissionGate, QueryState} from '@/components/data/WorkspaceState';
-import {UavHealthAnalyticsSection} from '@/components/uav/UavHealthAnalyticsSection';
 import {AirspaceClearanceBadge, MissionAirspaceAdvisor} from '@/components/airspace/MissionAirspaceAdvisor';
 import CustomerServicesCatalog from '@/components/catalog/CustomerServicesCatalog';
 import {OPEN_SUPPORT_WIDGET_EVENT} from '@/hooks/usePublicSupport';
@@ -362,7 +361,7 @@ describe('Shared components suite', () => {
     });
 });
 
-describe('WorkspaceState, UavHealthAnalyticsSection & MissionAirspaceAdvisor', () => {
+describe('WorkspaceState & MissionAirspaceAdvisor', () => {
     afterEach(() => {
         cleanup();
         vi.clearAllMocks();
@@ -405,36 +404,6 @@ describe('WorkspaceState, UavHealthAnalyticsSection & MissionAirspaceAdvisor', (
         rerender(<PermissionGate code="SECRET"><div>no</div></PermissionGate>);
         fireEvent.click(screen.getByRole('button', {name: 'opsShared.state.recheckPermissions'}));
         expect(mocks.refreshPermissions).toHaveBeenCalledTimes(1);
-    });
-
-    it('renders UavHealthAnalyticsSection loading, error, and populated tiers', () => {
-        mocks.uavHealth = {isLoading: true, isError: false, data: null};
-        const {rerender} = render(<UavHealthAnalyticsSection />);
-        mocks.uavHealth = {isLoading: false, isError: true, data: null};
-        rerender(<UavHealthAnalyticsSection />);
-
-        const onSelect = vi.fn();
-        mocks.locale = 'en';
-        mocks.uavHealth = {
-            isLoading: false,
-            isError: false,
-            data: {
-                averageHealthScore: 84.6,
-                optimalCount: 2,
-                attentionCount: 1,
-                criticalCount: 1,
-                profiles: [
-                    {uavId: 1, model: 'M350 RTK', serialNumber: 'SN-1', airframeClass: 'QUADCOPTER_RTK', healthScore: 90, batteryStateOfHealthPct: 95, motorHealthPct: 94, totalFlightHours: 120, completedMissionsCount: 40, estimatedBatteryCycles: 80, healthTier: 'OPTIMAL', predictedRemainingHours: 50, recommendation: 'Good'},
-                    {uavId: 2, model: 'Heavy 6', serialNumber: 'SN-2', airframeClass: 'HEXACOPTER_SAR', healthScore: 72, batteryStateOfHealthPct: 80, motorHealthPct: 78, totalFlightHours: 210, completedMissionsCount: 65, estimatedBatteryCycles: 150, healthTier: 'ATTENTION', predictedRemainingHours: 12, recommendation: 'Check props'},
-                    {uavId: 3, model: 'Wing X', serialNumber: 'SN-3', airframeClass: 'VTOL_FIXED_WING', healthScore: 55, batteryStateOfHealthPct: 60, motorHealthPct: 62, totalFlightHours: 400, completedMissionsCount: 99, estimatedBatteryCycles: 300, healthTier: 'CRITICAL', predictedRemainingHours: 2, recommendation: 'Service now'},
-                ],
-            },
-        };
-        rerender(<UavHealthAnalyticsSection onSelectUav={onSelect} />);
-        expect(screen.getByText('M350 RTK')).toBeTruthy();
-        fireEvent.click(screen.getAllByRole('button', {name: /Inspect 3D/})[0]);
-        expect(onSelect).toHaveBeenCalledWith(1, 'overview');
-        mocks.locale = 'vi';
     });
 
     it('renders MissionAirspaceAdvisor across unlocated, loading, error, clear, blocked, and permit-required states', () => {

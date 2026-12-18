@@ -267,7 +267,7 @@ describe('UserNotificationPreferencesCard, CustomerNotificationsPanel & Notifica
         expect(mocks.notifState.markAllRead).toHaveBeenCalledTimes(1);
 
         // Filter to UNREAD, then empty unread list
-        const select = screen.getByRole('combobox');
+        const select = screen.getByRole('combobox', {name: /notificationsPage\.filter/});
         fireEvent.change(select, {target: {value: 'UNREAD'}});
         expect(screen.queryByText('Warn 2')).toBeNull();
 

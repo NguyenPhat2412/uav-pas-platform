@@ -100,6 +100,7 @@ export function StationFormFields({
 
 export interface StationFormDrawerProps {
     stationId: number;
+    initialAction?: 'view' | 'edit' | 'remove';
     onClose: () => void;
     onListMutated: () => Promise<unknown>;
     onDeleted: () => void;
@@ -107,6 +108,7 @@ export interface StationFormDrawerProps {
 
 export function StationFormDrawer({
     stationId,
+    initialAction = 'view',
     onClose,
     onListMutated,
     onDeleted,
@@ -117,9 +119,16 @@ export function StationFormDrawer({
     const {update, setStatus, remove} = useStationMutations();
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<StationDraft>(emptyStationDraft);
-    const [removing, setRemoving] = useState(false);
+    const [removing, setRemoving] = useState(initialAction === 'remove');
+    const [initialEditApplied, setInitialEditApplied] = useState(false);
     const [notice, setNotice] = useState('');
     const updateFieldErrors = stationFieldErrors(update.error);
+
+    if (initialAction === 'edit' && !initialEditApplied && detail.data) {
+        setInitialEditApplied(true);
+        setEditForm(toStationDraft(detail.data));
+        setIsEditing(true);
+    }
 
     return (
         <Drawer title={t('opsAssets.station.detailTitle')} onClose={onClose} wide>
@@ -139,7 +148,7 @@ export function StationFormDrawer({
                                     ]}
                                 />
                                 {can('STATION_STATUS_UPDATE') && (
-                                    <FormField id="station-status-select" label={t('opsAssets.station.statusLabel')} required className="max-w-xs">
+                                    <FormField id="station-status-select" label={t('opsAssets.station.statusLabel')} required className="w-fit min-w-[11rem] max-w-[13rem]">
                                         <Select
                                             id="station-status-select"
                                             value={detail.data.status}

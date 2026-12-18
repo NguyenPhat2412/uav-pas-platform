@@ -66,12 +66,27 @@ public class MissionAccessServiceImpl implements MissionAccessService {
 
     @Override
     public void requireAssignedOperator(Mission mission, Authentication authentication) {
-        if (mission.getOperator() == null
-                || authentication == null
-                || !mission.getOperator().getUsername().equals(authentication.getName())) {
+        if (mission.getOperator() == null || authentication == null) {
             throw new org.springframework.security.access.AccessDeniedException(
                     "Assigned operator required");
         }
+        String caller = authentication.getName();
+        if (mission.getOperator().getUsername().equals(caller)) {
+            return;
+        }
+        if (mission.getProvider() != null
+                && mission.getProvider().getUser() != null
+                && mission.getProvider().getUser().getUsername().equals(caller)) {
+            return;
+        }
+        boolean isAdmin =
+                authentication.getAuthorities().stream()
+                        .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        if (isAdmin) {
+            return;
+        }
+        throw new org.springframework.security.access.AccessDeniedException(
+                "Assigned operator required");
     }
 
     @Override

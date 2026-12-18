@@ -10,6 +10,7 @@ import {
     SystemTable,
     SystemTableBody,
     SystemTableHead,
+    SystemTablePagination,
     SystemTableRow,
     SystemTableTd,
     SystemTableTh,
@@ -32,6 +33,8 @@ export default function NotificationsPage() {
     const {t, formatDate} = useI18n();
     const [filterType, setFilterType] = useState<string>('ALL');
     const [searchQuery, setSearchQuery] = useState<string>('');
+    const [pageIndex, setPageIndex] = useState<number>(0);
+    const [pageSize, setPageSize] = useState<number>(10);
 
     const filtered = notifications.filter(n => {
         if (filterType !== 'ALL' && n.type !== filterType) return false;
@@ -42,12 +45,15 @@ export default function NotificationsPage() {
         return true;
     });
 
+    const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const safePageIndex = Math.min(pageIndex, pageCount - 1);
+    const pagedItems = filtered.slice(safePageIndex * pageSize, (safePageIndex + 1) * pageSize);
+
     const markAllLabel = t('opsMissions.notifications.markAll', {count: unreadCount});
 
     return (
         <OperationsPage permission={null} activeResource="notifications">
-            <div className="space-y-4">
-                <UserNotificationPreferencesCard/>
+            <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2 bg-transparent">
                     <label className="relative flex min-w-[12.5rem] max-w-sm flex-1 items-center">
                         <span className="sr-only">{t('opsMissions.notifications.searchLabel')}</span>
@@ -58,7 +64,10 @@ export default function NotificationsPage() {
                             placeholder={t('opsMissions.notifications.searchPlaceholder')}
                             aria-label={t('opsMissions.notifications.searchLabel')}
                             value={searchQuery}
-                            onChange={e => setSearchQuery(e.target.value)}
+                            onChange={e => {
+                                setSearchQuery(e.target.value);
+                                setPageIndex(0);
+                            }}
                             className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pl-9 pr-3 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
                     </label>
@@ -68,7 +77,10 @@ export default function NotificationsPage() {
                             id="ops-notif-type"
                             aria-label={t('opsMissions.notifications.col.type')}
                             value={filterType}
-                            onChange={e => setFilterType(e.target.value)}
+                            onChange={e => {
+                                setFilterType(e.target.value);
+                                setPageIndex(0);
+                            }}
                             className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         >
                             {['ALL', 'ALERT', 'WARNING', 'INFO', 'SUCCESS'].map(id => (
@@ -80,18 +92,21 @@ export default function NotificationsPage() {
                             ))}
                         </select>
                     </label>
-                    {unreadCount > 0 && (
-                        <button
-                            type="button"
-                            onClick={markAllRead}
-                            disabled={busy || loading}
-                            title={markAllLabel}
-                            aria-label={markAllLabel}
-                            className="ml-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <CheckCheck size={16} aria-hidden="true"/>
-                        </button>
-                    )}
+                    <div className="ml-auto flex items-center gap-2">
+                        <UserNotificationPreferencesCard variant="button"/>
+                        {unreadCount > 0 && (
+                            <button
+                                type="button"
+                                onClick={markAllRead}
+                                disabled={busy || loading}
+                                title={markAllLabel}
+                                aria-label={markAllLabel}
+                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <CheckCheck size={16} aria-hidden="true"/>
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 {error && (
@@ -108,6 +123,28 @@ export default function NotificationsPage() {
                 <SystemTable
                     label={t('opsMissions.notifications.title')}
                     minWidthClass="min-w-[47.5rem]"
+                    footer={
+                        !loading && filtered.length > 0 ? (
+                            <SystemTablePagination
+                                pageIndex={safePageIndex}
+                                pageCount={pageCount}
+                                pageSize={pageSize}
+                                totalCount={filtered.length}
+                                visibleCount={pagedItems.length}
+                                onPageChange={setPageIndex}
+                                onPageSizeChange={size => {
+                                    setPageSize(size);
+                                    setPageIndex(0);
+                                }}
+                                labels={{
+                                    showing: t('console.table.showing'),
+                                    rowsPerPage: t('console.table.rowsPerPage'),
+                                    previous: t('console.table.previous'),
+                                    next: t('console.table.next'),
+                                }}
+                            />
+                        ) : undefined
+                    }
                 >
                     <SystemTableHead>
                         <tr>
@@ -137,7 +174,7 @@ export default function NotificationsPage() {
                                 </SystemTableTd>
                             </tr>
                         ) : (
-                            filtered.map(item => {
+                            pagedItems.map(item => {
                                 const tone = typeTone[item.type] ?? typeTone.INFO;
                                 const Icon = tone.icon;
                                 const typeText = t(`opsMissions.notifications.filter.${item.type}`);

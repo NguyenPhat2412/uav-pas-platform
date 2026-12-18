@@ -98,19 +98,19 @@ public class MediaServiceImpl implements MediaService {
                         + UUID.randomUUID()
                         + "-"
                         + request.originalName().replaceAll("[^a-zA-Z0-9._-]", "_");
-        MediaAsset asset =
-                repository.save(
-                        new MediaAsset(
-                                request.originalName(),
-                                objectKey,
-                                request.contentType(),
-                                request.size(),
-                                request.type(),
-                                request.linkedEntityType(),
-                                request.linkedEntityId(),
-                                actor,
-                                storage.provider()));
-        if (request.visibility() != null) asset.setVisibility(request.visibility());
+        MediaAsset draft =
+                new MediaAsset(
+                        request.originalName(),
+                        objectKey,
+                        request.contentType(),
+                        request.size(),
+                        request.type(),
+                        request.linkedEntityType(),
+                        request.linkedEntityId(),
+                        actor,
+                        storage.provider());
+        if (request.visibility() != null) draft.setVisibility(request.visibility());
+        MediaAsset asset = repository.save(draft);
         audit.record(null, actor, AuditAction.UPLOAD, "MEDIA", asset.getId().toString(), objectKey);
         return mediaMapper.toResponse(asset);
     }

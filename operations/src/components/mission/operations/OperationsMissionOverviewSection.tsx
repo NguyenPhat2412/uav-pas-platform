@@ -2,7 +2,7 @@
 
 import type {ReactNode, RefObject} from 'react';
 import Link from 'next/link';
-import {ArrowLeft, CheckCircle2, Play, Radio} from 'lucide-react';
+import {ArrowLeft, CheckCircle2, Info, Play, Radio} from 'lucide-react';
 import {MissionMonitoring} from '@/components/mission/customer/MissionMonitoring';
 import {MissionRequestDetails} from '@/components/mission/MissionRequestDetails';
 import {Alert, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, StatusBadge} from '@/components/ui';
@@ -29,6 +29,8 @@ export interface OperationsMissionOverviewSectionProps {
     rehearsing: boolean;
     weatherSlot?: ReactNode;
     confirmSlot?: ReactNode;
+    /** When true, hides legacy anchor pills and map block so the 3-step wizard renders them in Step 1. */
+    steppedMode?: boolean;
     onAction: (run: () => Promise<Mission>) => Promise<void>;
     onOpenConfirmation: (kind: MissionConfirmationKind) => void;
     onRehearse: () => void;
@@ -52,6 +54,7 @@ export function OperationsMissionOverviewSection({
     rehearsing,
     weatherSlot,
     confirmSlot,
+    steppedMode = false,
     onAction,
     onOpenConfirmation,
     onRehearse,
@@ -61,18 +64,31 @@ export function OperationsMissionOverviewSection({
     const {t} = useI18n();
     const showMap = Boolean(mission.flightPlan || (mission.latitude != null && mission.longitude != null));
     const showPreflightNav = !['DRAFT', 'PENDING_CONFIRMATION', 'CANCELLED', 'REJECTED'].includes(mission.status);
+    const awaitingAcceptance = ['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(mission.status) && !mission.operatorAccepted;
     const navPillClass =
         'inline-flex min-h-[2rem] items-center rounded-control border border-border-input bg-card px-[0.75rem] py-[0.25rem] text-[0.75rem] font-semibold text-muted transition-colors hover:bg-slate-50 hover:text-foreground';
 
     return (
         <>
-            <Link
-                href={backHref}
-                className="inline-flex min-h-[2rem] w-fit items-center gap-[0.375rem] text-[0.8125rem] font-semibold text-foreground hover:underline"
-            >
-                <ArrowLeft size={15} aria-hidden="true" />
-                {t('opsMissions.detail.backToList')}
-            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <Link
+                    href={backHref}
+                    className="inline-flex min-h-[2rem] w-fit items-center gap-[0.375rem] text-[0.8125rem] font-semibold text-foreground hover:underline"
+                >
+                    <ArrowLeft size={15} aria-hidden="true" />
+                    {t('opsMissions.detail.backToList')}
+                </Link>
+                {awaitingAcceptance && (
+                    <span
+                        role="status"
+                        title={t('opsMissions.detail.awaitingAcceptance.body')}
+                        className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted"
+                    >
+                        <Info size={13} className="shrink-0 text-slate-500" aria-hidden="true" />
+                        <span>{t('opsMissions.detail.awaitingAcceptance.title')}</span>
+                    </span>
+                )}
+            </div>
 
             <Card className="min-w-0" id="overview" role="region" aria-labelledby="mission-title">
                 <CardContent className="p-[1.25rem]">
@@ -112,11 +128,11 @@ export function OperationsMissionOverviewSection({
                         <OverviewFact label={t('opsMissions.detail.facts.priority')} value={displayLabel(mission.priority)} />
                     </dl>
 
-                    {mission.description && (
+                    {!steppedMode && mission.description && (
                         <p className="m-0 mt-[0.875rem] text-[0.8125rem] leading-relaxed text-muted">{mission.description}</p>
                     )}
 
-                    <MissionRequestDetails mission={mission} />
+                    {!steppedMode && <MissionRequestDetails mission={mission} />}
                 </CardContent>
 
                 {weatherSlot}
@@ -193,12 +209,6 @@ export function OperationsMissionOverviewSection({
                 </CardFooter>
             </Card>
 
-            {['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(mission.status) && !mission.operatorAccepted && (
-                <Alert role="status" variant="info" title={t('opsMissions.detail.awaitingAcceptance.title')}>
-                    {t('opsMissions.detail.awaitingAcceptance.body')}
-                </Alert>
-            )}
-
             {confirmSlot}
 
             {errorText && (
@@ -231,16 +241,18 @@ export function OperationsMissionOverviewSection({
                 </Alert>
             )}
 
-            <nav className="flex flex-wrap gap-2" aria-label={t('opsMissions.detail.nav.label')}>
-                {showMap && <a className={navPillClass} href="#flight-map">{t('missionMonitor.mapTitle')}</a>}
-                {showPreflightNav && <a className={navPillClass} href="#preflight">{t('capabilities.preflight.title')}</a>}
-                <a className={navPillClass} href="#permit">{t('permit.title')}</a>
-                <a className={navPillClass} href="#resources">{t('opsMissions.detail.nav.resources')}</a>
-                <a className={navPillClass} href="#media">{t('opsMissions.detail.nav.media')}</a>
-                <a className={navPillClass} href="#timeline">{t('opsMissions.detail.nav.timeline')}</a>
-            </nav>
+            {!steppedMode && (
+                <nav className="flex flex-wrap gap-2" aria-label={t('opsMissions.detail.nav.label')}>
+                    {showMap && <a className={navPillClass} href="#flight-map">{t('missionMonitor.mapTitle')}</a>}
+                    {showPreflightNav && <a className={navPillClass} href="#preflight">{t('capabilities.preflight.title')}</a>}
+                    <a className={navPillClass} href="#permit">{t('permit.title')}</a>
+                    <a className={navPillClass} href="#resources">{t('opsMissions.detail.nav.resources')}</a>
+                    <a className={navPillClass} href="#media">{t('opsMissions.detail.nav.media')}</a>
+                    <a className={navPillClass} href="#timeline">{t('opsMissions.detail.nav.timeline')}</a>
+                </nav>
+            )}
 
-            {showMap && (
+            {!steppedMode && showMap && (
                 <Card className="min-w-0" id="flight-map">
                     <CardHeader>
                         <CardTitle>{t('missionMonitor.mapTitle')}</CardTitle>

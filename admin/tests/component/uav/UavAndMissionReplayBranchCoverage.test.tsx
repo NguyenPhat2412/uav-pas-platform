@@ -80,6 +80,7 @@ vi.mock('@/hooks/useCollection', () => ({
 
 vi.mock('@/hooks/useUavs', () => ({
     useUav: () => state.detailQuery,
+    useUavHealthAnalytics: () => ({data: undefined}),
     useUavHistory: () => state.historyQuery,
     useUavMutations: () => ({create: state.createMutation}),
 }));
@@ -98,6 +99,8 @@ vi.mock('@/components/uav/UavHealthAnalyticsSection', () => ({
     UavHealthAnalyticsSection: ({onSelectUav}: {onSelectUav: (id: number, tab?: string) => void}) => (
         <button type="button" onClick={() => onSelectUav(2, 'assignment')}>analytics-select</button>
     ),
+    UavHealthDetailBlock: () => null,
+    uavHealthTierMeta: () => ({label: 'Tốt', tone: ''}),
 }));
 
 vi.mock('@/components/uav/UavLifecyclePanel', () => ({

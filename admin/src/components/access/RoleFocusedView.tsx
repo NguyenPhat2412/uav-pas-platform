@@ -59,7 +59,7 @@ export function RoleFocusedView({
 }) {
     const locked = Boolean(ROLE_META[activeRole.role]?.locked);
     return (
-        <div className="space-y-3">
+        <div className="min-w-0 w-full space-y-3">
             <div className="flex flex-wrap gap-2">
                 {roles.map(r => {
                     const meta = ROLE_META[r.role];

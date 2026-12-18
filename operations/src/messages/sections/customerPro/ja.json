@@ -6,7 +6,7 @@
     "loadError": "支払い情報を取得できませんでした。",
     "qrError": "QR コードを表示できません。振込情報をご利用ください。",
     "qrAlt": "請求書{code}の支払い用VietQRコード",
-    "scanHint": "銀行アプリで読み取ると金額が自動入力されます。",
+    "scanHint": "銀行アプリでQRを読み取る",
     "alreadyPaid": "この請求書は支払済みです。",
     "bank": "受取銀行",
     "accountName": "口座名義",

@@ -101,7 +101,7 @@ export function BankTransferBody({
                     <span className="h-48 w-48 animate-pulse rounded-card bg-slate-200" aria-hidden="true" />
                 )}
                 <strong className="text-xl font-semibold tabular-nums text-primary">{formatCurrency(data.total)}</strong>
-                {!paid && <p className="m-0 text-center text-[0.6875rem] leading-snug text-slate-500">{t('payment.scanHint')}</p>}
+                {!paid && <p className="m-0 max-w-full truncate whitespace-nowrap text-center text-[0.6875rem] leading-snug text-slate-500">{t('payment.scanHint')}</p>}
                 <p className="m-0 text-center text-[0.6875rem] text-slate-500">{t('payment.dates', {issued: date(data.issuedAt), due: date(data.dueDate)})}</p>
             </div>
 

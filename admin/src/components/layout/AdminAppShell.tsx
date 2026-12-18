@@ -280,7 +280,7 @@ export function AppShell({children, activeResource, pageTitle}: { children: Reac
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col bg-background overflow-x-clip">
                     <WelcomeBack/>
-                    <main id="workspace" className="relative flex min-w-0 w-full flex-1 flex-col gap-[1rem] bg-background pb-20 outline-none lg:pr-[3.5rem]" tabIndex={-1}>
+                    <main id="workspace" className="relative flex min-w-0 w-full flex-1 flex-col gap-[1rem] bg-background pb-20 outline-none" tabIndex={-1}>
                         <UnsavedChangesContext.Provider value={workspaceTabs.reportDirty}>{children}</UnsavedChangesContext.Provider>
                     </main>
                     <AdminSupportQuickDock hideLauncher/>

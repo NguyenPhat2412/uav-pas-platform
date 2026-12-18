@@ -6,7 +6,7 @@
     "loadError": "Couldn't load payment details.",
     "qrError": "Couldn't show the QR code. Use the transfer details instead.",
     "qrAlt": "VietQR code to pay invoice {code}",
-    "scanHint": "Scan with your banking app; the amount is pre-filled.",
+    "scanHint": "Scan QR with your banking app",
     "alreadyPaid": "This invoice has already been paid.",
     "bank": "Beneficiary bank",
     "accountName": "Account holder",

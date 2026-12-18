@@ -1,7 +1,7 @@
 'use client';
 
 import {useMemo, useState} from 'react';
-import {Plus} from 'lucide-react';
+import {Edit3, Eye, Plus, Trash2} from 'lucide-react';
 import {Button, ModalDialog, StatusBadge} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
 import {useStationMutations} from '@/hooks/useStations';
@@ -27,7 +27,7 @@ export function StationPanel() {
     const query = useCollection('stations');
     const weather = useStationsWeather();
     const weatherByStation = new Map((weather.data ?? []).map(item => [item.stationId, item]));
-    const [selected, setSelected] = useState<number>();
+    const [selected, setSelected] = useState<{id: number; action: 'view' | 'edit' | 'remove'}>();
     const [openCreate, setOpenCreate] = useState(false);
     const [form, setForm] = useState(emptyStationDraft);
 
@@ -57,7 +57,7 @@ export function StationPanel() {
             ? resolveStationIdFromParam(params.get('station') || params.get('stationId'), rows)
             : undefined;
         if (resolved) {
-            setSelected(resolved);
+            setSelected({id: resolved, action: 'view'});
         }
     }
 
@@ -100,16 +100,48 @@ export function StationPanel() {
             enableSorting: false,
             enableHiding: false,
             cell: ({row}: { row: { original: Station } }) => (
-                <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                        setSelected(row.original.id);
-                        syncStationUrl(row.original.id);
-                    }}
-                >
-                    {t('opsAssets.shared.openDetail')}
-                </Button>
+                <div className="inline-flex items-center gap-1">
+                    <button
+                        type="button"
+                        aria-label={t('opsAssets.shared.openDetail')}
+                        title={t('opsAssets.shared.openDetail')}
+                        onClick={() => {
+                            setSelected({id: row.original.id, action: 'view'});
+                            syncStationUrl(row.original.id);
+                        }}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
+                    >
+                        <Eye size={14} aria-hidden="true"/>
+                    </button>
+                    {can('STATION_UPDATE') && (
+                        <button
+                            type="button"
+                            aria-label={t('opsAssets.station.edit')}
+                            title={t('opsAssets.station.edit')}
+                            onClick={() => {
+                                setSelected({id: row.original.id, action: 'edit'});
+                                syncStationUrl(row.original.id);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
+                        >
+                            <Edit3 size={14} aria-hidden="true"/>
+                        </button>
+                    )}
+                    {can('STATION_STATUS_UPDATE') && (
+                        <button
+                            type="button"
+                            aria-label={t('opsAssets.station.remove')}
+                            title={t('opsAssets.station.remove')}
+                            onClick={() => {
+                                setSelected({id: row.original.id, action: 'remove'});
+                                syncStationUrl(row.original.id);
+                            }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-danger/10 hover:text-danger"
+                        >
+                            <Trash2 size={14} aria-hidden="true"/>
+                        </button>
+                    )}
+                </div>
             ),
         },
     ];
@@ -128,7 +160,7 @@ export function StationPanel() {
                     data={rows}
                     columns={columns}
                     actions={createAction}
-                    emptyAction={createAction}
+                    maxHeightClass="max-h-none"
                     filters={[{column: 'status', label: t('opsAssets.shared.status'), options: options(rows.map(row => row.status))}]}
                 />
             </QueryState>
@@ -178,8 +210,9 @@ export function StationPanel() {
 
             {selected && (
                 <StationFormDrawer
-                    key={selected}
-                    stationId={selected}
+                    key={`${selected.id}-${selected.action}`}
+                    stationId={selected.id}
+                    initialAction={selected.action}
                     onClose={() => {
                         setSelected(undefined);
                         syncStationUrl(undefined);

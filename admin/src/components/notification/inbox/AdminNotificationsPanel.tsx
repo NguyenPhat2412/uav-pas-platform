@@ -82,8 +82,7 @@ export function AdminNotificationsPanel() {
     const unreadOnPage = (query.data?.content ?? []).filter(n => !n.isRead).length;
     const typeLabel = (value: NotificationType | null) => t(`admin.notifications.types.${value ?? 'SYSTEM'}`);
 
-    return <div className="space-y-4">
-        <UserNotificationPreferencesCard/>
+    return <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
             <FilterSelect label={t('admin.notifications.col.status')} value={readFilter} onChange={setReadFilter}
                           options={(['all', 'unread', 'read'] as const).map(value => ({
@@ -100,6 +99,7 @@ export function AdminNotificationsPanel() {
                                                  options={[{value: '', label: t('admin.notifications.allTypes')},
                                                      ...notificationTypes.map(value => ({value, label: typeLabel(value)}))]}/>
             <div className="ml-auto flex items-center gap-2">
+                <UserNotificationPreferencesCard variant="button"/>
                 <Link href="/admin/notifications/modules"
                       title={t('notificationCenter.openModulesBtn')}
                       aria-label={t('notificationCenter.openModulesBtn')}

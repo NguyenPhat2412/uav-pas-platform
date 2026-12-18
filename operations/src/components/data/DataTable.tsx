@@ -12,12 +12,13 @@ import {
     useReactTable,
     type VisibilityState
 } from '@tanstack/react-table';
-import {ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Rows3, Rows4, Search, SlidersHorizontal} from 'lucide-react';
+import {ArrowDown, ArrowUp, ChevronsUpDown, Rows3, Rows4, Search, SlidersHorizontal} from 'lucide-react';
 import {
     Button,
     SystemTable,
     SystemTableBody,
     SystemTableHead,
+    SystemTablePagination,
     SystemTableRow,
     SystemTableTd,
     SystemTableTh,
@@ -36,6 +37,7 @@ export function DataTable<T extends { id: number }>({
                                                         actions,
                                                         emptyAction,
                                                         pageSize = 10,
+                                                        maxHeightClass,
                                                         toolbar,
                                                         searchLabel
                                                     }: {
@@ -46,6 +48,7 @@ export function DataTable<T extends { id: number }>({
     actions?: ReactNode;
     emptyAction?: ReactNode;
     pageSize?: number;
+    maxHeightClass?: string;
     toolbar?: ReactNode;
     searchLabel?: string
 }) {
@@ -102,7 +105,7 @@ export function DataTable<T extends { id: number }>({
         };
     }, []);
     return (
-        <section className="overflow-visible bg-transparent" aria-label={label}>
+        <section className="min-w-0 w-full overflow-visible bg-transparent" aria-label={label}>
             <div className="flex flex-wrap items-center gap-2 pb-3">
                 <label className="relative flex min-w-[12.5rem] max-w-sm flex-1 items-center">
                     <Search size={15} className="pointer-events-none absolute left-3 text-slate-400"/>
@@ -170,6 +173,7 @@ export function DataTable<T extends { id: number }>({
             </div>
             <SystemTable
                 caption={label}
+                maxHeightClass={maxHeightClass}
                 tableClassName={density === 'standard' ? 'text-sm' : undefined}
                 toolbar={toolbar}
                 isEmpty={count === 0}
@@ -194,49 +198,21 @@ export function DataTable<T extends { id: number }>({
                     />
                 }
                 footer={
-                    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-transparent py-2.5 text-xs text-muted tabular-nums">
-                        <span>
-                            {pagination.pageIndex * pagination.pageSize + 1}–{Math.min((pagination.pageIndex + 1) * pagination.pageSize, count)} / {count}
-                        </span>
-                        <div className="flex items-center gap-2">
-                            <label className="inline-flex items-center gap-1.5">
-                                <span className="sr-only">{t('console.table.showing')}</span>
-                                <select
-                                    className="h-[1.75rem] rounded-control border border-border-input bg-card px-[0.5rem] text-[0.75rem] font-medium text-foreground"
-                                    aria-label={t('console.table.rowsPerPage')}
-                                    value={pagination.pageSize}
-                                    onChange={event => table.setPageSize(Number(event.target.value))}
-                                >
-                                    {[5, 10, 20, 50].map(size => <option key={size} value={size}>{size}</option>)}
-                                </select>
-                            </label>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={!table.getCanPreviousPage()}
-                                aria-label={t('console.table.previous')}
-                                title={t('console.table.previous')}
-                                onClick={() => table.previousPage()}
-                                className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                            >
-                                <ChevronLeft size={14} aria-hidden="true"/>
-                            </Button>
-                            <span className="min-w-[3.5rem] text-center font-medium text-foreground">
-                                {pagination.pageIndex + 1} / {Math.max(1, table.getPageCount())}
-                            </span>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={!table.getCanNextPage()}
-                                aria-label={t('console.table.next')}
-                                title={t('console.table.next')}
-                                onClick={() => table.nextPage()}
-                                className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                            >
-                                <ChevronRight size={14} aria-hidden="true"/>
-                            </Button>
-                        </div>
-                    </footer>
+                    <SystemTablePagination
+                        pageIndex={pagination.pageIndex}
+                        pageCount={Math.max(1, table.getPageCount())}
+                        pageSize={pagination.pageSize}
+                        totalCount={count}
+                        visibleCount={table.getRowModel().rows.length}
+                        onPageChange={next => table.setPageIndex(next)}
+                        onPageSizeChange={size => table.setPageSize(size)}
+                        labels={{
+                            showing: t('console.table.showing'),
+                            rowsPerPage: t('console.table.rowsPerPage'),
+                            previous: t('console.table.previous'),
+                            next: t('console.table.next'),
+                        }}
+                    />
                 }
             >
                 <SystemTableHead>

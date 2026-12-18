@@ -1,42 +1,52 @@
 'use client';
 
-import {Activity, AlertTriangle, BatteryCharging, CheckCircle2, Cpu, Gauge, ShieldAlert, Wrench} from 'lucide-react';
-import {Button, SystemTable, SystemTableBody, SystemTableHead, SystemTableRow, SystemTableTd, SystemTableTh} from '@/components/ui';
+import {AlertTriangle, BatteryCharging, CheckCircle2, Gauge, ShieldAlert} from 'lucide-react';
 import {useUavHealthAnalytics} from '@/hooks/useUavs';
 import {useI18n} from '@/providers/I18nContext';
+import type {UavHealthAnalytics} from '@/types/telemetry.types';
+
+export type UavHealthProfile = UavHealthAnalytics['profiles'][number];
 
 export interface UavHealthAnalyticsSectionProps {
     onSelectUav?: (uavId: number, tab?: string) => void;
 }
 
-const AIRFRAME_BADGE: Record<string, {labelVi: string; labelEn: string; tone: string}> = {
-    QUADCOPTER_RTK: {
-        labelVi: '4-Rotor GNSS Survey',
-        labelEn: '4-Rotor GNSS Survey',
-        tone: 'border-sky-200 bg-sky-50 text-sky-800',
-    },
-    HEXACOPTER_SAR: {
-        labelVi: '6-Rotor Heavy SAR',
-        labelEn: '6-Rotor Heavy SAR',
-        tone: 'border-slate-300 bg-slate-100 text-slate-800',
-    },
-    VTOL_FIXED_WING: {
-        labelVi: 'VTOL Cánh bằng tầm xa',
-        labelEn: 'VTOL Fixed-Wing',
-        tone: 'border-slate-300 bg-slate-50 text-slate-700',
-    },
-};
+export function uavHealthTierMeta(tier: UavHealthProfile['healthTier'], isEn: boolean) {
+    if (tier === 'OPTIMAL') {
+        return {
+            label: isEn ? 'Optimal' : 'Tốt',
+            tone: 'border-border bg-slate-100 text-foreground',
+        };
+    }
+    if (tier === 'ATTENTION') {
+        return {
+            label: isEn ? 'Attention' : 'Cần chú ý',
+            tone: 'border-amber-200 bg-amber-50 text-warning',
+        };
+    }
+    return {
+        label: isEn ? 'Critical' : 'Cần bảo trì',
+        tone: 'border-danger/25 bg-danger/10 text-danger',
+    };
+}
 
-export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSectionProps) {
-    const {locale, formatNumber} = useI18n();
+/**
+ * Compact 4-KPI fleet health summary strip rendered above the single unified UAV DataTable.
+ */
+export function UavHealthAnalyticsSection(_props: UavHealthAnalyticsSectionProps) {
+    const {locale} = useI18n();
     const isEn = locale === 'en';
     const analyticsQuery = useUavHealthAnalytics();
     const data = analyticsQuery.data;
 
     if (analyticsQuery.isLoading) {
         return (
-            <section className="rounded-panel border border-border bg-card p-4 shadow-xs">
-                <div className="h-36 animate-pulse rounded-panel bg-slate-100" />
+            <section className="bg-transparent" aria-busy="true">
+                <div className="grid grid-cols-2 gap-[0.75rem] sm:grid-cols-4">
+                    {[0, 1, 2, 3].map(idx => (
+                        <div key={idx} className="h-[4.25rem] animate-pulse rounded-panel border border-border bg-slate-100/80"/>
+                    ))}
+                </div>
             </section>
         );
     }
@@ -45,180 +55,93 @@ export function UavHealthAnalyticsSection({onSelectUav}: UavHealthAnalyticsSecti
         return null;
     }
 
-    const items = data.profiles ?? [];
     const avgScore = Math.round(data.averageHealthScore);
 
     return (
-        <section
-            className="overflow-hidden rounded-panel border border-border bg-card shadow-xs"
-            aria-labelledby="uav-health-analytics-heading"
-        >
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-slate-50/80 px-4 py-3">
-                <div className="flex items-center gap-2.5">
-                    <Cpu size={17} className="text-uav-blue" />
-                    <div>
-                        <h3 id="uav-health-analytics-heading" className="m-0 text-sm font-bold text-foreground">
-                            {isEn
-                                ? 'Predictive Maintenance, Battery Cycle SOH & 3D Airframe Matrix'
-                                : 'Phân tích Dự báo Bảo trì, Tuổi thọ Pin (SOH) & Thư viện Khung thân 3D'}
-                        </h3>
-                        <p className="m-0 text-xs text-muted">
-                            {isEn
-                                ? 'Real-time propulsion efficiency, battery cycle degradation & scheduled service intervals computed by backend'
-                                : 'Hiệu suất động cơ, độ chai chu kỳ pin và lịch bảo dưỡng định kỳ được tính toán trực tiếp từ hệ thống'}
-                        </p>
+        <section className="bg-transparent" aria-label={isEn ? 'Fleet health summary' : 'Tổng quan sức khỏe đội UAV'}>
+            <div className="grid grid-cols-2 gap-[0.75rem] tabular-nums sm:grid-cols-4">
+                <div className="rounded-panel border border-border bg-card px-3 py-2">
+                    <span className="text-[0.6875rem] font-medium text-muted">
+                        {isEn ? 'Fleet Average Health' : 'Chỉ số sức khỏe trung bình'}
+                    </span>
+                    <div className="mt-0.5 flex items-center gap-[0.375rem]">
+                        <Gauge size={14} className="text-muted" aria-hidden="true"/>
+                        <strong className="text-[1.125rem] font-semibold leading-tight text-foreground">{avgScore}%</strong>
                     </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800 tabular-nums">
-                    <Activity size={13} />
-                    {isEn ? 'Fleet Avg Health' : 'Sức khỏe Đội bay TB'}: {avgScore}%
-                </span>
-            </header>
-
-            <div className="grid gap-4 p-4">
-                <div className="grid grid-cols-2 gap-3 tabular-nums sm:grid-cols-4">
-                    <div className="rounded-control bg-slate-50/90 p-3">
-                        <span className="text-[0.6875rem] font-medium text-slate-500">
-                            {isEn ? 'Fleet Average Health' : 'Chỉ số Sức khỏe Trung bình'}
-                        </span>
-                        <div className="mt-1 flex items-center gap-1.5">
-                            <Gauge size={16} className="text-uav-blue" />
-                            <strong className="text-lg font-semibold text-slate-900">{avgScore}%</strong>
-                        </div>
-                    </div>
-                    <div className="rounded-control bg-slate-100/70 p-3">
-                        <span className="text-[0.6875rem] font-medium text-slate-700">
-                            {isEn ? 'Nominal & Ready' : 'Hoạt động Chuẩn (Nominal)'}
-                        </span>
-                        <div className="mt-1 flex items-center gap-1.5">
-                            <CheckCircle2 size={16} className="text-slate-700" />
-                            <strong className="text-lg font-semibold text-slate-900">{data.optimalCount}</strong>
-                            <span className="text-xs text-slate-600">UAV</span>
-                        </div>
-                    </div>
-                    <div className="rounded-control bg-amber-50/70 p-3">
-                        <span className="text-[0.6875rem] font-medium text-amber-800">
-                            {isEn ? 'Schedule Service Soon' : 'Sắp đến Hạn Bảo dưỡng'}
-                        </span>
-                        <div className="mt-1 flex items-center gap-1.5">
-                            <AlertTriangle size={16} className="text-amber-600" />
-                            <strong className="text-lg font-semibold text-amber-900">{data.attentionCount}</strong>
-                            <span className="text-xs text-amber-700">UAV</span>
-                        </div>
-                    </div>
-                    <div className="rounded-control bg-rose-50/70 p-3">
-                        <span className="text-[0.6875rem] font-medium text-rose-800">
-                            {isEn ? 'Service Required Now' : 'Cần Bảo trì Kỹ thuật'}
-                        </span>
-                        <div className="mt-1 flex items-center gap-1.5">
-                            <ShieldAlert size={16} className="text-rose-600" />
-                            <strong className="text-lg font-semibold text-rose-900">{data.criticalCount}</strong>
-                            <span className="text-xs text-rose-700">UAV</span>
-                        </div>
+                <div className="rounded-panel border border-border bg-card px-3 py-2">
+                    <span className="text-[0.6875rem] font-medium text-muted">
+                        {isEn ? 'Optimal & Ready' : 'Hoạt động ổn định'}
+                    </span>
+                    <div className="mt-0.5 flex items-center gap-[0.375rem]">
+                        <CheckCircle2 size={14} className="text-foreground" aria-hidden="true"/>
+                        <strong className="text-[1.125rem] font-semibold leading-tight text-foreground">{data.optimalCount}</strong>
+                        <span className="text-[0.75rem] text-muted">UAV</span>
                     </div>
                 </div>
-
-                {items.length > 0 && (
-                    <SystemTable maxHeightClass="max-h-[22.5rem]">
-                        <SystemTableHead>
-                            <tr>
-                                <SystemTableTh>{isEn ? 'UAV / 3D Airframe' : 'Thiết bị / Khung thân 3D'}</SystemTableTh>
-                                <SystemTableTh>{isEn ? 'Health & SOH' : 'Sức khỏe & Pin SOH'}</SystemTableTh>
-                                <SystemTableTh>{isEn ? 'Flight Hours & Cycles' : 'Giờ bay & Chu kỳ Pin'}</SystemTableTh>
-                                <SystemTableTh>{isEn ? 'Next Service' : 'Hạn Bảo dưỡng'}</SystemTableTh>
-                                <SystemTableTh>{isEn ? 'Engineering Recommendation' : 'Khuyến nghị Kỹ thuật'}</SystemTableTh>
-                            </tr>
-                        </SystemTableHead>
-                        <SystemTableBody>
-                            {items.slice(0, 6).map(item => {
-                                const airframe = AIRFRAME_BADGE[item.airframeClass] ?? AIRFRAME_BADGE.QUADCOPTER_RTK;
-                                const urgencyTone =
-                                    item.healthTier === 'OPTIMAL'
-                                        ? 'border-slate-300 bg-slate-100 text-slate-800'
-                                        : item.healthTier === 'ATTENTION'
-                                          ? 'border-amber-200 bg-amber-50 text-amber-800'
-                                          : 'border-rose-200 bg-rose-50 text-rose-800';
-
-                                return (
-                                    <SystemTableRow key={item.uavId}>
-                                        <SystemTableTd className="align-top">
-                                            <div className="font-bold text-slate-900">{item.model}</div>
-                                            <div className="font-mono text-[0.6875rem] text-slate-500">{item.serialNumber}</div>
-                                            <span
-                                                className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[0.625rem] font-bold ${airframe.tone}`}
-                                            >
-                                                {isEn ? airframe.labelEn : airframe.labelVi}
-                                            </span>
-                                        </SystemTableTd>
-                                        <SystemTableTd className="align-top">
-                                            <div className="flex items-center gap-2">
-                                                <strong className="text-sm font-semibold text-slate-900">
-                                                    {item.healthScore}%
-                                                </strong>
-                                                <span className="inline-flex items-center gap-0.5 text-[0.6875rem] text-slate-600 tabular-nums">
-                                                    <BatteryCharging size={12} className="text-slate-600" />
-                                                    SOH {item.batteryStateOfHealthPct}%
-                                                </span>
-                                            </div>
-                                            <div className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-slate-200">
-                                                <div
-                                                    className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                                                        item.healthScore >= 82
-                                                            ? 'bg-slate-800'
-                                                            : item.healthScore >= 68
-                                                              ? 'bg-amber-500'
-                                                              : 'bg-rose-600'
-                                                    }`}
-                                                    style={{transform: `scaleX(${Math.min(1, Math.max(0.1, item.healthScore / 100))})`}}
-                                                />
-                                            </div>
-                                            <div className="mt-1 text-[0.6875rem] text-slate-500">
-                                                {isEn ? 'Motor Eff.' : 'Động cơ'}: {item.motorHealthPct}%
-                                            </div>
-                                        </SystemTableTd>
-                                        <SystemTableTd className="align-top font-mono text-[0.6875rem] text-slate-700">
-                                            <div>
-                                                {formatNumber(item.totalFlightHours)} h · {item.completedMissionsCount}{' '}
-                                                {isEn ? 'missions' : 'chuyến'}
-                                            </div>
-                                            <div className="mt-0.5 text-slate-500">
-                                                {item.estimatedBatteryCycles} {isEn ? 'battery cycles' : 'chu kỳ sạc'}
-                                            </div>
-                                        </SystemTableTd>
-                                        <SystemTableTd className="align-top">
-                                            <span className={`inline-block rounded-full border px-2 py-0.5 text-[0.625rem] font-bold ${urgencyTone}`}>
-                                                {item.healthTier}
-                                            </span>
-                                            <div className="mt-1 font-mono text-[0.6875rem] text-slate-600">
-                                                {isEn ? 'In' : 'Còn'} {formatNumber(item.predictedRemainingHours)} h
-                                            </div>
-                                        </SystemTableTd>
-                                        <SystemTableTd className="align-top">
-                                            <p className="m-0 max-w-xs text-xs leading-relaxed text-slate-600">
-                                                {item.recommendation}
-                                            </p>
-                                            {onSelectUav && (
-                                                <div className="mt-1.5">
-                                                    <Button
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        aria-label={isEn ? 'Inspect 3D & Log' : 'Kiểm tra 3D & Hồ sơ'}
-                                                        title={isEn ? 'Inspect 3D & Log' : 'Kiểm tra 3D & Hồ sơ'}
-                                                        onClick={() => onSelectUav(item.uavId, 'overview')}
-                                                        className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                                    >
-                                                        <Wrench size={13} aria-hidden="true"/>
-                                                    </Button>
-                                                </div>
-                                            )}
-                                        </SystemTableTd>
-                                    </SystemTableRow>
-                                );
-                            })}
-                        </SystemTableBody>
-                    </SystemTable>
-                )}
+                <div className="rounded-panel border border-border bg-card px-3 py-2">
+                    <span className="text-[0.6875rem] font-medium text-warning">
+                        {isEn ? 'Schedule Service Soon' : 'Sắp đến hạn bảo dưỡng'}
+                    </span>
+                    <div className="mt-0.5 flex items-center gap-[0.375rem]">
+                        <AlertTriangle size={14} className="text-warning" aria-hidden="true"/>
+                        <strong className="text-[1.125rem] font-semibold leading-tight text-foreground">{data.attentionCount}</strong>
+                        <span className="text-[0.75rem] text-muted">UAV</span>
+                    </div>
+                </div>
+                <div className="rounded-panel border border-border bg-card px-3 py-2">
+                    <span className="text-[0.6875rem] font-medium text-danger">
+                        {isEn ? 'Service Required Now' : 'Cần bảo trì kỹ thuật'}
+                    </span>
+                    <div className="mt-0.5 flex items-center gap-[0.375rem]">
+                        <ShieldAlert size={14} className="text-danger" aria-hidden="true"/>
+                        <strong className="text-[1.125rem] font-semibold leading-tight text-danger">{data.criticalCount}</strong>
+                        <span className="text-[0.75rem] text-muted">UAV</span>
+                    </div>
+                </div>
             </div>
         </section>
+    );
+}
+
+/** Compact per-UAV health breakdown displayed inside the UAV Detail Drawer. */
+export function UavHealthDetailBlock({profile}: { profile?: UavHealthProfile }) {
+    const {locale, formatNumber} = useI18n();
+    const isEn = locale === 'en';
+    if (!profile) return null;
+    const tier = uavHealthTierMeta(profile.healthTier, isEn);
+
+    return (
+        <div className="grid grid-cols-2 gap-2.5 rounded-panel border border-border bg-[#fafafa] p-3 text-xs tabular-nums sm:grid-cols-4">
+            <div>
+                <span className="block text-[0.6875rem] text-muted">{isEn ? 'Health' : 'Sức khỏe'}</span>
+                <div className="mt-0.5 flex items-center gap-1.5">
+                    <strong className="text-sm font-semibold text-foreground">{profile.healthScore}%</strong>
+                    <span className={`rounded-badge border px-1.5 py-0.5 text-[0.625rem] font-semibold ${tier.tone}`}>
+                        {tier.label}
+                    </span>
+                </div>
+            </div>
+            <div>
+                <span className="block text-[0.6875rem] text-muted">{isEn ? 'Battery & Motor' : 'Pin & Động cơ'}</span>
+                <div className="mt-0.5 flex items-center gap-1 font-semibold text-foreground">
+                    <BatteryCharging size={12} className="text-muted" aria-hidden="true"/>
+                    <span>{profile.batteryStateOfHealthPct}%</span>
+                    <span className="font-normal text-muted">· {profile.motorHealthPct}%</span>
+                </div>
+            </div>
+            <div>
+                <span className="block text-[0.6875rem] text-muted">{isEn ? 'Flight & Cycles' : 'Giờ bay & Chu kỳ'}</span>
+                <div className="mt-0.5 font-semibold text-foreground">
+                    {formatNumber(profile.totalFlightHours)} h · {profile.estimatedBatteryCycles} {isEn ? 'cycles' : 'lần sạc'}
+                </div>
+            </div>
+            <div>
+                <span className="block text-[0.6875rem] text-muted">{isEn ? 'Next Service' : 'Hạn bảo dưỡng'}</span>
+                <div className="mt-0.5 font-semibold text-foreground">
+                    {isEn ? 'In' : 'Còn'} {formatNumber(profile.predictedRemainingHours)} h
+                </div>
+            </div>
+        </div>
     );
 }

@@ -75,7 +75,7 @@ export function AdminMarketplaceProviders() {
         const checked = validateProviderModerationInput({
             status: nextStatus,
             rawFeePct: feePctById[provider.id],
-            rawNote: noteById[provider.id] ?? provider.reviewNote ?? undefined,
+            rawNote: noteById[provider.id] ?? undefined,
         });
         if (!checked.ok) {
             const msg =
@@ -93,6 +93,12 @@ export function AdminMarketplaceProviders() {
             {id: provider.id, payload: checked.payload},
             {
                 onSuccess: () => {
+                    setNoteById(s => {
+                        if (!(provider.id in s)) return s;
+                        const next = {...s};
+                        delete next[provider.id];
+                        return next;
+                    });
                     toast.success(t('adminCommerce.marketplace.providers.moderatedToast', {name: provider.displayName}));
                 },
                 onError: err => {
@@ -202,7 +208,7 @@ export function AdminMarketplaceProviders() {
                                         key={p.id}
                                         provider={p}
                                         defaultFeePct={configuredDefaultFeePct}
-                                        noteValue={noteById[p.id] ?? p.reviewNote ?? ''}
+                                        noteValue={noteById[p.id] ?? ''}
                                         feeValue={
                                             feePctById[p.id] ??
                                             (p.commissionRateOverride != null ? String(Number(p.commissionRateOverride) * 100) : '')
@@ -233,7 +239,7 @@ export function AdminMarketplaceProviders() {
                 <ProviderKycDrawer
                     provider={selectedProvider}
                     defaultFeePct={configuredDefaultFeePct}
-                    noteValue={noteById[selectedProvider.id] ?? selectedProvider.reviewNote ?? ''}
+                    noteValue={noteById[selectedProvider.id] ?? ''}
                     feeValue={
                         feePctById[selectedProvider.id] ??
                         (selectedProvider.commissionRateOverride != null

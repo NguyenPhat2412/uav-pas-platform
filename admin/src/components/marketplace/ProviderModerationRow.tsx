@@ -149,7 +149,7 @@ export function ProviderModerationRow({
                             <span className="font-mono text-[0.6875rem] whitespace-nowrap">{provider.taxOrIdNumber}</span>
                         )}
                     </div>
-                    {provider.reviewNote && (
+                    {provider.reviewNote && (provider.verificationStatus === 'REJECTED' || provider.verificationStatus === 'SUSPENDED') && (
                         <p className="m-0 max-w-sm truncate text-[0.6875rem] text-danger">
                             {sanitizeMarketplaceText(provider.reviewNote)}
                         </p>

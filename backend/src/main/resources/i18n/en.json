@@ -4736,7 +4736,7 @@
     "loadError": "Couldn't load payment details.",
     "qrError": "Couldn't show the QR code. Use the transfer details instead.",
     "qrAlt": "VietQR code to pay invoice {code}",
-    "scanHint": "Scan with your banking app; the amount is pre-filled.",
+    "scanHint": "Scan QR with your banking app",
     "alreadyPaid": "This invoice has already been paid.",
     "bank": "Beneficiary bank",
     "accountName": "Account holder",
@@ -4771,7 +4771,7 @@
     "stillPending": "Payment not yet received. Auto-checking continues.",
     "paidSuccess": "Payment has been confirmed!",
     "popupBlocked": "Your browser blocked the print window. Please allow pop-ups or use Download PDF instead.",
-    "realtimeListening": "Instant real-time confirmation via WebSocket upon transfer receipt",
+    "realtimeListening": "Auto-verification",
     "realtimeBadge": "Real-time sync",
     "settledRealtimeBanner": "Paid · Your plan and flight-hour quota have been activated automatically.",
     "contactAdminReconcile": "Contact Admin to reconcile now",
@@ -5543,15 +5543,15 @@
       "resources": {
         "station": "Station",
         "uav": "UAV",
-        "operator": "Operator",
+        "operator": "Control engineer",
         "equipment": "Equipment",
         "stationPlaceholder": "Select station",
         "uavPlaceholder": "Select UAV",
-        "operatorPlaceholder": "Select operator",
+        "operatorPlaceholder": "Select control engineer",
         "equipmentPlaceholder": "Select equipment",
         "assignStation": "Assign station",
         "assignUav": "Assign UAV",
-        "assignOperator": "Assign operator",
+        "assignOperator": "Assign control engineer",
         "reserveEquipment": "Reserve equipment",
         "assign": "Assign",
         "reserve": "Reserve",
@@ -5559,7 +5559,17 @@
         "quantity": "Quantity to reserve",
         "available": "Available: {count}",
         "selectEquipmentFirst": "Select equipment first.",
+        "noEquipmentAction": "Create equipment in Inventory",
+        "noOperatorAction": "Add control engineer",
         "title": "Resource allocation"
+      },
+      "steps": {
+        "navLabel": "Mission workflow steps",
+        "overview": "Info & Flight Area",
+        "dispatch": "Dispatch & Preflight",
+        "execution": "Execution & Handover",
+        "prev": "Back",
+        "next": "Next"
       },
       "facts": {
         "type": "Mission type",
@@ -5582,8 +5592,8 @@
         "forceFail": "Force close"
       },
       "awaitingAcceptance": {
-        "title": "Awaiting operator acceptance",
-        "body": "The assignee must review resources and accept."
+        "title": "Awaiting engineer acceptance",
+        "body": "The assigned engineer must review resources and accept."
       },
       "complete": {
         "evidenceCount": "{count} result files. At least 1 required.",

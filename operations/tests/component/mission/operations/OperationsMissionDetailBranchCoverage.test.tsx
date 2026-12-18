@@ -11,6 +11,10 @@ const toastSuccess = vi.fn();
 const toastError = vi.fn();
 const invalidateQueries = vi.fn();
 
+vi.mock('@/api/marketplace.api', () => ({
+    marketplaceApi: {listPilots: vi.fn().mockResolvedValue([])},
+}));
+
 const authState = {
     user: {id: 1, fullName: 'Pilot One'} as {id: number; fullName: string} | null,
     isAuthenticated: true,
@@ -271,14 +275,24 @@ describe('OperationsMissionDetail branch coverage', () => {
         renderPage();
         await waitFor(() => expect(screen.getByTestId('overview-section')).toBeTruthy());
 
-        // Open confirmation, then cancel via confirmSlot, then open & clear via redispatch
+        // Open confirmation, then cancel via confirmSlot, then switch to Step 2 for redispatch & preflight
         fireEvent.click(screen.getByText('open-confirm'));
         expect(screen.getByTestId('confirm-slot')).toBeTruthy();
         fireEvent.click(screen.getByText('confirm-cancel'));
         expect(screen.queryByTestId('confirm-slot')).toBeNull();
+        fireEvent.click(screen.getByRole('button', {name: /opsMissions\.detail\.steps\.dispatch/}));
         fireEvent.click(screen.getByText('open-confirm'));
         fireEvent.click(screen.getByText('open-redispatch'));
         expect(screen.queryByTestId('confirm-slot')).toBeNull();
+
+        // Preflight signed updates timeline (Step 2)
+        fireEvent.click(screen.getByText('preflight-signed'));
+        await waitFor(() => expect(missionsMock.timeline).toHaveBeenCalled());
+        missionsMock.timeline.mockRejectedValueOnce(new Error('tl err'));
+        fireEvent.click(screen.getByText('preflight-signed'));
+
+        // Switch to Step 3 (Execution & Handover) for uploadMedia & download-inspection/media
+        fireEvent.click(screen.getByRole('button', {name: /opsMissions\.detail\.steps\.execution/}));
 
         // uploadMedia success (wait for post-upload load to complete so actionLock is released)
         const callsBeforeUpload = missionsMock.dispatchResources.mock.calls.length;
@@ -302,16 +316,18 @@ describe('OperationsMissionDetail branch coverage', () => {
         fireEvent.click(screen.getByText('reload-stale'));
         await waitFor(() => expect(screen.getByTestId('overview-section').getAttribute('data-stale')).toBe('false'));
 
-        // Download success & failure across inspection, permit, media slots
+        // Download success & failure across inspection and media slots (Step 3)
         fireEvent.click(screen.getByText('download-inspection'));
         await waitFor(() => expect(window.open).toHaveBeenCalledWith('https://r2/get', '_blank', 'noopener,noreferrer'));
 
+        fireEvent.click(screen.getByText('download-media'));
+        await waitFor(() => expect(sourcesMock.mediaDownloadUrl).toHaveBeenCalledWith(99));
+
+        // Switch to Step 1 (Overview & Permit) for permit actions & download-permit error
+        fireEvent.click(screen.getByRole('button', {name: /opsMissions\.detail\.steps\.overview/}));
         sourcesMock.mediaDownloadUrl.mockRejectedValueOnce(new Error('Download fail'));
         fireEvent.click(screen.getByText('download-permit'));
         await waitFor(() => expect(screen.getByTestId('error-text').textContent).toBe('opsMissions.detail.errors.downloadFailed'));
-
-        fireEvent.click(screen.getByText('download-media'));
-        await waitFor(() => expect(sourcesMock.mediaDownloadUrl).toHaveBeenCalledWith(99));
 
         // Permit upsert, verify, uploadScan (with reload failure swallowed into stale)
         fireEvent.click(screen.getByText('upsert-permit'));
@@ -326,12 +342,6 @@ describe('OperationsMissionDetail branch coverage', () => {
         missionsMock.dispatchResources.mockResolvedValue({mission: baseMission});
         fireEvent.click(screen.getByText('reload-stale'));
         await waitFor(() => expect(screen.getByTestId('overview-section').getAttribute('data-stale')).toBe('false'));
-
-        // Preflight signed updates timeline (both success and error)
-        fireEvent.click(screen.getByText('preflight-signed'));
-        await waitFor(() => expect(missionsMock.timeline).toHaveBeenCalled());
-        missionsMock.timeline.mockRejectedValueOnce(new Error('tl err'));
-        fireEvent.click(screen.getByText('preflight-signed'));
 
         // Rehearse onSuccess (with & without missionCode) and onError (Error with message & non-Error)
         fireEvent.click(screen.getByText('run-rehearse'));
@@ -364,7 +374,8 @@ describe('OperationsMissionDetail branch coverage', () => {
         await waitFor(() => expect(screen.getByTestId('handover-review')).toBeTruthy());
         expect(screen.getByTestId('overview-section').getAttribute('data-back')).toBe('/operations/assigned-missions');
         expect(screen.queryByTestId('weather-slot')).toBeNull();
-        // Preflight signed when readTimeline is false -> does not call timeline
+        // Switch to Step 2 and click preflight-signed when readTimeline is false -> does not call timeline
+        fireEvent.click(screen.getByRole('button', {name: /opsMissions\.detail\.steps\.dispatch/}));
         fireEvent.click(screen.getByText('preflight-signed'));
         expect(missionsMock.timeline).not.toHaveBeenCalled();
     });

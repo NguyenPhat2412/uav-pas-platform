@@ -95,15 +95,15 @@
       "resources": {
         "station": "Trạm",
         "uav": "UAV",
-        "operator": "Người vận hành",
+        "operator": "Kỹ sư điều khiển",
         "equipment": "Thiết bị",
         "stationPlaceholder": "Chọn trạm",
-        "uavPlaceholder": "Chọn uav",
-        "operatorPlaceholder": "Chọn người vận hành",
+        "uavPlaceholder": "Chọn UAV",
+        "operatorPlaceholder": "Chọn kỹ sư điều khiển",
         "equipmentPlaceholder": "Chọn thiết bị",
         "assignStation": "Gán trạm",
-        "assignUav": "Gán uav",
-        "assignOperator": "Gán người vận hành",
+        "assignUav": "Gán UAV",
+        "assignOperator": "Gán kỹ sư điều khiển",
         "reserveEquipment": "Giữ thiết bị",
         "assign": "Gán",
         "reserve": "Giữ",
@@ -111,7 +111,17 @@
         "quantity": "Số lượng giữ",
         "available": "Còn khả dụng: {count}",
         "selectEquipmentFirst": "Chọn thiết bị trước.",
+        "noEquipmentAction": "Tạo thiết bị trong Kho",
+        "noOperatorAction": "Thêm kỹ sư điều khiển",
         "title": "Bố trí tài nguyên"
+      },
+      "steps": {
+        "navLabel": "Các bước thực hiện nhiệm vụ",
+        "overview": "Thông tin & Vùng bay",
+        "dispatch": "Điều phối & Chuẩn bị",
+        "execution": "Thực hiện & Bàn giao",
+        "prev": "Quay lại",
+        "next": "Tiếp theo"
       },
       "facts": {
         "type": "Loại nhiệm vụ",
@@ -134,8 +144,8 @@
         "forceFail": "Buộc kết thúc"
       },
       "awaitingAcceptance": {
-        "title": "Chờ người vận hành tiếp nhận",
-        "body": "Người được giao cần xem tài nguyên và nhận nhiệm vụ."
+        "title": "Chờ kỹ sư tiếp nhận",
+        "body": "Kỹ sư được giao cần kiểm tra tài nguyên và xác nhận tiếp nhận."
       },
       "complete": {
         "evidenceCount": "Có {count} tệp kết quả. Cần ít nhất 1.",
@@ -325,6 +335,7 @@
         "battery": "Pin",
         "altitude": "Độ cao",
         "speed": "Vận tốc",
+        "gnss": "Định vị",
         "liveFix": "GPS trực tiếp {lat}, {lng} · {seconds} giây trước",
         "staleFix": "Gói cuối {seconds} giây trước tại {lat}, {lng} · mất liên kết",
         "liveCount": "Đang gửi telemetry",

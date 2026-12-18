@@ -4736,7 +4736,7 @@
     "loadError": "Không lấy được thông tin thanh toán.",
     "qrError": "Không hiển thị được mã QR. Hãy chuyển khoản theo thông tin bên cạnh.",
     "qrAlt": "Mã VietQR thanh toán hóa đơn {code}",
-    "scanHint": "Quét mã bằng ứng dụng ngân hàng; số tiền đã điền sẵn.",
+    "scanHint": "Quét QR bằng app ngân hàng",
     "alreadyPaid": "Hóa đơn này đã được thanh toán.",
     "bank": "Ngân hàng thụ hưởng",
     "accountName": "Chủ tài khoản",
@@ -4771,7 +4771,7 @@
     "stillPending": "Chưa ghi nhận giao dịch mới. Hệ thống tiếp tục tự động kiểm tra.",
     "paidSuccess": "Thanh toán đã được xác nhận thành công!",
     "popupBlocked": "Trình duyệt đã chặn cửa sổ in. Hãy cho phép mở cửa sổ bật lên hoặc dùng nút Tải hóa đơn PDF.",
-    "realtimeListening": "Tự động xác nhận tức thời qua WebSocket ngay khi nhận chuyển khoản",
+    "realtimeListening": "Tự động xác thực",
     "realtimeBadge": "Đối soát tức thời",
     "settledRealtimeBanner": "Đã thanh toán · Dịch vụ và hạn mức giờ bay đã được kích hoạt tự động.",
     "contactAdminReconcile": "Liên hệ Admin đối soát ngay",
@@ -5543,15 +5543,15 @@
       "resources": {
         "station": "Trạm",
         "uav": "UAV",
-        "operator": "Người vận hành",
+        "operator": "Kỹ sư điều khiển",
         "equipment": "Thiết bị",
         "stationPlaceholder": "Chọn trạm",
-        "uavPlaceholder": "Chọn uav",
-        "operatorPlaceholder": "Chọn người vận hành",
+        "uavPlaceholder": "Chọn UAV",
+        "operatorPlaceholder": "Chọn kỹ sư điều khiển",
         "equipmentPlaceholder": "Chọn thiết bị",
         "assignStation": "Gán trạm",
-        "assignUav": "Gán uav",
-        "assignOperator": "Gán người vận hành",
+        "assignUav": "Gán UAV",
+        "assignOperator": "Gán kỹ sư điều khiển",
         "reserveEquipment": "Giữ thiết bị",
         "assign": "Gán",
         "reserve": "Giữ",
@@ -5559,7 +5559,17 @@
         "quantity": "Số lượng giữ",
         "available": "Còn khả dụng: {count}",
         "selectEquipmentFirst": "Chọn thiết bị trước.",
+        "noEquipmentAction": "Tạo thiết bị trong Kho",
+        "noOperatorAction": "Thêm kỹ sư điều khiển",
         "title": "Bố trí tài nguyên"
+      },
+      "steps": {
+        "navLabel": "Các bước thực hiện nhiệm vụ",
+        "overview": "Thông tin & Vùng bay",
+        "dispatch": "Điều phối & Chuẩn bị",
+        "execution": "Thực hiện & Bàn giao",
+        "prev": "Quay lại",
+        "next": "Tiếp theo"
       },
       "facts": {
         "type": "Loại nhiệm vụ",
@@ -5582,8 +5592,8 @@
         "forceFail": "Buộc kết thúc"
       },
       "awaitingAcceptance": {
-        "title": "Chờ người vận hành tiếp nhận",
-        "body": "Người được giao cần xem tài nguyên và nhận nhiệm vụ."
+        "title": "Chờ kỹ sư tiếp nhận",
+        "body": "Kỹ sư được giao cần kiểm tra tài nguyên và xác nhận tiếp nhận."
       },
       "complete": {
         "evidenceCount": "Có {count} tệp kết quả. Cần ít nhất 1.",

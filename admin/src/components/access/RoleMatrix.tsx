@@ -167,7 +167,7 @@ export function RoleMatrix({initialView = 'matrix'}: { initialView?: MatrixView 
     return (
         <QueryState query={permissions}>
             <QueryState query={templates}>
-                <div className="min-w-0 space-y-3">
+                <div className="min-w-0 w-full space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-panel border border-border bg-card px-3.5 py-2.5">
                         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                             <label className="relative min-w-[12.5rem] max-w-xs flex-1">
@@ -259,8 +259,8 @@ export function RoleMatrix({initialView = 'matrix'}: { initialView?: MatrixView 
                     {groups.length === 0 ? (
                         <EmptyState title={t('admin.access.matrix.empty')}/>
                     ) : view === 'matrix' ? (
-                        <div className="overflow-hidden rounded-panel border border-border bg-card">
-                            <div className="max-h-[calc(100dvh-13.125rem)] overflow-auto" tabIndex={0} aria-label={t('admin.access.matrix.table')}>
+                        <div className="min-w-0 w-full overflow-hidden rounded-panel border border-border bg-card">
+                            <div className="w-full overflow-x-auto" tabIndex={0} aria-label={t('admin.access.matrix.table')}>
                                 <table className="w-full min-w-[47.5rem] border-separate border-spacing-0 text-left text-xs">
                                     <thead>
                                     <tr>

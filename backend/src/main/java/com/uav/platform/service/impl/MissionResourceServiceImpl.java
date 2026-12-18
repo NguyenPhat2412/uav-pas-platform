@@ -3,6 +3,7 @@ package com.uav.platform.service.impl;
 import com.uav.platform.dao.IEquipmentDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEquipmentReservationDao;
+import com.uav.platform.dao.IProviderPilotDao;
 import com.uav.platform.dao.IUavDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dto.request.QuantityRequest;
@@ -39,6 +40,9 @@ public class MissionResourceServiceImpl implements MissionResourceService {
     private final IMissionEquipmentReservationDao reservations;
     private final com.uav.platform.service.UavService uavService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private IProviderPilotDao providerPilots;
+
     @Override
     public AppUser lockOperator(Long id) {
         AppUser operator =
@@ -50,9 +54,15 @@ public class MissionResourceServiceImpl implements MissionResourceService {
 
     @Override
     public boolean eligibleOperator(AppUser operator) {
-        return operator.getRole() == UserRole.ROLE_OPERATOR
-                && UserAccountServiceImpl.isEnabled(operator)
-                && UserAccountServiceImpl.isAccountNonLocked(operator);
+        if (!UserAccountServiceImpl.isEnabled(operator)
+                || !UserAccountServiceImpl.isAccountNonLocked(operator)) {
+            return false;
+        }
+        if (operator.getRole() == UserRole.ROLE_OPERATOR) {
+            return true;
+        }
+        return providerPilots != null
+                && !providerPilots.findByPilotUserIdAndDeletedFalse(operator.getId()).isEmpty();
     }
 
     @Override

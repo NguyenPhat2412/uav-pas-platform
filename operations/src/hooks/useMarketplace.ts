@@ -156,6 +156,12 @@ export function useProviderFleetActions() {
     return {registerUav, updateUav, deleteUav, registerEquipment, deleteEquipment};
 }
 
+const listProviderPilots = () => marketplaceApi.listPilots();
+
+export function useProviderPilotsLoader() {
+    return listProviderPilots;
+}
+
 export function useProviderPilots(enabled = true) {
     return useQuery({
         queryKey: ['marketplace', 'provider-pilots'],

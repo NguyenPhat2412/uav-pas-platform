@@ -255,7 +255,6 @@ export function ProviderListingsView() {
                         listings={listings}
                         disabled={isMutating}
                         headerActions={createButtons}
-                        emptyAction={createButtons}
                         onEdit={openEdit}
                         onTogglePause={id => {
                             if (togglePause.isPending) return;

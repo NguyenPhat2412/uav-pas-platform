@@ -17,6 +17,7 @@ import {
     SystemTable,
     SystemTableBody,
     SystemTableHead,
+    SystemTablePagination,
     SystemTableRow,
     SystemTableTd,
     SystemTableTh,
@@ -62,6 +63,8 @@ export function ProviderListingGrid({
     const {t} = useI18n();
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<ListingModerationStatus | 'ALL'>('ALL');
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
 
     const filtered = useMemo(() => {
         const needle = search.trim().toLowerCase();
@@ -73,6 +76,10 @@ export function ProviderListingGrid({
         });
     }, [listings, search, statusFilter]);
 
+    const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const safePageIndex = Math.min(pageIndex, pageCount - 1);
+    const pagedListings = filtered.slice(safePageIndex * pageSize, (safePageIndex + 1) * pageSize);
+
     return (
         <section className="overflow-visible bg-transparent" aria-label={t('opsMarketplace.listings.myListingsTitle')}>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
@@ -82,7 +89,10 @@ export function ProviderListingGrid({
                         <input
                             type="search"
                             value={search}
-                            onChange={e => setSearch(e.target.value)}
+                            onChange={e => {
+                                setSearch(e.target.value);
+                                setPageIndex(0);
+                            }}
                             placeholder={t('opsMarketplace.listings.searchPlaceholder')}
                             aria-label={t('opsMarketplace.listings.searchPlaceholder')}
                             className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pl-9 pr-3 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
@@ -93,7 +103,10 @@ export function ProviderListingGrid({
                         <select
                             aria-label={t('opsMarketplace.listings.col.channel')}
                             value={statusFilter}
-                            onChange={e => setStatusFilter(e.target.value as ListingModerationStatus | 'ALL')}
+                            onChange={e => {
+                                setStatusFilter(e.target.value as ListingModerationStatus | 'ALL');
+                                setPageIndex(0);
+                            }}
                             className="h-9 rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         >
                             <option value="ALL">{t('opsMarketplace.listings.allStatuses')}</option>
@@ -123,11 +136,24 @@ export function ProviderListingGrid({
                     </div>
                 }
                 footer={
-                    <footer className="flex items-center justify-between border-t border-border/70 py-2.5 text-xs text-muted tabular-nums">
-                        <span>
-                            1–{filtered.length} / {listings.length}
-                        </span>
-                    </footer>
+                    <SystemTablePagination
+                        pageIndex={safePageIndex}
+                        pageCount={pageCount}
+                        pageSize={pageSize}
+                        totalCount={filtered.length}
+                        visibleCount={pagedListings.length}
+                        onPageChange={setPageIndex}
+                        onPageSizeChange={size => {
+                            setPageSize(size);
+                            setPageIndex(0);
+                        }}
+                        labels={{
+                            showing: t('console.table.showing'),
+                            rowsPerPage: t('console.table.rowsPerPage'),
+                            previous: t('console.table.previous'),
+                            next: t('console.table.next'),
+                        }}
+                    />
                 }
             >
                 <SystemTableHead>
@@ -140,7 +166,7 @@ export function ProviderListingGrid({
                     </tr>
                 </SystemTableHead>
                 <SystemTableBody>
-                    {filtered.map(item => {
+                    {pagedListings.map(item => {
                         const coverSrc = resolveListingCoverSrc(item.coverImageUrl);
                         const isLive = item.moderationStatus === 'PUBLISHED';
 

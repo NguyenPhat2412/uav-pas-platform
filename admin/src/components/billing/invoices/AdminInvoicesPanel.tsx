@@ -152,7 +152,7 @@ export function AdminInvoicesPanel() {
                     <SystemTable
                         label={t('admin.invoices.table')}
                         tabIndex={0}
-                        minWidthClass="min-w-[47.5rem]"
+                        minWidthClass="min-w-[56rem]"
                         maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
                         fixedLayout
                         isEmpty={!query.data.content.length}

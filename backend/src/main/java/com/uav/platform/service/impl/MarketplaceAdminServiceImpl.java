@@ -321,7 +321,14 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
             requireVerifiable(provider);
         }
         provider.setVerificationStatus(request.status());
-        provider.setReviewNote(trimOrNull(request.reviewNote()));
+        String incomingNote = trimOrNull(request.reviewNote());
+        if (request.status() == ProviderVerificationStatus.VERIFIED
+                && from != ProviderVerificationStatus.VERIFIED
+                && incomingNote != null
+                && incomingNote.equals(trimOrNull(provider.getReviewNote()))) {
+            incomingNote = null;
+        }
+        provider.setReviewNote(incomingNote);
         if (request.commissionRateOverride() != null) {
             provider.setCommissionRateOverride(request.commissionRateOverride());
         }

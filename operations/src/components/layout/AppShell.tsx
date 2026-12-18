@@ -268,7 +268,7 @@ function OperationsShell({children, activeResource}: { children: React.ReactNode
                 </header>
                 <div className="flex min-w-0 flex-1 flex-col bg-background overflow-x-clip">
                     <WelcomeBack/>
-                    <main id="workspace" className="flex w-full flex-1 flex-col bg-background pb-20 outline-none" tabIndex={-1}>
+                    <main id="workspace" className="flex min-w-0 w-full flex-1 flex-col bg-background pb-20 outline-none" tabIndex={-1}>
                         {children}
                     </main>
                     <OperationsSupportQuickDock hideLauncher/>

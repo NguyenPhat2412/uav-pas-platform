@@ -1,6 +1,7 @@
 'use client';
 
 import {useState} from 'react';
+import Link from 'next/link';
 import {ResourceRedispatch} from '@/components/mission/ResourceRedispatch';
 import {OperationsMissionUavRedispatchSection} from '@/components/mission/operations/OperationsMissionUavRedispatchSection';
 import {Button, Card, CardContent, CardHeader, CardTitle, FormField, Input, Select} from '@/components/ui';
@@ -145,27 +146,44 @@ export function OperationsMissionDispatchSection({
                                             </Button>
                                         </div>
                                     </FormField>
+                                    {r.key === 'operator' && r.options.length === 0 && (
+                                        <Link
+                                            href="/operations/provider/pilots"
+                                            className="w-fit text-xs font-semibold text-primary hover:underline"
+                                        >
+                                            + {t('opsMissions.detail.resources.noOperatorAction')}
+                                        </Link>
+                                    )}
                                     {r.key === 'equipment' && (
-                                        <Input
-                                            id="resource-equipment-quantity"
-                                            type="number"
-                                            inputMode="numeric"
-                                            step={1}
-                                            required
-                                            label={t('opsMissions.detail.resources.quantity')}
-                                            aria-label={t('opsMissions.detail.resources.quantity')}
-                                            helperText={
-                                                selectedEquipment
-                                                    ? t('opsMissions.detail.resources.available', {
-                                                          count: selectedEquipment.availableQuantity,
-                                                      })
-                                                    : t('opsMissions.detail.resources.selectEquipmentFirst')
-                                            }
-                                            disabled={disabled || !selectedEquipment}
-                                            value={quantity}
-                                            onChange={e => setQuantity(e.target.value)}
-                                            className="h-11 text-sm"
-                                        />
+                                        r.options.length === 0 ? (
+                                            <Link
+                                                href="/operations/inventory"
+                                                className="w-fit text-xs font-semibold text-primary hover:underline"
+                                            >
+                                                + {t('opsMissions.detail.resources.noEquipmentAction')}
+                                            </Link>
+                                        ) : (
+                                            <Input
+                                                id="resource-equipment-quantity"
+                                                type="number"
+                                                inputMode="numeric"
+                                                step={1}
+                                                required
+                                                label={t('opsMissions.detail.resources.quantity')}
+                                                aria-label={t('opsMissions.detail.resources.quantity')}
+                                                helperText={
+                                                    selectedEquipment
+                                                        ? t('opsMissions.detail.resources.available', {
+                                                              count: selectedEquipment.availableQuantity,
+                                                          })
+                                                        : t('opsMissions.detail.resources.selectEquipmentFirst')
+                                                }
+                                                disabled={disabled || !selectedEquipment}
+                                                value={quantity}
+                                                onChange={e => setQuantity(e.target.value)}
+                                                className="h-11 text-sm"
+                                            />
+                                        )
                                     )}
                                 </div>
                             ))}

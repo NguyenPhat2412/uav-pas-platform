@@ -136,6 +136,8 @@ final class ProviderOnboardingAndWalletOperations {
                         || Boolean.TRUE.equals(request.submitForReview()))) {
             // Same gate as submitForVerification: clients submit KYC through this upsert path.
             MarketplaceProviderOperations.requireSubmittable(profile, currentDocs);
+            // Clear previous rejection feedback once the partner updates and resubmits for review.
+            profile.setReviewNote(null);
         }
 
         ProviderProfile saved = providers.save(profile);
@@ -169,6 +171,7 @@ final class ProviderOnboardingAndWalletOperations {
                 documents.findByProviderIdOrderByCreatedAtDesc(provider.getId());
         MarketplaceProviderOperations.requireSubmittable(provider, docs);
         provider.setVerificationStatus(ProviderVerificationStatus.PENDING_REVIEW);
+        provider.setReviewNote(null);
         ProviderProfile saved = providers.save(provider);
         audit.record(
                 saved.getUser() != null ? saved.getUser().getId() : null,

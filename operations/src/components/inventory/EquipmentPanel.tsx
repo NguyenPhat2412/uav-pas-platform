@@ -106,7 +106,7 @@ export function EquipmentPanel() {
     ) : undefined;
     return <div className="space-y-5">
         {success && <span role="status" className="block text-sm text-uav-blue">{t(success)}</span>}
-        <QueryState query={collection}><DataTable label={t('opsAssets.equipment.tableLabel')} data={rows} columns={columns} actions={tableActions} emptyAction={tableActions} filters={[{
+        <QueryState query={collection}><DataTable label={t('opsAssets.equipment.tableLabel')} data={rows} columns={columns} actions={tableActions} maxHeightClass="max-h-none" filters={[{
             column: 'type',
             label: t('opsAssets.equipment.type'),
             options: options(rows.map(row => row.type))
@@ -226,11 +226,25 @@ export function EquipmentPanel() {
             >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="movement-equipment">{t('opsAssets.equipment.equipment')}<RequiredMark/></label><select
-                        id="movement-equipment" className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground" aria-required value={movement.id}
+                        id="movement-equipment" className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground disabled:bg-slate-100 disabled:text-slate-500" aria-required value={movement.id}
+                        disabled={rows.length === 0}
                         onChange={event => setMovement({...movement, id: event.target.value})}>
-                        <option value="">{t('opsAssets.equipment.selectEquipment')}</option>
+                        <option value="">{rows.length === 0 ? t('console.table.noData') : t('opsAssets.equipment.selectEquipment')}</option>
                         {rows.map(item => <option key={item.id} value={item.id}>{item.name} · #{item.id}</option>)}
-                    </select></div>
+                    </select>
+                        {rows.length === 0 && canCreate && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setOpenMovement(false);
+                                    setOpenCreate(true);
+                                }}
+                                className="self-start border-0 bg-transparent p-0 text-left text-xs font-semibold text-primary hover:underline cursor-pointer"
+                            >
+                                + {t('opsAssets.equipment.create')}
+                            </button>
+                        )}
+                    </div>
                     <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="movement-action">{t('opsAssets.equipment.action')}<RequiredMark/></label><select
                         id="movement-action" className="h-[2.25rem] w-full min-w-0 rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground" value={movement.action} onChange={event => setMovement({
                         ...movement,
@@ -265,7 +279,6 @@ export function EquipmentPanel() {
             className="text-base font-semibold text-slate-800">{t('opsAssets.equipment.history')}</h3><QueryState query={history}>
             <SystemTable
                 caption={t('opsAssets.equipment.historyCaption')}
-                maxHeightClass="max-h-[21.25rem]"
                 minWidthClass="min-w-[35rem]"
                 footer={<Pagination page={historyPage} pages={history.data?.totalPages} onPage={setHistoryPage}/>}
             >

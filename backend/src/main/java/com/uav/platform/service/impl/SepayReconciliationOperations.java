@@ -27,7 +27,7 @@ public final class SepayReconciliationOperations {
     private static final Pattern UAV_INV_MEMO =
             Pattern.compile("(?i)\\bUAV\\s*[-_.]?\\s*INV\\s*[-_.:]?\\s*([A-Z0-9-]{4,40})\\b");
     private static final Pattern COMPACT_INV_TOKEN =
-            Pattern.compile("(?i)\\b(INV[A-Z0-9]{6,40})\\b");
+            Pattern.compile("(?i)\\b(INV[A-Z0-9]{4,40})\\b");
 
     private SepayReconciliationOperations() {}
 

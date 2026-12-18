@@ -68,6 +68,7 @@ const createMut = {mutateAsync: vi.fn(), isPending: false, error: null as unknow
 
 vi.mock('@/hooks/useUavs', () => ({
     useUav: () => detailQuery,
+    useUavHealthAnalytics: () => ({data: undefined}),
     useUavHistory: () => historyQuery,
     useUavMutations: () => ({create: createMut}),
 }));
@@ -82,6 +83,8 @@ vi.mock('@/components/uav/UavHealthAnalyticsSection', () => ({
     UavHealthAnalyticsSection: ({onSelectUav}: {onSelectUav: (id: number, tab?: string) => void}) => (
         <button type="button" onClick={() => onSelectUav(99, 'maintenance')}>health-select-99</button>
     ),
+    UavHealthDetailBlock: () => null,
+    uavHealthTierMeta: () => ({label: 'Tốt', tone: ''}),
 }));
 
 vi.mock('@/components/uav/UavLifecyclePanel', () => ({
@@ -206,8 +209,8 @@ describe('UavPanel branch coverage', () => {
         uavsQuery.data = [uav1, uav2];
         authState.perms = new Set(['UAV_STATUS_UPDATE', 'UAV_MAINTENANCE_CREATE']);
         rerender(<UavPanel />);
-        fireEvent.click(screen.getAllByText('opsAssets.uav.openDetail')[0]);
-        fireEvent.click(screen.getByText('opsAssets.uav.completeMaintenance'));
-        fireEvent.click(screen.getByText('opsAssets.uav.maintenance'));
+        fireEvent.click(screen.getAllByRole('button', {name: 'opsAssets.uav.openDetail'})[0]);
+        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.completeMaintenance'}));
+        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.maintenance'}));
     });
 });

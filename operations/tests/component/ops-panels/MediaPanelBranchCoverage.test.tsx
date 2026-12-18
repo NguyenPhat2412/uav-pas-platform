@@ -82,7 +82,7 @@ describe('MediaPanel branch coverage', () => {
         const fileInput = screen.getByLabelText(/opsAssets\.media\.uploadFile/) as HTMLInputElement;
         fireEvent.change(fileInput, {target: {files: [new File(['x'], 'test.jpg', {type: 'image/jpeg'})]}});
         fireEvent.submit(fileInput.closest('form')!);
-        await waitFor(() => expect(screen.getByRole('status').textContent).toBe('opsAssets.media.stage.failed'));
+        await waitFor(() => expect(screen.getByText('opsAssets.media.stage.failed')).toBeTruthy());
 
         // Close upload modal before interacting with table rows
         fireEvent.click(screen.getByLabelText('opsShared.state.close'));
@@ -91,7 +91,7 @@ describe('MediaPanel branch coverage', () => {
         const deleteBtns = screen.getAllByText('opsAssets.media.delete');
         fireEvent.click(deleteBtns[2]);
         fireEvent.click(screen.getByText('opsAssets.media.confirmDelete'));
-        await waitFor(() => expect(screen.getByRole('status').textContent).toBe('opsAssets.media.stage.deletedIncomplete'));
+        await waitFor(() => expect(screen.getByText('opsAssets.media.stage.deletedIncomplete')).toBeTruthy());
 
         // Re-upload on unconfirmed asset 3 -> triggers onStep confirming & confirmAsset matching incompleteUploadId
         muts.upload.mutateAsync.mockImplementationOnce(async ({onStep}: {onStep: (s: string, a?: {id: number}) => void}) => {
@@ -103,7 +103,7 @@ describe('MediaPanel branch coverage', () => {
         await waitFor(() => expect(muts.upload.mutateAsync).toHaveBeenCalledTimes(2));
 
         fireEvent.click(screen.getByText('opsAssets.media.confirm'));
-        await waitFor(() => expect(screen.getByRole('status').textContent).toBe('opsAssets.media.stage.confirmed'));
+        await waitFor(() => expect(screen.getByText('opsAssets.media.stage.confirmed')).toBeTruthy());
 
         // Preview video (asset 1), then close preview, then preview pdf (asset 2)
         const viewBtns = screen.getAllByText('opsAssets.media.viewDownload');

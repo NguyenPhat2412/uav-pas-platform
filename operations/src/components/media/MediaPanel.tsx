@@ -2,7 +2,7 @@
 import {MEDIA_ACCEPT, mediaUploadPolicy, mediaUploadRetention} from "@/utils/media-policy";
 import {displayLabel} from "@/lib/presentation";
 import {useState} from 'react';
-import {ChevronLeft, ChevronRight, FileText, Search, Upload, X} from 'lucide-react';
+import {FileText, Search, Upload, X} from 'lucide-react';
 import {
     Badge,
     Button,
@@ -13,6 +13,7 @@ import {
     SystemTable,
     SystemTableBody,
     SystemTableHead,
+    SystemTablePagination,
     SystemTableRow,
     SystemTableTd,
     SystemTableTh,
@@ -274,56 +275,27 @@ export function MediaPanel() {
                         <EmptyState
                             title={t('opsShared.state.noMatchingData')}
                             detail={t('opsShared.state.noMatchingDetail')}
-                            action={!(query.data || []).length ? uploadButton : undefined}
                         />
                     }
                     footer={
-                        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-transparent py-2.5 text-xs text-muted tabular-nums">
-                            <span>
-                                {currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, totalCount)} / {totalCount}
-                            </span>
-                            <div className="flex items-center gap-2">
-                                <label className="inline-flex items-center gap-1.5">
-                                    <span className="sr-only">{t('console.table.showing')}</span>
-                                    <select
-                                        className="h-[1.75rem] rounded-control border border-border-input bg-card px-[0.5rem] text-[0.75rem] font-medium text-foreground"
-                                        aria-label={t('console.table.rowsPerPage')}
-                                        value={pageSize}
-                                        onChange={event => {
-                                            setPageSize(Number(event.target.value));
-                                            setPageIndex(0);
-                                        }}
-                                    >
-                                        {[5, 10, 20, 50].map(size => <option key={size} value={size}>{size}</option>)}
-                                    </select>
-                                </label>
-                                <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    disabled={currentPage === 0}
-                                    aria-label={t('console.table.previous')}
-                                    title={t('console.table.previous')}
-                                    onClick={() => setPageIndex(p => Math.max(0, p - 1))}
-                                    className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                >
-                                    <ChevronLeft size={14} aria-hidden="true"/>
-                                </Button>
-                                <span className="min-w-[3.5rem] text-center font-medium text-foreground">
-                                    {currentPage + 1} / {totalPages}
-                                </span>
-                                <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    disabled={currentPage + 1 >= totalPages}
-                                    aria-label={t('console.table.next')}
-                                    title={t('console.table.next')}
-                                    onClick={() => setPageIndex(p => Math.min(totalPages - 1, p + 1))}
-                                    className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                                >
-                                    <ChevronRight size={14} aria-hidden="true"/>
-                                </Button>
-                            </div>
-                        </footer>
+                        <SystemTablePagination
+                            pageIndex={currentPage}
+                            pageCount={totalPages}
+                            pageSize={pageSize}
+                            totalCount={totalCount}
+                            visibleCount={pagedAssets.length}
+                            onPageChange={setPageIndex}
+                            onPageSizeChange={size => {
+                                setPageSize(size);
+                                setPageIndex(0);
+                            }}
+                            labels={{
+                                showing: t('console.table.showing'),
+                                rowsPerPage: t('console.table.rowsPerPage'),
+                                previous: t('console.table.previous'),
+                                next: t('console.table.next'),
+                            }}
+                        />
                     }
                 >
                     <SystemTableHead>

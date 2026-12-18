@@ -249,8 +249,8 @@ describe('FleetAndOpsPanelsSuite', () => {
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.create'}));
         await waitFor(() => expect(createUavAsync).toHaveBeenCalled());
 
-        // Open detail drawer from UavHealthAnalyticsSection button (contains dynamically imported 3D viewer inside drawer)
-        fireEvent.click(screen.getAllByRole('button', {name: /Kiểm tra 3D & Hồ sơ/})[0]);
+        // Open detail drawer from merged UAV table action button (contains dynamically imported 3D viewer inside drawer)
+        fireEvent.click(screen.getAllByRole('button', {name: 'opsAssets.uav.openDetail'})[0]);
         expect(screen.getByText('opsAssets.uav.detailTitle')).toBeTruthy();
         expect(await screen.findByTestId('uav-3d')).toBeTruthy();
 
@@ -321,12 +321,14 @@ describe('FleetAndOpsPanelsSuite', () => {
         await waitFor(() => expect(setStationStatusAsync).toHaveBeenCalled());
 
         // Edit station & save
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.station.edit'}));
+        const editBtns = screen.getAllByRole('button', {name: 'opsAssets.station.edit'});
+        fireEvent.click(editBtns[editBtns.length - 1]);
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.station.save'}));
         await waitFor(() => expect(updateStationAsync).toHaveBeenCalled());
 
         // Remove station (deactivated branch)
-        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.station.remove'}));
+        const removeBtns = screen.getAllByRole('button', {name: 'opsAssets.station.remove'});
+        fireEvent.click(removeBtns[removeBtns.length - 1]);
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.station.confirmRemove'}));
         await waitFor(() => expect(removeStationAsync).toHaveBeenCalled());
     });

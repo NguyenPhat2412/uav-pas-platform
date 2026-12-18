@@ -11,6 +11,7 @@ import {
     SystemTable,
     SystemTableBody,
     SystemTableHead,
+    SystemTablePagination,
     SystemTableRow,
     SystemTableTd,
     SystemTableTh,
@@ -23,6 +24,8 @@ import {FilterSelect} from '@/components/shared/FilterSelect';
 export default function CustomerNotificationsPage() {
     const {notifications, unreadCount, loading, busy, error, reload, markAllRead, markOneRead} = useNotifications();
     const [filter, setFilter] = useState<'ALL' | 'UNREAD'>('ALL');
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
     const {t, formatDate} = useI18n();
     const router = useRouter();
 
@@ -33,6 +36,9 @@ export default function CustomerNotificationsPage() {
     };
 
     const visibleItems = filter === 'UNREAD' ? notifications.filter(n => !n.isRead) : notifications;
+    const pageCount = Math.max(1, Math.ceil(visibleItems.length / pageSize));
+    const safePageIndex = Math.min(pageIndex, pageCount - 1);
+    const pagedItems = visibleItems.slice(safePageIndex * pageSize, (safePageIndex + 1) * pageSize);
 
     const getBadgeStyle = (type: NotificationItem['type']) => {
         switch (type) {
@@ -70,7 +76,10 @@ export default function CustomerNotificationsPage() {
                 className="flex-1 border-0 [&>div]:p-0"
                 action={
                     <div className="flex items-center gap-2">
-                        <FilterSelect label={t('notificationsPage.filter')} value={filter} onChange={setFilter}
+                        <FilterSelect label={t('notificationsPage.filter')} value={filter} onChange={v => {
+                            setFilter(v);
+                            setPageIndex(0);
+                        }}
                                       options={[
                                           {value: 'ALL', label: t('notificationsPage.all', {count: notifications.length})},
                                           {value: 'UNREAD', label: t('notificationsPage.unread', {count: unreadCount})},
@@ -120,8 +129,22 @@ export default function CustomerNotificationsPage() {
                 ) : (
                     <SystemTable
                         label={t('notificationsPage.recent')}
-                        maxHeightClass="max-h-[calc(100dvh-14.375rem)]"
+                        maxHeightClass="max-h-none"
                         minWidthClass="min-w-[37.5rem]"
+                        footer={
+                            <SystemTablePagination
+                                pageIndex={safePageIndex}
+                                pageCount={pageCount}
+                                pageSize={pageSize}
+                                totalCount={visibleItems.length}
+                                visibleCount={pagedItems.length}
+                                onPageChange={setPageIndex}
+                                onPageSizeChange={size => {
+                                    setPageSize(size);
+                                    setPageIndex(0);
+                                }}
+                            />
+                        }
                     >
                         <SystemTableHead>
                             <tr>
@@ -140,7 +163,7 @@ export default function CustomerNotificationsPage() {
                             </tr>
                         </SystemTableHead>
                         <SystemTableBody>
-                            {visibleItems.map(item => {
+                            {pagedItems.map(item => {
                                 const badge = getBadgeStyle(item.type);
                                 const clickable = !item.isRead || Boolean(resolveNotificationClickHref('customer', item));
                                 return (

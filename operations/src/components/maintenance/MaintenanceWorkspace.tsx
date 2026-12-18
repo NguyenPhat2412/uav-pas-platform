@@ -1,12 +1,12 @@
 'use client';
 import {useState} from 'react';
 import {useSearchParams} from 'next/navigation';
-import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {
     Button,
     SystemTable,
     SystemTableBody,
     SystemTableHead,
+    SystemTablePagination,
     SystemTableRow,
     SystemTableTd,
     SystemTableTh,
@@ -144,28 +144,27 @@ export function MaintenanceWorkspace() {
             {tab === 'schedules' ? <section aria-label={t('opsAssets.maintenance.workspace.scheduleList')} className="space-y-3">
                 <SystemTable
                     label={t('opsAssets.maintenance.workspace.scheduleList')}
-                    maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
                     minWidthClass="min-w-[51.25rem]"
                     isEmpty={!schedules.data?.content.length}
                     empty={
                         <EmptyState
                             title={t('opsAssets.maintenance.workspace.noSchedules')}
                             detail={t('opsAssets.maintenance.workspace.noSchedulesDetail')}
-                            action={canCreate ? (
-                                <Button type="button" size="sm" disabled={action.blocked} onClick={() => setScheduleForm('new')}>
-                                    {t('opsAssets.maintenance.workspace.createSchedule')}
-                                </Button>
-                            ) : undefined}
                         />
                     }
                     footer={
-                        <MaintenanceTableFooter
-                            page={schedulePage}
-                            pages={schedules.data?.totalPages}
-                            count={schedules.data?.content.length ?? 0}
-                            total={schedules.data?.totalElements ?? 0}
-                            isFetching={schedules.isFetching}
-                            onPage={setSchedulePage}
+                        <SystemTablePagination
+                            pageIndex={schedulePage}
+                            pageCount={schedules.data?.totalPages ?? 1}
+                            pageSize={20}
+                            totalCount={schedules.data?.totalElements ?? schedules.data?.content.length ?? 0}
+                            visibleCount={schedules.data?.content.length ?? 0}
+                            statusSuffix={schedules.isFetching ? t('opsAssets.maintenance.workspace.updating') : undefined}
+                            onPageChange={setSchedulePage}
+                            labels={{
+                                previous: t('opsShared.state.previousPage'),
+                                next: t('opsShared.state.nextPage'),
+                            }}
                         />
                     }
                 >
@@ -228,28 +227,27 @@ export function MaintenanceWorkspace() {
                 <section aria-label={t('opsAssets.maintenance.workspace.orderList')} className="space-y-3">
                     <SystemTable
                         label={t('opsAssets.maintenance.workspace.orderList')}
-                        maxHeightClass="max-h-[calc(100dvh-18.125rem)]"
                         minWidthClass="min-w-[51.25rem]"
                         isEmpty={!orders.data?.content.length}
                         empty={
                             <EmptyState
                                 title={t('opsAssets.maintenance.workspace.noOrders')}
                                 detail={t('opsAssets.maintenance.workspace.noOrdersDetail')}
-                                action={canCreate ? (
-                                    <Button type="button" size="sm" disabled={action.blocked} onClick={() => setOrderForm('new')}>
-                                        {t('opsAssets.maintenance.workspace.createOrder')}
-                                    </Button>
-                                ) : undefined}
                             />
                         }
                         footer={
-                            <MaintenanceTableFooter
-                                page={orderPage}
-                                pages={orders.data?.totalPages}
-                                count={orders.data?.content.length ?? 0}
-                                total={orders.data?.totalElements ?? 0}
-                                isFetching={orders.isFetching}
-                                onPage={setOrderPage}
+                            <SystemTablePagination
+                                pageIndex={orderPage}
+                                pageCount={orders.data?.totalPages ?? 1}
+                                pageSize={20}
+                                totalCount={orders.data?.totalElements ?? orders.data?.content.length ?? 0}
+                                visibleCount={orders.data?.content.length ?? 0}
+                                statusSuffix={orders.isFetching ? t('opsAssets.maintenance.workspace.updating') : undefined}
+                                onPageChange={setOrderPage}
+                                labels={{
+                                    previous: t('opsShared.state.previousPage'),
+                                    next: t('opsShared.state.nextPage'),
+                                }}
                             />
                         }
                     >
@@ -326,63 +324,4 @@ export function MaintenanceWorkspace() {
                 </div>
             </Drawer>}
     </div>;
-}
-
-function MaintenanceTableFooter({
-    page,
-    pages,
-    count,
-    total,
-    isFetching,
-    onPage,
-}: {
-    page: number;
-    pages?: number;
-    count: number;
-    total: number;
-    isFetching: boolean;
-    onPage: (page: number) => void;
-}) {
-    const {t} = useI18n();
-    if (!total && !count) return null;
-    const totalDisplay = total || count;
-    const start = page * 20 + 1;
-    const end = Math.min(page * 20 + count, totalDisplay);
-    return (
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-transparent py-2.5 text-xs text-muted tabular-nums">
-            <span role="status">
-                {start}–{end} / {totalDisplay}
-                {isFetching ? t('opsAssets.maintenance.workspace.updating') : ''}
-            </span>
-            {pages !== undefined && pages > 0 && (
-                <div className="flex items-center gap-1.5">
-                    <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={page === 0}
-                        aria-label={t('opsShared.state.previousPage')}
-                        title={t('opsShared.state.previousPage')}
-                        onClick={() => onPage(page - 1)}
-                        className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                    >
-                        <ChevronLeft size={14} aria-hidden="true"/>
-                    </Button>
-                    <span className="min-w-[3.5rem] text-center font-medium text-foreground">
-                        {page + 1} / {pages}
-                    </span>
-                    <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={page + 1 >= pages}
-                        aria-label={t('opsShared.state.nextPage')}
-                        title={t('opsShared.state.nextPage')}
-                        onClick={() => onPage(page + 1)}
-                        className="h-7 w-7 shrink-0 border-0 bg-transparent px-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground"
-                    >
-                        <ChevronRight size={14} aria-hidden="true"/>
-                    </Button>
-                </div>
-            )}
-        </footer>
-    );
 }

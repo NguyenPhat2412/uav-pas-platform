@@ -170,7 +170,6 @@ export function ProviderWalletView() {
                             </div>
 
                             <SystemTable
-                                maxHeightClass="max-h-[18.75rem]"
                                 isEmpty={wallet.recentTransactions.length === 0}
                                 empty={
                                     <p className="m-0 rounded-panel border border-dashed border-border bg-card/60 py-[1.5rem] text-center text-[0.75rem] text-muted">
@@ -219,7 +218,6 @@ export function ProviderWalletView() {
                             </div>
 
                             <SystemTable
-                                maxHeightClass="max-h-[18.75rem]"
                                 isEmpty={wallet.payouts.length === 0}
                                 empty={
                                     <p className="m-0 rounded-panel border border-dashed border-border bg-card/60 py-[1.5rem] text-center text-[0.75rem] text-muted">

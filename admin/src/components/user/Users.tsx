@@ -10,7 +10,7 @@ import {canSubmitAdminPasswordReset, toAdminPasswordResetPayload} from '@/forms/
 import {type User, type UserRole, type UserStatus} from '@/types/admin';
 import {useAuth} from '@/providers/AuthContext';
 import {confirmDialog} from '@/providers/ConfirmContext';
-import {EmptyState, ErrorNotice, PermissionGate, QueryState} from '@/components/data/WorkspaceState';
+import {EmptyState, ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {
     Alert,
     Badge,
@@ -29,7 +29,6 @@ import {
 } from '@/components/ui';
 import {Metadata} from '@/components/data/Drawer';
 import {Pagination} from '@/components/data/Pagination';
-import {PermissionEditor} from '@/components/access/PermissionEditor';
 import {cn} from '@/lib/utils';
 import {toUserSlug} from '@/lib/url-slugs';
 import {useI18n} from '@/providers/I18nContext';
@@ -219,8 +218,10 @@ export function UserDetail({id}: { id: number }) {
     return (
         <QueryState query={query}>
             {query.data && (
-                <div className="space-y-6">
-                    <Link href="/admin/users" className="text-primary underline">{t('admin.users.back')}</Link>
+                <div className="min-w-0 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Link href="/admin/users" className="text-xs font-semibold text-primary hover:underline">{t('admin.users.back')}</Link>
+                    </div>
                     <Card className="border-border">
                         <CardContent>
                             <Metadata
@@ -236,14 +237,21 @@ export function UserDetail({id}: { id: number }) {
                             />
                         </CardContent>
                     </Card>
-                    {can('USER_VIEW') && <CustomerBillingProfileCard userId={query.data.id}/>}
-                    {can('MARKETPLACE_MODERATE') && <AdminUserProviderCard userId={query.data.id} username={query.data.username}/>}
-                    {(can('USER_LOCK') || can('USER_UNLOCK') || can('USER_PERMISSION_MANAGE')) && (
-                        <UserAccountActions key={`${query.data.id}:${query.data.role}:${query.data.status}:${Boolean(query.data.locked)}`} user={query.data}/>
+                    {(can('USER_VIEW') || can('MARKETPLACE_MODERATE')) && (
+                        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+                            {can('USER_VIEW') && <CustomerBillingProfileCard userId={query.data.id}/>}
+                            {can('MARKETPLACE_MODERATE') && <AdminUserProviderCard userId={query.data.id} username={query.data.username}/>}
+                        </div>
                     )}
-                    {can('USER_UPDATE') && <PasswordReset user={query.data}/>}
+                    {(can('USER_LOCK') || can('USER_UNLOCK') || can('USER_PERMISSION_MANAGE') || can('USER_UPDATE')) && (
+                        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+                            {(can('USER_LOCK') || can('USER_UNLOCK') || can('USER_PERMISSION_MANAGE')) && (
+                                <UserAccountActions key={`${query.data.id}:${query.data.role}:${query.data.status}:${Boolean(query.data.locked)}`} user={query.data}/>
+                            )}
+                            {can('USER_UPDATE') && <PasswordReset user={query.data}/>}
+                        </div>
+                    )}
                     {can('AUDIT_VIEW') && <UserActivitySection user={query.data}/>}
-                    <PermissionGate code="USER_PERMISSION_MANAGE"><PermissionEditor target={query.data}/></PermissionGate>
                 </div>
             )}
         </QueryState>

@@ -21,6 +21,7 @@ import {
     SystemTable,
     SystemTableBody,
     SystemTableHead,
+    SystemTablePagination,
     SystemTableRow,
     SystemTableTd,
     SystemTableTh,
@@ -68,6 +69,8 @@ export function PilotTodayWorkspace({
     const {startTask, uploadDeliverable, completeTask} = usePilotTodayActions();
 
     const [pickedTab, setActiveTab] = useState<PilotTaskTab | null>(null);
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
     const [openPreflightId, setOpenPreflightId] = useState<number | null>(null);
     const [openCompleteId, setOpenCompleteId] = useState<number | null>(null);
     const [uploadingMissionId, setUploadingMissionId] = useState<number | null>(null);
@@ -98,8 +101,15 @@ export function PilotTodayWorkspace({
               : 'ACTIVE');
 
     const visibleMissions = ownMissions.filter(m => classifyPilotTaskTab(m) === activeTab);
+    const pageCount = Math.max(1, Math.ceil(visibleMissions.length / pageSize));
+    const safePageIndex = Math.min(pageIndex, pageCount - 1);
+    const pagedMissions = visibleMissions.slice(safePageIndex * pageSize, (safePageIndex + 1) * pageSize);
 
     const handleStartSimulation = async (mission: Mission) => {
+        if (!mission.providerId && mission.status !== 'READY') {
+            router.push(`/operations/missions/${mission.id}`);
+            return;
+        }
         setErrorMsg('');
         setBusyMissionId(mission.id);
         try {
@@ -237,11 +247,24 @@ export function PilotTodayWorkspace({
                         </div>
                     }
                     footer={
-                        <footer className="flex items-center justify-between border-t border-border/70 py-2.5 text-xs text-muted tabular-nums">
-                            <span>
-                                1–{visibleMissions.length} / {visibleMissions.length}
-                            </span>
-                        </footer>
+                        <SystemTablePagination
+                            pageIndex={safePageIndex}
+                            pageCount={pageCount}
+                            pageSize={pageSize}
+                            totalCount={visibleMissions.length}
+                            visibleCount={pagedMissions.length}
+                            onPageChange={setPageIndex}
+                            onPageSizeChange={size => {
+                                setPageSize(size);
+                                setPageIndex(0);
+                            }}
+                            labels={{
+                                showing: t('console.table.showing'),
+                                rowsPerPage: t('console.table.rowsPerPage'),
+                                previous: t('console.table.previous'),
+                                next: t('console.table.next'),
+                            }}
+                        />
                     }
                 >
                     <SystemTableHead>
@@ -255,7 +278,7 @@ export function PilotTodayWorkspace({
                         </tr>
                     </SystemTableHead>
                     <SystemTableBody>
-                        {visibleMissions.map(mission => {
+                        {pagedMissions.map(mission => {
                             const tab = classifyPilotTaskTab(mission);
                             const preflightOpen = openPreflightId === mission.id;
                             const completeOpen = openCompleteId === mission.id || tab === 'IN_FLIGHT';

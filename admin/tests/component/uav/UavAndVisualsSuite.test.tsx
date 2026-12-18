@@ -547,8 +547,8 @@ describe('UavPanel, UavHealthAnalyticsSection & UavLifecyclePanel', () => {
             expect(fetchMock.mock.calls.some(([u, init]) => String(u).includes('/uavs') && (init?.method ?? 'GET') === 'POST')).toBe(true);
         });
 
-        // Click Inspect 3D & Log from UavHealthAnalyticsSection to open detail drawer
-        const inspectBtns = screen.getAllByRole('button', {name: /Inspect 3D & Log/});
+        // Click detail button in merged UAV table to open detail drawer
+        const inspectBtns = screen.getAllByRole('button', {name: 'opsAssets.uav.openDetail'});
         fireEvent.click(inspectBtns[0]);
 
         await waitFor(() => {

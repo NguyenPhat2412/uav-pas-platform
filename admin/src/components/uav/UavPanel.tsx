@@ -2,15 +2,15 @@
 import {useMemo, useState} from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import {Plus} from 'lucide-react';
+import {BatteryCharging, Eye, Plus, Wrench} from 'lucide-react';
 import {Button, Input, ModalDialog, StatusBadge} from '@/components/ui';
 import {useAuth} from '@/providers/AuthContext';
-import {useUav, useUavHistory, useUavMutations} from '@/hooks/useUavs';
+import {useUav, useUavHealthAnalytics, useUavHistory, useUavMutations} from '@/hooks/useUavs';
 import {useCollection} from '@/hooks/useCollection';
 import {DataTable, options} from '@/components/data/DataTable';
 import {Drawer, Metadata, Tabs} from '@/components/data/Drawer';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
-import {UavHealthAnalyticsSection} from '@/components/uav/UavHealthAnalyticsSection';
+import {UavHealthAnalyticsSection, UavHealthDetailBlock, uavHealthTierMeta} from '@/components/uav/UavHealthAnalyticsSection';
 
 const UavModelViewer = dynamic(
     () => import('@/components/visuals/UavModelViewer').then(m => m.UavModelViewer),
@@ -35,9 +35,15 @@ const validUavTabs = new Set(['maintenance', 'assignment', 'activity']);
 
 export function UavPanel() {
     const {can} = useAuth();
-    const {t} = useI18n();
+    const {t, locale, formatNumber} = useI18n();
+    const isEn = locale === 'en';
     const query = useCollection('uavs');
     const stations = useCollection('stations');
+    const healthQuery = useUavHealthAnalytics();
+    const healthByUavId = useMemo(
+        () => new Map((healthQuery.data?.profiles ?? []).map(p => [p.uavId, p])),
+        [healthQuery.data?.profiles],
+    );
     const [selected, setSelected] = useState<number>();
     const detail = useUav(selected);
     const [historyPage, setHistoryPage] = useState(0);
@@ -98,9 +104,12 @@ export function UavPanel() {
             id: 'model',
             accessorFn: (uav: Uav) => `${uav.model} ${uav.serialNumber}`,
             header: t('opsAssets.uav.model'),
-            cell: ({row}: { row: { original: Uav } }) => <div><span
-                className="font-semibold text-slate-900">{row.original.model}</span><span
-                className="mt-0.5 block text-xs text-slate-500">{row.original.serialNumber}</span></div>
+            cell: ({row}: { row: { original: Uav } }) => (
+                <div className="flex items-baseline gap-2 whitespace-nowrap">
+                    <span className="font-semibold text-slate-900">{row.original.model}</span>
+                    <span className="font-mono text-[0.6875rem] text-slate-500">{row.original.serialNumber}</span>
+                </div>
+            ),
         },
         {
             accessorKey: 'status',
@@ -113,16 +122,79 @@ export function UavPanel() {
             cell: ({row}: { row: { original: Uav } }) => row.original.stationName || t('opsAssets.uav.unassigned')
         },
         {
+            id: 'health',
+            accessorFn: (uav: Uav) => healthByUavId.get(uav.id)?.healthScore ?? -1,
+            header: isEn ? 'Health & Battery' : 'Sức khỏe & Pin',
+            cell: ({row}: { row: { original: Uav } }) => {
+                const profile = healthByUavId.get(row.original.id);
+                if (!profile) return <span className="text-muted">—</span>;
+                return (
+                    <div className="flex items-center gap-2 whitespace-nowrap tabular-nums">
+                        <strong className="font-semibold text-foreground">{profile.healthScore}%</strong>
+                        <span className="inline-flex items-center gap-0.5 text-[0.6875rem] text-muted">
+                            <BatteryCharging size={11} aria-hidden="true"/>
+                            {profile.batteryStateOfHealthPct}%
+                        </span>
+                    </div>
+                );
+            },
+        },
+        {
+            id: 'nextService',
+            accessorFn: (uav: Uav) => healthByUavId.get(uav.id)?.predictedRemainingHours ?? 999999,
+            header: isEn ? 'Next Service' : 'Hạn bảo dưỡng',
+            cell: ({row}: { row: { original: Uav } }) => {
+                const profile = healthByUavId.get(row.original.id);
+                if (!profile) return <span className="text-muted">—</span>;
+                const tier = uavHealthTierMeta(profile.healthTier, isEn);
+                return (
+                    <div className="flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+                        <span className={`inline-flex rounded-badge border px-1.5 py-0.5 text-[0.6875rem] font-semibold ${tier.tone}`}>
+                            {tier.label}
+                        </span>
+                        <span className="text-[0.6875rem] text-muted">
+                            {isEn ? 'In' : 'Còn'} {formatNumber(profile.predictedRemainingHours)} h
+                        </span>
+                    </div>
+                );
+            },
+        },
+        {
             id: 'actions',
             header: t('opsAssets.uav.actions'),
             enableSorting: false,
             enableHiding: false,
-            cell: ({row}: { row: { original: Uav } }) => <div className="flex flex-wrap gap-2"><Button size="sm"
-                                                                                                       variant="outline"
-                                                                                                       disabled={lifecycleBusy}
-                                                                                                       onClick={() => openUav(row.original.id)}>{t('opsAssets.uav.openDetail')}</Button>{can(row.original.status === 'MAINTENANCE' ? 'UAV_STATUS_UPDATE' : 'UAV_MAINTENANCE_CREATE') && <Button size="sm" variant="outline" disabled={lifecycleBusy}
-                                                               onClick={() => openUav(row.original.id, 'maintenance')}>{row.original.status === 'MAINTENANCE' ? t('opsAssets.uav.completeMaintenance') : t('opsAssets.uav.maintenance')}</Button>}
-            </div>
+            cell: ({row}: { row: { original: Uav } }) => {
+                const maintLabel = row.original.status === 'MAINTENANCE'
+                    ? t('opsAssets.uav.completeMaintenance')
+                    : t('opsAssets.uav.maintenance');
+                return (
+                    <div className="inline-flex items-center gap-1">
+                        <button
+                            type="button"
+                            disabled={lifecycleBusy}
+                            aria-label={t('opsAssets.uav.openDetail')}
+                            title={t('opsAssets.uav.openDetail')}
+                            onClick={() => openUav(row.original.id)}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:opacity-50"
+                        >
+                            <Eye size={14} aria-hidden="true"/>
+                        </button>
+                        {can(row.original.status === 'MAINTENANCE' ? 'UAV_STATUS_UPDATE' : 'UAV_MAINTENANCE_CREATE') && (
+                            <button
+                                type="button"
+                                disabled={lifecycleBusy}
+                                aria-label={maintLabel}
+                                title={maintLabel}
+                                onClick={() => openUav(row.original.id, 'maintenance')}
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:opacity-50"
+                            >
+                                <Wrench size={14} aria-hidden="true"/>
+                            </button>
+                        )}
+                    </div>
+                );
+            },
         },
     ];
     const addUavAction = can('UAV_CREATE') ? (
@@ -130,7 +202,7 @@ export function UavPanel() {
             {t('opsAssets.uav.add')}
         </Button>
     ) : undefined;
-    return <div className="space-y-5">
+    return <div className="space-y-3">
         <UavHealthAnalyticsSection onSelectUav={(id, nextTab) => openUav(id, nextTab)} />
         <ModalDialog
             open={openCreate && can('UAV_CREATE')}
@@ -199,7 +271,7 @@ export function UavPanel() {
                 {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}
             </form>
         </ModalDialog>
-        <QueryState query={query}><DataTable label={t('opsAssets.uav.tableLabel')} data={rows} columns={columns} actions={addUavAction} emptyAction={addUavAction} filters={[{
+        <QueryState query={query}><DataTable label={t('opsAssets.uav.tableLabel')} data={rows} columns={columns} actions={addUavAction} maxHeightClass="max-h-none" filters={[{
             column: 'status',
             label: t('opsAssets.uav.status'),
             options: options(rows.map(row => row.status))
@@ -219,6 +291,7 @@ export function UavPanel() {
                     [t('opsAssets.uav.station'), detail.data.stationName || t('opsAssets.uav.unassigned')],
                 ]}
             />
+            <UavHealthDetailBlock profile={healthByUavId.get(detail.data.id)}/>
             <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                     <h3 className="m-0 text-xs font-bold uppercase tracking-wider text-slate-500">{t('opsAssets.uav.visualCheck')}</h3>
