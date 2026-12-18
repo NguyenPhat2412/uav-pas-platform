@@ -34,13 +34,27 @@ const TOOL_LABELS: Record<string, string> = {
     uav_list_uavs: 'Đội tàu UAV',
     uav_list_stations: 'Trạm bay',
     uav_list_inventory: 'Kho thiết bị',
+    uav_list_training_courses: 'Khóa học đào tạo',
     uav_get_my_provider_operations: 'Đội bay đối tác',
     uav_admin_analytics: 'Thống kê quản trị',
     uav_admin_list_providers: 'Duyệt đối tác',
     uav_admin_get_provider_documents: 'Giấy tờ KYC',
     uav_admin_list_payouts: 'Đối soát & Giải ngân',
+    uav_admin_list_support_threads: 'Hộp thư hỗ trợ',
     uav_admin_list_audit_logs: 'Nhật ký Audit',
     uav_admin_system_health: 'Sức khỏe hạ tầng',
+    uav_create_station: 'Tạo trạm bay',
+    uav_create_uav: 'Thêm tàu bay UAV',
+    uav_create_equipment: 'Tạo thiết bị kho',
+    uav_inventory_stock_in: 'Nhập kho thiết bị',
+    uav_provider_create_listing: 'Đăng dịch vụ đối tác',
+    uav_provider_register_uav: 'Thêm UAV đối tác',
+    uav_provider_register_equipment: 'Thêm thiết bị đối tác',
+    uav_create_training_course: 'Tạo khóa học SOP',
+    uav_create_training_lesson: 'Thêm bài học',
+    uav_admin_create_service_offering: 'Tạo danh mục dịch vụ',
+    uav_admin_reply_support_thread: 'Trả lời hỗ trợ',
+    uav_admin_create_support_quick_reply: 'Tạo mẫu trả lời nhanh',
 };
 
 const STATUS_LABEL: Record<McpKeyStatus, string> = {
@@ -271,29 +285,64 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
                         </div>
                     )}
 
-                    <div className="flex flex-wrap gap-2">
-                        {availableTools.map(tool => {
-                            const checked = activeSelection.includes(tool.name);
-                            return (
-                                <label
-                                    key={tool.name}
-                                    className={cn(
-                                        'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors select-none',
-                                        checked
-                                            ? 'border-primary/40 bg-primary/5 text-slate-900'
-                                            : 'border-border bg-white text-slate-500 hover:border-slate-300',
-                                    )}
-                                >
-                                    <input
-                                        type="checkbox"
-                                        className="h-3.5 w-3.5 accent-primary"
-                                        checked={checked}
-                                        onChange={() => toggleTool(tool.name)}
-                                    />
-                                    <span>{toolLabel(tool.name)}</span>
-                                </label>
-                            );
-                        })}
+                    <div className="space-y-3">
+                        <div className="space-y-1.5">
+                            <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Đọc & Thống kê</div>
+                            <div className="flex flex-wrap gap-2">
+                                {availableTools.filter(t => !t.write).map(tool => {
+                                    const checked = activeSelection.includes(tool.name);
+                                    return (
+                                        <label
+                                            key={tool.name}
+                                            className={cn(
+                                                'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors select-none',
+                                                checked
+                                                    ? 'border-primary/40 bg-primary/5 text-slate-900'
+                                                    : 'border-border bg-white text-slate-500 hover:border-slate-300',
+                                            )}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                className="h-3.5 w-3.5 accent-primary"
+                                                checked={checked}
+                                                onChange={() => toggleTool(tool.name)}
+                                            />
+                                            <span>{toolLabel(tool.name)}</span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {availableTools.some(t => t.write) && (
+                            <div className="space-y-1.5">
+                                <div className="text-[11px] font-semibold uppercase tracking-wide text-primary">Ghi & Tạo nội dung</div>
+                                <div className="flex flex-wrap gap-2">
+                                    {availableTools.filter(t => t.write).map(tool => {
+                                        const checked = activeSelection.includes(tool.name);
+                                        return (
+                                            <label
+                                                key={tool.name}
+                                                className={cn(
+                                                    'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors select-none',
+                                                    checked
+                                                        ? 'border-primary/40 bg-primary/5 text-slate-900'
+                                                        : 'border-border bg-white text-slate-500 hover:border-slate-300',
+                                                )}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    className="h-3.5 w-3.5 accent-primary"
+                                                    checked={checked}
+                                                    onChange={() => toggleTool(tool.name)}
+                                                />
+                                                <span>{toolLabel(tool.name)}</span>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {createKey.isError && (

@@ -35,6 +35,7 @@ export interface McpToolDescriptor {
     description: string;
     portal: string;
     requiredPermission: string;
+    write: boolean;
 }
 
 export interface McpKeyWorkspace {
