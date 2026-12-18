@@ -68,6 +68,15 @@ class McpSecurityWebTest {
                 .andExpect(header().exists("Mcp-Session-Id"))
                 .andExpect(jsonPath("$.jsonrpc").value("2.0"));
 
+        // 1-click tokenized connect URL works directly without Authorization header
+        mvc.perform(
+                        post(ApiRoutes.Mcp.FULL_CONNECT_PREFIX + key)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}"))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("Mcp-Session-Id"))
+                .andExpect(jsonPath("$.jsonrpc").value("2.0"));
+
         // MCP keys must NEVER be allowed to access key management or other REST APIs.
         mvc.perform(get(ApiRoutes.Mcp.FULL_KEYS).header("Authorization", "Bearer " + key))
                 .andExpect(status().isForbidden())

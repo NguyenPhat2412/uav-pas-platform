@@ -707,6 +707,7 @@ public final class ApiRoutes {
         public static final String ADMIN_DISPATCH_MISSION_AUTO = "/dispatch/{missionId}/auto";
         public static final String ADMIN_STATS = "/stats";
         public static final String ADMIN_PAYOUTS = "/payouts";
+        public static final String ADMIN_PAYOUTS_SUMMARY = "/payouts/summary";
         public static final String ADMIN_PAYOUT_PROCESS = "/payouts/{id}/process";
     }
 
@@ -734,9 +735,15 @@ public final class ApiRoutes {
         private Mcp() {}
 
         public static final String BASE = API_V1_PREFIX + "/mcp";
+        public static final String CONNECT_PREFIX = "/connect/";
+        public static final String CONNECT = "/connect/{token}";
         public static final String KEYS = "/keys";
         public static final String KEY_ID = "/keys/{id}";
+        public static final String CONFIG = "/config";
+        public static final String ADMIN_KEYS = "/admin/keys";
         public static final String FULL_ENDPOINT = BASE;
+        public static final String FULL_CONNECT_PREFIX = BASE + CONNECT_PREFIX;
+        public static final String FULL_CONNECT_WILDCARD = BASE + "/connect/**";
         public static final String FULL_KEYS = BASE + KEYS;
         public static final String WILDCARD = BASE + "/**";
     }

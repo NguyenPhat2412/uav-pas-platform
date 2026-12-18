@@ -12,4 +12,16 @@ public record McpPrincipal(
         String username,
         UserRole role,
         McpPortalScope portal,
-        Set<String> scopes) {}
+        Set<String> scopes,
+        Set<String> allowedTools) {
+
+    public McpPrincipal(
+            Long keyId,
+            Long userId,
+            String username,
+            UserRole role,
+            McpPortalScope portal,
+            Set<String> scopes) {
+        this(keyId, userId, username, role, portal, scopes, Set.of());
+    }
+}

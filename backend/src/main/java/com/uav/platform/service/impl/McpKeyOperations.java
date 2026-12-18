@@ -72,6 +72,7 @@ public final class McpKeyOperations {
             String keyPrefix,
             String keyHash,
             String scopes,
+            String allowedTools,
             LocalDateTime createdAt,
             LocalDateTime expiresAt) {
         McpApiKey k = new McpApiKey();
@@ -81,6 +82,7 @@ public final class McpKeyOperations {
         k.setKeyPrefix(keyPrefix);
         k.setKeyHash(keyHash);
         k.setScopes(scopes);
+        k.setAllowedTools(allowedTools);
         k.setCreatedAt(createdAt);
         k.setExpiresAt(expiresAt);
         return k;

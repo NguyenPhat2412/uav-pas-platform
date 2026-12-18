@@ -24,6 +24,7 @@ import com.uav.platform.service.DashboardService;
 import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.service.McpKeyService;
 import com.uav.platform.service.McpProtocolService;
 import com.uav.platform.service.MissionQueryService;
 import com.uav.platform.service.PermissionService;
@@ -79,8 +80,42 @@ public class McpProtocolServiceImpl implements McpProtocolService {
     private final MarketplaceAdminService marketplaceAdmin;
     private final AuditLogService auditLogs;
     private final SystemHealthService systemHealth;
+    private final McpKeyService mcpKeys;
     private final ObjectMapper json;
     private final List<ToolDef> registry;
+
+    public McpProtocolServiceImpl(
+            IUserDao users,
+            PermissionService permissions,
+            DashboardService dashboard,
+            AdminAnalyticsService adminAnalytics,
+            MissionQueryService missions,
+            SlaIntelligenceService slaIntelligence,
+            UavService uavs,
+            StationService stations,
+            InventoryService inventory,
+            MarketplaceProviderService providerOps,
+            MarketplaceAdminService marketplaceAdmin,
+            AuditLogService auditLogs,
+            SystemHealthService systemHealth,
+            ObjectMapper objectMapper) {
+        this(
+                users,
+                permissions,
+                dashboard,
+                adminAnalytics,
+                missions,
+                slaIntelligence,
+                uavs,
+                stations,
+                inventory,
+                providerOps,
+                marketplaceAdmin,
+                auditLogs,
+                systemHealth,
+                null,
+                objectMapper);
+    }
 
     @Autowired
     public McpProtocolServiceImpl(
@@ -97,6 +132,7 @@ public class McpProtocolServiceImpl implements McpProtocolService {
             MarketplaceAdminService marketplaceAdmin,
             AuditLogService auditLogs,
             SystemHealthService systemHealth,
+            @Autowired(required = false) McpKeyService mcpKeys,
             @Autowired(required = false) ObjectMapper objectMapper) {
         this.users = users;
         this.permissions = permissions;
@@ -111,6 +147,7 @@ public class McpProtocolServiceImpl implements McpProtocolService {
         this.marketplaceAdmin = marketplaceAdmin;
         this.auditLogs = auditLogs;
         this.systemHealth = systemHealth;
+        this.mcpKeys = mcpKeys;
         ObjectMapper base = objectMapper != null ? objectMapper.copy() : new ObjectMapper();
         base.findAndRegisterModules();
         base.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
@@ -150,14 +187,21 @@ public class McpProtocolServiceImpl implements McpProtocolService {
             McpPortalScope portal, Authentication authentication) {
         return registry.stream()
                 .filter(t -> isAllowed(t, portal, authentication))
-                .map(
-                        t ->
-                                new McpToolDescriptorResponse(
-                                        t.name(),
-                                        t.description(),
-                                        t.adminOnly() ? "ADMIN" : "OPERATIONS",
-                                        t.permission() == null ? "AUTHENTICATED" : t.permission()))
+                .map(McpProtocolServiceImpl::toDescriptor)
                 .toList();
+    }
+
+    @Override
+    public List<McpToolDescriptorResponse> listAllTools() {
+        return registry.stream().map(McpProtocolServiceImpl::toDescriptor).toList();
+    }
+
+    private static McpToolDescriptorResponse toDescriptor(ToolDef t) {
+        return new McpToolDescriptorResponse(
+                t.name(),
+                t.description(),
+                t.adminOnly() ? "ADMIN" : "OPERATIONS",
+                t.permission() == null ? "AUTHENTICATED" : t.permission());
     }
 
     private Map<String, Object> handleInitialize(
@@ -572,6 +616,16 @@ public class McpProtocolServiceImpl implements McpProtocolService {
 
     private boolean isAllowed(ToolDef tool, McpPortalScope portal, Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) return false;
+        if (mcpKeys != null) {
+            if (!mcpKeys.isMcpEnabled() || !mcpKeys.isPortalEnabled(portal)) return false;
+            if (mcpKeys.disabledTools().contains(tool.name())) return false;
+        }
+        if (authentication.getDetails() instanceof McpPrincipal principal
+                && principal.allowedTools() != null
+                && !principal.allowedTools().isEmpty()
+                && !principal.allowedTools().contains(tool.name())) {
+            return false;
+        }
         if (tool.adminOnly()) {
             if (portal != McpPortalScope.ADMIN) return false;
             boolean isAdmin =

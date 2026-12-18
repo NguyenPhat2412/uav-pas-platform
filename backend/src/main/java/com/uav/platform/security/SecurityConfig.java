@@ -121,7 +121,9 @@ public class SecurityConfig {
                                         .ignoringRequestMatchers(
                                                 ApiRoutes.Training.FULL_ASSET_CONTENT)
                                         .ignoringRequestMatchers(ApiRoutes.StorageGateway.WILDCARD)
-                                        .ignoringRequestMatchers(ApiRoutes.Mcp.FULL_ENDPOINT)
+                                        .ignoringRequestMatchers(
+                                                ApiRoutes.Mcp.FULL_ENDPOINT,
+                                                ApiRoutes.Mcp.FULL_CONNECT_WILDCARD)
                                         .ignoringRequestMatchers(
                                                 ApiRoutes.Health.ENDPOINT,
                                                 ApiRoutes.Health.LIVENESS)

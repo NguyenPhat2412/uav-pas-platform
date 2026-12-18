@@ -16,5 +16,7 @@ public interface IMcpApiKeyDao extends IGenericDao<Long, McpApiKey> {
 
     List<McpApiKey> findByUserIdOrderByCreatedAtDescIdDesc(Long userId);
 
+    List<McpApiKey> findAllByOrderByCreatedAtDescIdDesc();
+
     int touch(Long id, LocalDateTime now, LocalDateTime threshold);
 }

@@ -22,4 +22,7 @@ public interface McpProtocolService {
     /** Lists the read-only MCP tools accessible to the authenticated user in the given portal. */
     List<McpToolDescriptorResponse> listAvailableTools(
             McpPortalScope portal, Authentication authentication);
+
+    /** Lists all registered MCP tools for Admin system-level configuration. */
+    List<McpToolDescriptorResponse> listAllTools();
 }

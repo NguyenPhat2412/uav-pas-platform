@@ -29,11 +29,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Authenticates external MCP clients carrying {@code Authorization: Bearer uav_mcp_...}.
+ * Authenticates external MCP clients carrying either:
  *
- * <p>An MCP API key may ONLY reach {@code /api/v1/mcp}: any attempt to call regular REST endpoints
- * (or MCP key management endpoints) with an MCP key is rejected with 403, and browser cookies are
- * masked so sessions can never mix with MCP credentials.
+ * <ul>
+ *   <li>{@code Authorization: Bearer uav_mcp_...} on {@code /api/v1/mcp}, or
+ *   <li>a 1-click tokenized URL {@code /api/v1/mcp/connect/uav_mcp_...} for Claude Custom
+ *       Connectors.
+ * </ul>
+ *
+ * <p>An MCP API key may ONLY reach the MCP protocol endpoint; attempts to call any other REST route
+ * are rejected with 403, and browser cookies are hidden so sessions can never mix with MCP keys.
  */
 public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
 
@@ -47,16 +52,20 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String rawToken = extractMcpBearer(request);
-        if (rawToken == null) {
+        String path = pathWithinApplication(request);
+        String bearerToken = extractMcpBearer(request);
+        String pathToken = extractPathToken(path);
+
+        if (bearerToken == null && pathToken == null) {
             chain.doFilter(request, response);
             return;
         }
-        String path = pathWithinApplication(request);
-        if (!ApiRoutes.Mcp.FULL_ENDPOINT.equals(path)) {
+        boolean allowedPath = ApiRoutes.Mcp.FULL_ENDPOINT.equals(path) || pathToken != null;
+        if (!allowedPath) {
             reject(response, HttpServletResponse.SC_FORBIDDEN, "MCP_KEY_FORBIDDEN");
             return;
         }
+        String rawToken = pathToken != null ? pathToken : bearerToken;
         McpKeyService service = mcpKeyService.getIfAvailable();
         Optional<McpPrincipal> principal =
                 service == null ? Optional.empty() : service.authenticate(rawToken);
@@ -80,6 +89,17 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    private static String extractPathToken(String path) {
+        if (path == null || !path.startsWith(ApiRoutes.Mcp.FULL_CONNECT_PREFIX)) {
+            return null;
+        }
+        String token = path.substring(ApiRoutes.Mcp.FULL_CONNECT_PREFIX.length()).trim();
+        if (token.isEmpty() || token.contains("/")) {
+            return null;
+        }
+        return token;
     }
 
     private static String extractMcpBearer(HttpServletRequest request) {

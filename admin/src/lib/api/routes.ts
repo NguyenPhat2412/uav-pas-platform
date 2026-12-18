@@ -79,6 +79,8 @@ export const API_ROUTES = {
         endpoint: '/api/v1/mcp',
         keys: '/api/v1/mcp/keys',
         key: (id: number) => `/api/v1/mcp/keys/${id}`,
+        config: '/api/v1/mcp/config',
+        adminKeys: '/api/v1/mcp/admin/keys',
     },
     uavServices: {
         list: '/api/v1/uav-services',
@@ -351,6 +353,7 @@ export const API_ROUTES = {
         dispatchAutoNext: '/api/v1/admin/marketplace/dispatch/auto',
         stats: '/api/v1/admin/marketplace/stats',
         payouts: '/api/v1/admin/marketplace/payouts',
+        payoutsSummary: '/api/v1/admin/marketplace/payouts/summary',
         processPayout: (id: string | number) => `/api/v1/admin/marketplace/payouts/${id}/process`,
     },
 } as const;

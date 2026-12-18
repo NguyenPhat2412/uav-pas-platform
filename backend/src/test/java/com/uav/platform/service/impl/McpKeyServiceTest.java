@@ -72,12 +72,20 @@ class McpKeyServiceTest {
         var created =
                 service.createKey(
                         new CreateMcpKeyRequest(
-                                "Claude Desktop Mac", McpPortalScope.OPERATIONS, 90),
+                                "Claude Desktop Mac",
+                                McpPortalScope.OPERATIONS,
+                                90,
+                                List.of("uav_get_whoami", "uav_list_missions")),
+                        "https://api.uav.all1.vn",
                         auth(ops));
 
         assertTrue(McpKeyOperations.wellFormed(created.secret()));
+        assertEquals(
+                "https://api.uav.all1.vn/api/v1/mcp/connect/" + created.secret(),
+                created.connectUrl());
         assertEquals(DeviceKeyStatus.ACTIVE, created.key().status());
         assertEquals(McpPortalScope.OPERATIONS, created.key().portal());
+        assertEquals(List.of("uav_get_whoami", "uav_list_missions"), created.key().allowedTools());
         assertTrue(created.key().keyPrefix().startsWith("uav_mcp_"));
 
         McpApiKey persisted = new McpApiKey();
@@ -87,6 +95,7 @@ class McpKeyServiceTest {
         persisted.setKeyPrefix(created.key().keyPrefix());
         persisted.setKeyHash(McpKeyOperations.sha256Hex(created.secret()));
         persisted.setScopes(McpKeyOperations.SCOPE_READ);
+        persisted.setAllowedTools("uav_get_whoami,uav_list_missions");
         persisted.setCreatedAt(LocalDateTime.now());
         when(keyDao.findByKeyHash(persisted.getKeyHash())).thenReturn(Optional.of(persisted));
 
@@ -94,6 +103,7 @@ class McpKeyServiceTest {
         assertTrue(principal.isPresent());
         assertEquals("ops_lead", principal.get().username());
         assertEquals(McpPortalScope.OPERATIONS, principal.get().portal());
+        assertTrue(principal.get().allowedTools().contains("uav_list_missions"));
         verify(keyDao).touch(eq(42L), any(), any());
     }
 
@@ -108,6 +118,7 @@ class McpKeyServiceTest {
                         () ->
                                 service.createKey(
                                         new CreateMcpKeyRequest("Bad", McpPortalScope.ADMIN, 30),
+                                        "https://api.uav.all1.vn",
                                         auth(ops)));
         assertEquals("MCP_ADMIN_FORBIDDEN", ex.getCode());
     }

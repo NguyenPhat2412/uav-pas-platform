@@ -1,7 +1,7 @@
 'use client';
 
-import React, {useMemo, useState} from 'react';
-import {Check, Copy, KeyRound, Plus, ShieldCheck, ShieldOff, Terminal, Wrench} from 'lucide-react';
+import React, {useEffect, useMemo, useState} from 'react';
+import {Check, Copy, Link2, ShieldOff} from 'lucide-react';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {
     Button,
@@ -17,8 +17,21 @@ import {useI18n} from '@/providers/I18nContext';
 import {cn} from '@/lib/utils';
 import type {CreatedMcpKey, McpKeyStatus, McpPortalScope} from '@/types/mcp.types';
 
+const TOOL_LABELS: Record<string, string> = {
+    uav_get_whoami: 'Thông tin tài khoản',
+    uav_get_dashboard_summary: 'Tổng quan KPI',
+    uav_get_mission_summary: 'Thống kê nhiệm vụ',
+    uav_list_missions: 'Danh sách nhiệm vụ',
+    uav_get_mission_detail: 'Chi tiết nhiệm vụ',
+    uav_get_sla_intelligence: 'Phân tích SLA',
+    uav_list_uavs: 'Đội tàu UAV',
+    uav_list_stations: 'Trạm bay',
+    uav_list_inventory: 'Kho thiết bị',
+    uav_get_my_provider_operations: 'Đội bay đối tác',
+};
+
 const STATUS_LABEL: Record<McpKeyStatus, string> = {
-    ACTIVE: 'Đang hoạt động',
+    ACTIVE: 'Hoạt động',
     EXPIRED: 'Hết hạn',
     REVOKED: 'Đã thu hồi',
 };
@@ -29,235 +42,190 @@ const STATUS_CLASS: Record<McpKeyStatus, string> = {
     REVOKED: 'bg-slate-100 text-slate-500 border-slate-200',
 };
 
-function buildClaudeConfig(endpointUrl: string, token: string, portal: McpPortalScope): string {
-    const serverName = portal === 'ADMIN' ? 'uav-pas-admin' : 'uav-pas-operations';
-    return JSON.stringify(
-        {
-            mcpServers: {
-                [serverName]: {
-                    command: 'npx',
-                    args: [
-                        '-y',
-                        'mcp-remote',
-                        endpointUrl,
-                        '--header',
-                        `Authorization: Bearer ${token}`,
-                    ],
-                },
-            },
-        },
-        null,
-        2,
-    );
+function toolLabel(name: string): string {
+    return TOOL_LABELS[name] ?? name;
 }
 
 export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
     const {formatDate} = useI18n();
     const {query} = useMcpWorkspace(portal);
-    const [keyName, setKeyName] = useState('');
-    const [expiresInDays, setExpiresInDays] = useState<string>('90');
+    const [selectedTools, setSelectedTools] = useState<string[] | null>(null);
     const [created, setCreated] = useState<CreatedMcpKey | null>(null);
-    const [copied, setCopied] = useState<'endpoint' | 'secret' | 'config' | null>(null);
-    const [showRevoked, setShowRevoked] = useState(false);
+    const [copied, setCopied] = useState(false);
+
+    const availableTools = useMemo(() => query.data?.availableTools ?? [], [query.data?.availableTools]);
+
+    useEffect(() => {
+        if (selectedTools === null && availableTools.length > 0) {
+            setSelectedTools(availableTools.map(t => t.name));
+        }
+    }, [availableTools, selectedTools]);
+
+    const activeSelection = useMemo(() => {
+        const valid = new Set(availableTools.map(t => t.name));
+        if (selectedTools === null) return availableTools.map(t => t.name);
+        return selectedTools.filter(name => valid.has(name));
+    }, [availableTools, selectedTools]);
+
+    const copyLink = (url: string) => {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+            void navigator.clipboard.writeText(url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2500);
+        }
+    };
 
     const createKey = useCreateMcpKey(portal, {
         onSuccess: res => {
             setCreated(res);
-            setKeyName('');
+            copyLink(res.connectUrl);
         },
     });
     const revokeKey = useRevokeMcpKey(portal);
 
-    const endpointUrl = query.data?.endpointUrl || 'https://api.uav.all1.vn/api/v1/mcp';
-    const tokenPlaceholder = created?.secret ?? 'DÁN_KHÓA_UAV_MCP_CỦA_BẠN_VÀO_ĐÂY';
-    const claudeJson = useMemo(
-        () => buildClaudeConfig(endpointUrl, tokenPlaceholder, portal),
-        [endpointUrl, tokenPlaceholder, portal],
-    );
-
-    const keys = (query.data?.keys ?? []).filter(k => showRevoked || k.status !== 'REVOKED');
-    const tools = query.data?.availableTools ?? [];
-
-    const copyText = (text: string, tag: 'endpoint' | 'secret' | 'config') => {
-        if (typeof navigator !== 'undefined' && navigator.clipboard) {
-            void navigator.clipboard.writeText(text);
-            setCopied(tag);
-            setTimeout(() => setCopied(curr => (curr === tag ? null : curr)), 2000);
-        }
+    const toggleTool = (name: string) => {
+        setSelectedTools(prev => {
+            const base = prev ?? availableTools.map(t => t.name);
+            return base.includes(name) ? base.filter(x => x !== name) : [...base, name];
+        });
     };
 
+    const handleOneClickConnect = () => {
+        const now = new Date();
+        const stamp = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const allSelected = activeSelection.length === availableTools.length;
+        createKey.mutate({
+            name: `Claude · ${stamp}`,
+            portal,
+            expiresInDays: 90,
+            allowedTools: allSelected ? undefined : activeSelection,
+        });
+    };
+
+    const canConnect =
+        (query.data?.mcpEnabled ?? true) &&
+        (query.data?.portalEnabled ?? true) &&
+        activeSelection.length > 0 &&
+        !createKey.isPending;
+
+    const activeKeys = (query.data?.keys ?? []).filter(k => k.status !== 'REVOKED');
     const formatTs = (value: string | null) =>
-        value ? formatDate(value, {dateStyle: 'medium', timeStyle: 'short'}) : '—';
-
-    const handleCreate = (e: React.FormEvent) => {
-        e.preventDefault();
-        const trimmed = keyName.trim();
-        if (!trimmed) return;
-        const days = expiresInDays === 'never' ? null : Number(expiresInDays);
-        createKey.mutate({name: trimmed, portal, expiresInDays: days});
-    };
+        value ? formatDate(value, {dateStyle: 'short', timeStyle: 'short'}) : '—';
 
     return (
-        <div className="space-y-6 pb-10">
-            <section className="rounded-panel border border-border bg-card p-5 space-y-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                            <ShieldCheck size={16} className="text-primary"/>
-                            <span>Kết nối thuần MCP với Claude Desktop ({portal === 'ADMIN' ? 'Cổng Quản trị' : 'Cổng Vận hành'})</span>
+        <div className="space-y-5 pb-10">
+            <QueryState query={query}>
+                <section className="rounded-panel border border-border bg-card p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <span className="text-sm font-semibold text-slate-900">
+                                Quyền kết nối ({activeSelection.length}/{availableTools.length})
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setSelectedTools(
+                                        activeSelection.length === availableTools.length
+                                            ? []
+                                            : availableTools.map(t => t.name),
+                                    )
+                                }
+                                className="text-xs font-medium text-primary hover:underline"
+                            >
+                                {activeSelection.length === availableTools.length ? 'Bỏ chọn' : 'Chọn tất cả'}
+                            </button>
                         </div>
-                        <p className="m-0 text-xs text-slate-600">
-                            Chỉ đọc & thống kê (Read-only). Mọi công cụ Claude gọi đều kế thừa đúng quyền RBAC và phạm vi dữ liệu của tài khoản đang đăng nhập, kèm nhật ký Audit.
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <code className="rounded-control border border-border bg-slate-50 px-2.5 py-1.5 text-xs font-mono text-slate-700">
-                            {endpointUrl}
-                        </code>
                         <Button
                             type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => copyText(endpointUrl, 'endpoint')}
-                            leftIcon={copied === 'endpoint' ? <Check size={14}/> : <Copy size={14}/>}
+                            disabled={!canConnect}
+                            onClick={handleOneClickConnect}
+                            leftIcon={<Link2 size={15}/>}
                         >
-                            {copied === 'endpoint' ? 'Đã chép' : 'URL'}
+                            {createKey.isPending ? 'Đang tạo link...' : 'Kết nối MCP Claude'}
                         </Button>
                     </div>
-                </div>
 
-                <form onSubmit={handleCreate} className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end">
-                    <label className="flex-1 space-y-1 text-xs font-medium text-slate-700">
-                        <span>Tên khóa kết nối</span>
-                        <input
-                            type="text"
-                            required
-                            maxLength={120}
-                            value={keyName}
-                            onChange={e => setKeyName(e.target.value)}
-                            placeholder="VD: Claude Desktop MacBook"
-                            className="w-full rounded-control border border-border bg-white px-3 py-2 text-sm text-slate-900 focus:border-primary focus:outline-none"
-                        />
-                    </label>
-                    <label className="w-full space-y-1 text-xs font-medium text-slate-700 sm:w-44">
-                        <span>Thời hạn</span>
-                        <select
-                            value={expiresInDays}
-                            onChange={e => setExpiresInDays(e.target.value)}
-                            className="w-full rounded-control border border-border bg-white px-3 py-2 text-sm text-slate-900 focus:border-primary focus:outline-none"
-                        >
-                            <option value="30">30 ngày</option>
-                            <option value="90">90 ngày</option>
-                            <option value="365">365 ngày</option>
-                            <option value="never">Không hết hạn</option>
-                        </select>
-                    </label>
-                    <Button
-                        type="submit"
-                        disabled={!keyName.trim() || createKey.isPending}
-                        leftIcon={<Plus size={15}/>}
-                    >
-                        {createKey.isPending ? 'Đang tạo...' : 'Tạo khóa MCP'}
-                    </Button>
-                </form>
+                    {(!(query.data?.mcpEnabled ?? true) || !(query.data?.portalEnabled ?? true)) && (
+                        <div className="text-xs font-medium text-amber-700">
+                            MCP hiện đang tắt cho cổng này.
+                        </div>
+                    )}
 
-                {createKey.isError && (
-                    <p className="m-0 text-xs text-red-600">
-                        {(createKey.error as Error)?.message || 'Không tạo được khóa MCP. Vui lòng thử lại.'}
-                    </p>
-                )}
+                    <div className="flex flex-wrap gap-2">
+                        {availableTools.map(tool => {
+                            const checked = activeSelection.includes(tool.name);
+                            return (
+                                <label
+                                    key={tool.name}
+                                    className={cn(
+                                        'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors select-none',
+                                        checked
+                                            ? 'border-primary/40 bg-primary/5 text-slate-900'
+                                            : 'border-border bg-white text-slate-500 hover:border-slate-300',
+                                    )}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        className="h-3.5 w-3.5 accent-primary"
+                                        checked={checked}
+                                        onChange={() => toggleTool(tool.name)}
+                                    />
+                                    <span>{toolLabel(tool.name)}</span>
+                                </label>
+                            );
+                        })}
+                    </div>
 
-                {created && (
-                    <div className="rounded-control border border-amber-200 bg-amber-50/70 p-4 space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-amber-900">
-                                Khóa MCP mới tạo (chỉ hiển thị một lần duy nhất — hãy sao chép ngay):
-                            </span>
+                    {createKey.isError && (
+                        <div className="text-xs text-red-600">
+                            {(createKey.error as Error)?.message || 'Không tạo được link kết nối MCP.'}
+                        </div>
+                    )}
+
+                    {created && (
+                        <div className="flex flex-col gap-2 rounded-control border border-emerald-200 bg-emerald-50/70 p-3 sm:flex-row sm:items-center">
+                            <code className="min-w-0 flex-1 truncate rounded bg-white px-3 py-2 text-xs font-mono text-slate-900 border border-emerald-200">
+                                {created.connectUrl}
+                            </code>
                             <Button
                                 type="button"
-                                variant="secondary"
                                 size="sm"
-                                onClick={() => copyText(created.secret, 'secret')}
-                                leftIcon={copied === 'secret' ? <Check size={14}/> : <Copy size={14}/>}
+                                onClick={() => copyLink(created.connectUrl)}
+                                leftIcon={copied ? <Check size={14}/> : <Copy size={14}/>}
                             >
-                                {copied === 'secret' ? 'Đã chép khóa' : 'Sao chép khóa'}
+                                {copied ? 'Đã sao chép link' : 'Sao chép link'}
                             </Button>
                         </div>
-                        <code className="block break-all rounded border border-amber-200 bg-white px-3 py-2 text-xs font-mono text-slate-900">
-                            {created.secret}
-                        </code>
-                    </div>
-                )}
-            </section>
+                    )}
+                </section>
 
-            <section className="rounded-panel border border-border bg-card p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                        <Terminal size={16} className="text-slate-600"/>
-                        <span>Cấu hình Claude Desktop (`claude_desktop_config.json`)</span>
-                    </div>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => copyText(claudeJson, 'config')}
-                        leftIcon={copied === 'config' ? <Check size={14}/> : <Copy size={14}/>}
-                    >
-                        {copied === 'config' ? 'Đã chép JSON' : 'Sao chép cấu hình'}
-                    </Button>
-                </div>
-                <pre className="m-0 overflow-x-auto rounded-control border border-border bg-slate-950 p-4 text-xs leading-relaxed text-slate-100">
-                    <code>{claudeJson}</code>
-                </pre>
-                <p className="m-0 text-xs text-slate-500">
-                    macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> · Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code> · Yêu cầu Node.js đã cài sẵn, sau đó khởi động lại Claude Desktop.
-                </p>
-            </section>
-
-            <QueryState query={query}>
                 <section className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="m-0 flex items-center gap-2 text-sm font-semibold text-slate-900">
-                            <KeyRound size={15} className="text-slate-600"/>
-                            <span>Danh sách khóa MCP của bạn ({keys.length})</span>
-                        </h3>
-                        <label className="inline-flex items-center gap-2 text-xs text-slate-600">
-                            <input
-                                type="checkbox"
-                                checked={showRevoked}
-                                onChange={e => setShowRevoked(e.target.checked)}
-                            />
-                            Hiện khóa đã thu hồi
-                        </label>
-                    </div>
+                    <span className="text-sm font-semibold text-slate-900">
+                        Kết nối đang hoạt động ({activeKeys.length})
+                    </span>
                     <SystemTable
-                        minWidthClass="min-w-[44rem]"
-                        isEmpty={keys.length === 0}
-                        empty={
-                            <div className="py-8 text-center text-sm text-slate-500">
-                                Chưa có khóa MCP nào. Tạo khóa ở trên để kết nối Claude Desktop.
-                            </div>
-                        }
+                        minWidthClass="min-w-[38rem]"
+                        isEmpty={activeKeys.length === 0}
+                        empty={<div className="py-6 text-center text-xs text-slate-500">Chưa có kết nối nào.</div>}
                     >
                         <SystemTableHead>
                             <tr>
-                                <SystemTableTh scope="col">Tên khóa</SystemTableTh>
-                                <SystemTableTh scope="col">Tiền tố</SystemTableTh>
+                                <SystemTableTh scope="col">Kết nối</SystemTableTh>
+                                <SystemTableTh scope="col">Quyền</SystemTableTh>
                                 <SystemTableTh scope="col">Trạng thái</SystemTableTh>
                                 <SystemTableTh scope="col">Dùng lần cuối</SystemTableTh>
-                                <SystemTableTh scope="col">Hết hạn</SystemTableTh>
                                 <SystemTableTh scope="col" align="right">Thao tác</SystemTableTh>
                             </tr>
                         </SystemTableHead>
                         <SystemTableBody>
-                            {keys.map(item => (
-                                <SystemTableRow key={item.id} className={cn(item.status === 'REVOKED' && 'opacity-60')}>
+                            {activeKeys.map(item => (
+                                <SystemTableRow key={item.id}>
                                     <SystemTableTd>
                                         <div className="font-medium text-slate-900">{item.name}</div>
-                                        <div className="text-xs text-slate-500">Tạo lúc {formatTs(item.createdAt)}</div>
+                                        <code className="text-[11px] font-mono text-slate-500">{item.keyPrefix}…</code>
                                     </SystemTableTd>
-                                    <SystemTableTd>
-                                        <code className="text-xs font-mono text-slate-700">{item.keyPrefix}…</code>
+                                    <SystemTableTd className="text-xs text-slate-600">
+                                        {item.allowedTools.length === 0 ? 'Toàn bộ' : `${item.allowedTools.length} quyền`}
                                     </SystemTableTd>
                                     <SystemTableTd>
                                         <span className={cn('inline-flex rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_CLASS[item.status])}>
@@ -265,7 +233,6 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
                                         </span>
                                     </SystemTableTd>
                                     <SystemTableTd className="text-xs text-slate-600">{formatTs(item.lastUsedAt)}</SystemTableTd>
-                                    <SystemTableTd className="text-xs text-slate-600">{formatTs(item.expiresAt)}</SystemTableTd>
                                     <SystemTableTd align="right">
                                         {item.status === 'ACTIVE' && (
                                             <Button
@@ -279,37 +246,6 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
                                                 Thu hồi
                                             </Button>
                                         )}
-                                    </SystemTableTd>
-                                </SystemTableRow>
-                            ))}
-                        </SystemTableBody>
-                    </SystemTable>
-                </section>
-
-                <section className="space-y-3">
-                    <h3 className="m-0 flex items-center gap-2 text-sm font-semibold text-slate-900">
-                        <Wrench size={15} className="text-slate-600"/>
-                        <span>Công cụ MCP khả dụng cho tài khoản này ({tools.length})</span>
-                    </h3>
-                    <SystemTable minWidthClass="min-w-[44rem]" isEmpty={tools.length === 0} empty={<div className="py-6 text-center text-sm text-slate-500">Không có công cụ khả dụng.</div>}>
-                        <SystemTableHead>
-                            <tr>
-                                <SystemTableTh scope="col">Tên công cụ</SystemTableTh>
-                                <SystemTableTh scope="col">Mô tả</SystemTableTh>
-                                <SystemTableTh scope="col">Phạm vi</SystemTableTh>
-                                <SystemTableTh scope="col">Quyền RBAC</SystemTableTh>
-                            </tr>
-                        </SystemTableHead>
-                        <SystemTableBody>
-                            {tools.map(tool => (
-                                <SystemTableRow key={tool.name}>
-                                    <SystemTableTd>
-                                        <code className="text-xs font-mono font-semibold text-slate-900">{tool.name}</code>
-                                    </SystemTableTd>
-                                    <SystemTableTd className="text-xs text-slate-700">{tool.description}</SystemTableTd>
-                                    <SystemTableTd className="text-xs text-slate-600">{tool.portal}</SystemTableTd>
-                                    <SystemTableTd>
-                                        <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">{tool.requiredPermission}</code>
                                     </SystemTableTd>
                                 </SystemTableRow>
                             ))}

@@ -47,6 +47,12 @@ public class McpApiKeyDaoImpl extends HibernateGenericDao<Long, McpApiKey>
     }
 
     @Override
+    public List<McpApiKey> findAllByOrderByCreatedAtDescIdDesc() {
+        return hql("select e from McpApiKey e order by e.createdAt desc, e.id desc")
+                .getResultList();
+    }
+
+    @Override
     public int touch(Long id, LocalDateTime now, LocalDateTime threshold) {
         return hqlMutation(
                         "update McpApiKey k set k.lastUsedAt = :now where k.id = :id"

@@ -5,7 +5,7 @@ import {McpConnectionPanel} from '@/components/mcp/McpConnectionPanel';
 
 export default function AdminMcpPage() {
     return (
-        <AdminPage title="Kết nối MCP (Claude Desktop)" permission="USER_PERMISSION_MANAGE" activeResource="mcp">
+        <AdminPage title="Kết nối MCP" permission="USER_MANAGE" activeResource="settings">
             <McpConnectionPanel portal="ADMIN"/>
         </AdminPage>
     );

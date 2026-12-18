@@ -79,6 +79,8 @@ export const API_ROUTES = {
         endpoint: '/api/v1/mcp',
         keys: '/api/v1/mcp/keys',
         key: (id: number) => `/api/v1/mcp/keys/${id}`,
+        config: '/api/v1/mcp/config',
+        adminKeys: '/api/v1/mcp/admin/keys',
     },
     uavServices: {
         list: '/api/v1/uav-services',

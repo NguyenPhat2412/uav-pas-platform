@@ -44,6 +44,10 @@ public class McpApiKey {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String scopes;
 
+    /** Optional comma-separated allowlist of MCP tool names; null/blank permits all user-authorized tools. */
+    @Column(name = "allowed_tools", columnDefinition = "TEXT")
+    private String allowedTools;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
