@@ -131,7 +131,7 @@ describe('CustomerAnalyticsScreen & P0 rental/billing detail flows', () => {
 
         renderWithProviders(<BillingScreen/>);
         fireEvent.click(screen.getByText('INV-0077'));
-        expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '77'}});
+        expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '77', missionId: '42'}});
 
         fireEvent.click(screen.getByText(/Các gói dịch vụ|Plans/i));
         fireEvent.click(screen.getByText(/Xem quyền lợi gói/i));

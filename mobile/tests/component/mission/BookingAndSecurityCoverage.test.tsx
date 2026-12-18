@@ -142,7 +142,7 @@ describe('MobileMissionMarketplaceCard', () => {
             />,
         );
         screen.getAllByRole('button').forEach(b => fireEvent.click(b));
-        expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '31'}});
+        expect(router.push).toHaveBeenCalledWith({pathname: '/customer/invoices/[id]', params: {id: '31', missionId: '42'}});
         expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'success');
         rPending.unmount();
 
