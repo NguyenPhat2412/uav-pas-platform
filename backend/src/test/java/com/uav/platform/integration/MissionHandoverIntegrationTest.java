@@ -30,6 +30,7 @@ import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.impl.MediaAssetOperations;
 import com.uav.platform.service.impl.StationOperations;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -81,16 +82,18 @@ class MissionHandoverIntegrationTest {
     @BeforeEach
     void fixture() {
         if (servicePlans.findByCode("BASIC").isEmpty())
-            servicePlans.save(
-                    com.uav.platform.service.impl.ServicePlanOperations.create(
-                            "BASIC",
-                            "Synthetic handover plan",
-                            java.math.BigDecimal.ZERO,
-                            "MONTHLY",
-                            100.0,
-                            10,
-                            false,
-                            "Isolated fixture"));
+            TestTx.call(
+                    () ->
+                            servicePlans.save(
+                                    com.uav.platform.service.impl.ServicePlanOperations.create(
+                                            "BASIC",
+                                            "Synthetic handover plan",
+                                            java.math.BigDecimal.ZERO,
+                                            "MONTHLY",
+                                            100.0,
+                                            10,
+                                            false,
+                                            "Isolated fixture")));
         mvc =
                 MockMvcBuilders.webAppContextSetup(context)
                         .defaultRequest(
@@ -108,21 +111,29 @@ class MissionHandoverIntegrationTest {
         customer = user("note_customer_" + suffix, UserRole.ROLE_PILOT);
         operator = user("note_operator_" + suffix, UserRole.ROLE_OPERATOR);
         Station station =
-                stations.save(
-                        StationOperations.create(
-                                "NOTE-" + suffix,
-                                "Note station",
-                                "Hanoi",
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "NOTE-" + suffix,
+                                                "Note station",
+                                                "Hanoi",
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         stationId = station.getId();
         Uav uav = new Uav("Note UAV", "NOTE-" + suffix, "Synthetic");
         uav.setStation(station);
-        uavId = uavs.save(uav).getId();
+        uavId = TestTx.call(() -> uavs.save(uav)).getId();
         equipmentId =
-                equipment
-                        .save(new Equipment("Note battery", EquipmentType.BATTERY, null, station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Note battery",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(equipmentId, new QuantityRequest(5, "Fixture"), admin.getUsername());
         start = LocalDateTime.now().plusDays(4).withNano(0);
@@ -186,12 +197,14 @@ class MissionHandoverIntegrationTest {
         allocate();
         accept();
         var extra =
-                equipment.save(
-                        new Equipment(
-                                "Extra battery",
-                                EquipmentType.BATTERY,
-                                null,
-                                stations.findById(stationId).orElseThrow()));
+                TestTx.call(
+                        () ->
+                                equipment.save(
+                                        new Equipment(
+                                                "Extra battery",
+                                                EquipmentType.BATTERY,
+                                                null,
+                                                stations.findById(stationId).orElseThrow())));
         inventory.stockIn(extra.getId(), new QuantityRequest(2, "Fixture"), admin.getUsername());
         missions.reserveEquipment(
                 missionId, new ResourceAssignmentRequest(extra.getId(), 1, null), auth(admin));
@@ -525,14 +538,19 @@ class MissionHandoverIntegrationTest {
                         "test");
         if (confirmed) MediaAssetOperations.confirm(a);
         if (deleted) MediaAssetOperations.markDeleted(a);
-        return assets.save(a);
+        return TestTx.call(() -> assets.save(a));
     }
 
     private void attach(MediaRole role, boolean confirmed, boolean deleted) {
         var a = asset(confirmed, deleted);
-        links.save(
-                new com.uav.platform.entity.MissionMedia(
-                        missionRepository.findById(missionId).orElseThrow(), a, role, operator));
+        TestTx.call(
+                () ->
+                        links.save(
+                                new com.uav.platform.entity.MissionMedia(
+                                        missionRepository.findById(missionId).orElseThrow(),
+                                        a,
+                                        role,
+                                        operator)));
     }
 
     private List<?> snapshot() {
@@ -551,16 +569,18 @@ class MissionHandoverIntegrationTest {
     }
 
     private AppUser user(String name, UserRole role) {
-        return users.save(
-                new AppUser(
-                        name,
-                        name + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        name,
+                                        name + "@example.invalid",
+                                        "synthetic-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser user) {

@@ -103,8 +103,8 @@ test('customer-facing marketplace and portal screens hide fleet names, stay <= 3
     }
 
     const sidebar = read('src/config/sidebar-routes.ts');
-    assert.match(sidebar, /href:\s*'\/customer\/projects'/);
-    assert.match(sidebar, /aliases:\s*\['\/customer\/orders'\]/);
+    assert.match(sidebar, /href:\s*'\/customer\/missions'/);
+    assert.match(sidebar, /aliases:\s*\['\/customer\/orders',\s*'\/customer\/projects'\]/);
     assert.doesNotMatch(sidebar, /\/customer\/provider\/onboarding/);
 
     const publicHeader = read('src/components/marketing/PublicHeader.tsx');

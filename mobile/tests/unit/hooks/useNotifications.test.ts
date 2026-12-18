@@ -86,7 +86,7 @@ describe('useNotifications hooks', () => {
         await cleanupHooks();
     });
 
-    test('useRealtimeMobileNotifications updates unread count, invalidates non-notification queries, and fires onIncoming', async () => {
+    test('useRealtimeMobileNotifications updates unread count, invalidates module-scoped queries, handles unread sync, and fires onIncoming', async () => {
         const onIncoming = vi.fn();
         const {queryClient} = await renderHook(() => useRealtimeMobileNotifications(onIncoming));
         queryClient.setQueryData(['session', 31, 'customer', 'missions'], []);
@@ -99,18 +99,45 @@ describe('useNotifications hooks', () => {
                     type: 'NOTIFICATION_CREATED',
                     unreadCount: 5,
                     screenPopup: true,
-                    notification: {id: 901, title: 'Mission Assigned', message: 'UAV ready'},
+                    notification: {
+                        id: 901,
+                        title: 'Mission Assigned',
+                        message: 'UAV ready',
+                        moduleCode: 'MISSION',
+                        referenceType: 'MISSION',
+                        referenceId: 55,
+                    },
                 } as unknown as RealtimeServerFrame),
             );
         });
 
         expect(queryClient.getQueryData([...queryKeys.feature(31, 'notifications'), 'unread'])).toEqual({unreadCount: 5});
         expect(onIncoming).toHaveBeenCalledWith({
-            notification: {id: 901, title: 'Mission Assigned', message: 'UAV ready'},
+            notification: {
+                id: 901,
+                title: 'Mission Assigned',
+                message: 'UAV ready',
+                moduleCode: 'MISSION',
+                referenceType: 'MISSION',
+                referenceId: 55,
+            },
             screenPopup: true,
         });
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: [...queryKeys.feature(31, 'notifications'), 'recent']});
-        expect(invalidateSpy).toHaveBeenCalledWith(expect.objectContaining({predicate: expect.any(Function)}));
+        expect(invalidateSpy).toHaveBeenCalledWith({queryKey: queryKeys.feature(31, 'customer')});
+        expect(invalidateSpy).toHaveBeenCalledWith({queryKey: queryKeys.feature(31, 'operations')});
+        expect(invalidateSpy).toHaveBeenCalledWith({queryKey: ['marketplace']});
+
+        await act(async () => {
+            frameListeners.forEach(fn =>
+                fn({
+                    type: 'NOTIFICATION_UNREAD_SYNC',
+                    timestamp: '2026-12-08T00:00:00Z',
+                    unreadCount: 2,
+                }),
+            );
+        });
+        expect(queryClient.getQueryData([...queryKeys.feature(31, 'notifications'), 'unread'])).toEqual({unreadCount: 2});
     });
 
     test('useNotifications loads list/unread/pushEndpoint, marks read, registers & unregisters push endpoints', async () => {

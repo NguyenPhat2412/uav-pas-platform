@@ -21,6 +21,7 @@ import {
     usePublicListings,
     usePublicProviderStorefront,
     useRequestPayout,
+    useUploadListingCover,
 } from '@/hooks/useMarketplace';
 
 vi.mock('@/providers/AuthContext', () => ({
@@ -47,6 +48,9 @@ describe('useMarketplace hooks', () => {
     it('fetches public/provider marketplace queries and executes onboarding, listing, fleet, order, payout, and bid mutations', async () => {
         vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
             const url = String(input);
+            if (url.endsWith('/cover-upload-url')) return json({mediaId: 44, url: 'https://r2.test/cover/44'});
+            if (url === 'https://r2.test/cover/44') return new Response(null, {status: 200});
+            if (url.endsWith('/cover-upload/44/confirm')) return json({mediaId: 44, url: '/api/v1/public/marketplace/covers/44'});
             if (url.endsWith('/upload-url')) return json({mediaId: 33, url: 'https://r2.test/doc/33'});
             if (url === 'https://r2.test/doc/33') return new Response(null, {status: 200});
             return json({content: [], id: 1});
@@ -70,6 +74,7 @@ describe('useMarketplace hooks', () => {
 
         const onboard = renderHook(() => useProviderOnboardingActions(), {wrapper});
         const listings = renderHook(() => useProviderListingActions(), {wrapper});
+        const uploadCover = renderHook(() => useUploadListingCover(), {wrapper});
         const fleet = renderHook(() => useProviderFleetActions(), {wrapper});
         const orders = renderHook(() => useProviderOrderActions(), {wrapper});
         const payout = renderHook(() => useRequestPayout(), {wrapper});
@@ -86,6 +91,7 @@ describe('useMarketplace hooks', () => {
             await listings.result.current.createListing.mutateAsync({title: 'L1'} as never);
             await listings.result.current.updateListing.mutateAsync({id: 2, payload: {title: 'L2'} as never});
             await listings.result.current.togglePause.mutateAsync(2);
+            await uploadCover.result.current.mutateAsync(new File(['x'], 'c.png', {type: 'image/png'}));
 
             await fleet.result.current.registerUav.mutateAsync({model: 'M30T', serialNumber: 'SN1', manufacturer: 'DJI'});
             await fleet.result.current.registerEquipment.mutateAsync({name: 'Battery', type: 'BATTERY', quantity: 2});

@@ -35,10 +35,11 @@ describe('forms/provider-verification-checklist', () => {
         ] as unknown as AdminProviderDocument[];
 
         const indiv = computeProviderDocumentChecklist('INDIVIDUAL', docs);
-        // Individual has 5 REQUIRED items; 4 uploaded, 1 missing (PLATFORM_FEE_AGREEMENT)
+        // Individual has 5 REQUIRED items; REJECTED docs don't count as uploaded (matches backend),
+        // so 3 uploaded and 2 missing (UAV_REGISTRATION rejected, PLATFORM_FEE_AGREEMENT absent).
         expect(indiv.requiredTotal).toBe(5);
-        expect(indiv.requiredUploaded).toBe(4);
-        expect(indiv.requiredMissing.map(i => i.requirement.code)).toEqual(['PLATFORM_FEE_AGREEMENT']);
+        expect(indiv.requiredUploaded).toBe(3);
+        expect(indiv.requiredMissing.map(i => i.requirement.code)).toEqual(['UAV_REGISTRATION', 'PLATFORM_FEE_AGREEMENT']);
         expect(indiv.approvedCount).toBe(2);
         expect(indiv.rejectedCount).toBe(1);
         expect(indiv.pendingCount).toBe(2);
@@ -46,10 +47,11 @@ describe('forms/provider-verification-checklist', () => {
         expect(indiv.items.find(i => i.requirement.code === 'UAV_REGISTRATION')?.hasRejected).toBe(true);
 
         const company = computeProviderDocumentChecklist('COMPANY', docs);
-        // Company has 7 REQUIRED items; 4 uploaded, 3 missing (BUSINESS_LICENSE, PLATFORM_FEE_AGREEMENT, TAX_SETTLEMENT_DOSSIER)
+        // Company has 7 REQUIRED items; 3 uploaded, 4 missing (UAV_REGISTRATION is REJECTED)
         expect(company.requiredTotal).toBe(7);
         expect(company.requiredMissing.map(i => i.requirement.code)).toEqual([
             'BUSINESS_LICENSE',
+            'UAV_REGISTRATION',
             'PLATFORM_FEE_AGREEMENT',
             'TAX_SETTLEMENT_DOSSIER',
         ]);

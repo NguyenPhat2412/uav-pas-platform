@@ -30,6 +30,7 @@ import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.MissionType;
 import com.uav.platform.enums.ProjectStatus;
 import com.uav.platform.enums.ProjectSubscriptionStatus;
+import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.enums.SubscriptionScheduleType;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.ProjectMapper;
@@ -268,6 +269,7 @@ class ProjectServiceImplTest {
         // Self-booking forbidden
         ProviderProfile ownProfile = new ProviderProfile();
         ownProfile.setUser(owner);
+        ownProfile.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
         MarketplaceListing selfListing = new MarketplaceListing();
         selfListing.setId(102L);
         selfListing.setModerationStatus(ListingModerationStatus.PUBLISHED);
@@ -286,6 +288,7 @@ class ProjectServiceImplTest {
         // Valid listing with minBookingUnits = 5
         ProviderProfile otherProfile = new ProviderProfile();
         otherProfile.setUser(providerUser);
+        otherProfile.setVerificationStatus(ProviderVerificationStatus.VERIFIED);
         MarketplaceListing listing = new MarketplaceListing();
         listing.setId(103L);
         listing.setTitle("Spraying Service " + "B".repeat(40));
@@ -294,6 +297,29 @@ class ProjectServiceImplTest {
         listing.setMinBookingUnits(new BigDecimal("5.00"));
         listing.setMissionType(MissionType.AREA_INSPECTION);
         when(listings.findWithDetailsById(103L)).thenReturn(Optional.of(listing));
+
+        // #75: coordinates outside Vietnam
+        SystemException outside =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.createSubscription(
+                                        10L,
+                                        new ProjectSubscriptionCreateRequest(
+                                                103L,
+                                                null,
+                                                null,
+                                                null,
+                                                null,
+                                                null,
+                                                new BigDecimal("10"),
+                                                null,
+                                                BigDecimal.ZERO,
+                                                BigDecimal.ZERO,
+                                                null),
+                                        ownerAuth));
+        assertEquals("LOCATION_OUTSIDE_SERVICE_COUNTRY", outside.getCode());
+        assertEquals("latitude", outside.getField());
 
         // Below min units
         assertThrows(

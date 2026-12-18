@@ -33,6 +33,8 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.ProviderKycTestSupport;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -103,8 +105,8 @@ class MarketplaceAssignConflictIntegrationTest {
                         new ProviderUavCreateRequest("CF-UAV-02-" + suffix(), "Mavic 3E", "DJI"),
                         fleetOwner.getUsername());
 
-        AppUser pilotUser1 = createUser("cf_pilot1", UserRole.ROLE_OPERATOR);
-        AppUser pilotUser2 = createUser("cf_pilot2", UserRole.ROLE_OPERATOR);
+        AppUser pilotUser1 = createUser("cf_pilot1", UserRole.ROLE_PILOT);
+        AppUser pilotUser2 = createUser("cf_pilot2", UserRole.ROLE_PILOT);
         pilot1 =
                 fleetService.createPilot(
                         new ProviderPilotUpsertRequest(
@@ -251,10 +253,10 @@ class MarketplaceAssignConflictIntegrationTest {
         // cancelling C unblocks B (10:00-12:00) -> 200
         Mission loadedA = missions.findById(orderA.getId()).orElseThrow();
         loadedA.setStatus(MissionStatus.COMPLETED);
-        missions.save(loadedA);
+        TestTx.call(() -> missions.save(loadedA));
         Mission loadedC = missions.findById(orderC.getId()).orElseThrow();
         loadedC.setStatus(MissionStatus.CANCELLED);
-        missions.save(loadedC);
+        TestTx.call(() -> missions.save(loadedC));
 
         mvc.perform(
                         post("/api/v1/marketplace/provider/orders/" + orderB.getId() + "/assign")
@@ -340,7 +342,7 @@ class MarketplaceAssignConflictIntegrationTest {
                         prefix + " " + id,
                         UserStatus.ACTIVE);
         u.setRole(role);
-        return users.save(u);
+        return TestTx.call(() -> users.save(u));
     }
 
     private UsernamePasswordAuthenticationToken authToken(AppUser user) {
@@ -352,7 +354,10 @@ class MarketplaceAssignConflictIntegrationTest {
 
     private ProviderProfileResponse onboardAndVerify(AppUser owner, String name) {
         ProviderProfileResponse created =
-                providerService.upsertMyProfile(
+                ProviderKycTestSupport.submitWithApprovedDocuments(
+                        providerService,
+                        adminService,
+                        admin.getUsername(),
                         new ProviderOnboardingRequest(
                                 name,
                                 ProviderType.COMPANY,
@@ -386,13 +391,17 @@ class MarketplaceAssignConflictIntegrationTest {
         m.setStatus(status);
         m.setCustomer(customer);
         m.setProvider(fleetProfile);
-        m.setProviderResponseStatus(ProviderOrderStatus.PENDING_PROVIDER);
+        // A CONFIRMED marketplace order is one the provider already accepted (start requires it).
+        boolean accepted = status == MissionStatus.CONFIRMED;
+        m.setOperatorAccepted(accepted);
+        m.setProviderResponseStatus(
+                accepted ? ProviderOrderStatus.ACCEPTED : ProviderOrderStatus.PENDING_PROVIDER);
         m.setRequestedDate(day);
         m.setStartTime(start);
         m.setExpectedEndTime(end);
         m.setLocationName("TP. Hồ Chí Minh");
         m.setLatitude(new java.math.BigDecimal("10.7769"));
         m.setLongitude(new java.math.BigDecimal("106.7009"));
-        return missions.save(m);
+        return TestTx.call(() -> missions.save(m));
     }
 }

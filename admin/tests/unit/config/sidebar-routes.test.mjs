@@ -6,6 +6,7 @@ import {
     ADMIN_SIDEBAR_SUBGROUPS,
     CUSTOMER_SIDEBAR_ROUTES,
     OPERATIONS_SIDEBAR_ROUTES,
+    resolveSidebarActiveItem,
 } from '@/config/sidebar-routes';
 
 test('unified navigation: each portal sidebar lists only its own pages', () => {
@@ -16,10 +17,15 @@ test('unified navigation: each portal sidebar lists only its own pages', () => {
 
     const adminHrefs = ADMIN_SIDEBAR_ROUTES.map(item => item.href);
     assert.ok(adminHrefs.includes('/admin/users'), 'includes admin users');
-    assert.ok(adminHrefs.includes('/admin/access-control/role-templates'), 'includes role templates');
+    assert.ok(adminHrefs.includes('/admin/access-control'), 'includes consolidated access-control hub');
+    assert.equal(
+        resolveSidebarActiveItem(ADMIN_SIDEBAR_ROUTES, '/admin/access-control/role-templates')?.href,
+        '/admin/access-control',
+        'sub-tab route resolves to its parent sidebar item via aliases',
+    );
 
     const operationsHrefs = OPERATIONS_SIDEBAR_ROUTES.map(item => item.href);
-    for (const href of ['/operations/overview', '/operations/sar-cockpit', '/operations/dispatch/missions', '/operations/stations', '/operations/uavs'])
+    for (const href of ['/operations/overview', '/operations/provider/listings', '/operations/dispatch/missions', '/operations/stations', '/operations/uavs'])
         assert.ok(operationsHrefs.includes(href), `operations sidebar keeps ${href}`);
     const customerHrefs = CUSTOMER_SIDEBAR_ROUTES.map(item => item.href);
     for (const href of ['/customer/dashboard', '/customer/missions'])
@@ -34,28 +40,33 @@ test('unified navigation: all routes have permission guards or default fallbacks
     }
 });
 
-test('unified navigation: hybrid 3-level admin sidebar organizes dense groups into sub-groups while keeping compact groups 2-level', () => {
-    assert.ok(Array.isArray(ADMIN_SIDEBAR_SUBGROUPS) && ADMIN_SIDEBAR_SUBGROUPS.length >= 7);
-
-    const subGroupMap = new Map(ADMIN_SIDEBAR_SUBGROUPS.map(sg => [sg.key, sg]));
+test('unified navigation: consolidated flat 2-level admin sidebar stays <= 18 items with zero 3rd-level subgroups', () => {
+    assert.equal(ADMIN_SIDEBAR_SUBGROUPS.length, 0, 'admin sidebar eliminates 3rd-level subgroups');
+    assert.ok(ADMIN_SIDEBAR_ROUTES.length <= 18, `expected <= 18 admin sidebar items, got ${ADMIN_SIDEBAR_ROUTES.length}`);
     for (const item of ADMIN_SIDEBAR_ROUTES) {
-        if (item.subGroup) {
-            const meta = subGroupMap.get(item.subGroup);
-            assert.ok(meta, `missing ADMIN_SIDEBAR_SUBGROUPS metadata for ${item.subGroup}`);
-            assert.equal(meta.group, item.group, `subGroup ${item.subGroup} must match parent group ${item.group}`);
-        }
+        assert.equal(item.subGroup, undefined, `${item.key} must not nest under a subGroup`);
     }
 
-    // Commerce has 3 cohesive sub-groups: catalogPlans, marketplace3p, billingLedger
-    const commerceSubGroups = new Set(
-        ADMIN_SIDEBAR_ROUTES.filter(item => item.group === 'commerce').map(item => item.subGroup),
-    );
-    assert.deepEqual([...commerceSubGroups].sort(), ['billingLedger', 'catalogPlans', 'marketplace3p']);
-
-    // Compact 3-4 item groups remain 2-level without unnecessary sub-group clicks
-    for (const compactGroup of ['training', 'intelligence', 'security', 'system']) {
-        for (const item of ADMIN_SIDEBAR_ROUTES.filter(r => r.group === compactGroup)) {
-            assert.equal(item.subGroup, undefined, `${compactGroup} item ${item.key} stays 2-level`);
-        }
+    // Legacy deep links remain mapped to their consolidated hub
+    const aliasChecks = [
+        ['/admin/reports', '/admin/dashboard'],
+        ['/admin/marketplace/stats', '/admin/dashboard'],
+        ['/admin/notifications/modules', '/admin/notifications'],
+        ['/admin/marketplace/listings', '/admin/marketplace/providers'],
+        ['/admin/marketplace/projects', '/admin/marketplace/orders'],
+        ['/admin/billing/invoices', '/admin/billing/plans'],
+        ['/admin/billing/payouts', '/admin/billing/transactions'],
+        ['/admin/training/admin', '/admin/training/customer'],
+        ['/admin/security/policy', '/admin/security/sessions'],
+        ['/admin/audit-logs', '/admin/alerts'],
+        ['/admin/translations', '/admin/settings'],
+        ['/admin/infrastructure/storage', '/admin/infrastructure'],
+    ];
+    for (const [legacyPath, expectedHub] of aliasChecks) {
+        assert.equal(
+            resolveSidebarActiveItem(ADMIN_SIDEBAR_ROUTES, legacyPath)?.href,
+            expectedHub,
+            `${legacyPath} resolves to ${expectedHub}`,
+        );
     }
 });

@@ -68,8 +68,10 @@ vi.mock('@/providers/ToastContext', () => ({
     },
 }));
 
-vi.mock('@/components/layout/AppShell', () => ({
-    AppShell: ({children}: { children: ReactNode }) => <div data-testid="app-shell">{children}</div>,
+vi.mock('@/components/layout/OperationsPage', () => ({
+    OperationsPage: ({activeResource, children}: { activeResource: string; children: ReactNode }) => (
+        <div data-testid="operations-page" data-active-resource={activeResource}>{children}</div>
+    ),
 }));
 
 vi.mock('@/components/mission/MissionInspectionReportCard', () => ({
@@ -128,10 +130,11 @@ describe('components/mission/operations/OperationsMissionDetail', () => {
 
     afterEach(cleanup);
 
-    it('redirects unauthenticated visitors to /operations/login', async () => {
+    it('shows loader while unauthenticated (auth redirect handled by OperationsPortalFrame)', () => {
         authState.isAuthenticated = false;
         renderPage();
-        await waitFor(() => expect(replace).toHaveBeenCalledWith('/operations/login'));
+        expect(screen.getByText('opsMissions.detail.loading')).toBeTruthy();
+        expect(replace).not.toHaveBeenCalled();
     });
 
     it('shows load error alert when dispatch-resources fails', async () => {
@@ -188,6 +191,7 @@ describe('components/mission/operations/OperationsMissionDetail', () => {
         renderPage();
 
         await waitFor(() => expect(screen.getByText('Khảo sát khu công nghiệp')).toBeTruthy());
+        expect(screen.getByTestId('operations-page').getAttribute('data-active-resource')).toBe('assigned-missions');
         expect(screen.getByTestId('weather-card')).toBeTruthy();
 
         // Trigger autoAssign failure -> inline error banner with mapped apiErrors key
@@ -202,11 +206,12 @@ describe('components/mission/operations/OperationsMissionDetail', () => {
         await waitFor(() => expect(screen.queryByText('opsMissions.apiErrors.MISSION_WEATHER_UNSAFE')).toBeNull());
 
         // Trigger rehearse mission -> navigates to simulation
-        const rehearseBtn = screen.getByRole('button', {name: /simulation\.rehearse/i});
+        const rehearseBtn = screen.getByRole('button', {name: /simulation\.rehearse/i}) as HTMLButtonElement;
+        await waitFor(() => expect(rehearseBtn.disabled).toBe(false));
         fireEvent.click(rehearseBtn);
         await waitFor(() => {
             expect(toastSuccess).toHaveBeenCalled();
-            expect(push).toHaveBeenCalledWith('/operations/simulation?uavId=2');
+            expect(push).toHaveBeenCalledWith('/operations/simulation?missionId=42&uavId=2');
         });
     });
 });

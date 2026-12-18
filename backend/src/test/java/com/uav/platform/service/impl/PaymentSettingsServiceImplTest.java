@@ -96,4 +96,39 @@ class PaymentSettingsServiceImplTest {
         assertTrue(out.contains("amount=5"));
         assertNull(BillingAdminServiceImpl.redact(null));
     }
+
+    @Test
+    void providerEnabledOverrideAndIpnSecretOverrideCoverAllBranches() {
+        assertEquals(
+                java.util.Optional.of(Boolean.TRUE),
+                service(Map.of(PaymentSettingsService.PROVIDER_ENABLED, " TRUE "))
+                        .providerEnabledOverride());
+        assertEquals(
+                java.util.Optional.of(Boolean.FALSE),
+                service(Map.of(PaymentSettingsService.PROVIDER_ENABLED, "false"))
+                        .providerEnabledOverride());
+        assertEquals(
+                java.util.Optional.empty(),
+                service(Map.of(PaymentSettingsService.PROVIDER_ENABLED, "maybe"))
+                        .providerEnabledOverride());
+        assertEquals(
+                java.util.Optional.empty(),
+                service(Map.of(PaymentSettingsService.PROVIDER_ENABLED, "   "))
+                        .providerEnabledOverride());
+
+        var nullConfig = mock(SystemConfigService.class);
+        when(nullConfig.valueOrDefault(anyString(), anyString())).thenReturn(null);
+        var nullService = new PaymentSettingsServiceImpl(nullConfig, null, null, null, null, null);
+        assertEquals(java.util.Optional.empty(), nullService.providerEnabledOverride());
+        assertNull(nullService.ipnSecretOverride());
+        assertEquals("", nullService.current().bankBin());
+
+        assertEquals(
+                "secret-xyz",
+                service(Map.of(PaymentSettingsService.IPN_SECRET, "  secret-xyz  "))
+                        .ipnSecretOverride());
+        assertNull(service(Map.of(PaymentSettingsService.IPN_SECRET, "   ")).ipnSecretOverride());
+        assertEquals("", PaymentSettingsServiceImpl.resolve(null, null));
+        assertEquals("env", PaymentSettingsServiceImpl.resolve(" ", " env "));
+    }
 }

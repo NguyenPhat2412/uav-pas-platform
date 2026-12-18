@@ -97,6 +97,32 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("INVALID_REQUEST_PARAMETER", response.getBody().code());
+        assertFalse(response.getBody().message().contains("Long"));
+        assertTrue(response.getBody().message().contains("stationId"));
+    }
+
+    @Test
+    void handleMethodNotSupported_Returns405() {
+        ResponseEntity<ErrorResponse> response =
+                exceptionHandler.handleMethodNotSupported(
+                        new org.springframework.web.HttpRequestMethodNotSupportedException(
+                                "DELETE"),
+                        request);
+
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.getStatusCode());
+        assertEquals("METHOD_NOT_ALLOWED", response.getBody().code());
+    }
+
+    @Test
+    void handleDataIntegrityViolation_NumericOverflowIsBadRequest() {
+        DataIntegrityViolationException ex =
+                new DataIntegrityViolationException(
+                        "x", new RuntimeException("ERROR: numeric field overflow"));
+        ResponseEntity<ErrorResponse> response =
+                exceptionHandler.handleDataIntegrityViolation(ex, request);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("VALUE_OUT_OF_RANGE", response.getBody().code());
     }
 
     @Test

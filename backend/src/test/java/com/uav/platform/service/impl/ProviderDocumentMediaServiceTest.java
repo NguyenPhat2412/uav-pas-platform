@@ -20,6 +20,7 @@ import com.uav.platform.enums.MediaVisibility;
 import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.service.MediaService;
+import com.uav.platform.service.ObjectStorageService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ class ProviderDocumentMediaServiceTest {
     @Mock private IProviderDocumentDao documents;
     @Mock private IMediaAssetDao mediaAssets;
     @Mock private MediaService mediaService;
+    @Mock private ObjectStorageService storage;
 
     private ProviderDocumentMediaServiceImpl service;
     private ProviderProfile ownedProvider;
@@ -47,7 +49,7 @@ class ProviderDocumentMediaServiceTest {
     void setUp() {
         service =
                 new ProviderDocumentMediaServiceImpl(
-                        users, providers, documents, mediaAssets, mediaService);
+                        users, providers, documents, mediaAssets, mediaService, storage);
         AppUser owner = new AppUser();
         owner.setId(4L);
         owner.setUsername("demo_fleet");
@@ -203,5 +205,247 @@ class ProviderDocumentMediaServiceTest {
                 assertThrows(SystemException.class, () -> service.discardUpload(90L, "demo_fleet"));
         assertEquals("MEDIA_ACCESS_DENIED", ex.getCode());
         verifyNoInteractions(mediaService);
+    }
+
+    @Test
+    void downloadUrlIsNotReadOnlyTransactionSoAuditInsertSucceeds() throws NoSuchMethodException {
+        var method =
+                ProviderDocumentMediaServiceImpl.class.getMethod(
+                        "downloadUrl", Long.class, String.class);
+        var tx =
+                method.getAnnotation(
+                        org.springframework.transaction.annotation.Transactional.class);
+        assertTrue(
+                tx == null || !tx.readOnly(),
+                "downloadUrl delegates to mediaService.downloadUrl which inserts an audit_logs row");
+    }
+
+    @Test
+    void requestConfirmAndResolveListingCoverImage() {
+        MediaAssetResponse registered =
+                new MediaAssetResponse(
+                        120L,
+                        "cover.webp",
+                        "image/uuid-cover.webp",
+                        "image/webp",
+                        350_000L,
+                        MediaType.IMAGE,
+                        ProviderDocumentMediaServiceImpl.LISTING_COVER_ENTITY_TYPE,
+                        "42",
+                        "demo_fleet",
+                        MediaVisibility.PUBLIC,
+                        "r2",
+                        false,
+                        LocalDateTime.now(),
+                        null);
+        when(mediaService.register(any(MediaUploadRequest.class), eq("demo_fleet")))
+                .thenReturn(registered);
+        when(mediaService.uploadUrl(120L))
+                .thenReturn(
+                        new SignedMediaUrlResponse(
+                                120L, "https://r2.example/cover-put", "upload", 900));
+
+        SignedMediaUrlResponse upload =
+                service.requestCoverUploadUrl(
+                        new MediaUploadRequest(
+                                "cover.webp", "image/webp", 350_000L, MediaType.IMAGE, null, null),
+                        "demo_fleet");
+        assertEquals(120L, upload.mediaId());
+        assertEquals("https://r2.example/cover-put", upload.url());
+
+        assertThrows(
+                SystemException.class,
+                () ->
+                        service.requestCoverUploadUrl(
+                                new MediaUploadRequest(
+                                        "doc.pdf",
+                                        "application/pdf",
+                                        10_000L,
+                                        MediaType.DOCUMENT,
+                                        null,
+                                        null),
+                                "demo_fleet"));
+
+        MediaAsset asset =
+                new MediaAsset(
+                        "cover.webp",
+                        "image/uuid-cover.webp",
+                        "image/webp",
+                        350_000L,
+                        MediaType.IMAGE,
+                        ProviderDocumentMediaServiceImpl.LISTING_COVER_ENTITY_TYPE,
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        asset.setVisibility(MediaVisibility.PUBLIC);
+        asset.setConfirmed(true);
+        when(mediaAssets.findById(120L)).thenReturn(Optional.of(asset));
+        when(mediaService.confirm(120L, "demo_fleet")).thenReturn(registered);
+        when(storage.createSignedDownloadUrl("image/uuid-cover.webp"))
+                .thenReturn("https://r2.example/cover-get");
+
+        SignedMediaUrlResponse confirmed = service.confirmCoverUpload(120L, "demo_fleet");
+        assertEquals("/api/v1/public/marketplace/covers/120", confirmed.url());
+        assertEquals("public", confirmed.operation());
+        assertEquals("https://r2.example/cover-get", service.publicCoverSignedUrl(120L));
+    }
+
+    @Test
+    void requestCoverUploadRejectsOversizedOrSuspendedProvider() {
+        SystemException oversized =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.requestCoverUploadUrl(
+                                        new MediaUploadRequest(
+                                                "big.jpg",
+                                                "image/jpeg",
+                                                5_000_001L,
+                                                MediaType.IMAGE,
+                                                null,
+                                                null),
+                                        "demo_fleet"));
+        assertEquals("LISTING_COVER_INVALID_FILE", oversized.getCode());
+
+        ownedProvider.setVerificationStatus(ProviderVerificationStatus.SUSPENDED);
+        SystemException suspended =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                service.requestCoverUploadUrl(
+                                        new MediaUploadRequest(
+                                                "ok.jpg",
+                                                "image/jpeg",
+                                                100_000L,
+                                                MediaType.IMAGE,
+                                                null,
+                                                null),
+                                        "demo_fleet"));
+        assertEquals("PROVIDER_SUSPENDED", suspended.getCode());
+    }
+
+    @Test
+    void confirmCoverUploadBlocksCrossProviderAndWrongEntityType() {
+        MediaAsset otherProviderCover =
+                new MediaAsset(
+                        "cover.jpg",
+                        "image/other.jpg",
+                        "image/jpeg",
+                        120_000L,
+                        MediaType.IMAGE,
+                        ProviderDocumentMediaServiceImpl.LISTING_COVER_ENTITY_TYPE,
+                        "999",
+                        "rival_fleet",
+                        "r2");
+        when(mediaAssets.findById(201L)).thenReturn(Optional.of(otherProviderCover));
+        SystemException crossTenant =
+                assertThrows(
+                        SystemException.class,
+                        () -> service.confirmCoverUpload(201L, "demo_fleet"));
+        assertEquals("MEDIA_ACCESS_DENIED", crossTenant.getCode());
+
+        MediaAsset kycDoc =
+                new MediaAsset(
+                        "kyc.jpg",
+                        "image/kyc.jpg",
+                        "image/jpeg",
+                        120_000L,
+                        MediaType.IMAGE,
+                        ProviderDocumentMediaServiceImpl.LINKED_ENTITY_TYPE,
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        when(mediaAssets.findById(202L)).thenReturn(Optional.of(kycDoc));
+        SystemException wrongType =
+                assertThrows(
+                        SystemException.class,
+                        () -> service.confirmCoverUpload(202L, "demo_fleet"));
+        assertEquals("MEDIA_ACCESS_DENIED", wrongType.getCode());
+
+        when(mediaAssets.findById(203L)).thenReturn(Optional.empty());
+        SystemException missing =
+                assertThrows(
+                        SystemException.class,
+                        () -> service.confirmCoverUpload(203L, "demo_fleet"));
+        assertEquals("MEDIA_NOT_FOUND", missing.getCode());
+    }
+
+    @Test
+    void publicCoverSignedUrlBlocksNonCoverUnconfirmedDeletedOrPrivateMedia() {
+        MediaAsset kycAsset =
+                new MediaAsset(
+                        "kyc.jpg",
+                        "image/kyc.jpg",
+                        "image/jpeg",
+                        50_000L,
+                        MediaType.IMAGE,
+                        ProviderDocumentMediaServiceImpl.LINKED_ENTITY_TYPE,
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        kycAsset.setVisibility(MediaVisibility.PUBLIC);
+        kycAsset.setConfirmed(true);
+        when(mediaAssets.findById(301L)).thenReturn(Optional.of(kycAsset));
+        assertEquals(
+                "MEDIA_NOT_FOUND",
+                assertThrows(SystemException.class, () -> service.publicCoverSignedUrl(301L))
+                        .getCode());
+
+        MediaAsset unconfirmed =
+                new MediaAsset(
+                        "pending.png",
+                        "image/pending.png",
+                        "image/png",
+                        50_000L,
+                        MediaType.IMAGE,
+                        ProviderDocumentMediaServiceImpl.LISTING_COVER_ENTITY_TYPE,
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        unconfirmed.setVisibility(MediaVisibility.PUBLIC);
+        unconfirmed.setConfirmed(false);
+        when(mediaAssets.findById(302L)).thenReturn(Optional.of(unconfirmed));
+        assertEquals(
+                "MEDIA_NOT_FOUND",
+                assertThrows(SystemException.class, () -> service.publicCoverSignedUrl(302L))
+                        .getCode());
+
+        MediaAsset privateCover =
+                new MediaAsset(
+                        "private.png",
+                        "image/private.png",
+                        "image/png",
+                        50_000L,
+                        MediaType.IMAGE,
+                        ProviderDocumentMediaServiceImpl.LISTING_COVER_ENTITY_TYPE,
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        privateCover.setVisibility(MediaVisibility.PRIVATE);
+        privateCover.setConfirmed(true);
+        when(mediaAssets.findById(303L)).thenReturn(Optional.of(privateCover));
+        assertEquals(
+                "MEDIA_NOT_FOUND",
+                assertThrows(SystemException.class, () -> service.publicCoverSignedUrl(303L))
+                        .getCode());
+
+        MediaAsset pdfCover =
+                new MediaAsset(
+                        "bad.pdf",
+                        "document/bad.pdf",
+                        "application/pdf",
+                        50_000L,
+                        MediaType.DOCUMENT,
+                        ProviderDocumentMediaServiceImpl.LISTING_COVER_ENTITY_TYPE,
+                        "42",
+                        "demo_fleet",
+                        "r2");
+        pdfCover.setVisibility(MediaVisibility.PUBLIC);
+        pdfCover.setConfirmed(true);
+        when(mediaAssets.findById(304L)).thenReturn(Optional.of(pdfCover));
+        assertEquals(
+                "MEDIA_NOT_FOUND",
+                assertThrows(SystemException.class, () -> service.publicCoverSignedUrl(304L))
+                        .getCode());
     }
 }

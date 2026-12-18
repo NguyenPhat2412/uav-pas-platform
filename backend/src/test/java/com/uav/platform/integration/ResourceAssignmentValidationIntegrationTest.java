@@ -28,6 +28,7 @@ import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.impl.StationOperations;
 import com.uav.platform.support.ServicePlanTestData;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -88,23 +89,29 @@ class ResourceAssignmentValidationIntegrationTest {
         var customer = user("validation_customer_" + suffix, UserRole.ROLE_PILOT);
         operatorId = user("validation_operator_" + suffix, UserRole.ROLE_OPERATOR).getId();
         Station station =
-                stations.save(
-                        StationOperations.create(
-                                "VAL-" + suffix,
-                                "Validation station",
-                                "Hanoi",
-                                null,
-                                null,
-                                StationStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                stations.save(
+                                        StationOperations.create(
+                                                "VAL-" + suffix,
+                                                "Validation station",
+                                                "Hanoi",
+                                                null,
+                                                null,
+                                                StationStatus.ACTIVE)));
         stationId = station.getId();
         Uav uav = new Uav("Validation UAV", "VAL-" + suffix, "Synthetic");
         uav.setStation(station);
-        uavId = uavs.save(uav).getId();
+        uavId = TestTx.call(() -> uavs.save(uav)).getId();
         equipmentId =
-                equipment
-                        .save(
-                                new Equipment(
-                                        "Validation battery", EquipmentType.BATTERY, null, station))
+                TestTx.call(
+                                () ->
+                                        equipment.save(
+                                                new Equipment(
+                                                        "Validation battery",
+                                                        EquipmentType.BATTERY,
+                                                        null,
+                                                        station)))
                         .getId();
         inventory.stockIn(
                 equipmentId, new QuantityRequest(5, "Synthetic stock"), admin.getUsername());
@@ -239,16 +246,18 @@ class ResourceAssignmentValidationIntegrationTest {
     }
 
     private AppUser user(String name, UserRole role) {
-        return users.save(
-                new AppUser(
-                        name,
-                        name + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        name,
+                                        name + "@example.invalid",
+                                        "synthetic-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private UsernamePasswordAuthenticationToken auth(AppUser user) {

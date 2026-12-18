@@ -13,6 +13,7 @@ import com.uav.platform.service.NotificationService;
 import com.uav.platform.service.impl.BillingServiceImpl;
 import com.uav.platform.service.impl.FinancialOutboxServiceImpl;
 import com.uav.platform.service.impl.WebhookServiceImpl;
+import com.uav.platform.support.TestTx;
 import com.uav.platform.transport.WebhookTransport;
 
 import org.junit.jupiter.api.*;
@@ -77,13 +78,15 @@ class FinancialOutboxPostgresTest {
     @Test
     void financialCommitSurvivesNotificationFailureAndNewWorkerReplaysOnce() throws Exception {
         var owner =
-                users.save(
-                        new AppUser(
-                                "outbox_owner",
-                                "outbox@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "outbox_owner",
+                                                "outbox@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         permissions.setUserPermission(owner.getId(), PermissionCode.USER_MANAGE, true, "fixture");
         var auth =
                 org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -209,13 +212,15 @@ class FinancialOutboxPostgresTest {
     @Test
     void noSubscriberRetainsEventAndRestartDoesNotRepeatLocalNotification() {
         var owner =
-                users.save(
-                        new AppUser(
-                                "waiting_owner",
-                                "waiting@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "waiting_owner",
+                                                "waiting@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         permissions.setUserPermission(owner.getId(), PermissionCode.USER_MANAGE, true, "fixture");
         var auth =
                 org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -266,13 +271,15 @@ class FinancialOutboxPostgresTest {
     @Test
     void financialWriteAndEventAreAtomicWhenOutboxStorageFails() {
         var owner =
-                users.save(
-                        new AppUser(
-                                "atomic_owner",
-                                "atomic@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "atomic_owner",
+                                                "atomic@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         permissions.setUserPermission(owner.getId(), PermissionCode.USER_MANAGE, true, "fixture");
         var auth =
                 org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -304,13 +311,15 @@ class FinancialOutboxPostgresTest {
     @Test
     void removingDestinationRetainsFinancialDeliveryAndPreventsFreshWorkerSend() throws Exception {
         var owner =
-                users.save(
-                        new AppUser(
-                                "removed_owner",
-                                "removed@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "removed_owner",
+                                                "removed@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         permissions.setUserPermission(owner.getId(), PermissionCode.USER_MANAGE, true, "fixture");
         var auth =
                 org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -353,7 +362,7 @@ class FinancialOutboxPostgresTest {
         db.update(
                 "UPDATE webhook_delivery_logs SET delivery_status='RETRYING',retry_count=1,response_status_code=503 WHERE id=?",
                 retryId);
-        var failed =
+        var failedDraft =
                 new com.uav.platform.entity.WebhookDeliveryLog(
                         logs.findById(pendingId).orElseThrow().getSubscription(),
                         "TEST",
@@ -362,9 +371,9 @@ class FinancialOutboxPostgresTest {
                         "HTTP_REJECTED",
                         1,
                         false);
-        failed.setEventId("historic-failed");
-        failed.setDeliveryStatus("FAILED");
-        failed = logs.save(failed);
+        failedDraft.setEventId("historic-failed");
+        failedDraft.setDeliveryStatus("FAILED");
+        var failed = TestTx.call(() -> logs.save(failedDraft));
         long originalLogs = logs.count();
         hooks.deleteSubscription(subscription.id());
         assertEquals(
@@ -487,13 +496,15 @@ class FinancialOutboxPostgresTest {
     @Test
     void financialBatchOfFiftyAdvancesPastFailingOldestBacklog() {
         var owner =
-                users.save(
-                        new AppUser(
-                                "backlog_owner",
-                                "backlog@example.test",
-                                "hash",
-                                null,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "backlog_owner",
+                                                "backlog@example.test",
+                                                "hash",
+                                                null,
+                                                UserStatus.ACTIVE)));
         permissions.setUserPermission(owner.getId(), PermissionCode.USER_MANAGE, true, "fixture");
         var auth =
                 org.springframework.security.authentication.UsernamePasswordAuthenticationToken

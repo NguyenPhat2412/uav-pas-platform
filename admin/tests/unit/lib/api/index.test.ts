@@ -73,9 +73,9 @@ describe('lib/api session markers and cookies', () => {
         setAuthSession(null);
         expect(knownSignedOut()).toBe(true);
 
-        // Customer portal cookie does not unlock admin portal
+        // Sibling localhost portal cookie allows SSO session check on admin portal
         vi.stubGlobal('document', {cookie: 'uav_session_present_customer=1', documentElement: {lang: 'vi'}});
-        expect(knownSignedOut()).toBe(true);
+        expect(knownSignedOut()).toBe(false);
 
         // Admin portal cookie overrides local signed-out flag
         vi.stubGlobal('document', {cookie: 'uav_session_present_admin=1', documentElement: {lang: 'vi'}});
@@ -419,5 +419,50 @@ describe('lib/api requests, headers, error localization, and refresh flow', () =
         expect((calls[0].init.headers as Record<string, string>)['Content-Type']).toBe('image/png');
 
         await expect(uploadPresignedBinary('https://r2.example.com/obj?sig=2', blob, 'image/png')).rejects.toThrow('HTTP 403');
+    });
+
+    it('retries once on 403 CSRF_INVALID when Set-Cookie updates XSRF-TOKEN without calling /auth/refresh or wiping session', async () => {
+        const fakeDoc = {cookie: 'XSRF-TOKEN=stale-csrf', documentElement: {lang: 'vi'}};
+        vi.stubGlobal('document', fakeDoc);
+
+        let refreshCalls = 0;
+        let postCalls = 0;
+        let permissionEvents = 0;
+        window.addEventListener(PERMISSIONS_EVENT, () => {
+            permissionEvents += 1;
+        });
+
+        vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
+            if (url.endsWith('/api/v1/auth/refresh')) {
+                refreshCalls += 1;
+                return Response.json({accessToken: 'unexpected'});
+            }
+            postCalls += 1;
+            const sentCsrf = new Headers(init.headers).get('x-xsrf-token');
+            if (sentCsrf !== 'fresh-csrf') {
+                fakeDoc.cookie = 'XSRF-TOKEN=fresh-csrf';
+                // The backend rotates the token and echoes it in X-XSRF-TOKEN on CSRF_INVALID.
+                return Response.json({status: 403, code: 'CSRF_INVALID', message: 'CSRF_INVALID'}, {status: 403, headers: {'x-xsrf-token': 'fresh-csrf'}});
+            }
+            return Response.json({ok: true});
+        }));
+
+        expect(await apiClient.post('/api/v1/admin/support/threads/1/read', {})).toEqual({ok: true});
+        expect(postCalls).toBe(2);
+        expect(refreshCalls).toBe(0);
+        expect(permissionEvents).toBe(0);
+        expect(knownSignedOut()).toBe(false);
+
+        // When CSRF cookie cannot update (e.g. blocked cookie), surfaces 403 CSRF_INVALID without refresh or sign-out
+        vi.stubGlobal('fetch', vi.fn(async () =>
+            Response.json({status: 403, code: 'CSRF_INVALID', message: 'CSRF_INVALID'}, {status: 403}),
+        ));
+        await expect(apiClient.post('/api/v1/admin/support/threads/1/read', {})).rejects.toMatchObject({
+            status: 403,
+            code: 'CSRF_INVALID',
+        });
+        expect(refreshCalls).toBe(0);
+        expect(permissionEvents).toBe(0);
+        expect(knownSignedOut()).toBe(false);
     });
 });

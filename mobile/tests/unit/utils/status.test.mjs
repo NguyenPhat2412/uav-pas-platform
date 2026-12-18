@@ -9,7 +9,10 @@ test('mission status: filters, tones, progress and the web cancel rule', () => {
     assert.equal(statusTone('FAILED'), 'danger');
     assert.equal(statusTone('IN_PROGRESS'), 'progress');
     assert.deepEqual(['DRAFT', 'PENDING_CONFIRMATION', 'READY', 'COMPLETED', 'CANCELLED'].map(progressStep), [0, 1, 2, 3, -1]);
-    assert.deepEqual(['DRAFT', 'PENDING_CONFIRMATION', 'CONFIRMED'].map(canCancel), [true, true, false]);
+    assert.deepEqual(
+        ['DRAFT', 'PENDING_CONFIRMATION', 'CONFIRMED', 'RESOURCE_RESERVED', 'READY', 'IN_PROGRESS', 'COMPLETED'].map(canCancel),
+        [true, true, true, true, true, false, false],
+    );
 });
 
 test('mission status: covers remaining tone branches (DRAFT, PENDING_CONFIRMATION, COMPLETED)', () => {

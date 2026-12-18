@@ -10,6 +10,7 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.security.JwtTokenProvider;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class AuthConcurrencyIntegrationTest {
                         UserStatus.ACTIVE);
         // New accounts start unverified; this fixture stands for a verified account.
         account.setEmailVerified(true);
-        return users.save(account);
+        return TestTx.call(() -> users.save(account));
     }
 
     @Test

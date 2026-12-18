@@ -12,11 +12,13 @@ import {
     useAdminMarketplaceRealtime,
     useAdminMarketplaceStats,
     useAdminPayouts,
+    useAdminPayoutSummary,
     useAdminProjectSubscriptions,
     useAdminProviders,
     useAutoDispatchOrder,
     useCancelAdminProjectSubscription,
     useCancelMarketplaceOrder,
+    useCreateAdminPayout,
     useManualDispatchOrder,
     useModerateListing,
     useModerateProvider,
@@ -104,9 +106,11 @@ describe('useAdminMarketplace hooks', () => {
 
         const deniedProviders = renderHook(() => useAdminProviders('', ''), {wrapper});
         const deniedPayouts = renderHook(() => useAdminPayouts(''), {wrapper});
+        const deniedPayoutSummary = renderHook(() => useAdminPayoutSummary(), {wrapper});
         const deniedRealtime = renderHook(() => useAdminMarketplaceRealtime(true), {wrapper});
         expect(deniedProviders.result.current.fetchStatus).toBe('idle');
         expect(deniedPayouts.result.current.fetchStatus).toBe('idle');
+        expect(deniedPayoutSummary.result.current.fetchStatus).toBe('idle');
         expect(wsState.frameListeners).toHaveLength(0);
         expect(deniedRealtime.result.current.wsConnected).toBe(false);
 
@@ -140,6 +144,7 @@ describe('useAdminMarketplace hooks', () => {
         const orderDetail = renderHook(() => useAdminMarketplaceOrderDetail(15), {wrapper});
         const orderNull = renderHook(() => useAdminMarketplaceOrderDetail(null), {wrapper});
         const payouts = renderHook(() => useAdminPayouts('PENDING', 0), {wrapper});
+        const payoutSummary = renderHook(() => useAdminPayoutSummary(), {wrapper});
         const projects = renderHook(() => useAdminCustomerProjects({page: 0}), {wrapper});
         const subs = renderHook(() => useAdminProjectSubscriptions(21, 'ACTIVE', 0), {wrapper});
         const subsNull = renderHook(() => useAdminProjectSubscriptions(null), {wrapper});
@@ -155,6 +160,7 @@ describe('useAdminMarketplace hooks', () => {
             expect(orders.result.current.isSuccess).toBe(true);
             expect(orderDetail.result.current.isSuccess).toBe(true);
             expect(payouts.result.current.isSuccess).toBe(true);
+            expect(payoutSummary.result.current.isSuccess).toBe(true);
             expect(projects.result.current.isSuccess).toBe(true);
             expect(subs.result.current.isSuccess).toBe(true);
         });
@@ -165,6 +171,7 @@ describe('useAdminMarketplace hooks', () => {
         const manualDispatch = renderHook(() => useManualDispatchOrder(), {wrapper});
         const autoDispatch = renderHook(() => useAutoDispatchOrder(), {wrapper});
         const cancelOrder = renderHook(() => useCancelMarketplaceOrder(), {wrapper});
+        const createPayout = renderHook(() => useCreateAdminPayout(), {wrapper});
         const processPayout = renderHook(() => useProcessPayout(), {wrapper});
         const cancelSub = renderHook(() => useCancelAdminProjectSubscription(), {wrapper});
 
@@ -175,10 +182,28 @@ describe('useAdminMarketplace hooks', () => {
             await manualDispatch.result.current.mutateAsync({missionId: 15, payload: {providerId: 3}});
             await autoDispatch.result.current.mutateAsync({missionId: 15});
             await cancelOrder.result.current.mutateAsync({id: 15, reason: 'Weather'});
+            await createPayout.result.current.mutateAsync({providerId: 3, amountVnd: 200_000, bankTransferRef: 'TX-8'});
             await processPayout.result.current.mutateAsync({id: 7, payload: {status: 'COMPLETED', bankReference: 'TX-7'}});
             await cancelSub.result.current.mutateAsync({projectId: 21, subscriptionId: 5});
         });
         await waitFor(() => expect(cancelSub.result.current.isSuccess).toBe(true));
+    });
+
+    it('optimistically updates the cached document status and rolls back when the PATCH fails', async () => {
+        const key = ['session', 2, 'admin-marketplace', 'providers', '', '', 0];
+        const page = {content: [{id: 3, documents: [{id: 9, status: 'PENDING', reviewerNote: null}, {id: 10, status: 'PENDING'}]}, {id: 4, documents: []}]};
+        qc.setQueryData(key, page);
+        let release!: (r: Response) => void;
+        vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(resolve => { release = resolve; })));
+        const modDoc = renderHook(() => useModerateProviderDocument(), {wrapper});
+
+        act(() => modDoc.result.current.mutate({providerId: 3, docId: 9, status: 'REJECTED', reviewerNote: 'Mờ'}));
+        await waitFor(() => expect(qc.getQueryData<typeof page>(key)?.content[0].documents[0]).toMatchObject({status: 'REJECTED', reviewerNote: 'Mờ'}));
+        expect(qc.getQueryData<typeof page>(key)?.content[0].documents[1].status).toBe('PENDING');
+
+        await act(async () => release(json({message: 'conflict'}, 409)));
+        await waitFor(() => expect(modDoc.result.current.isError).toBe(true));
+        expect(qc.getQueryData<typeof page>(key)?.content[0].documents[0].status).toBe('PENDING');
     });
 
     it('opens direct URLs, resolves signed media URLs in a blank tab, and closes tab with toast on error', async () => {

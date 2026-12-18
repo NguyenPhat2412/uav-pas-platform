@@ -33,6 +33,8 @@ describe('api/marketplace.api', () => {
         await adminMarketplaceApi.getOrderDetail(55);
         await adminMarketplaceApi.cancelOrder(55, 'Weather severe');
         await adminMarketplaceApi.listPayouts({status: 'PENDING', page: 0, size: 20});
+        await adminMarketplaceApi.getPayoutSummary();
+        await adminMarketplaceApi.createPayout({providerId: 7, amountVnd: 1_500_000, bankTransferRef: 'FT9989'});
         await adminMarketplaceApi.processPayout(81, {decision: 'APPROVE', bankReference: 'FT9988'} as never);
         await adminMarketplaceApi.mediaDownloadUrl(301);
         await adminMarketplaceApi.listCustomerProjects({keyword: '  solar ', province: ' Binh Thuan ', status: 'ACTIVE'});
@@ -53,6 +55,8 @@ describe('api/marketplace.api', () => {
             'GET /api/v1/missions/55',
             'POST /api/v1/missions/55/cancel',
             'GET /api/v1/admin/marketplace/payouts?status=PENDING&page=0&size=20',
+            'GET /api/v1/admin/marketplace/payouts/summary',
+            'POST /api/v1/admin/marketplace/payouts',
             'POST /api/v1/admin/marketplace/payouts/81/process',
             'GET /api/v1/media/301/download-url',
             'GET /api/v1/projects?q=solar&province=Binh+Thuan&status=ACTIVE&page=0&size=20',

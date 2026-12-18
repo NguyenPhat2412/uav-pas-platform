@@ -6,9 +6,6 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.uav.platform.controller.AdminSlaIntelligenceController;
-import com.uav.platform.controller.FlightSiteController;
-import com.uav.platform.controller.MissionController;
 import com.uav.platform.dao.IEquipmentDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEquipmentReservationDao;
@@ -24,6 +21,8 @@ import com.uav.platform.dao.IUavDao;
 import com.uav.platform.dao.IUavTelemetryDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.base.HibernateSpecification;
+import com.uav.platform.dto.record.IdCountRow;
+import com.uav.platform.dto.record.OperatorRatingRow;
 import com.uav.platform.dto.request.AirspaceCheckRequest;
 import com.uav.platform.dto.request.AirspaceZoneUpsertRequest;
 import com.uav.platform.dto.request.FlightPlanRequest;
@@ -68,6 +67,9 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.GlobalExceptionHandler;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MissionMapper;
+import com.uav.platform.rest.AdminSlaIntelligenceController;
+import com.uav.platform.rest.FlightSiteController;
+import com.uav.platform.rest.MissionController;
 import com.uav.platform.service.impl.AirspaceGeometryOperations;
 import com.uav.platform.service.impl.MissionDispatchServiceImpl;
 import com.uav.platform.service.impl.MissionExtendedWorkflowServiceImpl;
@@ -1222,10 +1224,9 @@ class NewCapabilitiesWorkflowTest {
         when(stations.findAll()).thenReturn(List.of(st));
         when(equipmentRepo.findAllWithStation()).thenReturn(List.of());
         when(missions.findActiveWithResourcesNotIn(anyCollection())).thenReturn(List.of(target));
-        when(missions.countCompletedByOperator())
-                .thenReturn(List.<Object[]>of(new Object[] {22L, 4L}));
+        when(missions.countCompletedByOperator()).thenReturn(List.of(new IdCountRow(22L, 4L)));
         when(reviews.averageOverallRatingByOperator())
-                .thenReturn(List.<Object[]>of(new Object[] {22L, 4.8}));
+                .thenReturn(List.of(new OperatorRatingRow(22L, 4.8)));
         when(reservations.findByMissionIdAndReleasedFalse(902L)).thenReturn(List.of());
 
         MissionExtendedWorkflowServiceImpl ext =

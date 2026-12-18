@@ -107,8 +107,8 @@ test('VietQR BankTransferDialog, Mission coordinate inputs, custom altitude, and
     assert.match(bankDialog, /useDialogFocusTrap/);
 
     const coordSource = `${locationPicker}\n${missionFields}`;
-    assert.match(coordSource, /mission-latitude/);
-    assert.match(coordSource, /mission-longitude/);
+    assert.match(coordSource, /onMoveTakeoff/);
+    assert.match(coordSource, /onMoveVertex/);
     assert.match(flightSpec, /flightSpec\.customAltitude/);
 
     assert.match(authModal, /\/admin/);

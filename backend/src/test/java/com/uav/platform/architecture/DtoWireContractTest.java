@@ -7,8 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.uav.platform.common.dto.response.MessageResponse;
-import com.uav.platform.controller.SarController;
-import com.uav.platform.controller.WebhookController;
 import com.uav.platform.dto.request.RescueDispatchRequest;
 import com.uav.platform.dto.request.UserProfilePatchRequest;
 import com.uav.platform.dto.request.WebhookTestDispatchRequest;
@@ -16,6 +14,8 @@ import com.uav.platform.dto.response.PermissionCodesResponse;
 import com.uav.platform.dto.response.RescueDispatchResponse;
 import com.uav.platform.dto.response.UnreadCountResponse;
 import com.uav.platform.dto.response.WebhookDispatchResponse;
+import com.uav.platform.rest.SarController;
+import com.uav.platform.rest.WebhookController;
 import com.uav.platform.service.SarService;
 import com.uav.platform.service.WebhookService;
 

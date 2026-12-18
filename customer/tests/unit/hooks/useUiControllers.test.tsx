@@ -96,13 +96,10 @@ describe('UI controller hooks (dialog focus trap, dropdown menu, sidebar control
         expect(queryByText('Item 1')).toBeNull();
     });
 
-    it('useSidebarController persists collapse toggle and closes mobile drawer on Escape', () => {
+    it('useSidebarController stays locked to icon-rail on desktop and closes mobile drawer on Escape', () => {
         const {result} = renderHook(() => useSidebarController('sidebar-test-key'));
-        expect(result.current.collapsed).toBe(false);
-
-        act(() => result.current.toggleCollapsed());
         expect(result.current.collapsed).toBe(true);
-        expect(localStorage.getItem('sidebar-test-key')).toBe('true');
+        expect(result.current.railCollapsed).toBe(true);
 
         act(() => result.current.setOpen(true));
         expect(result.current.railCollapsed).toBe(false);
@@ -110,5 +107,6 @@ describe('UI controller hooks (dialog focus trap, dropdown menu, sidebar control
             document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
         });
         expect(result.current.open).toBe(false);
+        expect(result.current.railCollapsed).toBe(true);
     });
 });

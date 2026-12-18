@@ -40,7 +40,7 @@ describe('shared/forms/marketplace-forms', () => {
         expect(pricingModelLabel('PER_PACKAGE')).toBe('Trọn gói nhiệm vụ');
         expect(pricingModelLabel(null)).toBe('Theo đơn vị');
 
-        expect(verificationStatusLabel('VERIFIED')).toBe('Đã xác minh KYC');
+        expect(verificationStatusLabel('VERIFIED')).toBe('Đã xác minh đối tác');
         expect(verificationStatusLabel('PENDING_REVIEW')).toBe('Đang chờ duyệt');
         expect(verificationStatusLabel('REJECTED')).toBe('Cần bổ sung hồ sơ');
         expect(verificationStatusLabel('SUSPENDED')).toBe('Tạm ngưng hoạt động');
@@ -58,7 +58,7 @@ describe('shared/forms/marketplace-forms', () => {
         expect(providerOrderStatusLabel('DECLINED')).toBe('Đối tác từ chối');
         expect(providerOrderStatusLabel(null)).toBe('Điều phối tiêu chuẩn');
 
-        expect(walletTxLabel('ESCROW_HOLD')).toContain('Escrow');
+        expect(walletTxLabel('ESCROW_HOLD')).toContain('ký quỹ');
         expect(walletTxLabel('ESCROW_RELEASE')).toContain('doanh thu');
         expect(walletTxLabel('PAYOUT_REQUEST')).toContain('rút tiền');
         expect(walletTxLabel('PAYOUT_COMPLETED')).toContain('giải ngân');

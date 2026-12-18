@@ -1,6 +1,7 @@
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
 import {bankTransferService, customerBillingService} from '@/api/customer-billing.api';
 import {
+    isBankTransferUnconfiguredError,
     useBankTransferInstructions,
     useBilling,
     useBillingActions,
@@ -193,5 +194,14 @@ describe('useCustomerBilling hooks', () => {
         expect(queryClient.getQueryData(billingKeys.customer(55, 'invoices'))).toMatchObject({
             content: [{id: 90, lastEmailedTo: 'finance@farm.vn', lastEmailedAt: '2026-12-05T12:00:00Z'}],
         });
+    });
+
+    test('isBankTransferUnconfiguredError distinguishes PAYMENT_UNAVAILABLE from real transport failures', () => {
+        expect(isBankTransferUnconfiguredError({status: 503, code: 'PAYMENT_UNAVAILABLE'})).toBe(true);
+        expect(isBankTransferUnconfiguredError({status: 503, code: 'BANK_TRANSFER_NOT_CONFIGURED'})).toBe(true);
+        expect(isBankTransferUnconfiguredError(Object.assign(new Error('Payment gateway is not configured'), {status: 503}))).toBe(true);
+        expect(isBankTransferUnconfiguredError({status: 503, code: 'MAINTENANCE_MODE'})).toBe(false);
+        expect(isBankTransferUnconfiguredError(new Error('offline'))).toBe(false);
+        expect(isBankTransferUnconfiguredError(null)).toBe(false);
     });
 });

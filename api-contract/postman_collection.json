@@ -1068,7 +1068,7 @@
             "description": "### Lấy Presigned URL tải media cho nhiệm vụ\n\nXin link upload trực tiếp lên cloud storage (S3/MinIO).\n\n* **Phương thức:** `POST`\n* **Endpoint:** `/api/v1/missions/{id}/media/upload-url`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"originalName\": \"string_sample\",\n  \"contentType\": \"string_sample\",\n  \"size\": 1,\n  \"type\": \"IMAGE\",\n  \"linkedEntityType\": \"string_sample\",\n  \"linkedEntityId\": \"string_sample\"\n}",
+              "raw": "{\n  \"originalName\": \"string_sample\",\n  \"contentType\": \"string_sample\",\n  \"size\": 1,\n  \"type\": \"IMAGE\",\n  \"linkedEntityType\": \"string_sample\",\n  \"linkedEntityId\": \"string_sample\",\n  \"visibility\": \"PRIVATE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6080,7 +6080,7 @@
             "description": "### Khai báo tệp media mới (Register Media)\n\nĐăng ký metadata cho tệp tải lên.\n\n* **Phương thức:** `POST`\n* **Endpoint:** `/api/v1/media`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"originalName\": \"string_sample\",\n  \"contentType\": \"string_sample\",\n  \"size\": 1,\n  \"type\": \"IMAGE\",\n  \"linkedEntityType\": \"string_sample\",\n  \"linkedEntityId\": \"string_sample\"\n}",
+              "raw": "{\n  \"originalName\": \"string_sample\",\n  \"contentType\": \"string_sample\",\n  \"size\": 1,\n  \"type\": \"IMAGE\",\n  \"linkedEntityType\": \"string_sample\",\n  \"linkedEntityId\": \"string_sample\",\n  \"visibility\": \"PRIVATE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8404,6 +8404,56 @@
             }
           ],
           "response": []
+        },
+        {
+          "name": "03. Chuyển hướng ảnh bìa dịch vụ công khai (Get Public Listing Cover)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/marketplace/covers/:mediaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "marketplace",
+                "covers",
+                ":mediaId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "mediaId",
+                  "value": "{{sampleMediaId}}",
+                  "description": "Tham số đường dẫn mediaId (lấy động từ danh sách trước đó)"
+                }
+              ]
+            },
+            "description": "### Chuyển hướng ảnh bìa dịch vụ công khai (Get Public Listing Cover)\n\nChuyển hướng 302 tới signed download URL của ảnh bìa dịch vụ đã xác nhận (public, max-age=300).\n\n* **Phương thức:** `GET`\n* **Endpoint:** `/api/v1/public/marketplace/covers/{mediaId}`",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is handled properly (no server crash)\", function () {",
+                  "    pm.expect(pm.response.code !== 500).to.be.true;",
+                  "});",
+                  "pm.test(\"Response time is reasonable (< 3000ms)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },
@@ -8883,7 +8933,63 @@
           "response": []
         },
         {
-          "name": "10. Nhận hoặc từ chối đơn được giao (Respond To Dispatched Order)",
+          "name": "10. Lấy Presigned URL tải ảnh bìa dịch vụ (Request Listing Cover Upload URL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/marketplace/provider/listings/cover-upload-url",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "marketplace",
+                "provider",
+                "listings",
+                "cover-upload-url"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "### Lấy Presigned URL tải ảnh bìa dịch vụ (Request Listing Cover Upload URL)\n\nCấp phát presigned PUT URL để tải ảnh bìa dịch vụ (JPG/PNG/WebP tối đa 5 MB).\n\n* **Phương thức:** `POST`\n* **Endpoint:** `/api/v1/marketplace/provider/listings/cover-upload-url`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originalName\": \"string_sample\",\n  \"contentType\": \"string_sample\",\n  \"size\": 1,\n  \"type\": \"IMAGE\",\n  \"linkedEntityType\": \"string_sample\",\n  \"linkedEntityId\": \"string_sample\",\n  \"visibility\": \"PRIVATE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is handled properly (no server crash)\", function () {",
+                  "    pm.expect(pm.response.code !== 500).to.be.true;",
+                  "});",
+                  "pm.test(\"Response time is reasonable (< 3000ms)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "11. Nhận hoặc từ chối đơn được giao (Respond To Dispatched Order)",
           "request": {
             "method": "POST",
             "header": [
@@ -8946,7 +9052,7 @@
           "response": []
         },
         {
-          "name": "11. Phân công kỹ sư và UAV cho đơn hàng (Assign Pilot & UAV)",
+          "name": "12. Phân công kỹ sư và UAV cho đơn hàng (Assign Pilot & UAV)",
           "request": {
             "method": "POST",
             "header": [
@@ -9009,7 +9115,7 @@
           "response": []
         },
         {
-          "name": "12. Thêm kỹ sư điều khiển vào đội (Create Provider Pilot)",
+          "name": "13. Thêm kỹ sư điều khiển vào đội (Create Provider Pilot)",
           "request": {
             "method": "POST",
             "header": [
@@ -9064,7 +9170,56 @@
           "response": []
         },
         {
-          "name": "13. Đăng ký hồ sơ đối tác đội bay (Create Provider Profile)",
+          "name": "14. Xác nhận tải xong ảnh bìa dịch vụ (Confirm Listing Cover Upload)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/marketplace/provider/listings/cover-upload/:mediaId/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "marketplace",
+                "provider",
+                "listings",
+                "cover-upload",
+                ":mediaId",
+                "confirm"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "mediaId",
+                  "value": "{{sampleMediaId}}",
+                  "description": "Tham số đường dẫn mediaId (lấy động từ danh sách trước đó)"
+                }
+              ]
+            },
+            "description": "### Xác nhận tải xong ảnh bìa dịch vụ (Confirm Listing Cover Upload)\n\nXác nhận tệp ảnh bìa đã tải lên storage thuộc quyền sở hữu đối tác và trả về đường dẫn ảnh công khai.\n\n* **Phương thức:** `POST`\n* **Endpoint:** `/api/v1/marketplace/provider/listings/cover-upload/{mediaId}/confirm`"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is handled properly (no server crash)\", function () {",
+                  "    pm.expect(pm.response.code !== 500).to.be.true;",
+                  "});",
+                  "pm.test(\"Response time is reasonable (< 3000ms)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "15. Đăng ký hồ sơ đối tác đội bay (Create Provider Profile)",
           "request": {
             "method": "POST",
             "header": [
@@ -9119,7 +9274,7 @@
           "response": []
         },
         {
-          "name": "14. Cập nhật hồ sơ đội bay (Update Provider Profile)",
+          "name": "16. Cập nhật hồ sơ đội bay (Update Provider Profile)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -9174,7 +9329,7 @@
           "response": []
         },
         {
-          "name": "15. Cập nhật kỹ sư điều khiển (Update Provider Pilot)",
+          "name": "17. Cập nhật kỹ sư điều khiển (Update Provider Pilot)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -9236,7 +9391,7 @@
           "response": []
         },
         {
-          "name": "16. Cập nhật trạng thái hoặc thông tin UAV (Update Fleet UAV)",
+          "name": "18. Cập nhật trạng thái hoặc thông tin UAV (Update Fleet UAV)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -9299,7 +9454,7 @@
           "response": []
         },
         {
-          "name": "17. Gỡ UAV khỏi đội bay (Remove Fleet UAV)",
+          "name": "19. Gỡ UAV khỏi đội bay (Remove Fleet UAV)",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -9347,7 +9502,7 @@
           "response": []
         },
         {
-          "name": "18. Xoá mềm dịch vụ của đội bay (Delete Provider Listing)",
+          "name": "20. Xoá mềm dịch vụ của đội bay (Delete Provider Listing)",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -9394,7 +9549,7 @@
           "response": []
         },
         {
-          "name": "19. Xoá mềm kỹ sư điều khiển (Delete Provider Pilot)",
+          "name": "21. Xoá mềm kỹ sư điều khiển (Delete Provider Pilot)",
           "request": {
             "method": "DELETE",
             "header": [],

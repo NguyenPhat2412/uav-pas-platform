@@ -24,6 +24,7 @@ import com.uav.platform.enums.MissionPriority;
 import com.uav.platform.enums.MissionType;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -259,19 +260,19 @@ class PlanStatisticsIntegrationTest {
                         MissionPriority.NORMAL,
                         null);
         mission.setCode("MSN-PS-" + UUID.randomUUID().toString().substring(0, 8));
-        mission = missionRepository.save(mission);
+        Mission savedMission = TestTx.call(() -> missionRepository.save(mission));
         Invoice usage =
                 new Invoice(
                         "PS-" + UUID.randomUUID().toString().substring(0, 12),
                         customer,
-                        mission,
+                        savedMission,
                         pro,
                         new BigDecimal("500000"),
                         NOW.plusDays(7),
                         null);
         usage.setStatus(InvoiceStatus.PAID);
         usage.setPaidAt(LocalDateTime.of(2026, 3, 6, 9, 0));
-        invoices.save(usage);
+        TestTx.call(() -> invoices.save(usage));
 
         PlanStatsResponse stats = service.stats(6, NOW);
         assertMoney("300000", stats.summary().planRevenueThisMonth());
@@ -315,21 +316,23 @@ class PlanStatisticsIntegrationTest {
         p.setPrice(new BigDecimal(price));
         p.setBillingCycle(cycle);
         p.setActive(active);
-        return plans.save(p);
+        return TestTx.call(() -> plans.save(p));
     }
 
     private AppUser user(UserRole role) {
         String s = UUID.randomUUID().toString().substring(0, 8);
-        return users.save(
-                new AppUser(
-                        "ps_" + s,
-                        "ps_" + s + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        null,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        "ps_" + s,
+                                        "ps_" + s + "@example.invalid",
+                                        "synthetic-placeholder",
+                                        null,
+                                        null,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     private void quota(
@@ -342,13 +345,13 @@ class PlanStatisticsIntegrationTest {
         q.setCycleStart(NOW.minusDays(10));
         q.setCycleEnd(NOW.plusDays(20));
         q.setPlanPaidUntil(paidUntil);
-        quotas.save(q);
+        TestTx.call(() -> quotas.save(q));
     }
 
     private void paid(AppUser user, ServicePlan plan, String amount, LocalDateTime paidAt) {
         Invoice i = invoice(user, plan, amount, InvoiceStatus.PAID, paidAt.plusDays(7));
         i.setPaidAt(paidAt);
-        invoices.save(i);
+        TestTx.call(() -> invoices.save(i));
     }
 
     private Invoice invoice(
@@ -367,7 +370,7 @@ class PlanStatisticsIntegrationTest {
                         due,
                         null);
         i.setStatus(status);
-        return invoices.save(i);
+        return TestTx.call(() -> invoices.save(i));
     }
 
     private static PlanRow row(List<PlanRow> rows, String code) {

@@ -13,6 +13,7 @@ import com.uav.platform.dao.impl.UserTrainingProgressDaoImpl;
 import com.uav.platform.entity.UavTelemetry;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 
 import org.hibernate.Session;
 import org.hibernate.query.MutationQuery;
@@ -106,7 +107,12 @@ class AllHibernateDaosIntegrationTest {
         Session session = mock(Session.class);
         MutationQuery mutation = mock(MutationQuery.class);
         NativeQuery<UavTelemetry> nativeQuery = mock(NativeQuery.class);
-        Query<Object[]> objQuery = mock(Query.class);
+        Query<Tuple> tupleQuery = mock(Query.class);
+        Tuple row1 = mock(Tuple.class);
+        Tuple row2 = mock(Tuple.class);
+        when(row1.get(0)).thenReturn(42L);
+        when(row1.get(1)).thenReturn(3L);
+        when(row1.get(2)).thenReturn(5L);
 
         when(em.unwrap(Session.class)).thenReturn(session);
         when(session.createNativeMutationQuery(anyString())).thenReturn(mutation);
@@ -115,12 +121,9 @@ class AllHibernateDaosIntegrationTest {
         when(session.createNativeQuery(anyString(), eq(UavTelemetry.class)))
                 .thenReturn(nativeQuery);
         when(nativeQuery.getResultList()).thenReturn(List.of());
-        when(session.createQuery(anyString(), eq(Object[].class))).thenReturn(objQuery);
-        when(objQuery.setParameter(anyString(), any())).thenReturn(objQuery);
-        when(objQuery.getResultList())
-                .thenReturn(
-                        List.<Object[]>of(
-                                new Object[] {42L, 3L, 5L}, new Object[] {null, null, null}));
+        when(session.createQuery(anyString(), eq(Tuple.class))).thenReturn(tupleQuery);
+        when(tupleQuery.setParameter(anyString(), any())).thenReturn(tupleQuery);
+        when(tupleQuery.getResultList()).thenReturn(List.of(row1, row2));
 
         TrainingLessonProgressDaoImpl progressDao = new TrainingLessonProgressDaoImpl(em);
         assertEquals(1, progressDao.upsertProgress(1L, 2L, true, true, 120));

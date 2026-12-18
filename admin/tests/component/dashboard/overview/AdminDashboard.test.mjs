@@ -62,6 +62,12 @@ vi.mock('@/components/ui', () => ({
     Spinner: () => 'AUTH_LOADING',
     Alert: ({children}) => children,
     Button: ({children}) => children,
+    SystemTable: ({children, isEmpty, empty}) => (isEmpty ? empty : children),
+    SystemTableHead: ({children}) => children,
+    SystemTableTh: ({children}) => children,
+    SystemTableBody: ({children}) => children,
+    SystemTableRow: ({children}) => children,
+    SystemTableTd: ({children}) => children,
 }));
 vi.mock('@/components/dashboard/overview/AdminMonitoringCard', () => ({AdminMonitoringCard: () => null}));
 vi.mock('@/api/admin-dashboard.api', () => ({adminDashboardService: {}}));

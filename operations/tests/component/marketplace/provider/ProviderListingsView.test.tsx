@@ -5,6 +5,11 @@ import type {ReactNode} from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ProviderListingsView} from '@/components/marketplace/provider/ProviderListingsView';
 
+// Delete actions ask for confirmation first; auto-accept in tests.
+vi.mock('@/providers/ConfirmContext', async importOriginal => ({
+    ...(await importOriginal<typeof import('@/providers/ConfirmContext')>()),
+    confirmDialog: vi.fn(async () => true),
+}));
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
         t: (key: string, params?: Record<string, string | number>) =>
@@ -75,11 +80,15 @@ describe('components/marketplace/provider/ProviderListingsView', () => {
         }));
 
         renderListings();
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Listings error'));
+        await waitFor(() => {
+            const alert = screen.getByRole('alert');
+            expect(alert.textContent).toContain('opsMarketplace.common.retry');
+            expect(alert.textContent).not.toContain('Listings error');
+        });
         expect(screen.getByRole('button', {name: /opsMarketplace\.common\.retry/})).toBeTruthy();
     });
 
-    it('creates from template, validates cover URL, edits, pauses, and deletes listings', async () => {
+    it('creates from template via modal, uploads cover image from device, pauses, and deletes listings', async () => {
         const calls: Array<{method: string; url: string}> = [];
         vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
             const url = String(input);
@@ -87,6 +96,13 @@ describe('components/marketplace/provider/ProviderListingsView', () => {
             if (url.endsWith('/provider/me')) return json({id: 1, province: 'Đà Nẵng', serviceRadiusKm: 50});
             if (url.includes('/uav-services')) {
                 return json([{id: 2, code: 'AREA_INSPECTION', name: 'Khảo sát GIS', description: 'Chụp ảnh ortho', missionType: 'AREA_INSPECTION'}]);
+            }
+            if (url.endsWith('/listings/cover-upload-url') && init.method === 'POST') {
+                return json({mediaId: 88, url: 'https://r2.test/covers/88', operation: 'upload', expiresInSeconds: 300});
+            }
+            if (url === 'https://r2.test/covers/88' && init.method === 'PUT') return new Response(null, {status: 200});
+            if (url.endsWith('/listings/cover-upload/88/confirm') && init.method === 'POST') {
+                return json({mediaId: 88, url: '/api/v1/public/marketplace/covers/88', operation: 'public', expiresInSeconds: 0});
             }
             if (url.includes('/listings/from-template') && init.method === 'POST') return json({...sampleListing, id: 11});
             if (url.includes('/listings/10/pause') && init.method === 'PATCH') return json({...sampleListing, paused: true});
@@ -100,14 +116,21 @@ describe('components/marketplace/provider/ProviderListingsView', () => {
 
         await waitFor(() => expect(screen.getByText('Bay khảo sát công trình')).toBeTruthy());
 
-        // Open template form, test invalid cover URL rejection, then clear and submit
+        // Open template picker popup -> pick template -> opens editor modal
+        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.listings\.fromTemplateToggle/}));
         fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.listings\.useTemplate/}));
-        const coverInput = screen.getByPlaceholderText('https://...');
-        fireEvent.change(coverInput, {target: {value: 'javascript:alert(1)'}});
-        fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.listings\.actions\.createFromTemplate/}));
-        expect(screen.getByRole('alert').textContent).toBe('opsMarketplace.onboarding.actions.errorUrl');
+        expect(screen.getByRole('dialog')).toBeTruthy();
+        expect(screen.queryByPlaceholderText('https://...')).toBeNull();
 
-        fireEvent.change(coverInput, {target: {value: 'https://cdn.example.com/cover.jpg'}});
+        // Reject unsupported file type, then upload valid webp cover from device
+        const fileInput = screen.getByLabelText('opsMarketplace.listings.fields.chooseCover') as HTMLInputElement;
+        fireEvent.change(fileInput, {target: {files: [new File(['bad'], 'doc.pdf', {type: 'application/pdf'})]}});
+        expect(screen.getByRole('alert').textContent).toBe('opsMarketplace.listings.fields.coverInvalidType');
+
+        fireEvent.change(fileInput, {target: {files: [new File(['img'], 'cover.webp', {type: 'image/webp'})]}});
+        await waitFor(() => expect(calls.some(c => c.method === 'POST' && c.url.includes('/cover-upload/88/confirm'))).toBe(true));
+        expect((screen.getByAltText('opsMarketplace.listings.fields.coverPreviewAlt') as HTMLImageElement).src).toContain('/api/v1/public/marketplace/covers/88');
+
         fireEvent.click(screen.getByRole('button', {name: /opsMarketplace\.listings\.actions\.createFromTemplate/}));
         await waitFor(() => expect(calls.some(c => c.method === 'POST' && c.url.includes('/from-template'))).toBe(true));
 

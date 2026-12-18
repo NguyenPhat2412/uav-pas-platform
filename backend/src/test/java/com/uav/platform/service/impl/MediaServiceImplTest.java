@@ -119,10 +119,12 @@ class MediaServiceImplTest {
     @Test
     void registerSanitizesNameSetsVisibilityAndAudits() {
         when(storage.provider()).thenReturn("minio");
+        List<MediaVisibility> savedVisibilities = new java.util.ArrayList<>();
         when(repository.save(any(MediaAsset.class)))
                 .thenAnswer(
                         inv -> {
                             MediaAsset a = inv.getArgument(0);
+                            savedVisibilities.add(a.getVisibility());
                             a.setId(10L);
                             return a;
                         });
@@ -154,6 +156,7 @@ class MediaServiceImplTest {
                 new MediaUploadRequest(
                         "doc.pdf", "application/pdf", 500L, MediaType.DOCUMENT, null, null);
         service.register(privateReq, "pilot");
+        assertEquals(List.of(MediaVisibility.PUBLIC, MediaVisibility.PRIVATE), savedVisibilities);
     }
 
     @Test

@@ -15,6 +15,7 @@ import com.uav.platform.dao.IUserDao;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,16 +41,18 @@ class SupportSecurityIntegrationTest {
 
     private AppUser createUser(UserRole role, String fullName) {
         String s = UUID.randomUUID().toString().substring(0, 8);
-        return users.save(
-                new AppUser(
-                        "sup_" + s,
-                        "sup_" + s + "@example.invalid",
-                        "synthetic-placeholder",
-                        null,
-                        fullName,
-                        null,
-                        role,
-                        UserStatus.ACTIVE));
+        return TestTx.call(
+                () ->
+                        users.save(
+                                new AppUser(
+                                        "sup_" + s,
+                                        "sup_" + s + "@example.invalid",
+                                        "synthetic-placeholder",
+                                        null,
+                                        fullName,
+                                        null,
+                                        role,
+                                        UserStatus.ACTIVE)));
     }
 
     @Test

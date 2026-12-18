@@ -94,6 +94,7 @@ describe('CustomerBillingPanel', () => {
         fireEvent.click(screen.getByText('close-bt'));
         expect(refreshMock).toHaveBeenCalledTimes(1);
 
+        fireEvent.click(screen.getByRole('button', {name: 'plans.changePlan'}));
         fireEvent.click(screen.getByRole('button', {name: 'plans.subscribe'}));
         await waitFor(() => expect(subscribeMutate).toHaveBeenCalledWith('PRO'));
     });

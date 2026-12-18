@@ -7,23 +7,16 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const atRoot = path => `${root}${path}`;
 const sarHooksPath = `${root}src/hooks/useSar.ts`;
 
-test('SAR AI Cockpit route exists and is configured with OperationsPage', () => {
+test('retired SAR AI Cockpit route redirects to partner product listings and is removed from sidebar', () => {
     const pagePath = `${root}src/app/(operations)/operations/(portal)/sar-cockpit/page.tsx`;
-    assert.equal(existsSync(pagePath), true, 'sar-cockpit route should exist');
+    assert.equal(existsSync(pagePath), true, 'sar-cockpit redirect route should exist');
 
     const content = readFileSync(pagePath, 'utf8');
-    assert.match(content, /OperationsPage/, 'sar-cockpit page should use OperationsPage wrapper');
-    assert.match(content, /SarCockpitPanel/, 'sar-cockpit page should render SarCockpitPanel');
-    assert.match(content, /MISSION_VIEW/, 'sar-cockpit should be guarded by MISSION_VIEW permission');
-});
+    assert.match(content, /redirect\(['"]\/operations\/provider\/listings['"]\)/, 'sar-cockpit should redirect to provider listings');
 
-test('AppShell includes SAR AI Cockpit in navigation', () => {
-    const shellPath = `${root}src/components/layout/AppShell.tsx`;
-    const content = readFileSync(shellPath, 'utf8');
-    assert.match(content, /\/sar-cockpit/, 'AppShell navigation should have /sar-cockpit link');
-    assert.match(content, /key: 'sar'/, 'AppShell navigation should label the SAR entry via operationsNav.sar');
-    const vi = JSON.parse(readFileSync(atRoot('src/messages/vi.json'), 'utf8'));
-    assert.match(vi.operationsNav.sar, /AI & Tìm kiếm cứu nạn/, 'vi catalog should label AI & Tìm kiếm cứu nạn');
+    const sidebar = readFileSync(atRoot('src/config/sidebar-routes.ts'), 'utf8');
+    assert.doesNotMatch(sidebar, /\/operations\/sar-cockpit/, 'Operations sidebar should no longer expose /operations/sar-cockpit');
+    assert.match(sidebar, /\/operations\/provider\/listings/, 'Operations sidebar should expose partner product listings');
 });
 
 test('AiViewfinder draws real AI detections and verifies them through the API', () => {

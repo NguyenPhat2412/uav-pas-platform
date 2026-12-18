@@ -5,6 +5,11 @@ import type {ReactNode} from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ProviderFleetView} from '@/components/marketplace/provider/ProviderFleetView';
 
+// Delete actions ask for confirmation first; auto-accept in tests.
+vi.mock('@/providers/ConfirmContext', async importOriginal => ({
+    ...(await importOriginal<typeof import('@/providers/ConfirmContext')>()),
+    confirmDialog: vi.fn(async () => true),
+}));
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
         t: (key: string) => key,
@@ -52,7 +57,11 @@ describe('components/marketplace/provider/ProviderFleetView', () => {
             return json({message: 'Fleet unavailable'}, 500);
         }));
         renderFleet();
-        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Fleet unavailable'));
+        await waitFor(() => {
+            const alert = screen.getByRole('alert');
+            expect(alert.textContent).toContain('opsMarketplace.common.retry');
+            expect(alert.textContent).not.toContain('Fleet unavailable');
+        });
     });
 
     it('filters by status tab, registers a UAV, edits, toggles status, and reports delete error', async () => {

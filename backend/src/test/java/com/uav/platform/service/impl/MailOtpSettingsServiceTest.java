@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.uav.platform.controller.MailOtpAdminController;
 import com.uav.platform.dao.IAuthOtpTokenDao;
 import com.uav.platform.dao.IMailOtpSettingsDao;
 import com.uav.platform.dao.IUserDao;
@@ -28,6 +27,7 @@ import com.uav.platform.error.GlobalExceptionHandler;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.AuthMapper;
 import com.uav.platform.mapper.UserMapper;
+import com.uav.platform.rest.MailOtpAdminController;
 import com.uav.platform.security.JwtTokenProvider;
 import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.AuthMailService;
