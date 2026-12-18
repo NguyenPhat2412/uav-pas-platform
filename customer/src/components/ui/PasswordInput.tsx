@@ -18,10 +18,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         return (
             <div className="flex flex-col w-full">
                 {label && (
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="mb-1.5 flex items-center justify-between">
                         <label
                             htmlFor={id}
-                            className="block text-xs font-semibold text-on-surface"
+                            className="block text-xs font-medium text-foreground"
                         >
                             {stripFieldLabelMarker(label)}
                             <FieldLabelMark
@@ -32,10 +32,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
                         </label>
                     </div>
                 )}
-                <div className="relative w-full flex items-center">
+                <div className="relative flex w-full items-center">
                     {leftIcon && (
                         <div
-                            className="absolute left-3.5 flex items-center pointer-events-none text-outline select-none">
+                            className="pointer-events-none absolute left-3 flex items-center text-outline select-none">
                             {leftIcon}
                         </div>
                     )}
@@ -46,9 +46,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
                         aria-invalid={error ? true : undefined}
                         aria-describedby={describedBy}
                         className={cn(
-                            'w-full h-11 pl-3.5 pr-11 rounded-control bg-card text-sm text-on-surface placeholder:text-outline transition-colors duration-150 outline-none focus:outline-2 focus:outline-ring border border-border-input',
-                            leftIcon && 'pl-10',
-                            error && 'border-danger focus:outline-danger',
+                            'h-[2.25rem] w-full rounded-control border border-border-input bg-card pl-3 pr-9 text-[0.8125rem] text-foreground placeholder:text-outline transition-colors duration-150 outline-none focus:border-primary focus:ring-2 focus:ring-ring/20',
+                            leftIcon && 'pl-9',
+                            error && 'border-danger focus:border-danger focus:ring-danger/20',
                             className
                         )}
                         {...props}
@@ -57,12 +57,12 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
                         type="button"
                         aria-label={showPassword ? t('authShared.hidePassword') : t('authShared.showPassword')}
                         onClick={() => setShowPassword((prev) => !prev)}
-                        className="absolute right-0 top-0 w-11 h-11 flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer rounded-r-none select-none focus:outline-none"
+                        className="absolute right-0 top-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-r-control text-outline transition-colors hover:text-foreground select-none focus:outline-none"
                     >
                         {showPassword ? (
-                            <EyeOff size={18} className="select-none"/>
+                            <EyeOff size={15} className="select-none"/>
                         ) : (
-                            <Eye size={18} className="select-none"/>
+                            <Eye size={15} className="select-none"/>
                         )}
                     </button>
                 </div>

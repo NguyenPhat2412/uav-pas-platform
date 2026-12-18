@@ -70,7 +70,7 @@ export function ProjectZoneMapPreview({areaGeoJson}: {areaGeoJson?: string | nul
     return (
         <div className="relative mt-3 overflow-hidden rounded-control border border-slate-200 bg-slate-50">
             <div ref={containerRef} className="h-44 w-full" aria-label={t('missionMonitor.planTitle')}/>
-            <span className="pointer-events-none absolute top-2.5 right-2.5 z-[400] inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+            <span className="pointer-events-none absolute top-2.5 right-2.5 z-[400] inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2.5 py-1 text-[0.6875rem] font-semibold text-white backdrop-blur-xs">
                 <Radar size={12} aria-hidden="true"/>
                 {areaHa ?? t('missionMonitor.planTitle')}
             </span>

@@ -32,14 +32,15 @@ test('collapsed sidebar uses group icons with floating hover flyout card across 
     assert.match(flyoutSource, /rounded-full/);
     assert.match(flyoutSource, /#ab2523/);
 
-    // All 3 portal shells wire CollapsedNavGroupTrigger + CollapsedNavFlyoutPortal
+    // Admin & Operations collapsed icon rails wire CollapsedNavGroupTrigger + CollapsedNavFlyoutPortal;
+    // Customer desktop uses a horizontal topbar while CustomerNavSidebar serves as the mobile drawer.
     for (const [name, source] of [
         ['AdminAppShell', adminShell],
         ['OperationsAppShell', opsShell],
-        ['CustomerNavSidebar', customerSidebar],
     ]) {
         assert.match(source, /useCollapsedNavFlyout/, `${name} must use useCollapsedNavFlyout`);
         assert.match(source, /CollapsedNavGroupTrigger/, `${name} must render CollapsedNavGroupTrigger`);
         assert.match(source, /CollapsedNavFlyoutPortal/, `${name} must mount CollapsedNavFlyoutPortal`);
     }
+    assert.match(customerSidebar, /lg:hidden/, 'CustomerNavSidebar must render as a mobile-only drawer on desktop');
 });

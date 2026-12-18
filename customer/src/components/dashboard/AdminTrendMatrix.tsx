@@ -63,7 +63,7 @@ export function TrendMatrixGrid({
                             <div className="flex items-center justify-between gap-1">
                                 <span
                                     className={cn(
-                                        'text-[10.5px] font-medium tabular-nums',
+                                        'text-[0.6562rem] font-medium tabular-nums',
                                         failOnly ? 'text-white/85' : 'text-primary/70',
                                     )}
                                 >
@@ -95,7 +95,7 @@ export function TrendMatrixGrid({
                                 {total > 0 && hasFail && (
                                     <small
                                         className={cn(
-                                            'text-[10px] font-semibold tabular-nums',
+                                            'text-[0.625rem] font-semibold tabular-nums',
                                             failOnly ? 'text-white/90' : 'text-primary',
                                         )}
                                     >
@@ -144,7 +144,7 @@ export function TrendAxisFrame({
         <div className="relative select-none" role="img" aria-label={ariaLabel}>
             <div className="flex items-stretch gap-3">
                 <div
-                    className="flex h-[200px] w-8 shrink-0 flex-col justify-between pr-1 text-right text-[11px] font-medium tabular-nums text-primary/60"
+                    className="flex h-[12.5rem] w-8 shrink-0 flex-col justify-between pr-1 text-right text-[0.6875rem] font-medium tabular-nums text-primary/60"
                     aria-hidden="true"
                 >
                     {ticksDesc.map(tick => (
@@ -156,7 +156,7 @@ export function TrendAxisFrame({
                         </span>
                     ))}
                 </div>
-                <div className="relative h-[200px] min-w-0 flex-1">
+                <div className="relative h-[12.5rem] min-w-0 flex-1">
                     <div
                         className="pointer-events-none absolute inset-0 flex flex-col justify-between"
                         aria-hidden="true"
@@ -182,7 +182,7 @@ export function TrendAxisFrame({
                         {shouldShowLabel(i) && (
                             <span
                                 className={cn(
-                                    'inline-block text-[11px] font-medium whitespace-nowrap tabular-nums transition-colors',
+                                    'inline-block text-[0.6875rem] font-medium whitespace-nowrap tabular-nums transition-colors',
                                     hover === i ? 'font-bold text-primary' : 'text-primary/70',
                                 )}
                             >

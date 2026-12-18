@@ -12,6 +12,7 @@ import {AssistantWidgetHeader} from '@/components/assistant/widget/AssistantWidg
 import {AssistantWidgetMessageList} from '@/components/assistant/widget/AssistantWidgetMessageList';
 import {AssistantWidgetComposer, readMediaAttachments} from '@/components/assistant/widget/AssistantWidgetComposer';
 import {OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {OPEN_SUPPORT_WIDGET_EVENT} from '@/hooks/usePublicSupport';
 import {MAX_ATTACHMENTS} from '@/utils/attachments';
 import {cn} from '@/lib/utils';
 
@@ -95,8 +96,13 @@ export function AssistantWidget({
 
     useEffect(() => {
         const onOpen = () => setOpen(true);
+        const onOpenSupport = () => setOpen(false);
         window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
-        return () => window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
+        window.addEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+        return () => {
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
+            window.removeEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+        };
     }, []);
 
     useEffect(() => {
@@ -145,6 +151,10 @@ export function AssistantWidget({
                 );
             }
             const code = error instanceof ApiError ? (error.code ?? '') : '';
+            if (portal !== 'ADMIN' && (code === 'AI_ROUTER_UNAUTHORIZED' || code === 'AI_ROUTER_NOT_CONFIGURED')) {
+                toast.error(t('admin.assistant.offBodyUser'));
+                return;
+            }
             const key = `admin.assistant.error.${code}`;
             const text = code ? t(key, {code}) : key;
             toast.error(text === key ? t('admin.assistant.failed', {code}) : text);
@@ -258,14 +268,19 @@ export function AssistantWidget({
                     onDrop={onDrop} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
                     className={cn(
                         'fixed z-50 flex flex-col overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-2xl',
-                        'max-w-[calc(100vw-2.5rem)] animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
+                        'max-w-[calc(100vw-2rem)] animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                         'transition-[width,height,opacity] duration-300 ease-out motion-reduce:transition-none',
-                        expanded ? 'h-[calc(100dvh-10rem)] w-[720px]' : 'h-[480px] max-h-[calc(100dvh-10rem)] w-[330px]',
+                        !enabled && !info.isPending
+                            ? 'h-auto w-[19.375rem]'
+                            : expanded
+                                ? 'h-[calc(100dvh-9rem)] w-[42.5rem]'
+                                : 'h-[26.875rem] max-h-[calc(100dvh-9rem)] w-[20.625rem]',
                         PANEL_AT[corner], PANEL_ORIGIN[corner], dragging && 'pointer-events-none opacity-0',
                     )}
                 >
                     <AssistantWidgetHeader
                         subtitle={subtitle} hasMessages={messages.length > 0} isSending={send.isPending}
+                        enabled={enabled}
                         expanded={expanded} onClear={clear} onToggleExpand={expand} onClose={() => setOpen(false)}
                     />
                     <AssistantWidgetMessageList
@@ -274,14 +289,16 @@ export function AssistantWidget({
                         displayName={user?.fullName || user?.username || ''} expanded={expanded}
                         isSending={send.isPending} dropping={dropping} onAsk={ask} onRetryMessage={retryMessage} onClose={() => setOpen(false)}
                     />
-                    <AssistantWidgetComposer
-                        portal={portal} open={open} enabled={enabled} draft={draft} pending={pending}
-                        reading={reading} isSending={send.isPending} modes={modes} activeMode={activeMode}
-                        inputRef={input} onDraftChange={setDraft} onSelectMode={setMode}
-                        onAttachFiles={(files) => void attach(files)}
-                        onRemoveAttachment={(id) => setPending((prev) => prev.filter((x) => x.id !== id))}
-                        onSubmit={() => ask(draft)}
-                    />
+                    {(enabled || info.isPending) && (
+                        <AssistantWidgetComposer
+                            portal={portal} open={open} enabled={enabled} draft={draft} pending={pending}
+                            reading={reading} isSending={send.isPending} modes={modes} activeMode={activeMode}
+                            inputRef={input} onDraftChange={setDraft} onSelectMode={setMode}
+                            onAttachFiles={(files) => void attach(files)}
+                            onRemoveAttachment={(id) => setPending((prev) => prev.filter((x) => x.id !== id))}
+                            onSubmit={() => ask(draft)}
+                        />
+                    )}
                 </section>
             )}
             {!hideLauncher && (

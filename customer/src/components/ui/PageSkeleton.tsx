@@ -5,7 +5,7 @@ import {getPresentationLocale} from '@/lib/presentation';
 const defaultLabels = {vi: 'Đang tải...', en: 'Loading…', ja: '読み込み中…'} as const;
 
 function Bar({className}: { className?: string }) {
-    return <div className={cn('rounded-md bg-slate-200/80 dark:bg-slate-700/60', className)} />;
+    return <div className={cn('rounded-control bg-slate-200/80 dark:bg-slate-700/60', className)} />;
 }
 
 /**

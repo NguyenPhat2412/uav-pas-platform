@@ -2,27 +2,18 @@
 
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {
-    getSupportErrorMessage,
-    OPEN_SUPPORT_WIDGET_EVENT,
-    PUBLIC_SUPPORT_TOKEN_KEY,
-    readStoredSupportToken,
-    saveStoredSupportToken,
-    SUPPORT_SESSION_EVENT,
-    useCreatePublicSupportThread,
-    usePublicSiteInfo,
-    usePublicSupportSession,
-    useSendPublicSupportMessage,
-    useSupportVisitorPrefill,
+    getSupportErrorMessage, OPEN_SUPPORT_WIDGET_EVENT, PUBLIC_SUPPORT_TOKEN_KEY,
+    readStoredSupportToken, saveStoredSupportToken, SUPPORT_SESSION_EVENT,
+    useCreatePublicSupportThread, usePublicSiteInfo, usePublicSupportSession,
+    useSendPublicSupportMessage, useSupportVisitorPrefill,
 } from '@/hooks/usePublicSupport';
 import type {
-    OpenSupportWidgetDetail,
-    SupportQuickTopicOption,
-    SupportSessionEventDetail,
-    SupportStartDraft,
-    SupportWidgetMode,
+    OpenSupportWidgetDetail, SupportQuickTopicOption, SupportSessionEventDetail,
+    SupportStartDraft, SupportWidgetMode,
 } from '@/types/support.types';
 import {PublicSupportLauncher} from '@/components/support/PublicSupportLauncher';
 import {PublicSupportChatPanel} from '@/components/support/PublicSupportChatPanel';
+import {OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
 import {useSupportOutbox} from '@/hooks/useSupportOutbox';
 import {mergeMessagesWithOutbox} from '@/utils/message-status';
 
@@ -142,12 +133,16 @@ export function PublicSupportWidget({
             if (event.key === 'Escape') setOpen(false);
         };
 
+        const onOpenAssistant = () => setOpen(false);
+
         window.addEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
         window.addEventListener(SUPPORT_SESSION_EVENT, onSessionChange);
         window.addEventListener('storage', onStorage);
         window.addEventListener('keydown', onKeyDown);
         return () => {
             window.removeEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
             window.removeEventListener(SUPPORT_SESSION_EVENT, onSessionChange);
             window.removeEventListener('storage', onStorage);
             window.removeEventListener('keydown', onKeyDown);
@@ -155,6 +150,13 @@ export function PublicSupportWidget({
     }, []);
 
     const siteInfo = usePublicSiteInfo();
+
+    useEffect(() => {
+        window.dispatchEvent(new CustomEvent('uav-pas:support-panel-visibility', {detail: {open}}));
+        return () => {
+            window.dispatchEvent(new CustomEvent('uav-pas:support-panel-visibility', {detail: {open: false}}));
+        };
+    }, [open]);
     const sessionQuery = usePublicSupportSession(visitorToken, open, isPortal);
     const createThread = useCreatePublicSupportThread();
     const sendMessage = useSendPublicSupportMessage();

@@ -96,77 +96,68 @@ export function PublicSupportChatPanel({
             role="dialog"
             aria-label="Hỗ trợ & Điều phối UAV PAS"
             className={cn(
-                'fixed right-5 z-50 flex w-[min(390px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
+                'fixed right-5 z-50 flex w-[min(21.875rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-overlay border border-slate-200 bg-white shadow-2xl animate-[assistant-pop_220ms_cubic-bezier(0.2,0.9,0.3,1.15)] motion-reduce:animate-none',
                 isPortal
-                    ? 'bottom-40 max-h-[min(560px,calc(100dvh-11rem))]'
-                    : 'bottom-24 max-h-[min(600px,calc(100dvh-7.5rem))]',
+                    ? 'bottom-20 max-h-[min(28.75rem,calc(100dvh-6rem))]'
+                    : 'bottom-24 max-h-[min(28.75rem,calc(100dvh-7rem))]',
             )}
         >
-            <div className="flex items-start justify-between gap-2.5 bg-slate-950 px-4 py-3.5 text-white">
-                <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white p-0.5 ring-2 ring-primary/40">
-                        <Image src="/uav-pas-logo.svg" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
+            <div className="flex items-center justify-between gap-2 bg-slate-950 px-3.5 py-2.5 text-white">
+                <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white p-0.5 ring-1 ring-primary/40">
+                        <Image src="/uav-pas-logo.svg" alt="" width={24} height={24} className="h-6 w-6 object-contain" />
                     </div>
-                    <div className="min-w-0">
-                        <h2 className="truncate text-xs font-extrabold tracking-tight text-white">Hỗ trợ &amp; Điều phối UAV PAS</h2>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
-                            <span className="relative flex h-2 w-2 shrink-0">
-                                {wsConnected && (
-                                    <span className="absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 animate-ping motion-reduce:animate-none" />
-                                )}
-                                <span
-                                    className={cn(
-                                        'relative inline-flex h-2 w-2 rounded-full',
-                                        wsConnected ? 'bg-sky-400' : 'bg-amber-400',
-                                    )}
-                                />
-                            </span>
-                            <span>{wsConnected ? 'Trực tuyến · Thời gian thực' : 'Đang đồng bộ tự động'}</span>
-                            {session?.code && (
-                                <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
-                                    {session.code}
-                                </span>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                        <h2 className="truncate text-xs font-semibold tracking-tight text-white">Hỗ trợ UAV PAS</h2>
+                        <span
+                            title={wsConnected ? 'Trực tuyến' : 'Đang đồng bộ'}
+                            className={cn(
+                                'inline-block h-2 w-2 shrink-0 rounded-full',
+                                wsConnected ? 'bg-sky-400' : 'bg-amber-400',
                             )}
-                        </div>
+                        />
+                        {session?.code && (
+                            <span className="rounded-badge bg-white/15 px-1.5 py-0.5 text-[0.625rem] font-bold text-rose-200">
+                                {session.code}
+                            </span>
+                        )}
                     </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
+                    {zaloUrl && (
+                        <a
+                            href={zaloUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Zalo ${zaloDisplay}`}
+                            title={`Zalo · ${zaloDisplay}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control bg-white/10 text-white transition-colors hover:bg-white/20"
+                        >
+                            <ZaloBrandIcon className="h-3.5 w-3.5 shrink-0" />
+                        </a>
+                    )}
                     {hasSession && (
                         <button
                             type="button"
                             onClick={onResetSession}
+                            aria-label="Tạo yêu cầu mới"
                             title="Tạo yêu cầu mới"
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-[10px] font-bold text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-control bg-white/10 text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
                         >
-                            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                            <span>Tạo yêu cầu mới</span>
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                     )}
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Đóng khung hỗ trợ trực tuyến"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/15 hover:text-white"
+                        title="Đóng"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-control text-slate-300 transition-colors hover:bg-white/15 hover:text-white"
                     >
                         <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                 </div>
             </div>
-
-            {zaloUrl && (
-                <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 text-[11px]">
-                    <span className="font-medium text-slate-600">Cần trao đổi nhanh qua Zalo?</span>
-                    <a
-                        href={zaloUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs transition-colors hover:border-primary/40 hover:text-primary"
-                    >
-                        <ZaloBrandIcon className="h-3.5 w-3.5" />
-                        <span>Zalo · {zaloDisplay} ↗</span>
-                    </a>
-                </div>
-            )}
 
             {!hasSession ? (
                 <PublicSupportStartForm
@@ -180,7 +171,7 @@ export function PublicSupportChatPanel({
                 />
             ) : (
                 <>
-                    <div className="border-b border-slate-200 bg-rose-50/60 px-4 py-2 text-[11px] font-medium text-slate-700">
+                    <div className="border-b border-slate-200 bg-rose-50/60 px-4 py-2 text-[0.6875rem] font-medium text-slate-700">
                         Tin nhắn đã chuyển tới Quản trị viên — phản hồi sẽ hiển thị trực tiếp tại đây.
                     </div>
 
@@ -199,7 +190,7 @@ export function PublicSupportChatPanel({
                                     return (
                                         <div key={msg.clientKey ?? msg.id} className={cn('flex flex-col', isAdmin ? 'items-start' : 'items-end')}>
                                             {isAdmin && (
-                                                <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">
+                                                <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-0.5 text-[0.625rem] font-bold text-white">
                                                     <ShieldCheck className="h-3 w-3 text-rose-300" aria-hidden="true" />
                                                     Quản trị viên · Admin
                                                 </span>
@@ -215,7 +206,7 @@ export function PublicSupportChatPanel({
                                             >
                                                 {msg.content}
                                             </div>
-                                            <span className="mt-1 text-[10px] text-slate-400">
+                                            <span className="mt-1 text-[0.625rem] text-slate-400">
                                                 {isAdmin ? msg.senderName : 'Bạn'} · {formatChatTime(msg.createdAt)}
                                             </span>
                                             <SupportMessageStatusRow
@@ -232,7 +223,7 @@ export function PublicSupportChatPanel({
 
                                 {isAdminTyping && (
                                     <div className="flex flex-col items-start" role="status" aria-live="polite">
-                                        <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2 text-[11px] font-medium text-slate-600 shadow-2xs">
+                                        <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2 text-[0.6875rem] font-medium text-slate-600 shadow-2xs">
                                             <span className="inline-flex items-center gap-1" aria-hidden="true">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
                                                 <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce [animation-delay:150ms]" />
@@ -256,13 +247,13 @@ export function PublicSupportChatPanel({
                                         onReplyDraftChange(chip);
                                         replyInputRef.current?.focus();
                                     }}
-                                    className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
+                                    className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[0.625rem] font-semibold text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
                                 >
                                     {chip}
                                 </button>
                             ))}
                         </div>
-                        {errorText && <p role="alert" className="text-[11px] font-medium text-rose-700">{errorText}</p>}
+                        {errorText && <p role="alert" className="text-[0.6875rem] font-medium text-rose-700">{errorText}</p>}
                         <div className="flex items-center gap-2">
                             <input
                                 ref={replyInputRef}
@@ -271,14 +262,14 @@ export function PublicSupportChatPanel({
                                 onKeyDown={handleReplyKeyDown}
                                 onChange={(e) => onReplyDraftChange(e.target.value)}
                                 placeholder="Nhập tin nhắn gửi Quản trị viên (Enter để gửi)..."
-                                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
+                                className="flex-1 rounded-control border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
                             />
                             <button
                                 type="button"
                                 onClick={onSendReply}
                                 disabled={!replyDraft.trim()}
                                 aria-label="Gửi tin nhắn"
-                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-50"
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary text-white shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-50"
                             >
                                 <Send className="h-4 w-4" aria-hidden="true" />
                             </button>

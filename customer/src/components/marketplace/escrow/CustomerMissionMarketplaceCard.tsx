@@ -10,14 +10,8 @@ import {useBankTransferStatus, useBilling, useDownloadInvoiceReceipt} from '@/ho
 import {useAcceptMissionBid, useMissionBids} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {escrowStatusLabel, formatVndCompact, pricingUnitLabel, providerOrderStatusLabel} from '@/forms/marketplace-forms';
+import {toast} from '@/providers/ToastContext';
 import type {Mission} from '@/types/mission.types';
-
-const ESCROW_STEPS = [
-    {step: 1, title: 'Chốt đơn & Hóa đơn'},
-    {step: 2, title: 'Nạp Ký quỹ VietQR'},
-    {step: 3, title: 'Thực hiện & Bàn giao'},
-    {step: 4, title: 'Nghiệm thu & Giải ngân'},
-] as const;
 
 export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mission; isOwner: boolean }) {
     const isRfq = mission.providerResponseStatus === 'OPEN_RFQ';
@@ -26,7 +20,9 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
     const siteInfo = useSiteInfo();
     const {invoices} = useBilling();
     const transferStatus = useBankTransferStatus();
-    const downloadReceipt = useDownloadInvoiceReceipt();
+    const downloadReceipt = useDownloadInvoiceReceipt({
+        onError: error => toast.error(error instanceof Error ? error.message : 'Không thể tải biên lai PDF.'),
+    });
     const bidsQuery = useMissionBids(mission.id, hasMarketplaceContext);
     const acceptBid = useAcceptMissionBid(mission.id);
     const bids = bidsQuery.data ?? [];
@@ -35,33 +31,28 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
     if (!hasMarketplaceContext && bids.length === 0) return null;
 
     const missionInvoice = isOwner ? (invoices.data?.content ?? []).find(inv => inv.missionId === mission.id) : undefined;
-    const escrowStatus = missionInvoice?.escrowStatus;
+    const rawEscrowStatus = missionInvoice?.escrowStatus;
+    const escrowStatus = missionInvoice?.status === 'PENDING' && (!rawEscrowStatus || rawEscrowStatus === 'NONE')
+        ? 'UNFUNDED'
+        : rawEscrowStatus;
     const canPayNow = missionInvoice?.status === 'PENDING';
-
-    const activeStep = (() => {
-        if (escrowStatus === 'RELEASED') return 4;
-        if (mission.status === 'COMPLETED' || escrowStatus === 'DISPUTED') return 3;
-        if (escrowStatus === 'HELD' || missionInvoice?.status === 'PAID') return mission.status === 'IN_PROGRESS' ? 3 : 2;
-        if (missionInvoice) return 1;
-        return 0;
-    })();
 
     const badgeTone =
         escrowStatus === 'RELEASED' ? 'bg-slate-900 text-white'
-        : escrowStatus === 'HELD' ? 'bg-sky-100 text-sky-800'
-        : escrowStatus === 'DISPUTED' ? 'bg-amber-100 text-amber-900'
+        : escrowStatus === 'HELD' ? 'bg-slate-100 text-slate-800 ring-1 ring-slate-200'
+        : escrowStatus === 'DISPUTED' ? 'bg-uav-red-light text-primary ring-1 ring-primary/25'
         : escrowStatus === 'REFUNDED' ? 'bg-rose-100 text-danger'
-        : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200';
+        : 'bg-slate-100 text-slate-700 ring-1 ring-slate-200';
 
     return (
         <section className="border-b border-border bg-slate-50/70 px-4 py-4 md:px-5" aria-label="Thông tin giao dịch Sàn UAV">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-extrabold text-slate-800">
-                            <ShieldCheck size={13} aria-hidden="true"/> Giao dịch Sàn UAV & Ký quỹ Escrow
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+                            <ShieldCheck size={13} aria-hidden="true"/> Giao dịch Sàn UAV & Ký quỹ bảo vệ
                         </span>
-                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                             {providerOrderStatusLabel(mission.providerResponseStatus)}
                         </span>
                         {missionInvoice && (
@@ -70,7 +61,7 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                             </span>
                         )}
                     </div>
-                    {mission.listingTitle && <p className="m-0 text-sm font-extrabold text-slate-900">Gói dịch vụ: {mission.listingTitle}</p>}
+                    {mission.listingTitle && <p className="m-0 text-sm font-semibold text-slate-900">Gói dịch vụ: {mission.listingTitle}</p>}
                     <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                         <ShieldCheck size={13} className="text-primary" aria-hidden="true"/>
                         Đối tác đã xác minh · Điều phối bởi nền tảng UAV PAS
@@ -82,11 +73,11 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
 
                 <div className="flex flex-wrap items-center gap-2.5">
                     {(missionInvoice || mission.quotedSubtotalVnd != null) && (
-                        <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-right">
+                        <div className="rounded-control border border-slate-200 bg-white px-3.5 py-2 text-right tabular-nums">
                             <span className="block text-xs font-bold uppercase text-slate-400">
-                                {missionInvoice ? `Hóa đơn ${missionInvoice.code} · minh hoạ` : 'Tạm tính · minh hoạ'}
+                                {missionInvoice ? `Hóa đơn ${missionInvoice.code}` : 'Tạm tính'}
                             </span>
-                            <strong className="text-sm font-black text-primary">
+                            <strong className="text-sm font-semibold text-primary">
                                 {formatVndCompact(missionInvoice ? missionInvoice.amount : mission.quotedSubtotalVnd)}
                             </strong>
                             {mission.bookingUnits != null && mission.unitPriceSnapshotVnd != null && (
@@ -115,43 +106,27 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                 </div>
             </div>
 
-            {!isRfq && (
-                <ol className="m-0 mt-3.5 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4" aria-label="Tiến trình bảo vệ Ký quỹ Escrow">
-                    {ESCROW_STEPS.map(item => {
-                        const done = activeStep >= item.step && escrowStatus !== 'REFUNDED';
-                        return (
-                            <li key={item.step} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${done ? 'border-slate-800 bg-white text-slate-900' : 'border-slate-200/80 bg-white/70 text-slate-500'}`}>
-                                <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black tabular-nums ${done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'}`}>
-                                    {done ? '✓' : item.step}
-                                </span>
-                                <span className="truncate">{item.title}</span>
-                            </li>
-                        );
-                    })}
-                </ol>
-            )}
-
             {mission.status === 'DRAFT' && !missionInvoice && (
-                <p className="m-0 mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2 text-xs text-amber-900">
-                    Nhấn <strong>Gửi xác nhận</strong> nhiệm vụ để hệ thống phát hành hóa đơn Ký quỹ VietQR tự động (hạn thanh toán {siteInfo.invoiceDueDays} ngày).
+                <p className="m-0 mt-3 rounded-panel border border-border bg-white px-3.5 py-2 text-xs text-slate-700">
+                    Nhấn <strong>Gửi xác nhận</strong> để phát hành hóa đơn (hạn {siteInfo.invoiceDueDays} ngày).
                 </p>
             )}
 
             {siteInfo.requireEscrowBeforeStart && canPayNow && (
-                <p className="m-0 mt-3 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-900">
-                    Cấu hình an toàn giao dịch đang bật: Vui lòng nạp Ký quỹ VietQR để đối tác được phép xuất phát bay tại hiện trường.
+                <p className="m-0 mt-3 rounded-panel border border-border bg-white px-3.5 py-2 text-xs font-semibold text-slate-800">
+                    Vui lòng thanh toán ký quỹ trước khi đối tác xuất phát bay.
                 </p>
             )}
 
             {escrowStatus === 'DISPUTED' && (
-                <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950" role="status">
-                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true"/>
-                    <span><strong>Đang khóa Ký quỹ bảo vệ khách hàng:</strong> Khoản tiền {formatVndCompact(missionInvoice?.amount)} vẫn được giữ an toàn trên sàn do bạn chưa tích chọn chấp nhận kết quả bàn giao.</span>
+                <div className="mt-3 flex items-start gap-2 rounded-panel border border-primary/25 bg-uav-red-light/60 px-3.5 py-2.5 text-xs text-slate-900 tabular-nums" role="status">
+                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
+                    <span><strong>Đang khóa ký quỹ:</strong> {formatVndCompact(missionInvoice?.amount)} đang chờ xác nhận nghiệm thu.</span>
                 </div>
             )}
 
             {escrowStatus === 'REFUNDED' && (
-                <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-danger" role="status">
+                <div className="mt-3 flex items-center gap-2 rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-danger" role="status">
                     <RefreshCcw size={14} className="shrink-0" aria-hidden="true"/>
                     <span>Nhiệm vụ đã hủy hoặc từ chối — khoản Ký quỹ đã được ghi nhận hoàn trả vào sổ đối soát.</span>
                 </div>

@@ -16,7 +16,7 @@ export const serviceDetails: Record<string, ServiceDetailEntry> = {
         onSiteSla: 'Có mặt tại hiện trường trong 4 – 12 giờ',
         deliverySla: 'Bàn giao dữ liệu trong 6 – 24 giờ',
         deliverables: [
-            'Nhật ký chuyến bay chi tiết (Flight Log & Telemetry Summary)',
+            'Nhật ký chuyến bay chi tiết & tóm tắt hành trình',
             'Bộ ảnh gốc gắn tọa độ GNSS (Geotagged JPEG/PNG/WebP)',
             'Video ghi hình quá trình bay thực địa (MP4/WebM 4K)',
         ],
@@ -53,7 +53,7 @@ export const serviceDetails: Record<string, ServiceDetailEntry> = {
         code: 'AERIAL_RECORDING',
         audience: 'Chủ đầu tư bất động sản, ban quản lý dự án hạ tầng, đơn vị truyền thông và tổ chức sự kiện cần tư liệu hình ảnh, video góc rộng từ trên không sắc nét và ổn định.',
         example: 'Đặt tâm điểm công trình hoặc khu vực sự kiện với bán kính quỹ đạo bay (100m–2.000m), khung giờ ánh sáng mong muốn và các góc máy ưu tiên để phi công thực hiện.',
-        output: 'Tệp video 4K chống rung Gimbal 3 trục và bộ ảnh tĩnh góc cao chất lượng thương mại, sẵn sàng tải về qua liên kết Signed URL tốc độ cao.',
+        output: 'Tệp video 4K chống rung Gimbal 3 trục và bộ ảnh tĩnh góc cao chất lượng thương mại, sẵn sàng tải về trực tiếp qua liên kết bảo mật tốc độ cao.',
         sensors: ['Camera RGB 4K Gimbal 3 trục', 'Ống kính góc rộng & Tele quang học'],
         bestGsd: '1,5 cm/px (Ở cự ly gần)',
         altitudeRange: '30m – 120m AGL',

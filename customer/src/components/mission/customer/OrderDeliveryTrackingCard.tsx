@@ -1,5 +1,6 @@
 'use client';
 
+import {useSyncExternalStore} from 'react';
 import {
     Battery,
     CalendarClock,
@@ -13,7 +14,8 @@ import {
 } from 'lucide-react';
 import {OrderTrackingPathMap} from '@/components/mission/customer/OrderTrackingPathMap';
 import {formatTrackingLink} from '@/forms/project-form';
-import {useOrderRealtimeSync, useOrderTracking} from '@/hooks/useCustomerProjects';
+import {useOrderTracking} from '@/hooks/useCustomerProjects';
+import {getRealtimeStatus, subscribeRealtimeStatus} from '@/lib/realtime-ws';
 import {useI18n} from '@/providers/I18nContext';
 import type {Mission} from '@/types/mission.types';
 import type {OrderTrackingSnapshot} from '@/types/project.types';
@@ -38,12 +40,14 @@ export function isFlightFinishedAwaitingHandover(
     return Number(snapshot.progressPct || 0) >= 100 || snapshot.activeSimulation === false;
 }
 
+const getServerRealtimeStatus = () => 'disconnected' as const;
+
 export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
     const {t, formatNumber} = useI18n();
     const isFlying = mission.status === 'IN_FLIGHT' || mission.status === 'IN_PROGRESS';
     const shouldPollTracking = !['DRAFT', 'CANCELLED', 'REJECTED'].includes(mission.status);
     const trackingQuery = useOrderTracking(mission.id, isFlying, shouldPollTracking);
-    const {wsConnected} = useOrderRealtimeSync(mission.id);
+    const wsConnected = useSyncExternalStore(subscribeRealtimeStatus, getRealtimeStatus, getServerRealtimeStatus) === 'connected';
 
     const snapshot = trackingQuery.isSuccess ? trackingQuery.data : null;
     const activeIdx = resolveMilestoneIndex(mission, snapshot);
@@ -92,7 +96,6 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                         <h3 className="m-0 text-sm font-bold text-slate-900">
                             {t('marketplaceShop.trackingTitle')}
                         </h3>
-                        <p className="m-0 text-xs text-slate-500">{t('marketplaceShop.trackingSubtitle')}</p>
                     </div>
                     {awaitingHandover ? (
                         <span className="inline-flex items-center gap-1.5 rounded-badge bg-amber-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-800 ring-1 ring-amber-200">
@@ -138,7 +141,7 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                     <dl className={`m-0 grid gap-2 tabular-nums sm:gap-2.5 ${showEta ? 'grid-cols-3' : 'grid-cols-2'}`}>
                         {showEta && (
                             <div className="rounded-control border border-slate-200 bg-white p-2.5">
-                                <dt className="flex items-center gap-1 text-[11px] leading-tight text-slate-500 sm:text-xs">
+                                <dt className="flex items-center gap-1 text-[0.6875rem] leading-tight text-slate-500 sm:text-xs">
                                     <Clock3 size={13} className="shrink-0 text-primary" aria-hidden="true"/>
                                     <span className="line-clamp-2">{t('marketplaceShop.trackingEta')}</span>
                                 </dt>
@@ -148,7 +151,7 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                             </div>
                         )}
                         <div className="rounded-control border border-slate-200 bg-white p-2.5">
-                            <dt className="flex items-center gap-1 text-[11px] leading-tight text-slate-500 sm:text-xs">
+                            <dt className="flex items-center gap-1 text-[0.6875rem] leading-tight text-slate-500 sm:text-xs">
                                 <Battery size={13} className="shrink-0 text-slate-700" aria-hidden="true"/>
                                 <span className="line-clamp-2">{t('marketplaceShop.trackingBattery')}</span>
                             </dt>
@@ -157,7 +160,7 @@ export function OrderDeliveryTrackingCard({mission}: { mission: Mission }) {
                             </dd>
                         </div>
                         <div className="rounded-control border border-slate-200 bg-white p-2.5">
-                            <dt className="flex items-center gap-1 text-[11px] leading-tight text-slate-500 sm:text-xs">
+                            <dt className="flex items-center gap-1 text-[0.6875rem] leading-tight text-slate-500 sm:text-xs">
                                 <Radio size={13} className="shrink-0 text-slate-700" aria-hidden="true"/>
                                 <span className="line-clamp-2">{t('marketplaceShop.trackingLink')}</span>
                             </dt>

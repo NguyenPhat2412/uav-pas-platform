@@ -153,7 +153,7 @@ export function HomeWeatherWidget({detailsHref, className}: { detailsHref: strin
                         <WeatherIcon condition={condition} night={night} onDark={dark} size={64} className="drop-shadow-sm"/>
                         <div className="min-w-0">
                             <div className="flex items-baseline gap-2">
-                                <span className={cn('text-4xl font-extrabold leading-none tracking-tight', dark ? 'text-white' : 'text-slate-900')}>{degrees(data.temperatureC)}</span>
+                                <span className={cn('text-4xl font-semibold leading-none tracking-tight', dark ? 'text-white' : 'text-slate-900')}>{degrees(data.temperatureC)}</span>
                                 <span className={cn('text-sm font-semibold', dark ? 'text-white/80' : 'text-slate-700')}>{t(night && (condition === 'clear' || condition === 'partly') ? `weather.home.conditionsNight.${condition}` : `weather.home.conditions.${condition}`)}</span>
                             </div>
                             {verdict && (
@@ -188,9 +188,9 @@ export function HomeWeatherWidget({detailsHref, className}: { detailsHref: strin
                                             className={cn('flex w-full flex-col items-center gap-1.5 rounded-control border px-1 py-3 text-center shadow-xs transition-[border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)]',
                                                 tile ? cn(tile.background, tile.dark ? 'border-white/10' : 'border-white/60') : 'border-transparent bg-white/60',
                                                 activeSlot && 'ring-2 ring-primary')}>
-                                        <span className={cn('text-[11px] font-semibold', tile?.dark ? 'text-white/75' : 'text-slate-600')}>{hour(slotIso)}</span>
+                                        <span className={cn('text-[0.6875rem] font-semibold', tile?.dark ? 'text-white/75' : 'text-slate-600')}>{hour(slotIso)}</span>
                                         {a ? <WeatherIcon condition={conditionOf(a.weatherCode)} night={!isDaytime(a.evaluatedTime)} onDark={tile?.dark} size={26} animated={false}/>
-                                            : <span className="h-[26px] w-[26px] animate-pulse rounded-control bg-slate-200"/>}
+                                            : <span className="h-[1.625rem] w-[1.625rem] animate-pulse rounded-control bg-slate-200"/>}
                                         <span className={cn('text-sm font-bold', tile?.dark ? 'text-white' : 'text-slate-900')}>{degrees(a?.temperatureC)}</span>
                                         {a && <span className={cn('flex h-5 w-5 items-center justify-center rounded-badge border [&>svg]:h-3 [&>svg]:w-3', VERDICT[a.clearance].tone)}
                                                     title={t(`weather.home.verdict.${a.clearance}`)}>{VERDICT[a.clearance].icon}</span>}

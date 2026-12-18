@@ -1,12 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import type {RefObject} from 'react';
-import {Alert, Badge, Button, Spinner} from '@/components/ui';
+import {Badge, Button, Spinner} from '@/components/ui';
 import {ChatMessages} from '@/components/assistant/widget/ChatMessages';
 import {SuperheroLogo} from '@/components/assistant/widget/SuperheroLogo';
+import {openPublicSupportWidget} from '@/hooks/usePublicSupport';
 import {useI18n} from '@/providers/I18nContext';
 import type {AssistantPortal, ChatMessage} from '@/types/assistant.types';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 
 /** Suggested starter questions per portal; the backend's built-in platform guide answers them. */
@@ -55,6 +56,7 @@ export function AssistantWidgetMessageList({
 }: AssistantWidgetMessageListProps) {
     const {t} = useI18n();
     const faq = FAQ[portal];
+    const showAdminConfigHint = portal === 'ADMIN' && canManageSettings;
 
     return (
         <div
@@ -67,24 +69,40 @@ export function AssistantWidgetMessageList({
                     <Spinner size="sm" label={t('admin.assistant.loading')} className="text-xs text-slate-500"/>
                 </div>
             ) : !enabled ? (
-                <div className="m-auto max-w-[280px] space-y-3 py-6 text-center">
-                    <div className="flex justify-center">
-                        <SuperheroLogo size={56}/>
+                <div className="space-y-2.5 p-1">
+                    <div className="flex items-center gap-2.5 rounded-control border border-slate-200 bg-white px-3 py-2.5">
+                        <SuperheroLogo size={34}/>
+                        <div className="min-w-0 flex-1">
+                            <p className="m-0 text-xs font-bold text-slate-900">{t('admin.assistant.offTitle')}</p>
+                            <p className="m-0 mt-0.5 text-[0.6875rem] leading-snug text-slate-500">
+                                {t(showAdminConfigHint ? 'admin.assistant.offBody' : 'admin.assistant.offBodyUser')}
+                            </p>
+                        </div>
                     </div>
-                    <Alert variant="info" title={t('admin.assistant.offTitle')} className="p-3 text-left">
-                        <p className="m-0 text-xs text-slate-600">
-                            {t(canManageSettings ? 'admin.assistant.offBody' : 'admin.assistant.offBodyUser')}
-                        </p>
-                    </Alert>
-                    {canManageSettings && (
-                        <Link
-                            href="/admin/settings#assistant"
-                            onClick={onClose}
-                            className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary-hover"
-                        >
-                            {t('admin.assistant.openSettings')}
-                        </Link>
-                    )}
+                    <div className="flex justify-end">
+                        {showAdminConfigHint ? (
+                            <a
+                                href={resolvePortalHref('/admin/settings#assistant')}
+                                onClick={onClose}
+                                className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary-hover"
+                            >
+                                {t('admin.assistant.openSettings')}
+                            </a>
+                        ) : (
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="primary"
+                                onClick={() => {
+                                    onClose();
+                                    openPublicSupportWidget({});
+                                }}
+                                className="h-8 text-xs"
+                            >
+                                Hỗ trợ trực tuyến
+                            </Button>
+                        )}
+                    </div>
                 </div>
             ) : !messages.length ? (
                 <div className="text-center">
@@ -108,7 +126,7 @@ export function AssistantWidgetMessageList({
                                         size="sm"
                                         onClick={() => onAsk(question)}
                                         disabled={isSending}
-                                        className="h-auto w-full justify-start border-slate-200 bg-white px-2.5 py-1 text-left text-[12.5px] font-normal leading-5 text-slate-700 hover:border-primary hover:bg-uav-red-light hover:text-primary"
+                                        className="h-auto w-full justify-start border-slate-200 bg-white px-2.5 py-1 text-left text-[0.7812rem] font-normal leading-5 text-slate-700 hover:border-primary hover:bg-uav-red-light hover:text-primary"
                                     >
                                         {question}
                                     </Button>

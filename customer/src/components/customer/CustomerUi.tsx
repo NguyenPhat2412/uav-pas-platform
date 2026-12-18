@@ -17,6 +17,7 @@ import {cn} from '@/lib/utils';
 const variantMap = {
     primary: 'primary',
     secondary: 'outline',
+    ghost: 'ghost',
     danger: 'danger',
 } as const;
 
@@ -25,7 +26,7 @@ export function Button({
     className = '',
     ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
-    variant?: 'primary' | 'secondary' | 'danger';
+    variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
 }) {
     return (
         <UiButton
@@ -85,7 +86,7 @@ export function Panel({
         <Card className={cn('flex flex-col', className)}>
             {title && (
                 <CardHeader className="flex-row flex-wrap items-center justify-between space-y-0 gap-3 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
-                    <CardTitle className="text-[15px] font-semibold tracking-tight text-slate-800">
+                    <CardTitle className="text-[0.9375rem] font-semibold tracking-tight text-slate-800">
                         {keepVietnamesePhrases(title)}
                     </CardTitle>
                     {action}

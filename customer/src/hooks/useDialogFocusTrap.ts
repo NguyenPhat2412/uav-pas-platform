@@ -1,6 +1,6 @@
 'use client';
 
-import {type RefObject, useEffect} from 'react';
+import {type RefObject, useEffect, useRef} from 'react';
 
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -30,6 +30,11 @@ export function useDialogFocusTrap(
     open: boolean,
     onClose?: () => void,
 ) {
+    const onCloseRef = useRef(onClose);
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
+
     useEffect(() => {
         if (!open) return;
 
@@ -51,10 +56,10 @@ export function useDialogFocusTrap(
             if (!root) return;
 
             if (event.key === 'Escape') {
-                if (onClose) {
+                if (onCloseRef.current) {
                     event.preventDefault();
                     event.stopPropagation();
-                    onClose();
+                    onCloseRef.current();
                 }
                 return;
             }
@@ -94,5 +99,5 @@ export function useDialogFocusTrap(
                 }
             });
         };
-    }, [dialogRef, onClose, open]);
+    }, [dialogRef, open]);
 }

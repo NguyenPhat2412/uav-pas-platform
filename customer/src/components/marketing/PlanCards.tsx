@@ -104,42 +104,35 @@ export function PlanCards({detailed = false}: { detailed?: boolean }) {
                             </div>
                             <div>
                                 <h3 className="m-0 text-xl font-extrabold text-foreground">{plan.name}</h3>
-                                <p className="m-0 mt-1 text-xs font-semibold text-slate-500">{plan.subtitle}</p>
                             </div>
                             <div className={`border-y py-4 ${featured ? 'border-primary/20' : 'border-slate-100'}`}>
                                 <div className="flex flex-wrap items-baseline gap-2 tabular-nums">
                                     <p className={`m-0 text-3xl font-black tracking-tight ${featured ? 'text-primary' : 'text-foreground'}`}>
                                         {plan.monthlyVnd}
                                     </p>
-                                    <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                        {t('marketplaceShop.illustrative')}
-                                    </span>
                                 </div>
                                 <p className="m-0 mt-1 text-xs text-slate-500">{t('publicSite.pricing.monthlySuffix')}</p>
                                 <dl className="m-0 mt-3 grid grid-cols-2 gap-2 text-xs tabular-nums">
                                     <div className="rounded-control bg-slate-50 px-3 py-2">
-                                        <dt className="text-[11px] font-semibold text-slate-500">
+                                        <dt className="text-[0.6875rem] font-semibold text-slate-500">
                                             {t('publicSite.pricing.quotaLabel')}
                                         </dt>
                                         <dd className="m-0 font-extrabold text-foreground">{plan.quota}</dd>
                                     </div>
                                     <div className="rounded-control bg-slate-50 px-3 py-2">
-                                        <dt className="text-[11px] font-semibold text-slate-500">
+                                        <dt className="text-[0.6875rem] font-semibold text-slate-500">
                                             {t('publicSite.pricing.fleetLabel')}
                                         </dt>
                                         <dd className="m-0 font-extrabold text-uav-blue">{plan.fleet}</dd>
                                     </div>
                                     <div className="col-span-2 rounded-control bg-uav-red-light/50 px-3 py-2">
-                                        <dt className="text-[11px] font-semibold text-slate-600">
+                                        <dt className="text-[0.6875rem] font-semibold text-slate-600">
                                             {t('publicSite.homeRedesign.pricingFeeLabel')}
                                         </dt>
                                         <dd className="m-0 font-extrabold text-primary">{plan.feeRate}</dd>
                                     </div>
                                 </dl>
                             </div>
-                            {detailed && (
-                                <p className="m-0 text-xs leading-relaxed text-slate-600">{plan.targetAudience}</p>
-                            )}
                             <ul className="m-0 flex-1 list-none space-y-2 p-0 text-sm text-slate-700">
                                 {(detailed ? plan.highlights : plan.highlights.slice(0, 3)).map(item => (
                                     <li key={item} className="flex items-start gap-2">

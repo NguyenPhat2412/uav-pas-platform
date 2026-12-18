@@ -2,7 +2,7 @@
 
 import {useMemo, useState} from 'react';
 import Link from 'next/link';
-import {BookOpen, CircleCheck, RefreshCw, Search, X} from 'lucide-react';
+import {BookOpen, CircleCheck, Search, X} from 'lucide-react';
 import {Badge, Button, Input} from '@/components/ui';
 import {useTrainingCourses} from '@/hooks/useTraining';
 import {FilterSelect} from '@/components/shared/FilterSelect';
@@ -53,14 +53,13 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
                         {t('marketplaceShop.trainingAudienceHint', {audience: meta.audience})}
                     </p>
                 ) : (
-                    <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
                         <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{meta.title}</h1>
-                        <p className="text-sm text-muted">
-                            {meta.subtitle}
-                            {courses.length > 0 && (
-                                <> · <strong className="text-foreground">{t('marketplaceShop.trainingCompletedSummary', {completed, total: courses.length})}</strong></>
-                            )}
-                        </p>
+                        {courses.length > 0 && (
+                            <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-xs font-semibold text-foreground tabular-nums">
+                                {t('marketplaceShop.trainingCompletedSummary', {completed, total: courses.length})}
+                            </span>
+                        )}
                     </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +71,7 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
                             onChange={event => setSearch(event.target.value)}
                             placeholder={t('marketplaceShop.trainingSearch')}
                             aria-label={t('marketplaceShop.trainingSearch')}
-                            className="h-9 pr-8 pl-8 text-xs"
+                            className="h-9 border-0 bg-slate-900/[0.04] pr-8 pl-8 text-xs hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
                         {search && (
                             <Button
@@ -88,17 +87,6 @@ export function TrainingCourseCatalog({portal, courseHref, embedded = false, man
                         )}
                     </div>
                     <FilterSelect label={t('marketplaceShop.trainingTopic')} value={category} onChange={setCategory} options={categoryOptions} />
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => void query.refetch()}
-                        aria-label={t('marketplaceShop.trainingRefresh')}
-                        title={t('marketplaceShop.trainingRefresh')}
-                        className="h-9 w-9 px-0"
-                    >
-                        <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />
-                    </Button>
                 </div>
             </div>
 
@@ -183,11 +171,11 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
                 {course.coverUrl ? (
                     // Signed storage URLs change on every request, so next/image optimisation would not help.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={course.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+                    <img src={course.coverUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                 ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500">
                         <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
-                        <span className="px-4 text-center text-[11px] font-medium">{trainingCategoryLabel(portal, course.category)}</span>
+                        <span className="px-4 text-center text-[0.6875rem] font-medium">{trainingCategoryLabel(portal, course.category)}</span>
                     </div>
                 )}
                 {course.isMandatory && (
@@ -200,7 +188,7 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
                 <h2 className="line-clamp-2 text-sm leading-snug font-semibold text-foreground">{course.title}</h2>
                 {course.summary && <p className="line-clamp-1 text-xs text-muted">{course.summary}</p>}
                 {!empty && (
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[0.6875rem] text-muted-foreground">
                         {course.lessonCount} bài · {course.estimatedMinutes} phút
                         {(course.documentCount ?? 0) > 0 && ` · ${course.documentCount} tài liệu`}
                     </p>
@@ -218,7 +206,7 @@ function EmptyCourseNote({manage}: {manage: boolean}) {
     return (
         <div className="space-y-0.5">
             <Badge>Chưa có bài học</Badge>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[0.6875rem] text-muted-foreground">
                 {manage ? 'Thêm video, PDF hoặc tài liệu trong Đào tạo (mục Bài học của khóa).' : 'Nội dung sẽ sớm được cập nhật.'}
             </p>
         </div>
@@ -233,7 +221,7 @@ function CourseProgress({cta, percent}: {cta: CourseCallToAction; percent: numbe
                     <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-variant" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ">
                         <div className="h-full bg-slate-700" style={{width: `${percent}%`}} />
                     </div>
-                    <span className="text-[11px] font-medium text-muted">{percent}%</span>
+                    <span className="text-[0.6875rem] font-medium text-muted">{percent}%</span>
                 </div>
             )}
             {cta === 'done' ? (

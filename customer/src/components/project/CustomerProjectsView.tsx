@@ -10,10 +10,20 @@ import {ProjectSubscriptionsSection} from '@/components/project/ProjectSubscript
 import {ProjectUpsertDialog} from '@/components/project/ProjectUpsertDialog';
 import {ProjectZoneMapPreview} from '@/components/project/ProjectZoneMapPreview';
 import {IllustratedEmptyState} from '@/components/shared/IllustratedEmptyState';
-import {Alert, Button} from '@/components/ui';
+import {
+    Alert,
+    Button,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {extractActionableError} from '@/forms/marketplace-forms';
 import {useMissions} from '@/hooks/useCustomerMissions';
 import {useCustomerProjects, useProjectActions} from '@/hooks/useCustomerProjects';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {ApiError} from '@/lib/api';
 import {formatShortDate} from '@/lib/format';
 import {resolveEntityCoverImage} from '@/lib/marketplace/cover-resolver';
@@ -22,11 +32,7 @@ import {useI18n} from '@/providers/I18nContext';
 import type {CustomerProject} from '@/types/project.types';
 
 export default function CustomerProjectsPage() {
-    return (
-        <PageGuard>
-            <CustomerProjectsView/>
-        </PageGuard>
-    );
+    return <PageGuard><CustomerProjectsView/></PageGuard>;
 }
 
 function CustomerProjectsView() {
@@ -35,6 +41,7 @@ function CustomerProjectsView() {
     const paramProjectId = Number(searchParams.get('project') || '');
 
     const [search, setSearch] = useState('');
+    const debouncedSearch = useDebouncedValue(search, 250);
     const [page, setPage] = useState(0);
     const [selectedId, setSelectedId] = useState<number | null>(
         Number.isFinite(paramProjectId) && paramProjectId > 0 ? paramProjectId : null,
@@ -44,13 +51,14 @@ function CustomerProjectsView() {
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
 
-    const projectsQuery = useCustomerProjects(page, search, 20);
+    const projectsQuery = useCustomerProjects(page, debouncedSearch, 20);
     const actions = useProjectActions();
     const projects = projectsQuery.data?.content ?? [];
     const activeProject = projects.find(p => p.id === selectedId) ?? projects[0] ?? null;
 
     const projectOrdersQuery = useMissions('', 0, undefined, undefined, {
         projectId: activeProject?.id ?? null,
+        enabled: Boolean(activeProject?.id),
     });
     const projectOrders = activeProject ? projectOrdersQuery.data?.content ?? [] : [];
 
@@ -65,20 +73,14 @@ function CustomerProjectsView() {
         }
     };
 
-    const openCreate = () => {
-        setEditingProject(null);
-        setDialogOpen(true);
-    };
+    const openCreate = () => { setEditingProject(null); setDialogOpen(true); };
 
     return (
         <div className="flex flex-1 flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-slate-200 bg-card p-4">
-                <div className="min-w-0 space-y-0.5">
-                    <h1 className="m-0 truncate text-xl font-bold text-slate-900">{t('marketplaceShop.projectsTitle')}</h1>
-                    <p className="m-0 text-xs text-slate-500">{t('marketplaceShop.projectsSubtitle')}</p>
-                </div>
-                <Button type="button" leftIcon={<Plus size={16}/>} onClick={openCreate} className="min-h-11 whitespace-nowrap">
-                    {t('marketplaceShop.newProjectBtn')}
+                <h1 className="m-0 min-w-0 truncate text-xl font-bold text-slate-900">{t('marketplaceShop.projectsTitle')}</h1>
+                <Button type="button" aria-label={t('marketplaceShop.newProjectBtn')} title={t('marketplaceShop.newProjectBtn')} onClick={openCreate} className="h-10 w-10 p-0">
+                    <Plus size={17} aria-hidden="true"/>
                 </Button>
             </header>
 
@@ -102,7 +104,7 @@ function CustomerProjectsView() {
                         {t('common.retry')}
                     </Button>
                 </Alert>
-            ) : projects.length === 0 ? (
+            ) : projects.length === 0 && !search.trim() ? (
                 <div className="rounded-panel border border-slate-200 bg-card">
                     <IllustratedEmptyState
                         imageSrc="/images/process/step-02-gis-planning.webp"
@@ -132,9 +134,17 @@ function CustomerProjectsView() {
                                     setPage(0);
                                 }}
                                 placeholder={t('common.search')}
-                                className="h-10 w-full rounded-control border border-slate-200 bg-card pr-3 pl-9 text-xs text-slate-900 outline-none focus:border-primary"
+                                className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-xs text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                             />
                         </label>
+                        {projects.length === 0 ? (
+                            <div role="status" className="space-y-2 rounded-panel border border-slate-200 bg-card p-4 text-center">
+                                <p className="m-0 text-xs text-slate-600">{t('publicSite.catalog.emptyFiltered')}</p>
+                                <Button type="button" size="sm" variant="outline" onClick={() => { setSearch(''); setPage(0); }}>
+                                    {t('publicSite.catalog.resetFilters')}
+                                </Button>
+                            </div>
+                        ) : null}
                         <div className="grid gap-2">
                             {projects.map(proj => {
                                 const selected = activeProject?.id === proj.id;
@@ -152,28 +162,17 @@ function CustomerProjectsView() {
                                     >
                                         <span className="relative h-13 w-13 shrink-0 overflow-hidden rounded-control border border-slate-200 bg-slate-100">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img
-                                                src={thumbSrc}
-                                                alt={proj.name}
-                                                loading="lazy"
-                                                className="h-full w-full object-cover"
-                                            />
+                                            <img src={thumbSrc} alt={proj.name} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                                             {proj.areaGeoJson && (
-                                                <span
-                                                    title={t('missionMonitor.planTitle')}
-                                                    className="absolute right-1 bottom-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white shadow-xs"
-                                                >
+                                                <span title={t('missionMonitor.planTitle')} className="absolute right-1 bottom-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white shadow-xs">
                                                     <Radar size={9} aria-hidden="true"/>
                                                 </span>
                                             )}
                                         </span>
                                         <span className="flex min-w-0 flex-1 flex-col gap-1">
-                                            <strong className="line-clamp-2 text-sm font-semibold text-slate-900">
-                                                {proj.name}
-                                            </strong>
+                                            <strong className="line-clamp-2 text-sm font-semibold text-slate-900">{proj.name}</strong>
                                             <span className="inline-flex items-center gap-1 truncate whitespace-nowrap text-xs text-slate-500">
-                                                <MapPin size={12} aria-hidden="true"/>
-                                                {proj.province}
+                                                <MapPin size={12} aria-hidden="true"/>{proj.province}
                                             </span>
                                         </span>
                                     </button>
@@ -201,12 +200,12 @@ function CustomerProjectsView() {
                                             </p>
                                         )}
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <Button type="button" variant="outline" size="sm" leftIcon={<Pencil size={13}/>} className="whitespace-nowrap" onClick={() => { setEditingProject(activeProject); setDialogOpen(true); }}>
-                                            {t('marketplaceShop.editProjectBtn')}
+                                    <div className="flex items-center gap-1.5">
+                                        <Button type="button" variant="ghost" size="sm" aria-label={t('marketplaceShop.editProjectBtn')} title={t('marketplaceShop.editProjectBtn')} className="h-9 w-9 border-0 p-0 text-slate-500 hover:bg-slate-900/[0.05] hover:text-foreground" onClick={() => { setEditingProject(activeProject); setDialogOpen(true); }}>
+                                            <Pencil size={14} aria-hidden="true"/>
                                         </Button>
-                                        <Button type="button" variant="danger" size="sm" leftIcon={<Trash2 size={13}/>} className="whitespace-nowrap" onClick={() => setConfirmDeleteId(activeProject.id)}>
-                                            {t('marketplaceShop.deleteProjectBtn')}
+                                        <Button type="button" variant="danger" size="sm" aria-label={t('marketplaceShop.deleteProjectBtn')} title={t('marketplaceShop.deleteProjectBtn')} className="h-9 w-9 p-0" onClick={() => setConfirmDeleteId(activeProject.id)}>
+                                            <Trash2 size={14} aria-hidden="true"/>
                                         </Button>
                                     </div>
                                 </div>
@@ -238,20 +237,34 @@ function CustomerProjectsView() {
                                 ) : projectOrders.length === 0 ? (
                                     <p className="m-0 py-3 text-center text-xs text-slate-500">{t('marketplaceShop.emptyProjectOrders')}</p>
                                 ) : (
-                                    <div className="divide-y divide-slate-100">
-                                        {projectOrders.map(mission => (
-                                            <Link key={mission.id} href={`/customer/missions/${toMissionSlug(mission)}`} className="flex items-center justify-between gap-3 py-2.5 transition-colors hover:bg-slate-50">
-                                                <div className="min-w-0">
-                                                    <strong className="block truncate text-xs font-bold text-primary tabular-nums">{mission.code}</strong>
-                                                    <span className="block truncate text-sm font-medium text-slate-900">{mission.title}</span>
-                                                </div>
-                                                <div className="flex shrink-0 items-center gap-2">
-                                                    <span className="hidden whitespace-nowrap text-xs text-slate-500 tabular-nums sm:inline">{formatShortDate(mission.startTime, formatDate)}</span>
-                                                    <Status value={mission.status}/>
-                                                </div>
-                                            </Link>
-                                        ))}
-                                    </div>
+                                    <SystemTable
+                                        label={t('marketplaceShop.projectOrdersTitle')}
+                                        maxHeightClass="max-h-[21.25rem]"
+                                        minWidthClass="min-w-[32.5rem]"
+                                    >
+                                        <SystemTableHead>
+                                            <tr>
+                                                <SystemTableTh>{t('missions.code')}</SystemTableTh>
+                                                <SystemTableTh>{t('missions.titleColumn')}</SystemTableTh>
+                                                <SystemTableTh>{t('missionDetail.plannedStart')}</SystemTableTh>
+                                                <SystemTableTh align="right">{t('common.status')}</SystemTableTh>
+                                            </tr>
+                                        </SystemTableHead>
+                                        <SystemTableBody>
+                                            {projectOrders.map(mission => (
+                                                <SystemTableRow key={mission.id}>
+                                                    <SystemTableTd className="whitespace-nowrap font-mono font-bold text-primary tabular-nums">
+                                                        <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="hover:underline">{mission.code}</Link>
+                                                    </SystemTableTd>
+                                                    <SystemTableTd className="max-w-[16.25rem]">
+                                                        <Link href={`/customer/missions/${toMissionSlug(mission)}`} className="block truncate font-semibold text-slate-900 hover:text-primary" title={mission.title}>{mission.title}</Link>
+                                                    </SystemTableTd>
+                                                    <SystemTableTd className="whitespace-nowrap text-slate-500 tabular-nums">{formatShortDate(mission.startTime, formatDate)}</SystemTableTd>
+                                                    <SystemTableTd align="right" className="whitespace-nowrap"><Status value={mission.status}/></SystemTableTd>
+                                                </SystemTableRow>
+                                            ))}
+                                        </SystemTableBody>
+                                    </SystemTable>
                                 )}
                             </section>
                         </div>

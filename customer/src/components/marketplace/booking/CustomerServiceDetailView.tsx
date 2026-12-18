@@ -3,17 +3,23 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {CheckCircle2, ChevronLeft, ChevronRight, Clock3, Layers, MapPin, Navigation, ShieldCheck, Star} from 'lucide-react';
+import {ChevronLeft, ChevronRight, ShieldCheck, Star} from 'lucide-react';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {localizeOfficialListingTitle, resolveListingPhoto} from '@/components/marketplace/catalog/MarketplaceListingCard';
 import {ServiceCategoryIcon} from '@/components/marketplace/shop/ServiceCategoryIcon';
 import {ProjectSubscriptionWizardDialog} from '@/components/marketplace/booking/ProjectSubscriptionWizardDialog';
+import {ServiceDetailSpecsSection} from '@/components/marketplace/booking/ServiceDetailSpecsSection';
+import {ServiceDetailStickyBar, ServicePlanLockBanner, ServiceTierCrownBadge} from '@/components/marketplace/booking/ServicePlanLockBanner';
 import {Alert, Button} from '@/components/ui';
 import {formatVndCompact, listingTypeLabel, pricingUnitLabel} from '@/forms/marketplace-forms';
 import {resolveListingBadge, sanitizeMarketplaceText} from '@/forms/project-form';
+import {useMyQuota} from '@/hooks/useCustomerBilling';
 import {usePublicListingDetail} from '@/hooks/useMarketplace';
 import {iconNameForMissionType} from '@/lib/marketplace/service-categories';
+import {useAuth} from '@/providers/AuthContext';
+import {cdnAsset} from '@/lib/cdn';
 import {useI18n} from '@/providers/I18nContext';
+import {hasPlanAccess, requiredPlanForListing} from '@/utils/plan-entitlement';
 
 export default function CustomerServiceDetailPage({slug}: { slug: string }) {
     return <PageGuard><CustomerServiceDetailView slug={slug}/></PageGuard>;
@@ -21,6 +27,8 @@ export default function CustomerServiceDetailPage({slug}: { slug: string }) {
 
 function CustomerServiceDetailView({slug}: { slug: string }) {
     const {t, locale} = useI18n();
+    const {user} = useAuth();
+    const quotaQuery = useMyQuota();
     const searchParams = useSearchParams();
     const initialSubscribe = searchParams.get('subscribe') === '1';
     const initialUnitsParam = Number(searchParams.get('units') || '');
@@ -73,21 +81,21 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
     const cleanTitle = localizeOfficialListingTitle(listing.title, locale);
     const cover = resolveListingPhoto(listing, true);
     const slides = cover
-        ? [
-              cover,
-              {src: '/images/hero-slides/uav-hero-2.webp', alt: cleanTitle},
-              {src: '/images/process/step-05-data-handover.webp', alt: cleanTitle},
-          ]
+        ? [cover, {src: cdnAsset('/images/hero-slides/uav-hero-2.webp'), alt: cleanTitle}, {src: cdnAsset('/images/process/step-05-data-handover.webp'), alt: cleanTitle}]
         : [];
     const activeSlide = slides.length > 0 ? (slides[slideIdx % slides.length] ?? null) : null;
     const badge = resolveListingBadge(listing);
     const unitLabel = pricingUnitLabel(listing.pricingModel);
-
-    const deliverableBullets = (
-        listing.deliverablesSummary
-            ? sanitizeMarketplaceText(listing.deliverablesSummary).split(/[,;•\n]+/).map(s => s.trim()).filter(Boolean)
-            : []
+    const requiredPlan = requiredPlanForListing(listing);
+    const isPlanLocked = Boolean(
+        requiredPlan && !quotaQuery.isPending && !hasPlanAccess({
+            currentPlanCode: quotaQuery.data?.planCode, requiredPlan, role: user?.role, allowSarAi: quotaQuery.data?.allowSarAi,
+        }),
     );
+
+    const deliverableBullets = listing.deliverablesSummary
+        ? sanitizeMarketplaceText(listing.deliverablesSummary).split(/[,;•\n]+/).map(s => s.trim()).filter(Boolean)
+        : [];
     const checklist = deliverableBullets.length > 0
         ? deliverableBullets
         : [
@@ -107,9 +115,12 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                     >
                         {t('marketplaceShop.backToShop')}
                     </Link>
-                    <span className="rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-700">
-                        {listingTypeLabel(listing.listingType)}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                        {requiredPlan && <ServiceTierCrownBadge requiredPlan={requiredPlan}/>}
+                        <span className="rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-700">
+                            {listingTypeLabel(listing.listingType)}
+                        </span>
+                    </div>
                 </div>
 
                 {/* Slideable Hero Photo Gallery or Brand-Consistent Category Icon Fallback */}
@@ -124,13 +135,15 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                     }}
                     className="overflow-hidden rounded-panel border border-slate-200 bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                    <div className="relative aspect-[16/9] max-h-[360px] w-full overflow-hidden bg-uav-red-light">
+                    <div className="relative aspect-[16/9] max-h-[22.5rem] w-full overflow-hidden bg-uav-red-light">
                         {!imgFailed && activeSlide?.src ? (
                             <>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={activeSlide.src}
                                     alt={activeSlide.alt}
+                                    loading="eager"
+                                    decoding="async"
                                     onError={() => setImgFailed(true)}
                                     className="h-full w-full object-cover"
                                 />
@@ -179,61 +192,58 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                         {listing.summary && (
                             <p className="m-0 text-sm leading-relaxed text-slate-600">{sanitizeMarketplaceText(listing.summary)}</p>
                         )}
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 tabular-nums">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-2xl font-bold text-primary">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 tabular-nums">
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                <span className="text-2xl font-semibold text-primary">
                                     {formatVndCompact(listing.basePriceVnd)}
                                 </span>
-                                <span className="text-xs font-medium text-slate-500">/ {unitLabel}</span>
-                                <span className="rounded-badge bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                    {t('marketplaceShop.illustrative')}
+                                <span className="text-xs font-medium text-muted">/ {unitLabel}</span>
+                                {Number(listing.securityDepositVnd) > 0 && (
+                                    <span className="rounded-badge bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-700">
+                                        Tiền cọc: {formatVndCompact(listing.securityDepositVnd)}
+                                    </span>
+                                )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {badge.verified && (
+                                    <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                                        <ShieldCheck size={13} className="text-primary" aria-hidden="true"/>
+                                        UAV PAS · {t('publicSite.catalog.verifiedPartner')}
+                                    </span>
+                                )}
+                                <span className="inline-flex items-center gap-1 rounded-badge bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-800">
+                                    <Star size={13} className="fill-primary text-primary" aria-hidden="true"/>
+                                    {reviews.length > 0
+                                        ? `${badge.ratingAvg.toFixed(1)} (${reviews.length})`
+                                        : badge.reviewCount > 0
+                                            ? t('marketplaceShop.providerRatingBadge', {rating: badge.ratingAvg.toFixed(1), count: badge.reviewCount})
+                                            : t('publicSite.catalog.newListing')}
                                 </span>
                             </div>
-                            <span className="inline-flex items-center gap-1 rounded-badge bg-amber-50 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-amber-700">
-                                <Star size={13} className="fill-amber-400 text-amber-500" aria-hidden="true"/>
-                                {reviews.length > 0
-                                    ? `${badge.ratingAvg.toFixed(1)} (${reviews.length})`
-                                    : badge.reviewCount > 0
-                                        ? t('marketplaceShop.providerRatingBadge', {rating: badge.ratingAvg.toFixed(1), count: badge.reviewCount})
-                                        : t('publicSite.catalog.newListing')}
-                            </span>
                         </div>
+
+                        {/* Clear 4-Step Payment & Escrow Protection Strip */}
+                        <ol className="m-0 grid list-none grid-cols-2 gap-2 rounded-control bg-slate-900/[0.03] p-3 sm:grid-cols-4">
+                            {[
+                                'Đặt dịch vụ cho dự án',
+                                'Thanh toán ký quỹ VietQR',
+                                'Bay & bàn giao dữ liệu',
+                                'Nghiệm thu & giải ngân',
+                            ].map((stepText, i) => (
+                                <li key={stepText} className="flex min-w-0 items-center gap-2 text-xs font-medium text-foreground">
+                                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[0.6875rem] font-semibold text-slate-700 shadow-2xs tabular-nums">
+                                        {i + 1}
+                                    </span>
+                                    <span className="line-clamp-2 leading-tight">{stepText}</span>
+                                </li>
+                            ))}
+                        </ol>
                     </div>
                 </section>
 
-                <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                    {[
-                        {icon: MapPin, label: t('marketplaceShop.specProvince'), value: listing.province},
-                        {icon: Navigation, label: t('marketplaceShop.specRadius'), value: `${listing.serviceRadiusKm} km`},
-                        {icon: Clock3, label: t('marketplaceShop.specTurnaround'), value: listing.deliverySlaHours != null ? `${listing.deliverySlaHours}h` : '—'},
-                        {icon: Layers, label: t('marketplaceShop.specMinUnits'), value: `${listing.minBookingUnits || 1} ${unitLabel}`},
-                    ].map(({icon: SpecIcon, label, value}) => (
-                        <div key={label} className="flex items-center gap-2.5 rounded-panel border border-slate-200 bg-card p-3">
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-uav-red-light text-primary">
-                                <SpecIcon size={17} aria-hidden="true"/>
-                            </span>
-                            <div className="min-w-0 tabular-nums">
-                                <span className="block text-xs leading-tight text-slate-500">{label}</span>
-                                <strong className="mt-0.5 block line-clamp-2 text-sm leading-tight font-semibold text-slate-900">{value}</strong>
-                            </div>
-                        </div>
-                    ))}
-                </section>
+                {isPlanLocked && requiredPlan && <ServicePlanLockBanner requiredPlan={requiredPlan}/>}
 
-                {/* "What You Get" Checklist */}
-                <section className="rounded-panel border border-slate-200 bg-card p-4 sm:p-5">
-                    <h2 className="m-0 text-base font-semibold text-slate-900">
-                        {t('marketplaceShop.deliverablesHeading')}
-                    </h2>
-                    <ul className="m-0 mt-3 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2">
-                        {checklist.map(line => (
-                            <li key={line} className="flex items-start gap-2 text-sm text-slate-700">
-                                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
-                                <span>{line}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+                <ServiceDetailSpecsSection listing={listing} unitLabel={unitLabel} checklist={checklist}/>
 
                 {/* Reviews */}
                 <section className="rounded-panel border border-slate-200 bg-card p-4 sm:p-5">
@@ -263,29 +273,16 @@ function CustomerServiceDetailView({slug}: { slug: string }) {
                 </section>
             </div>
 
-            {/* Pinned Bottom CTA Bar (extra right padding clears the floating support launcher) */}
-            <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 py-3 pr-20 pl-4 backdrop-blur-xs sm:pr-24 lg:left-[220px]">
-                <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-                    <div className="min-w-0 tabular-nums">
-                        <span className="block text-[11px] leading-tight text-slate-500 sm:text-xs">
-                            {t('marketplaceShop.stickyPriceLabel')}
-                        </span>
-                        <strong className="mt-0.5 block text-sm leading-tight font-bold text-primary sm:text-base">
-                            {formatVndCompact(listing.basePriceVnd)} / {unitLabel}
-                        </strong>
-                    </div>
-                    <Button
-                        type="button"
-                        onClick={() => setWizardOpen(true)}
-                        className="min-h-11 shrink-0 px-6 text-sm font-bold whitespace-nowrap"
-                    >
-                        {t('marketplaceShop.subscribeForProject')}
-                    </Button>
-                </div>
-            </div>
+            <ServiceDetailStickyBar
+                priceLabel={formatVndCompact(listing.basePriceVnd)}
+                unitLabel={unitLabel}
+                requiredPlan={requiredPlan}
+                isPlanLocked={isPlanLocked}
+                onSubscribe={() => setWizardOpen(true)}
+            />
 
             <ProjectSubscriptionWizardDialog
-                open={wizardOpen}
+                open={wizardOpen && !isPlanLocked}
                 listing={listing}
                 initialUnits={Number.isFinite(initialUnitsParam) && initialUnitsParam > 0 ? initialUnitsParam : undefined}
                 preselectedProjectId={Number.isFinite(preselectedProjectParam) && preselectedProjectParam > 0 ? preselectedProjectParam : null}

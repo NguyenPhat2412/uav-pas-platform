@@ -1,33 +1,19 @@
 'use client';
 
 import React, {useEffect, useRef, useState} from 'react';
-import {Clock, Radar} from 'lucide-react';
+import {useSearchParams} from 'next/navigation';
+import {Clock, Crown, Radar} from 'lucide-react';
 import {UavIcon} from '@/components/shared/UavIcon';
-import {
-    Alert,
-    Badge,
-    Button,
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-    PageSkeleton,
-    Spinner,
-} from '@/components/ui';
+import {Alert, Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, PageSkeleton} from '@/components/ui';
 import {BankTransferDialog} from '@/components/billing/BankTransferDialog';
 import {CustomerBillingInvoicesCard} from '@/components/billing/CustomerBillingInvoicesCard';
-import {ServicePlanCards} from '@/components/billing/ServicePlanCard';
+import {CustomerWalletBalanceStrip} from '@/components/billing/CustomerWalletBalanceStrip';
+import {InvoiceDetailDialog} from '@/components/billing/InvoiceDetailDialog';
+import {PlanCatalogDialog} from '@/components/billing/PlanCatalogDialog';
 import {PageGuard} from '@/components/customer/CustomerLayout';
 import {
-    useBankTransferStatus,
-    useBilling,
-    useCustomerBillingRealtime,
-    useDownloadInvoiceReceipt,
-    useRefreshCustomerBilling,
-    useSendInvoiceEmail,
-    useSubscribePlan,
+    useBankTransferStatus, useBilling, useCustomerBillingRealtime, useDownloadInvoiceReceipt,
+    useRefreshCustomerBilling, useSendInvoiceEmail, useSubscribePlan,
 } from '@/hooks/useCustomerBilling';
 import {displayLabel, planName} from '@/lib/presentation';
 import {confirmDialog} from '@/providers/ConfirmContext';
@@ -35,18 +21,23 @@ import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import type {Invoice} from '@/types/customer';
 
-// Plan changes create a plan invoice; paying it (VietQR / NAPAS 247) applies the plan to the quota.
-
 export default function CustomerBillingPage() {
-    const {quota: quotaQuery, invoices: invoicesQuery, plans: plansQuery} = useBilling();
+    const searchParams = useSearchParams();
+    const requestedPlan = searchParams?.get('plan')?.trim().toUpperCase() || null;
+    const [invoicePage, setInvoicePage] = useState(0);
+    const [plansOpen, setPlansOpen] = useState(Boolean(requestedPlan));
+    const [viewingInvoice, setViewingInvoice] = useState<Invoice | null>(null);
+    const {quota: quotaQuery, invoices: invoicesQuery, plans: plansQuery} = useBilling(invoicePage);
     const billingRealtime = useCustomerBillingRealtime();
     const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
     const lastNotifiedPaidRef = useRef<string | null>(null);
     const refreshBilling = useRefreshCustomerBilling();
     const transfer = useBankTransferStatus();
     const {t, formatDate: formatLocalDate, formatCurrency} = useI18n();
+
     const subscribe = useSubscribePlan({
-        onSuccess: (invoice) => {
+        onSuccess: invoice => {
+            setPlansOpen(false);
             if (!invoice) {
                 toast.success(t('plans.appliedFree'));
             } else {
@@ -54,14 +45,14 @@ export default function CustomerBillingPage() {
                 setPayingInvoice(invoice);
             }
         },
-        onError: (error) => toast.error(error instanceof Error ? error.message : t('plans.subscribeFailed')),
+        onError: error => toast.error(error instanceof Error ? error.message : t('plans.subscribeFailed')),
     });
     const downloadReceipt = useDownloadInvoiceReceipt({
-        onError: (error) => toast.error(error instanceof Error ? error.message : t('billingPage.downloadPdfError')),
+        onError: error => toast.error(error instanceof Error ? error.message : t('billingPage.downloadPdfError')),
     });
     const sendInvoiceEmail = useSendInvoiceEmail({
-        onSuccess: (res) => toast.success(t('billingPage.sendEmailSuccess', {invoiceCode: res.invoiceCode, recipientEmail: res.recipientEmail})),
-        onError: (error) => toast.error(error instanceof Error ? error.message : t('billingPage.sendEmailError')),
+        onSuccess: res => toast.success(t('billingPage.sendEmailSuccess', {invoiceCode: res.invoiceCode, recipientEmail: res.recipientEmail})),
+        onError: error => toast.error(error instanceof Error ? error.message : t('billingPage.sendEmailError')),
     });
 
     useEffect(() => {
@@ -79,11 +70,10 @@ export default function CustomerBillingPage() {
     const quota = quotaQuery.data;
     const invoices = invoicesQuery.data?.content ?? [];
     const plansList = Array.isArray(plansQuery.data) ? plansQuery.data : [];
-    const currentPlan = plansList.find((p) => p.code === quota?.planCode);
+    const currentPlan = plansList.find(p => p.code === quota?.planCode);
     const queryError = quotaQuery.error ?? invoicesQuery.error;
     const isLoading = quotaQuery.isLoading || invoicesQuery.isLoading;
     const transferConfigured = transfer.isPending ? true : Boolean(transfer.data?.enabled);
-
     const usagePercent = quota
         ? Math.min(100, Math.round((quota.flightHoursUsed / Math.max(quota.flightHoursLimit, 0.01)) * 100))
         : 0;
@@ -94,11 +84,7 @@ export default function CustomerBillingPage() {
                 {isLoading && <PageSkeleton label={t('billingPage.loading')} rows={4}/>}
 
                 {queryError && !isLoading && (
-                    <Alert
-                        variant="error"
-                        title={t('billingPage.loadError')}
-                        className="rounded-none border-x-0 border-t-0"
-                    >
+                    <Alert variant="error" title={t('billingPage.loadError')} className="rounded-none border-x-0 border-t-0">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <span>{queryError instanceof Error ? queryError.message : t('billingPage.unknownError')}</span>
                             <Button type="button" size="sm" variant="outline" onClick={() => void refreshBilling()} className="whitespace-nowrap">
@@ -110,78 +96,80 @@ export default function CustomerBillingPage() {
 
                 {quota && (
                     <div data-testid="my-quota" className="grid grid-cols-1 gap-px border-b border-slate-200 bg-slate-200 lg:grid-cols-3">
-                        <Card className="relative flex min-h-[200px] flex-col justify-between rounded-none border-0 border-t-2 border-t-primary bg-white text-slate-900">
-                            <div className="pointer-events-none absolute -right-2.5 -top-2.5 text-primary opacity-[0.07]">
-                                <UavIcon size={140} aria-hidden="true" />
+                        <Card className="relative flex flex-col justify-between rounded-none border-0 border-t-2 border-t-primary bg-white text-slate-900">
+                            <div className="pointer-events-none absolute -right-2 -top-2 text-primary opacity-[0.06]">
+                                <UavIcon size={108} aria-hidden="true"/>
                             </div>
-                            <CardHeader className="space-y-0 border-b-0 p-5 pb-0">
-                                <div className="mb-3 flex items-center justify-between">
+                            <CardHeader className="space-y-0 border-b-0 p-4 pb-0">
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
                                     <Badge variant="primary" className="rounded-none border-rose-200 bg-uav-red-light normal-case tracking-normal">
                                         {t('billingPage.currentPlan')}
                                     </Badge>
-                                    <span className="text-[11px] text-slate-500">
+                                    <span className="text-[0.6875rem] text-slate-500">
                                         {t('billingPage.cycleEnds', {date: formatDate(quota.cycleEnd)})}
                                     </span>
                                 </div>
-                                <CardTitle className="mt-1 mb-1.5 text-xl font-extrabold leading-snug text-slate-900">
+                                <CardTitle className="mt-0.5 mb-0 text-lg font-semibold leading-snug text-slate-900">
                                     {planName(quota.planName)}
                                 </CardTitle>
-                                <CardDescription className="m-0 text-xs leading-relaxed text-slate-500">
-                                    {t('billingPage.planDescription')}
-                                </CardDescription>
                             </CardHeader>
-
-                            <CardFooter className="mx-5 mt-4 border-t border-slate-200 px-0 pt-3 pb-5 text-xs text-slate-500">
+                            <CardFooter className="mx-4 mt-3 border-t border-slate-200 px-0 pt-2.5 pb-3.5 text-xs text-slate-500">
                                 <span>{t('billingPage.concurrentMissions')}</span>
-                                <strong className="text-sm tabular-nums text-slate-900">
+                                <strong className="text-xs tabular-nums text-slate-900">
                                     {quota.concurrentUavsUsed} / {quota.concurrentUavsLimit} UAV
                                 </strong>
                             </CardFooter>
                         </Card>
 
-                        <Card className="flex min-h-[200px] flex-col justify-between rounded-none border-0 border-t-2 border-t-uav-blue bg-white">
-                            <CardContent className="p-5 pb-0">
-                                <div className="mb-2 flex items-center justify-between">
-                                    <span className="text-[11px] font-bold text-slate-500">{t('billingPage.hoursUsed')}</span>
+                        <Card className="flex flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-900 bg-white">
+                            <CardContent className="p-4 pb-0">
+                                <div className="mb-1.5 flex items-center justify-between">
+                                    <span className="text-[0.6875rem] font-bold text-slate-500">{t('billingPage.hoursUsed')}</span>
                                     <span className="text-xs font-bold tabular-nums text-primary">
                                         {t('billingPage.percentUsed', {percent: usagePercent})}
                                     </span>
                                 </div>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-[32px] font-extrabold tabular-nums text-slate-900">{quota.flightHoursUsed}h</span>
-                                    <span className="text-[13px] font-semibold text-slate-500">
+                                    <span className="text-2xl font-semibold tabular-nums text-slate-900">{quota.flightHoursUsed}h</span>
+                                    <span className="text-xs font-semibold text-slate-500">
                                         {t('billingPage.hoursTotal', {limit: quota.flightHoursLimit})}
                                     </span>
                                 </div>
-                                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                                     <div
                                         className={`h-full rounded-full transition-[width] duration-300 ${usagePercent > 80 ? 'bg-primary' : 'bg-slate-800'}`}
                                         style={{width: `${usagePercent}%`}}
                                     />
                                 </div>
                             </CardContent>
-                            <CardFooter className="border-t-0 px-5 pt-3 pb-5">
-                                <p className="m-0 text-xs leading-relaxed text-slate-500">
+                            <CardFooter className="border-t-0 px-4 pt-2 pb-3.5">
+                                <p className="m-0 text-xs text-slate-500">
                                     {t('billingPage.remaining', {hours: quota.flightHoursRemaining})}
                                 </p>
                             </CardFooter>
                         </Card>
 
-                        <Card className="flex min-h-[200px] flex-col justify-between rounded-none border-0 border-t-2 border-t-amber-500 bg-white">
-                            <CardContent className="p-5 pb-0">
-                                <span className="mb-3 block text-[11px] font-bold text-slate-500">{t('billingPage.features')}</span>
-                                <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-xs">
+                        <Card className="flex flex-col justify-between rounded-none border-0 border-t-2 border-t-slate-300 bg-white">
+                            <CardContent className="p-4 pb-0">
+                                <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-xs">
                                     <li className="flex items-center justify-between">
                                         <span className="flex items-center gap-1.5 text-slate-700">
-                                            <Radar size={15} aria-hidden="true" /> {t('billingPage.sarAi')}
+                                            <Radar size={14} aria-hidden="true"/> {t('billingPage.sarAi')}
                                         </span>
-                                        <Badge variant="secondary" className="border border-blue-200 bg-uav-blue-light px-2.5 py-1 text-uav-blue normal-case tracking-normal">
+                                        <Badge
+                                            variant="secondary"
+                                            className={
+                                                currentPlan?.allowSarAi
+                                                    ? 'border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[0.6875rem] text-primary normal-case tracking-normal'
+                                                    : 'border border-slate-200 bg-slate-100 px-2 py-0.5 text-[0.6875rem] text-slate-600 normal-case tracking-normal'
+                                            }
+                                        >
                                             {currentPlan ? t(currentPlan.allowSarAi ? 'billingPage.yes' : 'billingPage.no') : '—'}
                                         </Badge>
                                     </li>
                                     <li className="flex items-center justify-between">
                                         <span className="flex items-center gap-1.5 text-slate-700">
-                                            <UavIcon size={15} aria-hidden="true" /> {t('billingPage.concurrentLimit')}
+                                            <UavIcon size={14} aria-hidden="true"/> {t('billingPage.concurrentLimit')}
                                         </span>
                                         <strong className="font-bold text-slate-900">
                                             {currentPlan?.maxConcurrentUavs ?? quota.concurrentUavsLimit} UAV
@@ -189,7 +177,7 @@ export default function CustomerBillingPage() {
                                     </li>
                                     <li className="flex items-center justify-between">
                                         <span className="flex items-center gap-1.5 text-slate-700">
-                                            <Clock size={15} aria-hidden="true" /> {t('billingPage.billingCycle')}
+                                            <Clock size={14} aria-hidden="true"/> {t('billingPage.billingCycle')}
                                         </span>
                                         <strong className="font-bold text-slate-900">
                                             {currentPlan ? displayLabel(currentPlan.billingCycle) : '—'}
@@ -197,59 +185,32 @@ export default function CustomerBillingPage() {
                                     </li>
                                 </ul>
                             </CardContent>
-                            <CardFooter className="border-t-0 px-5 pt-3 pb-5">
-                                <a href="#available-plans-title" className="text-xs font-bold text-primary hover:underline">
+                            <CardFooter className="border-t-0 px-4 pt-2.5 pb-3.5">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="primary"
+                                    leftIcon={<Crown size={14} aria-hidden="true"/>}
+                                    onClick={() => setPlansOpen(true)}
+                                    className="w-full"
+                                >
                                     {t('plans.changePlan')}
-                                </a>
+                                </Button>
                             </CardFooter>
                         </Card>
                     </div>
                 )}
 
-                <Card aria-labelledby="available-plans-title" className="rounded-none border-0 border-b border-slate-200 bg-white">
-                    <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5">
-                        <CardTitle id="available-plans-title" className="m-0 flex items-center gap-2 text-sm font-bold text-slate-800">
-                            <UavIcon size={18} aria-hidden="true" className="text-primary" />
-                            {t('billingPage.plans')}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                        {plansQuery.isLoading ? (
-                            <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-3">
-                                <Spinner size="sm" label={t('billingPage.loadingPlans')} className="sr-only" />
-                                {[0, 1, 2].map((i) => (
-                                    <div key={i} className="h-52 animate-pulse rounded-panel border border-slate-200 bg-slate-100" />
-                                ))}
-                            </div>
-                        ) : plansQuery.isError ? (
-                            <Alert variant="error" className="rounded-none border-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span>{t('billingPage.plansError')}</span>
-                                    <Button type="button" variant="ghost" size="sm" onClick={() => void plansQuery.refetch()} className="h-7 px-2 text-xs">
-                                        {t('common.retry')}
-                                    </Button>
-                                </div>
-                            </Alert>
-                        ) : (
-                            <ServicePlanCards
-                                plans={plansList}
-                                currentPlanCode={quota?.planCode}
-                                pendingCode={subscribe.isPending ? subscribe.variables : null}
-                                onSelect={(plan) => {
-                                    void confirmDialog({
-                                        description: t('plans.subscribeConfirm', {name: planName(plan.name), price: formatCurrency(plan.price)}),
-                                        variant: 'primary',
-                                    }).then((confirmed) => {
-                                        if (confirmed) subscribe.mutate(plan.code);
-                                    });
-                                }}
-                            />
-                        )}
-                        {plansQuery.isSuccess && plansList.length === 0 && (
-                            <p className="m-0 p-5 text-[13px] text-slate-500">{t('billingPage.noPlans')}</p>
-                        )}
-                    </CardContent>
-                </Card>
+                {!quota && !isLoading && (
+                    <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-5 py-3.5">
+                        <span className="text-sm font-bold text-slate-800">{t('billingPage.plans')}</span>
+                        <Button type="button" size="sm" variant="primary" leftIcon={<Crown size={14} aria-hidden="true"/>} onClick={() => setPlansOpen(true)}>
+                            {t('plans.changePlan')}
+                        </Button>
+                    </div>
+                )}
+
+                <CustomerWalletBalanceStrip/>
 
                 <CustomerBillingInvoicesCard
                     testId="my-invoices"
@@ -262,9 +223,57 @@ export default function CustomerBillingPage() {
                     awaitingTransferHint={t('payment.awaitingTransferHint')}
                     downloadingInvoiceId={downloadReceipt.isPending ? downloadReceipt.variables?.id ?? null : null}
                     sendingEmailInvoiceId={sendInvoiceEmail.isPending ? sendInvoiceEmail.variables ?? null : null}
+                    onSelectInvoice={setViewingInvoice}
                     onPay={setPayingInvoice}
                     onDownloadReceipt={(id, code) => downloadReceipt.mutate({id, code})}
-                    onSendEmail={(id) => sendInvoiceEmail.mutate(id)}
+                    onSendEmail={id => sendInvoiceEmail.mutate(id)}
+                />
+
+                {(invoicesQuery.data?.totalPages ?? 0) > 1 && (
+                    <div className="flex items-center justify-between border-t border-border bg-card px-4 py-2.5 text-xs text-slate-600">
+                        <span className="tabular-nums">
+                            {invoicePage + 1} / {invoicesQuery.data?.totalPages}
+                        </span>
+                        <div className="flex items-center gap-2">
+                            <Button type="button" size="sm" variant="outline" disabled={invoicePage <= 0} onClick={() => setInvoicePage(p => Math.max(0, p - 1))}>
+                                ←
+                            </Button>
+                            <Button type="button" size="sm" variant="outline" disabled={invoicePage + 1 >= (invoicesQuery.data?.totalPages ?? 1)} onClick={() => setInvoicePage(p => p + 1)}>
+                                →
+                            </Button>
+                        </div>
+                    </div>
+                )}
+
+                <PlanCatalogDialog
+                    open={plansOpen}
+                    onClose={() => setPlansOpen(false)}
+                    plans={plansList}
+                    isLoading={plansQuery.isLoading}
+                    isError={plansQuery.isError}
+                    onRetry={() => void plansQuery.refetch()}
+                    currentPlanCode={quota?.planCode}
+                    highlightedPlanCode={requestedPlan}
+                    pendingCode={subscribe.isPending ? subscribe.variables : null}
+                    onSelectPlan={plan => {
+                        void confirmDialog({
+                            description: t('plans.subscribeConfirm', {name: planName(plan.name), price: formatCurrency(plan.price)}),
+                            variant: 'primary',
+                        }).then(confirmed => {
+                            if (confirmed) subscribe.mutate(plan.code);
+                        });
+                    }}
+                />
+
+                <InvoiceDetailDialog
+                    invoice={viewingInvoice}
+                    onClose={() => setViewingInvoice(null)}
+                    transferEnabled={Boolean(transfer.data?.enabled)}
+                    downloading={Boolean(viewingInvoice && downloadReceipt.isPending && downloadReceipt.variables?.id === viewingInvoice.id)}
+                    sendingEmail={Boolean(viewingInvoice && sendInvoiceEmail.isPending && sendInvoiceEmail.variables === viewingInvoice.id)}
+                    onPay={setPayingInvoice}
+                    onDownloadReceipt={(id, code) => downloadReceipt.mutate({id, code})}
+                    onSendEmail={id => sendInvoiceEmail.mutate(id)}
                 />
 
                 {payingInvoice && (

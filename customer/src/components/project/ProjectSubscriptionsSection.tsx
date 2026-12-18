@@ -3,7 +3,17 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {CalendarClock, Pause, Play, Plus, Trash2} from 'lucide-react';
-import {Alert, Button, StatusBadge} from '@/components/ui';
+import {
+    Alert,
+    Button,
+    StatusBadge,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
 import {extractActionableError, formatVndCompact} from '@/forms/marketplace-forms';
 import {PROJECT_SCHEDULE_TYPES} from '@/forms/project-form';
 import {useProjectActions, useProjectSubscriptions} from '@/hooks/useCustomerProjects';
@@ -16,6 +26,7 @@ export function ProjectSubscriptionsSection({projectId}: { projectId: number }) 
     const subsQuery = useProjectSubscriptions(projectId, 0, 20);
     const actions = useProjectActions();
     const [reschedulingId, setReschedulingId] = useState<number | null>(null);
+    const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
     const [nextSchedule, setNextSchedule] = useState<ProjectScheduleType>('WEEKLY');
     const [nextDate, setNextDate] = useState<string>('');
     const [actionError, setActionError] = useState<string | null>(null);
@@ -40,6 +51,7 @@ export function ProjectSubscriptionsSection({projectId}: { projectId: number }) 
         try {
             await fn();
             setReschedulingId(null);
+            setConfirmCancelId(null);
         } catch (err) {
             setActionError(
                 err instanceof ApiError && err.status === 404
@@ -49,6 +61,9 @@ export function ProjectSubscriptionsSection({projectId}: { projectId: number }) 
         }
     };
 
+    const reschedulingSub = items.find(s => s.id === reschedulingId) ?? null;
+    const cancellingSub = items.find(s => s.id === confirmCancelId) ?? null;
+
     return (
         <section className="space-y-3 rounded-panel border border-slate-200 bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -57,24 +72,19 @@ export function ProjectSubscriptionsSection({projectId}: { projectId: number }) 
                 </h3>
                 <Link
                     href={`/customer/services?projectId=${projectId}`}
-                    className="inline-flex min-h-9 items-center gap-1 rounded-control bg-primary px-3 text-xs font-bold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
+                    aria-label={t('marketplaceShop.addServiceToProject')}
+                    title={t('marketplaceShop.addServiceToProject')}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-control bg-primary text-primary-foreground transition-colors hover:bg-primary-hover"
                 >
-                    <Plus size={14} aria-hidden="true"/>
-                    <span>{t('marketplaceShop.addServiceToProject')}</span>
+                    <Plus size={16} aria-hidden="true"/>
                 </Link>
             </div>
 
-            {actionError && (
-                <Alert variant="error" role="alert" className="text-xs">
-                    {actionError}
-                </Alert>
-            )}
+            {actionError && <Alert variant="error" role="alert" className="text-xs">{actionError}</Alert>}
 
             {subsQuery.isLoading ? (
-                <div role="status" aria-busy="true" className="space-y-2.5">
-                    {[0, 1].map(idx => (
-                        <div key={idx} className="h-20 animate-pulse rounded-panel bg-slate-100"/>
-                    ))}
+                <div role="status" aria-busy="true" className="space-y-2">
+                    {[0, 1].map(idx => <div key={idx} className="h-12 animate-pulse rounded-control bg-slate-100"/>)}
                 </div>
             ) : subsQuery.isError ? (
                 <Alert variant="error" role="alert" className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -88,139 +98,158 @@ export function ProjectSubscriptionsSection({projectId}: { projectId: number }) 
                     </Button>
                 </Alert>
             ) : items.length === 0 ? (
-                <p className="m-0 py-4 text-center text-xs text-slate-500">
-                    {t('marketplaceShop.emptySubscriptions')}
-                </p>
+                <p className="m-0 py-4 text-center text-xs text-slate-500">{t('marketplaceShop.emptySubscriptions')}</p>
             ) : (
-                <div className="grid gap-2.5">
-                    {items.map(sub => {
-                        const isRescheduling = reschedulingId === sub.id;
-                        return (
-                            <article key={sub.id} className="space-y-2.5 rounded-panel border border-slate-200 bg-slate-50/60 p-3.5">
-                                <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <div className="min-w-0 space-y-1">
-                                        <strong className="block line-clamp-2 text-sm font-semibold text-slate-900">
-                                            {sub.listingTitle || `#${sub.listingId}`}
-                                        </strong>
-                                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
-                                            <span className="rounded-badge bg-white px-2 py-0.5 font-semibold whitespace-nowrap text-slate-700 ring-1 ring-slate-200">
+                <div className="space-y-2.5">
+                    <SystemTable
+                        label={t('marketplaceShop.subscriptionsTitle')}
+                        maxHeightClass="max-h-[21.25rem]"
+                        minWidthClass="min-w-[35rem]"
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh>{t('missionCreate.service')}</SystemTableTh>
+                                <SystemTableTh>{t('marketplaceShop.scheduleType')}</SystemTableTh>
+                                <SystemTableTh>{t('marketplaceShop.startDate')}</SystemTableTh>
+                                <SystemTableTh align="right">{t('billingPage.amount')}</SystemTableTh>
+                                <SystemTableTh>{t('common.status')}</SystemTableTh>
+                                <SystemTableTh align="right">{t('billingPage.actions')}</SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {items.map(sub => {
+                                const isRescheduling = reschedulingId === sub.id;
+                                const toggleLabel = sub.status === 'ACTIVE' ? t('marketplaceShop.pauseAction') : t('marketplaceShop.resumeAction');
+                                return (
+                                    <SystemTableRow key={sub.id}>
+                                        <SystemTableTd className="max-w-[13.75rem] font-semibold text-slate-900">
+                                            <span className="block truncate" title={sub.listingTitle || `#${sub.listingId}`}>
+                                                {sub.listingTitle || `#${sub.listingId}`}
+                                            </span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap">
+                                            <span className="rounded-badge bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
                                                 {scheduleLabel(sub.scheduleType)}
                                             </span>
-                                            <span className="whitespace-nowrap">
-                                                {sub.startDate ? formatDate(sub.startDate, {dateStyle: 'short'}) : '—'}
-                                            </span>
-                                            {sub.estimatedTotalVnd != null && (
-                                                <span className="font-bold whitespace-nowrap text-primary">
-                                                    {formatVndCompact(sub.estimatedTotalVnd)} · {t('marketplaceShop.illustrative')}
-                                                </span>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap text-slate-600 tabular-nums">
+                                            {sub.startDate ? formatDate(sub.startDate, {dateStyle: 'short'}) : '—'}
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="whitespace-nowrap font-bold text-primary tabular-nums">
+                                            {sub.estimatedTotalVnd != null ? formatVndCompact(sub.estimatedTotalVnd) : '—'}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap">
+                                            <StatusBadge status={sub.status} label={statusLabel(sub.status)}/>
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="whitespace-nowrap">
+                                            {sub.status !== 'ENDED' && (
+                                                <div className="inline-flex items-center justify-end gap-1">
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        disabled={busy}
+                                                        aria-label={toggleLabel}
+                                                        title={toggleLabel}
+                                                        className="h-8 w-8 p-0"
+                                                        onClick={() => void runAction(() => actions.updateSubscription.mutateAsync({projectId, subId: sub.id, payload: {status: sub.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}}))}
+                                                    >
+                                                        {sub.status === 'ACTIVE' ? <Pause size={13} aria-hidden="true"/> : <Play size={13} aria-hidden="true"/>}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        disabled={busy}
+                                                        aria-label={t('marketplaceShop.rescheduleAction')}
+                                                        title={t('marketplaceShop.rescheduleAction')}
+                                                        className="h-8 w-8 p-0"
+                                                        onClick={() => {
+                                                            setConfirmCancelId(null);
+                                                            setReschedulingId(isRescheduling ? null : sub.id);
+                                                            setNextSchedule(sub.scheduleType);
+                                                            setNextDate(sub.startDate?.slice(0, 10) || '');
+                                                        }}
+                                                    >
+                                                        <CalendarClock size={13} aria-hidden="true"/>
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="danger"
+                                                        size="sm"
+                                                        disabled={busy}
+                                                        aria-label={t('marketplaceShop.cancelSubAction')}
+                                                        title={t('marketplaceShop.cancelSubAction')}
+                                                        className="h-8 w-8 p-0"
+                                                        onClick={() => {
+                                                            setReschedulingId(null);
+                                                            setConfirmCancelId(confirmCancelId === sub.id ? null : sub.id);
+                                                        }}
+                                                    >
+                                                        <Trash2 size={13} aria-hidden="true"/>
+                                                    </Button>
+                                                </div>
                                             )}
-                                        </div>
-                                    </div>
-                                    <StatusBadge status={sub.status} label={statusLabel(sub.status)}/>
-                                </div>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                );
+                            })}
+                        </SystemTableBody>
+                    </SystemTable>
 
-                                {sub.status !== 'ENDED' && (
-                                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            disabled={busy}
-                                            onClick={() =>
-                                                void runAction(() =>
-                                                    actions.updateSubscription.mutateAsync({
-                                                        projectId,
-                                                        subId: sub.id,
-                                                        payload: {status: sub.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'},
-                                                    }),
-                                                )
-                                            }
-                                            leftIcon={sub.status === 'ACTIVE' ? <Pause size={13}/> : <Play size={13}/>}
-                                            className="whitespace-nowrap"
-                                        >
-                                            {sub.status === 'ACTIVE'
-                                                ? t('marketplaceShop.pauseAction')
-                                                : t('marketplaceShop.resumeAction')}
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            disabled={busy}
-                                            onClick={() => {
-                                                setReschedulingId(isRescheduling ? null : sub.id);
-                                                setNextSchedule(sub.scheduleType);
-                                                setNextDate(sub.startDate?.slice(0, 10) || '');
-                                            }}
-                                            leftIcon={<CalendarClock size={13}/>}
-                                            className="whitespace-nowrap"
-                                        >
-                                            {t('marketplaceShop.rescheduleAction')}
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="danger"
-                                            size="sm"
-                                            disabled={busy}
-                                            onClick={() =>
-                                                void runAction(() =>
-                                                    actions.cancelSubscription.mutateAsync({projectId, subId: sub.id}),
-                                                )
-                                            }
-                                            leftIcon={<Trash2 size={13}/>}
-                                            className="whitespace-nowrap"
-                                        >
-                                            {t('marketplaceShop.cancelSubAction')}
-                                        </Button>
-                                    </div>
-                                )}
+                    {reschedulingSub && (
+                        <div className="flex flex-wrap items-center gap-2 rounded-control border border-slate-200 bg-slate-50 p-2.5 text-xs">
+                            <strong className="truncate text-slate-800">{reschedulingSub.listingTitle || `#${reschedulingSub.listingId}`}</strong>
+                            <select
+                                value={nextSchedule}
+                                aria-label={t('marketplaceShop.scheduleType')}
+                                onChange={e => setNextSchedule(e.target.value as ProjectScheduleType)}
+                                className="h-8 rounded-control border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800"
+                            >
+                                {PROJECT_SCHEDULE_TYPES.map(k => (
+                                    <option key={k} value={k}>{scheduleLabel(k)}</option>
+                                ))}
+                            </select>
+                            <input
+                                type="date"
+                                value={nextDate}
+                                aria-label={t('marketplaceShop.startDate')}
+                                onChange={e => setNextDate(e.target.value)}
+                                className="h-8 rounded-control border border-slate-300 bg-white px-2 text-xs text-slate-800 tabular-nums"
+                            />
+                            <Button
+                                type="button"
+                                size="sm"
+                                disabled={busy}
+                                onClick={() => void runAction(() => actions.updateSubscription.mutateAsync({projectId, subId: reschedulingSub.id, payload: {scheduleType: nextSchedule, ...(nextDate ? {startDate: nextDate} : {})}}))}
+                            >
+                                {t('common.save')}
+                            </Button>
+                            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setReschedulingId(null)}>
+                                {t('common.cancel')}
+                            </Button>
+                        </div>
+                    )}
 
-                                {isRescheduling && (
-                                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-2.5">
-                                        <select
-                                            value={nextSchedule}
-                                            aria-label={t('marketplaceShop.scheduleType')}
-                                            onChange={e => setNextSchedule(e.target.value as ProjectScheduleType)}
-                                            className="h-9 rounded-control border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-800"
-                                        >
-                                            {PROJECT_SCHEDULE_TYPES.map(k => (
-                                                <option key={k} value={k}>
-                                                    {scheduleLabel(k)}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <input
-                                            type="date"
-                                            value={nextDate}
-                                            aria-label={t('marketplaceShop.startDate')}
-                                            onChange={e => setNextDate(e.target.value)}
-                                            className="h-9 rounded-control border border-slate-300 bg-white px-2.5 text-xs text-slate-800 tabular-nums"
-                                        />
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            disabled={busy}
-                                            onClick={() =>
-                                                void runAction(() =>
-                                                    actions.updateSubscription.mutateAsync({
-                                                        projectId,
-                                                        subId: sub.id,
-                                                        payload: {
-                                                            scheduleType: nextSchedule,
-                                                            ...(nextDate ? {startDate: nextDate} : {}),
-                                                        },
-                                                    }),
-                                                )
-                                            }
-                                            className="whitespace-nowrap"
-                                        >
-                                            {t('common.save')}
-                                        </Button>
-                                    </div>
-                                )}
-                            </article>
-                        );
-                    })}
+                    {cancellingSub && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-rose-200 bg-rose-50 p-2.5 text-xs text-danger" role="alert">
+                            <span>{t('marketplaceShop.cancelSubAction')}: <strong>{cancellingSub.listingTitle || `#${cancellingSub.listingId}`}</strong>?</span>
+                            <div className="flex items-center gap-1.5">
+                                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setConfirmCancelId(null)}>
+                                    {t('common.cancel')}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="danger"
+                                    size="sm"
+                                    disabled={busy}
+                                    onClick={() => void runAction(() => actions.cancelSubscription.mutateAsync({projectId, subId: cancellingSub.id}))}
+                                >
+                                    {t('marketplaceShop.cancelSubAction')}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
         </section>

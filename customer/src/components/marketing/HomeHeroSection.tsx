@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {ArrowRight, CheckCircle2, Lock, Search, ShieldCheck} from 'lucide-react';
 import {customerUrl} from '@/content/marketing/origins';
+import {cdnAsset} from '@/lib/cdn';
 import {trackAbEvent, useAbExperiment} from '@/lib/experiments/ab-experiments';
 import {useI18n} from '@/providers/I18nContext';
 
@@ -37,26 +38,22 @@ export function HomeHeroSection() {
 
     return (
         <section className="border-b border-slate-200 bg-white py-8 sm:py-12">
-            <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-7 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+            <div className="mx-auto grid w-full max-w-[80rem] grid-cols-1 items-center gap-7 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
                 <div className="space-y-4 lg:col-span-7">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-uav-red-light px-3 py-1 text-xs font-bold text-primary">
                         <ShieldCheck size={14} aria-hidden="true"/>
                         {t('publicSite.homeRedesign.heroEyebrow')}
                     </span>
 
-                    <h1 className="m-0 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[40px] lg:leading-[1.14]">
+                    <h1 className="m-0 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.5rem] lg:leading-[1.14]">
                         {t('publicSite.homeRedesign.heroTitle')}
                     </h1>
-
-                    <p className="m-0 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                        {t('publicSite.homeRedesign.heroSubtitle')}
-                    </p>
 
                     <form
                         onSubmit={onSearch}
                         role="search"
                         aria-label={t('publicSite.homeRedesign.searchAria')}
-                        className="flex flex-col gap-2 rounded-panel border border-slate-200 bg-slate-50/80 p-1.5 sm:flex-row sm:items-center"
+                        className="flex flex-col gap-2 rounded-panel bg-slate-900/[0.04] p-1.5 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15 sm:flex-row sm:items-center"
                     >
                         <label className="relative flex-1">
                             <span className="sr-only">{t('common.search')}</span>
@@ -70,12 +67,12 @@ export function HomeHeroSection() {
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
                                 placeholder={t('publicSite.homeRedesign.searchPlaceholder')}
-                                className="h-11 w-full rounded-control border border-transparent bg-white pr-3 pl-10 text-sm text-slate-900 outline-none focus:border-primary"
+                                className="h-10 w-full rounded-control border-0 bg-transparent pr-3 pl-10 text-sm text-foreground placeholder:text-slate-400 outline-none"
                             />
                         </label>
                         <button
                             type="submit"
-                            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-primary px-5 text-xs font-bold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-hover"
+                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-primary px-5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-[0_1px_2px_rgba(171,37,35,0.2)] transition-colors hover:bg-primary-hover"
                         >
                             <Search size={14} aria-hidden="true"/>
                             <span>{t('common.search')}</span>
@@ -103,7 +100,7 @@ export function HomeHeroSection() {
                     {heroTrustVariant === 'treatment' && (
                         <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 p-0 text-xs font-medium text-slate-600">
                             <li className="inline-flex items-center gap-1.5">
-                                <Lock size={13} className="shrink-0 text-slate-800" aria-hidden="true"/>
+                                <Lock size={13} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span>{t('marketplaceShop.heroTrustEscrow')}</span>
                             </li>
                             <li className="inline-flex items-center gap-1.5">
@@ -111,7 +108,7 @@ export function HomeHeroSection() {
                                 <span>{t('marketplaceShop.heroTrustKyc')}</span>
                             </li>
                             <li className="inline-flex items-center gap-1.5">
-                                <ShieldCheck size={13} className="shrink-0 text-slate-800" aria-hidden="true"/>
+                                <ShieldCheck size={13} className="shrink-0 text-primary" aria-hidden="true"/>
                                 <span>{t('marketplaceShop.heroTrustWorkflow')}</span>
                             </li>
                         </ul>
@@ -121,7 +118,7 @@ export function HomeHeroSection() {
                 <div className="lg:col-span-5">
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200 bg-uav-red-light shadow-sm">
                         <Image
-                            src={HERO_SLIDES[slideIdx]}
+                            src={cdnAsset(HERO_SLIDES[slideIdx])}
                             alt={t('publicSite.homeRedesign.heroImageAlt')}
                             fill
                             priority

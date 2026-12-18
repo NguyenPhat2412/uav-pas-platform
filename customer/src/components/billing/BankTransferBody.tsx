@@ -2,8 +2,18 @@
 
 import React, {useEffect, useState} from 'react';
 import QRCode from 'qrcode';
-import {CheckCircle2, Copy, Download, MessageCircleMore, Printer, RefreshCw} from 'lucide-react';
-import {Alert, Badge, Button, Card, CardContent} from '@/components/ui';
+import {CheckCircle2, ChevronDown, Copy, Download, MessageCircleMore, Printer, RefreshCw} from 'lucide-react';
+import {
+    Alert,
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    SystemTable,
+    SystemTableBody,
+    SystemTableRow,
+    SystemTableTd,
+} from '@/components/ui';
 import {useDownloadInvoiceReceipt} from '@/hooks/useCustomerBilling';
 import {openPublicSupportWidget} from '@/hooks/usePublicSupport';
 import {formatShortDate} from '@/lib/format';
@@ -64,12 +74,12 @@ export function BankTransferBody({
     const paid = data.status !== 'PENDING';
 
     return (
-        <div className="grid gap-0 md:grid-cols-[300px_minmax(0,1fr)]">
-            <div className="flex flex-col items-center gap-3 border-b border-border bg-slate-50 p-6 md:border-b-0 md:border-r">
+        <div className="grid gap-0 md:grid-cols-[16.25rem_minmax(0,1fr)]">
+            <div className="flex flex-col items-center justify-center gap-2.5 border-b border-border bg-slate-50 px-5 py-4 md:border-b-0 md:border-r">
                 {paid ? (
                     <Card className="w-full border-slate-900 bg-slate-900 text-white shadow-sm">
-                        <CardContent className="flex flex-col items-center gap-2.5 px-4 py-6 text-center">
-                            <CheckCircle2 size={36} className="text-sky-400" aria-hidden="true" />
+                        <CardContent className="flex flex-col items-center gap-2 px-4 py-5 text-center">
+                            <CheckCircle2 size={32} className="text-sky-400" aria-hidden="true" />
                             <Badge variant="outline" className="border-white/25 bg-white/10 text-white">
                                 {t('billingPage.status.PAID')}
                             </Badge>
@@ -78,59 +88,68 @@ export function BankTransferBody({
                     </Card>
                 ) : qr ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={qr} alt={t('payment.qrAlt', {code: data.invoiceCode})} width={240} height={240} className="h-60 w-60 bg-white p-2" />
+                    <img
+                        src={qr}
+                        alt={t('payment.qrAlt', {code: data.invoiceCode})}
+                        width={192}
+                        height={192}
+                        loading="eager"
+                        decoding="async"
+                        className="h-48 w-48 rounded-card border border-slate-200 bg-white p-2 shadow-xs"
+                    />
                 ) : (
-                    <span className="h-60 w-60 animate-pulse bg-slate-200" aria-hidden="true" />
+                    <span className="h-48 w-48 animate-pulse rounded-card bg-slate-200" aria-hidden="true" />
                 )}
-                {!paid && <p className="m-0 text-center text-xs text-slate-500">{t('payment.scanHint')}</p>}
-                <strong className="text-2xl font-extrabold tabular-nums text-primary">{formatCurrency(data.total)}</strong>
+                <strong className="text-xl font-semibold tabular-nums text-primary">{formatCurrency(data.total)}</strong>
+                {!paid && <p className="m-0 max-w-full truncate whitespace-nowrap text-center text-[0.6875rem] leading-snug text-slate-500">{t('payment.scanHint')}</p>}
+                <p className="m-0 text-center text-[0.6875rem] text-slate-500">{t('payment.dates', {issued: date(data.issuedAt), due: date(data.dueDate)})}</p>
             </div>
 
-            <div className="space-y-5 p-6">
+            <div className="flex flex-col justify-between gap-3 px-5 py-4">
                 {paid ? (
                     <div
                         role="status"
                         aria-live="polite"
-                        className="flex items-center gap-2.5 border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs font-semibold text-slate-800"
+                        className="flex items-center gap-2 rounded-control border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs font-semibold text-slate-800"
                     >
-                        <CheckCircle2 size={16} className="shrink-0 text-uav-blue" aria-hidden="true" />
+                        <CheckCircle2 size={15} className="shrink-0 text-uav-blue" aria-hidden="true" />
                         <span>{t('payment.settledRealtimeBanner')}</span>
                     </div>
                 ) : (
                     <div
-                        className="flex flex-wrap items-center justify-between gap-2.5 border border-border bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700"
+                        className="flex items-center justify-between gap-2 rounded-control border border-border bg-slate-50 px-3 py-2 text-xs text-slate-700"
                         role="status"
                         aria-live="polite"
                     >
-                        <span className="inline-flex items-center gap-2 font-medium">
+                        <span className="inline-flex min-w-0 items-center gap-2 font-medium">
                             {wsConnected ? (
-                                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                                     <span className="absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 animate-ping motion-reduce:animate-none" />
-                                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-uav-blue" />
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-uav-blue" />
                                 </span>
                             ) : (
-                                <RefreshCw size={14} className="shrink-0 animate-spin text-uav-blue" aria-hidden="true" />
+                                <RefreshCw size={13} className="shrink-0 animate-spin text-uav-blue" aria-hidden="true" />
                             )}
-                            <span>{wsConnected ? t('payment.realtimeListening') : t('payment.pollingLive')}</span>
+                            <span className="truncate">{wsConnected ? t('payment.realtimeListening') : t('payment.pollingLive')}</span>
                         </span>
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
                             isLoading={isChecking}
-                            loadingText={t('payment.checking')}
-                            leftIcon={<RefreshCw size={12} aria-hidden="true" />}
                             onClick={() => void onCheckNow()}
-                            className="h-7 bg-white px-2.5 text-xs"
+                            aria-label={t('payment.checkNow')}
+                            title={t('payment.checkNow')}
+                            className="h-7 w-7 shrink-0 border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-900/[0.06] hover:text-foreground"
                         >
-                            {t('payment.checkNow')}
+                            <RefreshCw size={13} aria-hidden="true" />
                         </Button>
                     </div>
                 )}
 
                 <Card className="rounded-control">
                     <CardContent className="p-0">
-                        <dl className="m-0 divide-y divide-slate-100 text-[13px]">
+                        <dl className="m-0 divide-y divide-slate-100 text-[0.8125rem]">
                             <Row label={t('payment.bank')} value={data.bankName || data.bankBin} />
                             <Row label={t('payment.accountName')} value={data.accountName} />
                             <Row
@@ -156,84 +175,102 @@ export function BankTransferBody({
                     </CardContent>
                 </Card>
 
-                {!paid && <Alert variant="warning" className="py-2.5 text-xs">{t('payment.contentWarning')}</Alert>}
+                {!paid && <Alert variant="warning" className="py-1.5 text-xs">{t('payment.contentWarning')}</Alert>}
 
-                <section aria-labelledby="invoice-breakdown">
-                    <h3 id="invoice-breakdown" className="mt-0 mb-2 text-xs font-bold text-slate-500">{t('payment.breakdown')}</h3>
-                    <table className="w-full border-collapse text-[13px]">
-                        <tbody>
-                        <tr className="border-b border-slate-100"><td className="py-1.5 text-slate-600">{t('payment.invoice')}</td>
-                            <td className="py-1.5 text-right font-mono font-semibold">{data.invoiceCode}</td></tr>
-                        <tr className="border-b border-slate-100"><td className="py-1.5 text-slate-600">{t('payment.item')}</td>
-                            <td className="py-1.5 text-right">{data.itemName ?? '—'}</td></tr>
-                        {data.flightHours != null && <tr className="border-b border-slate-100"><td className="py-1.5 text-slate-600">{t('payment.flightHours')}</td>
-                            <td className="py-1.5 text-right tabular-nums">{t('payment.hours', {count: Math.round(data.flightHours * 10) / 10})}</td></tr>}
-                        <tr className="border-b border-slate-100"><td className="py-1.5 text-slate-600">{t('payment.serviceFee')}</td>
-                            <td className="py-1.5 text-right tabular-nums">{formatCurrency(data.subtotal)}</td></tr>
-                        <tr className="border-b border-slate-100"><td className="py-1.5 text-slate-600">{t('payment.vat', {rate: vatPct})}</td>
-                            <td className="py-1.5 text-right tabular-nums">{formatCurrency(data.vat)}</td></tr>
-                        <tr><td className="py-2 font-bold text-slate-900">{t('payment.total')}</td>
-                            <td className="py-2 text-right text-base font-extrabold tabular-nums text-primary">{formatCurrency(data.total)}</td></tr>
-                        </tbody>
-                    </table>
-                    <p className="mt-2 mb-0 text-xs text-slate-500">{t('payment.dates', {issued: date(data.issuedAt), due: date(data.dueDate)})}</p>
-                </section>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                    <p className="m-0 min-w-[220px] flex-1 text-xs leading-relaxed text-slate-500">{t('payment.confirmation')}</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {!paid && (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                leftIcon={<MessageCircleMore size={15} aria-hidden="true" />}
-                                onClick={handleContactAdmin}
-                            >
-                                {t('payment.contactAdminReconcile')}
-                            </Button>
-                        )}
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            isLoading={downloadReceipt.isPending}
-                            leftIcon={<Download size={15} aria-hidden="true" />}
-                            onClick={() => downloadReceipt.mutate({id: data.invoiceId, code: data.invoiceCode})}
-                            className="border border-primary/30 bg-uav-red-light text-primary hover:bg-rose-100"
+                <details className="group rounded-control border border-border bg-slate-50/70">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
+                        <span className="truncate">
+                            {t('payment.breakdown')}
+                            {data.itemName ? ` · ${data.itemName}` : ''}
+                            {data.flightHours != null ? ` (${t('payment.hours', {count: Math.round(data.flightHours * 10) / 10})})` : ''}
+                        </span>
+                        <ChevronDown size={14} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <div className="border-t border-border bg-card">
+                        <SystemTable
+                            label={t('payment.breakdown')}
+                            maxHeightClass=""
+                            className="rounded-none border-0"
                         >
-                            {t('payment.downloadPdf')}
-                        </Button>
+                            <SystemTableBody>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 text-slate-500">{t('payment.invoice')}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 font-mono font-semibold text-slate-900">{data.invoiceCode}</SystemTableTd>
+                                </SystemTableRow>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 text-slate-500">{t('payment.serviceFee')}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 tabular-nums text-slate-900">{formatCurrency(data.subtotal)}</SystemTableTd>
+                                </SystemTableRow>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 text-slate-500">{t('payment.vat', {rate: vatPct})}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 tabular-nums text-slate-900">{formatCurrency(data.vat)}</SystemTableTd>
+                                </SystemTableRow>
+                                <SystemTableRow>
+                                    <SystemTableTd className="py-1.5 font-bold text-slate-900">{t('payment.total')}</SystemTableTd>
+                                    <SystemTableTd align="right" className="py-1.5 font-semibold tabular-nums text-primary">{formatCurrency(data.total)}</SystemTableTd>
+                                </SystemTableRow>
+                            </SystemTableBody>
+                        </SystemTable>
+                    </div>
+                </details>
+
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
+                    {!paid && (
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            leftIcon={<Printer size={15} aria-hidden="true" />}
-                            onClick={() =>
-                                printInvoice(
-                                    data,
-                                    {
-                                        title: t('payment.printTitle'),
-                                        bank: t('payment.bank'),
-                                        accountName: t('payment.accountName'),
-                                        accountNumber: t('payment.accountNumber'),
-                                        content: t('payment.content'),
-                                        item: t('payment.item'),
-                                        serviceFee: t('payment.serviceFee'),
-                                        vat: t('payment.vat', {rate: vatPct}),
-                                        total: t('payment.total'),
-                                        issued: t('payment.issuedOn'),
-                                        due: t('payment.dueOn'),
-                                    },
-                                    formatCurrency,
-                                    date,
-                                    () => toast.error(t('payment.popupBlocked')),
-                                )
-                            }
+                            onClick={handleContactAdmin}
+                            aria-label={t('payment.contactAdminReconcile')}
+                            title={t('payment.contactAdminReconcile')}
+                            className="h-8 w-8 p-0"
                         >
-                            {t('payment.print')}
+                            <MessageCircleMore size={15} aria-hidden="true" />
                         </Button>
-                    </div>
+                    )}
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        isLoading={downloadReceipt.isPending}
+                        onClick={() => downloadReceipt.mutate({id: data.invoiceId, code: data.invoiceCode})}
+                        aria-label={t('payment.downloadPdf')}
+                        title={t('payment.downloadPdf')}
+                        className="h-8 w-8 border border-primary/30 bg-uav-red-light p-0 text-primary hover:bg-rose-100"
+                    >
+                        <Download size={15} aria-hidden="true" />
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label={t('payment.print')}
+                        title={t('payment.print')}
+                        className="h-8 w-8 p-0"
+                        onClick={() =>
+                            printInvoice(
+                                data,
+                                {
+                                    title: t('payment.printTitle'),
+                                    bank: t('payment.bank'),
+                                    accountName: t('payment.accountName'),
+                                    accountNumber: t('payment.accountNumber'),
+                                    content: t('payment.content'),
+                                    item: t('payment.item'),
+                                    serviceFee: t('payment.serviceFee'),
+                                    vat: t('payment.vat', {rate: vatPct}),
+                                    total: t('payment.total'),
+                                    issued: t('payment.issuedOn'),
+                                    due: t('payment.dueOn'),
+                                },
+                                formatCurrency,
+                                date,
+                                () => toast.error(t('payment.popupBlocked')),
+                            )
+                        }
+                    >
+                        <Printer size={15} aria-hidden="true" />
+                    </Button>
                 </div>
             </div>
         </div>
@@ -242,9 +279,9 @@ export function BankTransferBody({
 
 function Row({label, value, action, mono, strong}: {label: string; value: string; action?: React.ReactNode; mono?: boolean; strong?: boolean}) {
     return (
-        <div className="flex items-center gap-3 px-3 py-2">
-            <dt className="w-36 shrink-0 text-slate-500">{label}</dt>
-            <dd className={`m-0 min-w-0 flex-1 break-all ${mono ? 'font-mono' : ''} ${strong ? 'font-bold text-primary' : 'text-slate-900'}`}>{value}</dd>
+        <div className="flex items-center gap-2.5 px-3 py-1.5">
+            <dt className="w-32 shrink-0 text-xs text-slate-500">{label}</dt>
+            <dd className={`m-0 min-w-0 flex-1 truncate ${mono ? 'font-mono' : ''} ${strong ? 'font-bold text-primary' : 'text-slate-900'}`} title={value}>{value}</dd>
             {action}
         </div>
     );
@@ -254,8 +291,8 @@ function CopyButton({label, onCopy}: {label: string; onCopy: () => void}) {
     const {t} = useI18n();
     return (
         <Button type="button" variant="ghost" size="sm" onClick={onCopy} aria-label={t('payment.copy', {label})} title={t('payment.copy', {label})}
-                className="h-7 w-7 p-0 text-slate-400 hover:text-primary">
-            <Copy size={15} />
+                className="h-6 w-6 shrink-0 p-0 text-slate-400 hover:text-primary">
+            <Copy size={14} />
         </Button>
     );
 }

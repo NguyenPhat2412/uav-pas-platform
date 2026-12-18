@@ -167,7 +167,7 @@ export function OrderTrackingPathMap({
                 aria-label={ariaLabel}
                 className="h-52 w-full sm:h-60"
             />
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-600">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 bg-white px-3 py-1.5 text-[0.6875rem] font-medium text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
                     <span className="inline-block h-0 w-4 border-t-2 border-dashed border-slate-500" aria-hidden="true"/>
                     {plannedLabel}

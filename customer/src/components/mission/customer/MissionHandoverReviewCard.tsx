@@ -7,7 +7,6 @@ import {
     Button,
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
     FormField,
@@ -15,6 +14,7 @@ import {
     Switch,
     Textarea,
 } from '@/components/ui';
+import {useBilling} from '@/hooks/useCustomerBilling';
 import {useMissionActions, useMissionReview} from '@/hooks/useCustomerMissions';
 import {useI18n} from '@/providers/I18nContext';
 import type {MissionReview} from '@/types/customer';
@@ -86,6 +86,14 @@ export function MissionHandoverReviewCard({
     const query = useMissionReview(missionId, externalReview === undefined);
     const actions = useMissionActions();
     const review = externalReview !== undefined ? externalReview : query.data;
+    const {invoices} = useBilling();
+    // shortcut: only the first invoice page is checked (as CustomerMissionMarketplaceCard does); upgrade when the review response carries an escrow flag.
+    const escrowReleased = (invoices.data?.content ?? []).some(
+        inv => inv.missionId === missionId && inv.status === 'PAID' && inv.escrowStatus === 'RELEASED',
+    );
+    const [serverLockedMissionId, setServerLockedMissionId] = useState<number | null>(null);
+    // The backend still accepts a first review after an auto-release; only edits are locked (409 REVIEW_LOCKED).
+    const locked = (escrowReleased && Boolean(review?.reviewed)) || serverLockedMissionId === missionId;
 
     const [overrides, setOverrides] = useState<{
         missionId?: number;
@@ -113,15 +121,15 @@ export function MissionHandoverReviewCard({
     const timeliness =
         activeOverrides.timeliness ??
         (review?.reviewed ? (review.timelinessRating ?? review.overallRating ?? 5) : 5);
-    const accepted = activeOverrides.accepted ?? (review?.reviewed ? review.deliverablesAccepted : true);
+    const accepted = activeOverrides.accepted ?? (review?.reviewed ? Boolean(review.deliverablesAccepted) : true);
     const comment = activeOverrides.comment ?? (review?.reviewed ? (review.comment ?? '') : '');
 
-    if (readOnly) {
+    if (readOnly || locked) {
         return (
             <Card className="min-w-0">
                 <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 px-5 py-4">
                     <CardTitle className="m-0 text-base font-bold text-foreground">
-                        {t('capabilities.review.opsTitle')}
+                        {t(readOnly ? 'capabilities.review.opsTitle' : 'capabilities.review.title')}
                     </CardTitle>
                     {review?.reviewed && (
                         <StatusBadge
@@ -135,6 +143,11 @@ export function MissionHandoverReviewCard({
                     )}
                 </CardHeader>
                 <CardContent className="grid gap-3 p-5">
+                    {locked && (
+                        <Alert variant="info" role="status" className="py-2.5 text-xs">
+                            {t('capabilities.review.lockedNote')}
+                        </Alert>
+                    )}
                     {!review?.reviewed ? (
                         <p className="m-0 text-sm text-muted">{t('capabilities.review.emptyOps')}</p>
                     ) : (
@@ -184,6 +197,10 @@ export function MissionHandoverReviewCard({
             });
             setFeedback({missionId, tone: 'info', text: t('capabilities.review.savedToast')});
         } catch (err) {
+            if ((err as {code?: string} | null)?.code === 'REVIEW_LOCKED') {
+                setServerLockedMissionId(missionId);
+                return;
+            }
             setFeedback({
                 missionId,
                 tone: 'error',
@@ -197,14 +214,9 @@ export function MissionHandoverReviewCard({
     return (
         <Card role="region" aria-labelledby="handover-review-title" className="min-w-0">
             <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 bg-slate-50/70 px-4 py-3 md:px-5">
-                <div>
-                    <CardTitle id="handover-review-title" className="m-0 text-sm font-bold text-slate-800">
-                        {t('capabilities.review.title')}
-                    </CardTitle>
-                    <CardDescription className="m-0 mt-0.5 text-xs text-muted">
-                        {t('capabilities.review.subtitle')}
-                    </CardDescription>
-                </div>
+                <CardTitle id="handover-review-title" className="m-0 text-sm font-bold text-slate-800">
+                    {t('capabilities.review.title')}
+                </CardTitle>
                 <StatusBadge
                     status={isReviewedAccepted ? 'APPROVED' : 'PENDING'}
                     label={
@@ -254,7 +266,7 @@ export function MissionHandoverReviewCard({
                         onCheckedChange={val => patchOverrides({accepted: val})}
                         label={t('capabilities.review.acceptDeliverables')}
                     />
-                    <p className="m-0 text-[11.5px] text-slate-500">
+                    <p className="m-0 text-[0.7188rem] text-slate-500">
                         {isReviewedAccepted
                             ? t('marketplaceShop.reviewEscrowLocked')
                             : accepted

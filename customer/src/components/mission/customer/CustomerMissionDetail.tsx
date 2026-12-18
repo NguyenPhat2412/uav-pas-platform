@@ -85,7 +85,7 @@ function MissionDetail() {
         <section className={panelClass} aria-labelledby="mission-title">
             <div className="p-4 md:p-5">
                 <div className="flex flex-col-reverse items-start justify-between gap-3 md:flex-row md:gap-5">
-                    <div className="min-w-0"><p className="m-0 text-xs font-bold tracking-wider text-primary">{mission.code}</p><h1 id="mission-title" className="my-1.5 break-words text-xl font-extrabold leading-tight tracking-tight text-foreground md:text-2xl">{mission.title}</h1><p
+                    <div className="min-w-0"><p className="m-0 text-xs font-bold tracking-wider text-primary">{mission.code}</p><h1 id="mission-title" className="my-1.5 break-words text-xl font-semibold leading-tight tracking-tight text-foreground md:text-2xl">{mission.title}</h1><p
                         className={mutedClass}>{mission.locationName}</p></div>
                     <Status value={mission.status}/></div>
                 {mission.description && <p className="m-0 mt-3 text-sm leading-relaxed text-muted">{mission.description}</p>}

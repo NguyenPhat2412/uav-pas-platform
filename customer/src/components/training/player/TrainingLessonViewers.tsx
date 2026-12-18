@@ -85,7 +85,7 @@ export function DocumentLesson({
                 <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden />
                 <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">{pdf.fileName || title}</p>
-                    <p className="text-[11px] text-muted-foreground">PDF{size && ` · ${size}`}</p>
+                    <p className="text-[0.6875rem] text-muted-foreground">PDF{size && ` · ${size}`}</p>
                 </div>
                 {links}
             </div>
@@ -126,7 +126,7 @@ function PdfEmbedFallback({url, title, links}: {url: string; title: string; link
             data={url}
             type="application/pdf"
             aria-label={title}
-            className="block min-h-[85vh] h-[1180px] w-full rounded-panel border border-border bg-white"
+            className="block min-h-[85vh] h-[73.75rem] w-full rounded-panel border border-border bg-white"
         >
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
                 <FileText className="h-8 w-8 text-slate-400" strokeWidth={1.5} />
@@ -169,7 +169,7 @@ export function DocumentEmbedLesson({url, title}: {url: string; title: string}) 
                 allow="fullscreen"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
-                className="block min-h-[85vh] h-[1180px] w-full rounded-panel border border-border bg-white"
+                className="block min-h-[85vh] h-[73.75rem] w-full rounded-panel border border-border bg-white"
             />
         </div>
     );
@@ -205,7 +205,7 @@ export function LessonResourceList({resources, compact = false}: {resources: rea
                         <Icon className="h-4 w-4 shrink-0 text-muted" aria-hidden />
                         <span className="min-w-0 flex-1">
                             <span className={`block truncate text-foreground ${compact ? 'text-xs' : 'text-sm'}`}>{resource.title}</span>
-                            <span className="block text-[11px] text-muted-foreground">{resourceMeta(resource)}</span>
+                            <span className="block text-[0.6875rem] text-muted-foreground">{resourceMeta(resource)}</span>
                         </span>
                     </>
                 );

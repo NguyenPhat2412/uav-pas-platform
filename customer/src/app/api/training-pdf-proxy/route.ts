@@ -14,6 +14,7 @@ function isAllowedStorageUrl(raw: string | null): URL | null {
         return parsed;
     }
     if (
+        process.env.NODE_ENV !== 'production' &&
         (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
         (host === 'localhost' || host === '127.0.0.1')
     ) {
@@ -43,7 +44,11 @@ export async function GET(request: NextRequest) {
         method: 'GET',
         headers: upstreamHeaders,
         cache: 'no-store',
+        redirect: 'manual',
     });
+    if (upstream.status >= 300 && upstream.status < 400) {
+        return new Response('Upstream redirect blocked', {status: 403});
+    }
 
     const responseHeaders = new Headers();
     responseHeaders.set('Content-Type', upstream.headers.get('content-type') || 'application/pdf');

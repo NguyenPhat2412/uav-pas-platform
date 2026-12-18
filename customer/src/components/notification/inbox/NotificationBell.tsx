@@ -2,13 +2,16 @@
 
 import React, {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {AlertCircle, Bell, CheckCheck, CheckCircle2, ChevronRight, Info, ShieldAlert} from 'lucide-react';
 import {Alert, Badge, Button, Card, Spinner} from '@/components/ui';
-import {useNotifications} from '@/hooks/useNotifications';
+import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
+import {type NotificationItem, useNotifications} from '@/hooks/useNotifications';
 import {useI18n} from '@/providers/I18nContext';
 
 /** Top-bar notifications popover; viewAllHref points at the portal's own notifications page. */
-export function NotificationBell({viewAllHref = '/operations/notifications'}: { viewAllHref?: string }) {
+export function NotificationBell({viewAllHref = '/operations/notifications', tone = 'light'}: { viewAllHref?: string; tone?: 'light' | 'dark' }) {
+    const isDark = tone === 'dark';
     const {t, formatDate} = useI18n();
     const [isOpen, setIsOpen] = useState(false);
     const {
@@ -22,6 +25,17 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
         markOneRead: markAsRead,
     } = useNotifications();
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const router = useRouter();
+    const area = viewAllHref.startsWith('/customer') ? 'customer' : viewAllHref.startsWith('/admin') ? 'admin' : 'operations';
+
+    const openItem = (item: NotificationItem) => {
+        if (!busy && !item.isRead) markAsRead(item.id);
+        const href = resolveNotificationClickHref(area, item);
+        if (href) {
+            setIsOpen(false);
+            router.push(href);
+        }
+    };
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -37,17 +51,19 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
         <div className="relative" ref={dropdownRef}>
             <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative h-9 w-9 px-0 text-slate-600 hover:text-slate-900"
+                className={isDark
+                    ? 'relative h-9 w-9 border-0 bg-transparent px-0 text-white/85 hover:bg-white/12 hover:text-white'
+                    : 'relative h-9 w-9 border-0 bg-transparent px-0 text-slate-600 hover:bg-slate-100 hover:text-slate-900'}
                 aria-label={t('opsMissions.notifications.title')}
                 aria-expanded={isOpen}
                 title={t('opsMissions.notifications.center')}
             >
                 <Bell size={18}/>
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] animate-pulse items-center justify-center rounded-panel bg-primary px-1 text-[10px] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ring-white">
+                    <span className={`absolute -top-1 -right-1 flex h-[1.125rem] min-w-[1.125rem] animate-pulse items-center justify-center rounded-panel bg-primary px-1 text-[0.625rem] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
@@ -56,7 +72,7 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
             {isOpen && (
                 <Card
                     variant="glass"
-                    className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-32px)] overflow-hidden rounded-overlay border-slate-200 bg-white/95 text-slate-800 shadow-2xl sm:w-96"
+                    className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-overlay border-slate-200 bg-white/95 text-slate-800 shadow-2xl sm:w-96"
                 >
                     <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -74,10 +90,11 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
                                 size="sm"
                                 onClick={markAllAsRead}
                                 disabled={busy || loading}
-                                leftIcon={<CheckCheck size={14}/>}
-                                className="h-7 px-2 text-xs font-bold"
+                                aria-label={t('opsMissions.notifications.bell.readAll')}
+                                title={t('opsMissions.notifications.bell.readAll')}
+                                className="h-8 w-8 p-0"
                             >
-                                {t('opsMissions.notifications.bell.readAll')}
+                                <CheckCheck size={15} aria-hidden="true"/>
                             </Button>
                         )}
                     </div>
@@ -110,14 +127,14 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
                                     key={item.id}
                                     role="button"
                                     tabIndex={busy ? -1 : 0}
-                                    aria-disabled={busy || item.isRead}
+                                    aria-disabled={busy || (item.isRead && !resolveNotificationClickHref(area, item))}
                                     onKeyDown={event => {
-                                        if ((event.key === 'Enter' || event.key === ' ') && !busy && !item.isRead) {
+                                        if (event.key === 'Enter' || event.key === ' ') {
                                             event.preventDefault();
-                                            markAsRead(item.id);
+                                            openItem(item);
                                         }
                                     }}
-                                    onClick={() => !busy && !item.isRead && markAsRead(item.id)}
+                                    onClick={() => openItem(item)}
                                     className={`flex cursor-pointer gap-3 p-3.5 transition hover:bg-slate-50 ${!item.isRead ? 'bg-uav-red-light/40' : ''}`}
                                 >
                                     <div className="mt-0.5 shrink-0">
@@ -133,10 +150,10 @@ export function NotificationBell({viewAllHref = '/operations/notifications'}: { 
                                             </p>
                                             {!item.isRead && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"/>}
                                         </div>
-                                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
+                                        <p className="mt-0.5 line-clamp-2 text-[0.6875rem] leading-relaxed text-slate-500">
                                             {item.message}
                                         </p>
-                                        <span className="mt-1 block text-[10px] text-slate-400">
+                                        <span className="mt-1 block text-[0.625rem] text-slate-400">
                                             {formatDate(item.createdAt, {hour: '2-digit', minute: '2-digit'})}
                                         </span>
                                     </div>

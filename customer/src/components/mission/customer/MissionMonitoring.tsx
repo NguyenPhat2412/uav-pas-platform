@@ -16,8 +16,7 @@ import {formatTelemetryNumber} from '@/lib/format';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
 import {useAirspaceZones} from '@/hooks/useAirspace';
-import {renderAirspaceZonesLayer} from '@/utils/map-overlays';
-import {Mission3DReplayAndTerrainCard} from '@/components/mission/Mission3DReplayAndTerrainCard';
+import {escapeHtml, renderAirspaceZonesLayer} from '@/utils/map-overlays';
 
 const LIVE_STATUSES = ['READY', 'IN_FLIGHT', 'IN_PROGRESS'];
 const ENDED_STATUSES = ['DELIVERED', 'COMPLETED', 'REVIEWED', 'FAILED'];
@@ -102,12 +101,6 @@ export function MissionMonitoring({mission}: { mission: Mission }) {
                 <div><dt>{t('missionMonitor.sensors')}</dt><dd>{plan.sensors.map(s => t(`flightSpec.sensor.${s}.name`)).join(', ')}</dd></div>
             </dl>
         </div>}
-
-        <Mission3DReplayAndTerrainCard
-            missionId={mission.id}
-            missionCode={mission.code}
-            status={mission.status}
-        />
     </div>;
 }
 
@@ -199,7 +192,7 @@ function FlightMap({mission, fix, sim, center}: { mission: Mission; fix: UavTele
             const circle = L.circle(plan.vertices[0], {...area, radius: plan.radiusMeters}).bindTooltip(t('missionMonitor.flightArea')).addTo(group);
             bounds.extend(circle.getBounds());
         } else {
-            L.circleMarker(center, {radius: 7, color: '#fff', weight: 2, fillColor: C.red, fillOpacity: 1}).bindTooltip(mission.locationName).addTo(group);
+            L.circleMarker(center, {radius: 7, color: '#fff', weight: 2, fillColor: C.red, fillOpacity: 1}).bindTooltip(escapeHtml(mission.locationName)).addTo(group);
         }
         if (plan?.takeoffLatitude != null && plan.takeoffLongitude != null) {
             L.marker([plan.takeoffLatitude, plan.takeoffLongitude], {keyboard: false, icon: L.divIcon({className: '', iconSize: [24, 24], iconAnchor: [12, 12],
@@ -233,7 +226,7 @@ function FlightMap({mission, fix, sim, center}: { mission: Mission; fix: UavTele
 
     if (!center) return <p className="m-0 rounded-panel border border-dashed border-border px-4 py-8 text-center text-sm text-muted">{t('missionMonitor.noLocation')}</p>;
     return (
-        <div className="relative isolate h-[360px] overflow-hidden rounded-panel border border-border">
+        <div className="relative isolate h-[22.5rem] overflow-hidden rounded-panel border border-border">
             <MapLayerToolbar
                 variant="overlay"
                 basemap={basemap}
@@ -248,7 +241,7 @@ function FlightMap({mission, fix, sim, center}: { mission: Mission; fix: UavTele
 function Stat({icon, label, value, hint, tone}: { icon: React.ReactNode; label: string; value: string; hint?: string; tone?: string }) {
     return <div className="rounded-panel border border-border bg-background p-3.5">
         <dt className="flex items-center gap-1.5 text-xs text-muted"><span className="text-slate-400" aria-hidden="true">{icon}</span>{label}</dt>
-        <dd className={cn('m-0 mt-1 text-xl font-extrabold tabular-nums', tone ?? 'text-foreground')}>{value}</dd>
+        <dd className={cn('m-0 mt-1 text-xl font-semibold tabular-nums', tone ?? 'text-foreground')}>{value}</dd>
         {hint && <dd className="m-0 mt-0.5 text-xs text-muted">{hint}</dd>}
     </div>;
 }

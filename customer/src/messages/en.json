@@ -226,6 +226,12 @@
       "short": "Apple",
       "loading": "Apple sign-in is still loading, please try again in a moment.",
       "notConfigured": "Apple sign-in is not configured."
+    },
+    "portalSelect": {
+      "title": "Select Portal",
+      "admin": "Admin Portal",
+      "operations": "Operations Portal",
+      "customer": "Customer Portal"
     }
   },
   "dashboard": {
@@ -362,6 +368,25 @@
     "concurrentUavs": "Concurrent UAVs",
     "yes": "Yes",
     "no": "No"
+  },
+  "planGate": {
+    "crownLabel": "{plan} Plan",
+    "unlockBadge": "Unlock {plan}",
+    "lockedTitle": "Available on {plan} Plan",
+    "lockedDescription": "Your current plan ({current}) does not include {feature}. Upgrade to {plan} to unlock immediately.",
+    "upgradeCta": "Upgrade to {plan}",
+    "viewPlans": "View service plans",
+    "listingBanner": "This specialized service requires the {plan} plan. You can review full details now and upgrade to book.",
+    "highlightedPlan": "Recommended plan to unlock this feature",
+    "featureAnalytics": "Advanced Analytics & Insights",
+    "featureSarCockpit": "SAR Cockpit & AI Detection",
+    "featureSimulation": "3D Flight Simulation (Digital Twin)",
+    "featureAssistant": "UAV AI Operations Assistant",
+    "featureService": "this specialized UAV service",
+    "benefitPro1": "80 flight hours/month & 3 concurrent UAVs",
+    "benefitPro2": "Unlocks SAR AI, thermal/multispectral inspection, 3D modeling & deep analytics",
+    "benefitEnterprise1": "300 flight hours/month & 10 concurrent UAVs",
+    "benefitEnterprise2": "Unlocks Wet Lease (with crew) & long-term industrial Dry Lease"
   },
   "notificationsShared": {
     "markReadError": "Could not update the read status. Please try again.",
@@ -929,7 +954,8 @@
       "update": "Update rating",
       "saving": "Saving...",
       "savedToast": "Saved handover sign-off and quality rating.",
-      "emptyOps": "The customer has not submitted a handover review for this mission yet."
+      "emptyOps": "The customer has not submitted a handover review for this mission yet.",
+      "lockedNote": "Escrow released — the review is now locked"
     },
     "smartDispatch": {
       "title": "Smart Auto-Dispatch & Conflict Scoring",

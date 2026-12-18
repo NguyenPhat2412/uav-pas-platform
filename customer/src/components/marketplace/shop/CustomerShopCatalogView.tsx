@@ -19,6 +19,7 @@ export function CustomerShopCatalogView() {
     const initialQ = searchParams.get('q')?.trim() ?? '';
     const initialCat = searchParams.get('category')?.trim() ?? '';
     const initialListingType = searchParams.get('listingType')?.trim() ?? '';
+    const projectIdParam = searchParams.get('projectId')?.trim() || undefined;
     const initialCategory = WEB_SERVICE_CATEGORIES.find(
         c => (initialCat && c.missionType === initialCat) || (initialListingType && c.listingType === initialListingType),
     );
@@ -84,23 +85,23 @@ export function CustomerShopCatalogView() {
 
     return (
         <div className="flex flex-1 flex-col gap-4">
-            {/* Search & Province Filter Bar */}
-            <div className="grid grid-cols-1 gap-2.5 rounded-panel border border-slate-200 bg-card p-3 sm:grid-cols-12">
-                <label className="relative sm:col-span-6">
+            {/* Borderless Linear Search & Filter Toolbar */}
+            <div className="flex flex-wrap items-center gap-2">
+                <label className="relative min-w-[12.5rem] max-w-md flex-1">
                     <span className="sr-only">{t('common.search')}</span>
-                    <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"/>
+                    <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input
                         type="search"
                         value={searchInput}
                         onChange={e => setSearchInput(e.target.value)}
                         placeholder={t('marketplaceShop.searchPlaceholder')}
-                        className="h-11 w-full rounded-control border border-slate-200 bg-white pr-3 pl-10 text-sm text-slate-900 outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                 </label>
 
-                <label className="relative sm:col-span-3">
+                <label className="relative w-full sm:w-44">
                     <span className="sr-only">{t('publicSite.catalog.provincePlaceholder')}</span>
-                    <MapPin size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
+                    <MapPin size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <input
                         type="text"
                         value={province}
@@ -109,13 +110,13 @@ export function CustomerShopCatalogView() {
                             setPage(0);
                         }}
                         placeholder={t('publicSite.catalog.provincePlaceholder')}
-                        className="h-11 w-full rounded-control border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     />
                 </label>
 
-                <label className="relative sm:col-span-3">
+                <label className="relative w-full sm:w-48">
                     <span className="sr-only">{t('publicSite.catalog.sortBy')}</span>
-                    <ArrowUpDown size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
+                    <ArrowUpDown size={13} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                     <select
                         value={sortBy}
                         aria-label={t('publicSite.catalog.sortBy')}
@@ -123,7 +124,7 @@ export function CustomerShopCatalogView() {
                             setSortBy(e.target.value as ListingSortOption);
                             setPage(0);
                         }}
-                        className="h-11 w-full rounded-control border border-slate-200 bg-white pr-3 pl-8 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-8 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                     >
                         {sortOptions.map(opt => (
                             <option key={opt.value} value={opt.value}>
@@ -152,10 +153,11 @@ export function CustomerShopCatalogView() {
                     <button
                         type="button"
                         onClick={resetAll}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold whitespace-nowrap text-primary transition-colors hover:bg-slate-50"
+                        aria-label={t('publicSite.catalog.resetFilters')}
+                        title={t('publicSite.catalog.resetFilters')}
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border border-slate-200 bg-white text-primary transition-colors hover:bg-slate-50"
                     >
-                        <RotateCcw size={13} aria-hidden="true"/>
-                        <span>{t('publicSite.catalog.resetFilters')}</span>
+                        <RotateCcw size={15} aria-hidden="true"/>
                     </button>
                 )}
             </div>
@@ -208,7 +210,7 @@ export function CustomerShopCatalogView() {
                     }`}
                 >
                     {listings.map(item => (
-                        <MarketplaceListingCard key={item.id} item={item} mode="portal"/>
+                        <MarketplaceListingCard key={item.id} item={item} mode="portal" projectId={projectIdParam}/>
                     ))}
                 </div>
             )}
@@ -241,10 +243,6 @@ export function CustomerShopCatalogView() {
                     </Button>
                 </nav>
             )}
-
-            <p className="m-0 pt-2 text-center text-xs text-slate-500">
-                {t('marketplaceShop.illustrativeFooterNote')}
-            </p>
         </div>
     );
 }

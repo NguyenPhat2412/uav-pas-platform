@@ -25,7 +25,7 @@ import {useI18n} from '@/providers/I18nContext';
 import type {PublicSupportThreadSession} from '@/types/support.types';
 
 const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none';
+    'w-full rounded-control border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none';
 
 export function ContactQuickForm() {
     const {t} = useI18n();
@@ -64,14 +64,14 @@ export function ContactQuickForm() {
 
     if (submittedSession !== null) {
         return (
-            <div className="space-y-4 rounded-2xl border border-rose-200 bg-uav-red-light/60 p-6">
+            <div className="space-y-4 rounded-panel border border-rose-200 bg-uav-red-light/60 p-6">
                 <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
                             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                             {t('publicSite.contact.sentBadge')}
                         </span>
-                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-extrabold text-slate-900">
+                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[0.6875rem] font-extrabold text-slate-900">
                             {t('publicSite.contact.sessionCodeLabel', {
                                 code: submittedSession.code,
                             })}
@@ -141,7 +141,7 @@ export function ContactQuickForm() {
                         className={inputCls}
                     />
                     {fieldErrors?.fullName && (
-                        <p className="mt-1 text-[11px] font-medium text-rose-700">
+                        <p className="mt-1 text-[0.6875rem] font-medium text-rose-700">
                             {fieldErrors.fullName}
                         </p>
                     )}
@@ -166,7 +166,7 @@ export function ContactQuickForm() {
                         className={inputCls}
                     />
                     {fieldErrors?.contactInfo && (
-                        <p className="mt-1 text-[11px] font-medium text-rose-700">
+                        <p className="mt-1 text-[0.6875rem] font-medium text-rose-700">
                             {fieldErrors.contactInfo}
                         </p>
                     )}
@@ -216,7 +216,7 @@ export function ContactQuickForm() {
                                             scopeTag: prev.scopeTag === tag ? '' : tag,
                                         }))
                                     }
-                                    className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                                    className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold transition-colors ${
                                         selected
                                             ? 'border-slate-900 bg-slate-900 text-white'
                                             : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
@@ -241,7 +241,7 @@ export function ContactQuickForm() {
             {errorMessage && (
                 <p
                     role="alert"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
+                    className="rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
                 >
                     {errorMessage}
                 </p>
@@ -263,11 +263,6 @@ export function ContactQuickForm() {
                             <span>{t('publicSite.contact.submitBtn')}</span>
                         )}
                     </button>
-                    <span className="text-[11px] text-slate-500">
-                        {t('publicSite.contact.sessionHintPrefix')}{' '}
-                        <strong className="font-semibold text-slate-700">SUP-...</strong>{' '}
-                        {t('publicSite.contact.sessionHintSuffix')}
-                    </span>
                 </div>
                 <Link
                     href="/?auth=register"

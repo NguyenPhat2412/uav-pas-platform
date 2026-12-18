@@ -3,11 +3,20 @@ import Link from 'next/link';
 import {PageGuard} from "@/components/customer/CustomerLayout";
 import {Panel, Status} from "@/components/customer/CustomerUi";
 import {
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from '@/components/ui';
+import {
     CustomerAnalytics,
     CustomerOperationalInsights,
     CustomerUpcomingStrip,
 } from "@/components/dashboard/CustomerAnalytics";
 import {useCustomerAnalytics} from '@/hooks/useCustomerAnalytics';
+import {useBilling} from '@/hooks/useCustomerBilling';
 import {Delta} from "@/components/dashboard/AdminCharts";
 import {useMissions, useServices} from '@/hooks/useCustomerMissions';
 import {formatShortDate} from "@/lib/format";
@@ -48,8 +57,8 @@ function KpiTile({label, icon, tone, value, children}: {
                 <span className="line-clamp-2 min-h-[2lh] text-xs font-semibold leading-5 text-muted">{label}</span>
                 <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-panel ${TILE_TONES[tone].icon}`}>{icon}</span>
             </div>
-            <strong className="block text-2xl font-extrabold leading-none tabular-nums tracking-tight text-slate-900">{value}</strong>
-            <div className="text-[11.5px] font-medium leading-5 text-slate-500">{children}</div>
+            <strong className="block text-2xl font-semibold leading-none tabular-nums tracking-tight text-slate-900">{value}</strong>
+            <div className="text-[0.7188rem] font-medium leading-5 text-slate-500">{children}</div>
         </article>
     );
 }
@@ -64,7 +73,11 @@ function Dashboard() {
     const missions = useMissions();
     const services = useServices();
     const analyticsQuery = useCustomerAnalytics();
+    const billing = useBilling(0);
     const analytics = analyticsQuery.data;
+    const paidInvoices = (billing.invoices.data?.content ?? []).filter(inv => inv.status === 'PAID');
+    const paidTotal = paidInvoices.reduce((sum, inv) => sum + Number(inv.amount ?? 0), 0);
+    const latestPaid = paidInvoices[0] ?? null;
 
     const rows = missions.data?.content ?? [];
     const totalMissions = missions.data?.totalElements ?? 0;
@@ -78,7 +91,7 @@ function Dashboard() {
     return (
         <div className="flex flex-1 flex-col bg-white">
             {(missions.isError || services.isError) &&
-                <div role="alert" className="border-b border-red-200 bg-danger/10 px-4 py-3 text-[13px] text-danger">{t('dashboard.loadError')}</div>}
+                <div role="alert" className="border-b border-red-200 bg-danger/10 px-4 py-3 text-[0.8125rem] text-danger">{t('dashboard.loadError')}</div>}
 
             {/* Toolbar: quick links and primary action */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border bg-card px-4 py-3 sm:px-5">
@@ -115,7 +128,7 @@ function Dashboard() {
 
             {/* Pending Invoices Alert Strip */}
             {analytics && analytics.pendingInvoices.count > 0 && (
-                <div className="flex items-center gap-2.5 rounded-panel border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-800 sm:px-5" role="status">
+                <div className="flex items-center gap-2.5 rounded-panel border border-amber-200 bg-amber-50 px-4 py-3 text-[0.8438rem] text-amber-800 sm:px-5" role="status">
                     <AlertTriangle size={17} aria-hidden="true" className="shrink-0"/>
                     <span className="flex-1">
                         {t('dashboard.analytics.pendingInvoices', {
@@ -125,8 +138,36 @@ function Dashboard() {
                         {analytics.pendingInvoices.nextDue &&
                             ` · ${t('dashboard.analytics.nextDue', {date: formatDate(analytics.pendingInvoices.nextDue, {dateStyle: 'short'})})}`}
                     </span>
-                    <Link href="/customer/billing" className="inline-flex items-center gap-0.5 whitespace-nowrap text-[12.5px] font-semibold hover:underline">
+                    <Link href="/customer/billing" className="inline-flex items-center gap-0.5 whitespace-nowrap text-[0.7812rem] font-semibold hover:underline">
                         {t('dashboard.analytics.payNow')}
+                        <ChevronRight size={14} aria-hidden="true"/>
+                    </Link>
+                </div>
+            )}
+
+            {/* Paid Payments Summary Strip */}
+            {paidInvoices.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border bg-[#fafafa] px-4 py-2.5 text-xs text-foreground sm:px-5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                            <Wallet size={14} aria-hidden="true" className="text-primary"/>
+                            {t('marketplaceShop.homePaidTotal')}:{' '}
+                            <strong className="tabular-nums text-primary">{formatCurrency(paidTotal)}</strong>
+                        </span>
+                        <span className="text-muted tabular-nums">
+                            {t('marketplaceShop.homePaidCount', {count: paidInvoices.length})}
+                        </span>
+                        {latestPaid && (
+                            <span className="text-muted tabular-nums">
+                                {t('marketplaceShop.homeLatestPayment', {
+                                    code: latestPaid.code,
+                                    amount: formatCurrency(latestPaid.amount),
+                                })}
+                            </span>
+                        )}
+                    </div>
+                    <Link href="/customer/billing" className="inline-flex items-center gap-0.5 whitespace-nowrap font-semibold text-primary hover:underline">
+                        {t('dashboard.manageBilling')}
                         <ChevronRight size={14} aria-hidden="true"/>
                     </Link>
                 </div>
@@ -173,38 +214,44 @@ function Dashboard() {
                         action={<Link href="/customer/missions" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">{t('dashboard.viewAll')}</Link>}
                         className="flex-1 border-0 [&>div]:p-0"
                     >
-                        <div className="overflow-auto">
-                            <table className="w-full border-collapse">
-                                <thead>
-                                <tr className="border-b border-border bg-slate-50/70 text-left text-[11px] font-bold text-muted">
-                                    <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">{t('dashboard.missionCode')}</th>
-                                    <th className="whitespace-nowrap px-2.5 py-2.5 sm:px-4 sm:py-3">{t('dashboard.time')}</th>
-                                    <th className="whitespace-nowrap px-2.5 py-2.5 text-right sm:px-4 sm:py-3">{t('common.status')}</th>
+                        <SystemTable
+                            label={t('dashboard.recentMissions')}
+                            maxHeightClass="max-h-[21.25rem]"
+                            className="rounded-none border-0"
+                        >
+                            <SystemTableHead>
+                                <tr>
+                                    <SystemTableTh>{t('dashboard.missionCode')}</SystemTableTh>
+                                    <SystemTableTh>{t('dashboard.time')}</SystemTableTh>
+                                    <SystemTableTh align="right">{t('common.status')}</SystemTableTh>
                                 </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border text-[13px]">
-                                {!rows.length && <tr>
-                                    <td colSpan={3} className="px-4 py-6 text-center text-muted">{missions.isPending ? t('dashboard.loadingMissions') : t('dashboard.noMissions')}</td>
-                                </tr>}
+                            </SystemTableHead>
+                            <SystemTableBody>
+                                {!rows.length && (
+                                    <SystemTableRow className="hover:bg-transparent">
+                                        <SystemTableTd colSpan={3} className="px-4 py-6 text-center text-muted">
+                                            {missions.isPending ? t('dashboard.loadingMissions') : t('dashboard.noMissions')}
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                )}
                                 {rows.slice(0, 5).map(m => (
-                                    <tr key={m.id} className="transition-colors hover:bg-slate-50">
-                                        <td className="min-w-0 px-2.5 py-2.5 align-middle sm:px-4 sm:py-3">
+                                    <SystemTableRow key={m.id}>
+                                        <SystemTableTd className="min-w-0">
                                             <Link className="tabular-nums font-bold text-slate-900 hover:text-primary" href={`/customer/missions/${toMissionSlug(m)}`}>
                                                 {m.code}
                                             </Link>
                                             <div className="mt-0.5 line-clamp-2 text-xs text-muted">{m.title}</div>
-                                        </td>
-                                        <td className="whitespace-nowrap px-2.5 py-2.5 align-middle tabular-nums text-xs text-slate-500 sm:px-4 sm:py-3">
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
                                             {shortDate(m.startTime)}
-                                        </td>
-                                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right align-middle sm:px-4 sm:py-3">
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right" className="whitespace-nowrap">
                                             <Status value={m.status}/>
-                                        </td>
-                                    </tr>
+                                        </SystemTableTd>
+                                    </SystemTableRow>
                                 ))}
-                                </tbody>
-                            </table>
-                        </div>
+                            </SystemTableBody>
+                        </SystemTable>
                     </Panel>
                     <CustomerUpcomingStrip data={analytics} isPending={analyticsQuery.isPending}/>
                 </div>

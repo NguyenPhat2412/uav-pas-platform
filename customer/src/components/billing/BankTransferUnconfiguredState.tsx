@@ -34,29 +34,24 @@ export function BankTransferUnconfiguredState({
     return (
         <div className="flex flex-col items-start gap-4 p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-uav-red-light text-primary ring-1 ring-primary/20">
                     <Landmark size={20} aria-hidden="true" />
                 </span>
                 <div>
-                    <Badge variant="outline" className="border-amber-300 bg-amber-50 font-semibold text-amber-800 normal-case tracking-normal">
+                    <Badge variant="outline" className="border-slate-300 bg-slate-50 font-semibold text-slate-800 normal-case tracking-normal">
                         {invoiceCode}
                     </Badge>
                 </div>
                 {invoice && (
-                    <strong className="text-base font-extrabold tabular-nums text-slate-900">
+                    <strong className="text-base font-semibold tabular-nums text-slate-900">
                         {formattedAmount}
                     </strong>
                 )}
             </div>
 
-            <div className="space-y-1.5">
-                <h3 className="m-0 text-base font-bold text-slate-900">
-                    {t('payment.notConfiguredTitle')}
-                </h3>
-                <p className="m-0 max-w-xl text-xs leading-relaxed text-slate-600">
-                    {t('payment.notConfiguredDesc')}
-                </p>
-            </div>
+            <h3 className="m-0 text-base font-bold text-slate-900">
+                {t('payment.notConfiguredTitle')}
+            </h3>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Button

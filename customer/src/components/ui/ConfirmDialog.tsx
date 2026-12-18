@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useId, useRef, useState} from 'react';
+import React, {useEffect, useId, useRef, useState} from 'react';
 import {AlertTriangle, HelpCircle, X} from 'lucide-react';
 import {Button} from '@/components/ui/Button';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
@@ -43,12 +43,28 @@ export function ConfirmDialog({
     onConfirm,
     onCancel,
 }: ConfirmDialogProps) {
+    const topLayerRef = useRef<HTMLDialogElement>(null);
     const dialogRef = useRef<HTMLElement>(null);
     const titleId = useId();
     const descId = useId();
     const inputId = useId();
     const [checked, setChecked] = useState(defaultChecked);
     const [value, setValue] = useState(defaultValue);
+
+    useEffect(() => {
+        const el = topLayerRef.current;
+        if (!el) return;
+        if (typeof el.showModal === 'function') {
+            if (open && !el.open) el.showModal();
+            return () => {
+                if (el.open) el.close();
+            };
+        }
+        if (open) el.setAttribute('open', '');
+        return () => {
+            el.removeAttribute('open');
+        };
+    }, [open]);
 
     useDialogFocusTrap(dialogRef, open, onCancel);
 
@@ -64,12 +80,16 @@ export function ConfirmDialog({
     };
 
     return (
-        <div
-            role="presentation"
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[1px]"
+        <dialog
+            ref={topLayerRef}
+            onCancel={event => {
+                event.preventDefault();
+                onCancel();
+            }}
             onMouseDown={event => {
                 if (event.target === event.currentTarget) onCancel();
             }}
+            className="fixed inset-0 z-[80] m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-slate-900/55 p-4 backdrop-blur-[1px] backdrop:bg-transparent"
         >
             <section
                 ref={dialogRef}
@@ -108,13 +128,13 @@ export function ConfirmDialog({
                         </button>
                     </div>
 
-                    <div className="space-y-4 px-5 py-4">
+                    <div className="flex flex-col gap-4 px-5 py-4">
                         <p id={descId} className="m-0 whitespace-pre-line text-sm leading-relaxed text-slate-600">
                             {description}
                         </p>
 
                         {promptMode && (
-                            <div className="space-y-1.5">
+                            <div className="flex flex-col gap-1.5">
                                 {inputLabel && (
                                     <label htmlFor={inputId} className="block text-xs font-bold text-slate-800">
                                         {inputLabel}
@@ -133,7 +153,7 @@ export function ConfirmDialog({
                         )}
 
                         {checkboxLabel && (
-                            <label className="flex cursor-pointer items-start gap-2.5 rounded-control border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700">
+                            <label className="flex cursor-pointer items-start gap-2.5 rounded-control bg-slate-900/[0.03] px-3 py-2.5 text-xs font-medium text-slate-700">
                                 <input
                                     type="checkbox"
                                     checked={checked}
@@ -161,6 +181,6 @@ export function ConfirmDialog({
                     </div>
                 </form>
             </section>
-        </div>
+        </dialog>
     );
 }

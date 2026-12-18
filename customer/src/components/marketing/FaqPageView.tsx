@@ -22,7 +22,6 @@ export function FaqPageView() {
         <PublicPage
             eyebrow={t('publicSite.faqPage.eyebrow')}
             title={t('publicSite.faqPage.title')}
-            intro={t('publicSite.faqPage.intro')}
         >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {faqs.map(([q, a]) => (

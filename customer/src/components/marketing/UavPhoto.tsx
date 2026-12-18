@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import {cdnAsset} from '@/lib/cdn';
 import type {UavScene} from '@/types/marketing.types';
 
 export type {UavScene};
@@ -128,7 +129,7 @@ export function UavPhoto({scene, className = '', preload = false, compact = fals
             } ${className}`}
         >
             <Image
-                src={photo.src}
+                src={cdnAsset(photo.src)}
                 alt={photo.alt}
                 width={1536}
                 height={1024}

@@ -40,7 +40,7 @@ export function CustomerOperationalInsights({data, isPending}: { data?: Analytic
                 ) : data?.quota ? (
                     <Quota quota={data.quota}/>
                 ) : (
-                    <p className="m-0 text-[13px] text-muted">{t('dashboard.analytics.noQuota')}</p>
+                    <p className="m-0 text-[0.8125rem] text-muted">{t('dashboard.analytics.noQuota')}</p>
                 )}
             </Panel>
 
@@ -72,12 +72,12 @@ export function CustomerOperationalInsights({data, isPending}: { data?: Analytic
                     <div className="overflow-hidden rounded-control bg-slate-50/80">
                         <div className="grid grid-cols-2 divide-x divide-slate-200">
                             <div className="flex flex-col gap-1 px-3.5 py-2.5">
-                                <span className="text-[12px] text-muted">{t('dashboard.analytics.toConfirm')}</span>
-                                <strong className="text-lg font-extrabold tabular-nums text-foreground">{duration(data.turnaround.submitToConfirm)}</strong>
+                                <span className="text-[0.75rem] text-muted">{t('dashboard.analytics.toConfirm')}</span>
+                                <strong className="text-lg font-semibold tabular-nums text-foreground">{duration(data.turnaround.submitToConfirm)}</strong>
                             </div>
                             <div className="flex flex-col gap-1 px-3.5 py-2.5">
-                                <span className="text-[12px] text-muted">{t('dashboard.analytics.toComplete')}</span>
-                                <strong className="text-lg font-extrabold tabular-nums text-foreground">{duration(data.turnaround.submitToComplete)}</strong>
+                                <span className="text-[0.75rem] text-muted">{t('dashboard.analytics.toComplete')}</span>
+                                <strong className="text-lg font-semibold tabular-nums text-foreground">{duration(data.turnaround.submitToComplete)}</strong>
                             </div>
                         </div>
                         <small className="block border-t border-slate-200/80 px-3.5 py-2 text-xs text-muted">
@@ -85,7 +85,7 @@ export function CustomerOperationalInsights({data, isPending}: { data?: Analytic
                         </small>
                     </div>
                 ) : (
-                    <p className="m-0 text-[13px] text-muted">{t('dashboard.analytics.noTurnaround')}</p>
+                    <p className="m-0 text-[0.8125rem] text-muted">{t('dashboard.analytics.noTurnaround')}</p>
                 )}
             </Panel>
         </div>
@@ -107,7 +107,7 @@ export function CustomerUpcomingStrip({data, isPending}: { data?: Analytics; isP
             {data.upcoming.length ? (
                 <ul className="m-0 divide-y divide-slate-200 list-none p-0">
                     {data.upcoming.map(m => (
-                        <li key={m.id} className="grid grid-cols-[18px_minmax(0,1fr)] items-center gap-2.5 px-4 py-2.5 text-[13px] hover:bg-slate-50 sm:grid-cols-[18px_minmax(0,1fr)_auto_auto]">
+                        <li key={m.id} className="grid grid-cols-[1.125rem_minmax(0,1fr)] items-center gap-2.5 px-4 py-2.5 text-[0.8125rem] hover:bg-slate-50 sm:grid-cols-[1.125rem_minmax(0,1fr)_auto_auto]">
                             <CalendarClock size={16} aria-hidden="true" className="text-primary"/>
                             <div className="min-w-0">
                                 <Link href={`/customer/missions/${m.id}`} className="font-bold text-foreground hover:text-primary">{m.code}</Link>
@@ -121,7 +121,7 @@ export function CustomerUpcomingStrip({data, isPending}: { data?: Analytics; isP
                     ))}
                 </ul>
             ) : (
-                <p className="m-0 px-4 py-3 text-[13px] text-muted">{t('dashboard.analytics.noUpcoming')}</p>
+                <p className="m-0 px-4 py-3 text-[0.8125rem] text-muted">{t('dashboard.analytics.noUpcoming')}</p>
             )}
         </div>
     );
@@ -137,12 +137,12 @@ export function CustomerAnalytics() {
             <h2 id="customer-analytics-title" className="m-0 text-sm font-bold text-slate-800">{t('dashboard.analytics.title')}</h2>
         </div>
         {query.isPending ? (
-            <div className="grid min-h-[260px] grid-cols-1 gap-px border-b border-slate-200 bg-slate-200 xl:grid-cols-2" role="status" aria-label={t('dashboard.analytics.loading')}>
+            <div className="grid min-h-[16.25rem] grid-cols-1 gap-px border-b border-slate-200 bg-slate-200 xl:grid-cols-2" role="status" aria-label={t('dashboard.analytics.loading')}>
                 <div className="animate-pulse bg-white p-6"/>
                 <div className="animate-pulse bg-white p-6"/>
             </div>
         ) : query.isError ? (
-            <div role="alert" className="border-b border-red-200 bg-danger/10 px-4 py-3 text-[13px] text-danger">{t('dashboard.analytics.loadError')}</div>
+            <div role="alert" className="border-b border-red-200 bg-danger/10 px-4 py-3 text-[0.8125rem] text-danger">{t('dashboard.analytics.loadError')}</div>
         ) : (
             <Body data={query.data}/>
         )}
@@ -177,7 +177,7 @@ function Body({data}: { data: Analytics }) {
                                          series={[{label: t('dashboard.analytics.paid'), color: seriesColors.blue},
                                              {label: t('dashboard.analytics.outstanding'), color: seriesColors.orange}]}
                                          groups={data.spendByMonth.map(m => ({label: month(m.month), values: [m.paid, m.outstanding]}))}/> :
-                    <p className="m-0 text-[13px] text-muted">{t('dashboard.analytics.noSpend')}</p>}
+                    <p className="m-0 text-[0.8125rem] text-muted">{t('dashboard.analytics.noSpend')}</p>}
             </Panel>
 
             {/* Pair 2: Execution Outcomes & Most Used Services */}
@@ -190,23 +190,23 @@ function Body({data}: { data: Analytics }) {
                         {label: displayLabel('REJECTED'), value: data.outcomes.rejected, color: seriesColors.gray},
                     ]}/>
                     {data.outcomes.reasons.length > 0 && <div>
-                        <h3 className="mb-2 mt-0 text-[12.5px] font-semibold text-muted">{t('dashboard.analytics.reasonsTitle')}</h3>
+                        <h3 className="mb-2 mt-0 text-[0.7812rem] font-semibold text-muted">{t('dashboard.analytics.reasonsTitle')}</h3>
                         <BarList color={seriesColors.red} items={data.outcomes.reasons.map(r => ({label: displayLabel(r.reason), value: r.count}))}/>
                     </div>}
-                </div> : <p className="m-0 text-[13px] text-muted">{t('dashboard.analytics.noOutcomes')}</p>}
+                </div> : <p className="m-0 text-[0.8125rem] text-muted">{t('dashboard.analytics.noOutcomes')}</p>}
             </Panel>
 
             <Panel title={t('dashboard.analytics.servicesTitle')} className="h-full">
                 {data.topServices.length ?
                     <BarList items={data.topServices.map(s => ({label: s.name, value: s.count}))}/> :
-                    <p className="m-0 text-[13px] text-muted">{t('dashboard.analytics.noServices')}</p>}
+                    <p className="m-0 text-[0.8125rem] text-muted">{t('dashboard.analytics.noServices')}</p>}
             </Panel>
 
             {/* Full-width Map */}
             <Panel title={t('dashboard.analytics.mapTitle')} className="col-span-full h-full">
                 {data.locations.length ? <MissionMap ariaLabel={t('dashboard.analytics.mapAria', {count: data.locations.length})}
                                                      points={data.locations.map(p => ({...p, color: mapColor(p.status), label: displayLabel(p.status)}))}/> :
-                    <p className="m-0 text-[13px] text-muted">{t('dashboard.analytics.noLocations')}</p>}
+                    <p className="m-0 text-[0.8125rem] text-muted">{t('dashboard.analytics.noLocations')}</p>}
             </Panel>
         </div>
     </div>;
@@ -218,21 +218,21 @@ function Quota({quota}: { quota: NonNullable<Analytics['quota']> }) {
     const tone = ratio >= 1 ? 'var(--danger)' : ratio >= 0.8 ? 'var(--warning)' : seriesColors.blue;
     const runsOutFirst = quota.projectedDaysToLimit != null && quota.projectedDaysToLimit < quota.daysLeftInCycle;
     return <div>
-        <div className="mb-1.5 flex justify-between text-[13.5px]"><span>{quota.planName ? planName(quota.planName) : t('dashboard.noPlan')}</span>
+        <div className="mb-1.5 flex justify-between text-[0.8438rem]"><span>{quota.planName ? planName(quota.planName) : t('dashboard.noPlan')}</span>
             <strong>{Math.round(ratio * 100)}%</strong></div>
         <span className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-slate-100"><span className="rounded-panel" style={{width: `${ratio * 100}%`, background: tone}}/></span>
-        <p className="mt-1.5 text-[13px] text-muted">{t('dashboard.analytics.quotaUsed', {used: formatNumber(quota.used), limit: formatNumber(quota.limit)})}</p>
-        <p className="mt-1.5 text-[13px] text-muted">{quota.cycleEnd ? t('dashboard.analytics.cycleLeft', {count: quota.daysLeftInCycle, date: formatDate(quota.cycleEnd, {dateStyle: 'short'})}) : null}</p>
-        {quota.projectedDaysToLimit === 0 ? <p className="mt-1.5 text-[13px] font-semibold text-amber-700">{t('dashboard.analytics.quotaExhausted')}</p> :
-            runsOutFirst ? <p className="mt-1.5 text-[13px] font-semibold text-amber-700">{t('dashboard.analytics.quotaRunsOut', {count: Math.ceil(quota.projectedDaysToLimit!)})}</p> :
-                quota.projectedDaysToLimit != null ? <p className="mt-1.5 text-[13px] text-uav-blue">{t('dashboard.analytics.quotaEnough')}</p> : null}
+        <p className="mt-1.5 text-[0.8125rem] text-muted">{t('dashboard.analytics.quotaUsed', {used: formatNumber(quota.used), limit: formatNumber(quota.limit)})}</p>
+        <p className="mt-1.5 text-[0.8125rem] text-muted">{quota.cycleEnd ? t('dashboard.analytics.cycleLeft', {count: quota.daysLeftInCycle, date: formatDate(quota.cycleEnd, {dateStyle: 'short'})}) : null}</p>
+        {quota.projectedDaysToLimit === 0 ? <p className="mt-1.5 text-[0.8125rem] font-semibold text-amber-700">{t('dashboard.analytics.quotaExhausted')}</p> :
+            runsOutFirst ? <p className="mt-1.5 text-[0.8125rem] font-semibold text-amber-700">{t('dashboard.analytics.quotaRunsOut', {count: Math.ceil(quota.projectedDaysToLimit!)})}</p> :
+                quota.projectedDaysToLimit != null ? <p className="mt-1.5 text-[0.8125rem] text-uav-blue">{t('dashboard.analytics.quotaEnough')}</p> : null}
     </div>;
 }
 
 function EmptyHint() {
     const {t} = useI18n();
     return <div className="flex flex-col items-start gap-3">
-        <p className="m-0 text-[13px] text-muted">{t('dashboard.analytics.noMissions')}</p>
-        <Link href="/customer/missions/create" className="inline-flex min-h-[44px] items-center justify-center rounded-control border border-border bg-card px-4 text-[13px] font-bold text-foreground transition hover:bg-background">{t('dashboard.bookService')}</Link>
+        <p className="m-0 text-[0.8125rem] text-muted">{t('dashboard.analytics.noMissions')}</p>
+        <Link href="/customer/missions/create" className="inline-flex min-h-[2.75rem] items-center justify-center rounded-control border border-border bg-card px-4 text-[0.8125rem] font-bold text-foreground transition hover:bg-background">{t('dashboard.bookService')}</Link>
     </div>;
 }

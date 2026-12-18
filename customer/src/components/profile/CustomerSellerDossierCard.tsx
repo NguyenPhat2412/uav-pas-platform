@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {ArrowRight, BadgeCheck, Landmark, Package, ShieldAlert, Store, Wallet} from 'lucide-react';
 import {useMyProviderProfile} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
+import {verificationStatusLabel} from '@/forms/marketplace-forms';
 import {useI18n} from '@/providers/I18nContext';
 import {Badge, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 
@@ -28,12 +29,12 @@ export function CustomerSellerDossierCard() {
             );
         }
         if (provider.verificationStatus === 'PENDING_REVIEW') {
-            return <Badge variant="warning">{t('publicSite.profileHub.sellerStatusPending')}</Badge>;
+            return <Badge variant="secondary">{t('publicSite.profileHub.sellerStatusPending')}</Badge>;
         }
         if (provider.verificationStatus === 'REJECTED' || provider.verificationStatus === 'SUSPENDED') {
             return (
                 <Badge variant="error" icon={<ShieldAlert size={12} aria-hidden="true"/>}>
-                    {provider.verificationStatus}
+                    {verificationStatusLabel(provider.verificationStatus)}
                 </Badge>
             );
         }
@@ -49,12 +50,8 @@ export function CustomerSellerDossierCard() {
                 </CardTitle>
                 {!isPending && statusBadge()}
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-between gap-5 p-4 sm:p-5">
+            <CardContent className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
                 <div className="space-y-4">
-                    <p className="m-0 text-sm leading-relaxed text-slate-600">
-                        {t('publicSite.profileHub.sellerCardDesc')}
-                    </p>
-
                     {isPending ? (
                         <div className="grid animate-pulse grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="h-14 rounded-control bg-slate-100"/>
@@ -95,11 +92,7 @@ export function CustomerSellerDossierCard() {
                                 </div>
                             )}
                         </dl>
-                    ) : (
-                        <div className="rounded-panel border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-700">
-                            Nộp giấy chứng nhận đăng ký doanh nghiệp/CCCD, chứng chỉ điều khiển UAV, hồ sơ mã số thuế và xác nhận Phụ lục Biểu phí đối soát để niêm yết dịch vụ trên nền tảng.
-                        </div>
-                    )}
+                    ) : null}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -114,17 +107,19 @@ export function CustomerSellerDossierCard() {
                         <>
                             <Link
                                 href="/customer/provider/listings"
-                                className="inline-flex items-center gap-1.5 rounded-control border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
+                                aria-label={t('publicSite.profileHub.sellerManageListings')}
+                                title={t('publicSite.profileHub.sellerManageListings')}
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                             >
-                                <Package size={14} aria-hidden="true"/>
-                                {t('publicSite.profileHub.sellerManageListings')}
+                                <Package size={15} aria-hidden="true"/>
                             </Link>
                             <Link
                                 href="/customer/provider/wallet"
-                                className="inline-flex items-center gap-1.5 rounded-control border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
+                                aria-label={t('publicSite.profileHub.sellerOpenWallet')}
+                                title={t('publicSite.profileHub.sellerOpenWallet')}
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                             >
-                                <Wallet size={14} aria-hidden="true"/>
-                                {t('publicSite.profileHub.sellerOpenWallet')}
+                                <Wallet size={15} aria-hidden="true"/>
                             </Link>
                         </>
                     )}

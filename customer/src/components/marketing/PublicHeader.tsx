@@ -6,8 +6,11 @@ import {useEffect, useRef, useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {Briefcase, ChevronDown, LogOut, Menu, Radar, ShieldCheck, Store, UserCheck, X} from 'lucide-react';
 import {Button} from '@/components/ui';
+import {LanguageSelect} from '@/components/shared/LanguageSelect';
+import {LocaleFlag} from '@/components/shared/LocaleFlag';
 import {customerUrl} from '@/content/marketing/origins';
-import {supportedLocales} from '@/i18n/config';
+import {localeMetaMap, supportedLocales} from '@/i18n/config';
+import {resolvePortalHref} from '@/utils/auth-entry';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -67,28 +70,17 @@ export function PublicHeader() {
     const multiPortal = canUsePortal(user?.role ?? '', 'admin') || canUsePortal(user?.role ?? '', 'operations');
 
     const localeToggle = (
-        <div
-            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-control border border-slate-200 bg-slate-50 p-0.5"
-            role="group"
-            aria-label={t('publicSite.header.languageLabel')}
-        >
-            {supportedLocales.map(code => (
-                <button
-                    key={code}
-                    type="button"
-                    aria-pressed={locale === code}
-                    onClick={() => setLocale(code)}
-                    className={cn(
-                        'cursor-pointer whitespace-nowrap rounded-badge px-2 py-1 text-[11px] font-bold uppercase transition-colors',
-                        locale === code
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-slate-600 hover:text-slate-900',
-                    )}
-                >
-                    {code}
-                </button>
-            ))}
-        </div>
+        <LanguageSelect
+            value={locale}
+            onChange={setLocale}
+            ariaLabel={t('publicSite.header.languageLabel')}
+            options={supportedLocales.map(code => ({
+                value: code,
+                shortLabel: code.toUpperCase(),
+                label: localeMetaMap[code].nativeName,
+                flag: <LocaleFlag code={code}/>,
+            }))}
+        />
     );
 
     const renderActions = (inDrawer: boolean) =>
@@ -104,12 +96,12 @@ export function PublicHeader() {
                 </Link>
                 {multiPortal ? (
                     <div
-                        className="inline-flex shrink-0 items-center gap-1 rounded-control border border-slate-200 bg-slate-100/90 p-1"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-control bg-slate-100/90 p-1"
                         aria-label={t('shell.portalSwitcher.ariaLabel')}
                     >
                         {canUsePortal(user.role, 'admin') && (
-                            <Link
-                                href="/admin/dashboard"
+                            <a
+                                href={resolvePortalHref('/admin/dashboard')}
                                 onClick={close}
                                 className="inline-flex size-8 items-center justify-center rounded-badge bg-primary text-white transition-colors hover:bg-primary-hover"
                                 title={t('publicHeader.adminPortal')}
@@ -117,11 +109,11 @@ export function PublicHeader() {
                             >
                                 <ShieldCheck size={16} aria-hidden="true"/>
                                 <span className="sr-only">{t('publicHeader.adminPortal')}</span>
-                            </Link>
+                            </a>
                         )}
                         {canUsePortal(user.role, 'operations') && (
-                            <Link
-                                href="/operations/overview"
+                            <a
+                                href={resolvePortalHref('/operations/overview')}
                                 onClick={close}
                                 className="inline-flex size-8 items-center justify-center rounded-badge text-slate-700 transition-colors hover:bg-white hover:text-slate-900"
                                 title={t('publicHeader.operationsPortal')}
@@ -129,7 +121,7 @@ export function PublicHeader() {
                             >
                                 <Radar size={16} className="text-uav-blue" aria-hidden="true"/>
                                 <span className="sr-only">{t('publicHeader.operationsPortal')}</span>
-                            </Link>
+                            </a>
                         )}
                         <Link
                             href={`${customerUrl}/dashboard`}
@@ -156,11 +148,11 @@ export function PublicHeader() {
                         close();
                         void logout();
                     }}
-                    className={`${outline} px-2.5`}
+                    className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
                     title={t('common.logout')}
                     aria-label={t('common.logout')}
                 >
-                    <LogOut size={14}/>
+                    <LogOut size={15} aria-hidden="true"/>
                 </button>
             </>
         ) : (
@@ -209,7 +201,7 @@ export function PublicHeader() {
                 }
             }}
         >
-            <div className="relative mx-auto flex min-h-[72px] w-full max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-8">
+            <div className="relative mx-auto flex min-h-[4.5rem] w-full max-w-[86.25rem] items-center justify-between gap-3 px-4 sm:px-6 xl:px-8">
                 <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="UAV PAS">
                     <Image
                         src="/uav-pas-logo.svg"
@@ -217,13 +209,13 @@ export function PublicHeader() {
                         width={42}
                         height={42}
                         priority
-                        className="size-[42px] shrink-0 rounded-full bg-white p-0.5 object-contain shadow-2xs ring-1 ring-slate-200"
+                        className="size-[2.625rem] shrink-0 rounded-full bg-white p-0.5 object-contain shadow-2xs ring-1 ring-slate-200"
                     />
                     <span className="border-l border-slate-200 pl-3">
-                        <span className="hidden whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.14em] text-slate-500 2xl:block">
+                        <span className="hidden whitespace-nowrap text-[0.5938rem] font-semibold uppercase tracking-[0.14em] text-slate-500 2xl:block">
                             {t('publicHeader.tagline')}
                         </span>
-                        <span className="block whitespace-nowrap text-[17px] font-extrabold tracking-tight text-slate-900">
+                        <span className="block whitespace-nowrap text-[1.0625rem] font-extrabold tracking-tight text-slate-900">
                             UAV<span className="text-primary">PAS</span>
                         </span>
                     </span>
@@ -299,9 +291,9 @@ export function PublicHeader() {
                 <div className="flex shrink-0 items-center gap-2 xl:hidden">
                     {localeToggle}
                     <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
-                        className="menu-button grid size-10 shrink-0 cursor-pointer place-items-center rounded-control border border-slate-200 bg-white p-0 text-foreground hover:bg-slate-50"
+                        className="menu-button grid size-10 shrink-0 cursor-pointer place-items-center rounded-control border-0 bg-transparent p-0 text-slate-600 hover:bg-slate-900/[0.05] hover:text-foreground"
                         type="button"
                         aria-expanded={open}
                         aria-controls="public-nav"

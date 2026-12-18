@@ -15,7 +15,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 {label && (
                     <label
                         htmlFor={fieldId}
-                        className="block text-xs font-semibold text-on-surface mb-1.5"
+                        className="mb-1.5 block text-xs font-medium text-foreground"
                     >
                         {stripFieldLabelMarker(label)}
                         <FieldLabelMark
@@ -28,7 +28,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 <div className="relative min-w-0 w-full flex items-center">
                     {leftIcon && (
                         <div
-                            className="absolute left-3.5 flex items-center pointer-events-none text-outline select-none">
+                            className="pointer-events-none absolute left-[0.75rem] flex items-center text-outline select-none">
                             {leftIcon}
                         </div>
                     )}
@@ -38,17 +38,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                         aria-describedby={describedBy}
                         ref={ref}
                         className={cn(
-                            'min-w-0 w-full h-11 px-3.5 rounded-control bg-card text-sm text-on-surface placeholder:text-outline transition-colors duration-150 outline-none focus:outline-2 focus:outline-ring border border-border-input',
-                            leftIcon && 'pl-10',
-                            rightIcon && 'pr-10',
-                            error && 'border-danger focus:outline-danger',
+                            'h-[2.25rem] min-w-0 w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground placeholder:text-outline transition-colors duration-150 outline-none focus:border-primary focus:ring-2 focus:ring-ring/20',
+                            props.type === 'file' &&
+                                'py-1 pl-1.5 pr-3 leading-[1.625rem] file:mr-2.5 file:h-[1.625rem] file:cursor-pointer file:rounded-control file:border-0 file:bg-slate-100 file:px-2.5 file:py-0 file:text-xs file:font-medium file:leading-[1.625rem] file:text-foreground hover:file:bg-slate-200',
+                            leftIcon && 'pl-[2.25rem]',
+                            rightIcon && 'pr-[2.25rem]',
+                            error && 'border-danger focus:border-danger focus:ring-danger/20',
                             className
                         )}
                         {...props}
                     />
                     {rightIcon && (
                         <div
-                            className="absolute right-3.5 flex items-center pointer-events-none text-outline select-none">
+                            className="pointer-events-none absolute right-[0.75rem] flex items-center text-outline select-none">
                             {rightIcon}
                         </div>
                     )}

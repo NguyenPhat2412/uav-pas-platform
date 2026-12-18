@@ -12,24 +12,24 @@ export function PublicPage({eyebrow, title, accent, intro, scene, children}: {
     title: string;
     /** Optional closing phrase of the title, set on its own line in the italic accent colour. */
     accent?: string;
-    intro: string;
+    intro?: string;
     scene?: UavScene;
     children: ReactNode;
 }) {
     return (
         <>
-            <section className="border-b border-border bg-gradient-to-br from-sky-50/70 via-card to-card py-14 sm:py-20">
-                <div className={`mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12 ${scene ? 'grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12' : ''}`}>
+            <section className="border-b border-border bg-gradient-to-br from-uav-red-light/55 via-card to-card py-14 sm:py-20">
+                <div className={`mx-auto w-full max-w-[86.25rem] px-5 sm:px-8 lg:px-12 ${scene ? 'grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12' : ''}`}>
                     <div className={scene ? 'space-y-4 lg:col-span-6' : 'max-w-3xl space-y-4'}>
-                        <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
+                        <p className="flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-primary">
                             <span className="h-px w-8 bg-primary/60" aria-hidden="true"/>
                             {eyebrow}
                         </p>
-                        <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-[52px]">
+                        <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-[3.25rem]">
                             {keepVietnamesePhrases(title)}
                             {accent && <><br/><em className="font-medium italic text-primary">{keepVietnamesePhrases(accent)}</em></>}
                         </h1>
-                        <p className="text-base leading-relaxed text-slate-600 sm:text-lg">{intro}</p>
+                        {intro ? <p className="text-base leading-relaxed text-slate-600 sm:text-lg">{intro}</p> : null}
                     </div>
                     {scene && (
                         <div className="lg:col-span-6">
@@ -39,7 +39,7 @@ export function PublicPage({eyebrow, title, accent, intro, scene, children}: {
                 </div>
             </section>
             <section className="py-12 sm:py-16">
-                <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">{children}</div>
+                <div className="mx-auto w-full max-w-[86.25rem] px-5 sm:px-8 lg:px-12">{children}</div>
             </section>
         </>
     );

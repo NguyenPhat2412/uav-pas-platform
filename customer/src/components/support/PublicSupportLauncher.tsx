@@ -54,7 +54,7 @@ export function PublicSupportLauncher({
                 {hasUnread && (
                     <span
                         aria-label={`${unreadCount} tin nhắn mới`}
-                        className="pointer-events-none absolute -top-1.5 -left-1.5 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 text-[11px] font-extrabold text-white ring-2 ring-white"
+                        className="pointer-events-none absolute -top-1.5 -left-1.5 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 text-[0.6875rem] font-semibold text-white ring-2 ring-white"
                     >
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>

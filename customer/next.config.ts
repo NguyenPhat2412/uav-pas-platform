@@ -5,8 +5,17 @@ const operationsOrigin = process.env.NEXT_PUBLIC_OPERATIONS_URL || 'http://local
 const adminOrigin = process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3300';
 
 const nextConfig: NextConfig = {
+    poweredByHeader: false,
+    productionBrowserSourceMaps: false,
+    compiler: {
+        removeConsole: process.env.NODE_ENV === 'production' ? {exclude: ['error', 'warn']} : false,
+    },
     output: 'standalone',
     devIndicators: false,
+    images: {
+        formats: ['image/avif', 'image/webp'],
+        remotePatterns: [{protocol: 'https', hostname: 'cdn.uav.all1.vn'}],
+    },
     async redirects() {
         return [
             {source: '/favicon.ico', destination: '/uav-pas-logo.svg', permanent: false},

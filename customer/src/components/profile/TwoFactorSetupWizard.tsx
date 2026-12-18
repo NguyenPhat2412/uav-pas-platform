@@ -7,7 +7,7 @@ import {Copy} from 'lucide-react';
 import {toast} from '@/providers/ToastContext';
 import type {TwoFactorSetupResponse} from '@/types/auth.types';
 import {OtpCodeInput} from '@/components/auth/social/OtpCodeInput';
-import {Alert, Button, Card, CardContent, FormField} from '@/components/ui';
+import {Alert, Button, FormField} from '@/components/ui';
 
 export interface TwoFactorSetupWizardProps {
     setupState: TwoFactorSetupResponse;
@@ -50,23 +50,24 @@ export function TwoFactorSetupWizard({
     }, [otpauthUri]);
 
     return (
-        <Card variant="surface" className="border-slate-200 bg-slate-50">
-            <CardContent className="p-4">
-                <form onSubmit={onSubmit} className="space-y-4">
-                    {setupState.method === 'TOTP' && (
-                        <div className="flex flex-col items-center gap-4 sm:flex-row">
-                            {qrDataUrl && (
-                                <img
-                                    src={qrDataUrl}
-                                    alt="Mã QR Google Authenticator"
-                                    width={148}
-                                    height={148}
-                                    className="rounded-control border border-slate-200 bg-white p-2"
-                                />
-                            )}
-                            <div className="flex-1 space-y-2 text-xs">
+        <div className="rounded-panel bg-slate-900/[0.03] p-4">
+            <form onSubmit={onSubmit} className="flex flex-col gap-4">
+                {setupState.method === 'TOTP' && (
+                    <div className="flex flex-col items-center gap-4 sm:flex-row">
+                        {qrDataUrl && (
+                            <img
+                                src={qrDataUrl}
+                                alt="Mã QR Google Authenticator"
+                                width={148}
+                                height={148}
+                                loading="lazy"
+                                decoding="async"
+                                className="rounded-control bg-white p-2"
+                            />
+                        )}
+                        <div className="flex flex-1 flex-col gap-2 text-xs">
                                 <p className="m-0 font-bold text-slate-900">Quét mã QR bằng ứng dụng xác thực</p>
-                                <p className="m-0 text-slate-600">Hoặc nhập khóa Base32:</p>
+                                <p className="m-0 text-slate-600">Hoặc nhập mã khóa thủ công:</p>
                                 {setupState.secret && (
                                     <div className="flex flex-wrap items-center gap-2">
                                         <code className="rounded-control border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs font-bold tracking-wider text-primary">
@@ -76,14 +77,15 @@ export function TwoFactorSetupWizard({
                                             type="button"
                                             size="sm"
                                             variant="outline"
-                                            leftIcon={<Copy size={12}/>}
-                                            className="h-8 bg-white px-2.5 text-xs"
+                                            aria-label="Sao chép"
+                                            title="Sao chép"
+                                            className="h-8 w-8 bg-white p-0"
                                             onClick={() => {
                                                 void navigator.clipboard.writeText(setupState.secret ?? '');
                                                 toast.info('Đã sao chép khóa bí mật TOTP');
                                             }}
                                         >
-                                            Sao chép
+                                            <Copy size={13} aria-hidden="true"/>
                                         </Button>
                                     </div>
                                 )}
@@ -129,7 +131,6 @@ export function TwoFactorSetupWizard({
                         </Button>
                     </div>
                 </form>
-            </CardContent>
-        </Card>
+        </div>
     );
 }

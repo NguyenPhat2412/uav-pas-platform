@@ -58,8 +58,8 @@ export function useCustomerBillingRealtime(enabled = true) {
                 (prev) => (prev ? {...prev, status: frame.status} : prev),
             );
 
-            client.setQueryData<PageResponse<Invoice> | undefined>(
-                billingKeys.customer(userId, 'invoices'),
+            client.setQueriesData<PageResponse<Invoice> | undefined>(
+                {queryKey: billingKeys.customer(userId, 'invoices')},
                 (prev) => {
                     if (!prev) return prev;
                     return {
@@ -105,6 +105,18 @@ export function useCustomerBillingRealtime(enabled = true) {
         wsConnected,
         lastSettledInvoice: userId ? lastSettledInvoice : null,
     };
+}
+
+/** Lightweight query for the signed-in user's current service plan & quota (safe for sidebars and gates). */
+export function useMyQuota(enabled = true) {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: billingKeys.customer(user?.id, 'quota'),
+        queryFn: ({signal}) => customerBillingService.quota(signal),
+        enabled: !!user && enabled,
+        staleTime: 60_000,
+        retry: false,
+    });
 }
 
 /** The signed-in customer's quota, invoices and the plans they can switch to. */
@@ -214,8 +226,8 @@ export function useSendInvoiceEmail(options?: MutationOptions<InvoiceEmailDispat
         ...options,
         mutationFn: (id: number) => customerBillingService.sendInvoiceEmail(id),
         onSuccess: afterSuccess(options, (result) => {
-            client.setQueryData<PageResponse<Invoice> | undefined>(
-                billingKeys.customer(user?.id, 'invoices'),
+            client.setQueriesData<PageResponse<Invoice> | undefined>(
+                {queryKey: billingKeys.customer(user?.id, 'invoices')},
                 (prev) =>
                     prev
                         ? {

@@ -102,7 +102,7 @@ export function ChartTooltip({
             role="tooltip"
             style={{left: `${leftPct}%`}}
             className={cn(
-                'pointer-events-none absolute top-2 z-20 grid min-w-[165px] -translate-x-1/2 gap-1 rounded-overlay border-rose-200 bg-white/95 px-3 py-2 text-xs text-primary shadow-lg backdrop-blur-xs',
+                'pointer-events-none absolute top-2 z-20 grid min-w-[10.3125rem] -translate-x-1/2 gap-1 rounded-overlay border-rose-200 bg-white/95 px-3 py-2 text-xs text-primary shadow-lg backdrop-blur-xs',
                 className,
             )}
         >

@@ -7,6 +7,7 @@ import {CheckCircle2, Lock, ShieldCheck, Sparkles} from 'lucide-react';
 import {MarketplaceFilterBar} from '@/components/marketplace/catalog/MarketplaceFilterBar';
 import {MarketplaceListingCard} from '@/components/marketplace/catalog/MarketplaceListingCard';
 import {CustomerShopCategoryStrip} from '@/components/marketplace/shop/CustomerShopCategoryStrip';
+import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {usePublicListings} from '@/hooks/useMarketplace';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {useAbExperiment} from '@/lib/experiments/ab-experiments';
@@ -30,6 +31,7 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
     );
 
     const [keyword, setKeyword] = useState(initialQ);
+    const debouncedKeyword = useDebouncedValue(keyword, 250);
     const [activeCategoryKey, setActiveCategoryKey] = useState(matchedCat?.key ?? 'all');
     const [listingType, setListingType] = useState<ListingType | ''>((matchedCat?.listingType ?? (initialTypeParam as ListingType | '')) || '');
     const [missionType, setMissionType] = useState<MissionType | ''>((matchedCat?.missionType ?? (initialCatParam as MissionType | '')) || '');
@@ -42,7 +44,7 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
         if (typeof window === 'undefined') return;
         const params = new URLSearchParams(window.location.search);
         const sync = (k: string, v: string) => (v ? params.set(k, v) : params.delete(k));
-        sync('q', keyword);
+        sync('q', debouncedKeyword);
         sync('listingType', listingType);
         sync('category', missionType);
         params.delete('type');
@@ -52,11 +54,11 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
         sync('sort', sortBy === 'featured' ? '' : sortBy);
         const qs = params.toString();
         window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
-    }, [keyword, listingType, missionType, pricingModel, province, sortBy]);
+    }, [debouncedKeyword, listingType, missionType, pricingModel, province, sortBy]);
 
     const query = usePublicListings({
-        keyword,
-        q: keyword || undefined,
+        keyword: debouncedKeyword,
+        q: debouncedKeyword || undefined,
         listingType,
         missionType,
         category: missionType || undefined,
@@ -91,19 +93,16 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
 
     return (
         <section className={mode === 'public' ? 'border-b border-slate-200 bg-white py-6 sm:py-12' : 'border-b border-slate-200 bg-white p-4 sm:p-5'}>
-            <div className={mode === 'public' ? 'mx-auto w-full max-w-[1380px] space-y-4 px-4 sm:space-y-5 sm:px-6 lg:px-8' : 'space-y-5'}>
+            <div className={mode === 'public' ? 'mx-auto w-full max-w-[86.25rem] space-y-4 px-4 sm:space-y-5 sm:px-6 lg:px-8' : 'space-y-5'}>
                 <div className={compactMobile ? 'hidden flex-wrap items-end justify-between gap-4 sm:flex' : 'flex flex-wrap items-end justify-between gap-4'}>
                     <div className="max-w-3xl space-y-1.5">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
                             <Sparkles size={14} aria-hidden="true"/>
                             {t('publicSite.catalog.eyebrow')}
                         </span>
-                        <h2 className="m-0 text-xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                        <h2 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                             {t('publicSite.catalog.title')}
                         </h2>
-                        <p className="m-0 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                            {t('publicSite.catalog.subtitle')}
-                        </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
                         <Link
@@ -117,20 +116,18 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
 
                 <CustomerShopCategoryStrip activeKey={activeCategoryKey} onSelect={handleSelectCategory}/>
 
-                <div className={compactMobile ? 'uav-bezel hidden sm:block' : 'uav-bezel'}>
-                    <div className="uav-bezel-core grid grid-cols-1 gap-2.5 px-4 py-3 text-xs text-slate-800 tabular-nums sm:grid-cols-3">
-                        <div className="flex items-center gap-2">
-                            <Lock size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
-                            <span><strong>{t('publicSite.catalog.escrowPillStrong')}</strong> {t('publicSite.catalog.escrowPillText')}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
-                            <span><strong>{t('publicSite.catalog.kycPillStrong')}</strong> {t('publicSite.catalog.kycPillText')}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <ShieldCheck size={15} className="shrink-0 text-primary" aria-hidden="true"/>
-                            <span><strong>{t('publicSite.catalog.slaPillStrong')}</strong> {t('publicSite.catalog.slaPillText', {days: invoiceDueDays})}</span>
-                        </div>
+                <div className={compactMobile ? 'hidden grid-cols-1 gap-2.5 rounded-panel border border-border/80 bg-slate-50/70 px-4 py-3 text-xs text-slate-800 tabular-nums sm:grid sm:grid-cols-3' : 'grid grid-cols-1 gap-2.5 rounded-panel border border-border/80 bg-slate-50/70 px-4 py-3 text-xs text-slate-800 tabular-nums sm:grid-cols-3'}>
+                    <div className="flex items-center gap-2">
+                        <Lock size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
+                        <span><strong>{t('publicSite.catalog.escrowPillStrong')}</strong> {t('publicSite.catalog.escrowPillText')}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <CheckCircle2 size={15} className="shrink-0 text-slate-900" aria-hidden="true"/>
+                        <span><strong>{t('publicSite.catalog.kycPillStrong')}</strong> {t('publicSite.catalog.kycPillText')}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <ShieldCheck size={15} className="shrink-0 text-primary" aria-hidden="true"/>
+                        <span><strong>{t('publicSite.catalog.slaPillStrong')}</strong> {t('publicSite.catalog.slaPillText', {days: invoiceDueDays})}</span>
                     </div>
                 </div>
 
@@ -171,8 +168,8 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
                 </div>
 
                 {query.isLoading ? (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={t('common.loading')}>
-                        {[0, 1, 2, 3].map(idx => (
+                    <div className="grid min-h-[42.5rem] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={t('common.loading')}>
+                        {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
                             <div key={idx} className="h-80 animate-pulse rounded-panel border border-slate-200 bg-slate-100/70"/>
                         ))}
                     </div>
@@ -184,12 +181,10 @@ export function PublicMarketplaceCatalog({mode = 'public'}: { mode?: 'public' | 
                         </button>
                     </div>
                 ) : listings.length === 0 ? (
-                    <div className="uav-bezel" role="status">
-                        <div className="uav-bezel-core p-8 text-center">
-                            <p className="m-0 text-sm font-semibold text-slate-900">
-                                {hasFilters ? t('publicSite.catalog.emptyFiltered') : t('publicSite.catalog.emptyDefault')}
-                            </p>
-                        </div>
+                    <div className="rounded-panel border border-border bg-card p-8 text-center" role="status">
+                        <p className="m-0 text-sm font-semibold text-slate-900">
+                            {hasFilters ? t('publicSite.catalog.emptyFiltered') : t('publicSite.catalog.emptyDefault')}
+                        </p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

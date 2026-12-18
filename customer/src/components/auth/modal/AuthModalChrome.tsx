@@ -10,10 +10,10 @@ import {AppleSignInButton} from '@/components/auth/social/AppleSignInButton';
 import {GoogleSignInButton} from '@/components/auth/social/GoogleSignInButton';
 
 export const AUTH_INPUT_CLASS =
-    'h-10 rounded-control border-slate-300 bg-white px-3 text-[13px] font-normal text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-50 aria-[invalid=true]:border-primary aria-[invalid=true]:bg-uav-red-light/40';
+    'h-10 rounded-control border-slate-300 bg-white px-3 text-[0.8125rem] font-normal text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-50 aria-[invalid=true]:border-primary aria-[invalid=true]:bg-uav-red-light/40';
 
 export const AUTH_LABEL_CLASS =
-    'text-[11px] font-bold uppercase tracking-wider text-slate-600';
+    'text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600';
 
 export interface AuthChallengeState {
     token: string;
@@ -69,7 +69,7 @@ export function AuthModalTopBar({view, staffGate = false, onSwitchMode, onClose}
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-900 px-5 py-3 text-white">
                 <div className="flex items-center gap-2.5">
                     <span className="inline-block h-2 w-2 rounded-badge bg-primary" aria-hidden="true"/>
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-slate-200">
+                    <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-widest text-slate-200">
                         {staffGate ? 'UAV PAS · CỔNG NỘI BỘ' : 'UAV PAS · CỔNG XÁC THỰC'}
                     </span>
                 </div>
@@ -155,11 +155,11 @@ export function AuthGoogleEntry({
 
     return (
         <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
                 <GoogleSignInButton text={text} disabled={disabled} onCredential={handleGoogleCredential}/>
                 <AppleSignInButton text={text} disabled={disabled} onCredential={handleAppleCredential}/>
             </div>
-            <div className="flex items-center gap-3 pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="flex items-center gap-3 pt-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400">
                 <span className="h-px flex-1 bg-slate-200"/>
                 {t('auth.orDivider')}
                 <span className="h-px flex-1 bg-slate-200"/>

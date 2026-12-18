@@ -93,6 +93,10 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 export interface LanguageSwitcherProps {
     variant?: 'pill' | 'dropdown' | 'compact';
     className?: string;
+    tone?: 'light' | 'dark';
+    placement?: 'down' | 'up';
+    align?: 'left' | 'right';
+    iconOnly?: boolean;
 }
 
 export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>, FieldLabelMarkProps {
@@ -182,6 +186,8 @@ export interface SidebarRouteItem<G extends string = string> {
     aliases?: string[];
     defaultLabel?: string;
     badge?: CustomerNavBadge;
+    /** Minimum subscription tier required to unlock this route (displays a Crown badge when locked). */
+    requiredPlan?: 'PRO' | 'ENTERPRISE';
 }
 
 export interface ToastContextType {

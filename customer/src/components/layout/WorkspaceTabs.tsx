@@ -15,7 +15,7 @@ interface TabLabel {
     icon: LucideIcon;
 }
 
-const menuItemClass = 'block w-full rounded-md px-3 py-1.5 text-left text-[13px] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
+const menuItemClass = 'block w-full rounded-md px-3 py-1.5 text-left text-[0.8125rem] text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40';
 
 const edgeButton = 'absolute top-0 z-10 flex h-full w-9 items-center justify-center text-slate-500 hover:text-slate-900';
 
@@ -121,7 +121,7 @@ export function WorkspaceTabs({tabs, activeHref, pinnedHref, dirtyHref, describe
                     const dirty = tab.href === dirtyHref && active;
                     return (
                         <div key={tab.href} role="presentation"
-                             className={cn('group relative flex h-8 max-w-[220px] items-center rounded-t-lg border border-b-0 text-[12.5px] transition-colors',
+                             className={cn('group relative flex h-8 max-w-[13.75rem] items-center rounded-t-lg border border-b-0 text-[0.7812rem] transition-colors',
                                  // Background tabs give up width first (down to icon + a few letters); the open one never does.
                                  active || pinned ? 'shrink-0' : 'min-w-[6.5rem] shrink',
                                  active

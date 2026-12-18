@@ -31,11 +31,10 @@ export function FlightSpecFields({plan, onChange}: { plan: FlightPlanInput; onCh
     return (
         <Card className="col-span-full border-border p-4">
             <fieldset className="m-0 grid gap-4 border-0 p-0 sm:grid-cols-2">
-                <legend className="mb-1 px-0 text-sm font-extrabold text-foreground">{t('flightSpec.title')}</legend>
+                <legend className="mb-1 px-0 text-sm font-semibold text-foreground">{t('flightSpec.title')}</legend>
                 <FormField
                     label={t('flightSpec.altitude')}
                     required
-                    helperText={t('flightSpec.altitudeHint')}
                     labelClassName={labelClass}
                 >
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -186,7 +185,6 @@ export function FlightSpecFields({plan, onChange}: { plan: FlightPlanInput; onCh
                                     </span>
                                     <span>
                                         <strong className="block text-foreground">{t(`flightSpec.sensor.${sensor}.name`)}</strong>
-                                        <span className="text-xs text-muted">{t(`flightSpec.sensor.${sensor}.detail`)}</span>
                                     </span>
                                 </label>
                             );
@@ -220,7 +218,6 @@ export function FlightSpecFields({plan, onChange}: { plan: FlightPlanInput; onCh
                     </span>
                     <span>
                         <strong className="block text-foreground">{t('flightSpec.permit')}</strong>
-                        <span className="text-xs text-muted">{t('flightSpec.permitDetail')}</span>
                     </span>
                 </label>
             </fieldset>

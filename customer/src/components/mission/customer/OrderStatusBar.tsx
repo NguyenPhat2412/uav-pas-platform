@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {CalendarClock, Clock3, Layers, PackageCheck, Plane, Star, type LucideIcon} from 'lucide-react';
 import {ORDER_STATUS_GROUPS} from '@/forms/project-form';
-import {useOrderRealtimeSync, useOrderSummary} from '@/hooks/useCustomerProjects';
+import {useOrderSummary} from '@/hooks/useCustomerProjects';
 import {useI18n} from '@/providers/I18nContext';
 import type {CustomerOrderSummary, OrderStatusGroup} from '@/types/project.types';
 
@@ -35,14 +35,13 @@ export function OrderStatusBar({
 }) {
     const {t} = useI18n();
     const summaryQuery = useOrderSummary();
-    useOrderRealtimeSync();
 
     const summary = summaryQuery.isSuccess ? summaryQuery.data : null;
 
     return (
         <nav
             aria-label={t('common.status')}
-            className={`grid gap-1 rounded-panel border border-slate-200 bg-card p-2 sm:gap-2 sm:p-2.5 ${
+            className={`grid gap-1 rounded-panel border border-border bg-card p-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:gap-2 sm:p-2.5 ${
                 showAllTab ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'
             }`}
         >
@@ -53,18 +52,18 @@ export function OrderStatusBar({
                     onClick={() => onSelectGroup?.('')}
                     className={`flex min-h-15 min-w-0 cursor-pointer flex-col items-center justify-start gap-1 rounded-control px-0.5 py-1.5 text-center transition-colors sm:justify-center sm:px-1.5 ${
                         activeGroup === ''
-                            ? 'bg-uav-red-light text-primary'
-                            : 'text-slate-700 hover:bg-slate-50'
+                            ? 'bg-slate-900/[0.05] text-foreground'
+                            : 'text-slate-600 hover:bg-slate-900/[0.03]'
                     }`}
                 >
                     <span
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                            activeGroup === '' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-700'
+                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control transition-colors ${
+                            activeGroup === '' ? 'bg-primary text-primary-foreground' : 'bg-slate-100 text-slate-600'
                         }`}
                     >
-                        <Layers size={17} aria-hidden="true"/>
+                        <Layers size={16} aria-hidden="true"/>
                     </span>
-                    <span className="line-clamp-2 text-center text-[11px] leading-tight font-semibold sm:text-xs sm:leading-4">
+                    <span className="line-clamp-2 text-center text-[0.6875rem] leading-tight font-medium sm:text-xs sm:leading-4">
                         {t('marketplaceShop.ordersAll')}
                     </span>
                 </button>
@@ -79,22 +78,22 @@ export function OrderStatusBar({
                 const inner = (
                     <>
                         <span
-                            className={`relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            className={`relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control transition-colors ${
                                 selected
                                     ? 'bg-primary text-primary-foreground'
-                                    : 'bg-uav-red-light text-primary'
+                                    : 'bg-slate-100 text-slate-600'
                             }`}
                         >
-                            <Icon size={17} strokeWidth={1.85} aria-hidden="true"/>
+                            <Icon size={16} strokeWidth={1.8} aria-hidden="true"/>
                             {count > 0 && (
-                                <span className="absolute -top-1 -right-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-bold whitespace-nowrap text-white ring-2 ring-white tabular-nums">
+                                <span className="absolute -top-1 -right-1.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-none font-semibold whitespace-nowrap text-white ring-2 ring-white tabular-nums">
                                     {count > 99 ? '99+' : count}
                                 </span>
                             )}
                         </span>
                         <span
-                            className={`line-clamp-2 text-center text-[11px] leading-tight sm:text-xs sm:leading-4 ${
-                                selected ? 'font-bold text-primary' : 'font-medium text-slate-700'
+                            className={`line-clamp-2 text-center text-[0.6875rem] leading-tight sm:text-xs sm:leading-4 ${
+                                selected ? 'font-semibold text-foreground' : 'font-medium text-slate-600'
                             }`}
                         >
                             {label}

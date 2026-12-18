@@ -57,8 +57,7 @@ export function AdminAlertsPopover() {
                 ref={trigger}
                 type="button"
                 className={cn(
-                    'relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border transition-colors',
-                    'border-border bg-card text-slate-600 hover:bg-slate-100'
+                    'relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900',
                 )}
                 aria-haspopup="dialog"
                 aria-expanded={open}
@@ -69,7 +68,7 @@ export function AdminAlertsPopover() {
             >
                 <Bell size={17} aria-hidden="true"/>
                 {alerts.length > 0 && (
-                    <span className={cn('absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white', urgent ? 'bg-danger' : 'bg-amber-500')}>
+                    <span className={cn('absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold text-white', urgent ? 'bg-danger' : 'bg-amber-500')}>
                         {alerts.length}
                     </span>
                 )}
@@ -79,7 +78,7 @@ export function AdminAlertsPopover() {
                     id="admin-alerts-popover"
                     role="dialog"
                     aria-labelledby="admin-alerts-title"
-                    className="absolute right-0 z-50 mt-2 w-[min(380px,calc(100vw-32px))] overflow-hidden rounded-overlay border border-border bg-card shadow-xl"
+                    className="absolute right-0 z-50 mt-2 w-[min(23.75rem,calc(100vw-2rem))] overflow-hidden rounded-overlay border border-border bg-card shadow-xl"
                 >
                     <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
                         <h2 id="admin-alerts-title" className="text-sm font-bold text-slate-900">{t('admin.analytics.alertsTitle')}</h2>
@@ -90,7 +89,7 @@ export function AdminAlertsPopover() {
                             {alerts.map(alert => {
                                 const Icon = alertIcon[alert.level] ?? Info;
                                 return (
-                                    <li key={alert.code} className={cn('flex items-start gap-3 border-l-[3px] px-4 py-3 text-[13px] text-slate-800 hover:bg-slate-50', (alertStyles[alert.level] ?? alertStyles.info).stripe)}>
+                                    <li key={alert.code} className={cn('flex items-start gap-3 border-l-[0.1875rem] px-4 py-3 text-[0.8125rem] text-slate-800 hover:bg-slate-50', (alertStyles[alert.level] ?? alertStyles.info).stripe)}>
                                         <Icon size={16} className={cn('mt-0.5 shrink-0', (alertStyles[alert.level] ?? alertStyles.info).icon)} aria-hidden="true"/>
                                         <span className="flex-1">{message(alert)}</span>
                                         <Link href={alert.href} onClick={close}
@@ -102,7 +101,7 @@ export function AdminAlertsPopover() {
                             })}
                         </ul>
                     ) : (
-                        <p className="m-0 px-4 py-6 text-center text-[13px] text-slate-500">{t('admin.analytics.alertsEmpty')}</p>
+                        <p className="m-0 px-4 py-6 text-center text-[0.8125rem] text-slate-500">{t('admin.analytics.alertsEmpty')}</p>
                     )}
                     <footer className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5">
                         <Link href="/admin/alerts" onClick={close} className="text-xs font-semibold text-primary hover:underline">

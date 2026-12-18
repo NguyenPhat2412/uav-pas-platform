@@ -5,6 +5,7 @@ import type {Control, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
 import {MapLayerToolbar} from '@/components/shared/MapLayerToolbar';
 import type {MapPoint} from '@/types/dashboard.types';
 import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {escapeHtml} from '@/utils/map-overlays';
 
 export type {MapPoint};
 
@@ -95,7 +96,7 @@ export function MissionMap({
                 }),
                 zIndexOffset: isSelected ? 1000 : point.pulse ? 500 : 0,
                 title: `${point.code} · ${point.label}`,
-            }).bindTooltip(`<strong>${point.code}</strong> · ${point.label}`);
+            }).bindTooltip(`<strong>${escapeHtml(point.code)}</strong> · ${escapeHtml(point.label)}`);
             marker.on('click', () => selectRef.current?.(point.code));
             marker.addTo(layer.current);
         }
@@ -126,7 +127,7 @@ export function MissionMap({
     };
 
     return (
-        <div className="relative isolate h-[380px] rounded-b-none border-t border-rose-200 bg-white">
+        <div className="relative isolate h-[23.75rem] rounded-b-none border-t border-rose-200 bg-white">
             <MapLayerToolbar
                 variant="overlay"
                 basemap={basemap}

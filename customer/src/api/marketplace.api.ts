@@ -1,4 +1,4 @@
-import {apiClient, API_ROUTES} from '@/lib/api';
+import {apiClient, API_ROUTES, uploadPresignedBinary} from '@/lib/api';
 import {
     discardProviderDocumentUpload,
     getProviderDocumentDownloadUrl,
@@ -23,6 +23,7 @@ import type {
     ProviderOrderActionInput,
     ProviderOrderCompleteInput,
     ProviderPayout,
+    ProviderPilot,
     ProviderProfile,
     ProviderUav,
     ProviderUavCreateInput,
@@ -78,6 +79,23 @@ export const marketplaceApi = {
 
     listMyListings: () =>
         apiClient.get<MarketplaceListing[]>(API_ROUTES.marketplace.providerListings),
+    uploadListingCover: async (file: File): Promise<{mediaId: number; url: string}> => {
+        const mime = file.type || 'image/jpeg';
+        const signed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerListingCoverUploadUrl,
+            {
+                originalName: file.name,
+                contentType: mime,
+                size: file.size,
+                type: 'IMAGE',
+            },
+        );
+        await uploadPresignedBinary(signed.url, file, mime);
+        const confirmed = await apiClient.post<{mediaId: number; url: string}>(
+            API_ROUTES.marketplace.providerListingCoverUploadConfirm(signed.mediaId),
+        );
+        return {mediaId: confirmed.mediaId ?? signed.mediaId, url: confirmed.url};
+    },
     createListing: (payload: MarketplaceListingUpsertInput) =>
         apiClient.post<MarketplaceListing>(API_ROUTES.marketplace.providerListings, payload),
     updateListing: (id: number, payload: MarketplaceListingUpsertInput) =>
@@ -92,6 +110,8 @@ export const marketplaceApi = {
     registerEquipment: (payload: ProviderEquipmentCreateInput) =>
         apiClient.post<ProviderEquipment>(API_ROUTES.marketplace.providerFleetEquipment, payload),
 
+    listMyPilots: () =>
+        apiClient.get<ProviderPilot[]>(API_ROUTES.marketplace.providerPilots),
     listMyOrders: () =>
         apiClient.get<Mission[]>(API_ROUTES.marketplace.providerOrders),
     respondToOrder: (missionId: number, payload: ProviderOrderActionInput) =>

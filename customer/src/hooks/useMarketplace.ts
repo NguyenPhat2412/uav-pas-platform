@@ -48,6 +48,7 @@ export function useMyProviderProfile(enabled = true) {
         queryKey: ['marketplace', 'provider-me'],
         queryFn: () => marketplaceApi.getMyProfile(),
         enabled,
+        refetchOnMount: 'always',
     });
 }
 
@@ -116,6 +117,12 @@ export function useProviderListingActions() {
     return {createListing, updateListing, togglePause};
 }
 
+export function useUploadListingCover() {
+    return useMutation({
+        mutationFn: (file: File) => marketplaceApi.uploadListingCover(file),
+    });
+}
+
 export function useMyProviderFleet(enabled = true) {
     return useQuery({
         queryKey: ['marketplace', 'provider-fleet'],
@@ -143,6 +150,14 @@ export function useProviderOrders(enabled = true) {
         queryKey: ['marketplace', 'provider-orders'],
         placeholderData: keepPreviousData,
         queryFn: () => marketplaceApi.listMyOrders(),
+        enabled,
+    });
+}
+
+export function useProviderPilots(enabled = true) {
+    return useQuery({
+        queryKey: ['marketplace', 'provider-pilots'],
+        queryFn: () => marketplaceApi.listMyPilots(),
         enabled,
     });
 }

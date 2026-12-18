@@ -2,7 +2,6 @@
 import type {ReactNode} from 'react';
 import {MapPin, UserCheck} from 'lucide-react';
 import {UavIcon} from '@/components/shared/UavIcon';
-import {UavModelViewer} from '@/components/visuals/UavModelViewer';
 import {sanitizeMarketplaceName} from '@/forms/project-form';
 import {displayLabel} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
@@ -44,11 +43,6 @@ export function MissionResources({mission}: { mission: Mission }) {
                 </>}
             </Resource>
         </ul>
-        {uav.data && (
-            <div className="border-t border-border bg-slate-50/40 p-4 md:p-5">
-                <UavModelViewer compact serial="UAV-350-PRO" model={sanitizeMarketplaceName(uav.data.model)} status={uav.data.status}/>
-            </div>
-        )}
     </section>;
 }
 

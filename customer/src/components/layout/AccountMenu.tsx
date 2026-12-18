@@ -26,8 +26,8 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
                 ref={trigger}
                 type="button"
                 className={cn(
-                    'flex items-center gap-2.5 rounded-control border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:bg-slate-50 cursor-pointer',
-                    open && 'border-primary/40 bg-slate-50'
+                    'flex items-center gap-2.5 rounded-control bg-transparent px-2 py-1 text-left transition-colors hover:bg-slate-100 cursor-pointer',
+                    open && 'bg-slate-100'
                 )}
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -38,7 +38,7 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
                 <Avatar name={name} avatarUrl={user?.avatarUrl}/>
                 <span className="hidden max-w-36 xl:flex flex-col leading-tight min-w-0">
                     <strong className="truncate text-xs font-bold text-slate-900">{name}</strong>
-                    <small className="truncate text-[11px] font-medium text-slate-500">{displayLabel(user?.role)}</small>
+                    <small className="truncate text-[0.6875rem] font-medium text-slate-500">{displayLabel(user?.role)}</small>
                 </span>
                 <ChevronDown size={15} className={cn('text-slate-400 transition-transform', open && 'rotate-180')} aria-hidden="true"/>
             </button>
@@ -54,7 +54,7 @@ export function AccountMenu({portal}: { portal: 'admin' | 'operations' }) {
                         <div className="min-w-0 flex-1">
                             <strong className="block truncate text-sm font-bold text-slate-900">{name}</strong>
                             <small className="block truncate text-xs text-slate-500">{user?.email}</small>
-                            <span className="mt-1 inline-block rounded-badge bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+                            <span className="mt-1 inline-block rounded-badge bg-slate-100 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-slate-700">
                                 {displayLabel(user?.role)}
                             </span>
                         </div>

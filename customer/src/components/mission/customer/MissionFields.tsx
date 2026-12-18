@@ -53,9 +53,6 @@ export function MissionFields({form, onChange, errors = {}}: {
             <FormField id="mission-expectedEndTime" label={t('missionForm.expectedEnd')} required error={errors.expectedEndTime} labelClassName={labelClass}>
                 <Input className={inputClass} {...attributes('expectedEndTime')} type="datetime-local" step="any" value={form.expectedEndTime} onChange={set('expectedEndTime')}/>
             </FormField>
-            <p className="col-span-full m-0 border-l-2 border-primary/40 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
-                {t('missionForm.timeHint')}
-            </p>
             <FormField id="mission-locationName" label={t('missionForm.location')} required error={errors.locationName} labelClassName={labelClass}>
                 <Input className={inputClass} {...attributes('locationName')} value={form.locationName} onChange={set('locationName')}/>
             </FormField>
@@ -68,12 +65,9 @@ export function MissionFields({form, onChange, errors = {}}: {
             </FormField>
             <LocationPicker
                 plan={form.flightPlan}
+                province={form.locationName}
                 fallbackLatitude={form.latitude}
                 fallbackLongitude={form.longitude}
-                latitudeInvalid={!!errors.latitude}
-                latitudeErrorId={errors.latitude ? 'mission-latitude-error' : undefined}
-                longitudeInvalid={!!errors.longitude}
-                longitudeErrorId={errors.longitude ? 'mission-longitude-error' : undefined}
                 onChange={(flightPlan, center) =>
                     onChange({
                         ...form,
@@ -91,7 +85,6 @@ export function MissionFields({form, onChange, errors = {}}: {
                 label={t('missionForm.description')}
                 optional
                 error={errors.description}
-                helperText={t('missionForm.maxChars')}
                 labelClassName={labelClass}
             >
                 <Textarea className={textareaClass} {...attributes('description')} value={form.description ?? ''} onChange={set('description')} rows={3}/>
@@ -101,7 +94,6 @@ export function MissionFields({form, onChange, errors = {}}: {
                 label={t('missionForm.notes')}
                 optional
                 error={errors.notes}
-                helperText={t('missionForm.maxChars')}
                 labelClassName={labelClass}
             >
                 <Textarea className={textareaClass} {...attributes('notes')} value={form.notes ?? ''} onChange={set('notes')} rows={3}/>

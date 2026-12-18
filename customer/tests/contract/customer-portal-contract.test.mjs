@@ -7,8 +7,9 @@ const root = path.resolve(import.meta.dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('customer portal exposes supported customer routes and no operations controls', () => {
-    const routes = ['dashboard/page.tsx', 'services/page.tsx', 'missions/page.tsx', 'missions/create/page.tsx', 'missions/[id]/page.tsx', 'profile/page.tsx'];
+    const routes = ['dashboard/page.tsx', 'services/page.tsx', 'missions/page.tsx', 'missions/create/page.tsx', 'missions/new/page.tsx', 'missions/[id]/page.tsx', 'profile/page.tsx'];
     for (const route of routes) assert.ok(fs.existsSync(path.join(root, 'src/app/(customer)/customer/(portal)', route)), route);
+    assert.match(read('src/app/(customer)/customer/(portal)/missions/new/page.tsx'), /redirect\(['"]\/customer\/services['"]\)/);
     const detail = read('src/components/mission/customer/CustomerMissionDetail.tsx');
     assert.match(detail, /hooks\/useCustomerMissions/);
     assert.doesNotMatch(detail, /assignStation|assignUav|assignOperator|confirm\(|reject\(/);

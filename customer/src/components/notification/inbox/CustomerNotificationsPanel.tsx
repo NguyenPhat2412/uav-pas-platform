@@ -2,43 +2,65 @@
 
 import React, {useState} from 'react';
 import Link from 'next/link';
-import {AlertCircle, Bell, CheckCheck, CheckCircle2, Clock, Filter, Info, ShieldAlert} from 'lucide-react';
+import {useRouter} from 'next/navigation';
+import {AlertCircle, Bell, Check, CheckCheck, CheckCircle2, Info, ShieldAlert, SlidersHorizontal} from 'lucide-react';
 import {PageGuard} from "@/components/customer/CustomerLayout";
 import {Button, Panel} from "@/components/customer/CustomerUi";
-import {PageSkeleton} from "@/components/ui";
+import {
+    PageSkeleton,
+    SystemTable,
+    SystemTableBody,
+    SystemTableHead,
+    SystemTablePagination,
+    SystemTableRow,
+    SystemTableTd,
+    SystemTableTh,
+} from "@/components/ui";
+import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
 import {type NotificationItem, useNotifications} from '@/hooks/useNotifications';
 import {useI18n} from '@/providers/I18nContext';
 import {FilterSelect} from '@/components/shared/FilterSelect';
-import {UserNotificationPreferencesCard} from '@/components/notification/policy/UserNotificationPreferencesCard';
 
 export default function CustomerNotificationsPage() {
     const {notifications, unreadCount, loading, busy, error, reload, markAllRead, markOneRead} = useNotifications();
     const [filter, setFilter] = useState<'ALL' | 'UNREAD'>('ALL');
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
     const {t, formatDate} = useI18n();
+    const router = useRouter();
+
+    const openItem = (item: NotificationItem) => {
+        if (!busy && !item.isRead) markOneRead(item.id);
+        const href = resolveNotificationClickHref('customer', item);
+        if (href) router.push(href);
+    };
 
     const visibleItems = filter === 'UNREAD' ? notifications.filter(n => !n.isRead) : notifications;
+    const pageCount = Math.max(1, Math.ceil(visibleItems.length / pageSize));
+    const safePageIndex = Math.min(pageIndex, pageCount - 1);
+    const pagedItems = visibleItems.slice(safePageIndex * pageSize, (safePageIndex + 1) * pageSize);
 
     const getBadgeStyle = (type: NotificationItem['type']) => {
         switch (type) {
             case 'ALERT':
                 return {className: 'bg-rose-50 border-rose-200 text-primary', label: t('notificationsPage.urgent')};
             case 'WARNING':
-                return {className: 'bg-amber-50 border-amber-200 text-amber-700', label: t('notificationsPage.warning')};
+                return {className: 'bg-slate-100 border-slate-300 text-slate-800', label: t('notificationsPage.warning')};
             case 'SUCCESS':
-                return {className: 'bg-uav-blue-light border-blue-200 text-uav-blue', label: t('notificationsPage.done')};
+                return {className: 'bg-slate-900 border-slate-900 text-white', label: t('notificationsPage.done')};
             default:
-                return {className: 'bg-slate-100 border-slate-300 text-slate-700', label: t('notificationsPage.system')};
+                return {className: 'bg-slate-100 border-slate-200 text-slate-700', label: t('notificationsPage.system')};
         }
     };
 
+    const markAllLabel = t('notificationsPage.markRead', {count: unreadCount});
+    const prefsLabel = t('notificationCenter.prefsExpand');
+
     return (
         <PageGuard permission={null}>
-            <div className="mb-4">
-                <UserNotificationPreferencesCard/>
-            </div>
             {loading && <PageSkeleton label={t('notificationsPage.loading')} rows={4}/>}
             {error && (
-                <div role="alert" className="border-b border-rose-200 bg-rose-50 px-4 py-3 text-danger text-[13px] flex items-center justify-between gap-3 flex-wrap">
+                <div role="alert" className="border-b border-rose-200 bg-rose-50 px-4 py-3 text-danger text-[0.8125rem] flex items-center justify-between gap-3 flex-wrap">
                     <span>{error}</span>
                     <button
                         type="button"
@@ -53,22 +75,35 @@ export default function CustomerNotificationsPage() {
                 title={t('notificationsPage.recent')}
                 className="flex-1 border-0 [&>div]:p-0"
                 action={
-                    <div className="flex flex-wrap items-center gap-3">
-                        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500">
-                            <Filter size={13}/> {t('notificationsPage.clickHint')}
-                        </span>
-                        <FilterSelect label={t('notificationsPage.filter')} value={filter} onChange={setFilter}
+                    <div className="flex items-center gap-2">
+                        <FilterSelect label={t('notificationsPage.filter')} value={filter} onChange={v => {
+                            setFilter(v);
+                            setPageIndex(0);
+                        }}
                                       options={[
                                           {value: 'ALL', label: t('notificationsPage.all', {count: notifications.length})},
                                           {value: 'UNREAD', label: t('notificationsPage.unread', {count: unreadCount})},
                                       ]}/>
                         {unreadCount > 0 && (
-                            <Button type="button" variant="secondary" onClick={markAllRead} disabled={busy || loading}>
-                                <span className="inline-flex items-center gap-1.5">
-                                    <CheckCheck size={15}/> {t('notificationsPage.markRead', {count: unreadCount})}
-                                </span>
-                            </Button>
+                            <button
+                                type="button"
+                                onClick={markAllRead}
+                                disabled={busy || loading}
+                                title={markAllLabel}
+                                aria-label={markAllLabel}
+                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <CheckCheck size={16} aria-hidden="true"/>
+                            </button>
                         )}
+                        <Link
+                            href="/customer/profile#notifications"
+                            title={prefsLabel}
+                            aria-label={prefsLabel}
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-foreground"
+                        >
+                            <SlidersHorizontal size={15} aria-hidden="true"/>
+                        </Link>
                     </div>
                 }
             >
@@ -92,64 +127,119 @@ export default function CustomerNotificationsPage() {
                         )}
                     </div>
                 ) : (
-                    <div className="flex flex-col divide-y divide-slate-200">
-                        {visibleItems.map(item => {
-                            const badge = getBadgeStyle(item.type);
-                            return (
-                                <div
-                                    key={item.id}
-                                    role="button" tabIndex={busy ? -1 : 0} aria-disabled={busy || item.isRead}
-                                    onKeyDown={event => {
-                                        if ((event.key === 'Enter' || event.key === ' ') && !busy && !item.isRead) {
-                                            event.preventDefault();
-                                            markOneRead(item.id);
-                                        }
-                                    }}
-                                    onClick={() => !busy && !item.isRead && markOneRead(item.id)}
-                                    className={`flex items-start gap-3.5 px-5 py-4 transition-colors duration-150 ${
-                                        !item.isRead
-                                            ? 'bg-gradient-to-r from-primary/5 to-card cursor-pointer hover:bg-primary/10'
-                                            : 'bg-card cursor-default'
-                                    }`}
-                                >
-                                    <div
-                                        className={`w-[38px] h-[38px] rounded-panel border flex items-center justify-center shrink-0 mt-0.5 ${badge.className}`}
+                    <SystemTable
+                        label={t('notificationsPage.recent')}
+                        maxHeightClass="max-h-none"
+                        minWidthClass="min-w-[37.5rem]"
+                        footer={
+                            <SystemTablePagination
+                                pageIndex={safePageIndex}
+                                pageCount={pageCount}
+                                pageSize={pageSize}
+                                totalCount={visibleItems.length}
+                                visibleCount={pagedItems.length}
+                                onPageChange={setPageIndex}
+                                onPageSizeChange={size => {
+                                    setPageSize(size);
+                                    setPageIndex(0);
+                                }}
+                            />
+                        }
+                    >
+                        <SystemTableHead>
+                            <tr>
+                                <SystemTableTh align="center" className="w-[3.5rem]">
+                                    {t('notificationsPage.colType')}
+                                </SystemTableTh>
+                                <SystemTableTh>
+                                    {t('notificationsPage.colContent')}
+                                </SystemTableTh>
+                                <SystemTableTh className="w-[10rem]">
+                                    {t('notificationsPage.colTime')}
+                                </SystemTableTh>
+                                <SystemTableTh align="right" className="w-[5.5rem]">
+                                    {t('notificationsPage.colStatus')}
+                                </SystemTableTh>
+                            </tr>
+                        </SystemTableHead>
+                        <SystemTableBody>
+                            {pagedItems.map(item => {
+                                const badge = getBadgeStyle(item.type);
+                                const clickable = !item.isRead || Boolean(resolveNotificationClickHref('customer', item));
+                                return (
+                                    <SystemTableRow
+                                        key={item.id}
+                                        role="button"
+                                        tabIndex={busy ? -1 : 0}
+                                        aria-disabled={busy || !clickable}
+                                        onKeyDown={event => {
+                                            if (event.key === 'Enter' || event.key === ' ') {
+                                                event.preventDefault();
+                                                openItem(item);
+                                            }
+                                        }}
+                                        onClick={() => openItem(item)}
+                                        className={`duration-150 ${
+                                            !item.isRead
+                                                ? 'cursor-pointer bg-primary/[0.04] hover:bg-primary/[0.08]'
+                                                : clickable
+                                                  ? 'cursor-pointer bg-transparent hover:bg-slate-900/[0.03]'
+                                                  : 'cursor-default bg-transparent hover:bg-transparent'
+                                        }`}
                                     >
-                                        {item.type === 'ALERT' && <ShieldAlert size={19}/>}
-                                        {item.type === 'WARNING' && <AlertCircle size={19}/>}
-                                        {item.type === 'SUCCESS' && <CheckCircle2 size={19}/>}
-                                        {item.type === 'INFO' && <Info size={19}/>}
-                                    </div>
-
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center justify-between gap-3 flex-wrap">
-                                            <div className="flex items-center gap-2">
-                                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-panel border ${badge.className}`}>
-                                                    {badge.label}
-                                                </span>
-                                                <strong className={`text-sm font-bold ${!item.isRead ? 'text-slate-900' : 'text-slate-700'}`}>
-                                                    {item.title}
-                                                </strong>
-                                            </div>
-                                            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                                                <Clock size={12}/>
-                                                {formatDate(item.createdAt)}
+                                        <SystemTableTd align="center">
+                                            <span
+                                                title={badge.label}
+                                                aria-label={badge.label}
+                                                className={`inline-flex h-7 w-7 items-center justify-center rounded-control border ${badge.className}`}
+                                            >
+                                                {item.type === 'ALERT' && <ShieldAlert size={14} aria-hidden="true"/>}
+                                                {item.type === 'WARNING' && <AlertCircle size={14} aria-hidden="true"/>}
+                                                {item.type === 'SUCCESS' && <CheckCircle2 size={14} aria-hidden="true"/>}
+                                                {item.type === 'INFO' && <Info size={14} aria-hidden="true"/>}
                                             </span>
-                                        </div>
-                                        <p className="mt-2 mb-0 text-[13.5px] leading-relaxed text-slate-500">
-                                            {item.message}
-                                        </p>
-                                    </div>
-
-                                    {!item.isRead && (
-                                        <div className="self-center shrink-0" title={t('notificationsPage.unreadDot')}>
-                                            <span className="w-2.5 h-2.5 rounded-full bg-primary block ring-4 ring-primary/15"/>
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="max-w-[28.75rem]">
+                                            <div className={`truncate text-[0.8125rem] ${!item.isRead ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>
+                                                {item.title}
+                                            </div>
+                                            <p className="m-0 mt-0.5 truncate text-xs text-slate-500" title={item.message}>
+                                                {item.message}
+                                            </p>
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap tabular-nums text-slate-500">
+                                            {formatDate(item.createdAt)}
+                                        </SystemTableTd>
+                                        <SystemTableTd align="right">
+                                            {!item.isRead ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={busy}
+                                                    title={t('notificationsPage.clickHint')}
+                                                    aria-label={t('notificationsPage.clickHint')}
+                                                    onClick={event => {
+                                                        event.stopPropagation();
+                                                        if (!busy) markOneRead(item.id);
+                                                    }}
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border-0 bg-primary/10 text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-50"
+                                                >
+                                                    <Check size={14} aria-hidden="true"/>
+                                                </button>
+                                            ) : (
+                                                <span
+                                                    title={t('notificationsPage.read')}
+                                                    aria-label={t('notificationsPage.read')}
+                                                    className="inline-flex h-8 w-8 items-center justify-center text-slate-400"
+                                                >
+                                                    <CheckCheck size={14} aria-hidden="true"/>
+                                                </span>
+                                            )}
+                                        </SystemTableTd>
+                                    </SystemTableRow>
+                                );
+                            })}
+                        </SystemTableBody>
+                    </SystemTable>
                 )}
             </Panel>
         </PageGuard>

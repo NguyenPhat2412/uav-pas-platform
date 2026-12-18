@@ -62,17 +62,18 @@ export function useMissions(
     page = 0,
     status?: MissionStatus,
     missionType?: MissionType,
-    extra?: { projectId?: number | null; statusGroup?: OrderStatusGroup | '' },
+    extra?: { projectId?: number | null; statusGroup?: OrderStatusGroup | ''; enabled?: boolean },
 ) {
     const {key, user, can, permissionsReady} = useCustomerScope();
     const projectId = extra?.projectId ?? undefined;
     const statusGroup = extra?.statusGroup || undefined;
+    const isEnabled = extra?.enabled ?? true;
     return useQuery({
         queryKey: [...key, 'missions', {search, page, status, missionType, projectId, statusGroup}],
         placeholderData: keepPreviousData,
         queryFn: ({signal}) =>
             customerMissionService.missions(search, page, status, missionType, signal, {projectId, statusGroup}),
-        enabled: (!!user && permissionsReady && can('MISSION_VIEW'))
+        enabled: isEnabled && (!!user && permissionsReady && can('MISSION_VIEW'))
     });
 }
 

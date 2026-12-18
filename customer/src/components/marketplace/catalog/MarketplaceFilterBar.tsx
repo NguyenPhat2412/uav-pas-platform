@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {ArrowUpDown, Search, SlidersHorizontal, X} from 'lucide-react';
+import {ProvinceSelect} from '@/components/shared/ProvinceSelect';
 import {useI18n} from '@/providers/I18nContext';
 import type {ListingSortOption, ListingType, PricingModel} from '@/types/marketplace.types';
 import type {MissionType} from '@/types/mission.types';
@@ -81,7 +82,7 @@ export function MarketplaceFilterBar({
                             value={keyword}
                             onChange={e => onKeywordChange(e.target.value)}
                             placeholder={t('publicSite.catalog.searchPlaceholder')}
-                            className="h-10 w-full rounded-control border border-slate-200 bg-white pr-3 pl-9 text-xs font-medium text-slate-900 outline-none focus:border-primary"
+                            className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-xs font-medium text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
                     </label>
                     <button
@@ -98,7 +99,7 @@ export function MarketplaceFilterBar({
                         {mobileFiltersOpen ? <X size={14} aria-hidden="true"/> : <SlidersHorizontal size={14} aria-hidden="true"/>}
                         <span>{t('marketplaceShop.mobileFilterToggle')}</span>
                         {activeFilterCount > 0 && (
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white tabular-nums">
+                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-bold text-white tabular-nums">
                                 {activeFilterCount}
                             </span>
                         )}
@@ -142,7 +143,7 @@ export function MarketplaceFilterBar({
                             aria-label={t('publicSite.catalog.sortBy')}
                             value={sortBy}
                             onChange={e => onSortByChange(e.target.value as ListingSortOption)}
-                            className="h-8 rounded-control border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 outline-none focus:border-primary"
+                            className="h-8 rounded-control border-0 bg-slate-900/[0.04] px-2.5 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         >
                             {sortOptions.map(opt => (
                                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -151,8 +152,8 @@ export function MarketplaceFilterBar({
                     </label>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 rounded-panel border border-slate-200 bg-slate-50/80 p-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                    <label className={`relative lg:col-span-2 ${compactMobileDrawer ? 'hidden sm:block' : ''}`}>
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <label className={`relative min-w-[14rem] flex-1 sm:max-w-md ${compactMobileDrawer ? 'hidden sm:block' : ''}`}>
                         <span className="sr-only">{t('common.search')}</span>
                         <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"/>
                         <input
@@ -160,25 +161,24 @@ export function MarketplaceFilterBar({
                             value={keyword}
                             onChange={e => onKeywordChange(e.target.value)}
                             placeholder={t('publicSite.catalog.searchPlaceholder')}
-                            className="h-10 w-full rounded-control border border-slate-200 bg-white pr-3 pl-9 text-xs font-medium text-slate-900 outline-none focus:border-primary"
+                            className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] pr-3 pl-9 text-[0.8125rem] text-foreground placeholder:text-slate-400 outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15"
                         />
                     </label>
                     <select
                         aria-label={t('publicSite.catalog.allPricingModels')}
                         value={pricingModel}
                         onChange={e => onPricingModelChange(e.target.value as PricingModel | '')}
-                        className="h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary"
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15 sm:w-48"
                     >
                         <option value="">{t('publicSite.catalog.allPricingModels')}</option>
                         {pricingModels.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                     </select>
-                    <input
-                        type="text"
+                    <ProvinceSelect
                         value={province}
-                        onChange={e => onProvinceChange(e.target.value)}
+                        onChange={onProvinceChange}
                         placeholder={t('publicSite.catalog.provincePlaceholder')}
-                        aria-label={t('publicSite.catalog.provincePlaceholder')}
-                        className="h-10 w-full rounded-control border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary"
+                        ariaLabel={t('publicSite.catalog.provincePlaceholder')}
+                        className="h-9 w-full rounded-control border-0 bg-slate-900/[0.04] px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-slate-900/[0.06] focus:bg-white focus:ring-2 focus:ring-primary/15 sm:w-52"
                     />
                     {compactMobileDrawer && mobileFiltersOpen && (
                         <button

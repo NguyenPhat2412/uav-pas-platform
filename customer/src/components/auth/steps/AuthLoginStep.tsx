@@ -58,7 +58,7 @@ export function AuthLoginStep({
     return (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-1 text-center">
-                <h2 id="auth-modal-title" className="text-lg font-extrabold tracking-tight text-slate-900">
+                <h2 id="auth-modal-title" className="text-lg font-semibold tracking-tight text-slate-900">
                     {staffGate ? 'Đăng nhập cổng nội bộ' : 'Đăng nhập hệ thống'}
                 </h2>
                 {staffGate && (

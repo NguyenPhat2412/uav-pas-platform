@@ -20,7 +20,7 @@ export function CustomerShopCategoryStrip({
         <div
             role="group"
             aria-label={t('publicSite.catalog.allMissionTypes')}
-            className="grid grid-cols-4 gap-1 rounded-panel border border-slate-200 bg-card p-2 sm:grid-cols-7 sm:gap-2 sm:p-3"
+            className="grid grid-cols-4 gap-1 rounded-panel border border-border bg-card p-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:grid-cols-7 sm:gap-2 sm:p-2.5"
         >
             {WEB_SERVICE_CATEGORIES.map((cat, idx) => {
                 const selected = activeKey === cat.key;
@@ -43,20 +43,20 @@ export function CustomerShopCategoryStrip({
                             const buttons = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button');
                             buttons?.[nextIdx]?.focus();
                         }}
-                        className="group flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-start gap-1.5 rounded-control px-0.5 py-1.5 text-center transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] sm:justify-center sm:px-1.5 motion-reduce:transition-none"
+                        className="group flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-start gap-1.5 rounded-control px-1 py-1.5 text-center transition-colors duration-150 hover:bg-slate-900/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] sm:justify-center sm:px-1.5 motion-reduce:transition-none"
                     >
                         <span
-                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors sm:h-11 sm:w-11 ${
+                            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control transition-colors sm:h-10 sm:w-10 ${
                                 selected
-                                    ? 'bg-primary text-primary-foreground shadow-xs'
-                                    : 'bg-uav-red-light text-primary group-hover:bg-rose-100'
+                                    ? 'bg-primary text-primary-foreground shadow-2xs'
+                                    : 'bg-slate-100 text-slate-600 group-hover:bg-primary/10 group-hover:text-primary'
                             }`}
                         >
-                            <ServiceCategoryIcon name={cat.icon} size={20}/>
+                            <ServiceCategoryIcon name={cat.icon} size={18}/>
                         </span>
                         <span
-                            className={`line-clamp-2 text-center text-[11px] leading-tight sm:text-xs sm:leading-4 ${
-                                selected ? 'font-bold text-primary' : 'font-medium text-slate-700'
+                            className={`line-clamp-2 text-center text-[0.6875rem] leading-tight sm:text-xs sm:leading-4 ${
+                                selected ? 'font-semibold text-foreground' : 'font-medium text-slate-600'
                             }`}
                         >
                             {label}

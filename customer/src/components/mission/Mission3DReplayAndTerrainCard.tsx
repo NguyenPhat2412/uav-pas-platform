@@ -132,17 +132,9 @@ export function Mission3DReplayAndTerrainCard({
             <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-slate-50/70 px-4 py-3">
                 <div className="flex items-center gap-2.5">
                     <Compass size={17} className="text-uav-blue" />
-                    <div>
-                        <h3 id="mission-3d-replay-heading" className="m-0 text-sm font-bold text-foreground">
-                            {isEn ? '3D Flight Attitude HUD & Terrain Elevation Replay' : 'Mô phỏng 3D Góc nghiêng (HUD) & Mặt cắt Địa hình đường bay'}
-                        </h3>
-                        <p className="m-0 text-xs text-muted">
-                            {missionCode ? `#${missionCode} · ` : ''}
-                            {isEn
-                                ? `${frames.length} telemetry frames · Total path ${formatNumber(Math.round(replay.totalDistanceMeters))} m`
-                                : `${frames.length} mẫu hành trình · Quãng đường ${formatNumber(Math.round(replay.totalDistanceMeters))} m`}
-                        </p>
-                    </div>
+                    <h3 id="mission-3d-replay-heading" className="m-0 text-sm font-bold text-foreground">
+                        {isEn ? '3D Flight Attitude HUD & Terrain Elevation Replay' : 'Tái hiện 3D Góc nghiêng (HUD) & Mặt cắt Địa hình đường bay'}
+                    </h3>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -193,21 +185,25 @@ export function Mission3DReplayAndTerrainCard({
                                     <Button
                                         size="sm"
                                         variant="outline"
-                                        leftIcon={playing ? <Pause size={13} /> : <Play size={13} />}
+                                        aria-label={playing ? (isEn ? 'Pause' : 'Tạm dừng') : isEn ? 'Replay 3D' : 'Phát lại 3D'}
+                                        title={playing ? (isEn ? 'Pause' : 'Tạm dừng') : isEn ? 'Replay 3D' : 'Phát lại 3D'}
+                                        className="h-8 w-8 p-0"
                                         onClick={() => setPlaying(v => !v)}
                                     >
-                                        {playing ? (isEn ? 'Pause' : 'Tạm dừng') : isEn ? 'Replay 3D' : 'Phát lại 3D'}
+                                        {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
                                     </Button>
                                     <Button
                                         size="sm"
                                         variant="outline"
-                                        leftIcon={<RotateCcw size={13} />}
+                                        aria-label={isEn ? 'Reset' : 'Đặt lại'}
+                                        title={isEn ? 'Reset' : 'Đặt lại'}
+                                        className="h-8 w-8 p-0"
                                         onClick={() => {
                                             setPlaying(false);
                                             setFrameIndex(0);
                                         }}
                                     >
-                                        {isEn ? 'Reset' : 'Đặt lại'}
+                                        <RotateCcw size={14} aria-hidden="true" />
                                     </Button>
                                     <button
                                         type="button"
@@ -247,7 +243,7 @@ export function Mission3DReplayAndTerrainCard({
                                 {isEn ? 'Terrain Elevation & Clearance Profile (ASL)' : 'Mặt cắt Địa hình & Độ cao Bay (ASL)'}
                             </span>
                             {activeFrame && (
-                                <span className="font-mono text-[11px] text-sky-300 tabular-nums">
+                                <span className="font-mono text-[0.6875rem] text-sky-300 tabular-nums">
                                     AGL {formatNumber(Math.round(activeFrame.clearanceMeters))}m · ASL{' '}
                                     {formatNumber(Math.round(activeFrame.terrainElevationMeters + activeFrame.altitudeAglMeters))}m
                                 </span>
@@ -329,7 +325,7 @@ export function Mission3DReplayAndTerrainCard({
                             </p>
                         )}
 
-                        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+                        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-slate-300">
                             <span className="inline-flex items-center gap-1.5">
                                 <span className="inline-block h-2 w-2 rounded-full bg-sky-400" />
                                 {isEn ? 'UAV Altitude (ASL)' : 'Độ cao UAV (ASL)'}
@@ -347,37 +343,37 @@ export function Mission3DReplayAndTerrainCard({
 
                     <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                         <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-2.5">
-                            <dt className="text-[11px] font-medium text-slate-500">{isEn ? 'Max Flight Altitude' : 'Độ cao bay Cực đại'}</dt>
+                            <dt className="text-[0.6875rem] font-medium text-slate-500">{isEn ? 'Max Flight Altitude' : 'Độ cao bay Cực đại'}</dt>
                             <dd className="m-0 mt-0.5 text-sm font-bold text-slate-900">
                                 {formatNumber(Math.round(replay.maxAltitudeMeters))} m AGL
                             </dd>
                         </div>
                         <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-2.5">
-                            <dt className="text-[11px] font-medium text-slate-500">{isEn ? 'Min Terrain Clearance' : 'Khoảng cách Địa hình Min'}</dt>
+                            <dt className="text-[0.6875rem] font-medium text-slate-500">{isEn ? 'Min Terrain Clearance' : 'Khoảng cách Địa hình Min'}</dt>
                             <dd className="m-0 mt-0.5 text-sm font-bold text-slate-900">
                                 {formatNumber(Math.round(replay.minClearanceMeters))} m
                             </dd>
                         </div>
                         <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-2.5">
-                            <dt className="text-[11px] font-medium text-slate-500">{isEn ? 'Avg Ground Speed' : 'Tốc độ Bay Trung bình'}</dt>
+                            <dt className="text-[0.6875rem] font-medium text-slate-500">{isEn ? 'Avg Ground Speed' : 'Tốc độ Bay Trung bình'}</dt>
                             <dd className="m-0 mt-0.5 text-sm font-bold text-slate-900">
                                 {formatNumber(Number(avgSpeed.toFixed(1)))} m/s
                             </dd>
                         </div>
                         <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-2.5">
-                            <dt className="text-[11px] font-medium text-slate-500">{isEn ? 'Active Pitch / Roll' : 'Góc Pitch / Roll'}</dt>
+                            <dt className="text-[0.6875rem] font-medium text-slate-500">{isEn ? 'Active Pitch / Roll' : 'Góc Pitch / Roll'}</dt>
                             <dd className="m-0 mt-0.5 font-mono text-sm font-bold text-slate-900">
                                 {activeFrame ? `${activeFrame.pitchDeg.toFixed(1)}° / ${activeFrame.rollDeg.toFixed(1)}°` : '0.0° / 0.0°'}
                             </dd>
                         </div>
                         <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-2.5">
-                            <dt className="text-[11px] font-medium text-slate-500">{isEn ? 'Heading / Gimbal' : 'Hướng Mũi / Gimbal'}</dt>
+                            <dt className="text-[0.6875rem] font-medium text-slate-500">{isEn ? 'Heading / Gimbal' : 'Hướng Mũi / Gimbal'}</dt>
                             <dd className="m-0 mt-0.5 font-mono text-sm font-bold text-slate-900">
                                 {activeFrame ? `${Math.round(activeFrame.headingDeg)}° / ${Math.round(activeFrame.gimbalPitchDeg)}°` : '0° / -45°'}
                             </dd>
                         </div>
                         <div className="rounded-panel border border-slate-200 bg-slate-50/70 p-2.5">
-                            <dt className="text-[11px] font-medium text-slate-500">{isEn ? 'Min Battery Reserve' : 'Pin Dự phòng Tối thiểu'}</dt>
+                            <dt className="text-[0.6875rem] font-medium text-slate-500">{isEn ? 'Min Battery Reserve' : 'Pin Dự phòng Tối thiểu'}</dt>
                             <dd className="m-0 mt-0.5 inline-flex items-center gap-1 text-sm font-bold text-slate-900 tabular-nums">
                                 <Activity size={13} className="text-slate-600" />
                                 {minBattery}%

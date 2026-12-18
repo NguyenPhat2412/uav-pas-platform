@@ -14,23 +14,23 @@ export const Badge: React.FC<BadgeProps> = ({
                                                 ...props
                                             }) => {
     const baseStyles =
-        'inline-flex shrink-0 items-center whitespace-nowrap font-bold uppercase tracking-wider rounded-badge select-none transition-colors';
+        'inline-flex shrink-0 items-center whitespace-nowrap font-medium rounded-badge select-none transition-colors';
 
     const sizes = {
-        sm: 'text-[10px] px-1.5 py-0.5 gap-1',
-        md: 'text-[11px] px-2 py-0.5 gap-1.5',
+        sm: 'text-[0.6875rem] px-[0.4375rem] py-[0.125rem] gap-[0.25rem]',
+        md: 'text-[0.75rem] px-[0.5rem] py-[0.1875rem] gap-[0.375rem]',
     };
 
     const variants = {
-        default: 'bg-surface-container text-on-surface-variant',
-        primary: 'bg-primary/10 text-primary border border-primary/20',
-        secondary: 'bg-slate-100 text-slate-700 border border-slate-200',
-        success: 'bg-success/10 text-success border border-success/20',
-        warning: 'bg-warning/10 text-warning border border-warning/20',
-        error: 'bg-danger/10 text-danger border border-danger/20',
-        outline: 'bg-transparent border border-border text-on-surface-variant',
+        default: 'bg-slate-100 text-slate-700',
+        primary: 'bg-primary/10 text-primary',
+        secondary: 'bg-slate-100 text-slate-700',
+        success: 'bg-slate-900 text-white',
+        warning: 'bg-amber-50 text-amber-800',
+        error: 'bg-red-50 text-red-700',
+        outline: 'bg-transparent border border-border text-muted',
         telemetry:
-            'bg-inverse-surface/60 backdrop-blur-xl text-inverse-primary border border-surface-variant/20 shadow-[0_1px_8px_rgba(0,0,0,0.04)]',
+            'bg-inverse-surface/60 backdrop-blur-xl text-inverse-primary shadow-[0_1px_8px_rgba(0,0,0,0.04)]',
     };
 
     return (
