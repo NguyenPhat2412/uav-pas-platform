@@ -352,6 +352,7 @@
       },
       "missions": {
         "acceptedBadge": "Accepted",
+        "overdue": "Past flight time",
         "filters": {
           "assigned": "Assigned",
           "ready": "Ready & Active",
@@ -683,6 +684,7 @@
       "quickUnitsLabel": "Quick quantity presets",
       "unitsInputLabel": "Booking quantity ({unit}, min {min})",
       "estimatedEscrow": "Estimated Escrow total",
+      "escrowInvoice": "Invoice {code}",
       "escrowDueHint": "Protected in Escrow · Due in {days} days",
       "bookPackageCta": "Book this package",
       "needCustomQuote": "Need a custom quote? Post an Open RFQ",

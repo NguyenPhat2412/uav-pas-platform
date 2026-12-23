@@ -241,7 +241,7 @@ export function AdminMarketplaceOrders() {
                                             {order.requestedDate ? (
                                                 <span className="inline-flex items-center gap-1">
                                                     <Calendar size={12} aria-hidden="true"/>
-                                                    {formatDate(order.requestedDate)}
+                                                    {formatDate(order.requestedDate, {dateStyle: 'medium'})}
                                                 </span>
                                             ) : '—'}
                                         </SystemTableTd>

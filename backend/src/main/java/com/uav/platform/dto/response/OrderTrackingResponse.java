@@ -13,9 +13,9 @@ public record OrderTrackingResponse(
         boolean activeSimulation,
         double progressPct,
         Position position,
-        double battery,
+        Double battery,
         Link link,
-        int etaMinutes,
+        Integer etaMinutes,
         List<List<Double>> waypoints,
         List<List<Double>> track,
         LocalDateTime updatedAt) {

@@ -249,7 +249,7 @@
         "DRAFT": "Bản nháp",
         "PENDING_REVIEW": "Chờ duyệt",
         "PUBLISHED": "Đang mở",
-        "PAUSED": "Tạm dừng",
+        "PAUSED": "Tạm ẩn",
         "REJECTED": "Từ chối"
       },
       "types": {
@@ -329,6 +329,7 @@
         "DELIVERED": "Đã bàn giao"
       },
       "empty": "Không có đơn nào trong mục này.",
+      "overdue": "Quá giờ bay",
       "col": {
         "orderService": "Mã đơn & Dịch vụ",
         "scheduleArea": "Lịch bay & Khu vực",

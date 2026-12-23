@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.uav.platform.dao.IServicePlanDao;
+import com.uav.platform.dao.IUserQuotaDao;
 import com.uav.platform.dto.request.ServicePlanRequest;
 import com.uav.platform.dto.request.ServicePlanUpdateRequest;
 import com.uav.platform.entity.ServicePlan;
@@ -20,16 +21,19 @@ import java.util.Optional;
 
 class PlanAdministrationServiceTest {
     private final IServicePlanDao repository = mock(IServicePlanDao.class);
+    private final IUserQuotaDao quotas = mock(IUserQuotaDao.class);
     private final PlanAdministrationServiceImpl service =
             new PlanAdministrationServiceImpl(
                     repository,
                     Mappers.getMapper(BillingMapper.class),
-                    mock(AuditLogService.class));
+                    mock(AuditLogService.class),
+                    quotas);
 
     private ServicePlan plan(String code) {
         ServicePlan p = new ServicePlan();
         p.setCode(code);
         p.setName("Plan");
+        p.setId(1L);
         p.setActive(true);
         when(repository.findById(1L)).thenReturn(Optional.of(p));
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
@@ -72,6 +76,8 @@ class PlanAdministrationServiceTest {
         assertEquals(3, r.maxConcurrentUavs());
         assertTrue(r.allowSarAi());
         assertNull(r.description());
+        // ServicePlan defaults to 20h; accounts already on the plan get the new limits.
+        verify(quotas).syncPlanLimits(1L, 20.0, 60.0, 3);
     }
 
     @Test

@@ -22,4 +22,10 @@ public interface IUserQuotaDao extends IGenericDao<Long, UserQuota> {
             LocalDateTime now, LocalDateTime soon, double nearLimitRatio);
 
     List<NearLimitQuotaRow> nearLimit(double nearLimitRatio, Pageable pageable);
+
+    /**
+     * Pushes a plan's edited limits to every quota on it. Flight hours only move where they still
+     * equal the old plan value, so a per-account override set by an admin survives.
+     */
+    void syncPlanLimits(Long planId, double oldHours, double newHours, int newUavs);
 }

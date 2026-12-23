@@ -31,11 +31,13 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
     if (!hasMarketplaceContext && bids.length === 0) return null;
 
     const missionInvoice = isOwner ? (invoices.data?.content ?? []).find(inv => inv.missionId === mission.id) : undefined;
+    // A closed order is never paid into, even while its invoice list is still refetching.
+    const closed = mission.status === 'CANCELLED' || mission.status === 'REJECTED' || mission.status === 'FAILED';
     const rawEscrowStatus = missionInvoice?.escrowStatus;
-    const escrowStatus = missionInvoice?.status === 'PENDING' && (!rawEscrowStatus || rawEscrowStatus === 'NONE')
+    const escrowStatus = !closed && missionInvoice?.status === 'PENDING' && (!rawEscrowStatus || rawEscrowStatus === 'NONE')
         ? 'UNFUNDED'
-        : rawEscrowStatus;
-    const canPayNow = missionInvoice?.status === 'PENDING';
+        : closed && rawEscrowStatus === 'UNFUNDED' ? undefined : rawEscrowStatus;
+    const canPayNow = !closed && missionInvoice?.status === 'PENDING';
 
     const badgeTone =
         escrowStatus === 'RELEASED' ? 'bg-slate-900 text-white'

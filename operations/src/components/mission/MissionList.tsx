@@ -10,6 +10,9 @@ import {Mission} from "@/types/mission.types";
 import {toMissionSlug} from "@/lib/url-slugs";
 import {useI18n} from '@/providers/I18nContext';
 
+// A closed order no longer waits for a fleet, so it gets no dispatch badge.
+const CLOSED_STATUSES = new Set(['CANCELLED', 'REJECTED', 'FAILED', 'COMPLETED']);
+
 /** Full-width mission table for the operations portal; search, sort, filters and paging run on the loaded list. */
 export function MissionList({missions, loading, error, onRefresh, label, showCustomer = false}: {
     missions: Mission[];
@@ -39,11 +42,11 @@ export function MissionList({missions, loading, error, onRefresh, label, showCus
                             <span className="inline-block rounded-badge border border-border bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-foreground">
                                 {t('opsMarketplace.orders.sourcePlatformFleet', {name: sanitizeEntityName(row.original.providerDisplayName)})}
                             </span>
-                        ) : row.original.providerResponseStatus && row.original.providerResponseStatus !== 'NOT_APPLICABLE' ? (
+                        ) : row.original.providerResponseStatus && row.original.providerResponseStatus !== 'NOT_APPLICABLE' ? (CLOSED_STATUSES.has(row.original.status) ? null : (
                             <span className="inline-block rounded-badge bg-amber-50 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-warning">
                                 {t('opsMarketplace.orders.sourcePlatformPending')}
                             </span>
-                        ) : (
+                        )) : (
                             <span className="inline-block rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-medium text-muted">
                                 {t('opsMarketplace.orders.sourceInternal')}
                             </span>

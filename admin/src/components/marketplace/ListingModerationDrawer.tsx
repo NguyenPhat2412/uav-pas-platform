@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import {Drawer, Metadata} from '@/components/data/Drawer';
 import {avatarSrc} from '@/components/shared/Avatar';
-import {Alert, OptionalMark} from '@/components/ui';
+import {Alert} from '@/components/ui';
 import {ListingModerationActions} from '@/components/marketplace/ListingModerationRow';
 import {
     formatMarketplaceVnd,
@@ -166,8 +166,8 @@ export function ListingModerationDrawer({
                     <div className="flex flex-wrap items-end gap-3">
                         <label className="flex min-w-[12.5rem] flex-1 flex-col gap-1.5 text-xs font-semibold text-on-surface">
                             <span className="block">
-                                {t('adminCommerce.marketplace.listings.noteLabel')}
-                                <OptionalMark/>
+                                {t('adminCommerce.marketplace.listings.noteLabel')}{' '}
+                                <span className="font-normal text-muted">{t('adminCommerce.marketplace.listings.noteRequiredHint')}</span>
                             </span>
                             <input
                                 type="text"

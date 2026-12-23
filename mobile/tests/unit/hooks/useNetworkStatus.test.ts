@@ -180,4 +180,24 @@ describe('useNetworkStatus', () => {
         });
         expect(result.current.isOffline).toBe(false);
     });
+    test('a single failed request only shows the outage screen after a probe confirms it', async () => {
+        const {result} = await renderHook(() => useNetworkStatus());
+
+        // Backend answers the probe: one dropped request is not an outage.
+        await act(async () => {
+            transportListener?.('server');
+        });
+        expect(result.current.isOffline).toBe(false);
+        expect(mobileSupportService.siteInfo).toHaveBeenCalledTimes(1);
+
+        // Backend really is down: the probe fails too, so the screen shows.
+        vi.mocked(mobileSupportService.siteInfo).mockRejectedValueOnce(new Error('ECONNREFUSED'));
+        await act(async () => {
+            transportListener?.('server');
+        });
+        await waitFor(() => {
+            expect(result.current.isOffline).toBe(true);
+            expect(result.current.reason).toBe('server');
+        });
+    });
 });

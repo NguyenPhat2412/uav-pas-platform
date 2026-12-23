@@ -1,6 +1,7 @@
 package com.uav.platform.service.impl;
 
 import com.uav.platform.dao.IServicePlanDao;
+import com.uav.platform.dao.IUserQuotaDao;
 import com.uav.platform.dto.request.ServicePlanRequest;
 import com.uav.platform.dto.request.ServicePlanUpdateRequest;
 import com.uav.platform.dto.response.ServicePlanResponse;
@@ -27,6 +28,7 @@ public class PlanAdministrationServiceImpl implements PlanAdministrationService 
     private final IServicePlanDao plans;
     private final BillingMapper mapper;
     private final AuditLogService audit;
+    private final IUserQuotaDao quotas;
 
     @Override
     @Transactional(readOnly = true)
@@ -66,6 +68,7 @@ public class PlanAdministrationServiceImpl implements PlanAdministrationService 
     @Transactional
     public ServicePlanResponse update(Long id, ServicePlanUpdateRequest request, String actor) {
         ServicePlan plan = find(id);
+        double oldHours = plan.getMaxMonthlyFlightHours();
         apply(
                 plan,
                 request.name(),
@@ -76,6 +79,12 @@ public class PlanAdministrationServiceImpl implements PlanAdministrationService 
                 request.allowSarAi(),
                 request.description());
         ServicePlan saved = plans.save(plan);
+        // Quotas copy the plan's limits at assignment; an edit must reach accounts already on it.
+        quotas.syncPlanLimits(
+                saved.getId(),
+                oldHours,
+                saved.getMaxMonthlyFlightHours(),
+                saved.getMaxConcurrentUavs());
         audit.record(
                 null,
                 actor,

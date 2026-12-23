@@ -49,9 +49,10 @@ export default function HomePage() {
     const providerWallet = providerWalletQuery.data;
     const internalUavs = uavsQuery.data ?? [];
 
-    const todayIso = new Date().toISOString().slice(0, 10);
+    // Local calendar day (Vietnam is UTC+7), and zero when nothing is booked for today.
+    const todayIso = new Date().toLocaleDateString('en-CA');
     const todayOrdersCount = providerOrders.length
-        ? providerOrders.filter(o => (o.requestedDate ?? '').startsWith(todayIso)).length || providerOrders.length
+        ? providerOrders.filter(o => (o.requestedDate ?? '').startsWith(todayIso)).length
         : (missions?.totalMissions ?? 0);
 
     const readyUavsCount = providerUavs.length
@@ -67,7 +68,8 @@ export default function HomePage() {
         : (missions?.pendingMissions ?? 0);
 
     const fixes = fleetTelemetry.data ?? [];
-    const activeFix = fixes.find(f => !f.stale) ?? fixes[0] ?? null;
+    // A stale fix is not a live flight: show no battery reading when nothing is connected.
+    const activeFix = fixes.find(f => !f.stale) ?? null;
 
     const topStats = [
         {
@@ -234,11 +236,7 @@ export default function HomePage() {
                             </h3>
                             <p className="m-0 mt-[0.125rem] text-[0.75rem] text-muted">
                                 {activeFix
-                                    ? `${t('opsMarketplace.home.batteryLabel')}: ${activeFix.batteryPct ?? '—'}% · ${
-                                          activeFix.stale
-                                              ? t('opsMarketplace.home.signalChecking')
-                                              : t('opsMarketplace.home.signalStable')
-                                      }`
+                                    ? `${t('opsMarketplace.home.batteryLabel')}: ${activeFix.batteryPct ?? '—'}% · ${t('opsMarketplace.home.signalStable')}`
                                     : t('opsMarketplace.home.noActiveFlight')}
                             </p>
                         </div>

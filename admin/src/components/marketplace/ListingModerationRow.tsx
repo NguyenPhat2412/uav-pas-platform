@@ -204,6 +204,12 @@ export function ListingModerationRow({
                 >
                     {t(`adminCommerce.marketplace.listingStatus.${item.moderationStatus}`)}
                 </span>
+                {/* The public marketplace hides every listing of a fleet that is not verified. */}
+                {item.moderationStatus === 'PUBLISHED' && item.providerVerificationStatus && item.providerVerificationStatus !== 'VERIFIED' && (
+                    <span className="mt-1 block text-[0.6875rem] font-semibold text-danger">
+                        {t('adminCommerce.marketplace.listings.hiddenByProvider')}
+                    </span>
+                )}
             </SystemTableTd>
             <SystemTableTd align="right" className="whitespace-nowrap">
                 <div className="inline-flex items-center justify-end gap-1.5">

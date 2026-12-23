@@ -342,13 +342,14 @@ describe('src/forms/project-form.ts branch coverage', () => {
         expect(validateSubscriptionBooking({listingId: 1, areaGeoJson: '{}', startDate: '2026-01-01', units: 0} as never)).toBe('units_required');
         expect(validateSubscriptionBooking({listingId: 1, areaGeoJson: '{}', startDate: '2026-01-01', units: 2} as never)).toBeNull();
 
-        expect(formatTrackingLink(null)).toBe('100%');
-        expect(formatTrackingLink('  ')).toBe('100%');
+        expect(formatTrackingLink(null)).toBe('—');
+        expect(formatTrackingLink('  ')).toBe('—');
         expect(formatTrackingLink('95% LTE')).toBe('95% LTE');
         expect(formatTrackingLink(88.4)).toBe('88%');
-        expect(formatTrackingLink(Number.NaN)).toBe('100%');
-        expect(formatTrackingLink({lossPct: Number.NaN, averageLatencyMs: 42})).toBe('100% · 42ms');
-        expect(formatTrackingLink({lossPct: 12, averageLatencyMs: 0})).toBe('88%');
+        expect(formatTrackingLink(Number.NaN)).toBe('—');
+        expect(formatTrackingLink({sent: 0, lossPct: 0, averageLatencyMs: 0})).toBe('—');
+        expect(formatTrackingLink({sent: 10, lossPct: Number.NaN, averageLatencyMs: 42})).toBe('100% · 42ms');
+        expect(formatTrackingLink({sent: 10, lossPct: 12, averageLatencyMs: 0})).toBe('88%');
 
         expect(sanitizeMarketplaceText(null)).toBe('');
         expect(sanitizeMarketplaceText('RTK (minh họa)')).toBe('GNSS — minh họa');

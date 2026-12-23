@@ -221,11 +221,7 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                     "Không tìm thấy đội bay đã xác minh phù hợp để giao tự động.",
                     "NO_ELIGIBLE_PROVIDER");
         }
-        DispatchCandidateProviderResponse best =
-                candidates.stream()
-                        .filter(c -> c.availableUavCount() > 0)
-                        .findFirst()
-                        .orElse(candidates.get(0));
+        DispatchCandidateProviderResponse best = candidates.get(0);
         String autoNote =
                 (note != null && !note.isBlank())
                         ? note.trim()
@@ -304,10 +300,12 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                 providers.count(
                         MarketplaceSpecifications.providerStatus(
                                 ProviderVerificationStatus.PENDING_REVIEW));
+        // Same rule as the public marketplace: a rejected or suspended fleet's listings are hidden.
         long publishedListings =
                 listings.count(
                         HibernateSpecification.allOf(
                                 MarketplaceSpecifications.listingNotDeleted(),
+                                MarketplaceSpecifications.listingProviderPubliclyVisible(),
                                 MarketplaceSpecifications.listingModerationStatus(
                                         ListingModerationStatus.PUBLISHED)));
         long pendingListings =
@@ -404,9 +402,15 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                             totalScore));
         }
 
+        // A provider with a free UAV always outranks one without: #1 is who auto-dispatch picks.
         out.sort(
-                Comparator.comparingDouble(DispatchCandidateProviderResponse::score)
+                Comparator.comparing(
+                                (DispatchCandidateProviderResponse c) -> c.availableUavCount() > 0)
                         .reversed()
+                        .thenComparing(
+                                Comparator.comparingDouble(
+                                                DispatchCandidateProviderResponse::score)
+                                        .reversed())
                         .thenComparing(
                                 Comparator.comparingInt(
                                                 DispatchCandidateProviderResponse

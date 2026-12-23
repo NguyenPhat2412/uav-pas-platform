@@ -271,7 +271,7 @@ public class AlertCenterServiceImpl implements AlertCenterService {
     }
 
     /**
-     * Accepted marketplace orders that never took off (CONFIRMED/READY past start) or never landed
+     * Accepted marketplace orders that never took off (CONFIRMED/RESOURCE_RESERVED/READY past start) or never landed
      * (IN_PROGRESS past expected end) by N hours. Status is left alone; one alert per mission.
      */
     private void overdueMissions(List<AdminAlertResponse> items, LocalDateTime now) {
@@ -284,7 +284,7 @@ public class AlertCenterServiceImpl implements AlertCenterService {
         db.query(
                 "SELECT id, code, status, start_time, expected_end_time FROM missions"
                         + " WHERE provider_response_status <> 'NOT_APPLICABLE'"
-                        + " AND ((status IN ('CONFIRMED', 'READY') AND start_time < ?)"
+                        + " AND ((status IN ('CONFIRMED', 'RESOURCE_RESERVED', 'READY') AND start_time < ?)"
                         + " OR (status = 'IN_PROGRESS' AND expected_end_time < ?))"
                         + " ORDER BY start_time LIMIT 50",
                 rs -> {

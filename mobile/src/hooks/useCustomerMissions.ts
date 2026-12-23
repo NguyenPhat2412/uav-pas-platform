@@ -72,11 +72,13 @@ export function useMissionList(
     search = '',
     extra?: { projectId?: number; statusGroup?: OrderStatusGroup },
 ) {
-    const {key, can, permissionsReady} = useCustomerKey();
+    const {key, user, can, permissionsReady} = useCustomerKey();
     useOrderRealtimeSync();
     return useInfiniteQuery({
         queryKey: [...key, 'missions', 'infinite', {status, search, ...extra}],
-        queryFn: ({pageParam, signal}) => customerMissionService.missions(pageParam, status, search, signal, extra),
+        // "My orders": staff accounts may view every order, so the customer app asks for its own.
+        queryFn: ({pageParam, signal}) =>
+            customerMissionService.missions(pageParam, status, search, signal, {...extra, customerId: user?.id}),
         initialPageParam: 0,
         getNextPageParam: last => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
         placeholderData: keepPreviousData,

@@ -39,6 +39,9 @@ function matchesOpsFilter(mission: Mission, filter: OpsMissionFilter, userId?: n
 function OpsMissionCard({mission, onPress}: { mission: Mission; onPress: () => void }) {
     const {t, formatDate} = useI18n();
     const highPriority = mission.priority === 'URGENT' || mission.priority === 'HIGH';
+    // Booked but the departure time has passed: the crew must fly, reschedule or cancel it.
+    const overdue = (mission.status === 'CONFIRMED' || mission.status === 'RESOURCE_RESERVED' || mission.status === 'READY')
+        && !!mission.startTime && new Date(mission.startTime).getTime() < Date.now();
     const showPermit =
         (mission.permit != null && mission.permit.status !== 'NOT_REQUIRED') ||
         !!mission.flightPlan?.permitSupport;
@@ -54,6 +57,9 @@ function OpsMissionCard({mission, onPress}: { mission: Mission; onPress: () => v
                             background={mission.priority === 'URGENT' ? colors.dangerLight : colors.warningLight}
                             color={mission.priority === 'URGENT' ? colors.danger : colors.warning}
                         />
+                    )}
+                    {overdue && (
+                        <Badge label={t('mobile.ops.missions.overdue')} background={colors.dangerLight} color={colors.danger}/>
                     )}
                 </View>
                 <MissionStatusBadge status={mission.status}/>
@@ -216,7 +222,7 @@ export function OperationsMissionsScreen() {
                                                 <View style={styles.kpiIconWrap}>
                                                     <ShieldCheck size={15} color={colors.primary} strokeWidth={1.5}/>
                                                 </View>
-                                                <AppText variant="title">{formatNumber(logbook.data.preflightComplianceRate)}%</AppText>
+                                                <AppText variant="title">{logbook.data.completedMissions > 0 ? `${formatNumber(logbook.data.preflightComplianceRate)}%` : '—'}</AppText>
                                             </View>
                                             <AppText variant="caption" style={styles.kpiLabel}>{t('capabilities.logbook.preflightCompliance')}</AppText>
                                         </View>

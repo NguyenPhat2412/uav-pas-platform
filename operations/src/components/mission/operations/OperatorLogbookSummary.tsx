@@ -60,7 +60,7 @@ export function OperatorLogbookSummary() {
                 />
                 <KpiCard
                     label={t('capabilities.logbook.preflightCompliance')}
-                    value={`${formatNumber(data.preflightComplianceRate)}%`}
+                    value={data.completedMissions > 0 ? `${formatNumber(data.preflightComplianceRate)}%` : '—'}
                     icon={<ClipboardCheck size={15} aria-hidden="true" />}
                     tone="slate"
                 />

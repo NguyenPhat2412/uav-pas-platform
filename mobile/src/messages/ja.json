@@ -352,6 +352,7 @@
       },
       "missions": {
         "acceptedBadge": "受領済み",
+        "overdue": "飛行予定超過",
         "filters": {
           "assigned": "担当分",
           "ready": "準備完了・飛行中",
@@ -683,6 +684,7 @@
       "quickUnitsLabel": "数量クイック選択",
       "unitsInputLabel": "発注数量 ({unit}、最小 {min})",
       "estimatedEscrow": "エスクロー概算金額",
+      "escrowInvoice": "請求書 {code}",
       "escrowDueHint": "エスクロー保全 · 期限 {days} 日",
       "bookPackageCta": "このパッケージを予約",
       "needCustomQuote": "個別見積もりが必要ですか？公開RFQを作成",

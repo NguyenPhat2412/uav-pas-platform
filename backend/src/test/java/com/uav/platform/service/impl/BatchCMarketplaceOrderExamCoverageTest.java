@@ -195,7 +195,7 @@ class BatchCMarketplaceOrderExamCoverageTest {
         OrderTrackingResponse resCompleted = svc.getOrderTracking(11L, auth);
         assertThat(resCompleted.activeSimulation()).isFalse();
         assertThat(resCompleted.progressPct()).isEqualTo(100.0);
-        assertThat(resCompleted.battery()).isEqualTo(72.0);
+        assertThat(resCompleted.battery()).isNull();
         assertThat(resCompleted.etaMinutes()).isZero();
         assertThat(resCompleted.position().latitude()).isEqualTo(21.03);
         assertThat(resCompleted.position().altitudeMeters()).isEqualTo(0.0);
@@ -209,8 +209,8 @@ class BatchCMarketplaceOrderExamCoverageTest {
 
         OrderTrackingResponse resInFlight = svc.getOrderTracking(12L, auth);
         assertThat(resInFlight.progressPct()).isEqualTo(35.0);
-        assertThat(resInFlight.battery()).isEqualTo(100.0);
-        assertThat(resInFlight.etaMinutes()).isEqualTo(12);
+        assertThat(resInFlight.battery()).isNull();
+        assertThat(resInFlight.etaMinutes()).isNull();
         assertThat(resInFlight.position().altitudeMeters()).isEqualTo(50.0);
         assertThat(resInFlight.position().speedMs()).isEqualTo(8.0);
 
@@ -225,7 +225,7 @@ class BatchCMarketplaceOrderExamCoverageTest {
 
         OrderTrackingResponse resPending = svc.getOrderTracking(13L, auth);
         assertThat(resPending.progressPct()).isEqualTo(0.0);
-        assertThat(resPending.etaMinutes()).isEqualTo(25);
+        assertThat(resPending.etaMinutes()).isNull();
     }
 
     @Test
@@ -315,6 +315,34 @@ class BatchCMarketplaceOrderExamCoverageTest {
     // -------------------------------------------------------------------------
     // MarketplaceDispatchServiceImpl
     // -------------------------------------------------------------------------
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void dispatch_topCandidateIsAlwaysOneWithAFreeUav() {
+        MarketplaceDispatchServiceImpl svc = buildDispatchService();
+        // Near, top-rated but no free UAV: scores higher, yet must not be "#1".
+        ProviderProfile nearNoUav =
+                provider(2L, user(11L, "near"), "Hà Nội", ProviderVerificationStatus.VERIFIED);
+        nearNoUav.setRatingAvg(BigDecimal.valueOf(5));
+        nearNoUav.setCompletedMissionsCount(20);
+        ProviderProfile farWithUav =
+                provider(3L, user(12L, "far"), "Cà Mau", ProviderVerificationStatus.VERIFIED);
+        Mission m = mission(1L, MissionStatus.PENDING_CONFIRMATION);
+        m.setLocationName("Hà Nội");
+        Uav free = new Uav("M350", "SN-9", "DJI");
+        free.setId(900L);
+        free.setStatus(UavStatus.AVAILABLE);
+        when(missions.findAll(any(HibernateSpecification.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(m)));
+        when(providers.findAll(any(HibernateSpecification.class)))
+                .thenReturn(List.of(nearNoUav, farWithUav));
+        when(uavs.findByProviderIdOrderByIdDesc(2L)).thenReturn(List.of());
+        when(uavs.findByProviderIdOrderByIdDesc(3L)).thenReturn(List.of(free));
+
+        var candidates = svc.listDispatchQueue(PageRequest.of(0, 10)).content().get(0).candidates();
+        assertThat(candidates.get(0).providerId()).isEqualTo(3L);
+        assertThat(candidates.get(0).score()).isLessThan(candidates.get(1).score());
+    }
 
     @Test
     @SuppressWarnings("unchecked")

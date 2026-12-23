@@ -118,13 +118,14 @@ describe('shared/forms/project-form', () => {
         expect(validateSubscriptionBooking({listingId: 1, areaGeoJson: '{}', startDate: '2026-12-10', units: 0} as never)).toBe('units_required');
         expect(validateSubscriptionBooking({listingId: 1, areaGeoJson: '{}', startDate: '2026-12-10', units: 2} as never)).toBeNull();
 
-        expect(formatTrackingLink(null)).toBe('100%');
+        expect(formatTrackingLink(null)).toBe('—');
         expect(formatTrackingLink('  4G  ')).toBe('4G');
-        expect(formatTrackingLink('   ')).toBe('100%');
+        expect(formatTrackingLink('   ')).toBe('—');
         expect(formatTrackingLink(92.6)).toBe('93%');
-        expect(formatTrackingLink(Number.NaN)).toBe('100%');
-        expect(formatTrackingLink({lossPct: 3.4, averageLatencyMs: 24.6})).toBe('97% · 25ms');
-        expect(formatTrackingLink({lossPct: 0, averageLatencyMs: 0})).toBe('100%');
+        expect(formatTrackingLink(Number.NaN)).toBe('—');
+        expect(formatTrackingLink({sent: 10, lossPct: 3.4, averageLatencyMs: 24.6})).toBe('97% · 25ms');
+        expect(formatTrackingLink({sent: 10, lossPct: 0, averageLatencyMs: 0})).toBe('100%');
+        expect(formatTrackingLink({sent: 0, lossPct: 0, averageLatencyMs: 0})).toBe('—');
 
         expect(sanitizeMarketplaceText('Mavic RTK (minh hoạ)')).toBe('Mavic GNSS — minh hoạ');
         expect(sanitizeMarketplaceText(null)).toBe('');

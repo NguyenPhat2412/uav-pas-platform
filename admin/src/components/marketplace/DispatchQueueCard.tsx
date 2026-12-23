@@ -60,7 +60,7 @@ export function DispatchQueueCard({
                         {mission.requestedDate && (
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
                                 <Calendar size={13} aria-hidden="true"/>
-                                <span>{formatDate(mission.requestedDate)}</span>
+                                <span>{formatDate(mission.requestedDate, {dateStyle: 'medium'})}</span>
                             </span>
                         )}
                     </div>

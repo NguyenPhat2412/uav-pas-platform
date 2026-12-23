@@ -49,9 +49,9 @@ export function AdminMarketplaceListings() {
             featured: featuredById[item.id] ?? item.featured,
         });
         if (!checked.ok) {
-            const msg = t('adminCommerce.marketplace.listings.errNoteRequired');
-            if (selectedListingId === item.id) setRowError({id: item.id, text: msg});
-            else toast.error(msg);
+            // The list row has no reason field: open the drawer so the admin can type one.
+            setSelectedListingId(item.id);
+            setRowError({id: item.id, text: t('adminCommerce.marketplace.listings.errNoteRequired')});
             return;
         }
         moderate.mutate(

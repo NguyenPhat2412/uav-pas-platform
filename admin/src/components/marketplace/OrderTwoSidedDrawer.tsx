@@ -106,7 +106,7 @@ export function OrderTwoSidedDrawer({
                             order.requestedDate ? (
                                 <span key="sched" className="inline-flex items-center gap-1 tabular-nums">
                                     <Calendar size={13} className="shrink-0 text-muted" aria-hidden="true"/>
-                                    <span>{formatDate(order.requestedDate)}</span>
+                                    <span>{formatDate(order.requestedDate, {dateStyle: 'medium'})}</span>
                                 </span>
                             ) : (
                                 '—'

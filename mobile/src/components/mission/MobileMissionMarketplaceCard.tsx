@@ -193,7 +193,10 @@ export function MobileMissionMarketplaceCard({
             {mission.quotedSubtotalVnd != null || invoice ? (
                 <View style={styles.amountBox}>
                     <AppText variant="small" style={styles.flex}>
-                        {t('mobile.marketplace.estimatedEscrow')} · {t('mobile.shop.illustrativePrice')}
+                        {/* An issued invoice is the real amount; only a quote is an estimate. */}
+                        {invoice
+                            ? t('mobile.marketplace.escrowInvoice', {code: invoice.code})
+                            : `${t('mobile.marketplace.estimatedEscrow')} · ${t('mobile.shop.illustrativePrice')}`}
                     </AppText>
                     <AppText variant="title" style={styles.price} numberOfLines={1}>
                         {formatVndCompact(invoice?.amount ?? mission.quotedSubtotalVnd)}

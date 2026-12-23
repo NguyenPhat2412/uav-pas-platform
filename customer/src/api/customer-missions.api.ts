@@ -38,7 +38,7 @@ export const customerMissionService = {
         status?: MissionStatus,
         missionType?: MissionType,
         signal?: AbortSignal,
-        extra?: { projectId?: number | null; statusGroup?: OrderStatusGroup | '' },
+        extra?: { projectId?: number | null; statusGroup?: OrderStatusGroup | ''; customerId?: number | null },
     ) =>
         apiClient.get<PageResponse<Mission>>(`${API_ROUTES.missions.list}?${new URLSearchParams({
             size: '20',
@@ -48,6 +48,7 @@ export const customerMissionService = {
             ...(missionType ? {missionType} : {}),
             ...(extra?.projectId ? {projectId: String(extra.projectId)} : {}),
             ...(extra?.statusGroup ? {statusGroup: extra.statusGroup} : {}),
+            ...(extra?.customerId ? {customerId: String(extra.customerId)} : {}),
         })}`, {signal}),
     mission: (id: number, signal?: AbortSignal) => apiClient.get<Mission>(API_ROUTES.missions.detail(id), {signal}),
     /** Runs the server's create rules without saving; rejects with field errors when the request would fail. */

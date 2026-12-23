@@ -322,6 +322,7 @@ final class ProviderOrderExecutionOperations {
         updatePilotStatus(mission, ProviderPilotStatus.AVAILABLE);
         MissionStatus previous = mission.getStatus();
         mission.setStatus(MissionStatus.COMPLETED);
+        MissionOperations.endOneOffSubscription(mission);
         mission.setCompletedAt(LocalDateTime.now());
         MissionLifecycleOperations.countCompletedBooking(mission);
         mission.setCompletionNote(request.completionNote().trim());

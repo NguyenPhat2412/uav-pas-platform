@@ -155,9 +155,10 @@ describe('AdminMarketplaceListings branch coverage', () => {
         state.listingsQuery = {isLoading: false, isError: false, isPlaceholderData: true, error: null, refetch: vi.fn(), data: {content: [item], size: 20, totalElements: 1}};
         rerender(<AdminMarketplaceListings/>);
 
-        // Reject without note from row -> toast error
+        // Reject without note from row -> the drawer opens with the reason error (the row has no reason field)
         fireEvent.click(screen.getByText('reject-listing'));
-        expect(toastMock.error).toHaveBeenLastCalledWith(expect.stringContaining('errNoteRequired'));
+        expect(screen.getByRole('alert').textContent).toContain('errNoteRequired');
+        fireEvent.click(screen.getByText('drawer-close'));
 
         // Open drawer without note -> reject surfaces alert in drawer
         fireEvent.click(screen.getByText('inspect-listing'));

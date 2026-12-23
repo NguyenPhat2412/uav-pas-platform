@@ -180,12 +180,14 @@ export function MissionDetailScreen() {
                 <AppText variant="heading">{mission.title}</AppText>
                 <MissionProgress mission={mission}/>
                 <AppText variant="small">{missionHint(mission.status)}</AppText>
-                <Button
-                    size="sm"
-                    icon={Navigation}
-                    label={t('mobile.overnight.trackFlightBtn')}
-                    onPress={() => router.push({pathname: '/customer/orders/[id]/tracking', params: {id: String(mission.id)}})}
-                />
+                {mission.status !== 'CANCELLED' && mission.status !== 'REJECTED' && ( // never flew: nothing to track
+                    <Button
+                        size="sm"
+                        icon={Navigation}
+                        label={t('mobile.overnight.trackFlightBtn')}
+                        onPress={() => router.push({pathname: '/customer/orders/[id]/tracking', params: {id: String(mission.id)}})}
+                    />
+                )}
 
                 {(editable || cancellable || canClone) && (
                     <View style={styles.actionSection}>

@@ -112,6 +112,22 @@ public class UserQuotaDaoImpl extends HibernateGenericDao<Long, UserQuota>
                 .toList();
     }
 
+    @Override
+    public void syncPlanLimits(Long planId, double oldHours, double newHours, int newUavs) {
+        hqlMutation("update UserQuota q set q.concurrentUavsLimit = :uavs where q.plan.id = :planId")
+                .setParameter("uavs", newUavs)
+                .setParameter("planId", planId)
+                .executeUpdate();
+        if (oldHours == newHours) return;
+        hqlMutation(
+                        "update UserQuota q set q.flightHoursLimit = :newHours"
+                                + " where q.plan.id = :planId and q.flightHoursLimit = :oldHours")
+                .setParameter("newHours", newHours)
+                .setParameter("oldHours", oldHours)
+                .setParameter("planId", planId)
+                .executeUpdate();
+    }
+
     private static long longVal(Object value) {
         return value instanceof Number n ? n.longValue() : 0L;
     }

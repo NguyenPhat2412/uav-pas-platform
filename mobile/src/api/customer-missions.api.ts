@@ -28,7 +28,7 @@ export const customerMissionService = {
         status?: MissionStatus,
         search = '',
         signal?: AbortSignal,
-        extra?: { projectId?: number; statusGroup?: OrderStatusGroup },
+        extra?: { projectId?: number; statusGroup?: OrderStatusGroup; customerId?: number },
     ) =>
         apiClient.get<PageResponse<Mission>>(
             `${API_ROUTES.missions.list}?${buildQueryString({
@@ -38,6 +38,7 @@ export const customerMissionService = {
                 search: search || undefined,
                 projectId: extra?.projectId,
                 statusGroup: extra?.statusGroup,
+                customerId: extra?.customerId,
             })}`,
             {signal},
         ),

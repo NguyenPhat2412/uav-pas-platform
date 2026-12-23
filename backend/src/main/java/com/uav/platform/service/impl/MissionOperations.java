@@ -192,6 +192,23 @@ public final class MissionOperations {
         value.setStatus(target);
         if (target == MissionStatus.CANCELLED) value.setCancelledAt(LocalDateTime.now());
         if (target == MissionStatus.COMPLETED) value.setCompletedAt(LocalDateTime.now());
+        endOneOffSubscription(value);
+    }
+
+    /** A one-off project service has nothing left to run once its only order is closed. */
+    public static void endOneOffSubscription(Mission value) {
+        var sub = value.getSubscription();
+        if (sub == null
+                || sub.getScheduleType() != SubscriptionScheduleType.ONCE
+                || sub.getStatus() != ProjectSubscriptionStatus.ACTIVE
+                || !EnumSet.of(
+                                MissionStatus.CANCELLED,
+                                MissionStatus.REJECTED,
+                                MissionStatus.FAILED,
+                                MissionStatus.COMPLETED)
+                        .contains(value.getStatus())) return;
+        sub.setStatus(ProjectSubscriptionStatus.ENDED);
+        sub.setNextRunDate(null);
     }
 
     private static EnumSet<MissionStatus> allowedTransitions(MissionStatus current) {

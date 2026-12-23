@@ -329,6 +329,7 @@
         "DELIVERED": "納品済み"
       },
       "empty": "該当する案件はありません。",
+      "overdue": "飛行予定超過",
       "col": {
         "orderService": "案件 / サービス",
         "scheduleArea": "予定 / エリア",

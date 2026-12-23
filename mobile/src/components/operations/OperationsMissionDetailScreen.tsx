@@ -20,6 +20,7 @@ import {
     useOperationsMissionPreflight, useOperationsMissionReview, useOperatorsList,
 } from '@/hooks/useOperationsMissions';
 import {useFleetOverview} from '@/hooks/useFleetAndMaintenance';
+import {useMyProviderPilots} from '@/hooks/useProviderStudio';
 import {useSimulationActions, useSimulationRuns, useSimulations} from '@/hooks/useSimulation';
 import {useMissionWeather} from '@/hooks/useWeather';
 import {useAuth} from '@/providers/AuthContext';
@@ -52,6 +53,8 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
     const actions = useOperationsMissionActions();
     const fleet = useFleetOverview();
     const operatorsQuery = useOperatorsList();
+    // A partner fleet's pilot is not in the internal operator list; the fleet's own roster names them.
+    const pilotsQuery = useMyProviderPilots(detail.data?.providerId != null);
     const mission = detail.data;
 
     const zonesQuery = useAirspaceZones(true);
@@ -124,6 +127,13 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
     const assignedStationObj = mission.stationId != null ? stations.find(item => item.id === mission.stationId) : undefined;
     const assignedUavObj = mission.uavId != null ? uavs.find(item => item.id === mission.uavId) : undefined;
     const assignedOperatorObj = mission.operatorId != null ? operators.find(item => item.id === mission.operatorId) : undefined;
+    // A mission's operatorId may hold the pilot record id or the pilot's user id (same rule as the web portal).
+    const assignedPilot = mission.operatorId != null
+        ? (pilotsQuery.data ?? []).find(p => {
+            const ref = p as typeof p & {userId?: number | null; pilotUserId?: number | null};
+            return ref.id === mission.operatorId || ref.userId === mission.operatorId || ref.pilotUserId === mission.operatorId;
+        })
+        : undefined;
 
     const assignedStationLabel = mission.stationId != null ? (assignedStationObj ? `${assignedStationObj.code} · ${assignedStationObj.name}` : `#${mission.stationId}`) : null;
     const assignedUavLabel = mission.uavId != null ? (assignedUavObj ? `${assignedUavObj.serialNumber} · ${assignedUavObj.model}` : t('opsMissions.detail.assigned.uavFallback', {id: mission.uavId})) : null;
@@ -133,7 +143,9 @@ function OperationsMissionDetailContent({missionId}: { missionId: number }) {
                 ? t('opsMissions.detail.assigned.you')
                 : assignedOperatorObj
                   ? `${assignedOperatorObj.fullName || assignedOperatorObj.username} (@${assignedOperatorObj.username})`
-                  : t('opsMissions.detail.assigned.operatorFallback', {id: mission.operatorId})
+                  : assignedPilot?.fullName
+                    ? assignedPilot.fullName
+                    : t('opsMissions.detail.assigned.operatorFallback', {id: mission.operatorId})
             : null;
 
     const canDispatchResources =

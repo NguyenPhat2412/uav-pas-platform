@@ -447,6 +447,8 @@
         "onSiteHours": "On-site {hours}h",
         "featuredLabel": "Featured",
         "noteLabel": "Moderation note / reason",
+        "noteRequiredHint": "(required to pause or reject)",
+        "hiddenByProvider": "Hidden: partner not verified",
         "notePlaceholder": "Enter reason for rejection, pause, or review note…",
         "publishBtn": "Publish",
         "pauseBtn": "Pause",

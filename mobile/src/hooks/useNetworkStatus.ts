@@ -31,7 +31,8 @@ function emit() {
     store.listeners.forEach(listener => listener());
 }
 
-async function probeBackend(timeoutMs = 2500): Promise<'online' | 'server' | 'maintenance'> {
+// Mobile links on a cold TLS handshake often need >2.5 s; a short probe reported false outages.
+async function probeBackend(timeoutMs = 5000): Promise<'online' | 'server' | 'maintenance'> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -77,6 +78,16 @@ async function applyNetInfoState(state: NetInfoState) {
     }
 }
 
+let confirmingOutage: Promise<void> | null = null;
+
+function markOffline(nextReason: OfflineReason) {
+    if (!store.isOffline || store.reason !== nextReason) {
+        store.reason = nextReason;
+        store.isOffline = true;
+        emit();
+    }
+}
+
 function ensureSubscribed() {
     if (store.initialized) return;
     store.initialized = true;
@@ -91,17 +102,17 @@ function ensureSubscribed() {
                 store.dismissed = false;
                 emit();
             }
+        } else if (signal === 'server' && !store.netDisconnected && !store.isOffline) {
+            // One failed request is not an outage: confirm with a probe before showing the screen.
+            confirmingOutage ??= probeBackend()
+                .then(probe => {
+                    if (probe !== 'online') markOffline(probe === 'maintenance' ? 'maintenance' : 'server');
+                })
+                .finally(() => {
+                    confirmingOutage = null;
+                });
         } else {
-            const nextReason: OfflineReason = store.netDisconnected
-                ? 'network'
-                : signal === 'maintenance'
-                    ? 'maintenance'
-                    : 'server';
-            if (!store.isOffline || store.reason !== nextReason) {
-                store.reason = nextReason;
-                store.isOffline = true;
-                emit();
-            }
+            markOffline(store.netDisconnected ? 'network' : signal === 'maintenance' ? 'maintenance' : 'server');
         }
     });
 }
@@ -151,7 +162,7 @@ export function useNetworkStatus(): NetworkStatusValue {
                 return false;
             }
             store.netDisconnected = false;
-            const probe = await probeBackend(3000);
+            const probe = await probeBackend();
             if (probe === 'online') {
                 store.isOffline = false;
                 store.dismissed = false;

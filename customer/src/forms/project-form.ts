@@ -240,9 +240,11 @@ export function validateSubscriptionBooking(input: ProjectSubscriptionCreateInpu
 export function formatTrackingLink(
     link?: OrderTrackingLinkMetrics | string | number | null,
 ): string {
-    if (link == null) return '100%';
-    if (typeof link === 'string') return link.trim() || '100%';
-    if (typeof link === 'number') return Number.isFinite(link) ? `${Math.round(link)}%` : '100%';
+    // No packets yet means unknown link quality, not a perfect one.
+    if (link == null) return '—';
+    if (typeof link === 'string') return link.trim() || '—';
+    if (typeof link === 'number') return Number.isFinite(link) ? `${Math.round(link)}%` : '—';
+    if (Number(link.sent ?? 0) <= 0) return '—';
     const loss = Number(link.lossPct ?? 0);
     const qualityPct = Math.max(0, Math.min(100, Math.round(100 - (Number.isFinite(loss) ? loss : 0))));
     const latency = Number(link.averageLatencyMs ?? 0);

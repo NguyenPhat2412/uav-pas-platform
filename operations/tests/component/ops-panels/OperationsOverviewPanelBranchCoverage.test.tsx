@@ -80,12 +80,12 @@ describe('OperationsOverviewPanel branch coverage', () => {
 
         render(<HomePage />);
         expect(screen.getByText('opsMissions.overview.partialError')).toBeTruthy();
-        expect(screen.getByText(/opsMarketplace\.home\.signalChecking/)).toBeTruthy();
-        expect(screen.getByText(/—%/)).toBeTruthy();
+        // A stale fix is not a live flight: no battery reading is shown.
+        expect(screen.getByText('opsMarketplace.home.noActiveFlight')).toBeTruthy();
     });
 
     it('covers populated provider orders (today & non-today), provider fleet UAVs, and fresh telemetry fix', () => {
-        const today = new Date().toISOString().slice(0, 10);
+        const today = new Date().toLocaleDateString('en-CA');
         state.orders = {
             data: [
                 {status: 'PENDING_CONFIRMATION', requestedDate: `${today}T08:00:00Z`},

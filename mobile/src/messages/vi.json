@@ -352,6 +352,7 @@
       },
       "missions": {
         "acceptedBadge": "Đã nhận phân công",
+        "overdue": "Quá giờ bay",
         "filters": {
           "assigned": "Được giao",
           "ready": "Sẵn sàng & đang bay",
@@ -683,6 +684,7 @@
       "quickUnitsLabel": "Chọn nhanh khối lượng",
       "unitsInputLabel": "Khối lượng đặt ({unit}, tối thiểu {min})",
       "estimatedEscrow": "Tạm tính Ký quỹ (Escrow)",
+      "escrowInvoice": "Hoá đơn {code}",
       "escrowDueHint": "Giữ Ký quỹ an toàn · Hạn nạp {days} ngày",
       "bookPackageCta": "Đặt gói dịch vụ này",
       "needCustomQuote": "Cần báo giá riêng? Mở thầu RFQ",

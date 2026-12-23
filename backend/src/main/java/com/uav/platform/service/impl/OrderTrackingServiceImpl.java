@@ -134,11 +134,9 @@ public class OrderTrackingServiceImpl implements OrderTrackingService {
                 mission.getStatus() == MissionStatus.COMPLETED
                         ? 100.0
                         : (mission.getStatus() == MissionStatus.IN_PROGRESS ? 35.0 : 0.0);
-        double battery = mission.getStatus() == MissionStatus.COMPLETED ? 72.0 : 100.0;
-        int eta =
-                mission.getStatus() == MissionStatus.COMPLETED
-                        ? 0
-                        : (mission.getStatus() == MissionStatus.IN_PROGRESS ? 12 : 25);
+        // No live telemetry: report unknown instead of made-up battery and ETA figures.
+        Double battery = null;
+        Integer eta = mission.getStatus() == MissionStatus.COMPLETED ? 0 : null;
 
         return new OrderTrackingResponse(
                 mission.getId(),

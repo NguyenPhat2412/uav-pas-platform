@@ -329,6 +329,7 @@
         "DELIVERED": "Delivered"
       },
       "empty": "No orders in this tab.",
+      "overdue": "Past flight time",
       "col": {
         "orderService": "Order & Service",
         "scheduleArea": "Schedule & Area",

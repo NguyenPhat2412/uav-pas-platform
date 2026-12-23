@@ -71,8 +71,9 @@ export function useMissions(
     return useQuery({
         queryKey: [...key, 'missions', {search, page, status, missionType, projectId, statusGroup}],
         placeholderData: keepPreviousData,
+        // "My orders": staff accounts may view every order, so the customer portal asks for its own.
         queryFn: ({signal}) =>
-            customerMissionService.missions(search, page, status, missionType, signal, {projectId, statusGroup}),
+            customerMissionService.missions(search, page, status, missionType, signal, {projectId, statusGroup, customerId: user?.id}),
         enabled: isEnabled && (!!user && permissionsReady && can('MISSION_VIEW'))
     });
 }

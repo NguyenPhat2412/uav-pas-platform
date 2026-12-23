@@ -13,6 +13,9 @@ import {useI18n} from '@/providers/I18nContext';
 import type {Mission, MissionConfirmationKind, MissionDetailSection} from '@/types/mission.types';
 import type {missionControls} from '@/utils/presentation';
 
+// A closed order no longer waits for a fleet, so it gets no dispatch badge.
+const CLOSED_STATUSES = new Set(['CANCELLED', 'REJECTED', 'FAILED', 'COMPLETED']);
+
 export interface OperationsMissionOverviewSectionProps {
     mission: Mission;
     missions: ReturnType<typeof useMissionWorkflow>;
@@ -100,11 +103,11 @@ export function OperationsMissionOverviewSection({
                                     <span className="rounded-badge border border-border bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-foreground">
                                         {t('opsMarketplace.orders.sourcePlatformFleet', {name: sanitizeEntityName(mission.providerDisplayName)})}
                                     </span>
-                                ) : mission.providerResponseStatus && mission.providerResponseStatus !== 'NOT_APPLICABLE' ? (
+                                ) : mission.providerResponseStatus && mission.providerResponseStatus !== 'NOT_APPLICABLE' ? (CLOSED_STATUSES.has(mission.status) ? null : (
                                     <span className="rounded-badge bg-amber-50 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-semibold text-warning">
                                         {t('opsMarketplace.orders.sourcePlatformPending')}
                                     </span>
-                                ) : (
+                                )) : (
                                     <span className="rounded-badge bg-slate-100 px-[0.5rem] py-[0.125rem] text-[0.6875rem] font-medium text-muted">
                                         {t('opsMarketplace.orders.sourceInternal')}
                                     </span>

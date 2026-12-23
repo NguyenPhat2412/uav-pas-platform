@@ -309,6 +309,25 @@ class PlanStatisticsIntegrationTest {
         invoice(expiring, pro, "999", InvoiceStatus.CANCELLED, NOW.minusDays(9));
     }
 
+    @Test
+    void planEditReachesItsQuotasButKeepsAnHoursOverride() {
+        AppUser onPlan = user(UserRole.ROLE_PILOT);
+        AppUser overridden = user(UserRole.ROLE_PILOT);
+        AppUser otherPlan = user(UserRole.ROLE_PILOT);
+        quota(onPlan, pro, 0, 20, null);
+        quota(overridden, pro, 0, 99, null);
+        quota(otherPlan, basic, 0, 20, null);
+
+        TestTx.run(() -> quotas.syncPlanLimits(pro.getId(), 20.0, 40.0, 7));
+
+        String sql =
+                "SELECT CAST(flight_hours_limit AS INT) || '/' || concurrent_uavs_limit FROM user_quotas"
+                        + " WHERE user_id = ?";
+        assertEquals("40/7", db.queryForObject(sql, String.class, onPlan.getId()));
+        assertEquals("99/7", db.queryForObject(sql, String.class, overridden.getId()));
+        assertEquals("20/1", db.queryForObject(sql, String.class, otherPlan.getId()));
+    }
+
     private ServicePlan plan(String code, String price, String cycle, boolean active) {
         ServicePlan p = new ServicePlan();
         p.setCode(code);

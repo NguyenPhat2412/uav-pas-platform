@@ -447,6 +447,8 @@
         "onSiteHours": "Có mặt {hours}h",
         "featuredLabel": "Nổi bật",
         "noteLabel": "Ghi chú / lý do kiểm duyệt",
+        "noteRequiredHint": "(bắt buộc khi tạm ẩn hoặc từ chối)",
+        "hiddenByProvider": "Ẩn khỏi sàn: đối tác chưa xác minh",
         "notePlaceholder": "Nhập lý do từ chối, tạm ẩn hoặc ghi chú kiểm duyệt…",
         "publishBtn": "Duyệt mở bán",
         "pauseBtn": "Tạm ẩn",

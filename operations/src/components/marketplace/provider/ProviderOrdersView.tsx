@@ -438,6 +438,11 @@ export function ProviderOrdersView() {
                                             >
                                                 {t(`opsMarketplace.orders.tabs.${tab}`)}
                                             </span>
+                                            {tab === 'WAITING_FLIGHT' && mission.startTime && new Date(mission.startTime).getTime() < Date.now() && (
+                                                <span className="ml-1 inline-flex rounded-badge border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap text-primary">
+                                                    {t('opsMarketplace.orders.overdue')}
+                                                </span>
+                                            )}
                                         </SystemTableTd>
                                         <SystemTableTd align="right">
                                             <div className="inline-flex items-center justify-end gap-1">

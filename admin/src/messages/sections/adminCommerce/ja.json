@@ -447,6 +447,8 @@
         "onSiteHours": "現地到着 {hours}h",
         "featuredLabel": "注目表示",
         "noteLabel": "審査メモ・理由",
+        "noteRequiredHint": "(一時非表示・却下時は必須)",
+        "hiddenByProvider": "非表示:パートナー未認証",
         "notePlaceholder": "却下・非公開の理由や審査コメントを入力…",
         "publishBtn": "公開承認",
         "pauseBtn": "一時非公開",
