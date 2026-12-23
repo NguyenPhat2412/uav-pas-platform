@@ -8,13 +8,13 @@ Ngày: 2026-10-09. Trạng thái: **DRAFT / cần kiểm kê đầy đủ trư�
 
 ## Nguồn và giới hạn
 
-Nguồn nghiệp vụ trong repo: `docs/specs/2026-10-05-phase1-core-foundation.md`, `docs/specs/2026-10-06-phase2-mission-booking-design.md`; nguồn tích hợp: `docs/architecture/`, handoff M1–M6 và các `REMAINING_GAPS.md`. Chưa xác nhận có một tài liệu BA gốc đầy đủ hơn được cung cấp bên ngoài repo; không coi tài liệu tổng hợp này là bản BA gốc đã được stakeholder duyệt.
+Nguồn nghiệp vụ trong repo: `docs/archive/specs/2026-10-05-phase1-core-foundation.md`, `docs/archive/specs/2026-10-06-phase2-mission-booking-design.md`; nguồn tích hợp: `docs/architecture/`, handoff M1–M6 và các `REMAINING_GAPS.md`. Chưa xác nhận có một tài liệu BA gốc đầy đủ hơn được cung cấp bên ngoài repo; không coi tài liệu tổng hợp này là bản BA gốc đã được stakeholder duyệt.
 
 **Phase 1/Phase 2 nghiệp vụ không phải M1/M2 frontend.** M1–M6 là foundation → Operations → Admin → Customer → Public website → integration. Một domain có thể phục vụ nhiều milestone.
 
 Khách hàng trong fixture hiện dùng `ROLE_PILOT`; không tự tạo role CUSTOMER hoặc suy luận tất cả pilot đều là khách hàng trong mọi use case. Authority là permission/ownership phía backend, không phải tên portal.
 
-Nguồn evidence hiện hành `docs/reports/m6/evidence/tests/m6-current-isolated-runtime.json` tại `ca8a36b` chứng minh isolated API happy path/auth/ownership/media, không chứng minh toàn bộ BA/browser/production. Các kết quả build/test lưu trong handoff là historical baseline khi source thay đổi.
+Nguồn evidence hiện hành `docs/archive/reports/m6/evidence/tests/m6-current-isolated-runtime.json` tại `ca8a36b` chứng minh isolated API happy path/auth/ownership/media, không chứng minh toàn bộ BA/browser/production. Các kết quả build/test lưu trong handoff là historical baseline khi source thay đổi.
 
 ## Quy tắc traceability
 

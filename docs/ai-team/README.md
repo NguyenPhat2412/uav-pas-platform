@@ -25,3 +25,24 @@ Giữ **7 đoạn chat cố định** dưới workspace `uav-pas-platform`:
 ## 3. Quy tắc tránh xung đột khi chạy
 - **Việc hằng ngày / 1–2 mảng:** Chạy **tuần tự** từng chat theo thứ tự `lead → backend → customer/operations/admin → mobile → qa` (không bấm chạy ghi file song song 2 chat cùng lúc trên 1 nhánh git).
 - **Tính năng lớn cần 3–5 agent code song song cùng lúc:** Mở 1 phiên `/teamwork` và giao phiếu `docs/ai-team/tasks/T-xxx.md` — các worker sẽ tự chạy trên workspace cô lập và vẫn dùng chung đúng bộ skill `.agents/skills/`.
+
+## 4. Skill persona — góc nhìn người dùng thật
+Bộ skill `uav-persona-*` trong `.agents/skills/` mô tả từng nhóm người dùng (ai, vào cổng nào, quyền gì, hành trình chuẩn, ranh giới, checklist QA). Dùng kèm skill kỹ thuật khi viết spec, tiêu chí nghiệm thu hoặc kiểm thử theo vai.
+
+| Persona | Skill |
+|---|---|
+| Bản đồ chung, chọn persona | `uav-personas` |
+| Khách hàng | `uav-persona-customer` |
+| Đối tác / Chủ đội bay | `uav-persona-provider` |
+| Chỉ huy vận hành | `uav-persona-ops-commander` |
+| Kỹ sư vận hành / phi công | `uav-persona-ops-operator` |
+| Quản trị sàn & tài chính | `uav-persona-admin-marketplace` |
+| Quản trị hệ thống | `uav-persona-admin-platform` |
+
+Ví dụ: `Dùng skill uav-lead + uav-persona-provider viết tiêu chí nghiệm thu cho luồng nộp hồ sơ KYC`, `Dùng skill uav-qa + uav-persona-customer verify T-002`.
+
+## 5. Văn phòng AI — chat vị trí trong app Claude
+6 chat vị trí (Khách hàng, Đối tác đội bay, Chỉ huy vận hành, Kỹ sư vận hành, Quản trị sàn, Quản trị hệ thống) đã được tạo trong mục sidebar **UAV PAS · Văn phòng AI** của app Claude (Code tab), mỗi chat nạp hồ sơ trong [agents/](agents/) và skill persona tương ứng. ID từng chat nằm trong [ROSTER.json](ROSTER.json); bảng gọi nhanh ở [BOARD.md](BOARD.md).
+- Giao việc: mở đúng chat rồi dán lệnh `[<vai-trò>] Dùng skill <skill> review T-xxx` (trước khi code) hoặc `... uat T-xxx` (sau khi QA PASS).
+- Kết quả ghi vào mục `1b. Persona Review & UAT` của phiếu và cột **Persona** trên BOARD. Chat vị trí không sửa code.
+- Chấm chéo theo cặp: `khach-hang` ↔ `doi-tac`, `chi-huy` ↔ `ky-su`, `quan-tri-san` ↔ `quan-tri-he-thong`.

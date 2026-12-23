@@ -22,6 +22,20 @@
 
 ---
 
+## 1b. Persona Review & UAT (Owners: chat vị trí — xem `agents/`)
+> Chỉ các vị trí bị ảnh hưởng mới điền. Trước code: câu chuyện người dùng + tiêu chí. Sau QA PASS: UAT theo vai.
+
+| Vị trí | Câu chuyện / tiêu chí bổ sung | UAT | Người chấm chéo |
+|---|---|---|---|
+| `khach-hang` | | `—` | `doi-tac` |
+| `doi-tac` | | `—` | `khach-hang` |
+| `chi-huy` | | `—` | `ky-su` |
+| `ky-su` | | `—` | `chi-huy` |
+| `quan-tri-san` | | `—` | `quan-tri-he-thong` |
+| `quan-tri-he-thong` | | `—` | `quan-tri-san` |
+
+---
+
 ## 2. Backend Handoff (Owner: `backend`)
 - **Status:** `TODO`
 - **Migration:** `None` / `V__...sql`

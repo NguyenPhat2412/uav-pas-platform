@@ -1,0 +1,208 @@
+{
+  "team": "uav-team",
+  "boardPath": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/BOARD.md",
+  "tasksDir": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/tasks",
+  "protocolPath": "/Volumes/D/Codex/projects/uav-pas-platform/.agents/rules/uav-marketplace-protocol.md",
+  "agentsDir": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/agents",
+  "roles": [
+    {
+      "role": "lead",
+      "kind": "engineering",
+      "host": "antigravity",
+      "conversationId": null,
+      "skill": "uav-lead",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team",
+      "tags": [
+        "uav-team",
+        "lead"
+      ],
+      "origin": "existing"
+    },
+    {
+      "role": "backend",
+      "kind": "engineering",
+      "host": "antigravity",
+      "conversationId": null,
+      "skill": "uav-backend",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform/backend",
+      "tags": [
+        "uav-team",
+        "backend"
+      ],
+      "origin": "existing"
+    },
+    {
+      "role": "customer",
+      "kind": "engineering",
+      "host": "antigravity",
+      "conversationId": null,
+      "skill": "uav-portal",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform/customer",
+      "tags": [
+        "uav-team",
+        "customer"
+      ],
+      "origin": "existing"
+    },
+    {
+      "role": "operations",
+      "kind": "engineering",
+      "host": "antigravity",
+      "conversationId": null,
+      "skill": "uav-portal",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform/operations",
+      "tags": [
+        "uav-team",
+        "operations"
+      ],
+      "origin": "existing"
+    },
+    {
+      "role": "admin",
+      "kind": "engineering",
+      "host": "antigravity",
+      "conversationId": null,
+      "skill": "uav-portal",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform/admin",
+      "tags": [
+        "uav-team",
+        "admin"
+      ],
+      "origin": "existing"
+    },
+    {
+      "role": "mobile",
+      "kind": "engineering",
+      "host": "antigravity",
+      "conversationId": null,
+      "skill": "uav-mobile",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform/mobile",
+      "tags": [
+        "uav-team",
+        "mobile"
+      ],
+      "origin": "existing"
+    },
+    {
+      "role": "qa",
+      "kind": "engineering",
+      "host": "antigravity",
+      "conversationId": null,
+      "skill": "uav-qa",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team",
+      "tags": [
+        "uav-team",
+        "qa"
+      ],
+      "origin": "existing"
+    },
+    {
+      "role": "khach-hang",
+      "chatTitle": "Khách hàng",
+      "kind": "persona",
+      "host": "claude-desktop",
+      "conversationId": "local_f1bd0ad4-968c-496d-a114-29627ae4d72b",
+      "sidebarSection": "UAV PAS · Văn phòng AI",
+      "skill": "uav-persona-customer",
+      "profile": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/agents/01-khach-hang.md",
+      "peerReviewer": "doi-tac",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform",
+      "tags": [
+        "uav-team",
+        "persona",
+        "khach-hang"
+      ],
+      "origin": "created"
+    },
+    {
+      "role": "doi-tac",
+      "chatTitle": "Đối tác đội bay",
+      "kind": "persona",
+      "host": "claude-desktop",
+      "conversationId": "local_36fb08c9-595a-4c10-b28f-472b4c00d282",
+      "sidebarSection": "UAV PAS · Văn phòng AI",
+      "skill": "uav-persona-provider",
+      "profile": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/agents/02-doi-tac.md",
+      "peerReviewer": "khach-hang",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform",
+      "tags": [
+        "uav-team",
+        "persona",
+        "doi-tac"
+      ],
+      "origin": "created"
+    },
+    {
+      "role": "chi-huy",
+      "chatTitle": "Chỉ huy vận hành",
+      "kind": "persona",
+      "host": "claude-desktop",
+      "conversationId": "local_d33b7c0c-311e-4e81-acc7-dc068d098c33",
+      "sidebarSection": "UAV PAS · Văn phòng AI",
+      "skill": "uav-persona-ops-commander",
+      "profile": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/agents/03-chi-huy.md",
+      "peerReviewer": "ky-su",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform",
+      "tags": [
+        "uav-team",
+        "persona",
+        "chi-huy"
+      ],
+      "origin": "created"
+    },
+    {
+      "role": "ky-su",
+      "chatTitle": "Kỹ sư vận hành",
+      "kind": "persona",
+      "host": "claude-desktop",
+      "conversationId": "local_407a5c0f-233e-4bb6-860e-3bfd6f0c3f7c",
+      "sidebarSection": "UAV PAS · Văn phòng AI",
+      "skill": "uav-persona-ops-operator",
+      "profile": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/agents/04-ky-su.md",
+      "peerReviewer": "chi-huy",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform",
+      "tags": [
+        "uav-team",
+        "persona",
+        "ky-su"
+      ],
+      "origin": "created"
+    },
+    {
+      "role": "quan-tri-san",
+      "chatTitle": "Quản trị sàn",
+      "kind": "persona",
+      "host": "claude-desktop",
+      "conversationId": "local_8b597050-e89a-43bd-b03b-b04e1ea455fb",
+      "sidebarSection": "UAV PAS · Văn phòng AI",
+      "skill": "uav-persona-admin-marketplace",
+      "profile": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/agents/05-quan-tri-san.md",
+      "peerReviewer": "quan-tri-he-thong",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform",
+      "tags": [
+        "uav-team",
+        "persona",
+        "quan-tri-san"
+      ],
+      "origin": "created"
+    },
+    {
+      "role": "quan-tri-he-thong",
+      "chatTitle": "Quản trị hệ thống",
+      "kind": "persona",
+      "host": "claude-desktop",
+      "conversationId": "local_19d4157e-53b8-4bb3-a4ee-9350bde4bbe5",
+      "sidebarSection": "UAV PAS · Văn phòng AI",
+      "skill": "uav-persona-admin-platform",
+      "profile": "/Volumes/D/Codex/projects/uav-pas-platform/docs/ai-team/agents/06-quan-tri-he-thong.md",
+      "peerReviewer": "quan-tri-san",
+      "repoPath": "/Volumes/D/Codex/projects/uav-pas-platform",
+      "tags": [
+        "uav-team",
+        "persona",
+        "quan-tri-he-thong"
+      ],
+      "origin": "created"
+    }
+  ]
+}

@@ -59,12 +59,12 @@ branch_paths() {
             ;;
         ba)
             printf '%s\n' ".gitignore" "docs/README.md" \
-                "docs/business" "docs/specs" "docs/plans" "docs/architecture"
+                "docs/business" "docs/specs" "docs/plans" "docs/architecture" "docs/archive/specs" "docs/archive/plans" "docs/archive/business-v3"
             ;;
         testcase)
             printf '%s\n' ".gitignore" "api-contract" \
                 "backend/src/test" "customer/tests" "operations/tests" \
-                "admin/tests" "mobile/tests" "docs/reports"
+                "admin/tests" "mobile/tests" "docs/archive/reports"
             ;;
         *)
             echo "Nhánh không xác định: $1" >&2
@@ -187,8 +187,8 @@ EOF
 
 Nhánh này **chỉ chứa tài liệu BA, đặc tả thiết kế và kế hoạch kiến trúc** (được tách cô lập từ `main`):
 
-- `docs/business/` — Tài liệu Phân tích Nghiệp vụ (`ba.pdf`, `BA_V3.md`), ma trận truy vết yêu cầu (`TRACEABILITY_V3.md`) và tiêu chí nghiệm thu.
-- `docs/specs/` & `docs/plans/` — Đặc tả kỹ thuật và lộ trình triển khai từng giai đoạn.
+- `docs/business/` — Tài liệu Phân tích Nghiệp vụ (`BA_V4_UAV_PAS.md`; bản V3 ở `docs/archive/business-v3/`) và tiêu chí nghiệm thu.
+- `docs/specs/` & `docs/plans/` — Đặc tả và kế hoạch đang làm (bản cũ ở `docs/archive/`).
 - `docs/architecture/` — Tài liệu thiết kế kiến trúc đa cổng, bảo mật phiên xác thực và mô hình dữ liệu.
 EOF
             ;;
@@ -201,7 +201,7 @@ Nhánh này **chỉ chứa các bộ kiểm thử tự động, kịch bản Pos
 - `api-contract/` — Bộ kiểm thử tự động Postman CLI (`postman_collection.json`) và đặc tả `openapi.json`.
 - `backend/src/test/` — Bộ kiểm thử đơn vị và tích hợp bảo mật/cơ sở dữ liệu của Backend.
 - `customer/tests/`, `operations/tests/`, `admin/tests/`, `mobile/tests/` — Bộ kiểm thử kiến trúc, hợp đồng giao diện và luồng nghiệp vụ phía Client.
-- `docs/reports/` — Hồ sơ kết quả kiểm thử và báo cáo nghiệm thu qua các mốc phát triển.
+- `docs/archive/reports/` — Hồ sơ kết quả kiểm thử và báo cáo nghiệm thu qua các mốc phát triển.
 EOF
             ;;
     esac

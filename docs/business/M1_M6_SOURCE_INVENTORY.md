@@ -53,11 +53,11 @@ The graph currently indexes 128 route nodes across source and generated/test mat
 | Media/inventory follow-up | `backend/src/main/resources/db/migration/V2__media_confirmation_inventory_requests.sql` | Present; checksum/upgrade evidence still open |
 | PostgreSQL stabilization | `backend/src/test/java/.../StabilizationPostgresTest.java` | 5 tests PASS in disposable stack |
 | MinIO stabilization | `backend/src/test/java/.../StabilizationMinioTest.java` | 1 test PASS in disposable stack |
-| Isolated API runtime | `docs/reports/m6/evidence/tests/m6-current-isolated-runtime.json` | Auth/business/ownership/signed media PASS on disposable services; not persistence/restore proof |
+| Isolated API runtime | `docs/archive/reports/m6/evidence/tests/m6-current-isolated-runtime.json` | Auth/business/ownership/signed media PASS on disposable services; not persistence/restore proof |
 
 ## Test and evidence linkage
 
-- Root workspace: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` — PASS logs under `docs/reports/m6/evidence/tests/root-*-current.log`.
+- Root workspace: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` — PASS logs under `docs/archive/reports/m6/evidence/tests/root-*-current.log`.
 - Legacy frontend: same four checks — PASS logs under `legacy-*-current.log`.
 - Backend: `./mvnw -q test` — 204 tests, 0 failures/errors, 6 skipped; stabilization tests are separate.
 - Browser: anonymous/guarded-route smoke PASS; authenticated browser E2E is NOT_VERIFIED.
