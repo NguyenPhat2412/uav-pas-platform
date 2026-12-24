@@ -186,8 +186,8 @@ class GoogleIdTokenServiceImplTest {
 
     @Test
     void parseClientIds_SplitsAndTrims() {
-        assertTrue(GoogleIdTokenServiceImpl.parseClientIds(null).isEmpty());
-        assertEquals(2, GoogleIdTokenServiceImpl.parseClientIds(" a , ,b ").size());
+        assertTrue(IdTokenOperations.parseClientIds(null).isEmpty());
+        assertEquals(2, IdTokenOperations.parseClientIds(" a , ,b ").size());
     }
 
     @Test

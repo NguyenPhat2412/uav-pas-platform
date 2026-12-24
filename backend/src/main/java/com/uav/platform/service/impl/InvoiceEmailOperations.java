@@ -2,6 +2,7 @@ package com.uav.platform.service.impl;
 
 import static com.uav.platform.common.constant.TimeConstants.DATE_TIME_MINUTE;
 
+import com.uav.platform.dto.record.InvoiceAmounts;
 import com.uav.platform.dto.record.InvoiceReceiptData;
 import com.uav.platform.enums.InvoiceStatus;
 
@@ -9,7 +10,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.util.HtmlUtils;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 
@@ -30,23 +30,11 @@ final class InvoiceEmailOperations {
     }
 
     static String buildInvoiceHtml(InvoiceReceiptData data, String pdfFilename) {
-        BigDecimal total =
-                data.totalAmount() != null
-                        ? data.totalAmount().setScale(0, RoundingMode.HALF_UP)
-                        : BigDecimal.ZERO;
-        BigDecimal vatRate =
-                data.vatRate() != null
-                                && data.vatRate().signum() >= 0
-                                && data.vatRate().compareTo(BigDecimal.ONE) <= 0
-                        ? data.vatRate()
-                        : new BigDecimal("0.10");
-        BigDecimal[] vatSplit = BankTransferServiceImpl.splitVat(total, vatRate);
-        BigDecimal subtotal = vatSplit[0];
-        BigDecimal vatAmount = vatSplit[1];
-        int vatPercent =
-                vatRate.multiply(BigDecimal.valueOf(100))
-                        .setScale(0, RoundingMode.HALF_UP)
-                        .intValue();
+        InvoiceAmounts amounts = InvoiceReceiptOperations.amounts(data);
+        BigDecimal total = amounts.total();
+        BigDecimal subtotal = amounts.subtotal();
+        BigDecimal vatAmount = amounts.vatAmount();
+        int vatPercent = amounts.vatPercent();
 
         InvoiceStatus status = data.status() != null ? data.status() : InvoiceStatus.PENDING;
         String headerTitle =

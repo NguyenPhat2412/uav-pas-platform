@@ -1,5 +1,10 @@
 package com.uav.platform.service.impl;
 
+import static com.uav.platform.service.impl.IdTokenOperations.defaultBuilder;
+import static com.uav.platform.service.impl.IdTokenOperations.number;
+import static com.uav.platform.service.impl.IdTokenOperations.parseClientIds;
+import static com.uav.platform.service.impl.IdTokenOperations.text;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uav.platform.common.util.Hashing;
@@ -12,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -29,7 +33,6 @@ import java.security.spec.RSAPublicKeySpec;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.HashMap;
@@ -38,7 +41,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Cryptographically verifies Apple ID tokens (RS256 compact JWS) against Apple's published JWKS at
@@ -56,8 +58,6 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
     static final int MAX_SUB_LENGTH = 128;
     static final Duration CACHE_TTL = Duration.ofHours(1);
 
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
-    private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {};
 
@@ -89,21 +89,6 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
         this.clientIds = parseClientIds(clientIds);
         this.restClient = builder.build();
         this.clock = clock;
-    }
-
-    static RestClient.Builder defaultBuilder() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(CONNECT_TIMEOUT);
-        factory.setReadTimeout(READ_TIMEOUT);
-        return RestClient.builder().requestFactory(factory);
-    }
-
-    static Set<String> parseClientIds(String raw) {
-        if (raw == null) return Set.of();
-        return Arrays.stream(raw.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
@@ -368,23 +353,6 @@ public class AppleIdTokenServiceImpl implements AppleIdTokenService {
     private static SystemException invalid(String reason) {
         log.debug("Apple ID token rejected: {}", reason);
         return SystemException.unauthorized(INVALID_MESSAGE, INVALID_CODE);
-    }
-
-    private static String text(Object value) {
-        if (value == null) return null;
-        String s = value.toString().trim();
-        return s.isEmpty() ? null : s;
-    }
-
-    private static Long number(Object value) {
-        if (value instanceof Number n) return n.longValue();
-        String s = text(value);
-        if (s == null) return null;
-        try {
-            return Long.parseLong(s);
-        } catch (NumberFormatException e) {
-            return null;
-        }
     }
 
     private static boolean isTrue(Object value) {

@@ -1,5 +1,10 @@
 package com.uav.platform.service.impl;
 
+import static com.uav.platform.service.impl.IdTokenOperations.defaultBuilder;
+import static com.uav.platform.service.impl.IdTokenOperations.number;
+import static com.uav.platform.service.impl.IdTokenOperations.parseClientIds;
+import static com.uav.platform.service.impl.IdTokenOperations.text;
+
 import com.uav.platform.dto.record.GoogleIdentity;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.service.GoogleIdTokenService;
@@ -9,19 +14,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Clock;
-import java.time.Duration;
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Checks a Google ID token with Google's tokeninfo endpoint, which validates the signature and
@@ -41,9 +42,6 @@ public class GoogleIdTokenServiceImpl implements GoogleIdTokenService {
     /** Google ID tokens are around 1 KB; anything far larger is not one. */
     static final int MAX_CREDENTIAL_LENGTH = 8192;
 
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
-    private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
-
     private final Set<String> clientIds;
     private final RestClient restClient;
     private final Clock clock;
@@ -58,21 +56,6 @@ public class GoogleIdTokenServiceImpl implements GoogleIdTokenService {
         this.clientIds = parseClientIds(clientIds);
         this.restClient = builder.build();
         this.clock = clock;
-    }
-
-    static RestClient.Builder defaultBuilder() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(CONNECT_TIMEOUT);
-        factory.setReadTimeout(READ_TIMEOUT);
-        return RestClient.builder().requestFactory(factory);
-    }
-
-    static Set<String> parseClientIds(String raw) {
-        if (raw == null) return Set.of();
-        return Arrays.stream(raw.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
@@ -139,23 +122,6 @@ public class GoogleIdTokenServiceImpl implements GoogleIdTokenService {
     private static SystemException invalid(String reason) {
         log.debug("Google ID token rejected: {}", reason);
         return SystemException.unauthorized(INVALID_MESSAGE, INVALID_CODE);
-    }
-
-    private static String text(Object value) {
-        if (value == null) return null;
-        String s = value.toString().trim();
-        return s.isEmpty() ? null : s;
-    }
-
-    private static Long number(Object value) {
-        if (value instanceof Number n) return n.longValue();
-        String s = text(value);
-        if (s == null) return null;
-        try {
-            return Long.parseLong(s);
-        } catch (NumberFormatException e) {
-            return null;
-        }
     }
 
     /** tokeninfo sends {@code "true"} as a string; a JSON boolean is accepted as well. */

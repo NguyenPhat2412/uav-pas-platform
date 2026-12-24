@@ -124,7 +124,8 @@ final class MissionLogbookOperations {
                 List.copyOf(recentEntries));
     }
 
-    private static double durationHours(Mission m) {
+    /** Hours flown: actual time when plausible (at most 2x plan or 4 h), else planned time; at least 0.5 h. */
+    static double durationHours(Mission m) {
         if (m.getStartTime() == null) return 0.5;
         long plannedMinutes =
                 m.getExpectedEndTime() != null && m.getExpectedEndTime().isAfter(m.getStartTime())

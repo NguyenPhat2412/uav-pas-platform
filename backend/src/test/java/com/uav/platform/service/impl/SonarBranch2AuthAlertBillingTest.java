@@ -547,8 +547,8 @@ class SonarBranch2AuthAlertBillingTest {
         Instant fixedNow = Instant.parse("2026-06-01T12:00:00Z");
         Clock fixedClock = Clock.fixed(fixedNow, ZoneOffset.UTC);
 
-        assertThat(AppleIdTokenServiceImpl.parseClientIds(null)).isEmpty();
-        assertThat(AppleIdTokenServiceImpl.parseClientIds(" a , , b "))
+        assertThat(IdTokenOperations.parseClientIds(null)).isEmpty();
+        assertThat(IdTokenOperations.parseClientIds(" a , , b "))
                 .containsExactlyInAnyOrder("a", "b");
 
         RestClient.Builder builder = mock(RestClient.Builder.class);

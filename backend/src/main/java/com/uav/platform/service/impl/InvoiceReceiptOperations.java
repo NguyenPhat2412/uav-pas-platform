@@ -2,6 +2,7 @@ package com.uav.platform.service.impl;
 
 import static com.uav.platform.common.constant.TimeConstants.DATE_TIME_MINUTE;
 
+import com.uav.platform.dto.record.InvoiceAmounts;
 import com.uav.platform.dto.record.InvoiceReceiptData;
 import com.uav.platform.enums.InvoiceStatus;
 
@@ -28,23 +29,11 @@ public final class InvoiceReceiptOperations {
     private InvoiceReceiptOperations() {}
 
     public static byte[] renderPdf(InvoiceReceiptData data) {
-        BigDecimal total =
-                data.totalAmount() != null
-                        ? data.totalAmount().setScale(0, RoundingMode.HALF_UP)
-                        : BigDecimal.ZERO;
-        BigDecimal vatRate =
-                data.vatRate() != null
-                                && data.vatRate().signum() >= 0
-                                && data.vatRate().compareTo(BigDecimal.ONE) <= 0
-                        ? data.vatRate()
-                        : new BigDecimal("0.10");
-        BigDecimal[] vatSplit = BankTransferServiceImpl.splitVat(total, vatRate);
-        BigDecimal subtotal = vatSplit[0];
-        BigDecimal vatAmount = vatSplit[1];
-        int vatPercent =
-                vatRate.multiply(BigDecimal.valueOf(100))
-                        .setScale(0, RoundingMode.HALF_UP)
-                        .intValue();
+        InvoiceAmounts amounts = InvoiceReceiptOperations.amounts(data);
+        BigDecimal total = amounts.total();
+        BigDecimal subtotal = amounts.subtotal();
+        BigDecimal vatAmount = amounts.vatAmount();
+        int vatPercent = amounts.vatPercent();
 
         InvoiceStatus status = data.status() != null ? data.status() : InvoiceStatus.PENDING;
         String code = fallback(data.invoiceCode(), "INV-UNKNOWN");
@@ -520,5 +509,25 @@ public final class InvoiceReceiptOperations {
             remaining = remaining.substring(splitAt).trim();
         }
         return lines;
+    }
+
+    /** Whole-VND total split into subtotal and VAT; a missing or out-of-range rate falls back to 10%. */
+    static InvoiceAmounts amounts(InvoiceReceiptData data) {
+        BigDecimal total =
+                data.totalAmount() != null
+                        ? data.totalAmount().setScale(0, RoundingMode.HALF_UP)
+                        : BigDecimal.ZERO;
+        BigDecimal vatRate =
+                data.vatRate() != null
+                                && data.vatRate().signum() >= 0
+                                && data.vatRate().compareTo(BigDecimal.ONE) <= 0
+                        ? data.vatRate()
+                        : new BigDecimal("0.10");
+        BigDecimal[] vatSplit = BankTransferServiceImpl.splitVat(total, vatRate);
+        int vatPercent =
+                vatRate.multiply(BigDecimal.valueOf(100))
+                        .setScale(0, RoundingMode.HALF_UP)
+                        .intValue();
+        return new InvoiceAmounts(total, vatSplit[0], vatSplit[1], vatPercent);
     }
 }

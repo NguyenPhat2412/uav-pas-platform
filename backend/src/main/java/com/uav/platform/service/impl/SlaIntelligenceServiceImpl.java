@@ -200,7 +200,7 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
                 }
                 if (m.getStatus() == MissionStatus.COMPLETED) {
                     opCompleted++;
-                    opHours += durationHours(m);
+                    opHours += MissionLogbookOperations.durationHours(m);
                     if (m.getCompletedAt() == null
                             || m.getExpectedEndTime() == null
                             || !m.getCompletedAt()
@@ -287,7 +287,7 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
                         m.getCompletedAt() != null ? m.getCompletedAt() : m.getStartTime();
                 if (lastMaint == null || (refTime != null && refTime.isAfter(lastMaint))) {
                     missionsSince++;
-                    hoursSince += durationHours(m);
+                    hoursSince += MissionLogbookOperations.durationHours(m);
                 }
             }
 
@@ -397,29 +397,6 @@ public class SlaIntelligenceServiceImpl implements SlaIntelligenceService {
                 List.copyOf(leaderboard),
                 List.copyOf(riskRows),
                 recentReviews);
-    }
-
-    private static double durationHours(Mission m) {
-        if (m.getStartTime() == null) return 0.5;
-        long plannedMinutes =
-                m.getExpectedEndTime() != null && m.getExpectedEndTime().isAfter(m.getStartTime())
-                        ? Duration.between(
-                                        m.getStartTime().toInstant(ZoneOffset.UTC),
-                                        m.getExpectedEndTime().toInstant(ZoneOffset.UTC))
-                                .toMinutes()
-                        : 60L;
-        long effectiveMinutes = plannedMinutes;
-        if (m.getCompletedAt() != null && m.getCompletedAt().isAfter(m.getStartTime())) {
-            long actualMinutes =
-                    Duration.between(
-                                    m.getStartTime().toInstant(ZoneOffset.UTC),
-                                    m.getCompletedAt().toInstant(ZoneOffset.UTC))
-                            .toMinutes();
-            if (actualMinutes <= Math.max(plannedMinutes * 2L, 240L)) {
-                effectiveMinutes = actualMinutes;
-            }
-        }
-        return Math.max(0.5, effectiveMinutes / 60.0);
     }
 
     private static String displayName(AppUser user) {
