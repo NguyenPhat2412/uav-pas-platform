@@ -267,4 +267,3 @@ export function trainingDocumentFieldErrors(error: unknown): TrainingDocumentFie
     const fields = (error as { fields?: Record<string, string> } | null)?.fields;
     return fields && Object.keys(fields).length ? (fields as TrainingDocumentFieldErrors) : null;
 }
-

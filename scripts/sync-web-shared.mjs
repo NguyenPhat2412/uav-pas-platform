@@ -900,6 +900,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/visuals/UavModelViewer.tsx",
+    "source": "admin",
+    "targets": [
+      "customer"
+    ]
+  },
+  {
     "path": "components/weather/FlightWeatherWorkspace.tsx",
     "source": "customer",
     "targets": [
@@ -982,6 +989,13 @@ export const SHARED_MODULES = [
     "source": "customer",
     "targets": [
       "operations",
+      "admin"
+    ]
+  },
+  {
+    "path": "forms/training-form.ts",
+    "source": "operations",
+    "targets": [
       "admin"
     ]
   },
@@ -1205,6 +1219,14 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "hooks/useTraining.ts",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
     ]
   },
   {
@@ -1685,10 +1707,26 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "utils/training-meta.ts",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
+    ]
+  },
+  {
     "path": "utils/uav-3d-loader.ts",
     "source": "customer",
     "targets": [
       "operations",
+      "admin"
+    ]
+  },
+  {
+    "path": "utils/uav-3d-model.ts",
+    "source": "operations",
+    "targets": [
+      "customer",
       "admin"
     ]
   },

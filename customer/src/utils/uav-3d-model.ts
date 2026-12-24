@@ -69,7 +69,7 @@ function connectStrut(
 
 /**
  * Builds a detailed 3D enterprise UAV model supporting 3 airframe classes:
- * - QUADCOPTER_RTK (4-rotor industrial RTK survey quadcopter)
+ * - QUADCOPTER_RTK (4-rotor industrial GNSS survey quadcopter)
  * - HEXACOPTER_SAR (6-rotor heavy-lift Search & Rescue hexacopter with rescue pod)
  * - VTOL_FIXED_WING (Twin-boom fixed-wing VTOL with 4 lift rotors + pusher prop)
  */
@@ -164,6 +164,7 @@ export function buildEnterpriseUav3D(
         discMat,
     ];
 
+    // 1. Central Fuselage & Avionics Core
     const bodyGroup = new THREE.Group();
     root.add(bodyGroup);
 
@@ -192,6 +193,7 @@ export function buildEnterpriseUav3D(
     upperCrown.castShadow = true;
     bodyGroup.add(upperCrown);
 
+    // Side fairings & cooling louvers
     for (const side of [-1, 1]) {
         const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 1.2), slateHull);
         cheek.position.set(side * (airframeClass === 'VTOL_FIXED_WING' ? 0.42 : 0.58), 0.14, -0.06);
@@ -199,6 +201,7 @@ export function buildEnterpriseUav3D(
         bodyGroup.add(cheek);
     }
 
+    // Carbon Top Deck & Heatsink Fins
     const topDeck = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 1.16), darkCarbon);
     topDeck.position.set(0, 0.53, -0.05);
     topDeck.castShadow = true;
@@ -210,6 +213,7 @@ export function buildEnterpriseUav3D(
         bodyGroup.add(fin);
     }
 
+    // Rear Dual Hot-Swap Battery Bays
     for (const side of [-1, 1]) {
         const bat = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.52), deepBlack);
         bat.position.set(side * 0.21, 0.14, 0.68);
@@ -217,6 +221,7 @@ export function buildEnterpriseUav3D(
         bodyGroup.add(bat);
     }
 
+    // Front Nose Cone & Binocular Vision Sensors
     const noseCone = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.36, 0.28), darkCarbon);
     noseCone.position.set(0, 0.13, airframeClass === 'VTOL_FIXED_WING' ? -1.16 : -0.92);
     noseCone.castShadow = true;
@@ -235,6 +240,7 @@ export function buildEnterpriseUav3D(
         bodyGroup.add(glass);
     }
 
+    // 2. Dual GNSS Antennas (Rear-Top)
     for (const side of [-1, 1]) {
         const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.22, 16), darkCarbon);
         mast.position.set(side * 0.28, 0.62, 0.46);
@@ -246,6 +252,7 @@ export function buildEnterpriseUav3D(
         bodyGroup.add(puck);
     }
 
+    // 3. Under-Slung 3-Axis Gimbal & Multi-Sensor Camera Payload
     const gimbal = new THREE.Group();
     gimbal.position.set(0, -0.14, -0.38);
     root.add(gimbal);
@@ -282,6 +289,7 @@ export function buildEnterpriseUav3D(
     irGlass.position.set(0.1, -0.24, -0.265);
     gimbal.add(irGlass);
 
+    // Extra SAR Rescue Drop Box for HEXACOPTER_SAR
     if (airframeClass === 'HEXACOPTER_SAR') {
         const rescuePod = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.24, 0.66), sarAccentMat);
         rescuePod.position.set(0, -0.24, 0.34);
@@ -289,6 +297,7 @@ export function buildEnterpriseUav3D(
         root.add(rescuePod);
     }
 
+    // 4. Dual Carbon-Fiber Landing Skids
     const skidsGroup = new THREE.Group();
     root.add(skidsGroup);
 
@@ -307,6 +316,7 @@ export function buildEnterpriseUav3D(
         }
     }
 
+    // 5. Airframe-Specific Wings / Arms & Rotors
     const rotors: THREE.Object3D[] = [];
     const rotorDiscs: THREE.Mesh[] = [];
 
@@ -363,6 +373,7 @@ export function buildEnterpriseUav3D(
     };
 
     if (airframeClass === 'VTOL_FIXED_WING') {
+        // Main swept carbon wing + winglets + twin tail booms
         const mainWing = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.06, 0.58), slateHull);
         mainWing.position.set(0, 0.34, 0.08);
         mainWing.castShadow = true;
@@ -390,6 +401,7 @@ export function buildEnterpriseUav3D(
         hTail.position.set(0, 0.78, 1.74);
         root.add(hTail);
     } else if (airframeClass === 'HEXACOPTER_SAR') {
+        // 6 radial carbon arms at 60-degree intervals
         const radius = 2.25;
         for (let i = 0; i < 6; i++) {
             const angle = (i * Math.PI) / 3 + Math.PI / 6;
@@ -401,6 +413,7 @@ export function buildEnterpriseUav3D(
             addRotorAssembly(mx, 0.3, mz, mz < 0, 0.76);
         }
     } else {
+        // Default QUADCOPTER_RTK: 4 diagonal arms
         const motorCoords: Array<[number, number, boolean]> = [
             [-1.65, -1.65, true],
             [1.65, -1.65, true],
