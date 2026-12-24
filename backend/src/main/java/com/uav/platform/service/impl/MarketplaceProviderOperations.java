@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dto.request.MarketplaceListingUpsertRequest;
 import com.uav.platform.dto.request.MissionBidCreateRequest;
 import com.uav.platform.dto.request.PayoutCreateRequest;
@@ -216,10 +217,7 @@ final class MarketplaceProviderOperations {
                             "Vui lòng xác nhận chấp nhận hoặc từ chối đơn.", "VALIDATION_ERROR")
                     .at("accept");
         }
-        if (mission.getStatus() == MissionStatus.COMPLETED
-                || mission.getStatus() == MissionStatus.CANCELLED
-                || mission.getStatus() == MissionStatus.REJECTED
-                || mission.getStatus() == MissionStatus.FAILED) {
+        if (OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES.contains(mission.getStatus())) {
             throw SystemException.conflict(
                     "Đơn hàng đã kết thúc, không thể phản hồi lại.", "ORDER_ALREADY_CLOSED");
         }

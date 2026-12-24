@@ -22,7 +22,6 @@ import {
     useProjectSubscriptions,
 } from '@/hooks/useCustomerProjects';
 import {useSidebarController} from '@/hooks/useSidebarController';
-import {useSidebarShortcut} from '@/hooks/useSidebarShortcut';
 
 const hMocks = vi.hoisted(() => ({
     user: {id: 11} as {id: number} | null,
@@ -242,52 +241,11 @@ describe('useCustomerBilling & useCustomerProjects branch coverage', () => {
     });
 });
 
-describe('useSidebarController & useSidebarShortcut branch coverage', () => {
+describe('useSidebarController branch coverage', () => {
     afterEach(() => {
         vi.restoreAllMocks();
         sessionStorage.clear();
         localStorage.clear();
-    });
-
-    it('covers useSidebarShortcut across mac/non-mac, editable targets, defaultPrevented, modifiers', () => {
-        const toggle = vi.fn();
-        const origPlatform = navigator.platform;
-        Object.defineProperty(navigator, 'platform', {configurable: true, value: 'MacIntel'});
-
-        const {result, unmount} = renderHook(() => useSidebarShortcut(toggle));
-        expect(result.current).toBe('Ctrl+B / ⌘B');
-
-        // Wrong key / altKey / shiftKey / no ctrl|meta -> ignored
-        fireEvent.keyDown(window, {key: 'a', ctrlKey: true});
-        fireEvent.keyDown(window, {key: 'b', ctrlKey: true, altKey: true});
-        fireEvent.keyDown(window, {key: 'b', ctrlKey: true, shiftKey: true});
-        fireEvent.keyDown(window, {key: 'b'});
-        expect(toggle).not.toHaveBeenCalled();
-
-        // Editable target (INPUT & contentEditable) -> ignored
-        const input = document.createElement('input');
-        document.body.appendChild(input);
-        fireEvent.keyDown(input, {key: 'b', metaKey: true});
-        const editableDiv = document.createElement('div');
-        Object.defineProperty(editableDiv, 'isContentEditable', {value: true});
-        document.body.appendChild(editableDiv);
-        fireEvent.keyDown(editableDiv, {key: 'b', ctrlKey: true});
-        expect(toggle).not.toHaveBeenCalled();
-
-        // Valid metaKey on Mac triggers toggle
-        fireEvent.keyDown(window, {key: 'b', metaKey: true});
-        expect(toggle).toHaveBeenCalledTimes(1);
-
-        // defaultPrevented -> ignored
-        const ev = new KeyboardEvent('keydown', {key: 'b', ctrlKey: true, cancelable: true});
-        ev.preventDefault();
-        window.dispatchEvent(ev);
-        expect(toggle).toHaveBeenCalledTimes(1);
-
-        input.remove();
-        editableDiv.remove();
-        unmount();
-        Object.defineProperty(navigator, 'platform', {configurable: true, value: origPlatform});
     });
 
     it('covers useSidebarController focus trap (Tab/Shift+Tab), Escape, desktop resize matchMedia, and navList scroll persistence', () => {

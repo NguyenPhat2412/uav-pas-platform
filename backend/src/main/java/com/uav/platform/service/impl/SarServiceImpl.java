@@ -1,6 +1,7 @@
 package com.uav.platform.service.impl;
 
 import com.uav.platform.common.util.GeoDistance;
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.ISarMissionDao;
 import com.uav.platform.dao.base.HibernateSpecification;
@@ -191,16 +192,9 @@ public class SarServiceImpl implements SarService {
         return sarMapper.toSarMissionResponse(saved);
     }
 
-    /** Mission states in which SAR data and status are frozen. */
-    static final java.util.Set<MissionStatus> CLOSED_MISSION_STATUSES =
-            java.util.EnumSet.of(
-                    MissionStatus.COMPLETED,
-                    MissionStatus.FAILED,
-                    MissionStatus.CANCELLED,
-                    MissionStatus.REJECTED);
-
     static void requireMissionOpen(Mission mission) {
-        if (mission.getStatus() != null && CLOSED_MISSION_STATUSES.contains(mission.getStatus()))
+        if (mission.getStatus() != null
+                && OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES.contains(mission.getStatus()))
             throw SystemException.conflict(
                     "Nhiệm vụ đã kết thúc; không thể thay đổi thông tin SAR.",
                     "SAR_MISSION_CLOSED");

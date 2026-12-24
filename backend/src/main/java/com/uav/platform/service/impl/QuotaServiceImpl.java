@@ -1,6 +1,7 @@
 package com.uav.platform.service.impl;
 
 import com.uav.platform.common.dto.response.PageResponse;
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IServicePlanDao;
 import com.uav.platform.dao.IUserDao;
@@ -11,7 +12,6 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.entity.ServicePlan;
 import com.uav.platform.entity.UserQuota;
-import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.BillingMapper;
 import com.uav.platform.service.QuotaService;
@@ -32,7 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -44,14 +43,6 @@ import java.util.Objects;
 public class QuotaServiceImpl implements QuotaService {
     /** Free plan every account falls back to when a paid period lapses. */
     static final String DEFAULT_PLAN_CODE = "BASIC";
-
-    /** Missions in these states no longer hold planned hours (completed ones are in "used"). */
-    static final EnumSet<MissionStatus> CLOSED_MISSIONS =
-            EnumSet.of(
-                    MissionStatus.COMPLETED,
-                    MissionStatus.CANCELLED,
-                    MissionStatus.FAILED,
-                    MissionStatus.REJECTED);
 
     /** Upper bound on cycles advanced in one refresh (100 years of monthly cycles). */
     private static final int MAX_CYCLES_PER_REFRESH = 1200;
@@ -256,7 +247,9 @@ public class QuotaServiceImpl implements QuotaService {
     private double openPlannedHours(Long userId, Long excludeMissionId) {
         if (missionDao == null) return 0.0;
         double total = 0.0;
-        for (Mission m : missionDao.findByCustomerIdAndStatusNotIn(userId, CLOSED_MISSIONS)) {
+        for (Mission m :
+                missionDao.findByCustomerIdAndStatusNotIn(
+                        userId, OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES)) {
             if (excludeMissionId != null && excludeMissionId.equals(m.getId())) continue;
             if (m.getListing() != null
                     || m.getProvider() != null

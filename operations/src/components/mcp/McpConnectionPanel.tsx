@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useEffect, useMemo, useState} from 'react';
-import {Check, Copy, Link2, ShieldOff} from 'lucide-react';
+import {Check, Copy, Link2, ShieldOff, SlidersHorizontal} from 'lucide-react';
 import {QueryState} from '@/components/data/WorkspaceState';
 import {
     Button,
@@ -12,7 +12,14 @@ import {
     SystemTableTd,
     SystemTableTh,
 } from '@/components/ui';
-import {useCreateMcpKey, useMcpWorkspace, useRevokeMcpKey} from '@/hooks/useMcp';
+import {
+    useCreateMcpKey,
+    useMcpAdminConfig,
+    useMcpAllAdminKeys,
+    useMcpWorkspace,
+    useRevokeMcpKey,
+    useUpdateMcpAdminConfig,
+} from '@/hooks/useMcp';
 import {useI18n} from '@/providers/I18nContext';
 import {cn} from '@/lib/utils';
 import type {CreatedMcpKey, McpKeyStatus, McpPortalScope} from '@/types/mcp.types';
@@ -29,6 +36,13 @@ const TOOL_LABELS: Record<string, string> = {
     uav_list_inventory: 'Kho thiết bị',
     uav_list_training_courses: 'Khóa học đào tạo',
     uav_get_my_provider_operations: 'Đội bay đối tác',
+    uav_admin_analytics: 'Thống kê quản trị',
+    uav_admin_list_providers: 'Duyệt đối tác',
+    uav_admin_get_provider_documents: 'Giấy tờ KYC',
+    uav_admin_list_payouts: 'Đối soát & Giải ngân',
+    uav_admin_list_support_threads: 'Hộp thư hỗ trợ',
+    uav_admin_list_audit_logs: 'Nhật ký Audit',
+    uav_admin_system_health: 'Sức khỏe hạ tầng',
     uav_create_station: 'Tạo trạm bay',
     uav_create_uav: 'Thêm tàu bay UAV',
     uav_create_equipment: 'Tạo thiết bị kho',
@@ -38,6 +52,9 @@ const TOOL_LABELS: Record<string, string> = {
     uav_provider_register_equipment: 'Thêm thiết bị đối tác',
     uav_create_training_course: 'Tạo khóa học SOP',
     uav_create_training_lesson: 'Thêm bài học',
+    uav_admin_create_service_offering: 'Tạo danh mục dịch vụ',
+    uav_admin_reply_support_thread: 'Trả lời hỗ trợ',
+    uav_admin_create_support_quick_reply: 'Tạo mẫu trả lời nhanh',
 };
 
 const STATUS_LABEL: Record<McpKeyStatus, string> = {
@@ -57,11 +74,18 @@ function toolLabel(name: string): string {
 }
 
 export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
+    const isAdmin = portal === 'ADMIN';
     const {formatDate} = useI18n();
     const {query} = useMcpWorkspace(portal);
+    const adminConfig = useMcpAdminConfig(isAdmin);
+    const allKeysQuery = useMcpAllAdminKeys(isAdmin);
+    const updateConfig = useUpdateMcpAdminConfig(portal);
+
     const [selectedTools, setSelectedTools] = useState<string[] | null>(null);
     const [created, setCreated] = useState<CreatedMcpKey | null>(null);
     const [copied, setCopied] = useState(false);
+    const [showPolicy, setShowPolicy] = useState(false);
+    const [scopeTab, setScopeTab] = useState<'mine' | 'all'>('mine');
 
     const availableTools = useMemo(() => query.data?.availableTools ?? [], [query.data?.availableTools]);
 
@@ -112,18 +136,118 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
         });
     };
 
+    const toggleGlobalSwitch = (field: 'enabled' | 'adminEnabled' | 'operationsEnabled') => {
+        const cfg = adminConfig.data;
+        if (!cfg) return;
+        updateConfig.mutate({
+            enabled: field === 'enabled' ? !cfg.enabled : cfg.enabled,
+            adminEnabled: field === 'adminEnabled' ? !cfg.adminEnabled : cfg.adminEnabled,
+            operationsEnabled: field === 'operationsEnabled' ? !cfg.operationsEnabled : cfg.operationsEnabled,
+            disabledTools: cfg.disabledTools,
+        });
+    };
+
+    const toggleGlobalTool = (toolName: string) => {
+        const cfg = adminConfig.data;
+        if (!cfg) return;
+        const disabled = cfg.disabledTools.includes(toolName)
+            ? cfg.disabledTools.filter(x => x !== toolName)
+            : [...cfg.disabledTools, toolName];
+        updateConfig.mutate({
+            enabled: cfg.enabled,
+            adminEnabled: cfg.adminEnabled,
+            operationsEnabled: cfg.operationsEnabled,
+            disabledTools: disabled,
+        });
+    };
+
     const canConnect =
         (query.data?.mcpEnabled ?? true) &&
         (query.data?.portalEnabled ?? true) &&
         activeSelection.length > 0 &&
         !createKey.isPending;
 
-    const activeKeys = (query.data?.keys ?? []).filter(k => k.status !== 'REVOKED');
+    const displayedKeys = (isAdmin && scopeTab === 'all' ? allKeysQuery.data : query.data?.keys) ?? [];
+    const activeKeys = displayedKeys.filter(k => k.status !== 'REVOKED');
+
     const formatTs = (value: string | null) =>
         value ? formatDate(value, {dateStyle: 'short', timeStyle: 'short'}) : '—';
 
     return (
         <div className="space-y-5 pb-10">
+            {isAdmin && adminConfig.data && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <div className="flex flex-wrap items-center gap-4 text-sm">
+                        <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-slate-800">
+                            <input
+                                type="checkbox"
+                                className="h-4 w-4 accent-primary"
+                                checked={adminConfig.data.enabled}
+                                disabled={updateConfig.isPending}
+                                onChange={() => toggleGlobalSwitch('enabled')}
+                            />
+                            <span>Bật MCP hệ thống</span>
+                        </label>
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700">
+                            <input
+                                type="checkbox"
+                                className="h-4 w-4 accent-primary"
+                                checked={adminConfig.data.adminEnabled}
+                                disabled={!adminConfig.data.enabled || updateConfig.isPending}
+                                onChange={() => toggleGlobalSwitch('adminEnabled')}
+                            />
+                            <span>Cổng Quản trị</span>
+                        </label>
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700">
+                            <input
+                                type="checkbox"
+                                className="h-4 w-4 accent-primary"
+                                checked={adminConfig.data.operationsEnabled}
+                                disabled={!adminConfig.data.enabled || updateConfig.isPending}
+                                onChange={() => toggleGlobalSwitch('operationsEnabled')}
+                            />
+                            <span>Cổng Vận hành</span>
+                        </label>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setShowPolicy(v => !v)}
+                        leftIcon={<SlidersHorizontal size={14}/>}
+                    >
+                        {showPolicy ? 'Ẩn cấu hình công cụ' : 'Cấu hình công cụ'}
+                    </Button>
+                </div>
+            )}
+
+            {isAdmin && showPolicy && adminConfig.data && (
+                <div className="rounded-panel border border-border bg-card p-4 space-y-2.5">
+                    <div className="text-xs font-semibold text-slate-700">Bật / tắt công cụ MCP toàn hệ thống</div>
+                    <div className="flex flex-wrap gap-2">
+                        {adminConfig.data.allTools.map(tool => {
+                            const enabled = !adminConfig.data.disabledTools.includes(tool.name);
+                            return (
+                                <button
+                                    key={tool.name}
+                                    type="button"
+                                    disabled={updateConfig.isPending}
+                                    onClick={() => toggleGlobalTool(tool.name)}
+                                    className={cn(
+                                        'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                                        enabled
+                                            ? 'border-slate-300 bg-white text-slate-800 hover:border-primary'
+                                            : 'border-slate-200 bg-slate-100 text-slate-400 line-through',
+                                    )}
+                                >
+                                    {toolLabel(tool.name)}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
             <QueryState query={query}>
                 <section className="rounded-panel border border-border bg-card p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -245,17 +369,39 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
                 </section>
 
                 <section className="space-y-3">
-                    <span className="text-sm font-semibold text-slate-900">
-                        Kết nối đang hoạt động ({activeKeys.length})
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-slate-900">
+                            Kết nối đang hoạt động ({activeKeys.length})
+                        </span>
+                        {isAdmin && (
+                            <div className="inline-flex rounded-control border border-border bg-card p-0.5 text-xs">
+                                <button
+                                    type="button"
+                                    onClick={() => setScopeTab('mine')}
+                                    className={cn('rounded px-2.5 py-1 font-medium', scopeTab === 'mine' ? 'bg-slate-900 text-white' : 'text-slate-600')}
+                                >
+                                    Của tôi
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setScopeTab('all')}
+                                    className={cn('rounded px-2.5 py-1 font-medium', scopeTab === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600')}
+                                >
+                                    Tất cả
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
                     <SystemTable
-                        minWidthClass="min-w-[38rem]"
+                        minWidthClass="min-w-[40rem]"
                         isEmpty={activeKeys.length === 0}
                         empty={<div className="py-6 text-center text-xs text-slate-500">Chưa có kết nối nào.</div>}
                     >
                         <SystemTableHead>
                             <tr>
                                 <SystemTableTh scope="col">Kết nối</SystemTableTh>
+                                {isAdmin && scopeTab === 'all' && <SystemTableTh scope="col">Tài khoản</SystemTableTh>}
                                 <SystemTableTh scope="col">Quyền</SystemTableTh>
                                 <SystemTableTh scope="col">Trạng thái</SystemTableTh>
                                 <SystemTableTh scope="col">Dùng lần cuối</SystemTableTh>
@@ -269,6 +415,11 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
                                         <div className="font-medium text-slate-900">{item.name}</div>
                                         <code className="text-[11px] font-mono text-slate-500">{item.keyPrefix}…</code>
                                     </SystemTableTd>
+                                    {isAdmin && scopeTab === 'all' && (
+                                        <SystemTableTd className="text-xs text-slate-700">
+                                            {item.ownerUsername} · {item.portal}
+                                        </SystemTableTd>
+                                    )}
                                     <SystemTableTd className="text-xs text-slate-600">
                                         {item.allowedTools.length === 0 ? 'Toàn bộ' : `${item.allowedTools.length} quyền`}
                                     </SystemTableTd>

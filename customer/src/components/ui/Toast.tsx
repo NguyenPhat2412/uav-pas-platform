@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import {AlertCircle, AlertTriangle, CheckCircle2, Info, X} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import type {ToastItem, ToastOptions, ToastType, ToastViewportProps} from '@/types/ui';
@@ -9,9 +9,24 @@ import type {ToastItem, ToastOptions, ToastType, ToastViewportProps} from '@/typ
 export type {ToastItem, ToastOptions, ToastType, ToastViewportProps};
 
 export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewportProps) {
+    const hostRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const el = hostRef.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
+        if (!el || typeof el.showPopover !== 'function') return;
+        if (!el.hasAttribute('popover')) el.setAttribute('popover', 'manual');
+        try {
+            if (toasts.length > 0) el.showPopover();
+            else el.hidePopover?.();
+        } catch {
+            // Ignore when popover is already in the target state.
+        }
+    }, [toasts.length]);
+
     return (
         <div
-            className="pointer-events-none fixed top-3 right-4 left-4 z-[999999] flex max-w-[calc(100vw-2rem)] flex-col gap-2.5 sm:top-5 sm:right-5 sm:left-auto sm:w-96 sm:max-w-md"
+            ref={hostRef}
+            className="pointer-events-none fixed inset-auto top-4 right-4 left-4 z-[999999] m-0 flex w-auto max-w-[calc(100vw-2rem)] flex-col gap-3 border-0 bg-transparent p-0 sm:top-5 sm:right-5 sm:left-auto sm:w-96 sm:max-w-md"
             aria-live="polite"
             aria-atomic="true"
         >
@@ -20,7 +35,7 @@ export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewp
                     key={item.id}
                     className={cn(
                         'group pointer-events-auto relative w-full max-w-full overflow-hidden rounded-overlay border bg-white shadow-xl shadow-slate-900/10 transition-[opacity,transform]',
-                        item.isExiting ? 'animate-slide-out-right' : 'animate-slide-in-right',
+                        item.isExiting ? 'opacity-0 sm:animate-slide-out-right' : 'sm:animate-slide-in-right',
                         item.type === 'success' && 'border-l-4 border-l-toast-success-border border-slate-200/80',
                         item.type === 'error' && 'border-l-4 border-l-toast-error-border border-slate-200/80',
                         item.type === 'warning' && 'border-l-4 border-l-toast-warning-border border-slate-200/80',
@@ -30,7 +45,7 @@ export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewp
                     onMouseEnter={() => onPause(item.id)}
                     onMouseLeave={() => onResume(item.id)}
                 >
-                    <div className="flex items-start gap-2.5 p-3.5 sm:gap-3 sm:p-4">
+                    <div className="flex items-start gap-3 p-4">
                         <div className="relative flex-shrink-0">
                             <div
                                 className={cn(
@@ -51,9 +66,9 @@ export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewp
                             </div>
                         </div>
 
-                        <div className="min-w-0 flex-1">
-                            <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                                <h4 className="m-0 min-w-0 flex-1 break-words text-sm leading-snug font-bold text-slate-900">
+                        <div className="min-w-0 flex-1 pr-1">
+                            <div className="mb-1 flex flex-wrap items-start justify-between gap-1.5">
+                                <h4 className="min-w-0 flex-1 text-sm leading-snug font-bold break-words text-slate-900">
                                     {item.title ||
                                         (item.type === 'success'
                                             ? 'Thành công'
@@ -65,7 +80,7 @@ export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewp
                                 </h4>
                                 <span
                                     className={cn(
-                                        'hidden text-[0.625rem] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-badge ml-auto shrink-0 whitespace-nowrap sm:inline-flex',
+                                        'shrink-0 rounded-badge px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-wider whitespace-nowrap uppercase',
                                         item.type === 'success' && 'bg-uav-blue-light text-uav-blue border border-blue-200',
                                         item.type === 'error' && 'bg-red-50 text-red-700 border border-red-200',
                                         item.type === 'warning' && 'bg-amber-50 text-amber-700 border border-amber-200',
@@ -75,7 +90,7 @@ export function ToastViewport({toasts, onDismiss, onPause, onResume}: ToastViewp
                                     UAV PAS
                                 </span>
                             </div>
-                            <p className="m-0 break-words text-xs leading-relaxed text-slate-600">{item.message}</p>
+                            <p className="text-xs leading-relaxed break-words text-slate-600">{item.message}</p>
                         </div>
 
                         <button

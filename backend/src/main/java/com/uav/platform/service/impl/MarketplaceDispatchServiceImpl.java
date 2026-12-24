@@ -129,11 +129,8 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                 missions.findByIdForUpdate(missionId)
                         .orElseThrow(() -> SystemException.notFound("MISSION_NOT_FOUND"));
         if (mission.getStatus() == MissionStatus.DRAFT
-                || mission.getStatus() == MissionStatus.REJECTED
                 || mission.getStatus() == MissionStatus.IN_PROGRESS
-                || mission.getStatus() == MissionStatus.COMPLETED
-                || mission.getStatus() == MissionStatus.CANCELLED
-                || mission.getStatus() == MissionStatus.FAILED) {
+                || OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES.contains(mission.getStatus())) {
             throw SystemException.conflict(
                     "Đơn hàng hiện không ở trạng thái cho phép giao đội bay.",
                     "DISPATCH_INVALID_STATUS");

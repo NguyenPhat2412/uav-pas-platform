@@ -68,7 +68,6 @@ test('customer-facing marketplace and portal screens hide fleet names, stay <= 3
         'src/components/mission/customer/CustomerMissionsList.tsx',
         'src/components/mission/customer/CustomerMissionDetail.tsx',
         'src/components/dashboard/CustomerShopeeHome.tsx',
-        'src/components/profile/ProfileQuickGrid.tsx',
         'src/components/shared/IllustratedEmptyState.tsx',
     ];
     for (const file of s2NewOrUpdatedComponents) {
@@ -92,7 +91,6 @@ test('customer-facing marketplace and portal screens hide fleet names, stay <= 3
         'src/components/mission/customer/OrderStatusBar.tsx',
         'src/components/marketplace/shop/CustomerShopCategoryStrip.tsx',
         'src/components/marketplace/shop/CustomerShopHeroBanner.tsx',
-        'src/components/profile/ProfileQuickGrid.tsx',
         'src/components/weather/HomeWeatherWidget.tsx',
     ]) {
         assert.doesNotMatch(

@@ -54,11 +54,15 @@ export function ConfirmDialog({
     useEffect(() => {
         const el = topLayerRef.current;
         if (!el) return;
-        if (open && !el.open) {
-            el.showModal();
+        if (typeof el.showModal === 'function') {
+            if (open && !el.open) el.showModal();
+            return () => {
+                if (el.open) el.close();
+            };
         }
+        if (open) el.setAttribute('open', '');
         return () => {
-            if (el.open) el.close();
+            el.removeAttribute('open');
         };
     }, [open]);
 

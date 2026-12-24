@@ -223,7 +223,7 @@ export function CollapsedNavFlyoutPortal({
             onMouseLeave={hideFlyout}
             onFocus={keepFlyout}
             onBlur={hideFlyout}
-            className="fixed z-[1200] min-w-[13.25rem] max-w-[17rem] rounded-2xl border border-slate-200/90 bg-white p-2.5 text-slate-800 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.14),0_4px_12px_-4px_rgba(15,23,42,0.06)]"
+            className="fixed z-[1200] min-w-[13.25rem] max-w-[17rem] rounded-overlay border border-slate-200/90 bg-white p-2.5 text-slate-800 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.14),0_4px_12px_-4px_rgba(15,23,42,0.06)]"
         >
             {/* Cầu nối vô hình phủ khoảng hở giữa thanh icon thu gọn và thẻ popover để chuột đi qua không bị ngắt */}
             <span aria-hidden="true" className="absolute inset-y-0 -left-5 w-5"/>

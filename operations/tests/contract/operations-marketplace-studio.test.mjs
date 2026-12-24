@@ -82,7 +82,6 @@ test('S3 opsMarketplace catalogs and provider components obey content-guard rule
         'src/components/marketplace/provider/ProviderOnboardingView.tsx',
         'src/components/marketplace/provider/ProviderFleetView.tsx',
         'src/components/marketplace/provider/ProviderPilotsView.tsx',
-        'src/components/marketplace/provider/ProviderPilotCard.tsx',
         'src/components/marketplace/provider/ProviderListingsView.tsx',
         'src/components/marketplace/provider/ProviderOrdersView.tsx',
         'src/components/marketplace/provider/ProviderOrderCard.tsx',
@@ -121,7 +120,6 @@ test('S3 every static opsMarketplace.* translation key used in components exists
         'src/components/marketplace/provider/ProviderOnboardingView.tsx',
         'src/components/marketplace/provider/ProviderFleetView.tsx',
         'src/components/marketplace/provider/ProviderPilotsView.tsx',
-        'src/components/marketplace/provider/ProviderPilotCard.tsx',
         'src/components/marketplace/provider/ProviderListingsView.tsx',
         'src/components/marketplace/provider/ProviderOrdersView.tsx',
         'src/components/marketplace/provider/ProviderOrderCard.tsx',
@@ -145,7 +143,8 @@ test('S3 every static opsMarketplace.* translation key used in components exists
 
 test('S3 responsive toast, notification popup, table headers, and localized template badges prevent 390px overflow and raw enum leak', () => {
     const toastSrc = read('src/components/ui/Toast.tsx');
-    assert.match(toastSrc, /left-4\s+right-4/);
+    assert.match(toastSrc, /\bleft-4\b/);
+    assert.match(toastSrc, /\bright-4\b/);
     assert.match(toastSrc, /max-w-\[calc\(100vw-2rem\)\]/);
     assert.doesNotMatch(toastSrc, /<h4[^>]*truncate/);
 

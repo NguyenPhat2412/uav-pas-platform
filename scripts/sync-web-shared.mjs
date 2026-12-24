@@ -75,6 +75,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "api/mcp.api.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "api/media.api.ts",
     "source": "customer",
     "targets": [
@@ -312,6 +319,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/layout/CollapsedNavFlyout.tsx",
+    "source": "operations",
+    "targets": [
+      "customer",
+      "admin"
+    ]
+  },
+  {
     "path": "components/layout/HeaderSearch.tsx",
     "source": "customer",
     "targets": [
@@ -325,6 +340,13 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "components/mcp/McpConnectionPanel.tsx",
+    "source": "admin",
+    "targets": [
+      "operations"
     ]
   },
   {
@@ -710,6 +732,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/ui/ConfirmDialog.tsx",
+    "source": "customer",
+    "targets": [
+      "operations",
+      "admin"
+    ]
+  },
+  {
     "path": "components/ui/ErrorBoundary.tsx",
     "source": "customer",
     "targets": [
@@ -782,6 +812,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/ui/StatusBadge.tsx",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
+    ]
+  },
+  {
     "path": "components/ui/Switch.tsx",
     "source": "customer",
     "targets": [
@@ -795,6 +833,14 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "components/ui/Toast.tsx",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
     ]
   },
   {
@@ -1039,6 +1085,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "hooks/useMcp.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "hooks/useMedia.ts",
     "source": "customer",
     "targets": [
@@ -1085,14 +1138,6 @@ export const SHARED_MODULES = [
   },
   {
     "path": "hooks/useSidebarCounts.ts",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
-    "path": "hooks/useSidebarShortcut.ts",
     "source": "customer",
     "targets": [
       "operations",
@@ -1281,6 +1326,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "providers/ToastContext.tsx",
+    "source": "operations",
+    "targets": [
+      "customer",
+      "admin"
+    ]
+  },
+  {
     "path": "types/admin.ts",
     "source": "customer",
     "targets": [
@@ -1357,6 +1410,13 @@ export const SHARED_MODULES = [
     "source": "operations",
     "targets": [
       "admin"
+    ]
+  },
+  {
+    "path": "types/mcp.types.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
     ]
   },
   {

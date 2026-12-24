@@ -6,7 +6,6 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useDropdownMenu} from '@/hooks/useDropdownMenu';
 import {useSidebarController} from '@/hooks/useSidebarController';
-import {useSidebarShortcut} from '@/hooks/useSidebarShortcut';
 import {useSidebarCounts} from '@/hooks/useSidebarCounts';
 import {UnsavedChangesContext, useUnsavedChanges, useWorkspaceTabs} from '@/hooks/useWorkspaceTabs';
 import {readBrowserStorage, useBrowserStorage, writeBrowserStorage} from '@/hooks/useBrowserStorage';
@@ -121,7 +120,7 @@ describe('UI controller, workspace tabs, browser storage, sidebar & alert messag
         expect(queryByText('Item 1')).toBeNull();
     });
 
-    it('useSidebarController locks desktop icon-rail and useSidebarShortcut handles Ctrl+B outside inputs', () => {
+    it('useSidebarController locks desktop icon-rail and closes on Escape', () => {
         const {result, unmount} = renderHook(() => useSidebarController('admin-sidebar-key'));
         expect(result.current.collapsed).toBe(true);
         expect(result.current.railCollapsed).toBe(true);
@@ -134,16 +133,6 @@ describe('UI controller, workspace tabs, browser storage, sidebar & alert messag
         expect(result.current.open).toBe(false);
         expect(result.current.railCollapsed).toBe(true);
         unmount();
-
-        const toggle = vi.fn();
-        renderHook(() => useSidebarShortcut(toggle));
-        window.dispatchEvent(new KeyboardEvent('keydown', {key: 'b', ctrlKey: true, cancelable: true}));
-        expect(toggle).toHaveBeenCalledTimes(1);
-
-        const input = document.createElement('input');
-        document.body.appendChild(input);
-        input.dispatchEvent(new KeyboardEvent('keydown', {key: 'b', ctrlKey: true, bubbles: true, cancelable: true}));
-        expect(toggle).toHaveBeenCalledTimes(1);
     });
 
     it('useWorkspaceTabs opens, closes, closes others, and integrates with useUnsavedChanges', () => {

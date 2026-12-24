@@ -2,6 +2,7 @@ package com.uav.platform.service.impl;
 
 import com.uav.platform.common.constant.CoreConstants;
 import com.uav.platform.common.util.Hashing;
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.common.util.PhoneNumbers;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMarketplaceListingDao;
@@ -23,7 +24,6 @@ import com.uav.platform.entity.ProviderWallet;
 import com.uav.platform.enums.AuditAction;
 import com.uav.platform.enums.InvoiceStatus;
 import com.uav.platform.enums.ListingModerationStatus;
-import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.ProviderVerificationStatus;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
@@ -68,14 +68,6 @@ public class UserProfileServiceImpl implements UserProfileService {
     public static final String HARD_DELETE_MODE = "HARD_DELETE";
     public static final String DEFAULT_NOTICE_MESSAGE =
             "Sau khi xác nhận xoá, toàn bộ phiên đăng nhập và thiết bị nhận thông báo sẽ bị thu hồi ngay lập tức; dữ liệu định danh cá nhân được xử lý theo chính sách bảo mật của hệ thống.";
-
-    private static final Set<MissionStatus> TERMINAL_MISSION_STATUSES =
-            EnumSet.of(
-                    MissionStatus.COMPLETED,
-                    MissionStatus.CANCELLED,
-                    MissionStatus.FAILED,
-                    MissionStatus.REJECTED);
-
     private final IUserDao users;
     private final AuthSessionLock lock;
     private final AuditLogService audit;
@@ -416,7 +408,8 @@ public class UserProfileServiceImpl implements UserProfileService {
 
         long activeMissionCount =
                 missionDao != null && user.getId() != null
-                        ? missionDao.countActiveByUserId(user.getId(), TERMINAL_MISSION_STATUSES)
+                        ? missionDao.countActiveByUserId(
+                                user.getId(), OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES)
                         : 0L;
         long unpaidInvoiceCount =
                 invoiceDao != null && user.getId() != null

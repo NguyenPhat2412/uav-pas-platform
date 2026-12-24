@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IAuditLogDao;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMaintenanceScheduleDao;
@@ -47,8 +48,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class AdminAnalyticsServiceImpl implements AdminAnalyticsService {
-    private static final Set<MissionStatus> FAILED =
-            EnumSet.of(MissionStatus.FAILED, MissionStatus.CANCELLED, MissionStatus.REJECTED);
     private static final int MAP_POINT_LIMIT = 500;
 
     private final IMissionDao missions;
@@ -160,7 +159,10 @@ public class AdminAnalyticsServiceImpl implements AdminAnalyticsService {
             long newUsers) {
         long completed =
                 list.stream().filter(m -> m.getStatus() == MissionStatus.COMPLETED).count();
-        long failed = list.stream().filter(m -> FAILED.contains(m.getStatus())).count();
+        long failed =
+                list.stream()
+                        .filter(m -> OrderStatusGroups.CANCELLED_STATUSES.contains(m.getStatus()))
+                        .count();
         double hours =
                 list.stream()
                         .filter(m -> m.getStatus() == MissionStatus.COMPLETED)
@@ -186,7 +188,7 @@ public class AdminAnalyticsServiceImpl implements AdminAnalyticsService {
             if (m.getStatus() == MissionStatus.COMPLETED && m.getCompletedAt() != null) {
                 long[] slot = byDay.get(m.getCompletedAt().toLocalDate());
                 if (slot != null) slot[0]++;
-            } else if (FAILED.contains(m.getStatus())) {
+            } else if (OrderStatusGroups.CANCELLED_STATUSES.contains(m.getStatus())) {
                 LocalDateTime at =
                         m.getCancelledAt() != null ? m.getCancelledAt() : m.getUpdatedAt();
                 long[] slot = at == null ? null : byDay.get(at.toLocalDate());
@@ -439,7 +441,7 @@ public class AdminAnalyticsServiceImpl implements AdminAnalyticsService {
                             ? m.getCompletedAt()
                             : m.getCancelledAt() != null
                                     ? m.getCancelledAt()
-                                    : FAILED.contains(m.getStatus())
+                                    : OrderStatusGroups.CANCELLED_STATUSES.contains(m.getStatus())
                                             ? m.getUpdatedAt()
                                             : m.getCreatedAt();
             return at != null && !at.isBefore(start) && at.isBefore(end);

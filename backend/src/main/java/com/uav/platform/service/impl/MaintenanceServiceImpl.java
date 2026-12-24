@@ -3,6 +3,7 @@ package com.uav.platform.service.impl;
 import static com.uav.platform.common.constant.TimeConstants.BUSINESS_ZONE;
 
 import com.uav.platform.common.dto.response.PageResponse;
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IMaintenanceScheduleDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IRepairOrderDao;
@@ -18,7 +19,6 @@ import com.uav.platform.entity.Uav;
 import com.uav.platform.entity.UavStatusHistory;
 import com.uav.platform.enums.AuditAction;
 import com.uav.platform.enums.DueStatus;
-import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.NotificationType;
 import com.uav.platform.enums.RepairStatus;
 import com.uav.platform.enums.UavStatus;
@@ -47,12 +47,6 @@ import java.util.EnumSet;
 public class MaintenanceServiceImpl implements MaintenanceService {
     private static final EnumSet<RepairStatus> ACTIVE =
             EnumSet.of(RepairStatus.OPEN, RepairStatus.IN_PROGRESS);
-    private static final EnumSet<MissionStatus> TERMINAL =
-            EnumSet.of(
-                    MissionStatus.COMPLETED,
-                    MissionStatus.CANCELLED,
-                    MissionStatus.REJECTED,
-                    MissionStatus.FAILED);
     private final IMaintenanceScheduleDao schedules;
     private final IRepairOrderDao orders;
     private final IUavDao uavs;
@@ -350,7 +344,8 @@ public class MaintenanceServiceImpl implements MaintenanceService {
     private void requireIdle(Uav uav) {
         if (uav.getStatus() == UavStatus.ASSIGNED
                 || uav.getStatus() == UavStatus.IN_USE
-                || missions.existsByUavIdAndStatusNotIn(uav.getId(), TERMINAL))
+                || missions.existsByUavIdAndStatusNotIn(
+                        uav.getId(), OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES))
             throw SystemException.conflict("UAV_HAS_ACTIVE_MISSION");
     }
 

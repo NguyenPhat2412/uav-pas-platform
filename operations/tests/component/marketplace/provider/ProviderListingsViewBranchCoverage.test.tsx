@@ -23,10 +23,6 @@ vi.mock('@/components/marketplace/provider/ProviderStudioShell', () => ({
     ProviderStudioShell: ({children}: {children: React.ReactNode}) => <div>{children}</div>,
 }));
 
-vi.mock('@/components/marketplace/provider/IllustrativeDisclaimer', () => ({
-    IllustrativeFooterNote: () => <div data-testid="footer-note" />,
-}));
-
 vi.mock('@/components/marketplace/provider/ProviderListingEditorForm', () => ({
     ProviderListingEditorForm: (props: {
         editingId: number | 'new' | 'template';

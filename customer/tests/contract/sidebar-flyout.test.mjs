@@ -28,7 +28,7 @@ test('collapsed sidebar uses group icons with floating hover flyout card across 
     assert.match(flyoutSource, /createPortal/);
     assert.match(flyoutSource, /uppercase/);
     assert.match(flyoutSource, /-left-5 w-5/);
-    assert.match(flyoutSource, /rounded-2xl/);
+    assert.match(flyoutSource, /rounded-overlay/);
     assert.match(flyoutSource, /rounded-full/);
     assert.match(flyoutSource, /#ab2523/);
 

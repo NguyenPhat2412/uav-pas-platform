@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEventDao;
@@ -43,8 +44,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CustomerAnalyticsServiceImpl implements CustomerAnalyticsService {
     static final int MONTHS = 6;
-    private static final Set<MissionStatus> STOPPED =
-            EnumSet.of(MissionStatus.FAILED, MissionStatus.CANCELLED, MissionStatus.REJECTED);
     private static final Map<String, Set<MissionStatus>> PIPELINE = new LinkedHashMap<>();
 
     static {
@@ -150,7 +149,7 @@ public class CustomerAnalyticsServiceImpl implements CustomerAnalyticsService {
             if (m.getStatus() == MissionStatus.COMPLETED && m.getCompletedAt() != null) {
                 long[] slot = months.get(YearMonth.from(m.getCompletedAt()));
                 if (slot != null) slot[0]++;
-            } else if (STOPPED.contains(m.getStatus())) {
+            } else if (OrderStatusGroups.CANCELLED_STATUSES.contains(m.getStatus())) {
                 LocalDateTime at =
                         m.getCancelledAt() != null ? m.getCancelledAt() : m.getUpdatedAt();
                 long[] slot = at == null ? null : months.get(YearMonth.from(at));
@@ -226,7 +225,7 @@ public class CustomerAnalyticsServiceImpl implements CustomerAnalyticsService {
         long finished = completed + failed + cancelled + rejected;
         List<Reason> reasons =
                 own.stream()
-                        .filter(m -> STOPPED.contains(m.getStatus()))
+                        .filter(m -> OrderStatusGroups.CANCELLED_STATUSES.contains(m.getStatus()))
                         .collect(
                                 Collectors.groupingBy(
                                         m ->

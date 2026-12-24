@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IEquipmentDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEquipmentReservationDao;
@@ -176,11 +177,7 @@ public class MissionResourceServiceImpl implements MissionResourceService {
 
     @Override
     public List<MissionStatus> excludedStatuses() {
-        return List.of(
-                MissionStatus.CANCELLED,
-                MissionStatus.COMPLETED,
-                MissionStatus.FAILED,
-                MissionStatus.REJECTED);
+        return OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES;
     }
 
     @Override

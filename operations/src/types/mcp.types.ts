@@ -46,3 +46,18 @@ export interface McpKeyWorkspace {
     keys: McpKeyItem[];
     availableTools: McpToolDescriptor[];
 }
+
+export interface McpAdminConfig {
+    enabled: boolean;
+    adminEnabled: boolean;
+    operationsEnabled: boolean;
+    disabledTools: string[];
+    allTools: McpToolDescriptor[];
+}
+
+export interface UpdateMcpAdminConfigInput {
+    enabled: boolean;
+    adminEnabled: boolean;
+    operationsEnabled: boolean;
+    disabledTools: string[];
+}

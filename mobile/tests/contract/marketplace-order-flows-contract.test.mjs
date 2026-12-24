@@ -115,7 +115,6 @@ test('S1 VoiceOver a11y & ORDER_UPDATED realtime sync across Home, Projects, and
         'components/home/MarketplaceSearchHero.tsx',
         'components/home/ServiceCategoryShowcase.tsx',
         'components/home/OrderStatusBarCard.tsx',
-        'components/home/ProjectPackagePromoCard.tsx',
         'components/project/ProjectListScreen.tsx',
         'components/project/ProjectFormScreen.tsx',
         'components/project/ProjectDetailScreen.tsx',

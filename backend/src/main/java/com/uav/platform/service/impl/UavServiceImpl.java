@@ -1,6 +1,7 @@
 package com.uav.platform.service.impl;
 
 import com.uav.platform.common.dto.response.PageResponse;
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IStationDao;
 import com.uav.platform.dao.IUavDao;
@@ -14,7 +15,6 @@ import com.uav.platform.entity.Station;
 import com.uav.platform.entity.Uav;
 import com.uav.platform.entity.UavStatusHistory;
 import com.uav.platform.enums.AuditAction;
-import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.StationStatus;
 import com.uav.platform.enums.UavStatus;
 import com.uav.platform.error.SystemException;
@@ -28,8 +28,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.EnumSet;
-
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -41,12 +39,6 @@ public class UavServiceImpl implements UavService {
     private final IMissionDao missions;
     private final com.uav.platform.dao.IRepairOrderDao repairOrders;
     private final UavMapper uavMapper;
-    private static final EnumSet<MissionStatus> TERMINAL_MISSIONS =
-            EnumSet.of(
-                    MissionStatus.COMPLETED,
-                    MissionStatus.CANCELLED,
-                    MissionStatus.REJECTED,
-                    MissionStatus.FAILED);
 
     @Override
     @Transactional(readOnly = true)
@@ -133,7 +125,8 @@ public class UavServiceImpl implements UavService {
                         && status == UavStatus.AVAILABLE
                         && expectedStatus == UavStatus.ASSIGNED;
         if (orphanRecovery) {
-            if (missions.existsByUavIdAndStatusNotIn(uav.getId(), TERMINAL_MISSIONS)) {
+            if (missions.existsByUavIdAndStatusNotIn(
+                    uav.getId(), OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES)) {
                 throw SystemException.conflict("UAV_HAS_ACTIVE_MISSION");
             }
         } else {
@@ -206,7 +199,8 @@ public class UavServiceImpl implements UavService {
     private void requireIdle(Uav uav) {
         if (uav.getStatus() == UavStatus.ASSIGNED
                 || uav.getStatus() == UavStatus.IN_USE
-                || missions.existsByUavIdAndStatusNotIn(uav.getId(), TERMINAL_MISSIONS)) {
+                || missions.existsByUavIdAndStatusNotIn(
+                        uav.getId(), OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES)) {
             throw SystemException.conflict("UAV_HAS_ACTIVE_MISSION");
         }
     }

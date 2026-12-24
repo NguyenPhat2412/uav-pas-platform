@@ -1,5 +1,6 @@
 package com.uav.platform.service.impl;
 
+import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.entity.*;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Station;
@@ -88,10 +89,7 @@ public final class MissionOperations {
     }
 
     public static void requireMediaWritable(Mission value) {
-        if (value.getStatus() == MissionStatus.COMPLETED
-                || value.getStatus() == MissionStatus.FAILED
-                || value.getStatus() == MissionStatus.CANCELLED
-                || value.getStatus() == MissionStatus.REJECTED) {
+        if (OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES.contains(value.getStatus())) {
             throw com.uav.platform.error.SystemException.conflict("MISSION_MEDIA_LOCKED");
         }
     }
@@ -201,12 +199,8 @@ public final class MissionOperations {
         if (sub == null
                 || sub.getScheduleType() != SubscriptionScheduleType.ONCE
                 || sub.getStatus() != ProjectSubscriptionStatus.ACTIVE
-                || !EnumSet.of(
-                                MissionStatus.CANCELLED,
-                                MissionStatus.REJECTED,
-                                MissionStatus.FAILED,
-                                MissionStatus.COMPLETED)
-                        .contains(value.getStatus())) return;
+                || !OrderStatusGroups.TERMINAL_NON_ACTIVE_STATUSES.contains(value.getStatus()))
+            return;
         sub.setStatus(ProjectSubscriptionStatus.ENDED);
         sub.setNextRunDate(null);
     }
