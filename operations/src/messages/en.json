@@ -105,7 +105,8 @@
     "providerPilots": "Control Engineers",
     "providerListings": "Products & Services",
     "providerOrders": "Assigned Orders",
-    "providerWallet": "Settlement Wallet"
+    "providerWallet": "Settlement Wallet",
+    "mcp": "MCP connection (Claude)"
   },
   "adminNavGroups": {
     "overview": "Overview & Analytics",

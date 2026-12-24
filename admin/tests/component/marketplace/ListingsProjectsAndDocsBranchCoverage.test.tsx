@@ -160,6 +160,17 @@ describe('AdminMarketplaceListings branch coverage', () => {
         expect(screen.getByRole('alert').textContent).toContain('errNoteRequired');
         fireEvent.click(screen.getByText('drawer-close'));
 
+        // A PAUSED listing keeps its pause reason; a row reject must not reuse it silently (prod UAT T-003)
+        const paused = {...item, id: 2, title: 'Paused', moderationStatus: 'PAUSED', moderationNote: 'Old pause reason'} as unknown as AdminMarketplaceListing;
+        state.listingsQuery = {...state.listingsQuery, data: {content: [paused], size: 20, totalElements: 1}};
+        rerender(<AdminMarketplaceListings/>);
+        fireEvent.click(screen.getByText('reject-listing'));
+        expect(state.moderateListing.mutate).not.toHaveBeenCalled();
+        expect(screen.getByRole('alert').textContent).toContain('errNoteRequired');
+        fireEvent.click(screen.getByText('drawer-close'));
+        state.listingsQuery = {...state.listingsQuery, data: {content: [item], size: 20, totalElements: 1}};
+        rerender(<AdminMarketplaceListings/>);
+
         // Open drawer without note -> reject surfaces alert in drawer
         fireEvent.click(screen.getByText('inspect-listing'));
         fireEvent.click(screen.getByText('drawer-rej'));

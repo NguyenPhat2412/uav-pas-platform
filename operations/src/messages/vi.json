@@ -105,7 +105,8 @@
     "providerPilots": "Kỹ sư điều khiển",
     "providerListings": "Sản phẩm & Dịch vụ",
     "providerOrders": "Đơn được giao",
-    "providerWallet": "Ví đối soát"
+    "providerWallet": "Ví đối soát",
+    "mcp": "Kết nối MCP (Claude)"
   },
   "adminNavGroups": {
     "overview": "Tổng quan",

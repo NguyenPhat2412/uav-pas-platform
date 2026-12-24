@@ -105,7 +105,8 @@
     "providerPilots": "操縦エンジニア",
     "providerListings": "商品・サービス",
     "providerOrders": "受注案件",
-    "providerWallet": "精算ウォレット"
+    "providerWallet": "精算ウォレット",
+    "mcp": "MCP接続（Claude）"
   },
   "adminNavGroups": {
     "overview": "概要・統計",

@@ -41,11 +41,13 @@ export function AdminMarketplaceListings() {
     const selectedListing: AdminMarketplaceListing | null =
         listings.find(item => item.id === selectedListingId) ?? null;
 
-    const handleModerate = (item: AdminMarketplaceListing, nextStatus: ListingModerationStatus) => {
+    const handleModerate = (item: AdminMarketplaceListing, nextStatus: ListingModerationStatus, fromRow = false) => {
         setRowError(null);
+        // A row click never shows the saved note, so a new decision must not silently reuse the previous one's reason.
+        const savedNote = fromRow && nextStatus !== item.moderationStatus ? undefined : item.moderationNote;
         const checked = validateListingModerationInput({
             status: nextStatus,
-            rawNote: noteById[item.id] ?? item.moderationNote ?? undefined,
+            rawNote: noteById[item.id] ?? savedNote ?? undefined,
             featured: featuredById[item.id] ?? item.featured,
         });
         if (!checked.ok) {
@@ -169,7 +171,7 @@ export function AdminMarketplaceListings() {
                                         onNoteChange={val => setNoteById(s => ({...s, [item.id]: val}))}
                                         onFeaturedChange={val => setFeaturedById(s => ({...s, [item.id]: val}))}
                                         onInspect={() => setSelectedListingId(item.id)}
-                                        onModerate={nextStatus => handleModerate(item, nextStatus)}
+                                        onModerate={nextStatus => handleModerate(item, nextStatus, true)}
                                     />
                                 ))}
                             </SystemTableBody>
