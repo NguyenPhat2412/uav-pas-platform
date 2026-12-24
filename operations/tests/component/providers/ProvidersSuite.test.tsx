@@ -445,8 +445,8 @@ describe('providers suite', () => {
 
             await waitFor(() => expect(screen.getByTestId('unreachable').textContent).toBe('true'));
 
-            // Transport online recovers
-            getMeSpy.mockResolvedValueOnce(mockUser);
+            // Transport online recovers; persistent so a backoff retry racing the event can't consume it (flaky on slow CI).
+            getMeSpy.mockResolvedValue(mockUser);
             act(() => {
                 window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'online'}}));
             });
