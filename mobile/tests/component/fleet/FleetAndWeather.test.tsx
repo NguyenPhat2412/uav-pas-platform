@@ -108,7 +108,8 @@ describe('weather', () => {
         for (let round = 0; round < 2; round++) pressAll();
         screen.queryAllByRole('textbox').forEach(box => fireEvent.change(box, {target: {value: '2026-12-11T14:00'}}));
         pressAll();
-    });
+        // Presses every control three times over: slower than the default 5 s on CI runners.
+    }, 20_000);
 
     test('WeatherScreen loading and failed forecast', () => {
         h.forecast = [loading()];

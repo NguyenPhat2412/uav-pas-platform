@@ -174,4 +174,40 @@ describe('mobileMarketplaceApi', () => {
             (err: unknown) => err instanceof ApiError && err.status === 403,
         );
     });
+
+    test('uploads a listing cover to signed storage without the Bearer token, then confirms it', async () => {
+        const blob = new Blob(['cover'], {type: 'image/png'});
+        const signedUrl = 'https://storage.test/covers/9.png?sig=abc';
+        const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+            if (url.startsWith('file://')) return {blob: async () => blob} as unknown as Response;
+            if (url === signedUrl) return new Response(null, {status: 200});
+            if (url.endsWith('/cover-upload-url')) return json({mediaId: 9, url: signedUrl});
+            return json({url: '/api/v1/public/covers/9'});
+        });
+        vi.stubGlobal('fetch', fetchMock);
+
+        // The confirmation omits the id, so the signed one is kept.
+        await expect(mobileMarketplaceApi.uploadListingCover({uri: 'file:///tmp/c.png', fileName: 'c.png'} as never))
+            .resolves.toEqual({mediaId: 9, url: '/api/v1/public/covers/9'});
+
+        const call = (match: (url: string) => boolean) => fetchMock.mock.calls.find(c => match(c[0]))?.[1];
+        expect(JSON.parse(String(call(u => u.endsWith('/cover-upload-url'))?.body))).toEqual({
+            originalName: 'c.png', contentType: 'image/png', size: blob.size, type: 'IMAGE',
+        });
+        const put = call(u => u === signedUrl);
+        expect(put?.method).toBe('PUT');
+        expect(new Headers(put?.headers).has('authorization')).toBe(false);
+        expect(call(u => u.endsWith('/cover-upload/9/confirm'))?.method).toBe('POST');
+    });
+
+    test('updates a drone and removes equipment by id', async () => {
+        const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => json({id: 4}));
+        vi.stubGlobal('fetch', fetchMock);
+        await mobileMarketplaceApi.updateUav(4, {status: 'MAINTENANCE'});
+        await mobileMarketplaceApi.deleteEquipment(8);
+        expect(fetchMock.mock.calls.map(c => `${c[1]?.method} ${new URL(c[0]).pathname}`)).toEqual([
+            'PATCH /api/v1/marketplace/provider/fleet/uavs/4',
+            'DELETE /api/v1/marketplace/provider/fleet/equipment/8',
+        ]);
+    });
 });
