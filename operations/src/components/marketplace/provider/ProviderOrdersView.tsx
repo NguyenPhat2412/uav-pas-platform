@@ -67,6 +67,7 @@ export function ProviderOrdersView() {
     const [activeMissionId, setActiveMissionId] = useState<number | null>(null);
     const [selectedUavByMission, setSelectedUavByMission] = useState<Record<number, number | ''>>({});
     const [selectedPilotByMission, setSelectedPilotByMission] = useState<Record<number, number | ''>>({});
+    const [now] = useState(() => Date.now());
     const [rejectingMissionId, setRejectingMissionId] = useState<number | null>(null);
     const [rejectReasonByMission, setRejectReasonByMission] = useState<Record<number, string>>({});
     const [pilotErrorByMission, setPilotErrorByMission] = useState<Record<number, string>>({});
@@ -438,7 +439,7 @@ export function ProviderOrdersView() {
                                             >
                                                 {t(`opsMarketplace.orders.tabs.${tab}`)}
                                             </span>
-                                            {tab === 'WAITING_FLIGHT' && mission.startTime && new Date(mission.startTime).getTime() < Date.now() && (
+                                            {tab === 'WAITING_FLIGHT' && mission.startTime && new Date(mission.startTime).getTime() < now && (
                                                 <span className="ml-1 inline-flex rounded-badge border border-primary/25 bg-uav-red-light px-2 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap text-primary">
                                                     {t('opsMarketplace.orders.overdue')}
                                                 </span>

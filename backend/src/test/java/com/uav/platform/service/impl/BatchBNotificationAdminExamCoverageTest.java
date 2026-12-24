@@ -476,7 +476,8 @@ class BatchBNotificationAdminExamCoverageTest {
         IServicePlanDao plans = mock(IServicePlanDao.class);
         BillingMapper mapper = mock(BillingMapper.class);
         AuditLogService audit = mock(AuditLogService.class);
-        PlanAdministrationServiceImpl svc = new PlanAdministrationServiceImpl(
+        PlanAdministrationServiceImpl svc =
+                new PlanAdministrationServiceImpl(
                         plans, mapper, audit, mock(com.uav.platform.dao.IUserQuotaDao.class));
 
         ServicePlan existing = new ServicePlan();

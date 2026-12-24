@@ -114,7 +114,8 @@ public class UserQuotaDaoImpl extends HibernateGenericDao<Long, UserQuota>
 
     @Override
     public void syncPlanLimits(Long planId, double oldHours, double newHours, int newUavs) {
-        hqlMutation("update UserQuota q set q.concurrentUavsLimit = :uavs where q.plan.id = :planId")
+        hqlMutation(
+                        "update UserQuota q set q.concurrentUavsLimit = :uavs where q.plan.id = :planId")
                 .setParameter("uavs", newUavs)
                 .setParameter("planId", planId)
                 .executeUpdate();

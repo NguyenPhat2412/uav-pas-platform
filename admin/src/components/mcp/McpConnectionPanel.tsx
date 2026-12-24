@@ -64,7 +64,7 @@ const STATUS_LABEL: Record<McpKeyStatus, string> = {
 };
 
 const STATUS_CLASS: Record<McpKeyStatus, string> = {
-    ACTIVE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    ACTIVE: 'bg-success/10 text-success border-success/30',
     EXPIRED: 'bg-amber-50 text-amber-700 border-amber-200',
     REVOKED: 'bg-slate-100 text-slate-500 border-slate-200',
 };
@@ -352,8 +352,8 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
                     )}
 
                     {created && (
-                        <div className="flex flex-col gap-2 rounded-control border border-emerald-200 bg-emerald-50/70 p-3 sm:flex-row sm:items-center">
-                            <code className="min-w-0 flex-1 truncate rounded bg-white px-3 py-2 text-xs font-mono text-slate-900 border border-emerald-200">
+                        <div className="flex flex-col gap-2 rounded-control border border-success/30 bg-success/10 p-3 sm:flex-row sm:items-center">
+                            <code className="min-w-0 flex-1 truncate rounded bg-white px-3 py-2 text-xs font-mono text-slate-900 border border-success/30">
                                 {created.connectUrl}
                             </code>
                             <Button

@@ -39,9 +39,10 @@ function matchesOpsFilter(mission: Mission, filter: OpsMissionFilter, userId?: n
 function OpsMissionCard({mission, onPress}: { mission: Mission; onPress: () => void }) {
     const {t, formatDate} = useI18n();
     const highPriority = mission.priority === 'URGENT' || mission.priority === 'HIGH';
+    const [now] = useState(() => Date.now());
     // Booked but the departure time has passed: the crew must fly, reschedule or cancel it.
     const overdue = (mission.status === 'CONFIRMED' || mission.status === 'RESOURCE_RESERVED' || mission.status === 'READY')
-        && !!mission.startTime && new Date(mission.startTime).getTime() < Date.now();
+        && !!mission.startTime && new Date(mission.startTime).getTime() < now;
     const showPermit =
         (mission.permit != null && mission.permit.status !== 'NOT_REQUIRED') ||
         !!mission.flightPlan?.permitSupport;

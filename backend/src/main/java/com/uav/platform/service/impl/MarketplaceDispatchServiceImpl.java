@@ -408,8 +408,7 @@ public class MarketplaceDispatchServiceImpl implements MarketplaceDispatchServic
                                 (DispatchCandidateProviderResponse c) -> c.availableUavCount() > 0)
                         .reversed()
                         .thenComparing(
-                                Comparator.comparingDouble(
-                                                DispatchCandidateProviderResponse::score)
+                                Comparator.comparingDouble(DispatchCandidateProviderResponse::score)
                                         .reversed())
                         .thenComparing(
                                 Comparator.comparingInt(
