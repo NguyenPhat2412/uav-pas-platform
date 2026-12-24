@@ -98,12 +98,6 @@ vi.mock('@/providers/I18nContext', () => ({
 vi.mock('@/providers/AuthContext', () => ({
     useAuth: () => ({user: {id: 1, role: 'ROLE_ADMIN'}, can: () => true, permissionsReady: true}),
 }));
-vi.mock('@/components/layout/AdminPage', () => ({
-    AdminPage: ({children}: {children: ReactNode}) => <div data-testid="admin-page">{children}</div>,
-}));
-vi.mock('@/components/layout/OperationsPage', () => ({
-    OperationsPage: ({children}: {children: ReactNode}) => <div data-testid="ops-page">{children}</div>,
-}));
 vi.mock('@/components/customer/CustomerLayout', () => ({
     PageGuard: ({children}: {children: ReactNode}) => <div data-testid="cust-guard">{children}</div>,
 }));
@@ -140,7 +134,7 @@ import {MissionWeatherAdvisor} from '@/components/weather/MissionWeatherAdvisor'
 import {PreflightWeatherCard} from '@/components/weather/PreflightWeatherCard';
 import {WeatherBackdrop} from '@/components/weather/WeatherBackdrop';
 import {WeatherIcon} from '@/components/weather/WeatherIcon';
-import {AdminWeatherPage, CustomerWeatherPage, OperationsWeatherPage} from '@/components/weather/WeatherPortalPages';
+import CustomerWeatherRoutePage from '@/app/(customer)/customer/(portal)/weather/page';
 
 beforeEach(() => {
     class RO {
@@ -198,7 +192,7 @@ describe('WeatherBackdrop, WeatherIcon, PreflightWeatherCard & MissionWeatherAdv
     });
 });
 
-describe('HomeWeatherWidget, FlightWeatherWorkspace, WeatherPointMap & WeatherPortalPages', () => {
+describe('HomeWeatherWidget, FlightWeatherWorkspace, WeatherPointMap & weather route', () => {
     it('navigates days and hour slots in HomeWeatherWidget', () => {
         render(<HomeWeatherWidget detailsHref="/customer/weather" />);
         const buttons = screen.getAllByRole('button');
@@ -249,16 +243,8 @@ describe('HomeWeatherWidget, FlightWeatherWorkspace, WeatherPointMap & WeatherPo
         });
     });
 
-    it('renders WeatherPortalPages wrappers', () => {
-        render(
-            <div>
-                <AdminWeatherPage />
-                <OperationsWeatherPage />
-                <CustomerWeatherPage />
-            </div>
-        );
-        expect(screen.getByTestId('admin-page')).toBeTruthy();
-        expect(screen.getByTestId('ops-page')).toBeTruthy();
+    it('guards the weather route', () => {
+        render(<CustomerWeatherRoutePage/>);
         expect(screen.getByTestId('cust-guard')).toBeTruthy();
     });
 });

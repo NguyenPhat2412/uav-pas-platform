@@ -22,14 +22,6 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "api/alerts.api.ts",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
     "path": "api/assistant.api.ts",
     "source": "customer",
     "targets": [
@@ -53,11 +45,25 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "api/customer-missions.api.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "api/dashboard.api.ts",
     "source": "customer",
     "targets": [
-      "operations",
-      "admin"
+      "operations"
+    ]
+  },
+  {
+    "path": "api/i18n.api.ts",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
     ]
   },
   {
@@ -192,6 +198,14 @@ export const SHARED_MODULES = [
     "source": "customer",
     "targets": [
       "admin"
+    ]
+  },
+  {
+    "path": "components/assistant/widget/AssistantWidget.tsx",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
     ]
   },
   {
@@ -337,6 +351,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/data/DataTable.tsx",
+    "source": "admin",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "components/data/Drawer.tsx",
     "source": "operations",
     "targets": [
@@ -362,8 +383,14 @@ export const SHARED_MODULES = [
     "path": "components/layout/CollapsedNavFlyout.tsx",
     "source": "operations",
     "targets": [
-      "customer",
       "admin"
+    ]
+  },
+  {
+    "path": "components/layout/FoldingNavGroup.tsx",
+    "source": "customer",
+    "targets": [
+      "operations"
     ]
   },
   {
@@ -387,14 +414,6 @@ export const SHARED_MODULES = [
     "source": "admin",
     "targets": [
       "operations"
-    ]
-  },
-  {
-    "path": "components/mission/Mission3DReplayAndTerrainCard.tsx",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
     ]
   },
   {
@@ -426,10 +445,26 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/notification/inbox/NotificationBell.tsx",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
+    ]
+  },
+  {
     "path": "components/notification/policy/UserNotificationPreferencesCard.tsx",
     "source": "operations",
     "targets": [
       "admin"
+    ]
+  },
+  {
+    "path": "components/notification/popup/LiveNotificationPopupHost.tsx",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
     ]
   },
   {
@@ -726,6 +761,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/uav/UavHealthAnalyticsSection.tsx",
+    "source": "admin",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "components/uav/UavLifecyclePanel.tsx",
     "source": "operations",
     "targets": [
@@ -900,13 +942,6 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "components/visuals/UavModelViewer.tsx",
-    "source": "admin",
-    "targets": [
-      "customer"
-    ]
-  },
-  {
     "path": "components/weather/FlightWeatherWorkspace.tsx",
     "source": "customer",
     "targets": [
@@ -926,7 +961,6 @@ export const SHARED_MODULES = [
     "path": "components/weather/WeatherBackdrop.tsx",
     "source": "customer",
     "targets": [
-      "operations",
       "admin"
     ]
   },
@@ -947,14 +981,6 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "components/weather/WeatherPortalPages.tsx",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
     "path": "forms/airspace-zone-form.ts",
     "source": "customer",
     "targets": [
@@ -967,6 +993,13 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "forms/mission-form.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
     ]
   },
   {
@@ -993,6 +1026,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "forms/provider-kyc.ts",
+    "source": "customer",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "forms/training-form.ts",
     "source": "operations",
     "targets": [
@@ -1015,7 +1055,7 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "hooks/alerts-query-keys.ts",
+    "path": "hooks/assistant-query-keys.ts",
     "source": "customer",
     "targets": [
       "operations",
@@ -1023,11 +1063,18 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "hooks/assistant-query-keys.ts",
-    "source": "customer",
+    "path": "hooks/billing-query-keys.ts",
+    "source": "admin",
     "targets": [
-      "operations",
-      "admin"
+      "customer"
+    ]
+  },
+  {
+    "path": "hooks/dashboard-query-keys.ts",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
     ]
   },
   {
@@ -1048,13 +1095,6 @@ export const SHARED_MODULES = [
   {
     "path": "hooks/sar-query-keys.ts",
     "source": "operations",
-    "targets": [
-      "admin"
-    ]
-  },
-  {
-    "path": "hooks/support-query-keys.ts",
-    "source": "customer",
     "targets": [
       "admin"
     ]
@@ -1084,19 +1124,11 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "hooks/useAlertCenter.ts",
-    "source": "customer",
+    "path": "hooks/useAssistant.ts",
+    "source": "admin",
     "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
-    "path": "hooks/useAlertMessage.ts",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
+      "customer",
+      "operations"
     ]
   },
   {
@@ -1120,6 +1152,20 @@ export const SHARED_MODULES = [
     "source": "operations",
     "targets": [
       "admin"
+    ]
+  },
+  {
+    "path": "hooks/useCustomerMissions.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
+    "path": "hooks/useDebouncedValue.ts",
+    "source": "admin",
+    "targets": [
+      "customer"
     ]
   },
   {
@@ -1160,6 +1206,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "hooks/useNotifications.ts",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
+    ]
+  },
+  {
     "path": "hooks/useOperationMutation.ts",
     "source": "customer",
     "targets": [
@@ -1188,21 +1242,6 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
-    ]
-  },
-  {
-    "path": "hooks/useSidebarCounts.ts",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
-    "path": "hooks/useStations.ts",
-    "source": "customer",
-    "targets": [
-      "operations"
     ]
   },
   {
@@ -1246,14 +1285,6 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "hooks/useWorkspaceTabs.ts",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
     "path": "hooks/weather-query-keys.ts",
     "source": "customer",
     "targets": [
@@ -1290,6 +1321,14 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "lib/cdn.ts",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
     ]
   },
   {
@@ -1356,11 +1395,25 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "lib/vietnam-provinces.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "lib/welcome-flag.ts",
     "source": "customer",
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "messages/sections/index.ts",
+    "source": "admin",
+    "targets": [
+      "customer"
     ]
   },
   {
@@ -1377,6 +1430,13 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "providers/I18nContext.tsx",
+    "source": "customer",
+    "targets": [
+      "operations"
     ]
   },
   {
@@ -1420,14 +1480,6 @@ export const SHARED_MODULES = [
     ]
   },
   {
-    "path": "types/alerts.types.ts",
-    "source": "customer",
-    "targets": [
-      "operations",
-      "admin"
-    ]
-  },
-  {
     "path": "types/assistant.types.ts",
     "source": "customer",
     "targets": [
@@ -1441,6 +1493,13 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "types/customer.ts",
+    "source": "admin",
+    "targets": [
+      "operations"
     ]
   },
   {
@@ -1465,6 +1524,14 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "types/i18n.types.ts",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
     ]
   },
   {
@@ -1669,6 +1736,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "utils/plan-entitlement.ts",
+    "source": "customer",
+    "targets": [
+      "operations"
+    ]
+  },
+  {
     "path": "utils/portal.ts",
     "source": "customer",
     "targets": [
@@ -1702,7 +1776,6 @@ export const SHARED_MODULES = [
     "path": "utils/sky-theme.ts",
     "source": "customer",
     "targets": [
-      "operations",
       "admin"
     ]
   },
@@ -1726,7 +1799,6 @@ export const SHARED_MODULES = [
     "path": "utils/uav-3d-model.ts",
     "source": "operations",
     "targets": [
-      "customer",
       "admin"
     ]
   },

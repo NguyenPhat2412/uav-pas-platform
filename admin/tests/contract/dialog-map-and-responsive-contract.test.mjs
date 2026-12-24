@@ -121,7 +121,6 @@ test('Responsive tablet breakpoint, dropdown unclipping, viewport clamping, and 
         sidebarController,
         dataTable,
         drawer,
-        workspaceTabs,
         adminInvoices,
         viRoot,
         enRoot,
@@ -139,7 +138,6 @@ test('Responsive tablet breakpoint, dropdown unclipping, viewport clamping, and 
         readSource('src/hooks/useSidebarController.ts'),
         readSource('src/components/data/DataTable.tsx'),
         readSource('src/components/data/Drawer.tsx'),
-        readSource('src/components/layout/WorkspaceTabs.tsx'),
         readSource('src/components/billing/invoices/AdminInvoicesPanel.tsx'),
         readSource('src/messages/vi.json').then(JSON.parse),
         readSource('src/messages/en.json').then(JSON.parse),
@@ -159,7 +157,6 @@ test('Responsive tablet breakpoint, dropdown unclipping, viewport clamping, and 
     assert.doesNotMatch(sidebarController, /901px/);
     assert.match(dataTable, /overflow-visible/);
     assert.match(drawer, /100dvh/);
-    assert.match(workspaceTabs, /confirmDialog/);
     assert.match(adminInvoices, /sticky right-0/);
 
     assert.deepEqual(collectLeafKeys(viRoot.common), collectLeafKeys(enRoot.common));

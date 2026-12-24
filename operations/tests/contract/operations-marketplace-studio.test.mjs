@@ -149,7 +149,8 @@ test('S3 responsive toast, notification popup, table headers, and localized temp
     assert.doesNotMatch(toastSrc, /<h4[^>]*truncate/);
 
     const popupSrc = read('src/components/notification/popup/LiveNotificationPopupHost.tsx');
-    assert.match(popupSrc, /left-4\s+right-4/);
+    assert.match(popupSrc, /\bleft-4\b/);
+    assert.match(popupSrc, /\bright-4\b/);
     assert.match(popupSrc, /max-w-\[calc\(100vw-2rem\)\]/);
 
     const listingsSrc = read('src/components/marketplace/provider/ProviderListingsView.tsx');

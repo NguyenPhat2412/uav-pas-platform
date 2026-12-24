@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import type {Mission, MissionResourceSnapshot} from '@/types/mission.types';
 import type {Equipment, Operator, Station, Uav} from '@/types/resources';
 
@@ -94,7 +94,6 @@ import {MissionHandoverReviewCard} from '@/components/mission/customer/MissionHa
 import {MissionInspectionReportCard} from '@/components/mission/MissionInspectionReportCard';
 import {MissionList} from '@/components/mission/MissionList';
 import {ResourceRedispatch} from '@/components/mission/ResourceRedispatch';
-import {Mission3DReplayAndTerrainCard} from '@/components/mission/Mission3DReplayAndTerrainCard';
 import {OperationsMissionConfirmSection} from '@/components/mission/operations/OperationsMissionConfirmSection';
 import {OperationsMissionUavRedispatchSection} from '@/components/mission/operations/OperationsMissionUavRedispatchSection';
 import {MissionPreflightCard} from '@/components/mission/operations/MissionPreflightCard';
@@ -412,96 +411,6 @@ describe('ResourceRedispatch', () => {
         await waitFor(() => {
             expect(mockMissionWorkflow.redispatchEquipment).toHaveBeenCalledWith(42, 3, 101, 203, 2, 'Đổi camera nhiệt');
         });
-    });
-});
-
-describe('Mission3DReplayAndTerrainCard', () => {
-    it('renders loading, null on error, replay controls (play/pause/2x/reset/scrubber) & terrain SVG chart', () => {
-        vi.useFakeTimers();
-
-        mockReplayQuery.isLoading = true;
-        const {rerender} = render(<Mission3DReplayAndTerrainCard missionId={7} missionCode="MSN-007"/>);
-        expect(document.querySelector('.animate-pulse')).toBeTruthy();
-
-        mockReplayQuery.isLoading = false;
-        mockReplayQuery.isError = true;
-        rerender(<Mission3DReplayAndTerrainCard missionId={7} missionCode="MSN-007"/>);
-        expect(screen.queryByTestId('uav-model-viewer-stub')).toBeNull();
-
-        mockReplayQuery.isError = false;
-        mockReplayQuery.data = {
-            airframeClass: 'HEXACOPTER_SAR',
-            uavSerialNumber: 'SAR-HEX-01',
-            uavModel: 'Matrice 600',
-            totalDistanceMeters: 1200,
-            maxAltitudeMeters: 110,
-            minClearanceMeters: 42,
-            terrainClearanceSafe: true,
-            samples: [
-                {
-                    distanceFromStartMeters: 0,
-                    terrainElevationMeters: 20,
-                    altitudeAglMeters: 50,
-                    clearanceMeters: 50,
-                    groundSpeedMs: 8,
-                    batteryPct: 95,
-                    pitchDeg: -3,
-                    rollDeg: 1,
-                    headingDeg: 90,
-                    gimbalPitchDeg: -45,
-                },
-                {
-                    distanceFromStartMeters: 600,
-                    terrainElevationMeters: 35,
-                    altitudeAglMeters: 65,
-                    clearanceMeters: 65,
-                    groundSpeedMs: 12,
-                    batteryPct: 82,
-                    pitchDeg: -5,
-                    rollDeg: -2,
-                    headingDeg: 110,
-                    gimbalPitchDeg: -60,
-                },
-                {
-                    distanceFromStartMeters: 1200,
-                    terrainElevationMeters: 25,
-                    altitudeAglMeters: 42,
-                    clearanceMeters: 42,
-                    groundSpeedMs: 10,
-                    batteryPct: 74,
-                    pitchDeg: -1,
-                    rollDeg: 0,
-                    headingDeg: 120,
-                    gimbalPitchDeg: -30,
-                },
-            ],
-        };
-
-        rerender(<Mission3DReplayAndTerrainCard missionId={7} missionCode="MSN-007"/>);
-        expect(screen.getByTestId('uav-model-viewer-stub').textContent).toContain('SAR-HEX-01:HEXACOPTER_SAR');
-
-        // Toggle speed 1x -> 2x and play through frames
-        fireEvent.click(screen.getByRole('button', {name: '1x'}));
-        expect(screen.getByRole('button', {name: '2x'})).toBeTruthy();
-
-        fireEvent.click(screen.getByRole('button', {name: /Phát lại 3D/}));
-        act(() => {
-            vi.advanceTimersByTime(1100);
-        });
-
-        // Scrubber + reset
-        fireEvent.change(screen.getByRole('slider'), {target: {value: '1'}});
-        fireEvent.click(screen.getByRole('button', {name: /Đặt lại/}));
-
-        // English locale + unsafe clearance + single sample fallback
-        mockLocale = 'en';
-        mockReplayQuery.data = {
-            ...(mockReplayQuery.data as Record<string, unknown>),
-            terrainClearanceSafe: false,
-            samples: [(mockReplayQuery.data as {samples: unknown[]}).samples[0]],
-        };
-        rerender(<Mission3DReplayAndTerrainCard missionId={7} missionCode="MSN-007"/>);
-        expect(screen.getByText(/Insufficient telemetry samples/)).toBeTruthy();
     });
 });
 

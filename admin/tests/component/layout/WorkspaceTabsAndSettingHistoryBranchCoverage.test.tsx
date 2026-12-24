@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
-import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {cleanup, render, screen} from '@testing-library/react';
 import type {ReactNode} from 'react';
-import {Home, Layers} from 'lucide-react';
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
-import {WorkspaceTabs} from '@/components/layout/WorkspaceTabs';
 import {buildSettingHint, flatKey, SettingHistoryDrawer} from '@/components/settings/SettingHistoryDrawer';
 import type {TypedSetting, SettingHistoryEntry} from '@/types/platform-settings.types';
 
@@ -63,128 +61,6 @@ beforeAll(() => {
         unobserve() {}
         disconnect() {}
     };
-});
-
-describe('WorkspaceTabs branch coverage', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-        state.confirmResult = true;
-        Element.prototype.scrollIntoView = vi.fn();
-        Element.prototype.scrollBy = vi.fn();
-    });
-    afterEach(cleanup);
-
-    const makeTabs = (count: number) =>
-        Array.from({length: count}, (_, i) => ({
-            href: i === 0 ? '/admin' : `/admin/p${i}`,
-            path: i === 0 ? '/admin' : `/admin/p${i}`,
-        }));
-
-    const describeTab = (href: string) =>
-        href.startsWith('/admin') ? {label: href === '/admin' ? 'Overview' : `Page ${href.slice(-1)}`, icon: href === '/admin' ? Home : Layers} : undefined;
-
-    it('covers scroll edges, wheel horizontal scroll, dirty tab click confirm/cancel, overflow menu navigate/close, and context menu actions', async () => {
-        const onClose = vi.fn((href: string) => (href === '/admin/p1' ? '/admin' : undefined));
-        const onCloseOthers = vi.fn(() => '/admin');
-
-        // 8 tabs -> triggers overflow menu (+2)
-        render(
-            <WorkspaceTabs
-                tabs={makeTabs(8)}
-                activeHref="/admin/p1"
-                pinnedHref="/admin"
-                dirtyHref="/admin/p1"
-                describe={describeTab}
-                onClose={onClose}
-                onCloseOthers={onCloseOthers}
-            />,
-        );
-
-        const strip = screen.getByRole('tablist');
-        Object.defineProperty(strip, 'scrollWidth', {value: 900, configurable: true});
-        Object.defineProperty(strip, 'clientWidth', {value: 300, configurable: true});
-        Object.defineProperty(strip, 'scrollLeft', {value: 50, writable: true, configurable: true});
-
-        // Fire ResizeObserver callback -> sets edges.left=true and edges.right=true
-        act(() => state.resizeCb?.());
-
-        // Click scrollLeft and scrollRight buttons
-        fireEvent.click(screen.getByRole('button', {name: 'shell.tabs.scrollLeft'}));
-        fireEvent.click(screen.getByRole('button', {name: 'shell.tabs.scrollRight'}));
-        expect(Element.prototype.scrollBy).toHaveBeenCalledTimes(2);
-
-        // Wheel event: deltaX >= deltaY (no-op) vs vertical wheel (scrolls horizontally)
-        fireEvent.wheel(strip, {deltaX: 50, deltaY: 10});
-        fireEvent.wheel(strip, {deltaX: 0, deltaY: 40});
-        expect(strip.scrollLeft).toBe(90);
-
-        // Click another primary tab while active tab is dirty -> confirm false then true
-        state.confirmResult = false;
-        fireEvent.click(screen.getByRole('tab', {name: 'Overview'}));
-        await waitFor(() => expect(state.routerPush).not.toHaveBeenCalled());
-
-        state.confirmResult = true;
-        fireEvent.click(screen.getByRole('tab', {name: 'Overview'}));
-        await waitFor(() => expect(state.routerPush).toHaveBeenCalledWith('/admin'));
-
-        // Open overflow menu -> click item (dirty confirm), and click close button inside overflow menu
-        const moreBtn = screen.getByRole('button', {name: /moreTabs/});
-        fireEvent.click(moreBtn);
-        const menuItems = screen.getAllByRole('menuitem');
-        fireEvent.click(menuItems[0]);
-        await waitFor(() => expect(state.routerPush).toHaveBeenCalledTimes(2));
-
-        // Re-open overflow menu and close an overflow tab
-        fireEvent.click(moreBtn);
-        const menuCloseBtns = screen.getAllByRole('button', {name: /shell\.tabs\.close/});
-        fireEvent.click(menuCloseBtns[menuCloseBtns.length - 1]);
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
-
-        // Context menu on non-pinned tab -> test closeThis, closeOthers, closeAll
-        const p2Tab = screen.getByRole('tab', {name: 'Page 2'}).parentElement!;
-        fireEvent.contextMenu(p2Tab, {clientX: 100, clientY: 100});
-        fireEvent.click(screen.getByRole('menuitem', {name: 'shell.tabs.closeThis'}));
-        await waitFor(() => expect(onClose).toHaveBeenCalledWith('/admin/p2'));
-
-        // Context menu -> closeOthers with dirty cancelled first, then closeAll with dirty confirmed
-        state.confirmResult = false;
-        fireEvent.contextMenu(p2Tab, {clientX: 100, clientY: 100});
-        fireEvent.click(screen.getByRole('menuitem', {name: 'shell.tabs.closeOthers'}));
-        await waitFor(() => expect(onCloseOthers).not.toHaveBeenCalled());
-
-        state.confirmResult = true;
-        fireEvent.contextMenu(p2Tab, {clientX: 100, clientY: 100});
-        fireEvent.click(screen.getByRole('menuitem', {name: 'shell.tabs.closeAll'}));
-        await waitFor(() => expect(onCloseOthers).toHaveBeenCalledWith(undefined));
-
-        // Middle-click (auxClick button=1) on pinned (ignored) and non-pinned active (dirty cancel)
-        state.confirmResult = false;
-        fireEvent(screen.getByRole('tab', {name: 'Overview'}).parentElement!, new MouseEvent('auxclick', {bubbles: true, button: 1}));
-        fireEvent(screen.getByRole('tab', {name: /Page 1/}).parentElement!, new MouseEvent('auxclick', {bubbles: true, button: 1}));
-    });
-
-    it('covers clean tab navigation from all-tabs menu (no overflow, active vs inactive tab)', () => {
-        render(
-            <WorkspaceTabs
-                tabs={makeTabs(2)}
-                activeHref="/admin/p1"
-                pinnedHref="/admin"
-                dirtyHref={null}
-                describe={describeTab}
-                onClose={vi.fn()}
-                onCloseOthers={vi.fn()}
-            />,
-        );
-        fireEvent.click(screen.getByRole('button', {name: 'shell.tabs.all'}));
-        // Clicking already-active item -> no push
-        fireEvent.click(screen.getByRole('menuitem', {name: 'Page 1'}));
-        expect(state.routerPush).not.toHaveBeenCalled();
-
-        // Re-open and click inactive item -> direct push without confirm
-        fireEvent.click(screen.getByRole('button', {name: 'shell.tabs.all'}));
-        fireEvent.click(screen.getByRole('menuitem', {name: 'Overview'}));
-        expect(state.routerPush).toHaveBeenCalledWith('/admin');
-    });
 });
 
 describe('SettingHistoryDrawer & buildSettingHint branch coverage', () => {

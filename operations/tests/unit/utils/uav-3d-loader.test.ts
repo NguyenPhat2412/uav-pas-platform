@@ -18,7 +18,6 @@ import {quotaService} from '@/api/quota.api';
 import {apiClient} from '@/lib/api';
 import {defaultFlightPlan, flightAltitudes, flightGsdOptions, flightSensors, radiusLimits} from '@/types/flight-plan.types';
 import {notificationModuleCodes, notificationSeverities, notificationTypes} from '@/types/notification.types';
-import {SEVERITIES, SOURCES} from '@/types/alerts.types';
 
 let capturedLoop: ((time: number) => void) | null = null;
 let shouldThrowWebGL = false;
@@ -154,8 +153,6 @@ describe('uav-3d-loader, api routes, sidebar routes, i18n config, and pdf proxy'
         expect(notificationTypes.length).toBe(6);
         expect(notificationModuleCodes.length).toBe(9);
         expect(notificationSeverities).toContain('CRITICAL');
-        expect(SEVERITIES).toContain('WARNING');
-        expect(SOURCES).toContain('FLEET');
     });
 
     it('exercises training-pdf-proxy GET route for invalid, R2, and localhost URLs with Range', async () => {

@@ -1,22 +1,23 @@
 "use client";
 
-import {useEffect} from 'react';
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {operationsRealtimeClient, type OperationsRealtimeFrame} from '@/lib/realtime-ws';
 import {useAuth} from "@/providers/AuthContext";
 import {useI18n} from '@/providers/I18nContext';
 import {queryKeys} from '@/lib/query';
 import {notificationsService} from '@/api/notifications.api';
 import {usersService} from '@/api/users.api';
+import {useRealtimeNotificationFeed} from '@/hooks/notification-realtime';
 import type {
     NotificationItem,
     NotificationModuleCode,
     NotificationResponse,
-    RealtimeNotificationPopupPayload,
+    UpdateNotificationModulePolicyInput,
     UpdateUserNotificationPreferenceInput,
 } from '@/types/notification.types';
 
 export type {NotificationItem};
+export {useRealtimeNotificationFeed};
+export type {IncomingRealtimeNotificationEvent} from '@/hooks/notification-realtime';
 
 export function toNotificationItem(item: NotificationResponse): NotificationItem {
     return {
@@ -30,111 +31,6 @@ export function toNotificationItem(item: NotificationResponse): NotificationItem
                   ? 'WARNING'
                   : 'INFO',
     };
-}
-
-export interface IncomingRealtimeNotificationEvent {
-    notification: RealtimeNotificationPopupPayload;
-    screenPopup: boolean;
-    desktopOs: boolean;
-}
-
-function invalidateOperationsNotificationDomain(
-    client: ReturnType<typeof useQueryClient>,
-    userId: number,
-    moduleCode?: string | null,
-    referenceType?: string | null,
-) {
-    const mod = (moduleCode ?? '').toUpperCase();
-    const ref = (referenceType ?? '').toUpperCase();
-    const features = new Set<string>();
-    let invalidateMissions = false;
-    let invalidateMarketplace = false;
-
-    if (mod === 'MISSION' || ref === 'MISSION' || ref === 'PERMIT') {
-        invalidateMissions = true;
-        invalidateMarketplace = true;
-        features.add('dashboard');
-        features.add('admin-pending-missions');
-        features.add('fleet-map');
-    } else if (mod === 'SAR' || ref === 'SAR') {
-        invalidateMissions = true;
-        features.add('sar');
-        features.add('dashboard');
-        features.add('fleet-map');
-    } else if (mod === 'MAINTENANCE' || ref === 'MAINTENANCE' || ref === 'REPAIR') {
-        features.add('maintenance');
-        features.add('uavs');
-        features.add('dashboard');
-    } else if (mod === 'AIRSPACE' || ref === 'AIRSPACE') {
-        features.add('airspace');
-        features.add('fleet-map');
-    } else if (mod === 'MARKETPLACE' || ['MARKETPLACE', 'ESCROW', 'PAYOUT', 'LISTING', 'PROVIDER', 'PROVIDER_DOCUMENT'].includes(ref)) {
-        invalidateMarketplace = true;
-        invalidateMissions = true;
-        features.add('dashboard');
-    } else if (mod === 'BILLING' || ['INVOICE', 'BILLING', 'QUOTA', 'PAYMENT'].includes(ref)) {
-        features.add('billing-quota');
-        features.add('dashboard');
-    } else if (mod === 'SUPPORT' || ref === 'SUPPORT') {
-        features.add('admin-support');
-        void client.invalidateQueries({queryKey: ['ops-support']});
-    } else {
-        features.add('dashboard');
-        features.add('profile');
-    }
-
-    for (const f of features) {
-        void client.invalidateQueries({queryKey: queryKeys.feature(userId, f)});
-    }
-    if (invalidateMissions) {
-        void client.invalidateQueries({queryKey: ['missions']});
-    }
-    if (invalidateMarketplace) {
-        void client.invalidateQueries({queryKey: ['marketplace']});
-    }
-}
-
-export function useRealtimeNotificationFeed(
-    onIncoming?: (event: IncomingRealtimeNotificationEvent) => void,
-) {
-    const {user} = useAuth();
-    const client = useQueryClient();
-    const userId = user?.id;
-
-    useEffect(() => {
-        if (userId == null) return;
-        const feature = queryKeys.feature(userId, 'notifications');
-        const onFrame = (frame: OperationsRealtimeFrame) => {
-            if (frame.type === 'ORDER_UPDATED') {
-                void client.invalidateQueries({queryKey: ['missions']});
-                void client.invalidateQueries({queryKey: ['marketplace']});
-                void client.invalidateQueries({queryKey: queryKeys.feature(userId, 'dashboard')});
-                return;
-            }
-            if (frame.type === 'NOTIFICATION_UNREAD_SYNC') {
-                client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount ?? 0});
-                void client.invalidateQueries({queryKey: [...feature, 'recent']});
-                return;
-            }
-            if (frame.type !== 'NOTIFICATION_CREATED') return;
-            client.setQueryData([...feature, 'unread'], {unreadCount: frame.unreadCount ?? 0});
-            void client.invalidateQueries({queryKey: [...feature, 'recent']});
-            invalidateOperationsNotificationDomain(
-                client,
-                userId,
-                frame.notification?.moduleCode,
-                frame.notification?.referenceType,
-            );
-            if (onIncoming && frame.notification) {
-                onIncoming({
-                    notification: frame.notification,
-                    screenPopup: frame.screenPopup !== false,
-                    desktopOs: frame.desktopOs !== false,
-                });
-            }
-        };
-        return operationsRealtimeClient.subscribeFrames(onFrame);
-    }, [userId, client, onIncoming]);
 }
 
 export function useNotifications() {
@@ -245,6 +141,41 @@ export function useRecipientSearch(keyword: string, enabled: boolean) {
 
 export function useSendNotification() {
     return useMutation({mutationFn: notificationsService.send});
+}
+
+export function useNotificationModules() {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: queryKeys.of(user?.id, 'notifications', 'modules'),
+        queryFn: ({signal}) => notificationsService.listModules(signal),
+        enabled: !!user,
+    });
+}
+
+export function useNotificationModuleActions() {
+    const client = useQueryClient();
+    const {user} = useAuth();
+    const refresh = () => {
+        void client.invalidateQueries({queryKey: queryKeys.of(user?.id, 'notifications', 'modules')});
+        void client.invalidateQueries({queryKey: queryKeys.of(user?.id, 'notifications', 'preferences')});
+    };
+    return {
+        updateModule: useMutation({
+            mutationFn: ({
+                moduleCode,
+                payload,
+            }: {
+                moduleCode: NotificationModuleCode;
+                payload: UpdateNotificationModulePolicyInput;
+            }) => notificationsService.updateModule(moduleCode, payload),
+            onSettled: refresh,
+        }),
+        testModule: useMutation({
+            mutationFn: (moduleCode: NotificationModuleCode) => notificationsService.testModule(moduleCode),
+            onSettled: () =>
+                void client.invalidateQueries({queryKey: queryKeys.feature(user?.id, 'notifications')}),
+        }),
+    };
 }
 
 export function useUserNotificationPreferences() {

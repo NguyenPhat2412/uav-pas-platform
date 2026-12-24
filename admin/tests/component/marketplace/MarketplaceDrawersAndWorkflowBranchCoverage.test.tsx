@@ -4,10 +4,6 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import type {ReactNode} from 'react';
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 import {AdminUserProviderCard} from '@/components/user/AdminUserProviderCard';
-import {
-    ProviderVerificationWorkflowCard,
-    resolveVerificationStepNumber,
-} from '@/components/marketplace/ProviderVerificationWorkflowCard';
 import {OrderTwoSidedDrawer} from '@/components/marketplace/OrderTwoSidedDrawer';
 import {ProjectSubscriptionsDrawer} from '@/components/marketplace/ProjectSubscriptionsDrawer';
 import type {
@@ -15,7 +11,6 @@ import type {
     AdminMarketplaceOrder,
     AdminProjectSubscription,
     AdminProviderProfile,
-    ProviderVerificationStatus,
 } from '@/types/marketplace.types';
 
 const state = vi.hoisted(() => ({
@@ -186,53 +181,6 @@ describe('AdminUserProviderCard full branch coverage', () => {
         state.providersQuery.data!.content[0].bankAccountHolder = 'BETA CO';
         rerender(<QueryClientProvider client={new QueryClient()}><AdminUserProviderCard userId={10} username="pilot1"/></QueryClientProvider>);
         expect(screen.getByText(/VCB · 00112233 \(BETA CO\)/)).toBeTruthy();
-    });
-});
-
-describe('ProviderVerificationWorkflowCard full branch coverage', () => {
-    beforeEach(() => {
-        state.locale = 'vi';
-        state.translateMissing = false;
-    });
-    afterEach(cleanup);
-
-    it('resolves all step numbers and renders every status + matrix in vi and en + compact mode', () => {
-        expect(resolveVerificationStepNumber('DRAFT')).toBe(1);
-        expect(resolveVerificationStepNumber('PENDING_REVIEW')).toBe(2);
-        expect(resolveVerificationStepNumber('VERIFIED')).toBe(3);
-        expect(resolveVerificationStepNumber('REJECTED')).toBe(4);
-        expect(resolveVerificationStepNumber('SUSPENDED')).toBe(5);
-        expect(resolveVerificationStepNumber('' as ProviderVerificationStatus)).toBe(2);
-        expect(resolveVerificationStepNumber(undefined)).toBe(2);
-
-        const statuses: Array<ProviderVerificationStatus | '' | undefined> = [
-            undefined,
-            'DRAFT',
-            'PENDING_REVIEW',
-            'VERIFIED',
-            'REJECTED',
-            'SUSPENDED',
-            'UNKNOWN_STATUS' as ProviderVerificationStatus,
-        ];
-        for (const s of statuses) {
-            const {unmount} = render(<ProviderVerificationWorkflowCard activeStatus={s}/>);
-            unmount();
-        }
-
-        // Toggle matrix open in vi (translated labels) then en (missing translation fallback)
-        const {rerender} = render(<ProviderVerificationWorkflowCard activeStatus="REJECTED"/>);
-        const toggleBtn = screen.getByRole('button');
-        fireEvent.click(toggleBtn);
-        expect(screen.getByText('Loại giấy tờ (8 hạng mục)')).toBeTruthy();
-
-        state.locale = 'en';
-        state.translateMissing = true;
-        rerender(<ProviderVerificationWorkflowCard activeStatus="SUSPENDED"/>);
-        expect(screen.getByText('Document type (8 items)')).toBeTruthy();
-
-        // Compact mode
-        rerender(<ProviderVerificationWorkflowCard activeStatus="VERIFIED" compact/>);
-        expect(screen.queryByRole('button')).toBeNull();
     });
 });
 

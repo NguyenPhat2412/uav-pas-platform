@@ -194,7 +194,7 @@ export function LiveNotificationPopupHost({
     return (
         <div
             aria-live="assertive"
-            className="pointer-events-none fixed top-16 right-4 left-4 z-[95] flex max-w-[calc(100vw-2rem)] flex-col gap-2.5 sm:left-auto sm:w-[23.25rem]"
+            className="pointer-events-none fixed top-16 right-4 left-4 z-[95] flex w-auto max-w-[calc(100vw-2rem)] flex-col gap-2.5 sm:left-auto sm:w-[23.25rem]"
         >
             {cards.map(({key, item, href, duration, isExiting}) => {
                 const isCritical = item.severity === 'CRITICAL';
@@ -283,11 +283,11 @@ export function LiveNotificationPopupHost({
                                         </button>
                                     </div>
 
-                                    <p className="mt-1 text-[0.8125rem] font-bold leading-snug text-on-surface">
+                                    <p className="mt-1 text-[0.8125rem] leading-snug font-bold break-words text-on-surface">
                                         {item.title}
                                     </p>
                                     {item.content && (
-                                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
+                                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed break-words text-muted">
                                             {item.content}
                                         </p>
                                     )}

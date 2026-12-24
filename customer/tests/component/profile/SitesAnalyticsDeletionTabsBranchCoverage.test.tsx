@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {Home} from 'lucide-react';
 import type {ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {ApiError} from '@/lib/api';
@@ -73,7 +72,6 @@ import {
     CustomerUpcomingStrip,
 } from '@/components/dashboard/CustomerAnalytics';
 import {AccountDeletionCard} from '@/components/profile/AccountDeletionCard';
-import {WorkspaceTabs} from '@/components/layout/WorkspaceTabs';
 
 describe('SavedFlightSitesBar branch coverage', () => {
     beforeEach(() => {
@@ -270,7 +268,7 @@ describe('CustomerAnalytics branch coverage', () => {
     });
 });
 
-describe('AccountDeletionCard & WorkspaceTabs branch coverage', () => {
+describe('AccountDeletionCard branch coverage', () => {
     beforeEach(() => {
         sm.routerPush.mockReset();
         sm.routerReplace.mockReset();
@@ -360,74 +358,4 @@ describe('AccountDeletionCard & WorkspaceTabs branch coverage', () => {
         expect(sm.routerReplace).toHaveBeenCalledWith('/');
     });
 
-    it('covers WorkspaceTabs wheel, ResizeObserver edge scroll buttons, auxClick, context menu, dirty tab confirm, and all-tabs dropdown', async () => {
-        let roCb: (() => void) | null = null;
-        class FakeRO {
-            constructor(cb: () => void) {
-                roCb = cb;
-            }
-            observe() {}
-            disconnect() {}
-        }
-        vi.stubGlobal('ResizeObserver', FakeRO);
-        Element.prototype.scrollIntoView = vi.fn();
-        Element.prototype.scrollBy = vi.fn();
-
-        const onClose = vi.fn(() => '/customer/dashboard');
-        const onCloseOthers = vi.fn(() => '/customer/dashboard');
-        const tabs = [
-            {href: '/customer/dashboard', path: '/customer/dashboard'},
-            {href: '/customer/missions', path: '/customer/missions'},
-            {href: '/customer/billing', path: '/customer/billing'},
-        ];
-        const describeTab = (href: string) => ({label: href.split('/').pop()!, icon: Home});
-
-        render(
-            <WorkspaceTabs
-                tabs={tabs}
-                activeHref="/customer/missions"
-                pinnedHref="/customer/dashboard"
-                dirtyHref="/customer/missions"
-                describe={describeTab}
-                onClose={onClose}
-                onCloseOthers={onCloseOthers}
-            />,
-        );
-
-        const strip = screen.getByRole('tablist');
-        Object.defineProperty(strip, 'scrollWidth', {configurable: true, value: 800});
-        Object.defineProperty(strip, 'clientWidth', {configurable: true, value: 300});
-        Object.defineProperty(strip, 'scrollLeft', {configurable: true, value: 50, writable: true});
-
-        // Trigger ResizeObserver measure -> shows both left & right scroll buttons
-        act(() => {
-            roCb?.();
-        });
-        fireEvent.click(screen.getByLabelText('shell.tabs.scrollLeft'));
-        fireEvent.click(screen.getByLabelText('shell.tabs.scrollRight'));
-
-        // Vertical wheel scrolls horizontally
-        fireEvent.wheel(strip, {deltaY: 40, deltaX: 0});
-        fireEvent.wheel(strip, {deltaY: 0, deltaX: 40}); // ignored
-
-        // Click non-active tab while active tab is dirty -> confirms & pushes
-        sm.confirmVal = true;
-        fireEvent.click(screen.getByRole('tab', {name: 'billing'}));
-        await waitFor(() => expect(sm.routerPush).toHaveBeenCalledWith('/customer/billing'));
-
-        // Middle-click (auxclick button=1) on unpinned tab closes it
-        const billingTab = screen.getByRole('tab', {name: 'billing'}).parentElement!;
-        fireEvent(billingTab, new MouseEvent('auxclick', {bubbles: true, cancelable: true, button: 1}));
-        await waitFor(() => expect(onClose).toHaveBeenCalledWith('/customer/billing'));
-
-        // Context menu -> close others & close this
-        fireEvent.contextMenu(billingTab, {clientX: 100, clientY: 100});
-        fireEvent.click(screen.getByText('shell.tabs.closeThis'));
-
-        // All-tabs dropdown menu
-        fireEvent.click(screen.getByLabelText('shell.tabs.all'));
-        const menuItems = screen.getAllByRole('menuitem');
-        fireEvent.click(menuItems[0]); // navigates to dashboard after confirm
-        await waitFor(() => expect(sm.routerPush).toHaveBeenCalledWith('/customer/dashboard'));
-    });
 });

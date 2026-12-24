@@ -174,9 +174,9 @@ export function DataTable<T extends { id: number }>({
             <SystemTable
                 caption={label}
                 maxHeightClass={maxHeightClass}
-                tableClassName={density === 'standard' ? 'text-sm' : undefined}
                 toolbar={toolbar}
                 isEmpty={count === 0}
+                tableClassName={density === 'standard' ? 'text-sm' : undefined}
                 empty={
                     <EmptyState
                         title={data.length ? t('console.table.noResults') : t('console.table.noData')}

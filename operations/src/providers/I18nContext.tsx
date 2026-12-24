@@ -57,7 +57,7 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'uav_locale';
 const LEGACY_STORAGE_KEY = 'uav_customer_locale';
-const I18N_UPDATED_EVENT = 'uav:i18n-updated';
+export const I18N_UPDATED_EVENT = 'uav:i18n-updated';
 
 // Shared in-memory cache of PostgreSQL bundles fetched from /api/v1/public/i18n/{locale}
 const cachedRemoteBundles: Partial<Record<SupportedLocale, MessageRecord>> = {};

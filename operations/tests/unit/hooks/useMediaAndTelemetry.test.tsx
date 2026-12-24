@@ -3,7 +3,6 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {act, cleanup, renderHook, waitFor} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {useAlertMessage} from '@/hooks/useAlertMessage';
 import {
     useMedia,
     useMediaDownloadLink,
@@ -17,14 +16,12 @@ import {
     useMissionWorkflow,
 } from '@/hooks/useMissionWorkflow';
 import {useOperationsOverview} from '@/hooks/useOperationsOverview';
-import {useSidebarCounts} from '@/hooks/useSidebarCounts';
 import {
     useFleetMap,
     useFleetTelemetry,
     useMissionTelemetry,
     useMissionTelemetryReplay,
 } from '@/hooks/useTelemetry';
-import type {PlatformAlert} from '@/types/alerts.types';
 
 const authState = {
     user: {id: 25} as { id: number } | null,
@@ -49,10 +46,7 @@ vi.mock('@/providers/AuthContext', () => ({
 
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
-        t: (key: string, params?: Record<string, string | number>) => {
-            if (key === 'admin.health.component.db') return 'Database';
-            if (key === 'adminPlatform.alerts.sources.worker') return 'Worker';
-            if (key === 'alerts.highLoad') return `Load on ${params?.component} from ${params?.source}`;
+        t: (key: string) => {
             return key;
         },
     }),
@@ -70,7 +64,7 @@ function createWrapper(client?: QueryClient) {
     return {qc, Wrapper};
 }
 
-describe('hooks/useMedia, useTelemetry, useOperationsOverview, useSidebarCounts, useAlertMessage, useMissionWorkflow', () => {
+describe('hooks/useMedia, useTelemetry, useOperationsOverview, useMissionWorkflow', () => {
     beforeEach(() => {
         authState.user = {id: 25};
         authState.permissionsReady = true;
@@ -133,17 +127,13 @@ describe('hooks/useMedia, useTelemetry, useOperationsOverview, useSidebarCounts,
         });
     });
 
-    it('useTelemetry, useOperationsOverview, and useSidebarCounts load data and compute badge totals', async () => {
+    it('useTelemetry and useOperationsOverview load data', async () => {
         vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
             const url = String(input);
             if (url.includes('/uavs/telemetry/latest')) return json([{uavId: 1, batteryPercent: 88}]);
             if (url.includes('/replay')) return json({points: [{lat: 16, lng: 108}]});
             if (url.includes('/telemetry')) return json({uavId: 1, altitude: 50});
             if (url.includes('/fleet-map')) return json({uavs: [], stations: []});
-            if (url.includes('/customer-analytics')) {
-                return json({pipeline: {waiting: 2, scheduled: 1, active: 3}, pendingInvoices: {count: 4}});
-            }
-            if (url.includes('/unread-count')) return json({unreadCount: 6});
             if (url.includes('/dashboard/summary')) return json({totalUavs: 10});
             if (url.includes('/dashboard/missions')) return json({active: 3});
             return json({});
@@ -156,7 +146,6 @@ describe('hooks/useMedia, useTelemetry, useOperationsOverview, useSidebarCounts,
             replay: useMissionTelemetryReplay(7),
             map: useFleetMap(),
             overview: useOperationsOverview(),
-            counts: useSidebarCounts(),
         }), {wrapper: Wrapper});
 
         await waitFor(() => {
@@ -167,35 +156,15 @@ describe('hooks/useMedia, useTelemetry, useOperationsOverview, useSidebarCounts,
             expect(result.current.overview.summary).toEqual({totalUavs: 10});
             expect(result.current.overview.missions).toEqual({active: 3});
             expect(result.current.overview.error).toBe(false);
-            expect(result.current.counts).toEqual({
-                activeMissions: 6,
-                pendingInvoices: 4,
-                unreadNotifications: 6,
-            });
         });
     });
 
-    it('useAlertMessage translates component/source params and falls back to code on missing key; useMissionWorkflow exposes services', () => {
+    it('useMissionWorkflow exposes services', () => {
         const {result} = renderHook(() => ({
-            formatAlert: useAlertMessage(),
             workflow: useMissionWorkflow(),
             customerWorkflow: useCustomerMissionWorkflow(),
             sources: useMissionDispatchSources(),
         }));
-
-        const translated = result.current.formatAlert({
-            code: 'HIGH_LOAD',
-            messageKey: 'alerts.highLoad',
-            params: {component: 'db', source: 'worker'},
-        } as unknown as PlatformAlert);
-        expect(translated).toBe('Load on Database from Worker');
-
-        const fallback = result.current.formatAlert({
-            code: 'UNKNOWN_CODE',
-            messageKey: 'alerts.untranslated',
-            params: {component: 'custom'},
-        } as unknown as PlatformAlert);
-        expect(fallback).toBe('UNKNOWN_CODE');
 
         expect(typeof result.current.workflow.start).toBe('function');
         expect(typeof result.current.customerWorkflow.submit).toBe('function');

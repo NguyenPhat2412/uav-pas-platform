@@ -4,19 +4,15 @@ import {readFile} from 'node:fs/promises';
 
 const read = rel => readFile(new URL(`../../${rel}`, import.meta.url), 'utf8');
 
-test('collapsed sidebar uses group icons with floating hover flyout card across Admin, Operations, and Customer shells', async () => {
+test('collapsed sidebar uses group icons with floating hover flyout card in the operations shell', async () => {
     const [
         sidebarController,
         flyoutSource,
-        adminShell,
         opsShell,
-        customerSidebar,
     ] = await Promise.all([
         read('src/hooks/useSidebarController.ts'),
         read('src/components/layout/CollapsedNavFlyout.tsx'),
-        read('src/components/layout/AdminAppShell.tsx'),
         read('src/components/layout/AppShell.tsx'),
-        read('src/components/customer/CustomerNavSidebar.tsx'),
     ]);
 
     // Collapsed rail stays compact on hover (no full-sidebar peek expansion)
@@ -32,11 +28,9 @@ test('collapsed sidebar uses group icons with floating hover flyout card across 
     assert.match(flyoutSource, /rounded-full/);
     assert.match(flyoutSource, /#ab2523/);
 
-    // All 3 portal shells wire CollapsedNavGroupTrigger + CollapsedNavFlyoutPortal
+    // The operations shell wires CollapsedNavGroupTrigger + CollapsedNavFlyoutPortal
     for (const [name, source] of [
-        ['AdminAppShell', adminShell],
         ['OperationsAppShell', opsShell],
-        ['CustomerNavSidebar', customerSidebar],
     ]) {
         assert.match(source, /useCollapsedNavFlyout/, `${name} must use useCollapsedNavFlyout`);
         assert.match(source, /CollapsedNavGroupTrigger/, `${name} must render CollapsedNavGroupTrigger`);

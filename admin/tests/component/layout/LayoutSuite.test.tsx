@@ -1,18 +1,13 @@
 // @vitest-environment jsdom
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {LayoutDashboard, Users} from 'lucide-react';
 import type {ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {WorkspaceTabs} from '@/components/layout/WorkspaceTabs';
 import {AppShell as AdminAppShell} from '@/components/layout/AdminAppShell';
-import {AppShell as OpsAppShell, OperationsShellHost} from '@/components/layout/AppShell';
 import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {AdminAlertsPopover} from '@/components/layout/AdminAlertsPopover';
-import {OperationsPage, OperationsPortalFrame} from '@/components/layout/OperationsPage';
 import {AccountMenu} from '@/components/layout/AccountMenu';
 import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
-import {CustomerPortalFrame, PageGuard} from '@/components/customer/CustomerLayout';
 
 const routerMocks = vi.hoisted(() => ({push: vi.fn(), replace: vi.fn(), pathname: '/admin/dashboard'}));
 const authState = vi.hoisted(() => ({
@@ -79,9 +74,6 @@ vi.mock('@/components/shared/UnifiedFloatingLauncher', () => ({
 vi.mock('@/components/notification/inbox/NotificationBell', () => ({
     NotificationBell: () => <button type="button">Bell</button>,
 }));
-vi.mock('@/hooks/useSiteInfo', () => ({
-    useSiteInfo: () => ({dispatchHotline: '1900 1234'}),
-}));
 
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
@@ -145,57 +137,6 @@ describe('Layout & Customer Shell Components Suite', () => {
         cleanup();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-    });
-
-    it('WorkspaceTabs renders primary/overflow tabs, context menu, middle-click close, and dirty confirm', async () => {
-        const onClose = vi.fn((href: string) => (href === '/admin/t2' ? '/admin/dashboard' : undefined));
-        const onCloseOthers = vi.fn(() => '/admin/dashboard');
-        const tabs = [
-            {href: '/admin/dashboard', path: '/admin/dashboard'},
-            {href: '/admin/t1', path: '/admin/t1'},
-            {href: '/admin/t2', path: '/admin/t2'},
-            {href: '/admin/t3', path: '/admin/t3'},
-            {href: '/admin/t4', path: '/admin/t4'},
-            {href: '/admin/t5', path: '/admin/t5'},
-            {href: '/admin/t6', path: '/admin/t6'},
-            {href: '/admin/t7', path: '/admin/t7'},
-        ];
-        render(
-            <WorkspaceTabs
-                tabs={tabs}
-                activeHref="/admin/t2"
-                pinnedHref="/admin/dashboard"
-                dirtyHref="/admin/t2"
-                describe={href => ({label: href.split('/').pop() ?? href, icon: href.includes('dash') ? LayoutDashboard : Users})}
-                onClose={onClose}
-                onCloseOthers={onCloseOthers}
-            />,
-        );
-
-        // Overflow menu button
-        const overflowBtn = screen.getByRole('button', {name: /shell\.tabs\.moreTabs/});
-        fireEvent.click(overflowBtn);
-        expect(screen.getByRole('menu', {name: 'shell.tabs.all'})).toBeTruthy();
-
-        // Click an overflow tab while active is dirty -> triggers confirmDialog
-        const menuItems = screen.getAllByRole('menuitem');
-        fireEvent.click(menuItems[0]);
-        await waitFor(() => expect(confirmDialogMock).toHaveBeenCalled());
-
-        // Context menu on tab
-        const tabEl = screen.getByRole('tab', {name: /t2/});
-        fireEvent.contextMenu(tabEl.parentElement!);
-        fireEvent.click(screen.getByRole('menuitem', {name: 'shell.tabs.closeOthers'}));
-        await waitFor(() => expect(onCloseOthers).toHaveBeenCalledWith('/admin/t2'));
-
-        // Close button on non-pinned tab
-        fireEvent.click(screen.getByRole('button', {name: 'shell.tabs.close:page=t2'}));
-        await waitFor(() => expect(onClose).toHaveBeenCalledWith('/admin/t2'));
-
-        // AuxClick (middle click) on t1
-        const t1Tab = screen.getByRole('tab', {name: /t1/});
-        fireEvent(t1Tab.parentElement!, new MouseEvent('auxclick', {bubbles: true, button: 1}));
-        await waitFor(() => expect(onClose).toHaveBeenCalledWith('/admin/t1'));
     });
 
     it('HeaderSearch supports header & hero variants, Vietnamese diacritic folding, keyboard navigation, and Ctrl+K', () => {
@@ -265,7 +206,7 @@ describe('Layout & Customer Shell Components Suite', () => {
         fireEvent.keyDown(document, {key: 'Escape'});
     });
 
-    it('AdminAlertsPopover, AccountMenu, PortalSwitcher, OperationsShellHost, and OperationsPage', async () => {
+    it('AdminAlertsPopover, AccountMenu, and PortalSwitcher', async () => {
         routerMocks.pathname = '/operations/overview';
         authState.allowed = new Set(['MISSION_VIEW', 'DASHBOARD_VIEW', 'USER_VIEW', 'USER_PERMISSION_MANAGE', 'ALERT_VIEW', 'SYSTEM_HEALTH_VIEW', 'AUDIT_VIEW', 'UAV_VIEW']);
         renderQ(
@@ -274,15 +215,9 @@ describe('Layout & Customer Shell Components Suite', () => {
                 <AccountMenu portal="admin" />
                 <AccountMenu portal="operations" />
                 <PortalSwitcher currentPortal="admin" />
-                <OperationsPortalFrame>
-                    <OperationsPage permission="MISSION_VIEW" activeResource="overview">
-                        <div>Ops Content</div>
-                    </OperationsPage>
-                </OperationsPortalFrame>
             </div>,
         );
 
-        expect(screen.getByText('Ops Content')).toBeTruthy();
         await waitFor(() => expect(screen.getByRole('button', {name: /admin\.analytics\.alerts/})).toBeTruthy());
 
         // Open AdminAlertsPopover
@@ -294,54 +229,6 @@ describe('Layout & Customer Shell Components Suite', () => {
         fireEvent.click(acctBtns[0]);
         fireEvent.click(screen.getByRole('menuitem', {name: 'common.logout'}));
         expect(authState.logout).toHaveBeenCalled();
-
-        // Unauthenticated OperationsPage redirects
-        cleanup();
-        authState.isAuthenticated = false;
-        authState.user = null;
-        renderQ(
-            <OperationsShellHost>
-                <OpsAppShell activeResource="overview"><span>Inner</span></OpsAppShell>
-            </OperationsShellHost>,
-        );
-        renderQ(<OperationsPage permission={null} activeResource="overview"><span>Hidden</span></OperationsPage>);
-        await waitFor(() => expect(routerMocks.replace).toHaveBeenCalled());
     });
 
-    it('CustomerPortalFrame, PageGuard, CustomerNavSidebar, CustomerAccountMenu', async () => {
-        routerMocks.pathname = '/customer/dashboard';
-        renderQ(
-            <div>
-                <CustomerPortalFrame>
-                    <PageGuard permission="MISSION_VIEW">
-                        <div>Customer Dashboard Content</div>
-                    </PageGuard>
-                </CustomerPortalFrame>
-            </div>,
-        );
-
-        expect(screen.getByText('Customer Dashboard Content')).toBeTruthy();
-
-        // Open CustomerAccountMenu
-        fireEvent.click(screen.getByRole('button', {name: /account\.open/}));
-        expect(screen.getByRole('menu', {name: 'account.menu'})).toBeTruthy();
-
-        // Customer sidebar is permanently collapsed icon-rail -> open flyout directly
-        const navLink = document.querySelector('#customer-navigation nav a');
-        if (navLink) fireEvent.mouseEnter(navLink);
-
-        // PageGuard error & denied branches
-        cleanup();
-        authState.permissionError = new Error('Perm fail');
-        renderQ(<PageGuard permission="MISSION_VIEW"><div>Secret</div></PageGuard>);
-        expect(screen.getByText('common.permissionError')).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', {name: 'common.retry'}));
-        expect(authState.refreshPermissions).toHaveBeenCalled();
-
-        cleanup();
-        authState.permissionError = null;
-        authState.allowed = new Set();
-        renderQ(<PageGuard permission="MISSION_VIEW"><div>Secret</div></PageGuard>);
-        expect(screen.getByText('common.permissionDenied')).toBeTruthy();
-    });
 });

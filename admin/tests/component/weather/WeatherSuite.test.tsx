@@ -68,12 +68,6 @@ vi.mock('next/link', () => ({
 vi.mock('@/components/layout/AdminPage', () => ({
     AdminPage: ({children}: {children: React.ReactNode}) => <div data-testid="admin-page">{children}</div>,
 }));
-vi.mock('@/components/layout/OperationsPage', () => ({
-    OperationsPage: ({children}: {children: React.ReactNode}) => <div data-testid="ops-page">{children}</div>,
-}));
-vi.mock('@/components/customer/CustomerLayout', () => ({
-    PageGuard: ({children}: {children: React.ReactNode}) => <div data-testid="customer-page">{children}</div>,
-}));
 
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
@@ -108,7 +102,7 @@ import {ClearanceBadge, PreflightWeatherCard} from '@/components/weather/Preflig
 import {HomeWeatherWidget} from '@/components/weather/HomeWeatherWidget';
 import {FlightWeatherWorkspace} from '@/components/weather/FlightWeatherWorkspace';
 import {WeatherProviderSettingsSection} from '@/components/weather/WeatherProviderSettingsSection';
-import {AdminWeatherPage, CustomerWeatherPage, OperationsWeatherPage} from '@/components/weather/WeatherPortalPages';
+import AdminWeatherRoutePage from '@/app/(admin)/admin/(portal)/weather/page';
 import type {WeatherAssessment} from '@/types/weather.types';
 import type {WeatherCondition} from '@/utils/conditions';
 import type {SkyEffect} from '@/utils/sky-theme';
@@ -304,7 +298,7 @@ describe('HomeWeatherWidget', () => {
     });
 });
 
-describe('FlightWeatherWorkspace, WeatherPointMap & WeatherPortalPages', () => {
+describe('FlightWeatherWorkspace, WeatherPointMap & weather route', () => {
     it('exercises day/hour/custom selectors, presets, stations, map clicks, window selection and geolocation', async () => {
         vi.spyOn(global, 'fetch').mockImplementation(async input => {
             const url = String(input);
@@ -383,18 +377,10 @@ describe('FlightWeatherWorkspace, WeatherPointMap & WeatherPortalPages', () => {
         Object.defineProperty(navigator, 'geolocation', {configurable: true, value: origGeo});
     });
 
-    it('renders AdminWeatherPage, OperationsWeatherPage and CustomerWeatherPage wrappers', () => {
+    it('renders the weather route inside AdminPage', () => {
         vi.spyOn(global, 'fetch').mockResolvedValue(jsonResp(SAMPLE_ASSESSMENT));
-        renderWithQuery(
-            <>
-                <AdminWeatherPage />
-                <OperationsWeatherPage />
-                <CustomerWeatherPage />
-            </>,
-        );
+        renderWithQuery(<AdminWeatherRoutePage/>);
         expect(screen.getByTestId('admin-page')).toBeTruthy();
-        expect(screen.getByTestId('ops-page')).toBeTruthy();
-        expect(screen.getByTestId('customer-page')).toBeTruthy();
     });
 });
 

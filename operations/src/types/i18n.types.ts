@@ -32,4 +32,8 @@ export interface UpsertUiTranslationPayload {
     };
 }
 
+export interface UiTranslationNamespacesResponse {
+    namespaces: string[];
+}
+
 export type UiTranslationPage = PageResponse<UiTranslationRow>;

@@ -62,19 +62,6 @@ vi.mock('@/hooks/useSidebarCounts', () => ({
 vi.mock('@/components/layout/HeaderSearch', () => ({HeaderSearch: () => <div data-testid="hdr-search" />}));
 vi.mock('@/components/layout/PortalSwitcher', () => ({PortalSwitcher: () => <div data-testid="portal-sw" />}));
 vi.mock('@/components/ui/LanguageSwitcher', () => ({LanguageSwitcher: () => <div data-testid="lang-sw" />}));
-vi.mock('@/components/layout/CollapsedNavFlyout', () => ({
-    useCollapsedNavFlyout: () => ({tooltipTriggerProps: () => ({})}),
-    CollapsedNavGroupTrigger: ({id, label, onNavigate, items, badge}: {id: string; label: string; onNavigate: () => void; items: {label: string; badge?: ReactNode}[]; badge?: ReactNode}) => (
-        <div data-testid={id}>
-            <button type="button" onClick={onNavigate}>{label}</button>
-            {badge}
-            {items.map(i => <span key={i.label}>{i.label}{i.badge}</span>)}
-        </div>
-    ),
-    CollapsedNavFlyoutPortal: ({onNavigate}: {onNavigate: () => void}) => (
-        <button type="button" data-testid="flyout-portal-nav" onClick={onNavigate}>portal-nav</button>
-    ),
-}));
 vi.mock('@/lib/map-config', () => ({
     useMapConfig: () => ({config: {defaultCenter: [10.8231, 106.6297]}}),
 }));

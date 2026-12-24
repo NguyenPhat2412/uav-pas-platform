@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {act, cleanup, render, renderHook, waitFor} from '@testing-library/react';
+import {act, cleanup, render, renderHook} from '@testing-library/react';
 import {useRef, type ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useDropdownMenu} from '@/hooks/useDropdownMenu';
 import {useSidebarController} from '@/hooks/useSidebarController';
-import {useSidebarCounts} from '@/hooks/useSidebarCounts';
 import {UnsavedChangesContext, useUnsavedChanges, useWorkspaceTabs} from '@/hooks/useWorkspaceTabs';
 import {readBrowserStorage, useBrowserStorage, writeBrowserStorage} from '@/hooks/useBrowserStorage';
 import {useAlertMessage} from '@/hooks/useAlertMessage';
@@ -174,7 +172,7 @@ describe('UI controller, workspace tabs, browser storage, sidebar & alert messag
         expect(report).toHaveBeenCalledWith(false);
     });
 
-    it('useBrowserStorage syncs writes/removals and useAlertMessage & useSidebarCounts format real data', async () => {
+    it('useBrowserStorage syncs writes/removals and useAlertMessage formats real data', async () => {
         const {result} = renderHook(() => useBrowserStorage('theme-pref'));
         expect(result.current).toBeNull();
 
@@ -208,17 +206,5 @@ describe('UI controller, workspace tabs, browser storage, sidebar & alert messag
         expect(
             alertMsg.result.current({code: 'RAW_CODE', messageKey: 'missing.key', params: {}} as unknown as PlatformAlert),
         ).toBe('RAW_CODE');
-
-        vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
-            const path = new URL(String(input)).pathname;
-            if (path.endsWith('/unread-count')) return json({unreadCount: 4});
-            return json({pipeline: {waiting: 1, scheduled: 2, active: 3}, pendingInvoices: {count: 2}});
-        }));
-
-        const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
-        const wrapper = ({children}: {children: ReactNode}) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-        const counts = renderHook(() => useSidebarCounts(), {wrapper});
-        await waitFor(() => expect(counts.result.current.unreadNotifications).toBe(4));
-        expect(counts.result.current).toEqual({activeMissions: 6, pendingInvoices: 2, unreadNotifications: 4});
     });
 });

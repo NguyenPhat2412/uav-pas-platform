@@ -104,10 +104,6 @@ vi.mock('@/components/marketplace/catalog/MarketplaceListingCard', () => ({
     ),
 }));
 
-vi.mock('@/components/visuals/UavModelViewer', () => ({
-    UavModelViewer: () => <div data-testid="uav-model-viewer"/>,
-}));
-
 import {PublicHeader} from '@/components/marketing/PublicHeader';
 import {PublicFooter} from '@/components/marketing/PublicFooter';
 import {HomeHeroSection} from '@/components/marketing/HomeHeroSection';

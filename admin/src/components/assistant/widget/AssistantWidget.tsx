@@ -11,8 +11,8 @@ import {AssistantWidgetLauncher, CORNER_KEY, EXPANDED_KEY, isCorner, PANEL_AT, P
 import {AssistantWidgetHeader} from '@/components/assistant/widget/AssistantWidgetHeader';
 import {AssistantWidgetMessageList} from '@/components/assistant/widget/AssistantWidgetMessageList';
 import {AssistantWidgetComposer, readMediaAttachments} from '@/components/assistant/widget/AssistantWidgetComposer';
-import {OPEN_ADMIN_SUPPORT_DOCK_EVENT, OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
-import {sanitizeEntityName} from '@/forms/admin-marketplace-form';
+import {OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
+import {assistantDisplayName, OPEN_SUPPORT_DOCK_EVENT} from '@/components/assistant/widget/assistant-widget-extras';
 import {MAX_ATTACHMENTS} from '@/utils/attachments';
 import {cn} from '@/lib/utils';
 
@@ -95,13 +95,16 @@ export function AssistantWidget({
     }, [open]);
 
     useEffect(() => {
-        const onOpenAssistant = () => setOpen(true);
+        const onOpenAssistant = (event: Event) => {
+            const toggle = Boolean((event as CustomEvent<{ toggle?: boolean }>).detail?.toggle);
+            setOpen(prev => (toggle ? !prev : true));
+        };
         const onOpenSupport = () => setOpen(false);
         window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
-        window.addEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onOpenSupport);
+        window.addEventListener(OPEN_SUPPORT_DOCK_EVENT, onOpenSupport);
         return () => {
             window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
-            window.removeEventListener(OPEN_ADMIN_SUPPORT_DOCK_EVENT, onOpenSupport);
+            window.removeEventListener(OPEN_SUPPORT_DOCK_EVENT, onOpenSupport);
         };
     }, []);
 
@@ -151,6 +154,10 @@ export function AssistantWidget({
                 );
             }
             const code = error instanceof ApiError ? (error.code ?? '') : '';
+            if (portal !== 'ADMIN' && (code === 'AI_ROUTER_UNAUTHORIZED' || code === 'AI_ROUTER_NOT_CONFIGURED')) {
+                toast.error(t('admin.assistant.offBodyUser'));
+                return;
+            }
             const key = `admin.assistant.error.${code}`;
             const text = code ? t(key, {code}) : key;
             toast.error(text === key ? t('admin.assistant.failed', {code}) : text);
@@ -282,7 +289,7 @@ export function AssistantWidget({
                     <AssistantWidgetMessageList
                         portal={portal} listRef={list} messages={messages} isInfoPending={info.isPending}
                         enabled={enabled} canManageSettings={can('USER_PERMISSION_MANAGE')}
-                        displayName={sanitizeEntityName(user?.fullName || user?.username || '')} expanded={expanded}
+                        displayName={assistantDisplayName(user?.fullName || user?.username || '')} expanded={expanded}
                         isSending={send.isPending} dropping={dropping} onAsk={ask} onRetryMessage={retryMessage} onClose={() => setOpen(false)}
                     />
                     {(enabled || info.isPending) && (

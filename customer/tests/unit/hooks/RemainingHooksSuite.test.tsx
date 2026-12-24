@@ -109,11 +109,9 @@ vi.mock('@/api/telemetry.api', () => ({
     telemetryService: mocks.telemetryService,
     fleetMapService: mocks.fleetMapService,
 }));
-vi.mock('@/api/admin-dashboard.api', () => ({adminDashboardService: mocks.adminDashboardService}));
 vi.mock('@/api/dashboard.api', () => ({dashboardService: mocks.dashboardService}));
 vi.mock('@/api/notifications.api', () => ({notificationsService: mocks.notificationsService}));
 vi.mock('@/api/stations.api', () => ({stationsService: mocks.stationsService}));
-vi.mock('@/api/alerts.api', () => ({alertsService: mocks.alertsService}));
 vi.mock('exifr', () => ({default: {parse: mocks.exifrParse}}));
 
 import {refreshSiteInfo, useSiteInfo} from '@/hooks/useSiteInfo';
@@ -153,16 +151,11 @@ import {
 } from '@/hooks/useMedia';
 import {useUav, useUavHealthAnalytics, useUavHistory, useUavMutations, useUavs} from '@/hooks/useUavs';
 import {useFleetMap, useFleetTelemetry, useMissionTelemetry, useMissionTelemetryReplay} from '@/hooks/useTelemetry';
-import {useAlertMessage} from '@/hooks/useAlertMessage';
-import {useAdminAnalytics, useAdminDashboardSummary, useAdminPendingMissions} from '@/hooks/useAdminDashboard';
 import {useSidebarCounts} from '@/hooks/useSidebarCounts';
-import {useStation, useStationMutations, useStations} from '@/hooks/useStations';
 import {useCustomerMissionWorkflow, useMissionDispatchSources, useMissionWorkflow} from '@/hooks/useMissionWorkflow';
-import {useAlertCenter} from '@/hooks/useAlertCenter';
 import {useCustomerAnalytics} from '@/hooks/useCustomerAnalytics';
 import {useSiteWeather} from '@/hooks/useSiteWeather';
 import {billingKeys} from '@/hooks/billing-query-keys';
-import {supportKeys} from '@/hooks/support-query-keys';
 import {dashboardKeys} from '@/hooks/dashboard-query-keys';
 import {projectKeys} from '@/hooks/project-query-keys';
 
@@ -173,7 +166,7 @@ function makeWrapper() {
 }
 
 describe('Query keys & pure workflow hooks', () => {
-    it('builds all billing, support, dashboard, and project query keys', () => {
+    it('builds all billing, dashboard, and project query keys', () => {
         expect(billingKeys.admin(7)).toContain('billing-admin');
         expect(billingKeys.plans(7)).toContain('plans');
         expect(billingKeys.allPlans(7)).toContain('all');
@@ -185,17 +178,6 @@ describe('Query keys & pure workflow hooks', () => {
         expect(billingKeys.customerSearch(7, 'abc')).toContain('abc');
         expect(billingKeys.userProfile(7, 9)).toContain(9);
         expect(billingKeys.customer(7, 'quota')).toContain('quota');
-
-        expect(supportKeys.siteInfo()).toEqual(['public-site-info']);
-        expect(supportKeys.publicSession(null)).toEqual(['public-support-session', 'none']);
-        expect(supportKeys.publicSession('tok')).toEqual(['public-support-session', 'tok']);
-        expect(supportKeys.all(7)).toContain('admin-support');
-        expect(supportKeys.summary(7)).toContain('summary');
-        expect(supportKeys.threadsAll(7)).toContain('threads');
-        expect(supportKeys.threads(7, {status: 'OPEN', topic: 'BILLING', unreadOnly: true, q: ' hi ', page: 1, size: 10})).toContain('hi');
-        expect(supportKeys.threads(7, {})).toContain(20);
-        expect(supportKeys.thread(7, 5)).toContain(5);
-        expect(supportKeys.quickReplies(7)).toContain('quick-replies');
 
         expect(dashboardKeys.operationsSummary(7)).toContain('summary');
         expect(dashboardKeys.missionBoard(7)).toContain('missions');
@@ -437,13 +419,13 @@ describe('Assistant, Airspace, Weather, Media hooks', () => {
     });
 });
 
-describe('UAV, Telemetry, Alert, Dashboard, Sidebar, Station hooks', () => {
+describe('UAV, Telemetry, Sidebar hooks', () => {
     afterEach(() => {
         cleanup();
         vi.clearAllMocks();
     });
 
-    it('exercises UAVs, telemetry, stations, dashboard, sidebar counts, and alerts', async () => {
+    it('exercises UAVs, telemetry, and sidebar counts', async () => {
         const {Wrapper} = makeWrapper();
         mocks.uavsService.listUavs.mockResolvedValue({content: []});
         mocks.uavsService.uav.mockResolvedValue({id: 2});
@@ -459,22 +441,11 @@ describe('UAV, Telemetry, Alert, Dashboard, Sidebar, Station hooks', () => {
         mocks.telemetryService.replayForMission.mockResolvedValue({points: []});
         mocks.fleetMapService.get.mockResolvedValue({uavs: []});
 
-        mocks.adminDashboardService.dashboard.mockResolvedValue({users: 5});
-        mocks.adminDashboardService.analytics.mockResolvedValue({series: []});
-        mocks.adminDashboardService.pendingMissions.mockResolvedValue([]);
         mocks.dashboardService.getCustomerAnalytics.mockResolvedValue({
             pipeline: {waiting: 1, scheduled: 2, active: 3},
             pendingInvoices: {count: 4},
         });
         mocks.notificationsService.unreadCount.mockResolvedValue({unreadCount: 5});
-        mocks.alertsService.current.mockResolvedValue({alerts: []});
-
-        mocks.stationsService.listStations.mockResolvedValue({content: []});
-        mocks.stationsService.station.mockResolvedValue({id: 3});
-        mocks.stationsService.createStation.mockResolvedValue({id: 3});
-        mocks.stationsService.updateStation.mockResolvedValue({id: 3});
-        mocks.stationsService.updateStationStatus.mockResolvedValue({id: 3});
-        mocks.stationsService.deleteStation.mockResolvedValue(undefined);
 
         const {result} = renderHook(() => ({
             uavs: useUavs(0),
@@ -486,16 +457,8 @@ describe('UAV, Telemetry, Alert, Dashboard, Sidebar, Station hooks', () => {
             missionTel: useMissionTelemetry(1, {live: false}),
             replay: useMissionTelemetryReplay(1),
             fleetMap: useFleetMap(),
-            adminSum: useAdminDashboardSummary(),
-            adminAna: useAdminAnalytics(30),
-            adminPend: useAdminPendingMissions(),
             custAna: useCustomerAnalytics(),
             sidebar: useSidebarCounts(),
-            stations: useStations(0, 10),
-            station: useStation(3),
-            stationMut: useStationMutations(),
-            alertCenter: useAlertCenter(),
-            alertMsg: useAlertMessage(),
         }), {wrapper: Wrapper});
 
         await waitFor(() => expect(result.current.uavs.isSuccess).toBe(true));
@@ -503,31 +466,12 @@ describe('UAV, Telemetry, Alert, Dashboard, Sidebar, Station hooks', () => {
         await waitFor(() => expect(result.current.sidebar.activeMissions).toBe(6));
         expect(result.current.sidebar.pendingInvoices).toBe(4);
         expect(result.current.sidebar.unreadNotifications).toBe(5);
-        await waitFor(() => expect(result.current.adminSum.isSuccess).toBe(true));
-        await waitFor(() => expect(result.current.station.isSuccess).toBe(true));
-        await waitFor(() => expect(result.current.alertCenter.isSuccess).toBe(true));
-
-        // useAlertMessage with translated component & source + fallback
-        expect(result.current.alertMsg({
-            code: 'A1',
-            messageKey: 'alerts.msg.ok',
-            params: {component: 'db', source: 'weather'},
-        } as never)).toBe('OK:Database:WeatherSrc');
-        expect(result.current.alertMsg({
-            code: 'FALLBACK_CODE',
-            messageKey: 'unknown.key',
-            params: {component: 'unknown_comp'},
-        } as never)).toBe('FALLBACK_CODE');
 
         await act(async () => {
             await result.current.uavMut.create.mutateAsync({} as never);
             await result.current.uavMut.maintenance.mutateAsync({} as never);
             await result.current.uavMut.recover.mutateAsync({} as never);
             await result.current.uavMut.assign.mutateAsync({id: 2, stationId: 3});
-            await result.current.stationMut.create.mutateAsync({} as never);
-            await result.current.stationMut.update.mutateAsync({id: 3, data: {} as never});
-            await result.current.stationMut.setStatus.mutateAsync({id: 3, status: 'ACTIVE' as never});
-            await result.current.stationMut.remove.mutateAsync(3 as never);
         });
     });
 });

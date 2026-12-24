@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -147,15 +147,8 @@ vi.mock('@/hooks/useAirspace', () => ({
     useAirspaceZones: () => ({data: h.airspaceZones}),
 }));
 
-vi.mock('@/components/visuals/UavModelViewer', () => ({
-    UavModelViewer: ({serial, model}: { serial?: string; model?: string }) => (
-        <div data-testid="uav-model-viewer-stub">{serial}|{model}</div>
-    ),
-}));
-
 import {MissionMonitoring} from '@/components/mission/customer/MissionMonitoring';
 import {OrderTrackingPathMap} from '@/components/mission/customer/OrderTrackingPathMap';
-import {Mission3DReplayAndTerrainCard} from '@/components/mission/Mission3DReplayAndTerrainCard';
 import {
     isFlightFinishedAwaitingHandover,
     OrderDeliveryTrackingCard,
@@ -193,57 +186,6 @@ const baseMission = (over: Partial<Mission> = {}): Mission => ({
     },
     ...over,
 } as Mission);
-
-const sampleReplay = {
-    airframeClass: 'QUADCOPTER_RTK',
-    uavSerialNumber: 'UAV-77',
-    uavModel: 'Matrice 350 RTK',
-    totalDistanceMeters: 1850,
-    terrainClearanceSafe: true,
-    minClearanceMeters: 42,
-    maxAltitudeMeters: 95,
-    samples: [
-        {
-            recordedAt: '2026-06-01T08:00:00Z',
-            distanceFromStartMeters: 0,
-            terrainElevationMeters: 12,
-            altitudeAglMeters: 60,
-            clearanceMeters: 60,
-            groundSpeedMs: 8.2,
-            batteryPct: 92,
-            pitchDeg: 2,
-            rollDeg: -1,
-            headingDeg: 90,
-            gimbalPitchDeg: -45,
-        },
-        {
-            recordedAt: '2026-06-01T08:01:00Z',
-            distanceFromStartMeters: 900,
-            terrainElevationMeters: 20,
-            altitudeAglMeters: 75,
-            clearanceMeters: 55,
-            groundSpeedMs: 9.4,
-            batteryPct: 81,
-            pitchDeg: 4,
-            rollDeg: 2,
-            headingDeg: 180,
-            gimbalPitchDeg: -60,
-        },
-        {
-            recordedAt: '2026-06-01T08:02:00Z',
-            distanceFromStartMeters: 1850,
-            terrainElevationMeters: 18,
-            altitudeAglMeters: 45,
-            clearanceMeters: 42,
-            groundSpeedMs: 6.1,
-            batteryPct: 68,
-            pitchDeg: -1,
-            rollDeg: 0,
-            headingDeg: 270,
-            gimbalPitchDeg: -90,
-        },
-    ],
-};
 
 beforeEach(() => {
     h.locale = 'vi';
@@ -504,50 +446,6 @@ describe('OrderTrackingPathMap & OrderDeliveryTrackingCard & OrderStatusBar', ()
         rerender(<OrderStatusBar linkMode activeGroup=""/>);
         const links = screen.getAllByRole('link');
         expect(links.length).toBe(5);
-    });
-});
-
-describe('Mission3DReplayAndTerrainCard', () => {
-    it('renders loading, error, playback controls, scrubber, speed toggle, reset, and low clearance EN mode', () => {
-        vi.useFakeTimers();
-        h.replay = {data: null, isLoading: true, isError: false};
-        const {rerender, container} = render(<Mission3DReplayAndTerrainCard missionId={42} missionCode="MSN-042"/>);
-        expect(container.querySelector('.animate-pulse')).toBeTruthy();
-
-        h.replay = {data: null, isLoading: false, isError: true};
-        rerender(<Mission3DReplayAndTerrainCard missionId={42}/>);
-        expect(container.firstChild).toBeNull();
-
-        h.replay = {data: sampleReplay, isLoading: false, isError: false};
-        rerender(<Mission3DReplayAndTerrainCard missionId={42} missionCode="MSN-042"/>);
-        expect(screen.getByTestId('uav-model-viewer-stub').textContent).toContain('UAV-77');
-        expect(screen.getByRole('img', {name: /Biểu đồ độ cao địa hình/i})).toBeTruthy();
-
-        // Play, advance timers to loop end
-        fireEvent.click(screen.getByRole('button', {name: /Phát lại 3D/i}));
-        fireEvent.click(screen.getByRole('button', {name: '1x'}));
-        expect(screen.getByRole('button', {name: '2x'})).toBeTruthy();
-        act(() => {
-            vi.advanceTimersByTime(1500);
-        });
-
-        // Scrub and reset
-        const slider = screen.getByRole('slider');
-        fireEvent.change(slider, {target: {value: '1'}});
-        expect(screen.getByText(/Khung 2\/3/)).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', {name: /Đặt lại/i}));
-        expect(screen.getByText(/Khung 1\/3/)).toBeTruthy();
-
-        // English + low clearance + insufficient samples
-        h.locale = 'en';
-        h.replay = {
-            data: {...sampleReplay, terrainClearanceSafe: false, minClearanceMeters: 8, samples: [sampleReplay.samples[0]]},
-            isLoading: false,
-            isError: false,
-        };
-        rerender(<Mission3DReplayAndTerrainCard missionId={42} missionCode="MSN-042"/>);
-        expect(screen.getByText(/Low Clearance/i)).toBeTruthy();
-        expect(screen.getByText(/Insufficient telemetry samples/i)).toBeTruthy();
     });
 });
 

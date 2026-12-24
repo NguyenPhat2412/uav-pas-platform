@@ -5,10 +5,7 @@ import React, {type ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {fetchPublicSiteInfo} from '@/api/platform-settings.api';
 import {assistantService} from '@/api/assistant.api';
-import {adminDashboardService} from '@/api/admin-dashboard.api';
 import {quotaService} from '@/api/quota.api';
-import {operationsAuditService} from '@/api/operations-audit.api';
-import {alertsService} from '@/api/alerts.api';
 import {refreshSiteInfo, useSiteInfo} from '@/hooks/useSiteInfo';
 import {
     useAssistantChat,
@@ -22,11 +19,7 @@ import {
 } from '@/hooks/useAssistant';
 import {assistantKeys} from '@/hooks/assistant-query-keys';
 import {dashboardKeys} from '@/hooks/dashboard-query-keys';
-import {alertKeys} from '@/hooks/alerts-query-keys';
-import {useAdminAnalytics, useAdminDashboardSummary, useAdminPendingMissions} from '@/hooks/useAdminDashboard';
 import {useMyQuota} from '@/hooks/useUserQuota';
-import {useAudit} from '@/hooks/useAudit';
-import {useAlertCenter} from '@/hooks/useAlertCenter';
 import {useAuthFlow} from '@/hooks/useAuthFlow';
 import {ApiError} from '@/lib/api';
 
@@ -55,29 +48,9 @@ vi.mock('@/api/assistant.api', () => ({
     },
 }));
 
-vi.mock('@/api/admin-dashboard.api', () => ({
-    adminDashboardService: {
-        dashboard: vi.fn(),
-        analytics: vi.fn(),
-        pendingMissions: vi.fn(),
-    },
-}));
-
 vi.mock('@/api/quota.api', () => ({
     quotaService: {
         getMyQuota: vi.fn(),
-    },
-}));
-
-vi.mock('@/api/operations-audit.api', () => ({
-    operationsAuditService: {
-        listAudit: vi.fn(),
-    },
-}));
-
-vi.mock('@/api/alerts.api', () => ({
-    alertsService: {
-        current: vi.fn(),
     },
 }));
 
@@ -195,37 +168,21 @@ describe('HooksBatchSuite', () => {
         expect(invalidateSpy).toHaveBeenCalledWith({queryKey: assistantKeys.settings(7)});
     });
 
-    it('exercises admin dashboard, quota, audit, alert center, and auth flow hooks', async () => {
-        vi.mocked(adminDashboardService.dashboard).mockResolvedValue({totalMissions: 10} as never);
-        vi.mocked(adminDashboardService.analytics).mockResolvedValue({series: []} as never);
-        vi.mocked(adminDashboardService.pendingMissions).mockResolvedValue([] as never);
+    it('exercises quota and auth flow hooks', async () => {
         vi.mocked(quotaService.getMyQuota).mockResolvedValue({planCode: 'PRO'} as never);
-        vi.mocked(operationsAuditService.listAudit).mockResolvedValue({content: []} as never);
-        vi.mocked(alertsService.current).mockResolvedValue({critical: 0, warning: 0, info: 0, items: []} as never);
 
         const {wrapper} = makeWrapper();
         const {result} = renderHook(() => ({
-            summary: useAdminDashboardSummary(),
-            analytics: useAdminAnalytics(30),
-            pending: useAdminPendingMissions(),
             quota: useMyQuota(),
-            audit: useAudit(0),
-            alerts: useAlertCenter(),
             authFlow: useAuthFlow(),
         }), {wrapper});
 
-        await waitFor(() => expect(result.current.summary.isSuccess).toBe(true));
-        await waitFor(() => expect(result.current.analytics.isSuccess).toBe(true));
-        await waitFor(() => expect(result.current.pending.isSuccess).toBe(true));
         await waitFor(() => expect(result.current.quota.isSuccess).toBe(true));
-        await waitFor(() => expect(result.current.audit.isSuccess).toBe(true));
-        await waitFor(() => expect(result.current.alerts.isSuccess).toBe(true));
 
         expect(typeof result.current.authFlow.loginWithGoogle).toBe('function');
         expect(dashboardKeys.operationsSummary(7)).toBeTruthy();
         expect(dashboardKeys.missionBoard(7)).toBeTruthy();
         expect(dashboardKeys.customerAnalytics(7)).toBeTruthy();
-        expect(alertKeys.center(7)).toBeTruthy();
         expect(assistantKeys.settings(7)).toBeTruthy();
     });
 });

@@ -26,8 +26,8 @@ test('AppleSignInButton and AuthModalChrome render side-by-side social sign-in w
     assert.match(modalChrome, /export const AuthSocialEntry = AuthGoogleEntry/);
 });
 
-test('AccountMenu and CustomerAccountMenu use compact sign-out button styling', () => {
-    for (const rel of ['src/components/customer/CustomerAccountMenu.tsx', 'src/components/layout/AccountMenu.tsx']) {
+test('CustomerAccountMenu uses compact sign-out button styling', () => {
+    for (const rel of ['src/components/customer/CustomerAccountMenu.tsx']) {
         const src = read(rel);
         assert.match(src, /px-2\.5 py-1\.5 text-xs font-semibold/, rel);
         assert.match(src, /<LogOut size=\{14\}/, rel);

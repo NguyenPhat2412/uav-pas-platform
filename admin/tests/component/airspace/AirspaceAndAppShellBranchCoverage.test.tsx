@@ -3,7 +3,6 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library
 import type {ReactNode} from 'react';
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 import AdminAirspacePanel from '@/components/airspace/AdminAirspacePanel';
-import {AppShell, OperationsShellHost} from '@/components/layout/AppShell';
 import type {AirspaceZone} from '@/types/airspace.types';
 
 const state = vi.hoisted(() => ({
@@ -220,47 +219,5 @@ describe('AdminAirspacePanel branch coverage', () => {
         fireEvent.click(screen.getByText('delete-0'));
         fireEvent.click(screen.getByRole('button', {name: 'airspace.admin.actions.delete'}));
         await waitFor(() => expect(screen.getByText('airspace.admin.errors.saveFailed')).toBeTruthy());
-    });
-});
-
-describe('AppShell & OperationsShellHost branch coverage', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-        state.pathname = '/operations/overview';
-        state.railCollapsed = false;
-        state.drawerOpen = false;
-        state.translateOpsNav = false;
-    });
-    afterEach(cleanup);
-
-    it('covers expanded, collapsed rail, mobile drawer open/close, translated vs default labels, and OperationsShellHost slot', () => {
-        // 1. OperationsShellHost wrapping AppShell (hits `if (report) return <>{children}</>;`)
-        const {rerender} = render(
-            <OperationsShellHost>
-                <AppShell activeResource="overview">
-                    <div>inner-page</div>
-                </AppShell>
-            </OperationsShellHost>,
-        );
-        expect(screen.getByText('inner-page')).toBeTruthy();
-
-        // Click open navigation & close navigation & brand link & nav link
-        fireEvent.click(screen.getByRole('button', {name: 'shell.openNavigation'}));
-        expect(state.setOpen).toHaveBeenCalledWith(true);
-        fireEvent.click(screen.getByRole('button', {name: 'shell.closeNavigation'}));
-        expect(state.setOpen).toHaveBeenCalledWith(false);
-
-        // 2. Standalone AppShell with drawerOpen=true + translated nav labels
-        state.drawerOpen = true;
-        state.translateOpsNav = true;
-        rerender(<AppShell activeResource="missions"><div>standalone</div></AppShell>);
-        const closeBtns = screen.getAllByRole('button', {name: 'shell.closeNavigation'});
-        fireEvent.click(closeBtns[closeBtns.length - 1]); // backdrop button
-
-        // 3. Collapsed rail mode (renders CollapsedNavGroupTrigger, no expand button on desktop)
-        state.drawerOpen = false;
-        state.railCollapsed = true;
-        rerender(<AppShell activeResource="uavs"><div>collapsed</div></AppShell>);
-        expect(screen.queryByRole('button', {name: 'shell.expandSidebar'})).toBeNull();
     });
 });

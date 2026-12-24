@@ -1,6 +1,7 @@
 import {apiClient, API_ROUTES} from '@/lib/api';
 import type {
     PublicLocaleBundleResponse,
+    UiTranslationNamespacesResponse,
     UiTranslationPage,
     UiTranslationRow,
     UpsertUiTranslationPayload,
@@ -43,7 +44,9 @@ export const adminI18nService = {
         return apiClient.get<UiTranslationPage>(`${API_ROUTES.admin.i18n}?${qs.toString()}`, {signal});
     },
     namespaces: (signal?: AbortSignal) =>
-        apiClient.get<string[]>(API_ROUTES.admin.i18nNamespaces, {signal}),
+        apiClient
+            .get<UiTranslationNamespacesResponse | string[]>(API_ROUTES.admin.i18nNamespaces, {signal})
+            .then(r => (Array.isArray(r) ? r : r.namespaces)),
     upsert: (payload: UpsertUiTranslationPayload) =>
         apiClient.put<UiTranslationRow>(API_ROUTES.admin.i18n, payload),
     deleteById: (id: number) =>

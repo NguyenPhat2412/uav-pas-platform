@@ -12,7 +12,7 @@ import {AssistantWidgetHeader} from '@/components/assistant/widget/AssistantWidg
 import {AssistantWidgetMessageList} from '@/components/assistant/widget/AssistantWidgetMessageList';
 import {AssistantWidgetComposer, readMediaAttachments} from '@/components/assistant/widget/AssistantWidgetComposer';
 import {OPEN_ASSISTANT_WIDGET_EVENT} from '@/components/shared/UnifiedFloatingLauncher';
-import {OPEN_SUPPORT_WIDGET_EVENT} from '@/hooks/usePublicSupport';
+import {assistantDisplayName, OPEN_SUPPORT_DOCK_EVENT} from '@/components/assistant/widget/assistant-widget-extras';
 import {MAX_ATTACHMENTS} from '@/utils/attachments';
 import {cn} from '@/lib/utils';
 
@@ -95,13 +95,16 @@ export function AssistantWidget({
     }, [open]);
 
     useEffect(() => {
-        const onOpen = () => setOpen(true);
+        const onOpenAssistant = (event: Event) => {
+            const toggle = Boolean((event as CustomEvent<{ toggle?: boolean }>).detail?.toggle);
+            setOpen(prev => (toggle ? !prev : true));
+        };
         const onOpenSupport = () => setOpen(false);
-        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
-        window.addEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+        window.addEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+        window.addEventListener(OPEN_SUPPORT_DOCK_EVENT, onOpenSupport);
         return () => {
-            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpen);
-            window.removeEventListener(OPEN_SUPPORT_WIDGET_EVENT, onOpenSupport);
+            window.removeEventListener(OPEN_ASSISTANT_WIDGET_EVENT, onOpenAssistant);
+            window.removeEventListener(OPEN_SUPPORT_DOCK_EVENT, onOpenSupport);
         };
     }, []);
 
@@ -286,7 +289,7 @@ export function AssistantWidget({
                     <AssistantWidgetMessageList
                         portal={portal} listRef={list} messages={messages} isInfoPending={info.isPending}
                         enabled={enabled} canManageSettings={can('USER_PERMISSION_MANAGE')}
-                        displayName={user?.fullName || user?.username || ''} expanded={expanded}
+                        displayName={assistantDisplayName(user?.fullName || user?.username || '')} expanded={expanded}
                         isSending={send.isPending} dropping={dropping} onAsk={ask} onRetryMessage={retryMessage} onClose={() => setOpen(false)}
                     />
                     {(enabled || info.isPending) && (

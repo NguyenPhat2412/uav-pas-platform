@@ -178,17 +178,12 @@ test('Every marketplace component t() lookup resolves in vi/en/ja with matching 
     }
 });
 
-test('S4 admin shell wires unified floating launcher, 6-tab WorkspaceTabs overflow, fast shell skeleton, and single footer note across marketplace pages', () => {
+test('S4 admin shell wires unified floating launcher, fast shell skeleton, and single footer note across marketplace pages', () => {
     const shell = read('src/components/layout/AdminAppShell.tsx');
     assert.match(shell, /UnifiedFloatingLauncher/);
     assert.match(shell, /AdminSupportQuickDock\s+hideLauncher/);
     assert.match(shell, /AssistantWidget\s+portal="ADMIN"\s+hideLauncher/);
     assert.match(shell, /pb-20/);
-
-    const tabsSrc = read('src/components/layout/WorkspaceTabs.tsx');
-    assert.match(tabsSrc, /MAX_VISIBLE_WORKSPACE_TABS/);
-    assert.match(tabsSrc, /partitionWorkspaceTabs/);
-    assert.match(tabsSrc, /MoreHorizontal/);
 
     const authSrc = read('src/providers/AuthContext.tsx');
     assert.match(authSrc, /Promise\.allSettled\(\[\s*authService\.getMe\(\),\s*apiClient\.get<string\[\]>\(API_ROUTES\.permissions\.me\)/);

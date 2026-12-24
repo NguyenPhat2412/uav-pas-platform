@@ -4,11 +4,10 @@ import React, {type ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {FlightWeatherWorkspace} from '@/components/weather/FlightWeatherWorkspace';
 import {HomeWeatherWidget} from '@/components/weather/HomeWeatherWidget';
-import {WeatherBackdrop} from '@/components/weather/WeatherBackdrop';
 import {WeatherIcon} from '@/components/weather/WeatherIcon';
 import {StationWeatherCell} from '@/components/weather/StationWeatherCell';
 import {PreflightWeatherCard} from '@/components/weather/PreflightWeatherCard';
-import {AdminWeatherPage, CustomerWeatherPage, OperationsWeatherPage} from '@/components/weather/WeatherPortalPages';
+import OperationsWeatherRoutePage from '@/app/(operations)/operations/(portal)/weather/page';
 import {useForecastAssessment, useForecastMany, useForecastTimeline, useStationsWeather} from '@/hooks/useWeather';
 
 let mapClickCb: ((ev: { latlng: { lat: number; lng: number } }) => void) | undefined;
@@ -84,14 +83,8 @@ vi.mock('@/hooks/useWeather', () => ({
     useForecastTimeline: vi.fn(),
 }));
 
-vi.mock('@/components/layout/AdminPage', () => ({
-    AdminPage: ({children}: { children: ReactNode }) => <div data-testid="admin-page">{children}</div>,
-}));
 vi.mock('@/components/layout/OperationsPage', () => ({
     OperationsPage: ({children}: { children: ReactNode }) => <div data-testid="ops-page">{children}</div>,
-}));
-vi.mock('@/components/customer/CustomerLayout', () => ({
-    PageGuard: ({children}: { children: ReactNode }) => <div data-testid="cust-page">{children}</div>,
 }));
 
 class MockResizeObserver {
@@ -226,12 +219,10 @@ describe('WeatherSuite', () => {
         expect(screen.getByRole('alert')).toBeTruthy();
     });
 
-    it('renders all WeatherBackdrop effects, WeatherIcon conditions, StationWeatherCell, PreflightWeatherCard edge cases, and WeatherPortalPages', () => {
-        const effects = ['none', 'sun', 'stars', 'clouds', 'fog', 'drizzle', 'rain', 'showers', 'snow', 'storm'] as const;
+    it('renders WeatherIcon conditions, StationWeatherCell, PreflightWeatherCard edge cases, and the weather route', () => {
         const conditions = ['clear', 'partly', 'cloudy', 'fog', 'drizzle', 'rain', 'showers', 'snow', 'thunder', 'unknown'] as const;
         render(
             <div>
-                {effects.map(e => <WeatherBackdrop key={e} effect={e} dark={e === 'stars' || e === 'storm'}/>)}
                 {conditions.map(c => <WeatherIcon key={c} condition={c} night={c === 'clear'} onDark={c === 'thunder'} size={24}/>)}
                 <StationWeatherCell loading/>
                 <StationWeatherCell/>
@@ -239,13 +230,9 @@ describe('WeatherSuite', () => {
                 <PreflightWeatherCard isPending/>
                 <PreflightWeatherCard isError/>
                 <PreflightWeatherCard assessment={{...sampleAssessment, clearance: 'UNAVAILABLE', recommendedWindows: []}}/>
-                <AdminWeatherPage/>
-                <OperationsWeatherPage/>
-                <CustomerWeatherPage/>
+                <OperationsWeatherRoutePage/>
             </div>,
         );
-        expect(screen.getByTestId('admin-page')).toBeTruthy();
         expect(screen.getByTestId('ops-page')).toBeTruthy();
-        expect(screen.getByTestId('cust-page')).toBeTruthy();
     });
 });

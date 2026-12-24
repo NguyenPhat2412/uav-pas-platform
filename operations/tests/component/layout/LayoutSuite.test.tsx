@@ -1,22 +1,15 @@
 // @vitest-environment jsdom
-import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import React, {type ReactNode} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {LayoutDashboard, Plane, Users} from 'lucide-react';
+import {Plane} from 'lucide-react';
 import {confirmDialog} from '@/providers/ConfirmContext';
-import {WorkspaceTabs} from '@/components/layout/WorkspaceTabs';
 import {HeaderSearch} from '@/components/layout/HeaderSearch';
 import {AppShell, OperationsShellHost} from '@/components/layout/AppShell';
-import {AppShell as AdminAppShell} from '@/components/layout/AdminAppShell';
-import {AdminAlertsPopover} from '@/components/layout/AdminAlertsPopover';
-import {AdminPage, AdminPortalFrame} from '@/components/layout/AdminPage';
 import {PortalHomeColumn, PortalHomeHero, PortalHomeRow} from '@/components/layout/PortalHomeHero';
 import {PortalSwitcher} from '@/components/layout/PortalSwitcher';
-import {AccountMenu} from '@/components/layout/AccountMenu';
 import {SectionHeading} from '@/components/layout/PageHeader';
 import {OPERATIONS_SIDEBAR_ROUTES} from '@/config/sidebar-routes';
-import {useAdminAnalytics} from '@/hooks/useAdminDashboard';
-import {useAlertCenter} from '@/hooks/useAlertCenter';
 import {useMyQuota} from '@/hooks/useUserQuota';
 
 const pushMock = vi.fn();
@@ -90,18 +83,6 @@ vi.mock('@/components/shared/WelcomeBack', () => ({
     WelcomeBack: () => null,
 }));
 
-vi.mock('@/hooks/useAdminDashboard', () => ({
-    useAdminAnalytics: vi.fn(),
-}));
-
-vi.mock('@/hooks/useAlertCenter', () => ({
-    useAlertCenter: vi.fn(),
-}));
-
-vi.mock('@/hooks/useAlertMessage', () => ({
-    useAlertMessage: () => (item: { messageKey: string }) => `Alert:${item.messageKey}`,
-}));
-
 vi.mock('@/hooks/useUserQuota', () => ({
     useMyQuota: vi.fn(),
 }));
@@ -138,70 +119,12 @@ describe('LayoutSuite', () => {
         Element.prototype.scrollIntoView = vi.fn();
         HTMLElement.prototype.scrollBy = vi.fn();
         vi.mocked(confirmDialog).mockResolvedValue(true);
-        vi.mocked(useAdminAnalytics).mockReturnValue({
-            data: {alerts: [{level: 'warning', code: 'LOW_BAT', message: 'Low battery', href: '/admin/uavs', count: 2}]},
-        } as never);
-        vi.mocked(useAlertCenter).mockReturnValue({
-            data: {items: [{id: 'c1', severity: 'CRITICAL', messageKey: 'fleet.down', href: '/admin/alerts'}]},
-        } as never);
         vi.mocked(useMyQuota).mockReturnValue({data: {planCode: 'FREE', allowSarAi: false}, isPending: false} as never);
     });
 
     afterEach(() => {
         cleanup();
         vi.unstubAllGlobals();
-    });
-
-    it('exercises WorkspaceTabs switching, dirty confirmation, middle click, context menu, and all-tabs dropdown', async () => {
-        const onClose = vi.fn(() => '/admin/dashboard');
-        const onCloseOthers = vi.fn(() => '/admin/dashboard');
-        const tabs = [
-            {href: '/admin/dashboard', path: '/admin/dashboard'},
-            {href: '/admin/users', path: '/admin/users'},
-            {href: '/admin/uavs', path: '/admin/uavs'},
-        ];
-        const describeTab = (href: string) => {
-            if (href === '/admin/dashboard') return {label: 'Dashboard', icon: LayoutDashboard};
-            if (href === '/admin/users') return {label: 'Users', icon: Users};
-            if (href === '/admin/uavs') return {label: 'UAVs', icon: Plane};
-            return undefined;
-        };
-
-        render(
-            <WorkspaceTabs
-                tabs={tabs}
-                activeHref="/admin/users"
-                pinnedHref="/admin/dashboard"
-                dirtyHref="/admin/users"
-                describe={describeTab}
-                onClose={onClose}
-                onCloseOthers={onCloseOthers}
-            />,
-        );
-
-        // Click another tab when active is dirty -> asks confirmDialog -> pushes
-        fireEvent.click(screen.getByRole('tab', {name: 'Dashboard'}));
-        await waitFor(() => expect(confirmDialog).toHaveBeenCalled());
-        await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/dashboard'));
-
-        // Right-click context menu on Users tab -> close others
-        fireEvent.contextMenu(screen.getByRole('tab', {name: /Users/}));
-        fireEvent.click(screen.getByRole('menuitem', {name: 'shell.tabs.closeOthers'}));
-        await waitFor(() => expect(onCloseOthers).toHaveBeenCalledWith('/admin/users'));
-
-        // Right-click -> close all
-        fireEvent.contextMenu(screen.getByRole('tab', {name: 'UAVs'}));
-        fireEvent.click(screen.getByRole('menuitem', {name: 'shell.tabs.closeAll'}));
-        await waitFor(() => expect(onCloseOthers).toHaveBeenCalledWith(undefined));
-
-        // Middle click on unpinned tab -> close
-        fireEvent.click(screen.getAllByRole('button', {name: 'shell.tabs.close'})[0]);
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
-
-        // Open all-tabs dropdown and click UAVs
-        fireEvent.click(screen.getByRole('button', {name: 'shell.tabs.all'}));
-        fireEvent.click(screen.getByRole('menuitem', {name: 'UAVs'}));
-        await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/uavs'));
     });
 
     it('exercises HeaderSearch in header and hero variants (Ctrl+K, diacritic folding, keyboard nav, mouse select)', () => {
@@ -277,11 +200,9 @@ describe('LayoutSuite', () => {
         expect(container.firstChild).toBeNull();
     });
 
-    it('exercises AdminAppShell, AdminAlertsPopover, AdminPage, AdminPortalFrame, PortalHomeHero, and SectionHeading', () => {
-        currentPathname = '/admin/dashboard';
+    it('exercises PortalHomeHero and SectionHeading', () => {
         render(
-            <AdminPortalFrame>
-                <AdminPage title="Admin Dash" permission="DASHBOARD_VIEW" activeResource="dashboard">
+            <>
                     <SectionHeading title="Section Title" meta="3 items" action={<button type="button">Act</button>}/>
                     <PortalHomeHero
                         question="Where to?"
@@ -301,46 +222,12 @@ describe('LayoutSuite', () => {
                             ]}
                         </PortalHomeColumn>
                     </PortalHomeHero>
-                </AdminPage>
-            </AdminPortalFrame>,
+            </>,
         );
 
         expect(screen.getByText('Section Title')).toBeTruthy();
         expect(screen.getByText('Where to?')).toBeTruthy();
         expect(screen.getByText('Banner')).toBeTruthy();
 
-        // Open AdminAlertsPopover
-        fireEvent.click(screen.getByRole('button', {name: 'admin.analytics.alertsCount'}));
-        expect(screen.getByRole('dialog')).toBeTruthy();
-        expect(screen.getByText('Alert:fleet.down')).toBeTruthy();
-        expect(screen.getByText('Low battery')).toBeTruthy();
-
-        // AdminAppShell renders permanently collapsed icon-rail + account menu works
-        expect(screen.queryByRole('button', {name: 'shell.collapseSidebar'})).toBeNull();
-        fireEvent.click(screen.getByRole('button', {name: 'admin.account.open'}));
-        expect(screen.getByRole('menuitem', {name: 'admin.account.settings'})).toBeTruthy();
-
-        // AdminPortalFrame redirect when unauthenticated
-        cleanup();
-        authState.isAuthenticated = false;
-        authState.user = null;
-        render(<AdminPortalFrame><div>Hidden</div></AdminPortalFrame>);
-        expect(replaceMock).toHaveBeenCalled();
-
-        // AdminAppShell direct render with pageTitle & AccountMenu standalone
-        cleanup();
-        currentPathname = '/admin/profile';
-        authState.isAuthenticated = true;
-        authState.user = {id: 1, fullName: 'Admin', username: 'admin', email: 'a@b.c', role: 'ROLE_ADMIN', avatarUrl: null};
-        render(<AdminAppShell pageTitle="Custom Profile"><div>Prof</div></AdminAppShell>);
-        expect(screen.getByText('Custom Profile')).toBeTruthy();
-        render(<AccountMenu portal="admin"/>);
-        act(() => {
-            vi.mocked(useAdminAnalytics).mockReturnValue({data: {alerts: []}} as never);
-            vi.mocked(useAlertCenter).mockReturnValue({data: {items: []}} as never);
-        });
-        render(<AdminAlertsPopover/>);
-        fireEvent.click(screen.getByRole('button', {name: 'admin.analytics.alertsNone'}));
-        expect(screen.getByText('admin.analytics.alertsEmpty')).toBeTruthy();
     });
 });

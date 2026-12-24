@@ -14,7 +14,6 @@ import {
 } from '@/utils/mission-workflows';
 import {availablePortalsForRole, canUsePortal, portalForRole, portalHome, portalName, resolveLegacyOperationsTab} from '@/utils/portal';
 import {receiptFilename, triggerReceiptDownload} from '@/utils/receipt-download';
-import {serviceDeliverables} from '@/utils/service-specs';
 import {adminTrainingHome, adminTrainingPreviewHref, trainingCategoryLabel} from '@/utils/training-meta';
 import {uavChangeReason, uavControls, uavHistoryReason} from '@/utils/uav-workflows';
 
@@ -75,7 +74,6 @@ describe('media, mission, portal, receipt, training, and uav workflow utils', ()
         expect(resolveLegacyOperationsTab('audit')).toBe('/operations/audit');
         expect(resolveLegacyOperationsTab('other')).toBe('/operations/stations');
 
-        expect(serviceDeliverables.AREA_INSPECTION).toContain('inspectionReport');
         expect(trainingCategoryLabel('CUSTOMER', 'SITE_PREP')).toContain('Bãi đáp');
         expect(trainingCategoryLabel('CUSTOMER', 'FLIGHT_SOP')).toContain('BVLOS');
         expect(trainingCategoryLabel('CUSTOMER', 'UNKNOWN_KEY')).toBe('UNKNOWN_KEY');

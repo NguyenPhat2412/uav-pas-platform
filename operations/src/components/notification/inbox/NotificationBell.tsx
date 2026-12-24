@@ -48,7 +48,7 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
     }, []);
 
     return (
-        <div className="relative inline-flex" ref={dropdownRef}>
+        <div className="relative" ref={dropdownRef}>
             <Button
                 type="button"
                 variant="ghost"
@@ -62,12 +62,12 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
                 title={t('opsMissions.notifications.center')}
             >
                 <Bell size={18}/>
+                {unreadCount > 0 && (
+                    <span className={`absolute -top-1 -right-1 flex h-[1.125rem] min-w-[1.125rem] animate-pulse items-center justify-center rounded-panel bg-primary px-1 text-[0.625rem] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
+                        {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                )}
             </Button>
-            {unreadCount > 0 && (
-                <span className={`pointer-events-none absolute -right-1 -top-1 flex h-5 min-w-5 animate-pulse items-center justify-center rounded-panel bg-primary px-1.5 text-[0.625rem] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-            )}
 
             {isOpen && (
                 <Card
@@ -92,7 +92,7 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
                                 disabled={busy || loading}
                                 aria-label={t('opsMissions.notifications.bell.readAll')}
                                 title={t('opsMissions.notifications.bell.readAll')}
-                                className="h-7 w-7 p-0"
+                                className="h-8 w-8 p-0"
                             >
                                 <CheckCheck size={15} aria-hidden="true"/>
                             </Button>

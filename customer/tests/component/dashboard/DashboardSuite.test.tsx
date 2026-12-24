@@ -176,7 +176,6 @@ import {TrendChart} from '@/components/dashboard/AdminTrendChart';
 import {MissionMap} from '@/components/dashboard/MissionMap';
 import {CustomerAnalytics, CustomerOperationalInsights, CustomerUpcomingStrip} from '@/components/dashboard/CustomerAnalytics';
 import CustomerDashboardPage from '@/components/dashboard/CustomerDashboardPanel';
-import {CustomerHome} from '@/components/dashboard/CustomerHome';
 import CustomerShopeeHome from '@/components/dashboard/CustomerShopeeHome';
 
 beforeEach(() => {
@@ -273,14 +272,13 @@ describe('MissionMap & Customer dashboard views', () => {
         expect(mocks.mapObj.remove).toHaveBeenCalled();
     });
 
-    it('renders CustomerAnalytics, CustomerOperationalInsights, CustomerUpcomingStrip, CustomerDashboardPanel, CustomerHome, and CustomerShopeeHome', () => {
+    it('renders CustomerAnalytics, CustomerOperationalInsights, CustomerUpcomingStrip, CustomerDashboardPanel, and CustomerShopeeHome', () => {
         render(
             <div>
                 <CustomerOperationalInsights data={mocks.analytics.data as never} isPending={false} />
                 <CustomerUpcomingStrip data={mocks.analytics.data as never} isPending={false} />
                 <CustomerAnalytics />
                 <CustomerDashboardPage />
-                <CustomerHome />
                 <CustomerShopeeHome />
             </div>
         );

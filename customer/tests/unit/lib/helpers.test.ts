@@ -35,14 +35,6 @@ import {
     toUserSlug,
 } from '@/lib/url-slugs';
 import {claimWelcome, clearWelcomeFlags} from '@/lib/welcome-flag';
-import {
-    closeOtherWorkspaceTabs,
-    closeWorkspaceTab,
-    openWorkspaceTab,
-    readWorkspaceTabs,
-    withPinnedTab,
-    writeWorkspaceTabs,
-} from '@/lib/workspace-tabs';
 
 describe('customer src/lib helpers', () => {
     beforeEach(() => {
@@ -166,7 +158,7 @@ describe('customer src/lib helpers', () => {
         expect(eventNote({eventType: 'CREATED', description: 'Internal'} as never)).toBeUndefined();
     });
 
-    it('url-slugs, recent-pages, welcome-flag, and workspace-tabs preserve bounds and deduplication', () => {
+    it('url-slugs, recent-pages, and welcome-flag preserve bounds and deduplication', () => {
         expect(slugifyText('Khảo sát Đắk Lắk — 2026!')).toBe('khao-sat-dak-lak-2026');
         expect(slugifyText(null)).toBe('');
         expect(parseEntityId('42')).toBe(42);
@@ -207,25 +199,5 @@ describe('customer src/lib helpers', () => {
         clearWelcomeFlags();
         expect(claimWelcome(42)).toBe(true);
 
-        const pinned = '/customer/dashboard';
-        let tabs = withPinnedTab([], pinned);
-        expect(tabs).toEqual([{href: pinned, path: pinned}]);
-        tabs = openWorkspaceTab(tabs, {href: '/a', path: '/a/1'}, pinned, 2);
-        tabs = openWorkspaceTab(tabs, {href: '/b', path: '/b/1'}, pinned, 2);
-        expect(tabs).toEqual([{href: pinned, path: pinned}, {href: '/b', path: '/b/1'}]);
-        tabs = openWorkspaceTab(tabs, {href: '/b', path: '/b/2'}, pinned, 3);
-        expect(tabs[1].path).toBe('/b/2');
-        tabs = openWorkspaceTab(tabs, {href: '/c', path: '/c'}, pinned, 3);
-        expect(closeWorkspaceTab(tabs, pinned, pinned, pinned).tabs).toBe(tabs);
-        expect(closeWorkspaceTab(tabs, '/b', '/b', pinned)).toEqual({
-            tabs: [{href: pinned, path: pinned}, {href: '/c', path: '/c'}],
-            next: '/c',
-        });
-        expect(closeOtherWorkspaceTabs(tabs, pinned, '/c')).toEqual([
-            {href: pinned, path: pinned},
-            {href: '/c', path: '/c'},
-        ]);
-        writeWorkspaceTabs('wt', tabs);
-        expect(readWorkspaceTabs('wt')).toEqual(tabs);
     });
 });

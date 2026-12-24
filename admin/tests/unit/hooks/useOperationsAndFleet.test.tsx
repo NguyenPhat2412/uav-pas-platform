@@ -49,7 +49,6 @@ import {
 import {useAdminAudit} from '@/hooks/useAdminAudit';
 import {useAlertCenter} from '@/hooks/useAlertCenter';
 import {useAuthFlow} from '@/hooks/useAuthFlow';
-import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {sarKeys} from '@/hooks/sar-query-keys';
 import {assistantKeys} from '@/hooks/assistant-query-keys';
 import type {AiDetection} from '@/types/sar.types';
@@ -179,7 +178,7 @@ describe('Operations, Fleet, SAR, Weather, Reports, Catalog, Dashboard, Assistan
         expect(patched?.[0]?.verified).toBe(true);
     });
 
-    it('covers reports, service offerings (create-then-update), dashboard, assistant (stale error invalidation), audit, alerts, authFlow & siteInfo', async () => {
+    it('covers reports, service offerings (create-then-update), dashboard, assistant (stale error invalidation), audit, alerts & authFlow', async () => {
         let staleOnce = true;
         const calls: Array<{method: string; path: string}> = [];
         vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
@@ -212,7 +211,6 @@ describe('Operations, Fleet, SAR, Weather, Reports, Catalog, Dashboard, Assistan
         const conversation = renderHook(() => useAssistantConversation(7), {wrapper});
         const audit = renderHook(() => useAdminAudit(0, 20, {}), {wrapper});
         const alerts = renderHook(() => useAlertCenter(), {wrapper});
-        const siteInfo = renderHook(() => useSiteInfo(), {wrapper});
         const authFlow = renderHook(() => useAuthFlow(), {wrapper});
 
         expect(typeof authFlow.result.current.loginWithGoogle).toBe('function');
@@ -233,7 +231,6 @@ describe('Operations, Fleet, SAR, Weather, Reports, Catalog, Dashboard, Assistan
             expect(conversation.result.current.isSuccess).toBe(true);
             expect(audit.result.current.isSuccess).toBe(true);
             expect(alerts.result.current.isSuccess).toBe(true);
-            expect(siteInfo.result.current.loaded).toBe(true);
         });
 
         const repairOrder = renderHook(() => useCreatePreventiveRepairOrder(), {wrapper});

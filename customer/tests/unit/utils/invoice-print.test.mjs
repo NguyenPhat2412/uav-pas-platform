@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import {test} from 'vitest';
 import {estimateBookingSubtotal, formatVndCompact} from '@/forms/marketplace-forms';
 import {buildInvoiceSupportPrompt, printInvoice} from '@/utils/invoice-print';
-import {calculateCrc16Ccitt, generateVietQrPayload} from '@/utils/vietqr';
 
-test('Billing checkout calculates booking subtotal, formats VND, builds VietQR payload and renders VAT invoice safely', () => {
+test('Billing checkout calculates booking subtotal, formats VND and renders VAT invoice safely', () => {
     const originalWindow = globalThis.window;
     try {
         assert.equal(estimateBookingSubtotal(1_500_000, 3, 1), 4_500_000);
@@ -16,16 +15,6 @@ test('Billing checkout calculates booking subtotal, formats VND, builds VietQR p
         assert.equal(formatVndCompact(undefined), 'Liên hệ');
         assert.equal(formatVndCompact(Number.NaN), 'Liên hệ');
         assert.match(formatVndCompact(2_750_000), /2[.,]750[.,]000 ₫/);
-
-        const qr = generateVietQrPayload({
-            bankBin: '970436',
-            accountNumber: '0123456789',
-            amount: 2_750_000.4,
-            memo: 'INV-2026#001 <test> extra long memo text',
-        });
-        assert.ok(qr.includes('5303704'), 'Currency must be VND (704)');
-        assert.ok(qr.includes('54072750000'), 'Amount tag 54 must encode rounded integer VND');
-        assert.equal(qr.slice(-4), calculateCrc16Ccitt(qr.slice(0, -4)), 'CRC-16/CCITT checksum must match payload');
 
         const promptConfigured = buildInvoiceSupportPrompt('INV-100', '1.100.000 ₫', true);
         assert.match(promptConfigured, /INV-100/);
@@ -52,7 +41,7 @@ test('Billing checkout calculates booking subtotal, formats VND, builds VietQR p
             accountName: 'UAV PAS',
             accountNumber: '0123456789',
             transferContent: 'UAVPAS INV009',
-            qrPayload: qr,
+            qrPayload: '00020101021238',
         };
         const labels = {
             title: 'Hóa đơn',

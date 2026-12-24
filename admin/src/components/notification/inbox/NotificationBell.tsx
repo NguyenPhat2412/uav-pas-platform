@@ -2,9 +2,11 @@
 
 import React, {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {AlertCircle, Bell, CheckCheck, CheckCircle2, ChevronRight, Info, ShieldAlert} from 'lucide-react';
 import {Alert, Badge, Button, Card, Spinner} from '@/components/ui';
-import {useNotifications} from '@/hooks/useNotifications';
+import {resolveNotificationClickHref} from '@/forms/notification-policy-form';
+import {type NotificationItem, useNotifications} from '@/hooks/useNotifications';
 import {useI18n} from '@/providers/I18nContext';
 
 /** Top-bar notifications popover; viewAllHref points at the portal's own notifications page. */
@@ -23,6 +25,17 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
         markOneRead: markAsRead,
     } = useNotifications();
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const router = useRouter();
+    const area = viewAllHref.startsWith('/customer') ? 'customer' : viewAllHref.startsWith('/admin') ? 'admin' : 'operations';
+
+    const openItem = (item: NotificationItem) => {
+        if (!busy && !item.isRead) markAsRead(item.id);
+        const href = resolveNotificationClickHref(area, item);
+        if (href) {
+            setIsOpen(false);
+            router.push(href);
+        }
+    };
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -50,7 +63,7 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
             >
                 <Bell size={18}/>
                 {unreadCount > 0 && (
-                    <span className={`absolute -right-1 -top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pulse items-center justify-center rounded-panel bg-primary px-1 text-[0.625rem] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
+                    <span className={`absolute -top-1 -right-1 flex h-[1.125rem] min-w-[1.125rem] animate-pulse items-center justify-center rounded-panel bg-primary px-1 text-[0.625rem] leading-none font-bold whitespace-nowrap text-primary-foreground ring-2 ${isDark ? 'ring-[var(--uav-sidebar-bg)]' : 'ring-white'}`}>
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
@@ -79,9 +92,9 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
                                 disabled={busy || loading}
                                 aria-label={t('opsMissions.notifications.bell.readAll')}
                                 title={t('opsMissions.notifications.bell.readAll')}
-                                className="h-7 w-7 shrink-0 px-0"
+                                className="h-8 w-8 p-0"
                             >
-                                <CheckCheck size={14} aria-hidden="true"/>
+                                <CheckCheck size={15} aria-hidden="true"/>
                             </Button>
                         )}
                     </div>
@@ -114,14 +127,14 @@ export function NotificationBell({viewAllHref = '/operations/notifications', ton
                                     key={item.id}
                                     role="button"
                                     tabIndex={busy ? -1 : 0}
-                                    aria-disabled={busy || item.isRead}
+                                    aria-disabled={busy || (item.isRead && !resolveNotificationClickHref(area, item))}
                                     onKeyDown={event => {
-                                        if ((event.key === 'Enter' || event.key === ' ') && !busy && !item.isRead) {
+                                        if (event.key === 'Enter' || event.key === ' ') {
                                             event.preventDefault();
-                                            markAsRead(item.id);
+                                            openItem(item);
                                         }
                                     }}
-                                    onClick={() => !busy && !item.isRead && markAsRead(item.id)}
+                                    onClick={() => openItem(item)}
                                     className={`flex cursor-pointer gap-3 p-3.5 transition hover:bg-slate-50 ${!item.isRead ? 'bg-uav-red-light/40' : ''}`}
                                 >
                                     <div className="mt-0.5 shrink-0">
