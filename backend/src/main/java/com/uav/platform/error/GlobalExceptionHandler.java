@@ -20,6 +20,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -269,12 +270,31 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(
             Exception ex, HttpServletRequest request) {
+        if (isClientAbort(ex)) {
+            // Nothing can be written back on a closed connection, so there is no body to return.
+            log.debug("Client closed the connection mid-response: {}", ex.getMessage());
+            return null;
+        }
         log.error("Unhandled exception: ", ex);
         return respond(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_SERVER_ERROR",
                 CoreConstants.INTERNAL_SERVER_ERROR,
                 request);
+    }
+
+    /**
+     * The client went away (tab closed, request cancelled) while the response was being written. Only
+     * the servlet's own write-failure types count, so a reset on an outbound call still returns 500.
+     */
+    static boolean isClientAbort(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause() == t ? null : t.getCause()) {
+            if (t instanceof AsyncRequestNotUsableException
+                    || "ClientAbortException".equals(t.getClass().getSimpleName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String resolveCode(String message, String defaultCode) {

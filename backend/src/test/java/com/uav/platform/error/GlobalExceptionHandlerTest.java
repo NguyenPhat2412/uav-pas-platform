@@ -11,12 +11,17 @@ import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+
+import java.io.IOException;
 
 class GlobalExceptionHandlerTest {
 
@@ -52,6 +57,22 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(500, response.getBody().status());
+    }
+
+    @Test
+    void handleGenericException_ClientAbortReturnsNoBodyButOutboundResetsStay500() {
+        Exception brokenPipe =
+                new HttpMessageNotWritableException(
+                        "Could not write JSON",
+                        new AsyncRequestNotUsableException(
+                                "ServletOutputStream failed to write: java.io.IOException: Broken pipe"));
+        assertNull(exceptionHandler.handleGenericException(brokenPipe, request));
+
+        Exception upstreamReset =
+                new ResourceAccessException("I/O error", new IOException("Connection reset"));
+        assertEquals(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                exceptionHandler.handleGenericException(upstreamReset, request).getStatusCode());
     }
 
     @Test
