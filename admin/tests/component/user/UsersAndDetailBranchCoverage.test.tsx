@@ -185,6 +185,25 @@ describe('Users, UserAvatar, UserDetail, UserAccountActions, UserActivitySection
         rerender(<UserAvatar user={uSelf}/>);
     });
 
+    it('offers per-account permission overrides only to permission managers and loads them on first open', () => {
+        state.userQuery.data = makeUser({id: 5, username: 'op5', role: 'ROLE_OPERATOR', locked: false});
+        const {rerender} = render(<UserDetail id={5}/>);
+        const section = screen.getByRole('heading', {name: 'admin.access.col.override'}).closest('details')!;
+        expect(screen.queryByTestId('perm-editor')).toBeNull();
+
+        section.open = true;
+        fireEvent(section, new Event('toggle'));
+        expect(screen.getByTestId('perm-editor')).toBeTruthy();
+        // Folding it again must not drop an unsaved draft.
+        section.open = false;
+        fireEvent(section, new Event('toggle'));
+        expect(screen.getByTestId('perm-editor')).toBeTruthy();
+
+        state.perms.delete('USER_PERMISSION_MANAGE');
+        rerender(<UserDetail id={5}/>);
+        expect(screen.queryByRole('heading', {name: 'admin.access.col.override'})).toBeNull();
+    });
+
     it('covers UserDetail (invalid id, locked/active, PasswordReset confirm/error/success), UserAccountActions (role/lock/unlock), and UserActivitySection (account/actor/empty)', async () => {
         // 1. Invalid ID
         const {rerender} = render(<UserDetail id={0}/>);

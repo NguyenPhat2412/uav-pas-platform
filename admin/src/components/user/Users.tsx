@@ -29,6 +29,7 @@ import {
 } from '@/components/ui';
 import {Metadata} from '@/components/data/Drawer';
 import {Pagination} from '@/components/data/Pagination';
+import {PermissionEditor} from '@/components/access/PermissionEditor';
 import {cn} from '@/lib/utils';
 import {toUserSlug} from '@/lib/url-slugs';
 import {useI18n} from '@/providers/I18nContext';
@@ -251,10 +252,30 @@ export function UserDetail({id}: { id: number }) {
                             {can('USER_UPDATE') && <PasswordReset user={query.data}/>}
                         </div>
                     )}
+                    {can('USER_PERMISSION_MANAGE') && <UserPermissionOverrides key={query.data.id} user={query.data}/>}
                     {can('AUDIT_VIEW') && <UserActivitySection user={query.data}/>}
                 </div>
             )}
         </QueryState>
+    );
+}
+
+/** Per-account allow/deny overrides. Folded, and loaded on first open, because the permission list is long. */
+function UserPermissionOverrides({user}: { user: User }) {
+    const {t} = useI18n();
+    const [opened, setOpened] = useState(false);
+    return (
+        <Card className="border-border">
+            <CardContent>
+                <details onToggle={e => e.currentTarget.open && setOpened(true)}>
+                    <summary className="cursor-pointer">
+                        <h2 className="inline font-semibold text-foreground">{t('admin.access.col.override')}</h2>
+                        <span className="mt-1 block text-xs text-slate-500">{t('admin.access.tabs.accountsHint')}</span>
+                    </summary>
+                    {opened && <div className="mt-4 min-w-0"><PermissionEditor target={user}/></div>}
+                </details>
+            </CardContent>
+        </Card>
     );
 }
 
