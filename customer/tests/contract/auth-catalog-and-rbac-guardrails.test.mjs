@@ -32,7 +32,7 @@ test('P0-2 & P1: review count reconciliation, staff auth gate, logo alt, ESLint 
     const modal = read('src/components/auth/modal/AuthModalPopup.tsx');
     assert.match(modal, /bookingContext/);
     assert.match(modal, /staffGate/);
-    assert.match(modal, /auth_completed_booking_start/);
+    assert.match(read('src/components/auth/modal/auth-modal-extras.tsx'), /auth_completed_booking_start/);
 
     const chrome = read('src/components/auth/modal/AuthModalChrome.tsx');
     assert.match(chrome, /UAV PAS · CỔNG NỘI BỘ/);

@@ -184,7 +184,8 @@ describe('Auth Components Suite', () => {
             return json({});
         }));
 
-        routerMocks.searchParams = new URLSearchParams('auth=register&next=/admin/dashboard');
+        // /admin is password-only (always opens on login), so the register flow is exercised via /operations.
+        routerMocks.searchParams = new URLSearchParams('auth=register&next=/operations/overview');
         renderQ(<AuthModalPopup />);
         expect(screen.getByRole('dialog')).toBeTruthy();
 

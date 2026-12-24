@@ -11,6 +11,7 @@ import {availablePortalsForRole, canUsePortal, type Portal, portalForRole, porta
 import {navigatePortalPath, safeNextPath} from '@/utils/auth-entry';
 import {AuthLoginStep} from '@/components/auth/steps/AuthLoginStep';
 import {
+    type AuthBookingContext,
     AuthModalTopBar,
     INITIAL_REGISTER_DRAFT,
     type RegisterDraftState,
@@ -20,16 +21,21 @@ import {AuthPortalSelectStep} from '@/components/auth/steps/AuthPortalSelectStep
 import {AuthRegisterStep} from '@/components/auth/steps/AuthRegisterStep';
 import {AuthVerificationStep} from '@/components/auth/steps/AuthVerificationStep';
 import {useAuthModalSync} from '@/components/auth/modal/useAuthModalSync';
+import {AuthModalExtraBanner, onAuthModalCompleted} from '@/components/auth/modal/auth-modal-extras';
 
-export type {AuthModalView};
+export type {AuthBookingContext, AuthModalView};
 
-const OPEN_AUTH_MODAL_EVENT = 'uav:open-auth-modal';
+export const OPEN_AUTH_MODAL_EVENT = 'uav:open-auth-modal';
 
-export function openAuthModal(view: 'login' | 'register' | 'forgot-password' = 'login', next?: string) {
+export function openAuthModal(
+    view: 'login' | 'register' | 'forgot-password' = 'login',
+    next?: string,
+    bookingContext?: AuthBookingContext,
+) {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(
-        new CustomEvent<{ view: AuthModalView; next?: string }>(OPEN_AUTH_MODAL_EVENT, {
-            detail: {view, next},
+        new CustomEvent<{view: AuthModalView; next?: string; bookingContext?: AuthBookingContext}>(OPEN_AUTH_MODAL_EVENT, {
+            detail: {view, next, bookingContext},
         }),
     );
 }
@@ -53,6 +59,11 @@ function resolvePostLoginPath(role: string | undefined, next: string | null): st
 function isStaffPortalPath(next: string | null | undefined): boolean {
     const safe = safeNextPath(next);
     return Boolean(safe && (safe.startsWith('/admin') || safe.startsWith('/operations')));
+}
+
+// Staff gate (login only, internal title) for /admin. Admins sign in with Google only (no password set); never hide it here.
+function isAdminPortalPath(next: string | null | undefined): boolean {
+    return Boolean(safeNextPath(next)?.startsWith('/admin'));
 }
 
 export function AuthModalPopup() {
@@ -82,6 +93,8 @@ export function AuthModalPopup() {
         setView,
         nextPath,
         setNextPath,
+        bookingContext,
+        setBookingContext,
         passwordLoginOpen,
         setPasswordLoginOpen,
         challenge,
@@ -94,6 +107,7 @@ export function AuthModalPopup() {
     } = useAuthModalSync({
         eventName: OPEN_AUTH_MODAL_EVENT,
         isStaffPortalPath,
+        isPasswordOnlyPath: isAdminPortalPath,
         onClearFeedback: clearFeedback,
     });
 
@@ -102,6 +116,7 @@ export function AuthModalPopup() {
     const finishAuthentication = (response: AuthResponse, welcomeMessage: string) => {
         completeAuth(response);
         toast.success(welcomeMessage, 'Xác thực thành công');
+        onAuthModalCompleted(bookingContext, nextPath);
         const portals = availablePortalsForRole(response.user?.role);
         if (!nextPath && portals.length > 1) {
             setAuthenticatedPortals(portals);
@@ -111,6 +126,7 @@ export function AuthModalPopup() {
         setIsOpen(false);
         const dest = resolvePostLoginPath(response.user?.role, nextPath);
         setNextPath(null);
+        setBookingContext(null);
         navigatePortalPath(dest, (href) => router.push(href));
     };
 
@@ -171,6 +187,8 @@ export function AuthModalPopup() {
         setView(target);
     };
 
+    const staffGate = isAdminPortalPath(nextPath);
+
     return (
         <div
             ref={dialogRef}
@@ -184,9 +202,11 @@ export function AuthModalPopup() {
             }}
         >
             <div className="relative w-full max-w-[27.5rem] overflow-hidden rounded-overlay border border-slate-200 bg-white text-slate-900 shadow-2xl">
-                <AuthModalTopBar view={view} onSwitchMode={switchView} onClose={closeModal}/>
+                <AuthModalTopBar view={view} staffGate={staffGate} onSwitchMode={switchView} onClose={closeModal}/>
 
                 <div className="p-6">
+                    <AuthModalExtraBanner view={view} bookingContext={bookingContext}/>
+
                     {error && (
                         <Alert
                             variant="error"
@@ -201,6 +221,7 @@ export function AuthModalPopup() {
                             usernameOrEmail={usernameOrEmail}
                             password={loginPassword}
                             passwordLoginOpen={passwordLoginOpen}
+                            staffGate={staffGate}
                             submitting={submitting}
                             invalid={invalid}
                             onUsernameOrEmailChange={setUsernameOrEmail}

@@ -68,14 +68,13 @@ export function AuthLoginStep({
                 )}
             </div>
 
-            {!staffGate && (
-                <AuthGoogleEntry
-                    text="signin_with"
-                    disabled={submitting}
-                    runAuthAction={runAuthAction}
-                    onSignInResult={onSignInResult}
-                />
-            )}
+            {/* Shown on the staff gate too: admin accounts have no password and sign in with Google only. */}
+            <AuthGoogleEntry
+                text="signin_with"
+                disabled={submitting}
+                runAuthAction={runAuthAction}
+                onSignInResult={onSignInResult}
+            />
 
             {!passwordLoginOpen ? (
                 <Button

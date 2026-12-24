@@ -242,10 +242,34 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/auth/modal/AuthModalChrome.tsx",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
+    ]
+  },
+  {
+    "path": "components/auth/modal/AuthModalPopup.tsx",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
+    ]
+  },
+  {
     "path": "components/auth/modal/PortalAuthEntry.tsx",
     "source": "operations",
     "targets": [
       "admin"
+    ]
+  },
+  {
+    "path": "components/auth/modal/useAuthModalSync.ts",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
     ]
   },
   {
@@ -273,6 +297,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/auth/steps/AuthLoginStep.tsx",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
+    ]
+  },
+  {
     "path": "components/auth/steps/AuthPasswordRecoveryStep.tsx",
     "source": "customer",
     "targets": [
@@ -286,6 +318,14 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "components/auth/steps/AuthRegisterStep.tsx",
+    "source": "customer",
+    "targets": [
+      "admin",
+      "operations"
     ]
   },
   {
@@ -1299,6 +1339,14 @@ export const SHARED_MODULES = [
     "targets": [
       "operations",
       "admin"
+    ]
+  },
+  {
+    "path": "providers/AuthContext.tsx",
+    "source": "admin",
+    "targets": [
+      "customer",
+      "operations"
     ]
   },
   {

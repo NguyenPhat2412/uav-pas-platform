@@ -369,6 +369,7 @@ describe('Auth steps & modal chrome', () => {
             useAuthModalSync({
                 eventName: 'uav:open-auth',
                 isStaffPortalPath: p => Boolean(p?.startsWith('/admin')),
+                isPasswordOnlyPath: p => Boolean(p?.startsWith('/admin')),
                 onClearFeedback: onClear,
             })
         );

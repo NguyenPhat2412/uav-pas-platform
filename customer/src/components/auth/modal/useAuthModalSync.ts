@@ -12,12 +12,15 @@ import {
 interface UseAuthModalSyncOptions {
     eventName: string;
     isStaffPortalPath: (next: string | null | undefined) => boolean;
+    /** Paths that only take a password sign-in: the dialog always opens on the login view. */
+    isPasswordOnlyPath: (next: string | null | undefined) => boolean;
     onClearFeedback: () => void;
 }
 
 export function useAuthModalSync({
     eventName,
     isStaffPortalPath,
+    isPasswordOnlyPath,
     onClearFeedback,
 }: UseAuthModalSyncOptions) {
     const router = useRouter();
@@ -50,10 +53,9 @@ export function useAuthModalSync({
         }
         if (authQuery === 'login' || authQuery === 'register' || authQuery === 'forgot') {
             onClearFeedback();
-            const isStaff = isStaffPortalPath(nextQuery);
-            setPasswordLoginOpen(isStaff);
+            setPasswordLoginOpen(isStaffPortalPath(nextQuery));
             setBookingContext(null);
-            setView(authQuery === 'forgot' ? 'forgot-password' : isStaff ? 'login' : authQuery);
+            setView(authQuery === 'forgot' ? 'forgot-password' : isPasswordOnlyPath(nextQuery) ? 'login' : authQuery);
             setIsOpen(true);
         }
     }
@@ -64,16 +66,15 @@ export function useAuthModalSync({
                 event as CustomEvent<{view: AuthModalView; next?: string; bookingContext?: AuthBookingContext}>
             ).detail;
             onClearFeedback();
-            const isStaff = isStaffPortalPath(detail?.next);
-            setView(isStaff ? 'login' : (detail?.view ?? 'login'));
-            setPasswordLoginOpen(isStaff);
+            setView(isPasswordOnlyPath(detail?.next) ? 'login' : (detail?.view ?? 'login'));
+            setPasswordLoginOpen(isStaffPortalPath(detail?.next));
             setNextPath(detail?.next ?? null);
             setBookingContext(detail?.bookingContext ?? null);
             setIsOpen(true);
         };
         window.addEventListener(eventName, handleCustomOpen);
         return () => window.removeEventListener(eventName, handleCustomOpen);
-    }, [eventName, isStaffPortalPath, onClearFeedback]);
+    }, [eventName, isPasswordOnlyPath, isStaffPortalPath, onClearFeedback]);
 
     useEffect(() => {
         if (resendCooldown <= 0) return;

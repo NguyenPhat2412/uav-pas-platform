@@ -1,12 +1,9 @@
 'use client';
 
 import React, {useCallback, useRef, useState} from 'react';
-import {Lock} from 'lucide-react';
 import {Alert} from '@/components/ui';
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
-import {trackAbEvent} from '@/lib/experiments/ab-experiments';
 import {useAuth} from '@/providers/AuthContext';
-import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import {authErrorMessage, authFieldErrors} from '@/forms/auth-form';
 import type {AuthModalView, AuthResponse} from '@/types/auth.types';
@@ -24,6 +21,7 @@ import {AuthPortalSelectStep} from '@/components/auth/steps/AuthPortalSelectStep
 import {AuthRegisterStep} from '@/components/auth/steps/AuthRegisterStep';
 import {AuthVerificationStep} from '@/components/auth/steps/AuthVerificationStep';
 import {useAuthModalSync} from '@/components/auth/modal/useAuthModalSync';
+import {AuthModalExtraBanner, onAuthModalCompleted} from '@/components/auth/modal/auth-modal-extras';
 
 export type {AuthBookingContext, AuthModalView};
 
@@ -63,9 +61,13 @@ function isStaffPortalPath(next: string | null | undefined): boolean {
     return Boolean(safe && (safe.startsWith('/admin') || safe.startsWith('/operations')));
 }
 
+// Staff gate (login only, internal title) for /admin. Admins sign in with Google only (no password set); never hide it here.
+function isAdminPortalPath(next: string | null | undefined): boolean {
+    return Boolean(safeNextPath(next)?.startsWith('/admin'));
+}
+
 export function AuthModalPopup() {
     const {completeAuth} = useAuth();
-    const {t} = useI18n();
     const dialogRef = useRef<HTMLDivElement>(null);
 
     const [submitting, setSubmitting] = useState(false);
@@ -105,6 +107,7 @@ export function AuthModalPopup() {
     } = useAuthModalSync({
         eventName: OPEN_AUTH_MODAL_EVENT,
         isStaffPortalPath,
+        isPasswordOnlyPath: isAdminPortalPath,
         onClearFeedback: clearFeedback,
     });
 
@@ -113,11 +116,7 @@ export function AuthModalPopup() {
     const finishAuthentication = (response: AuthResponse, welcomeMessage: string) => {
         completeAuth(response);
         toast.success(welcomeMessage, 'Xác thực thành công');
-        if (bookingContext) {
-            trackAbEvent('in_place_booking_auth', 'treatment', 'auth_completed_booking_start', {
-                destination: nextPath ?? '',
-            });
-        }
+        onAuthModalCompleted(bookingContext, nextPath);
         const portals = availablePortalsForRole(response.user?.role);
         if (!nextPath && portals.length > 1) {
             setAuthenticatedPortals(portals);
@@ -188,7 +187,7 @@ export function AuthModalPopup() {
         setView(target);
     };
 
-    const staffGate = isStaffPortalPath(nextPath);
+    const staffGate = isAdminPortalPath(nextPath);
 
     return (
         <div
@@ -206,28 +205,7 @@ export function AuthModalPopup() {
                 <AuthModalTopBar view={view} staffGate={staffGate} onSwitchMode={switchView} onClose={closeModal}/>
 
                 <div className="p-6">
-                    {bookingContext && (view === 'login' || view === 'register') && (
-                        <div className="mb-4 rounded-panel border border-slate-200 bg-slate-50 p-3 text-xs tabular-nums">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-primary">
-                                    {t('marketplaceShop.bookingAuthHeading')}
-                                </span>
-                                <span className="font-bold text-slate-900">{bookingContext.totalFormatted}</span>
-                            </div>
-                            <p className="m-0 mt-1 line-clamp-1 font-semibold text-slate-800">
-                                {bookingContext.title} · {bookingContext.unitsSummary}
-                            </p>
-                            <p className="m-0 mt-1 flex items-center gap-1.5 text-[0.6875rem] text-slate-600">
-                                <Lock size={12} className="shrink-0 text-slate-700" aria-hidden="true"/>
-                                <span>
-                                    {t('marketplaceShop.bookingAuthEscrow', {
-                                        total: bookingContext.totalFormatted,
-                                        days: bookingContext.escrowDays,
-                                    })}
-                                </span>
-                            </p>
-                        </div>
-                    )}
+                    <AuthModalExtraBanner view={view} bookingContext={bookingContext}/>
 
                     {error && (
                         <Alert

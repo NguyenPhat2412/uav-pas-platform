@@ -3,17 +3,24 @@
 import {useCallback, useEffect, useState} from 'react';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import type {AuthModalView, TwoFactorMethod} from '@/types/auth.types';
-import {type AuthChallengeState, INITIAL_CHALLENGE} from '@/components/auth/modal/AuthModalChrome';
+import {
+    type AuthBookingContext,
+    type AuthChallengeState,
+    INITIAL_CHALLENGE,
+} from '@/components/auth/modal/AuthModalChrome';
 
 interface UseAuthModalSyncOptions {
     eventName: string;
     isStaffPortalPath: (next: string | null | undefined) => boolean;
+    /** Paths that only take a password sign-in: the dialog always opens on the login view. */
+    isPasswordOnlyPath: (next: string | null | undefined) => boolean;
     onClearFeedback: () => void;
 }
 
 export function useAuthModalSync({
     eventName,
     isStaffPortalPath,
+    isPasswordOnlyPath,
     onClearFeedback,
 }: UseAuthModalSyncOptions) {
     const router = useRouter();
@@ -23,6 +30,7 @@ export function useAuthModalSync({
     const [isOpen, setIsOpen] = useState(false);
     const [view, setView] = useState<AuthModalView>('login');
     const [nextPath, setNextPath] = useState<string | null>(null);
+    const [bookingContext, setBookingContext] = useState<AuthBookingContext | null>(null);
     const [passwordLoginOpen, setPasswordLoginOpen] = useState(() =>
         isStaffPortalPath(searchParams.get('next')),
     );
@@ -46,23 +54,27 @@ export function useAuthModalSync({
         if (authQuery === 'login' || authQuery === 'register' || authQuery === 'forgot') {
             onClearFeedback();
             setPasswordLoginOpen(isStaffPortalPath(nextQuery));
-            setView(authQuery === 'forgot' ? 'forgot-password' : authQuery);
+            setBookingContext(null);
+            setView(authQuery === 'forgot' ? 'forgot-password' : isPasswordOnlyPath(nextQuery) ? 'login' : authQuery);
             setIsOpen(true);
         }
     }
 
     useEffect(() => {
         const handleCustomOpen = (event: Event) => {
-            const detail = (event as CustomEvent<{ view: AuthModalView; next?: string }>).detail;
+            const detail = (
+                event as CustomEvent<{view: AuthModalView; next?: string; bookingContext?: AuthBookingContext}>
+            ).detail;
             onClearFeedback();
-            setView(detail?.view ?? 'login');
+            setView(isPasswordOnlyPath(detail?.next) ? 'login' : (detail?.view ?? 'login'));
             setPasswordLoginOpen(isStaffPortalPath(detail?.next));
-            if (detail?.next) setNextPath(detail.next);
+            setNextPath(detail?.next ?? null);
+            setBookingContext(detail?.bookingContext ?? null);
             setIsOpen(true);
         };
         window.addEventListener(eventName, handleCustomOpen);
         return () => window.removeEventListener(eventName, handleCustomOpen);
-    }, [eventName, isStaffPortalPath, onClearFeedback]);
+    }, [eventName, isPasswordOnlyPath, isStaffPortalPath, onClearFeedback]);
 
     useEffect(() => {
         if (resendCooldown <= 0) return;
@@ -76,6 +88,7 @@ export function useAuthModalSync({
         setIsOpen(false);
         // A later open (e.g. from the header) must not reuse the deep link this one was opened for.
         setNextPath(null);
+        setBookingContext(null);
         onClearFeedback();
         if (searchParams.has('auth') || searchParams.has('next')) {
             const params = new URLSearchParams(searchParams.toString());
@@ -137,6 +150,8 @@ export function useAuthModalSync({
         setView,
         nextPath,
         setNextPath,
+        bookingContext,
+        setBookingContext,
         passwordLoginOpen,
         setPasswordLoginOpen,
         challenge,
