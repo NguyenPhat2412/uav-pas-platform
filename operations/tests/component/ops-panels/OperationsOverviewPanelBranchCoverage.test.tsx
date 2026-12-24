@@ -25,7 +25,9 @@ vi.mock('@/components/layout/AppShell', () => ({
     AppShell: ({children}: {children: React.ReactNode}) => <div data-testid="app-shell">{children}</div>,
 }));
 
+const walletEnabled = vi.fn();
 const state = {
+    profile: {data: undefined as {userId: number} | null | undefined},
     auth: {user: {id: 1} as unknown, isAuthenticated: true, isLoading: false, can: () => true},
     overview: {summary: undefined as {availableUavs?: number} | undefined, missions: undefined as {totalMissions?: number; inProgressMissions?: number; pendingMissions?: number} | undefined, error: false},
     fleet: {data: undefined as {uavs: Array<{status: string}>} | undefined},
@@ -51,7 +53,9 @@ vi.mock('@/providers/AuthContext', () => ({useAuth: () => state.auth}));
 vi.mock('@/hooks/useOperationsOverview', () => ({useOperationsOverview: () => state.overview}));
 vi.mock('@/hooks/useMarketplace', () => ({
     useMyProviderFleet: () => state.fleet,
-    useMyProviderWallet: () => state.wallet,
+    useMyProviderProfile: () => state.profile,
+    // Like the real query: a disabled wallet request yields no data.
+    useMyProviderWallet: (enabled: boolean) => (walletEnabled(enabled), enabled ? state.wallet : {data: undefined}),
     useProviderOrders: () => state.orders,
 }));
 vi.mock('@/hooks/useCollection', () => ({useCollection: () => state.uavs}));
@@ -67,6 +71,7 @@ describe('OperationsOverviewPanel branch coverage', () => {
         state.fleet = {data: undefined};
         state.orders = {data: undefined};
         state.wallet = {data: undefined};
+        state.profile = {data: {userId: 1}};
         state.uavs = {data: undefined};
         state.telemetry = {data: undefined};
     });
@@ -117,5 +122,18 @@ describe('OperationsOverviewPanel branch coverage', () => {
         state.telemetry = {data: []};
         rerender(<HomePage />);
         expect(screen.getByText('opsMarketplace.home.noActiveFlight')).toBeTruthy();
+    });
+
+    it('never requests the wallet for a fleet pilot or a user without a provider profile', () => {
+        for (const profile of [{userId: 99}, null, undefined]) {
+            state.profile = {data: profile};
+            render(<HomePage />);
+            expect(walletEnabled).toHaveBeenLastCalledWith(false);
+            expect(screen.queryByText('opsMarketplace.wallet.title')).toBeNull();
+            cleanup();
+        }
+        state.profile = {data: {userId: 1}};
+        render(<HomePage />);
+        expect(walletEnabled).toHaveBeenLastCalledWith(true);
     });
 });

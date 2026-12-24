@@ -16,6 +16,7 @@ import {useAuth} from '@/providers/AuthContext';
 import {useOperationsOverview} from '@/hooks/useOperationsOverview';
 import {
     useMyProviderFleet,
+    useMyProviderProfile,
     useMyProviderWallet,
     useProviderOrders,
 } from '@/hooks/useMarketplace';
@@ -36,7 +37,9 @@ export default function HomePage() {
 
     const providerFleetQuery = useMyProviderFleet(isAuthenticated);
     const providerOrdersQuery = useProviderOrders(isAuthenticated);
-    const providerWalletQuery = useMyProviderWallet(isAuthenticated);
+    // Fleet pilots can read the fleet's profile, but only its owner may read the wallet (403 otherwise).
+    const providerProfile = useMyProviderProfile(isAuthenticated).data;
+    const providerWalletQuery = useMyProviderWallet(user != null && providerProfile?.userId === user.id);
     const uavsQuery = useCollection('uavs', can('UAV_VIEW'));
     const fleetTelemetry = useFleetTelemetry();
 

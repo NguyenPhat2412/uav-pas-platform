@@ -6,6 +6,7 @@ import {ScrollToTopButton} from '@/components/marketing/ScrollToTopButton';
 import {PublicSupportWidget} from '@/components/support/PublicSupportWidget';
 import {PortalProviders} from '@/providers/PortalProviders';
 import {AuthModalPopup} from '@/components/auth/modal/AuthModalPopup';
+import {SignedInAuthRedirect} from '@/components/auth/modal/SignedInAuthRedirect';
 import {publicUrl as siteUrl} from '@/content/marketing/origins';
 
 export const metadata: Metadata = {
@@ -54,6 +55,7 @@ export default function PublicLayout({children}: { children: React.ReactNode }) 
                 <PublicSupportWidget/>
                 <Suspense fallback={null}>
                     <AuthModalPopup/>
+                    <SignedInAuthRedirect/>
                 </Suspense>
             </PortalProviders>
             <script

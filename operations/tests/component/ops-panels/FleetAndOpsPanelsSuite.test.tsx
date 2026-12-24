@@ -81,6 +81,7 @@ vi.mock('@/hooks/useInventory', () => ({
 vi.mock('@/hooks/useOperationsOverview', () => ({useOperationsOverview: vi.fn()}));
 vi.mock('@/hooks/useMarketplace', () => ({
     useMyProviderFleet: vi.fn(),
+    useMyProviderProfile: () => ({data: {userId: 1}}),
     useMyProviderWallet: vi.fn(),
     useProviderOrders: vi.fn(),
 }));

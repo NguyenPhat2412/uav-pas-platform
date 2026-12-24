@@ -4,12 +4,15 @@ import Link from 'next/link';
 import {ArrowUpRight, Lock, Wallet} from 'lucide-react';
 import {useQueryClientAvailable} from '@/hooks/useQueryClientAvailable';
 import {useMyProviderProfile, useMyProviderWallet} from '@/hooks/useMarketplace';
+import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 
 function WalletBalanceContent() {
     const {formatCurrency} = useI18n();
-    const profileQuery = useMyProviderProfile();
-    const walletQuery = useMyProviderWallet(Boolean(profileQuery.data));
+    const {user} = useAuth();
+    const profile = useMyProviderProfile().data;
+    // Fleet pilots can read the fleet's profile, but only its owner may read the wallet (403 otherwise).
+    const walletQuery = useMyProviderWallet(user != null && profile?.userId === user.id);
     const wallet = walletQuery.data;
 
     if (!wallet) return null;
