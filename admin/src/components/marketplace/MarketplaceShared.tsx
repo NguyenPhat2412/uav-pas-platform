@@ -4,6 +4,7 @@ import type {ReactNode} from 'react';
 import {ChevronLeft, ChevronRight, Inbox, RefreshCw, RotateCcw} from 'lucide-react';
 import {Alert, Button} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
+import {readableErrorText} from '@/lib/api';
 
 export function MarketplaceCardListSkeleton({rows = 3}: { rows?: number }) {
     const {t} = useI18n();
@@ -36,7 +37,7 @@ export function MarketplaceErrorPanel({
     onRetry: () => void;
 }) {
     const {t} = useI18n();
-    const detail = error instanceof Error && error.message ? error.message : message;
+    const detail = error instanceof Error && error.message ? readableErrorText(error.message) : message;
     return (
         <div className="space-y-3 p-5" role="alert">
             <Alert variant="error" className="text-xs">

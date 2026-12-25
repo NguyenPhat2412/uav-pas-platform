@@ -1,14 +1,16 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg, {Circle, Ellipse, G, Line, Path, Rect} from 'react-native-svg';
-import {RefreshCw, RotateCw, ServerOff, ShieldCheck, WifiOff, Wrench} from 'lucide-react-native';
+import {RefreshCw, RotateCw, ShieldCheck, WifiOff, Wrench} from 'lucide-react-native';
 import {AppBackground} from '@/components/layout/AppBackground';
 import {BrandMark} from '@/components/shared/BrandMark';
+import {CuteUavMascot} from '@/components/shared/CuteUavMascot';
 import {AppText, Badge, Button, Card, CONTENT_WIDTH} from '@/components/ui';
 import {useNetworkStatus, type OfflineReason} from '@/hooks/useNetworkStatus';
 import {useI18n} from '@/providers/I18nContext';
 import {colors, radius, spacing} from '@/styles/tokens';
+
+const RETRY_SECONDS = 30;
 
 export interface ConnectionLostScreenProps {
     mode?: OfflineReason;
@@ -18,69 +20,9 @@ export interface ConnectionLostScreenProps {
     onSignOut?: () => void;
 }
 
-/** UAV PAS telemetry illustration: Ground Station radar <-> broken signal link <-> hovering Quadcopter. */
-function LostTelemetryGraphic() {
-    return (
-        <View style={styles.graphicWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Svg width={276} height={138} viewBox="0 0 276 138">
-                {/* Ground control radar rings (left) */}
-                <Circle cx={48} cy={88} r={34} fill={colors.primaryLight} fillOpacity={0.55}/>
-                <Circle cx={48} cy={88} r={24} fill="none" stroke={colors.primary} strokeOpacity={0.28} strokeWidth={1.4}/>
-                <Path d="M 34 106 L 48 76 L 62 106 Z" fill={colors.slateDark}/>
-                <Circle cx={48} cy={74} r={5} fill={colors.primary}/>
-
-                {/* Dashed flight link interrupted in the middle */}
-                <Path
-                    d="M 60 72 C 90 54, 108 56, 124 64"
-                    fill="none"
-                    stroke={colors.slate}
-                    strokeWidth={1.5}
-                    strokeDasharray="4 6"
-                    strokeLinecap="round"
-                />
-                <Path
-                    d="M 156 64 C 174 56, 192 54, 214 60"
-                    fill="none"
-                    stroke={colors.border}
-                    strokeWidth={1.5}
-                    strokeDasharray="4 6"
-                    strokeLinecap="round"
-                />
-
-                {/* Disconnected link node */}
-                <Circle
-                    cx={140}
-                    cy={66}
-                    r={16}
-                    fill={colors.surface}
-                    stroke={colors.primary}
-                    strokeWidth={1.5}
-                    strokeDasharray="4 3"
-                />
-                <Line x1={134} y1={60} x2={146} y2={72} stroke={colors.primary} strokeWidth={1.5} strokeLinecap="round"/>
-                <Line x1={146} y1={60} x2={134} y2={72} stroke={colors.primary} strokeWidth={1.5} strokeLinecap="round"/>
-
-                {/* Hovering UAV PAS quadcopter (right) */}
-                <G transform="translate(226, 62) rotate(-4)">
-                    <Line x1={-28} y1={-4} x2={28} y2={-4} stroke={colors.slateDark} strokeWidth={3.2} strokeLinecap="round"/>
-                    <Line x1={-28} y1={-4} x2={-34} y2={-12} stroke={colors.slateDark} strokeWidth={3} strokeLinecap="round"/>
-                    <Line x1={28} y1={-4} x2={34} y2={-12} stroke={colors.slateDark} strokeWidth={3} strokeLinecap="round"/>
-                    <Ellipse cx={-34} cy={-14} rx={14} ry={3} fill={colors.muted}/>
-                    <Ellipse cx={34} cy={-14} rx={14} ry={3} fill={colors.muted}/>
-                    <Rect x={-15} y={-9} width={30} height={19} rx={6} fill={colors.slateDark}/>
-                    <Circle cx={0} cy={0} r={4.2} fill={colors.surface}/>
-                    <Circle cx={0} cy={0} r={2} fill={colors.primary}/>
-                    <Line x1={-9} y1={10} x2={-13} y2={20} stroke={colors.slate} strokeWidth={1.5} strokeLinecap="round"/>
-                    <Line x1={9} y1={10} x2={13} y2={20} stroke={colors.slate} strokeWidth={1.5} strokeLinecap="round"/>
-                </G>
-            </Svg>
-        </View>
-    );
-}
-
 /**
- * Full-screen UAV PAS Connection Lost / Server Unreachable page built with the project's
- * radar survey background, BrandMark, telemetry artwork, and surface tokens.
+ * Full-screen notice for a phone without network, or a server that is being upgraded or not answering
+ * (modes "server" and "maintenance"), which tries again by itself every 30 seconds.
  */
 export function ConnectionLostScreen({
     mode = 'network',
@@ -92,22 +34,27 @@ export function ConnectionLostScreen({
     const {t} = useI18n();
     const insets = useSafeAreaInsets();
 
-    const ModeIcon = mode === 'maintenance' ? Wrench : mode === 'server' ? ServerOff : WifiOff;
-    const badgeLabel = mode === 'maintenance'
-        ? t('errorPage.maintenanceBadge')
-        : mode === 'server'
-            ? t('errorPage.serverBadge')
-            : t('mobile.status.offlineBadge');
-    const title = mode === 'maintenance'
-        ? t('errorPage.maintenanceTitle')
-        : mode === 'server'
-            ? t('mobile.status.offlineTitle')
-            : t('mobile.status.networkLostTitle');
-    const detail = mode === 'maintenance'
-        ? t('errorPage.maintenanceDetail')
-        : mode === 'server'
-            ? t('mobile.status.offlineHint')
-            : t('mobile.status.networkLostDetail');
+    const upgrading = mode !== 'network';
+    const ModeIcon = upgrading ? Wrench : WifiOff;
+    const [secondsLeft, setSecondsLeft] = useState(RETRY_SECONDS);
+    const onRetryRef = useRef(onRetry);
+    useEffect(() => {
+        onRetryRef.current = onRetry;
+    }, [onRetry]);
+
+    // Offline needs no countdown: the phone announces when the network is back.
+    useEffect(() => {
+        if (!upgrading) return;
+        let endsAt = Date.now() + RETRY_SECONDS * 1000;
+        const timer = setInterval(() => {
+            if (Date.now() >= endsAt) {
+                endsAt = Date.now() + RETRY_SECONDS * 1000;
+                onRetryRef.current();
+            }
+            setSecondsLeft(Math.ceil((endsAt - Date.now()) / 1000));
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [upgrading]);
 
     return (
         <View style={styles.root} accessibilityRole="alert" accessibilityLiveRegion="assertive">
@@ -124,22 +71,22 @@ export function ConnectionLostScreen({
                         <View style={styles.badgeWrap}>
                             <Badge
                                 icon={ModeIcon}
-                                label={badgeLabel}
-                                background={colors.dangerLight}
-                                color={colors.danger}
+                                label={t(upgrading ? 'errorPage.maintenanceBadge' : 'mobile.status.offlineBadge')}
+                                background={upgrading ? colors.warningLight : colors.dangerLight}
+                                color={upgrading ? colors.warning : colors.danger}
                             />
                         </View>
                     </View>
 
                     <Card style={styles.heroCard}>
-                        <LostTelemetryGraphic/>
+                        <CuteUavMascot mood={upgrading ? 'upgrading' : 'lost'}/>
 
                         <View style={styles.copyBlock}>
                             <AppText variant="heading" style={styles.center}>
-                                {title}
+                                {t(upgrading ? 'errorPage.maintenanceTitle' : 'mobile.status.networkLostTitle')}
                             </AppText>
                             <AppText variant="small" style={styles.center}>
-                                {detail}
+                                {t(upgrading ? 'errorPage.maintenanceDetail' : 'mobile.status.networkLostDetail')}
                             </AppText>
                         </View>
 
@@ -149,7 +96,9 @@ export function ConnectionLostScreen({
                                     <ModeIcon size={15} color={colors.primary}/>
                                 </View>
                                 <AppText variant="small" style={styles.flex}>
-                                    {t('mobile.status.checkWifi')}
+                                    {upgrading
+                                        ? t('mobile.status.retryIn', {seconds: secondsLeft})
+                                        : t('mobile.status.checkWifi')}
                                 </AppText>
                             </View>
                             <View style={styles.checkRow}>
@@ -232,7 +181,6 @@ const styles = StyleSheet.create({
         padding: spacing.xl,
         gap: spacing.lg,
     },
-    graphicWrap: {alignItems: 'center', paddingVertical: spacing.xs},
     copyBlock: {gap: spacing.xs, alignItems: 'center'},
     center: {textAlign: 'center'},
     checkList: {

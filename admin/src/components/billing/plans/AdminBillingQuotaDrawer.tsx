@@ -11,6 +11,7 @@ import {
 import {planName} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 import type {UserQuota} from '@/types/admin';
+import {readableErrorText} from '@/lib/api';
 
 export interface QuotaPlanOption {
     code: string;
@@ -107,7 +108,7 @@ export function AdminBillingQuotaDrawer({
                             {t('admin.billing.saveFailed', {
                                 message:
                                     error instanceof Error
-                                        ? error.message
+                                        ? readableErrorText(error.message)
                                         : t('admin.billing.unknownError'),
                             })}
                         </Alert>

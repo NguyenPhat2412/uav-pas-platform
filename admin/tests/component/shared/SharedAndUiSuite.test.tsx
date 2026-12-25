@@ -112,29 +112,29 @@ describe('Shared, UI, and Data Components Suite', () => {
     it('OfflineConnectionOverlay handles transport events, dismiss pill, retry, and locales', async () => {
         localStorage.setItem('uav_locale', 'en');
         render(<OfflineConnectionOverlay />);
-        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('alertdialog')).toBeNull();
 
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'maintenance'}}));
         });
-        expect(screen.getByRole('alert')).toBeTruthy();
-        expect(screen.getByRole('heading', {name: /System maintenance/i})).toBeTruthy();
+        expect(screen.getByRole('alertdialog')).toBeTruthy();
+        expect(screen.getByRole('heading', {name: /We are upgrading/i})).toBeTruthy();
 
         // Dismiss to pill and reopen
-        fireEvent.click(screen.getByRole('button', {name: /View current page/i}));
-        const pill = screen.getByRole('button', {name: /Maintenance in progress/i});
+        fireEvent.click(screen.getByRole('button', {name: /Later/i}));
+        const pill = screen.getByRole('button', {name: /System upgrade in progress/i});
         fireEvent.click(pill);
-        expect(screen.getByRole('alert')).toBeTruthy();
+        expect(screen.getByRole('alertdialog')).toBeTruthy();
 
         // Switch to server_unreachable then retry to recover
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'server_unreachable'}}));
         });
-        expect(screen.getByText(/Unable to reach dispatch server/i)).toBeTruthy();
+        expect(screen.getByText(/We are upgrading the system/i)).toBeTruthy();
 
         probeMock.mockResolvedValueOnce('online');
-        fireEvent.click(screen.getByRole('button', {name: /Reconnect now/i}));
-        await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+        fireEvent.click(screen.getByRole('button', {name: /Try again now/i}));
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     });
 
     it('PortalErrorView renders all exception kinds and triggers reset', () => {
@@ -321,7 +321,7 @@ describe('Shared, UI, and Data Components Suite', () => {
             </div>,
         );
         expect(screen.getByText('Widget Failed')).toBeTruthy();
-        expect(screen.getByText('Exploded widget')).toBeTruthy();
+        expect(screen.queryByText('Exploded widget')).toBeNull();
         shouldThrow = false;
         fireEvent.click(screen.getByRole('button', {name: /opsShared\.errorBoundary\.reset/}));
         expect(screen.getByText('Recovered!')).toBeTruthy();

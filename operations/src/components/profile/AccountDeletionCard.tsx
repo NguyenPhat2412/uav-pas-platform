@@ -18,6 +18,7 @@ import {
 } from '@/forms/profile-form';
 import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle, FormField, Input, Textarea} from '@/components/ui';
 import {cn} from '@/lib/utils';
+import {readableErrorText} from '@/lib/api';
 
 export function AccountDeletionCard() {
     const {logout} = useAuth();
@@ -43,7 +44,7 @@ export function AccountDeletionCard() {
         onError: error => {
             const fields = accountDeletionFieldErrors(error);
             if (fields) return setFieldErrors(fields);
-            setSubmitError(error instanceof Error && error.message ? error.message : t('accountDeletion.deleteFailed'));
+            setSubmitError(error instanceof Error && error.message ? readableErrorText(error.message) : t('accountDeletion.deleteFailed'));
         },
     });
 

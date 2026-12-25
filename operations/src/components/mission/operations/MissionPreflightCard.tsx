@@ -7,6 +7,7 @@ import {useMissionMutations, useMissionPreflight} from '@/hooks/useOperationsMis
 import {formatDate} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 import type {Mission} from '@/types/mission.types';
+import {readableErrorText} from '@/lib/api';
 
 const EDITABLE_STATUSES = new Set(['CONFIRMED', 'RESOURCE_RESERVED', 'READY', 'IN_PROGRESS']);
 
@@ -97,7 +98,7 @@ export function MissionPreflightCard({
             setFeedback({
                 missionId: mission.id,
                 tone: 'error',
-                text: err instanceof Error && err.message ? err.message : t('opsMissions.detail.errors.actionUnconfirmed'),
+                text: err instanceof Error && err.message ? readableErrorText(err.message) : t('opsMissions.detail.errors.actionUnconfirmed'),
             });
         }
     };

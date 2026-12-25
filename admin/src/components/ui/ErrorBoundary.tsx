@@ -6,7 +6,7 @@ import {useI18n} from '@/providers/I18nContext';
 import type {ErrorBoundaryProps, ErrorBoundaryState} from '@/types/ui';
 
 // Function component so the fallback can read the active language; only rendered under portal providers.
-function ErrorFallback({title, message, onReset}: { title?: string; message?: string; onReset: () => void }) {
+function ErrorFallback({title, onReset}: { title?: string; onReset: () => void }) {
     const {t} = useI18n();
     return (
         <div
@@ -19,7 +19,7 @@ function ErrorFallback({title, message, onReset}: { title?: string; message?: st
                 {title || t('opsShared.errorBoundary.title')}
             </h4>
             <p className="text-xs text-slate-500 max-w-md mb-4">
-                {message || t('opsShared.errorBoundary.detail')}
+                {t('opsShared.errorBoundary.detail')}
             </p>
             <button
                 type="button"
@@ -52,8 +52,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
     render() {
         if (this.state.hasError) {
-            return <ErrorFallback title={this.props.fallbackTitle} message={this.state.error?.message}
-                                  onReset={this.handleReset}/>;
+            return <ErrorFallback title={this.props.fallbackTitle} onReset={this.handleReset}/>;
         }
 
         return this.props.children;

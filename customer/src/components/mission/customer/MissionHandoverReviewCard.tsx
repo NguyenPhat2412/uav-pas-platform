@@ -18,6 +18,7 @@ import {useBilling} from '@/hooks/useCustomerBilling';
 import {useMissionActions, useMissionReview} from '@/hooks/useCustomerMissions';
 import {useI18n} from '@/providers/I18nContext';
 import type {MissionReview} from '@/types/customer';
+import {readableErrorText} from '@/lib/api';
 
 function StarSelector({
     label,
@@ -204,7 +205,7 @@ export function MissionHandoverReviewCard({
             setFeedback({
                 missionId,
                 tone: 'error',
-                text: err instanceof Error && err.message ? err.message : t('missionDetail.actionFailed'),
+                text: err instanceof Error && err.message ? readableErrorText(err.message) : t('missionDetail.actionFailed'),
             });
         }
     };

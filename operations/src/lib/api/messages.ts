@@ -16,7 +16,7 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'Account is not active': 'Tài khoản chưa được kích hoạt hoặc đã bị khóa.',
         'User not found': 'Không tìm thấy tài khoản.',
         'Invalid request': 'Dữ liệu gửi lên không hợp lệ.',
-        'An internal server error occurred. Please try again later': 'Hệ thống tạm thời gặp sự cố. Vui lòng thử lại sau ít phút.',
+        'An internal server error occurred. Please try again later': 'Hệ thống đang bận một chút. Bạn thử lại sau 30 giây nha.',
         'You do not have permission to access this resource': 'Bạn không có quyền truy cập nội dung này.',
         'The requested endpoint or resource does not exist.': 'Không tìm thấy tài nguyên yêu cầu.',
         'The requested resource was not found': 'Không tìm thấy tài nguyên yêu cầu.',
@@ -30,7 +30,7 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'DOCUMENT_NOT_FOUND': 'Không tìm thấy giấy tờ yêu cầu.',
         'DOCUMENT_FILE_NOT_FOUND': 'Giấy tờ này chưa có tệp đính kèm. Vui lòng tải tệp lên lại.',
         'MEDIA_NOT_FOUND': 'Không tìm thấy tệp đính kèm.',
-        'INTERNAL_SERVER_ERROR': 'Hệ thống tạm thời gặp sự cố. Vui lòng thử lại sau ít phút.',
+        'INTERNAL_SERVER_ERROR': 'Hệ thống đang bận một chút. Bạn thử lại sau 30 giây nha.',
         'Email already exists in the system': 'Email này đã được sử dụng.',
         'Username already exists in the system': 'Tên đăng nhập này đã được sử dụng.',
         'Phone number already exists in the system': 'Số điện thoại này đã được sử dụng.',
@@ -67,7 +67,7 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'Account is not active': 'The account is not active or has been locked.',
         'User not found': 'Account not found.',
         'Invalid request': 'The request is not valid.',
-        'An internal server error occurred. Please try again later': 'The system encountered a temporary issue. Please try again shortly.',
+        'An internal server error occurred. Please try again later': 'The system is a little busy. Please try again in 30 seconds.',
         'You do not have permission to access this resource': 'You do not have permission to access this resource.',
         'The requested endpoint or resource does not exist.': 'The requested resource could not be found.',
         'The requested resource was not found': 'The requested resource could not be found.',
@@ -81,7 +81,7 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'DOCUMENT_NOT_FOUND': 'The requested document could not be found.',
         'DOCUMENT_FILE_NOT_FOUND': 'This document has no attached file. Please upload it again.',
         'MEDIA_NOT_FOUND': 'The attached file could not be found.',
-        'INTERNAL_SERVER_ERROR': 'The system encountered a temporary issue. Please try again shortly.',
+        'INTERNAL_SERVER_ERROR': 'The system is a little busy. Please try again in 30 seconds.',
         'Email already exists in the system': 'This email is already in use.',
         'Username already exists in the system': 'This username is already taken.',
         'Phone number already exists in the system': 'This phone number is already in use.',
@@ -118,7 +118,7 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'Account is not active': 'アカウントが有効化されていないか、ロックされています。',
         'User not found': 'アカウントが見つかりません。',
         'Invalid request': 'リクエストの内容が正しくありません。',
-        'An internal server error occurred. Please try again later': 'システムに一時的なエラーが発生しました。しばらくしてからもう一度お試しください。',
+        'An internal server error occurred. Please try again later': 'システムが少し混み合っています。30秒後にもう一度お試しください。',
         'You do not have permission to access this resource': 'このリソースにアクセスする権限がありません。',
         'The requested endpoint or resource does not exist.': '要求されたリソースが見つかりません。',
         'The requested resource was not found': '要求されたリソースが見つかりません。',
@@ -132,7 +132,7 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
         'DOCUMENT_NOT_FOUND': '該当する書類が見つかりません。',
         'DOCUMENT_FILE_NOT_FOUND': 'この書類には添付ファイルがありません。再度アップロードしてください。',
         'MEDIA_NOT_FOUND': '添付ファイルが見つかりません。',
-        'INTERNAL_SERVER_ERROR': 'システムに一時的なエラーが発生しました。しばらくしてからもう一度お試しください。',
+        'INTERNAL_SERVER_ERROR': 'システムが少し混み合っています。30秒後にもう一度お試しください。',
         'Email already exists in the system': 'このメールアドレスは既に使用されています。',
         'Username already exists in the system': 'このユーザー名は既に使用されています。',
         'Phone number already exists in the system': 'この電話番号は既に使用されています。',
@@ -159,10 +159,33 @@ export const apiMessages: Record<PresentationLocale, Record<string, string>> = {
     },
 };
 
+type FailedKind = 'network' | 'busy' | 'refused';
+
+const FAILED: Record<PresentationLocale, Record<FailedKind, string>> = {
+    vi: {
+        network: 'Chưa kết nối được tới hệ thống. Bạn thử lại sau 30 giây nha.',
+        busy: 'Hệ thống đang bận một chút. Bạn thử lại sau 30 giây nha.',
+        refused: 'Chưa thực hiện được thao tác này. Bạn kiểm tra lại thông tin rồi thử lại nha.',
+    },
+    en: {
+        network: 'We could not reach the system. Please try again in 30 seconds.',
+        busy: 'The system is a little busy. Please try again in 30 seconds.',
+        refused: 'This action did not go through. Please check the details and try again.',
+    },
+    ja: {
+        network: 'システムに接続できませんでした。30秒後にもう一度お試しください。',
+        busy: 'システムが少し混み合っています。30秒後にもう一度お試しください。',
+        refused: 'この操作を完了できませんでした。内容を確認してもう一度お試しください。',
+    },
+};
+
+/** Status 0 means the request never reached the server. */
+const failedKind = (status: number): FailedKind => status === 0 ? 'network' : status >= 500 ? 'busy' : 'refused';
+
 export const clientText: Record<PresentationLocale, { sessionExpired: string; forbidden: string; forbiddenTitle: string; tooManyRequests: string; failed: (status: number) => string }> = {
-    vi: {sessionExpired: 'Phiên đăng nhập đã hết hạn.', forbidden: 'Bạn không có quyền thực hiện thao tác này.', forbiddenTitle: 'Truy cập bị từ chối (403)', tooManyRequests: 'Bạn thử quá nhiều lần, vui lòng đợi vài phút.', failed: status => `Yêu cầu thất bại (mã ${status}).`},
-    en: {sessionExpired: 'Your session has expired.', forbidden: 'You do not have permission to do this.', forbiddenTitle: 'Access denied (403)', tooManyRequests: 'Too many attempts. Please wait a few minutes and try again.', failed: status => `Request failed (code ${status}).`},
-    ja: {sessionExpired: 'セッションの有効期限が切れました。', forbidden: 'この操作を行う権限がありません。', forbiddenTitle: 'アクセス拒否（403）', tooManyRequests: '試行回数が多すぎます。数分待ってから再度お試しください。', failed: status => `リクエストに失敗しました（コード ${status}）。`},
+    vi: {sessionExpired: 'Phiên đăng nhập đã hết hạn.', forbidden: 'Bạn không có quyền thực hiện thao tác này.', forbiddenTitle: 'Bạn chưa có quyền', tooManyRequests: 'Bạn thử quá nhiều lần, vui lòng đợi vài phút.', failed: status => FAILED.vi[failedKind(status)]},
+    en: {sessionExpired: 'Your session has expired.', forbidden: 'You do not have permission to do this.', forbiddenTitle: 'Access denied', tooManyRequests: 'Too many attempts. Please wait a few minutes and try again.', failed: status => FAILED.en[failedKind(status)]},
+    ja: {sessionExpired: 'セッションの有効期限が切れました。', forbidden: 'この操作を行う権限がありません。', forbiddenTitle: 'アクセスできません', tooManyRequests: '試行回数が多すぎます。数分待ってから再度お試しください。', failed: status => FAILED.ja[failedKind(status)]},
 };
 
 // Stable codes for those messages, so forms can translate them into the portal language.
@@ -186,3 +209,29 @@ export const apiMessageCodes: Record<string, string> = {
     'MISSION_WEATHER_UNSAFE': 'MISSION_WEATHER_UNSAFE',
     'MISSION_ACCEPTANCE_REQUIRED': 'MISSION_ACCEPTANCE_REQUIRED',
 };
+
+const RAW_CODE_RE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:\s*:.*)?$/;
+const TECHNICAL_ERROR_RE =
+    /^(?:HTTP\s*\d+|Request failed|Failed to fetch|NetworkError|Network request failed|Load failed|AbortError|TypeError|SyntaxError|ReferenceError|RangeError|JSON\s*Parse|Unexpected token|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|NullPointerException|Hibernate|PSQLException|org\.|java\.|com\.|An internal server error|Internal Server Error)/i;
+
+/** A machine code or an exception text: useful in the console, never on screen. */
+export function isTechnicalText(text: string): boolean {
+    return RAW_CODE_RE.test(text.trim()) || TECHNICAL_ERROR_RE.test(text.trim());
+}
+
+/**
+ * The text of a failed API answer. Codes of refused requests (4xx) pass through untranslated because screens switch on
+ * them; a server fault (5xx) keeps its own text only when it was written for people, i.e. not an English constant.
+ */
+export function apiErrorText(locale: PresentationLocale, status: number, message: string | undefined): string {
+    if (status === 429) return clientText[locale].tooManyRequests;
+    const known = message ? apiMessages[locale][message] : undefined;
+    if (known) return known;
+    if (!message || (status >= 500 && !/[^\x00-\x7F]/.test(message))) return clientText[locale].failed(status);
+    return message.replace(/\s*\([^()]*HTTP \d{3}[^()]*\)/g, '');
+}
+
+/** What a screen shows for an error text it did not translate itself. */
+export function readableText(locale: PresentationLocale, message: string): string {
+    return isTechnicalText(message) ? apiMessages[locale][message.trim()] ?? FAILED[locale].refused : message;
+}

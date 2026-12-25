@@ -211,7 +211,7 @@ describe('RBAC components (AccessHub, AccessControl, PermissionEditor, TemplateE
         failApi = true;
         qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
         renderWithQuery(<RoleMatrix />);
-        await waitFor(() => expect(screen.getByText(/Access service down/)).toBeTruthy());
+        await waitFor(() => expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy());
     });
 
     it('PermissionEditor renders direct target cleanly and discards unsaved draft', async () => {

@@ -28,6 +28,7 @@ import type {
     MissionPermitUpsertInput,
     MissionPermitVerifyInput,
 } from '@/types/mission.types';
+import {readableErrorText} from '@/lib/api';
 
 const PERMIT_STATUS_TONE: Record<FlightPermitStatus, string> = {
     NOT_REQUIRED: 'bg-slate-100 text-slate-600 border-slate-200',
@@ -150,7 +151,7 @@ export function MissionPermitCard({
         } catch (err) {
             const fields = permitFieldErrors(err);
             if (fields) setFieldErrors(fields);
-            else setErrorMessage(err instanceof Error && err.message ? err.message : t('permit.errors.saveFailed'));
+            else setErrorMessage(err instanceof Error && err.message ? readableErrorText(err.message) : t('permit.errors.saveFailed'));
         } finally {
             setSaving(false);
         }
@@ -164,7 +165,7 @@ export function MissionPermitCard({
             const uploaded = await onUploadScan(file);
             if (uploaded?.media?.id) setDraft(prev => ({...prev, permitMediaId: String(uploaded.media.id)}));
         } catch (err) {
-            setErrorMessage(err instanceof Error && err.message ? err.message : t('permit.errors.uploadFailed'));
+            setErrorMessage(err instanceof Error && err.message ? readableErrorText(err.message) : t('permit.errors.uploadFailed'));
         } finally {
             setUploading(false);
         }
@@ -178,7 +179,7 @@ export function MissionPermitCard({
             await onVerifyPermit(toPermitVerifyPayload(approved, verifyNote));
             setVerifyNote('');
         } catch (err) {
-            setErrorMessage(err instanceof Error && err.message ? err.message : t('permit.errors.verifyFailed'));
+            setErrorMessage(err instanceof Error && err.message ? readableErrorText(err.message) : t('permit.errors.verifyFailed'));
         } finally {
             setVerifying(null);
         }

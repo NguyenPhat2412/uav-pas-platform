@@ -67,7 +67,8 @@ describe('BankTransferDialog', () => {
 
         mockQuery = {isPending: false, isError: true, error: new Error('Load failed'), wsConnected: false, refetch: refetchMock};
         rerender(<BankTransferDialog invoiceId={42} onClose={onClose} />);
-        expect(screen.getByText('Load failed')).toBeTruthy();
+        expect(screen.queryByText('Load failed')).toBeNull();
+        expect(screen.getByText(/Chưa thực hiện được thao tác này/)).toBeTruthy();
 
         refetchMock.mockResolvedValueOnce({data: {status: 'PENDING'}});
         mockQuery = {

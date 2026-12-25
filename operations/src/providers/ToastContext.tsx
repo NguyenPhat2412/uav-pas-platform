@@ -2,6 +2,7 @@
 
 import React, {createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState} from 'react';
 import {type ToastItem, type ToastOptions, type ToastType, ToastViewport} from '@/components/ui/Toast';
+import {readableErrorText} from '@/lib/api';
 import type {ToastContextType} from '@/types/ui';
 
 export type {ToastItem, ToastOptions, ToastType};
@@ -72,7 +73,7 @@ export function ToastProvider({children}: { children: ReactNode }) {
                 id,
                 type,
                 title: options?.title,
-                message,
+                message: type === 'error' ? readableErrorText(message) : message,
                 duration,
                 isExiting: false,
             };

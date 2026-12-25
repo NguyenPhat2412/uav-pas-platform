@@ -165,10 +165,7 @@
       "reset": "Thử lại"
     },
     "query": {
-      "serverError": "Máy chủ gặp sự cố xử lý.",
-      "serverErrorTitle": "Lỗi máy chủ (500)",
-      "networkError": "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng.",
-      "networkErrorTitle": "Mất kết nối mạng",
+      "serverErrorTitle": "Hệ thống đang bận",
       "mutationFailed": "Thao tác không thành công.",
       "mutationErrorTitle": "Lỗi thao tác"
     },
@@ -200,7 +197,7 @@
         "errorDetail": "Đã xảy ra ngoại lệ trong quá trình tải dữ liệu từ hệ thống. Vui lòng thử lại hoặc quay về trang tổng quan.",
         "retry": "Thử lại",
         "backOverview": "Về Tổng quan →",
-        "notFoundTitle": "404 · Không tìm thấy trang yêu cầu",
+        "notFoundTitle": "Không tìm thấy trang yêu cầu",
         "notFoundDetail": "Trang hoặc hồ sơ dịch vụ bạn đang tìm kiếm không tồn tại hoặc đã thay đổi đường dẫn.",
         "notFoundBack": "← Quay về tổng quan"
       }

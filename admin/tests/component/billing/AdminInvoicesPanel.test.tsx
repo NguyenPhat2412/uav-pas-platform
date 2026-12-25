@@ -184,6 +184,6 @@ describe('AdminInvoicesPanel & AdminInvoiceDialogs', () => {
         failInvoices = true;
         qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
         renderPanel();
-        await waitFor(() => expect(screen.getByText(/Billing DB down/)).toBeTruthy());
+        await waitFor(() => expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy());
     });
 });

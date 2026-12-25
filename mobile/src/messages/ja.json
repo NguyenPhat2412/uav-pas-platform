@@ -35,17 +35,16 @@
       "savePassword": "パスワードを保存"
     },
     "status": {
-      "offlineTitle": "サーバーに接続できません",
-      "offlineHint": "接続を確認して再試行してください。ログイン状態は保持されています。",
       "offlineBanner": "オフライン — タップして接続を確認。",
       "offlineBadge": "接続が切断されました",
-      "networkLostTitle": "ネットワーク接続がありません",
-      "networkLostDetail": "UAV PAS 運用センターへの通信が一時的に中断しています。Wi-Fi またはモバイルデータを確認して再試行してください。",
+      "networkLostTitle": "端末がオフラインです",
+      "networkLostDetail": "UAV くんが電波を見つけられません。Wi-Fi またはモバイル通信を確認して、もう一度お試しください。",
       "checkWifi": "Wi-Fi または 4G / 5G モバイル通信を確認",
       "sessionProtected": "ログイン状態と下書きデータはこの端末に安全に保持されています",
       "autoSync": "接続が回復し次第、自動的に同期します",
       "reconnectButton": "再接続する",
-      "viewCachedButton": "読み込み済み画面を見る"
+      "viewCachedButton": "読み込み済み画面を見る",
+      "retryIn": "{seconds}秒後に自動で再試行します"
     },
     "nav": {
       "home": "ホーム",
@@ -1036,12 +1035,12 @@
       "supportFaqA2": "代金は飛行完了および納品データの検収承認までエスクローに安全に保留されます。",
       "supportFaqQ3": "悪天候で離陸できない場合は？",
       "supportFaqA3": "飛行前に風速・雨・視程を確認し、安全基準を満たさない場合は無料で日程変更または返金対応となります。",
+      "supportFaqQ4": "飛行には許可が必要ですか？",
+      "supportFaqA4": "はい。緊急救助を除きます。申請は飛行日の7日前までに提出し、運航管理者が許可を確認した後に離陸できます。",
       "providerOrderFilterAll": "すべて",
       "providerOrderFilterPending": "確認待ち",
       "providerOrderFilterActive": "進行中",
-      "providerOrderFilterDone": "完了",
-      "supportFaqQ4": "飛行には許可が必要ですか？",
-      "supportFaqA4": "はい。緊急救助を除きます。申請は飛行日の7日前までに提出し、運航管理者が許可を確認した後に離陸できます。"
+      "providerOrderFilterDone": "完了"
     },
     "overnight": {
       "navProjects": "案件",

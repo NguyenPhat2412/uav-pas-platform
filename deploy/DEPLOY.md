@@ -141,6 +141,18 @@ certbot --nginx -d api.uav.all1.vn --redirect
 Không có server block này thì `uav.all1.vn` rơi vào site `banquyenviet.vn` (site đó khai báo `server_name … _` để bắt mọi domain).
 Khi chạy lại `cp` sau này, các dòng HTTPS do certbot thêm sẽ mất: chạy lại lệnh `certbot --nginx -d uav.all1.vn --redirect`.
 
+**Trang "đang nâng cấp"**: khi container của một cổng đang tắt hoặc khởi động lại, nginx hiện
+`deploy/nginx/pages/uav-upgrading.html` (chú UAV, tự thử lại sau 30 giây) thay cho "502 Bad Gateway". nginx đọc tệp này
+trực tiếp trên VPS nên phải chép cả thư mục `deploy/nginx/pages/`, và người dùng chạy nginx phải đọc được nó:
+
+```bash
+sudo -u www-data test -r /opt/uav-pas/deploy/nginx/pages/uav-upgrading.html && echo "nginx đọc được"
+```
+
+Nếu cấu hình trên VPS đã có HTTPS, đừng `cp` đè: thêm khối `location = /uav-upgrading.html` và dòng
+`error_page 502 504 =503 /uav-upgrading.html;` ở ba `location` của các cổng vào tệp đang chạy, rồi
+`nginx -t && systemctl reload nginx`.
+
 ## 6. Kiểm tra
 
 ```bash

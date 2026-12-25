@@ -22,6 +22,7 @@ import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import type {AdminProviderPayout, PayoutStatus} from '@/types/marketplace.types';
+import {readableErrorText} from '@/lib/api';
 
 const isoDay = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -140,7 +141,7 @@ export function AdminMarketplacePayouts() {
                     <Alert variant="error" role="alert" className="text-xs">
                         {localError ??
                             (processPayout.error instanceof Error
-                                ? processPayout.error.message
+                                ? readableErrorText(processPayout.error.message)
                                 : t('adminCommerce.marketplace.payouts.processError'))}
                     </Alert>
                 )}

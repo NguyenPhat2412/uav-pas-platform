@@ -160,7 +160,7 @@ describe('src/lib/api/index.ts branch coverage', () => {
                 return jsonRes({message: 'unauth'}, 401, 'Unauthorized');
             }));
             await expect(apiClient.get('/api/v1/protected')).rejects.toMatchObject({status: 0, code: 'NETWORK_ERROR'});
-            await expect(apiClient.get('/api/v1/protected')).rejects.toMatchObject({status: 0, message: 'Network error'});
+            await expect(apiClient.get('/api/v1/protected')).rejects.toMatchObject({status: 0, message: 'Chưa kết nối được tới hệ thống. Bạn thử lại sau 30 giây nha.'});
             expect(lockRequest).toHaveBeenCalled();
 
             // 2. Refresh AbortError rethrown directly
@@ -278,7 +278,7 @@ describe('src/lib/api/index.ts branch coverage', () => {
             vi.stubGlobal('fetch', vi.fn(async () => {
                 throw 'down';
             }));
-            await expect(apiClient.get('/api/v1/test')).rejects.toMatchObject({status: 0, message: 'Network error'});
+            await expect(apiClient.get('/api/v1/test')).rejects.toMatchObject({status: 0, message: 'Chưa kết nối được tới hệ thống. Bạn thử lại sau 30 giây nha.'});
             expect(transportStates).toContain('server_unreachable');
 
             // 503 maintenance event + non-JSON error body
@@ -371,7 +371,7 @@ describe('src/lib/api/index.ts branch coverage', () => {
             vi.stubGlobal('fetch', vi.fn(async () => new Response(null, {status: 200})));
             await expect(uploadPresignedBinary('https://r2.example.com/obj', new Blob(['abc']), 'image/png')).resolves.toBeUndefined();
             vi.stubGlobal('fetch', vi.fn(async () => new Response(null, {status: 403})));
-            await expect(uploadPresignedBinary('https://r2.example.com/obj', new Blob(['abc']), 'image/png')).rejects.toThrow('HTTP 403');
+            await expect(uploadPresignedBinary('https://r2.example.com/obj', new Blob(['abc']), 'image/png')).rejects.toThrow('Tải tệp lên kho lưu trữ thất bại');
         } finally {
             window.removeEventListener(TRANSPORT_EVENT, onT);
             window.removeEventListener(PERMISSIONS_EVENT, onP);

@@ -13,6 +13,7 @@ import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import type {Invoice} from '@/types/customer';
+import {readableErrorText} from '@/lib/api';
 
 export interface BankTransferDialogProps {
     invoiceId: number;
@@ -123,7 +124,7 @@ export function BankTransferDialog({
                     </div>
                 ) : query.isError ? (
                     <Alert variant="error" className="rounded-none border-0 border-l-4">
-                        {query.error instanceof Error ? query.error.message : t('payment.loadError')}
+                        {query.error instanceof Error ? readableErrorText(query.error.message) : t('payment.loadError')}
                     </Alert>
                 ) : (
                     <BankTransferBody

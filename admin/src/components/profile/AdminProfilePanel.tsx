@@ -15,6 +15,7 @@ import {PasswordChangeCard} from '@/components/profile/PasswordChangeCard';
 import {TwoFactorSettingsCard} from '@/components/profile/TwoFactorSettingsCard';
 import {AccountDeletionCard} from '@/components/profile/AccountDeletionCard';
 import {AvatarEditor} from '@/components/profile/AvatarEditor';
+import {readableErrorText} from '@/lib/api';
 
 /** The admin's own account: editable name and phone, read-only identity, and a self-service password change. */
 export function AdminProfilePanel() {
@@ -162,7 +163,7 @@ export function AdminProfilePanel() {
                                     {saveError && (
                                         <Alert variant="error">
                                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                                <span>{saveError.message}</span>
+                                                <span>{readableErrorText(saveError.message)}</span>
                                                 {saveError.kind === 'conflict' && (
                                                     <Button type="button" size="sm" variant="outline" onClick={() => void profile.refetch()}>
                                                         {t('admin.profile.reload')}

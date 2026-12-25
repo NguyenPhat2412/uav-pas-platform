@@ -14,6 +14,7 @@ import {businessToday} from '@/utils/maintenance-workflows';
 import type {UavMaintenanceRiskRow} from '@/types/admin';
 import {SlaLeaderboardAndReviews} from '@/components/reporting/SlaLeaderboardAndReviews';
 import {SlaMaintenanceRiskTable} from '@/components/reporting/SlaMaintenanceRiskTable';
+import {readableErrorText} from '@/lib/api';
 
 function nextPreventiveDate(): string {
     const tomorrow = new Date();
@@ -53,7 +54,7 @@ export function AdminSlaIntelligenceSection() {
             } catch (err) {
                 setFeedback({
                     tone: 'error',
-                    text: err instanceof Error && err.message ? err.message : t('admin.reports.loadError'),
+                    text: err instanceof Error && err.message ? readableErrorText(err.message) : t('admin.reports.loadError'),
                 });
             } finally {
                 setCreatingUavId(null);

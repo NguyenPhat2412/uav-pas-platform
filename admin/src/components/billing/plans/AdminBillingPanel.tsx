@@ -17,6 +17,7 @@ import {AdminInvoicesPanel} from '@/components/billing/invoices/AdminInvoicesPan
 import {AdminPlansManager} from '@/components/billing/plans/AdminPlansManager';
 import {AdminBillingQuotaDrawer} from '@/components/billing/plans/AdminBillingQuotaDrawer';
 import {AdminBillingQuotaTable} from '@/components/billing/plans/AdminBillingQuotaTable';
+import {readableErrorText} from '@/lib/api';
 
 export function AdminQuotasManagerSection() {
     const {t} = useI18n();
@@ -93,7 +94,7 @@ export function AdminQuotasManagerSection() {
                     {t('admin.billing.loadError', {
                         message:
                             queryError instanceof Error
-                                ? queryError.message
+                                ? readableErrorText(queryError.message)
                                 : t('admin.billing.unknownError'),
                     })}
                 </Alert>

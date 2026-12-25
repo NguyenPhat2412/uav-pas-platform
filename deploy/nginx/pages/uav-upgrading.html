@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Shown by nginx when a portal container is down or restarting, instead of "502 Bad Gateway".
+     Self-contained on purpose: nothing else of the site is available while this page is on screen. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="30"></noscript>
+<title>UAV PAS · Đang nâng cấp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;background:#f1f5f9;color:#0f172a;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:384px;padding:24px;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.1)}
+svg{width:208px;height:auto}
+h1{margin:12px 0 0;font-size:19px;line-height:1.35}
+p{margin:8px 0 0;color:#475569}
+#left{margin-top:16px;font-size:13px;font-weight:600;color:#334155;font-variant-numeric:tabular-nums}
+button{margin-top:16px;height:42px;padding:0 22px;border:0;border-radius:8px;background:#b91c1c;color:#fff;font:700 14px/1 inherit;font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.35)}}
+.part{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.float{animation:float 3.2s ease-in-out infinite}.spin{animation:spin .32s linear infinite}}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 240 176" aria-hidden="true">
+<path d="M28 120a16 16 0 0 1 6-31 22 22 0 0 1 42-6 18 18 0 0 1 10 34z" fill="#e0f2fe"/>
+<path d="M164 132a13 13 0 0 1 4-25 18 18 0 0 1 34-5 15 15 0 0 1 9 28z" fill="#e0f2fe"/>
+<ellipse cx="120" cy="164" rx="42" ry="6" fill="#0f172a" opacity=".1"/>
+<g class="part float">
+<path d="M84 84 48 64M156 84l36-20" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+<path d="M48 64V54M192 64V54" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+<ellipse class="part spin" cx="48" cy="52" rx="30" ry="5" fill="#94a3b8"/>
+<ellipse class="part spin" cx="192" cy="52" rx="30" ry="5" fill="#94a3b8"/>
+<path d="M96 132l-8 18h18M144 132l8 18h-18" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="72" y="58" width="96" height="78" rx="34" fill="#fff" stroke="#c43a4a" stroke-width="5"/>
+<rect x="84" y="76" width="72" height="42" rx="20" fill="#0f172a"/>
+<ellipse cx="105" cy="94" rx="7" ry="9" fill="#fff"/><ellipse cx="135" cy="94" rx="7" ry="9" fill="#fff"/>
+<circle cx="107" cy="91" r="2.6" fill="#0f172a"/><circle cx="137" cy="91" r="2.6" fill="#0f172a"/>
+<circle cx="93" cy="106" r="4.5" fill="#fda4af"/><circle cx="147" cy="106" r="4.5" fill="#fda4af"/>
+<path d="M113 105q7 8 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<path d="M90 60a30 27 0 0 1 60 0z" fill="#fbbf24"/><rect x="82" y="57" width="76" height="8" rx="4" fill="#f59e0b"/><rect x="115" y="32" width="10" height="26" rx="5" fill="#f59e0b"/>
+<g transform="rotate(28 176 116)"><rect x="172" y="104" width="8" height="34" rx="4" fill="#64748b"/><path d="M176 88a11 11 0 0 1 11 11 11 11 0 0 1-22 0 11 11 0 0 1 6-10v9h10v-9z" fill="#64748b"/></g>
+</g>
+</svg>
+<h1 id="title">Hệ thống đang nâng cấp một chút</h1>
+<p id="detail">Chú UAV đang được thay cánh mới để bay khoẻ hơn. Bạn thử lại sau 30 giây nha!</p>
+<p id="left" role="timer"></p>
+<button id="retry" type="button">Thử lại ngay</button>
+</main>
+<script>
+(function () {
+    var texts = {
+        vi: {left: 'Tự thử lại sau # giây'},
+        en: {title: 'We are upgrading the system', detail: 'Our little UAV is getting new propellers. Please try again in 30 seconds!', left: 'Trying again in #s', retry: 'Try again now'},
+        ja: {title: 'システムをアップグレード中です', detail: 'UAV くんが新しいプロペラに交換中です。30秒後にもう一度お試しください！', left: '#秒後に自動で再試行します', retry: '今すぐ再試行'}
+    };
+    var lang = 'vi';
+    try { lang = localStorage.getItem('uav_locale') || 'vi'; } catch (e) { /* storage blocked: keep Vietnamese */ }
+    var text = texts[lang] || texts.vi;
+    ['title', 'detail', 'retry'].forEach(function (id) { if (text[id]) document.getElementById(id).textContent = text[id]; });
+    if (texts[lang]) document.documentElement.lang = lang;
+    // Opens the address again rather than reload(): a reload would offer to send a submitted form twice.
+    function again() { location.replace(location.href.split('#')[0]); }
+    document.getElementById('retry').onclick = again;
+    var endsAt = Date.now() + 30000;
+    (function tick() {
+        var left = Math.ceil((endsAt - Date.now()) / 1000);
+        if (left <= 0) return again();
+        document.getElementById('left').textContent = text.left.replace('#', left);
+        setTimeout(tick, 500);
+    })();
+})();
+</script>
+</body>
+</html>

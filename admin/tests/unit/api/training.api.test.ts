@@ -165,7 +165,7 @@ describe('api/training.api', () => {
         const file = new File(['x'], 'doc.pdf', {type: 'application/pdf'});
 
         FakeXMLHttpRequest.mode = 'http-error';
-        await expect(trainingService.uploadAsset(file)).rejects.toThrow('HTTP 403');
+        await expect(trainingService.uploadAsset(file)).rejects.toThrow('Kho lưu trữ chưa nhận được tệp');
 
         FakeXMLHttpRequest.mode = 'network-error';
         await expect(trainingService.uploadAsset(file)).rejects.toThrow('Không tải được tệp');

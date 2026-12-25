@@ -1,6 +1,6 @@
 import {Platform} from 'react-native';
 import {getApiBaseUrl} from '@/config/env';
-import {apiMessageCodes, apiMessages, clientText} from '@/shared/lib/api/messages';
+import {apiErrorText, apiMessageCodes, clientText} from '@/shared/lib/api/messages';
 import {API_ROUTES} from '@/shared/lib/api/routes';
 import {getPresentationLocale} from '@/shared/lib/presentation';
 import {registerSessionRefresher, sessionStore} from '@/lib/api/session';
@@ -67,7 +67,7 @@ export const apiClient = createApiClient({
     // X-Client gives the phone its own refresh token, so signing in here never signs the web portal out.
     headers: () => ({'accept-language': getPresentationLocale(), 'x-client': Platform.OS === 'android' ? 'android' : 'ios'}),
     text: () => clientText[getPresentationLocale()],
-    localize: message => (message ? apiMessages[getPresentationLocale()][message] ?? message : message),
+    localize: (message, status = 400) => (message ? apiErrorText(getPresentationLocale(), status, message) : message),
     codeOf: message => (message ? apiMessageCodes[message] : undefined),
     onForbidden: path => forbiddenListeners.forEach(listener => listener(path)),
 });

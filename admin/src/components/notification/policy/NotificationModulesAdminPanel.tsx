@@ -24,6 +24,7 @@ import {NotificationModuleRowCard} from './NotificationModuleRowCard';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
+import {readableErrorText} from '@/lib/api';
 
 function readDesktopPermission(): 'granted' | 'denied' | 'default' | 'unsupported' {
     if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
@@ -235,7 +236,7 @@ export function NotificationModulesAdminPanel() {
                                             onError: err =>
                                                 toast.error(
                                                     err instanceof Error
-                                                        ? err.message
+                                                        ? readableErrorText(err.message)
                                                         : 'Update failed',
                                                 ),
                                         },
@@ -251,7 +252,7 @@ export function NotificationModulesAdminPanel() {
                                             ),
                                         onError: err =>
                                             toast.error(
-                                                err instanceof Error ? err.message : 'Test failed',
+                                                err instanceof Error ? readableErrorText(err.message) : 'Test failed',
                                             ),
                                     })
                                 }

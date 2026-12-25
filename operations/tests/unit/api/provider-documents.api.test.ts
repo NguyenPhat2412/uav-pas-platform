@@ -66,7 +66,7 @@ describe('api/provider-documents.api', () => {
         }));
 
         const img = new File([new Uint8Array(128)], 'id.jpg', {type: 'image/jpeg'});
-        await expect(uploadProviderDocumentFile(img)).rejects.toThrow('403');
+        await expect(uploadProviderDocumentFile(img)).rejects.toThrow('Tải tệp lên kho lưu trữ thất bại');
         expect(calls.some(c => c.url.includes('upload-confirm'))).toBe(false);
 
         await expect(getProviderDocumentDownloadUrl(7)).resolves.toEqual({mediaId: 7, url: 'https://r2.example.com/fresh'});

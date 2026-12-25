@@ -153,7 +153,7 @@ describe('lib/api/index branch coverage', () => {
         globalThis.fetch = vi.fn()
             .mockResolvedValueOnce(jsonRes({}, 401))
             .mockRejectedValueOnce('socket-reset');
-        await expect(apiClient.get('/api/v1/protected')).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Network error'});
+        await expect(apiClient.get('/api/v1/protected')).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Chưa kết nối được tới hệ thống. Bạn thử lại sau 30 giây nha.'});
 
         // 3. Refresh returns 500 with empty statusText
         globalThis.fetch = vi.fn()
@@ -210,7 +210,7 @@ describe('lib/api/index branch coverage', () => {
 
         // 2. sendRequest non-Error thrown
         globalThis.fetch = vi.fn().mockRejectedValueOnce('offline-string');
-        await expect(apiClient.get('/api/v1/x')).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Network error'});
+        await expect(apiClient.get('/api/v1/x')).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Chưa kết nối được tới hệ thống. Bạn thử lại sau 30 giây nha.'});
 
         // 3. CSRF_INVALID retry that still fails with non-JSON response + 403 error with fields
         document.cookie = 'XSRF-TOKEN=old-tok; path=/';
@@ -271,6 +271,6 @@ describe('lib/api/index branch coverage', () => {
             .mockResolvedValueOnce(new Response('', {status: 200}))
             .mockResolvedValueOnce(new Response('', {status: 403}));
         await uploadPresignedBinary('https://r2.example.com/u', new Blob(['a']), 'image/png');
-        await expect(uploadPresignedBinary('https://r2.example.com/u', new Blob(['a']), 'image/png')).rejects.toThrow('HTTP 403');
+        await expect(uploadPresignedBinary('https://r2.example.com/u', new Blob(['a']), 'image/png')).rejects.toThrow('Tải tệp lên kho lưu trữ thất bại');
     });
 });

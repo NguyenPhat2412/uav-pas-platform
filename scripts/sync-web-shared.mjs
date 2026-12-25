@@ -563,6 +563,14 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/shared/CuteUavMascot.tsx",
+    "source": "customer",
+    "targets": [
+      "operations",
+      "admin"
+    ]
+  },
+  {
     "path": "components/shared/OfflineConnectionOverlay.tsx",
     "source": "customer",
     "targets": [

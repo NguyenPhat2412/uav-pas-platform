@@ -20,6 +20,7 @@ import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import type {LatLng, SimCommand, SimEventLevel, SimulationState, SurveyPlan} from '@/types/simulation.types';
+import {readableErrorText} from '@/lib/api';
 
 const SimulationMap = dynamic(() => import('@/components/simulation/SimulationMap').then(m => m.SimulationMap), {ssr: false});
 const UavModelViewer = dynamic(
@@ -46,7 +47,7 @@ const DEFAULTS: SimulationParams = {
 };
 
 function errorText(error: unknown, fallback: string) {
-    return error instanceof Error && error.message ? error.message : fallback;
+    return error instanceof Error && error.message ? readableErrorText(error.message) : fallback;
 }
 
 /**

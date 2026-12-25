@@ -132,7 +132,7 @@ describe('api/training.api', () => {
         const file = new File(['x'], 'a.pdf', {type: 'application/pdf'});
 
         FakeXHR.nextBehavior = 'http403';
-        await expect(trainingService.uploadAsset(file)).rejects.toThrow('403');
+        await expect(trainingService.uploadAsset(file)).rejects.toThrow('Kho lưu trữ chưa nhận được tệp');
 
         FakeXHR.nextBehavior = 'error';
         await expect(trainingService.uploadAsset(file)).rejects.toThrow('kho lưu trữ');

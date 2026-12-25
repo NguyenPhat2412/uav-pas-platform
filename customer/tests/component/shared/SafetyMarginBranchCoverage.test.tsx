@@ -129,6 +129,8 @@ describe('PortalErrorView, OfflineConnectionOverlay & OrderStatusBar branch cove
             for (const err of cases) {
                 const reset = vi.fn();
                 const r = render(<PortalErrorView error={err} reset={reset} area="customer" homeHref="/customer/dashboard" inShell={err.status === 404} />);
+                // Status and code are for the console; the visitor only gets the support reference.
+                expect(screen.getByText('errorPage.reference').textContent).not.toMatch(/HTTP|UNAUTH/);
                 fireEvent.click(screen.getByText('errorPage.reload'));
                 const retryBtn = screen.queryByText('errorPage.retry');
                 if (retryBtn) fireEvent.click(retryBtn);
@@ -149,30 +151,30 @@ describe('PortalErrorView, OfflineConnectionOverlay & OrderStatusBar branch cove
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {}}));
         });
-        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('alertdialog')).toBeNull();
 
         // Maintenance mode in English
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'maintenance'}}));
         });
-        expect(screen.getByText('System maintenance or restart in progress')).toBeTruthy();
+        expect(screen.getByText('We are upgrading the system')).toBeTruthy();
 
         // Dismiss -> shows pill -> click pill restores overlay
-        fireEvent.click(screen.getByText('View current page'));
-        fireEvent.click(screen.getByText(/Maintenance in progress/));
-        expect(screen.getByRole('alert')).toBeTruthy();
+        fireEvent.click(screen.getByText('Later'));
+        fireEvent.click(screen.getByText(/System upgrade in progress/));
+        expect(screen.getByRole('alertdialog')).toBeTruthy();
 
         // Switch to ja + server_unreachable
         localStorage.setItem('uav_locale', 'ja');
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'server_unreachable'}}));
         });
-        expect(screen.getByText('運用サーバーに接続できません')).toBeTruthy();
+        expect(screen.getByText('システムをアップグレード中です')).toBeTruthy();
 
         // Click retry -> probes online -> clears overlay
         xm.probeResult = 'online';
-        fireEvent.click(screen.getByText('再接続する'));
-        await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+        fireEvent.click(screen.getByText('今すぐ再試行'));
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 
         // Offline event while navigator.onLine = false -> offline mode
         const origOnLine = Object.getOwnPropertyDescriptor(Navigator.prototype, 'onLine');
@@ -182,13 +184,13 @@ describe('PortalErrorView, OfflineConnectionOverlay & OrderStatusBar branch cove
         act(() => {
             window.dispatchEvent(new Event('offline'));
         });
-        await waitFor(() => expect(screen.getByText('Đang mất kết nối mạng')).toBeTruthy());
+        await waitFor(() => expect(screen.getByText('Máy của bạn đang mất mạng')).toBeTruthy());
 
         // Online transport event clears overlay
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'online'}}));
         });
-        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('alertdialog')).toBeNull();
         if (origOnLine) Object.defineProperty(Navigator.prototype, 'onLine', origOnLine);
         else Object.defineProperty(navigator, 'onLine', {configurable: true, value: true});
     });

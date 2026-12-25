@@ -103,6 +103,6 @@ describe('components/mission/operations/AssignedMissionsPanel', () => {
             </QueryClientProvider>,
         );
 
-        await waitFor(() => expect(screen.getAllByText('Ops API failed').length).toBeGreaterThan(0));
+        await waitFor(() => expect(screen.getAllByText(/Hệ thống đang bận/).length).toBeGreaterThan(0));
     });
 });

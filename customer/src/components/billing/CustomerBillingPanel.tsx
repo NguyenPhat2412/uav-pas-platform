@@ -20,6 +20,7 @@ import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
 import type {Invoice} from '@/types/customer';
+import {readableErrorText} from '@/lib/api';
 
 export default function CustomerBillingPage() {
     const searchParams = useSearchParams();
@@ -86,7 +87,7 @@ export default function CustomerBillingPage() {
                 {queryError && !isLoading && (
                     <Alert variant="error" title={t('billingPage.loadError')} className="rounded-none border-x-0 border-t-0">
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                            <span>{queryError instanceof Error ? queryError.message : t('billingPage.unknownError')}</span>
+                            <span>{queryError instanceof Error ? readableErrorText(queryError.message) : t('billingPage.unknownError')}</span>
                             <Button type="button" size="sm" variant="outline" onClick={() => void refreshBilling()} className="whitespace-nowrap">
                                 {t('common.retry')}
                             </Button>

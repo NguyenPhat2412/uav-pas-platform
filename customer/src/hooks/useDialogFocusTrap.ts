@@ -11,6 +11,10 @@ const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
+/** Open dialogs, topmost last: only that one reacts to keys, so Escape never closes a form lying under a popup. */
+const openDialogs: object[] = [];
+let pageOverflow = '';
+
 function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
     if (!container) return [];
     return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
@@ -39,7 +43,9 @@ export function useDialogFocusTrap(
         if (!open) return;
 
         const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        const previousOverflow = document.body.style.overflow;
+        const self = {};
+        if (openDialogs.length === 0) pageOverflow = document.body.style.overflow;
+        openDialogs.push(self);
         document.body.style.overflow = 'hidden';
 
         const focusFrame = requestAnimationFrame(() => {
@@ -53,7 +59,7 @@ export function useDialogFocusTrap(
 
         const handleKeyDown = (event: KeyboardEvent) => {
             const root = dialogRef.current;
-            if (!root) return;
+            if (!root || openDialogs[openDialogs.length - 1] !== self) return;
 
             if (event.key === 'Escape') {
                 if (onCloseRef.current) {
@@ -92,7 +98,8 @@ export function useDialogFocusTrap(
         return () => {
             cancelAnimationFrame(focusFrame);
             document.removeEventListener('keydown', handleKeyDown, true);
-            document.body.style.overflow = previousOverflow;
+            openDialogs.splice(openDialogs.indexOf(self), 1);
+            if (openDialogs.length === 0) document.body.style.overflow = pageOverflow;
             requestAnimationFrame(() => {
                 if (previousFocus && document.contains(previousFocus)) {
                     previousFocus.focus();

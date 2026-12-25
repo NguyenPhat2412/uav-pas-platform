@@ -30,6 +30,7 @@ import {useI18n} from '@/providers/I18nContext';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {toast} from '@/providers/ToastContext';
 import type {UiTranslationRow} from '@/types/i18n.types';
+import {readableErrorText} from '@/lib/api';
 
 interface DraftEditorState {
     translationKey: string;
@@ -120,7 +121,7 @@ function TranslationsWorkspace() {
             toast.success('Đã lưu bản dịch và cập nhật hệ thống.');
             setEditor(null);
         } catch (err) {
-            setErrorMsg(err instanceof Error ? err.message : 'Không thể lưu bản dịch.');
+            setErrorMsg(err instanceof Error ? readableErrorText(err.message) : 'Không thể lưu bản dịch.');
         }
     };
 
@@ -297,7 +298,7 @@ function TranslationsWorkspace() {
                                                                 await remove.mutateAsync(row.id!);
                                                                 toast.success('Đã xóa bản dịch.');
                                                             } catch (err) {
-                                                                toast.error(err instanceof Error ? err.message : 'Không thể xóa bản dịch.');
+                                                                toast.error(err instanceof Error ? readableErrorText(err.message) : 'Không thể xóa bản dịch.');
                                                             }
                                                         });
                                                     }}

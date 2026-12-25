@@ -17,6 +17,7 @@ import {PasswordChangeCard} from '@/components/profile/PasswordChangeCard';
 import {TwoFactorSettingsCard} from '@/components/profile/TwoFactorSettingsCard';
 import {CustomerSellerDossierCard} from '@/components/profile/CustomerSellerDossierCard';
 import {UserNotificationPreferencesCard} from '@/components/notification/policy/UserNotificationPreferencesCard';
+import {readableErrorText} from '@/lib/api';
 
 type ProfileTab = 'info' | 'security' | 'notifications';
 
@@ -247,7 +248,7 @@ function Profile() {
                     <form onSubmit={save} noValidate aria-label={t('profile.editLabel')}>
                         {failure && (
                             <div className="mb-4 rounded-control bg-rose-50 px-3.5 py-3 text-[0.8125rem] text-danger" role="alert" tabIndex={-1} ref={message}>
-                                {failure.message}
+                                {readableErrorText(failure.message)}
                             </div>
                         )}
                         {profile && profile.revision !== draft.revision && !failure && (

@@ -201,6 +201,6 @@ describe('AdminPlansManager & AdminQuotasManagerSection', () => {
                 <AdminQuotasManagerSection />
             </QueryClientProvider>,
         );
-        await waitFor(() => expect(screen.getByText(/Quota API error/)).toBeTruthy());
+        await waitFor(() => expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy());
     });
 });

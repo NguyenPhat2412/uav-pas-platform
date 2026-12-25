@@ -253,7 +253,7 @@ describe('providers suite', () => {
     });
 
     describe('QueryProvider', () => {
-        it('toasts on 5xx, NETWORK_ERROR, and mutation errors, while respecting suppressToast and 401/403', async () => {
+        it('toasts on 5xx and mutation errors, while leaving outages to the popup and respecting suppressToast and 401/403', async () => {
             const errSpy = vi.spyOn(toast, 'error').mockReturnValue('t1');
 
             function Probe({mode}: { mode: '500' | 'net' | '401' | 'suppressed' }) {
@@ -293,7 +293,8 @@ describe('providers suite', () => {
 
             errSpy.mockClear();
             rerender(<I18nProvider><QueryProvider><Probe mode="net"/></QueryProvider></I18nProvider>);
-            await waitFor(() => expect(errSpy).toHaveBeenCalledTimes(1));
+            await new Promise(r => setTimeout(r, 30));
+            expect(errSpy).not.toHaveBeenCalled(); // the connection popup announces it
 
             errSpy.mockClear();
             rerender(<I18nProvider><QueryProvider><Probe mode="401"/></QueryProvider></I18nProvider>);

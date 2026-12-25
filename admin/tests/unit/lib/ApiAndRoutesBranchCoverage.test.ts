@@ -160,7 +160,7 @@ describe('lib/api/index branch coverage', () => {
             if (url.includes('/auth/refresh')) throw 'offline-string';
             return jsonRes({}, 401);
         }));
-        await expect(apiClient.get('/api/v1/protected')).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Network error'});
+        await expect(apiClient.get('/api/v1/protected')).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Chưa kết nối được tới hệ thống. Bạn thử lại sau 30 giây nha.'});
 
         // 4. Refresh fails with 401, sessionMarkerPresent=true, /auth/me throws non-Abort error -> sessionStillValid returns false -> SESSION_EXPIRED
         setAuthSession({user: {id: 5}});
@@ -209,7 +209,7 @@ describe('lib/api/index branch coverage', () => {
         vi.stubGlobal('fetch', vi.fn(async () => {
             throw 'raw-net-fail';
         }));
-        await expect(apiClient.get('/api/v1/net', {signal: ac.signal})).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Network error'});
+        await expect(apiClient.get('/api/v1/net', {signal: ac.signal})).rejects.toMatchObject({code: 'NETWORK_ERROR', message: 'Chưa kết nối được tới hệ thống. Bạn thử lại sau 30 giây nha.'});
 
         // 3. CSRF_INVALID retry succeeds when XSRF cookie changes
         document.cookie = 'XSRF-TOKEN=old-token; path=/';
@@ -275,7 +275,7 @@ describe('lib/api/index branch coverage', () => {
         vi.stubGlobal('fetch', vi.fn(async () => new Response('', {status: 200})));
         await expect(uploadPresignedBinary('https://r2.example/put', new Blob(['a']), 'image/png')).resolves.toBeUndefined();
         vi.stubGlobal('fetch', vi.fn(async () => new Response('', {status: 500})));
-        await expect(uploadPresignedBinary('https://r2.example/put', new Blob(['a']), 'image/png')).rejects.toThrow('HTTP 500');
+        await expect(uploadPresignedBinary('https://r2.example/put', new Blob(['a']), 'image/png')).rejects.toThrow('Tải tệp lên kho lưu trữ thất bại');
     });
 
     it('covers session generation change mid-request (requireCurrent throws AbortError) and 401 retry with fresh XSRF cookie', async () => {

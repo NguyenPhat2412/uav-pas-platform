@@ -77,10 +77,10 @@ describe('KYC document upload (signed URL -> PUT -> confirm)', () => {
         expect(headers.get('authorization')).toBeNull();
     });
 
-    it('does not confirm when the storage PUT fails, and surfaces the HTTP status', async () => {
+    it('does not confirm when the storage PUT fails, and says so without an HTTP status', async () => {
         const calls = stubNetwork({putStatus: 403});
 
-        await expect(uploadProviderDocumentFile(photo())).rejects.toThrow('403');
+        await expect(uploadProviderDocumentFile(photo())).rejects.toThrow(/^Tải tệp lên kho lưu trữ thất bại\. Bạn thử tải lại/);
         expect(calls.some(c => c.url.includes('upload-confirm'))).toBe(false);
     });
 
@@ -153,7 +153,7 @@ test('KYC upload aborts and never calls upload-confirm when presigned PUT fails'
     const imageFile = new File(['img-bytes'], 'id-card.png', {type: 'image/png'});
     await assert.rejects(
         () => uploadProviderDocumentFile(imageFile),
-        err => err instanceof Error && err.message.includes('503'),
+        err => err instanceof Error && err.message.startsWith('Tải tệp lên kho lưu trữ thất bại'),
     );
 
     assert.equal(calls.length, 2);

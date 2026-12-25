@@ -2,6 +2,8 @@ import React, {createContext, ReactNode, useCallback, useContext, useEffect, use
 import {Animated, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AlertTriangle, CheckCircle2, Info} from 'lucide-react-native';
+import {readableText} from '@/shared/lib/api/messages';
+import {getPresentationLocale} from '@/shared/lib/presentation';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
 type ToastKind = 'success' | 'error' | 'info';
@@ -35,7 +37,8 @@ export function ToastProvider({children}: { children: ReactNode }) {
 
     const show = useCallback((message: string, kind: ToastKind = 'info') => {
         counter.current += 1;
-        setToast({id: counter.current, kind, message});
+        // An error text no screen translated (a machine code, an exception) is never shown as it is.
+        setToast({id: counter.current, kind, message: kind === 'error' ? readableText(getPresentationLocale(), message) : message});
     }, []);
 
     useEffect(() => {

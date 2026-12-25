@@ -142,7 +142,7 @@ describe('trainingService', () => {
         }
         vi.stubGlobal('XMLHttpRequest', FailingXHR);
 
-        await expect(trainingService.uploadAsset(new File(['x'], 'a.pdf', {type: 'application/pdf'}))).rejects.toThrow('403');
+        await expect(trainingService.uploadAsset(new File(['x'], 'a.pdf', {type: 'application/pdf'}))).rejects.toThrow('Kho lưu trữ chưa nhận được tệp');
         mode = 'network';
         await expect(trainingService.uploadAsset(new File(['x'], 'a.pdf', {type: 'application/pdf'}))).rejects.toThrow(/Không tải được/);
 

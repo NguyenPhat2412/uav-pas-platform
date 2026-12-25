@@ -8,10 +8,13 @@ describe('lib/api/messages', () => {
         expect(Object.keys(apiMessages.ja).sort()).toEqual(viKeys);
     });
 
-    it('formats HTTP failure fallback text with the exact status code in every locale', () => {
-        expect(clientText.vi.failed(500)).toContain('500');
-        expect(clientText.en.failed(409)).toContain('409');
-        expect(clientText.ja.failed(404)).toContain('404');
+    it('never shows a status code when the server gives no usable text', () => {
+        for (const locale of ['vi', 'en', 'ja'] as const) {
+            for (const status of [0, 400, 404, 500, 502, 503]) expect(clientText[locale].failed(status)).not.toMatch(/\d{3}/);
+            expect(clientText[locale].failed(0)).not.toBe(clientText[locale].failed(500));
+            expect(clientText[locale].failed(409)).not.toBe(clientText[locale].failed(500));
+        }
+        expect(clientText.vi.failed(500)).toBe('Hệ thống đang bận một chút. Bạn thử lại sau 30 giây nha.');
     });
 
     it('maps every stable message code back to a localized backend error key', () => {

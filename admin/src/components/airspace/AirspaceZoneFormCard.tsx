@@ -17,6 +17,7 @@ import {useCreateAirspaceZone, useUpdateAirspaceZone} from '@/hooks/useAirspace'
 import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useI18n} from '@/providers/I18nContext';
 import type {AirspaceZone, AirspaceZoneType} from '@/types/airspace.types';
+import {readableErrorText} from '@/lib/api';
 
 export interface AirspaceZoneFormCardProps {
     zone: AirspaceZone | null;
@@ -265,7 +266,7 @@ export function AirspaceZoneFormCard({zone, onClose, onSaved, renderDraftMap}: A
                             label={t('airspace.admin.form.activeLabel')}
                         />
 
-                        {activeError && !fieldErrors && <Alert variant="error">{activeError.message}</Alert>}
+                        {activeError && !fieldErrors && <Alert variant="error">{readableErrorText(activeError.message)}</Alert>}
 
                         <div className="flex justify-end gap-2">
                             <Button type="button" variant="outline" onClick={onClose}>

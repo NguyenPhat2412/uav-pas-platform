@@ -87,6 +87,7 @@ function ToastTrigger() {
         <>
             <button type="button" onClick={() => toast.show('Thành công', 'success')}>ok</button>
             <button type="button" onClick={() => toast.show('Lỗi', 'error')}>err</button>
+            <button type="button" onClick={() => toast.show('ORDER_NOT_FOUND', 'error')}>code</button>
             <button type="button" onClick={() => toast.show('Thông tin')}>info</button>
         </>
     );
@@ -178,6 +179,9 @@ describe('ToastProvider & QueryProvider', () => {
         act(() => {
             vi.advanceTimersByTime(4500);
         });
+        fireEvent.click(screen.getByText('code'));
+        expect(screen.queryByText('ORDER_NOT_FOUND')).toBeNull();
+        expect(screen.getByText(/Chưa thực hiện được thao tác này/)).toBeTruthy();
         fireEvent.click(screen.getByText('info'));
         expect(screen.getByText('Thông tin')).toBeTruthy();
         vi.useRealTimers();
@@ -304,6 +308,28 @@ describe('AppHeader, TabStack, ConnectionLostScreen, TrainingCatalogScreen, Acco
         screen.getAllByRole('button').forEach(b => fireEvent.click(b));
         expect(onRetry).toHaveBeenCalled();
         expect(onSignOut).toHaveBeenCalled();
+    });
+
+    test('ConnectionLostScreen counts down and retries by itself while the system is upgraded, not when the phone is offline', () => {
+        vi.useFakeTimers();
+        try {
+            const onRetry = vi.fn();
+            const upgrading = renderWithProviders(<ConnectionLostScreen mode="server" onRetry={onRetry}/>);
+            expect(screen.getByText('Hệ thống đang nâng cấp một chút')).toBeTruthy();
+            act(() => { vi.advanceTimersByTime(29_000); });
+            expect(onRetry).not.toHaveBeenCalled();
+            act(() => { vi.advanceTimersByTime(31_000); });
+            expect(onRetry).toHaveBeenCalledTimes(2);
+            upgrading.unmount();
+
+            onRetry.mockClear();
+            renderWithProviders(<ConnectionLostScreen mode="network" onRetry={onRetry}/>);
+            expect(screen.getByText('Máy của bạn đang mất mạng')).toBeTruthy();
+            act(() => { vi.advanceTimersByTime(60_000); });
+            expect(onRetry).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     test('TrainingCatalogScreen: loading, error, search, category chips & navigation', () => {

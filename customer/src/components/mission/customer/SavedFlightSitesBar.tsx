@@ -20,6 +20,7 @@ import {displayLabel} from '@/lib/presentation';
 import {useI18n} from '@/providers/I18nContext';
 import type {MissionInput, MissionType, SavedFlightSite} from '@/types/customer';
 import {defaultFlightPlan} from '@/types/flight-plan.types';
+import {readableErrorText} from '@/lib/api';
 
 interface SavedFlightSitesBarProps {
     form: MissionInput;
@@ -73,7 +74,7 @@ export function SavedFlightSitesBar({form, onApply}: SavedFlightSitesBarProps) {
         } catch (err) {
             setFeedback({
                 tone: 'error',
-                text: err instanceof Error && err.message ? err.message : t('missionDetail.actionFailed'),
+                text: err instanceof Error && err.message ? readableErrorText(err.message) : t('missionDetail.actionFailed'),
             });
         }
     };
@@ -89,7 +90,7 @@ export function SavedFlightSitesBar({form, onApply}: SavedFlightSitesBarProps) {
             setConfirmDeleteSite(null);
             setFeedback({
                 tone: 'error',
-                text: err instanceof Error && err.message ? err.message : t('missionDetail.actionFailed'),
+                text: err instanceof Error && err.message ? readableErrorText(err.message) : t('missionDetail.actionFailed'),
             });
         }
     };

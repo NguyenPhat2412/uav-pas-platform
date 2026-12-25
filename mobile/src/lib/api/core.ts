@@ -53,7 +53,7 @@ export interface ApiClientOptions {
     headers: () => Record<string, string>;
     text: () => ClientText;
     /** Backend English constants to the current language, and to stable codes forms can switch on. */
-    localize: (message: string | undefined) => string | undefined;
+    localize: (message: string | undefined, status?: number) => string | undefined;
     codeOf: (message: string | undefined) => string | undefined;
     /** Optional hook fired when an API endpoint answers 403 Forbidden (used to refresh cached permissions). */
     onForbidden?: (path: string) => void;
@@ -126,8 +126,8 @@ export function createApiClient(options: ApiClientOptions) {
     const resolveBaseUrl = () => (typeof baseUrl === 'function' ? baseUrl() : baseUrl);
     let refreshing: Promise<string> | null = null;
 
-    const networkError = (path: string, cause: unknown) =>
-        new ApiError(0, 'NetworkError', cause instanceof Error ? cause.message : 'Network error', path, 'NETWORK_ERROR');
+    const networkError = (path: string) =>
+        new ApiError(0, 'NetworkError', options.text().failed(0), path, 'NETWORK_ERROR');
 
     const readGeneration = () => session.getGeneration?.() ?? 0;
 
@@ -146,9 +146,9 @@ export function createApiClient(options: ApiClientOptions) {
         try {
             return await options.fetch(url, {...init, signal: controller ? controller.signal : callerSignal, credentials: 'omit'});
         } catch (error) {
-            if (timedOut) throw networkError(path, new Error('Request timed out'));
+            if (timedOut) throw networkError(path);
             if (error instanceof Error && error.name === 'AbortError') throw error;
-            throw networkError(path, error);
+            throw networkError(path);
         } finally {
             if (timer !== null) clearTimeout(timer);
             if (controller && callerSignal) callerSignal.removeEventListener('abort', onCallerAbort);
@@ -202,7 +202,7 @@ export function createApiClient(options: ApiClientOptions) {
         return new ApiError(
             response.status,
             detail.error || response.statusText || 'Error',
-            limited ? text.tooManyRequests : options.localize(detail.message) || text.failed(response.status),
+            limited ? text.tooManyRequests : options.localize(detail.message, response.status) || text.failed(response.status),
             detail.path || path,
             detail.code ?? options.codeOf(detail.message) ?? (limited ? 'RATE_LIMITED' : undefined),
             // Field messages may be codes (e.g. FLIGHT_POLYGON_TOO_SMALL); translate them like the main message.

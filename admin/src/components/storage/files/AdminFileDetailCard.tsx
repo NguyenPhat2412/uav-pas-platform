@@ -9,6 +9,7 @@ import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import {useDeleteFile} from '@/hooks/useAdminFiles';
 import type {StoredFile, StoredFileSummary} from '@/types/files.types';
 import {formatFileSize, sharePercent} from '@/utils/files';
+import {readableErrorText} from '@/lib/api';
 
 export function AdminFileSummaryCard({data}: { data: StoredFileSummary }) {
     const {t, formatNumber} = useI18n();
@@ -121,7 +122,7 @@ export function AdminFileDeleteDialog({file, onClose, onDeleted}: {
                 </p>
                 {remove.error && (
                     <Alert variant="error" className="p-3 text-[0.8125rem]">
-                        {remove.error.message || t('admin.files.deleteFailed')}
+                        {readableErrorText(remove.error.message) || t('admin.files.deleteFailed')}
                     </Alert>
                 )}
                 <div className="flex flex-wrap justify-end gap-2">

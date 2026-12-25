@@ -184,6 +184,21 @@ describe('ToastProvider & useToast', () => {
         expect(typeof api!.info('hi')).toBe('string');
     });
 
+    it('never shows a machine code in an error toast, from the hook or the global dispatcher', () => {
+        document.documentElement.lang = 'vi';
+        const Trigger = () => {
+            const {error} = useToast();
+            return <button type="button" onClick={() => error('ORDER_NOT_FOUND')}>hook</button>;
+        };
+        render(<ToastProvider><Trigger/></ToastProvider>);
+        fireEvent.click(screen.getByText('hook'));
+        act(() => { toast.error('Failed to fetch'); });
+        act(() => { toast.error('Đơn này đã được xử lý.'); });
+        expect(screen.getAllByText(/Chưa thực hiện được thao tác này/)).toHaveLength(2);
+        expect(screen.getByText('Đơn này đã được xử lý.')).toBeTruthy();
+        expect(document.body.textContent).not.toMatch(/ORDER_NOT_FOUND|Failed to fetch/);
+    });
+
     it('renders toasts via hook & global dispatcher, supports pause/resume, manual dismiss, cap at 5, and auto-dismiss', () => {
         vi.useFakeTimers();
 
@@ -329,9 +344,10 @@ describe('QueryProvider', () => {
         vi.clearAllMocks();
     });
 
-    it('dispatches toasts on 5xx, NETWORK_ERROR, and mutation errors while ignoring 401/403 and suppressToast', async () => {
+    it('dispatches toasts on 5xx and mutation errors, leaves outages to the popup and reloads failed data afterwards, while ignoring 401/403 and suppressToast', async () => {
         fetchPublicLocaleBundleMock.mockResolvedValue(null);
         const toastErrorSpy = vi.spyOn(toast, 'error');
+        let netCalls = 0;
 
         function Probe({mode}: {mode: '500' | 'net' | '401' | 'suppressed'}) {
             useQuery({
@@ -339,6 +355,7 @@ describe('QueryProvider', () => {
                 meta: mode === 'suppressed' ? {suppressToast: true} : undefined,
                 queryFn: async () => {
                     if (mode === '500') throw new ApiError(500, 'INTERNAL', 'Server down');
+                    if (mode === 'net') netCalls += 1;
                     if (mode === 'net') throw new ApiError(0, 'NETWORK_ERROR', 'Offline', undefined, 'NETWORK_ERROR');
                     if (mode === '401') throw new ApiError(401, 'UNAUTHORIZED', 'Unauth');
                     throw new ApiError(503, 'INTERNAL', 'Suppressed');
@@ -386,7 +403,11 @@ describe('QueryProvider', () => {
                 </QueryProvider>
             </I18nProvider>
         );
-        await waitFor(() => expect(toastErrorSpy).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(netCalls).toBe(1));
+        act(() => { window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'server_unreachable'}})); });
+        act(() => { window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'online'}})); });
+        await waitFor(() => expect(netCalls).toBe(2));
+        expect(toastErrorSpy).not.toHaveBeenCalled();
 
         toastErrorSpy.mockClear();
         rerender(

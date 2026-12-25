@@ -149,6 +149,6 @@ describe('AdminSettingsPanel & SettingHistoryDrawer', () => {
     it('renders query error state when platform settings API fails', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => json({message: 'Settings unavailable'}, 500)));
         renderPanel();
-        await waitFor(() => expect(screen.getByText(/Settings unavailable/)).toBeTruthy());
+        await waitFor(() => expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy());
     });
 });

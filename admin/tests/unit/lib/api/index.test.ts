@@ -215,7 +215,7 @@ describe('lib/api requests, headers, error localization, and refresh flow', () =
         await expect(apiClient.get('/api/v1/users')).rejects.toMatchObject({status: 403});
         expect(permissionEvents).toBe(1);
         expect(toasts).toHaveLength(1);
-        expect(toasts[0].title).toBe('Access denied (403)');
+        expect(toasts[0].title).toBe('Access denied');
 
         await expect(apiClient.get(API_ROUTES.permissions.me)).rejects.toMatchObject({status: 403});
         expect(permissionEvents).toBe(1);
@@ -418,7 +418,7 @@ describe('lib/api requests, headers, error localization, and refresh flow', () =
         expect((calls[0].init.headers as Record<string, string>)['If-None-Match']).toBe('*');
         expect((calls[0].init.headers as Record<string, string>)['Content-Type']).toBe('image/png');
 
-        await expect(uploadPresignedBinary('https://r2.example.com/obj?sig=2', blob, 'image/png')).rejects.toThrow('HTTP 403');
+        await expect(uploadPresignedBinary('https://r2.example.com/obj?sig=2', blob, 'image/png')).rejects.toThrow('Tải tệp lên kho lưu trữ thất bại');
     });
 
     it('retries once on 403 CSRF_INVALID when Set-Cookie updates XSRF-TOKEN without calling /auth/refresh or wiping session', async () => {

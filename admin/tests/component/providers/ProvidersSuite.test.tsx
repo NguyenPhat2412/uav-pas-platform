@@ -271,7 +271,7 @@ describe('Providers Suite (I18n, Toast, Confirm, Query, Auth, PortalProviders)',
             return <button type="button" onClick={() => mut.mutate()}>run-mut</button>;
         }
 
-        it('toasts on 500, NETWORK_ERROR, and mutation errors; ignores 401/403 and suppressed errors', async () => {
+        it('toasts on 500 and mutation errors; ignores outages, 401/403 and suppressed errors', async () => {
             const toastErr = vi.spyOn(toast, 'error').mockImplementation(() => '');
             vi.stubGlobal('fetch', vi.fn(async () => json({messages: {}})));
 
@@ -295,7 +295,8 @@ describe('Providers Suite (I18n, Toast, Confirm, Query, Auth, PortalProviders)',
                     </QueryProvider>
                 </I18nProvider>,
             );
-            await waitFor(() => expect(toastErr).toHaveBeenCalledTimes(1));
+            await new Promise(r => setTimeout(r, 30));
+            expect(toastErr).not.toHaveBeenCalled(); // the connection popup announces it
 
             toastErr.mockClear();
             rerender(

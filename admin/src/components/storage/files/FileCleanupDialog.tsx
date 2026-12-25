@@ -9,6 +9,7 @@ import {useDialogFocusTrap} from '@/hooks/useDialogFocusTrap';
 import type {StoredFile} from '@/types/files.types';
 import {formatFileSize, totalBytes} from '@/utils/files';
 import {useCleanupCandidates, useRemoveFile} from '@/hooks/useAdminFiles';
+import {readableErrorText} from '@/lib/api';
 import {StatusBadge} from './AdminFileManager';
 
 type Phase = 'select' | 'confirm' | 'running' | 'done';
@@ -50,7 +51,7 @@ export function FileCleanupDialog({onClose}: { onClose: () => void }) {
             try {
                 await removeFile.mutateAsync(file.id);
             } catch (error) {
-                setFailures(list => [...list, {file, message: error instanceof Error ? error.message : t('admin.files.deleteFailed')}]);
+                setFailures(list => [...list, {file, message: error instanceof Error ? readableErrorText(error.message) : t('admin.files.deleteFailed')}]);
             }
             setDone(count => count + 1);
         }

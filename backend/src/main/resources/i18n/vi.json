@@ -426,7 +426,7 @@
     "unauthorized": "Phiên làm việc hết hạn. Vui lòng đăng nhập lại.",
     "forbidden": "Bạn không có quyền truy cập vào tài nguyên này",
     "notFound": "Không tìm thấy dữ liệu yêu cầu",
-    "serverError": "Lỗi máy chủ nội bộ. Vui lòng thử lại sau.",
+    "serverError": "Hệ thống đang bận một chút. Bạn thử lại sau 30 giây nha.",
     "unknown": "Đã xảy ra lỗi không xác định"
   },
   "missionShared": {
@@ -747,17 +747,17 @@
     "staleTitle": "Đang cập nhật phiên bản mới",
     "staleDetail": "Hệ thống vừa được cập nhật. Trang sẽ tự tải lại; nếu không, hãy bấm Tải lại trang.",
     "offlineBadge": "Đang mất kết nối",
-    "offlineTitle": "Đang mất kết nối mạng",
-    "offlineDetail": "Đường truyền tới Trung tâm Điều phối UAV PAS đang tạm gián đoạn. Kiểm tra lại Wi-Fi hoặc mạng di động rồi thử kết nối lại.",
+    "offlineTitle": "Máy của bạn đang mất mạng",
+    "offlineDetail": "Chú UAV chưa bắt được tín hiệu. Bạn kiểm tra Wi-Fi hoặc mạng di động rồi thử lại nha.",
     "offlinePill": "Đang ngoại tuyến · Nhấn để kiểm tra kết nối",
-    "serverBadge": "Gián đoạn đường truyền",
-    "serverTitle": "Chưa kết nối được máy chủ điều phối",
-    "serverDetail": "Thiết bị vẫn có mạng nhưng máy chủ UAV PAS tạm thời chưa phản hồi. Phiên đăng nhập của bạn vẫn được giữ an toàn — vui lòng thử kết nối lại.",
-    "serverPill": "Máy chủ tạm gián đoạn · Nhấn để kiểm tra",
-    "maintenanceBadge": "Bảo trì hệ thống",
-    "maintenanceTitle": "Hệ thống đang bảo trì hoặc khởi động lại",
-    "maintenanceDetail": "Dịch vụ điều phối UAV PAS đang được bảo trì ngắn hạn hoặc cập nhật phiên bản. Vui lòng thử lại sau ít giây.",
-    "maintenancePill": "Hệ thống đang bảo trì · Nhấn để kiểm tra",
+    "serverBadge": "Đang nâng cấp",
+    "serverTitle": "Hệ thống đang nâng cấp một chút",
+    "serverDetail": "Chú UAV đang được thay cánh mới để bay khoẻ hơn. Bạn thử lại sau 30 giây nha!",
+    "serverPill": "Hệ thống đang nâng cấp · Nhấn để thử lại",
+    "maintenanceBadge": "Đang nâng cấp",
+    "maintenanceTitle": "Hệ thống đang nâng cấp một chút",
+    "maintenanceDetail": "Chú UAV đang được thay cánh mới để bay khoẻ hơn. Bạn thử lại sau 30 giây nha!",
+    "maintenancePill": "Hệ thống đang nâng cấp · Nhấn để thử lại",
     "rateLimitedTitle": "Tạm thời quá nhiều yêu cầu",
     "rateLimitedDetail": "Hệ thống đang giới hạn tần suất truy cập để bảo vệ đường truyền. Vui lòng chờ vài giây rồi bấm Thử lại.",
     "forbiddenTitle": "Không có quyền truy cập khu vực này",
@@ -1725,17 +1725,16 @@
       "savePassword": "Lưu mật khẩu"
     },
     "status": {
-      "offlineTitle": "Chưa kết nối được máy chủ",
-      "offlineHint": "Kiểm tra mạng rồi thử lại. Phiên đăng nhập của bạn vẫn được giữ.",
       "offlineBanner": "Đang ngoại tuyến — chạm để kiểm tra kết nối.",
       "offlineBadge": "ĐANG MẤT KẾT NỐI",
-      "networkLostTitle": "Đang mất kết nối mạng",
-      "networkLostDetail": "Đường truyền tới Trung tâm Điều phối UAV PAS đang tạm gián đoạn. Hãy kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.",
+      "networkLostTitle": "Máy của bạn đang mất mạng",
+      "networkLostDetail": "Chú UAV chưa bắt được tín hiệu. Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nha.",
       "checkWifi": "Kiểm tra tín hiệu Wi-Fi hoặc mạng di động 4G / 5G",
       "sessionProtected": "Phiên đăng nhập và dữ liệu nháp vẫn được giữ an toàn",
       "autoSync": "Tự động đồng bộ ngay khi có mạng trở lại",
       "reconnectButton": "Thử kết nối lại",
-      "viewCachedButton": "Tạm xem dữ liệu đã tải"
+      "viewCachedButton": "Tạm xem dữ liệu đã tải",
+      "retryIn": "Tự thử lại sau {seconds} giây"
     },
     "nav": {
       "missionDetail": "Chi tiết nhiệm vụ",
@@ -6025,10 +6024,7 @@
       "reset": "Thử lại"
     },
     "query": {
-      "serverError": "Máy chủ gặp sự cố xử lý.",
-      "serverErrorTitle": "Lỗi máy chủ (500)",
-      "networkError": "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng.",
-      "networkErrorTitle": "Mất kết nối mạng",
+      "serverErrorTitle": "Hệ thống đang bận",
       "mutationFailed": "Thao tác không thành công.",
       "mutationErrorTitle": "Lỗi thao tác"
     },
@@ -6060,7 +6056,7 @@
         "errorDetail": "Đã xảy ra ngoại lệ trong quá trình tải dữ liệu từ hệ thống. Vui lòng thử lại hoặc quay về trang tổng quan.",
         "retry": "Thử lại",
         "backOverview": "Về Tổng quan →",
-        "notFoundTitle": "404 · Không tìm thấy trang yêu cầu",
+        "notFoundTitle": "Không tìm thấy trang yêu cầu",
         "notFoundDetail": "Trang hoặc hồ sơ dịch vụ bạn đang tìm kiếm không tồn tại hoặc đã thay đổi đường dẫn.",
         "notFoundBack": "← Quay về tổng quan"
       }

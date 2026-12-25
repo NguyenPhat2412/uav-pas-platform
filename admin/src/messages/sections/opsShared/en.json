@@ -165,10 +165,7 @@
       "reset": "Retry"
     },
     "query": {
-      "serverError": "The server failed to process the request.",
-      "serverErrorTitle": "Server error (500)",
-      "networkError": "Unable to reach the server. Please check your network.",
-      "networkErrorTitle": "Network disconnected",
+      "serverErrorTitle": "The system is busy",
       "mutationFailed": "The action did not succeed.",
       "mutationErrorTitle": "Action failed"
     },
@@ -200,7 +197,7 @@
         "errorDetail": "An exception occurred while loading data. Please try again or return to the overview.",
         "retry": "Try again",
         "backOverview": "Back to overview →",
-        "notFoundTitle": "404 · Page not found",
+        "notFoundTitle": "Page not found",
         "notFoundDetail": "The page or service record you are looking for does not exist or has moved.",
         "notFoundBack": "← Back to overview"
       }

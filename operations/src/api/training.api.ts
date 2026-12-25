@@ -100,7 +100,7 @@ function putFileWithProgress(
                 onProgress?.(1);
                 resolve();
             } else {
-                reject(new Error(`Kho lưu trữ từ chối tệp (HTTP ${xhr.status}).`));
+                reject(new Error('Kho lưu trữ chưa nhận được tệp. Bạn thử tải lại sau 30 giây nha.'));
             }
         };
         xhr.onerror = () => {

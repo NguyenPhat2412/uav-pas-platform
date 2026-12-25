@@ -8,15 +8,14 @@ import {
     FileQuestion,
     Home,
     Lock,
+    type LucideIcon,
     LogIn,
     RefreshCw,
     RotateCcw,
-    ServerOff,
     ShieldAlert,
-    WifiOff,
-    Wrench,
 } from 'lucide-react';
 import {useI18n} from '@/providers/I18nContext';
+import {CuteUavMascot} from '@/components/shared/CuteUavMascot';
 import {cn} from '@/lib/utils';
 import {
     classifyRuntimeException,
@@ -32,16 +31,20 @@ const showTechnicalDetails = process.env.NODE_ENV !== 'production';
 
 export type PortalArea = 'admin' | 'operations' | 'customer' | 'public';
 
-function metaForKind(kind: ExceptionKind) {
+function metaForKind(kind: ExceptionKind): {
+    icon?: LucideIcon;
+    mascot?: 'upgrading' | 'lost';
+    titleKey: string;
+    detailKey: string;
+} {
     switch (kind) {
         case 'stale_build':
             return {icon: RefreshCw, titleKey: 'errorPage.staleTitle', detailKey: 'errorPage.staleDetail'};
         case 'offline':
-            return {icon: WifiOff, titleKey: 'errorPage.offlineTitle', detailKey: 'errorPage.offlineDetail'};
+            return {mascot: 'lost', titleKey: 'errorPage.offlineTitle', detailKey: 'errorPage.offlineDetail'};
         case 'server_unreachable':
-            return {icon: ServerOff, titleKey: 'errorPage.serverTitle', detailKey: 'errorPage.serverDetail'};
         case 'maintenance':
-            return {icon: Wrench, titleKey: 'errorPage.maintenanceTitle', detailKey: 'errorPage.maintenanceDetail'};
+            return {mascot: 'upgrading', titleKey: 'errorPage.maintenanceTitle', detailKey: 'errorPage.maintenanceDetail'};
         case 'rate_limited':
             return {icon: Clock, titleKey: 'errorPage.rateLimitedTitle', detailKey: 'errorPage.rateLimitedDetail'};
         case 'forbidden':
@@ -57,8 +60,7 @@ function metaForKind(kind: ExceptionKind) {
 
 /**
  * Shared portal exception screen across Customer, Operations, Admin and Public areas.
- * Classifies chunk updates, offline/server outages, maintenance (502/503/504), rate-limits (429),
- * access restrictions (401/403/404), and runtime exceptions with a stable 6-char support reference.
+ * Explains what happened in plain words; the 6-char reference is for support, status and code stay in the console.
  */
 export function PortalErrorView({error, reset, area, homeHref, inShell = false}: {
     error?: Error & { digest?: string; code?: string; status?: number };
@@ -74,7 +76,7 @@ export function PortalErrorView({error, reset, area, homeHref, inShell = false}:
     const reference = errorReference(error);
     const [reloading, setReloading] = useState(false);
     const resolvedHome = resolvePortalHref(homeHref);
-    const {icon: StatusIcon, titleKey, detailKey} = metaForKind(kind);
+    const {icon: StatusIcon, mascot, titleKey, detailKey} = metaForKind(kind);
 
     useEffect(() => {
         console.error(`[UAV-PAS] ${area} page error ${reference} (${kind}) at ${window.location.pathname}`, error);
@@ -98,9 +100,12 @@ export function PortalErrorView({error, reset, area, homeHref, inShell = false}:
     return (
         <main className={cn('flex items-center justify-center p-6', inShell ? 'min-h-[60vh]' : 'min-h-[80vh] bg-slate-50')} role="alert">
             <div className="w-full max-w-xl space-y-4 rounded-panel border border-slate-200 border-t-4 border-t-primary bg-white px-5 py-8 text-center sm:p-8">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-panel bg-uav-red-light text-primary">
-                    <StatusIcon size={24} aria-hidden="true"/>
-                </span>
+                {mascot && <CuteUavMascot mood={mascot} className="mx-auto h-auto w-48"/>}
+                {StatusIcon && (
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-panel bg-uav-red-light text-primary">
+                        <StatusIcon size={24} aria-hidden="true"/>
+                    </span>
+                )}
                 <h1 className={cn('m-0 font-semibold text-slate-900', kind === 'not_found' ? 'whitespace-nowrap text-[clamp(0.95rem,4vw,1.25rem)]' : 'text-xl')}>
                     {t(titleKey)}
                 </h1>
@@ -110,8 +115,6 @@ export function PortalErrorView({error, reset, area, homeHref, inShell = false}:
                 <p className="m-0 text-xs text-slate-500">
                     {t('errorPage.reference')}{' '}
                     <code className="rounded-badge bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-800">{reference}</code>
-                    {typeof error?.status === 'number' && error.status > 0 && <> · <code className="font-mono">HTTP {error.status}</code></>}
-                    {error?.code && <> · <code className="font-mono">{error.code}</code></>}
                 </p>
                 {showTechnicalDetails && error?.message && (
                     <details className="rounded-control border border-slate-200 bg-slate-50 p-3 text-left text-xs text-slate-700">

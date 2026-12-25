@@ -143,6 +143,6 @@ describe('AdminDeviceKeysPanel', () => {
         fail = true;
         qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
         renderPanel();
-        await waitFor(() => expect(screen.getByText(/Device keys DB offline/)).toBeTruthy());
+        await waitFor(() => expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy());
     });
 });

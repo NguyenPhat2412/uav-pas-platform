@@ -136,7 +136,7 @@ describe('AdminAirspacePanel & AirspaceZoneFormCard', () => {
         ));
 
         renderPanel();
-        await waitFor(() => expect(screen.getByText(/Airspace registry unavailable/)).toBeTruthy());
+        await waitFor(() => expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy());
 
         cleanup();
         failGet = false;

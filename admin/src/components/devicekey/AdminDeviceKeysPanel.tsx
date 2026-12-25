@@ -26,6 +26,7 @@ import {
     toDeviceKeyCreatePayload,
 } from '@/forms/device-key-form';
 import {useCreateDeviceKey, useDeviceKeys, useDeviceKeyUavOptions, useRevokeDeviceKey} from '@/hooks/useDeviceKeys';
+import {readableErrorText} from '@/lib/api';
 
 interface UavOption {
     id: number;
@@ -158,7 +159,7 @@ function AdminDeviceKeysContent() {
         {created && <ShowKeyDialog created={created} onClose={() => setCreated(null)}/>}
         {revoking && <Modal title={t('adminPlatform.deviceKeys.revokeTitle')} onClose={() => setRevoking(null)}>
             <p className="m-0 text-sm text-slate-700">{t('adminPlatform.deviceKeys.revokeConfirm', {name: revoking.name, prefix: revoking.keyPrefix})}</p>
-            {revoke.error && <p role="alert" className="m-0 text-sm text-red-700">{revoke.error.message}</p>}
+            {revoke.error && <p role="alert" className="m-0 text-sm text-red-700">{readableErrorText(revoke.error.message)}</p>}
             <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setRevoking(null)}>{t('adminPlatform.common.cancel')}</Button>
                 <Button variant="danger" isLoading={revoke.isPending} onClick={() => revoke.mutate(revoking.id)}>{t('adminPlatform.deviceKeys.revoke')}</Button>
@@ -210,7 +211,7 @@ function CreateKeyDialog({uavs, onClose, onCreated}: {
                 {fieldErrors?.expiresAt && <span className="block text-xs text-red-700">{fieldErrors.expiresAt}</span>}
             </label>
             {create.error && !fieldErrors &&
-                <p role="alert" className="m-0 text-sm text-red-700">{create.error.message}</p>}
+                <p role="alert" className="m-0 text-sm text-red-700">{readableErrorText(create.error.message)}</p>}
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={onClose}>{t('adminPlatform.common.cancel')}</Button>
                 <Button type="submit" isLoading={create.isPending} disabled={!canSubmitDeviceKeyCreate(draft)}>{t('adminPlatform.deviceKeys.create')}</Button>

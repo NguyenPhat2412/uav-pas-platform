@@ -348,7 +348,7 @@ describe('lib/api requests, CSRF, credentials isolation, and error handling', ()
         expect(new Headers(calls[0].init.headers).get('If-None-Match')).toBe('*');
         expect(new Headers(calls[0].init.headers).get('Content-Type')).toBe('image/png');
 
-        await expect(uploadPresignedBinary('https://r2.example.test/obj?sig=bad', blob, 'image/png')).rejects.toThrow('403');
+        await expect(uploadPresignedBinary('https://r2.example.test/obj?sig=bad', blob, 'image/png')).rejects.toThrow('Tải tệp lên kho lưu trữ thất bại');
     });
 
     it('retries once with rotated XSRF-TOKEN on 403 CSRF_INVALID without refreshing JWT or clearing session', async () => {

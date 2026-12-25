@@ -1,6 +1,6 @@
 import type { ApiError as ApiErrorShape, PresentationLocale, RequestOptions } from "@/types";
 export { API_ROUTES, type ApiRoutes } from "@/lib/api/routes";
-import {apiMessageCodes, apiMessages, clientText} from "@/lib/api/messages";
+import {apiErrorText, apiMessageCodes, apiMessages, clientText, readableText} from "@/lib/api/messages";
 export type { PresentationLocale, RequestOptions };
 
 function currentLocale(): PresentationLocale {
@@ -35,6 +35,11 @@ function localizeApiMessage(message: string | undefined): string | undefined {
     return message ? apiMessages[currentLocale()][message] ?? message : message;
 }
 
+/** Swaps a machine code or exception text for a plain sentence in the portal language. */
+export function readableErrorText(message: string): string {
+    return readableText(currentLocale(), message);
+}
+
 export class ApiError extends Error {
     constructor(
         public status: number,
@@ -60,6 +65,21 @@ function emitTransportStatus(state: TransportState, status: number) {
         window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state, status}}));
     }
 }
+/**
+ * True when the whole system is unreachable or being updated, which the connection popup announces. A 503 with its own
+ * code is one feature being off (e.g. PAYMENT_UNAVAILABLE) while the server itself is healthy.
+ */
+export function isOutageError(error: unknown): boolean {
+    if (!(error instanceof ApiError)) return false;
+    if (error.code === 'NETWORK_ERROR' || error.status === 502 || error.status === 504) return true;
+    return error.status === 503 && isOutageCode(error.code);
+}
+
+function isOutageCode(code: unknown): boolean {
+    const name = typeof code === 'string' ? code.trim().toUpperCase() : '';
+    return !name || name === 'MAINTENANCE_MODE' || name === 'SERVICE_UNAVAILABLE';
+}
+
 /** localStorage key other tabs watch: `${userId}:${timestamp}` while signed in, absent once signed out. */
 export const SESSION_STORAGE_KEY = 'uav_session';
 const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
@@ -267,7 +287,7 @@ async function refreshAccess(generation: number) {
         } catch (error) {
             if (error instanceof Error && error.name === 'AbortError') throw error;
             // Offline is not a signed-out session; keep it and let the caller retry later.
-            throw new ApiError(0, 'NetworkError', error instanceof Error ? error.message : 'Network error', '/api/v1/auth/refresh', 'NETWORK_ERROR');
+            throw new ApiError(0, 'NetworkError', clientText[currentLocale()].failed(0), '/api/v1/auth/refresh', 'NETWORK_ERROR');
         }
         requireCurrent(generation);
         if (response.status === 429) {
@@ -323,7 +343,7 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
     } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') throw error;
         if (isApiOrigin && !options.signal?.aborted) emitTransportStatus('server_unreachable', 0);
-        throw new ApiError(0, 'NetworkError', error instanceof Error ? error.message : 'Network error', endpoint, 'NETWORK_ERROR');
+        throw new ApiError(0, 'NetworkError', clientText[currentLocale()].failed(0), endpoint, 'NETWORK_ERROR');
     }
     if (isApiOrigin) {
         if (response.status === 502 || response.status === 504) {
@@ -355,12 +375,7 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         } catch { /* Preserve status for non-JSON errors. */
         }
         if (isApiOrigin && response.status === 503) {
-            const errCode = typeof detail.code === 'string' ? detail.code.trim().toUpperCase() : '';
-            if (!errCode || errCode === 'MAINTENANCE_MODE' || errCode === 'SERVICE_UNAVAILABLE') {
-                emitTransportStatus('maintenance', response.status);
-            } else {
-                emitTransportStatus('online', response.status);
-            }
+            emitTransportStatus(isOutageCode(detail.code) ? 'maintenance' : 'online', response.status);
         }
         if (isApiOrigin && typeof document !== 'undefined' && isMutating && !callerProvidedCsrf && response.status === 403 && detail.code === 'CSRF_INVALID') {
             clearHostOnlyCookie('XSRF-TOKEN');
@@ -395,7 +410,7 @@ async function sendRequest(endpoint: string, options: RequestInit = {}): Promise
         throw new ApiError(
             response.status,
             detail.error || response.statusText,
-            limited ? clientText[currentLocale()].tooManyRequests : localizeApiMessage(detail.message) || clientText[currentLocale()].failed(response.status),
+            apiErrorText(currentLocale(), response.status, detail.message),
             detail.path || endpoint,
             detail.code ?? (detail.message ? apiMessageCodes[detail.message] : undefined) ?? (limited ? 'RATE_LIMITED' : undefined),
             // Field messages may be codes (e.g. FLIGHT_POLYGON_TOO_SMALL); translate them like the main message.
@@ -469,7 +484,7 @@ export async function request<T>(urlOrBase: string, pathOrOptions: string | Requ
 /** Lightweight transport probe used by connection/maintenance recovery banners without touching session state. */
 export async function probeApiHealth(): Promise<TransportState> {
     try {
-        const response = await fetch(`${baseUrl}/api/v1/public/site-info`, {method: 'GET', cache: 'no-store'});
+        const response = await fetch(`${baseUrl}/api/v1/public/site-info`, {method: 'GET', cache: 'no-store', signal: AbortSignal.timeout?.(10_000)});
         if (response.status === 502 || response.status === 503 || response.status === 504) {
             emitTransportStatus('maintenance', response.status);
             return 'maintenance';
@@ -491,6 +506,6 @@ export async function uploadPresignedBinary(url: string, file: Blob, contentType
         body: file,
     });
     if (!response.ok) {
-        throw new Error(`Tải tệp lên kho lưu trữ thất bại (HTTP ${response.status}).`);
+        throw new Error('Tải tệp lên kho lưu trữ thất bại. Bạn thử tải lại sau 30 giây nha.');
     }
 }

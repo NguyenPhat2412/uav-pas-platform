@@ -199,6 +199,6 @@ describe('AdminMarketplaceProviders & ProviderKycDrawer KYC moderation', () => {
         fail = true;
         qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
         renderPanel();
-        await waitFor(() => expect(screen.getByText(/Marketplace unavailable/)).toBeTruthy());
+        await waitFor(() => expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy());
     });
 });

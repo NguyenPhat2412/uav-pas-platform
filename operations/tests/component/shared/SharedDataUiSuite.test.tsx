@@ -101,24 +101,24 @@ describe('SharedDataUiSuite', () => {
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'maintenance'}}));
         });
-        expect(screen.getByText('System maintenance or restart in progress')).toBeTruthy();
+        expect(screen.getByText('We are upgrading the system')).toBeTruthy();
 
         // Dismiss -> compact pill -> reopen
-        fireEvent.click(screen.getByRole('button', {name: 'View current page'}));
-        fireEvent.click(screen.getByRole('button', {name: /Maintenance in progress/i}));
-        expect(screen.getByRole('alert')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', {name: 'Later'}));
+        fireEvent.click(screen.getByRole('button', {name: /System upgrade in progress/i}));
+        expect(screen.getByRole('alertdialog')).toBeTruthy();
 
         // Switch to server_unreachable in Japanese
         localStorage.setItem('uav_locale', 'ja');
         act(() => {
             window.dispatchEvent(new CustomEvent(TRANSPORT_EVENT, {detail: {state: 'server_unreachable'}}));
         });
-        expect(screen.getByText('運用サーバーに接続できません')).toBeTruthy();
+        expect(screen.getByText('システムをアップグレード中です')).toBeTruthy();
 
         // Retry -> probe returns online -> overlay hides
         vi.mocked(probeApiHealth).mockResolvedValueOnce('online');
-        fireEvent.click(screen.getByRole('button', {name: '再接続する'}));
-        await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+        fireEvent.click(screen.getByRole('button', {name: '今すぐ再試行'}));
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     });
 
     it('exercises PortalErrorView for multiple HTTP/runtime error kinds and actions', () => {
@@ -266,7 +266,8 @@ describe('SharedDataUiSuite', () => {
             throw new Error('Render crash');
         }
         render(<ErrorBoundary><Thrower/></ErrorBoundary>);
-        expect(screen.getByText('Render crash')).toBeTruthy();
+        expect(screen.queryByText('Render crash')).toBeNull();
+        expect(screen.getByText('opsShared.errorBoundary.detail')).toBeTruthy();
         fireEvent.click(screen.getByRole('button', {name: 'opsShared.errorBoundary.reset'}));
         errSpy.mockRestore();
     });

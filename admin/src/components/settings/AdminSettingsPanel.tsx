@@ -15,6 +15,7 @@ import {usePlatformSettings, useSaveSetting} from '@/hooks/useSettings';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import {useUnsavedChanges} from '@/hooks/useWorkspaceTabs';
+import {readableErrorText} from '@/lib/api';
 import {buildSettingHint, flatKey, SettingHistoryDrawer} from './SettingHistoryDrawer';
 
 type GroupId = 'SAFETY' | 'OPERATIONS' | 'MAP' | 'AI' | 'BILLING' | 'MARKETPLACE' | 'CONTACT' | 'ACCOUNT' | 'OTHER';
@@ -99,7 +100,7 @@ function AdminSettingsContent() {
             }
             setSuccessMsg(saved ? t('admin.settings.saved') : t('admin.settings.noChanges'));
         } catch (error) {
-            setErrorMsg(t('admin.settings.partialSave', {detail: error instanceof Error ? error.message : t('admin.settings.checkAndRetry')}));
+            setErrorMsg(t('admin.settings.partialSave', {detail: error instanceof Error ? readableErrorText(error.message) : t('admin.settings.checkAndRetry')}));
         } finally {
             setIsSaving(false);
             if (saved) await refresh();

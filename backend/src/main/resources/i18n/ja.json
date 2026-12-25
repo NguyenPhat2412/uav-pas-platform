@@ -426,7 +426,7 @@
     "unauthorized": "セッションが切れました。再度ログインしてください。",
     "forbidden": "このリソースへのアクセス権限がありません",
     "notFound": "リクエストされたデータが見つかりません",
-    "serverError": "内部サーバーエラーが発生しました。しばらくしてから再度お試しください。",
+    "serverError": "システムが少し混み合っています。30秒後にもう一度お試しください。",
     "unknown": "予期せぬエラーが発生しました"
   },
   "missionShared": {
@@ -747,17 +747,17 @@
     "staleTitle": "新しいバージョンを読み込み中",
     "staleDetail": "システムが更新されました。ページは自動で再読み込みされます。されない場合は「ページを再読み込み」を押してください。",
     "offlineBadge": "接続が切断されました",
-    "offlineTitle": "ネットワーク接続がありません",
-    "offlineDetail": "UAV PAS 運用センターへの通信が一時的に中断しています。Wi-Fi またはネットワーク接続を確認して再試行してください。",
+    "offlineTitle": "端末がオフラインです",
+    "offlineDetail": "UAV くんが電波を見つけられません。Wi-Fi またはモバイル通信を確認して、もう一度お試しください。",
     "offlinePill": "オフライン · クリックして接続を確認",
-    "serverBadge": "通信リンク中断",
-    "serverTitle": "運用サーバーに接続できません",
-    "serverDetail": "ネットワークは有効ですが、UAV PAS サーバーから応答がありません。ログイン状態は安全に保持されています — 再試行してください。",
-    "serverPill": "サーバー応答なし · クリックして確認",
-    "maintenanceBadge": "システムメンテナンス",
-    "maintenanceTitle": "メンテナンスまたは再起動中です",
-    "maintenanceDetail": "UAV PAS 運用サービスが短期メンテナンスまたは更新中です。数秒後に再試行してください。",
-    "maintenancePill": "メンテナンス中 · クリックして確認",
+    "serverBadge": "アップグレード中",
+    "serverTitle": "システムをアップグレード中です",
+    "serverDetail": "UAV くんが新しいプロペラに交換中です。30秒後にもう一度お試しください！",
+    "serverPill": "システムをアップグレード中 · 押して再試行",
+    "maintenanceBadge": "アップグレード中",
+    "maintenanceTitle": "システムをアップグレード中です",
+    "maintenanceDetail": "UAV くんが新しいプロペラに交換中です。30秒後にもう一度お試しください！",
+    "maintenancePill": "システムをアップグレード中 · 押して再試行",
     "rateLimitedTitle": "リクエストが集中しています",
     "rateLimitedDetail": "通信保護のためアクセス頻度が一時的に制限されています。数秒待ってから「再試行」を押してください。",
     "forbiddenTitle": "この領域へのアクセス権限がありません",
@@ -1725,17 +1725,16 @@
       "savePassword": "パスワードを保存"
     },
     "status": {
-      "offlineTitle": "サーバーに接続できません",
-      "offlineHint": "接続を確認して再試行してください。ログイン状態は保持されています。",
       "offlineBanner": "オフライン — タップして接続を確認。",
       "offlineBadge": "接続が切断されました",
-      "networkLostTitle": "ネットワーク接続がありません",
-      "networkLostDetail": "UAV PAS 運用センターへの通信が一時的に中断しています。Wi-Fi またはモバイルデータを確認して再試行してください。",
+      "networkLostTitle": "端末がオフラインです",
+      "networkLostDetail": "UAV くんが電波を見つけられません。Wi-Fi またはモバイル通信を確認して、もう一度お試しください。",
       "checkWifi": "Wi-Fi または 4G / 5G モバイル通信を確認",
       "sessionProtected": "ログイン状態と下書きデータはこの端末に安全に保持されています",
       "autoSync": "接続が回復し次第、自動的に同期します",
       "reconnectButton": "再接続する",
-      "viewCachedButton": "読み込み済み画面を見る"
+      "viewCachedButton": "読み込み済み画面を見る",
+      "retryIn": "{seconds}秒後に自動で再試行します"
     },
     "nav": {
       "missionDetail": "ミッション詳細",
@@ -6025,10 +6024,7 @@
       "reset": "再試行"
     },
     "query": {
-      "serverError": "サーバーで処理エラーが発生しました。",
-      "serverErrorTitle": "サーバーエラー（500）",
-      "networkError": "サーバーに接続できません。ネットワークを確認してください。",
-      "networkErrorTitle": "ネットワーク接続なし",
+      "serverErrorTitle": "システムが混み合っています",
       "mutationFailed": "操作に失敗しました。",
       "mutationErrorTitle": "操作エラー"
     },
@@ -6060,7 +6056,7 @@
         "errorDetail": "データの読み込み中に例外が発生しました。再試行するか概要ページに戻ってください。",
         "retry": "再試行",
         "backOverview": "概要へ戻る →",
-        "notFoundTitle": "404 · ページが見つかりません",
+        "notFoundTitle": "ページが見つかりません",
         "notFoundDetail": "お探しのページまたはサービス記録は存在しないか、URLが変更されました。",
         "notFoundBack": "← 概要へ戻る"
       }

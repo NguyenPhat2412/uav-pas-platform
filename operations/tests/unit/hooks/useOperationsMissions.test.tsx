@@ -70,7 +70,7 @@ describe('hooks/useOperationsMissions', () => {
         const {Wrapper: ErrWrapper} = createWrapper();
         const {result: errResult} = renderHook(() => useOperationsMissions(), {wrapper: ErrWrapper});
 
-        await waitFor(() => expect(errResult.current.error).toBe('Server down'));
+        await waitFor(() => expect(errResult.current.error).toMatch(/^Hệ thống đang bận/));
         expect(errResult.current.missions).toEqual([]);
     });
 

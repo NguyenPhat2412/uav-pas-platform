@@ -35,17 +35,16 @@
       "savePassword": "Lưu mật khẩu"
     },
     "status": {
-      "offlineTitle": "Chưa kết nối được máy chủ",
-      "offlineHint": "Kiểm tra mạng rồi thử lại. Phiên đăng nhập của bạn vẫn được giữ.",
       "offlineBanner": "Đang ngoại tuyến — chạm để kiểm tra kết nối.",
       "offlineBadge": "ĐANG MẤT KẾT NỐI",
-      "networkLostTitle": "Đang mất kết nối mạng",
-      "networkLostDetail": "Đường truyền tới Trung tâm Điều phối UAV PAS đang tạm gián đoạn. Hãy kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.",
+      "networkLostTitle": "Máy của bạn đang mất mạng",
+      "networkLostDetail": "Chú UAV chưa bắt được tín hiệu. Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nha.",
       "checkWifi": "Kiểm tra tín hiệu Wi-Fi hoặc mạng di động 4G / 5G",
       "sessionProtected": "Phiên đăng nhập và dữ liệu nháp vẫn được giữ an toàn",
       "autoSync": "Tự động đồng bộ ngay khi có mạng trở lại",
       "reconnectButton": "Thử kết nối lại",
-      "viewCachedButton": "Tạm xem dữ liệu đã tải"
+      "viewCachedButton": "Tạm xem dữ liệu đã tải",
+      "retryIn": "Tự thử lại sau {seconds} giây"
     },
     "nav": {
       "home": "Trang chủ",
@@ -1036,12 +1035,12 @@
       "supportFaqA2": "Khoản thanh toán được tạm giữ trong quỹ bảo vệ cho tới khi chuyến bay hoàn tất và bạn nghiệm thu dữ liệu bàn giao.",
       "supportFaqQ3": "Nếu thời tiết xấu không thể cất cánh thì sao?",
       "supportFaqA3": "Hệ thống kiểm tra gió, mưa và tầm nhìn trước khi bay. Nếu điều kiện không an toàn, bạn được dời lịch miễn phí hoặc hoàn ký quỹ.",
+      "supportFaqQ4": "Chuyến bay có cần giấy phép không?",
+      "supportFaqA4": "Có, trừ nhiệm vụ cứu nạn khẩn cấp. Hồ sơ phải nộp trước ngày bay ít nhất 7 ngày, và điều phối viên xác minh giấy phép rồi chuyến bay mới được cất cánh.",
       "providerOrderFilterAll": "Tất cả",
       "providerOrderFilterPending": "Chờ nhận",
       "providerOrderFilterActive": "Đang chạy",
-      "providerOrderFilterDone": "Hoàn tất",
-      "supportFaqQ4": "Chuyến bay có cần giấy phép không?",
-      "supportFaqA4": "Có, trừ nhiệm vụ cứu nạn khẩn cấp. Hồ sơ phải nộp trước ngày bay ít nhất 7 ngày, và điều phối viên xác minh giấy phép rồi chuyến bay mới được cất cánh."
+      "providerOrderFilterDone": "Hoàn tất"
     },
     "overnight": {
       "navProjects": "Dự án",

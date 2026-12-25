@@ -35,17 +35,16 @@
       "savePassword": "Save password"
     },
     "status": {
-      "offlineTitle": "Can't reach the server",
-      "offlineHint": "Check your connection and try again. You are still signed in.",
       "offlineBanner": "Offline — tap to check connection.",
       "offlineBadge": "CONNECTION LOST",
-      "networkLostTitle": "No network connection",
-      "networkLostDetail": "The link to UAV PAS Dispatch Center is temporarily interrupted. Check Wi-Fi or mobile data and try again.",
+      "networkLostTitle": "Your device is offline",
+      "networkLostDetail": "Our little UAV cannot find a signal. Check your Wi-Fi or mobile data, then try again.",
       "checkWifi": "Check Wi-Fi signal or cellular 4G / 5G data",
       "sessionProtected": "Your session and saved drafts remain protected on this device",
       "autoSync": "Automatically syncs as soon as connection returns",
       "reconnectButton": "Reconnect now",
-      "viewCachedButton": "View loaded screen"
+      "viewCachedButton": "View loaded screen",
+      "retryIn": "Trying again in {seconds}s"
     },
     "nav": {
       "home": "Home",
@@ -1036,12 +1035,12 @@
       "supportFaqA2": "Funds stay held in escrow until the flight completes and you approve the delivered data.",
       "supportFaqQ3": "What happens if bad weather prevents takeoff?",
       "supportFaqA3": "Pre-flight weather checks wind, rain, and visibility. Unsafe conditions qualify for free rescheduling or escrow refund.",
+      "supportFaqQ4": "Does a flight need a permit?",
+      "supportFaqA4": "Yes, except urgent rescue missions. The application must be filed at least 7 days before the flight, and a dispatcher verifies the permit before take-off.",
       "providerOrderFilterAll": "All",
       "providerOrderFilterPending": "Pending",
       "providerOrderFilterActive": "Active",
-      "providerOrderFilterDone": "Done",
-      "supportFaqQ4": "Does a flight need a permit?",
-      "supportFaqA4": "Yes, except urgent rescue missions. The application must be filed at least 7 days before the flight, and a dispatcher verifies the permit before take-off."
+      "providerOrderFilterDone": "Done"
     },
     "overnight": {
       "navProjects": "Projects",

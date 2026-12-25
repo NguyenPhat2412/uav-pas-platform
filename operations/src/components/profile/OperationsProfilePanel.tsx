@@ -16,6 +16,7 @@ import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {ProfileErrors, ProfileFields} from '@/types/profile.types';
+import {readableErrorText} from '@/lib/api';
 
 export default function OperationsProfilePanel() {
     return (
@@ -153,7 +154,7 @@ function OperationsProfileWorkspace() {
                                     {saveError && (
                                         <Alert variant="error">
                                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                                <span>{saveError.message}</span>
+                                                <span>{readableErrorText(saveError.message)}</span>
                                                 {saveError.kind === 'conflict' && (
                                                     <Button type="button" size="sm" variant="outline" onClick={() => void profile.refetch()}>
                                                         {t('admin.profile.reload')}

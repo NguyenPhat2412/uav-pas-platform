@@ -320,7 +320,7 @@ describe('Reporting Suite (AdminReportsPanel, MissionCharts, AdminSlaIntelligenc
         failRepair = true;
         fireEvent.click(screen.getByRole('button', {name: 'capabilities.sla.createPreventiveOrder'}));
         await waitFor(() => {
-            expect(screen.getByText('Order error')).toBeTruthy();
+            expect(screen.getByText(/Hệ thống đang bận/)).toBeTruthy();
         });
     });
 
