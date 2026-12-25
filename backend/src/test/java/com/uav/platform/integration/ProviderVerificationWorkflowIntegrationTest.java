@@ -142,6 +142,7 @@ class ProviderVerificationWorkflowIntegrationTest {
                                 ProviderDocumentType.IDENTITY_CARD,
                                 "CCCD người đại diện pháp luật",
                                 "001090123456",
+                                java.time.LocalDate.now().plusYears(1),
                                 null,
                                 savedMedia.getId()),
                         companyOwner.getUsername());
@@ -162,6 +163,7 @@ class ProviderVerificationWorkflowIntegrationTest {
                             type,
                             "Hồ sơ " + type.name(),
                             "NUM-" + type.name(),
+                            java.time.LocalDate.now().plusYears(1),
                             null,
                             ProviderKycTestSupport.uploadedDocumentMedia(
                                     providerService,
@@ -181,6 +183,7 @@ class ProviderVerificationWorkflowIntegrationTest {
                                                 ProviderDocumentType.FLIGHT_OPERATION_PERMIT,
                                                 "Phép bay",
                                                 null,
+                                                java.time.LocalDate.now().plusYears(1),
                                                 "https://docs.example.com/fp.pdf",
                                                 null),
                                         companyOwner.getUsername()));
@@ -298,7 +301,9 @@ class ProviderVerificationWorkflowIntegrationTest {
                                 .content(
                                         objectMapper.writeValueAsString(
                                                 new ProviderDocumentModerationRequest(
-                                                        ProviderDocumentStatus.REJECTED, ""))))
+                                                        ProviderDocumentStatus.REJECTED,
+                                                        "",
+                                                        null))))
                 .andExpect(status().isBadRequest());
 
         // 8. Admin rejects single document with clear reviewerNote -> 200
@@ -316,7 +321,8 @@ class ProviderVerificationWorkflowIntegrationTest {
                                         objectMapper.writeValueAsString(
                                                 new ProviderDocumentModerationRequest(
                                                         ProviderDocumentStatus.REJECTED,
-                                                        "Ảnh CCCD bị mờ góc phải"))))
+                                                        "Ảnh CCCD bị mờ góc phải",
+                                                        null))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("REJECTED"))
                 .andExpect(jsonPath("$.reviewerNote").value("Ảnh CCCD bị mờ góc phải"));
@@ -344,6 +350,7 @@ class ProviderVerificationWorkflowIntegrationTest {
                                 ProviderDocumentType.IDENTITY_CARD,
                                 "CCCD rõ nét bản mới",
                                 "001090123456",
+                                java.time.LocalDate.now().plusYears(1),
                                 null,
                                 ProviderKycTestSupport.uploadedDocumentMedia(
                                         providerService,
@@ -372,7 +379,8 @@ class ProviderVerificationWorkflowIntegrationTest {
                                         objectMapper.writeValueAsString(
                                                 new ProviderDocumentModerationRequest(
                                                         ProviderDocumentStatus.APPROVED,
-                                                        "Đã đối chiếu bản gốc"))))
+                                                        "Đã đối chiếu bản gốc",
+                                                        null))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("APPROVED"));
 
@@ -401,7 +409,7 @@ class ProviderVerificationWorkflowIntegrationTest {
                         companyProfile.id(),
                         doc.id(),
                         new ProviderDocumentModerationRequest(
-                                ProviderDocumentStatus.APPROVED, null),
+                                ProviderDocumentStatus.APPROVED, null, null),
                         admin.getUsername());
             }
         }
@@ -435,6 +443,7 @@ class ProviderVerificationWorkflowIntegrationTest {
                                                 ProviderDocumentType.FLIGHT_OPERATION_PERMIT,
                                                 "Phép bay",
                                                 "FP-01",
+                                                java.time.LocalDate.now().plusYears(1),
                                                 "https://docs.example.com/fp.pdf",
                                                 null),
                                         companyOwner.getUsername()));
@@ -470,6 +479,7 @@ class ProviderVerificationWorkflowIntegrationTest {
                             type,
                             "Hồ sơ cá nhân " + type.name(),
                             "IND-" + type.name(),
+                            java.time.LocalDate.now().plusYears(1),
                             null,
                             ProviderKycTestSupport.uploadedDocumentMedia(
                                     providerService,

@@ -5,6 +5,7 @@ import {AlertTriangle, CheckCircle2, ShieldAlert, ShieldBan} from 'lucide-react'
 import {Alert, Badge, Button, Card, CardContent, CardHeader, CardTitle} from '@/components/ui';
 import {toAirspaceCheckInput} from '@/forms/airspace-zone-form';
 import {useAirspaceCheck} from '@/hooks/useAirspace';
+import {permitFilingDeadline} from '@/lib/credential-expiry';
 import {cn} from '@/lib/utils';
 import {useI18n} from '@/providers/I18nContext';
 import type {AirspaceClearance, AirspaceZoneType} from '@/types/airspace.types';
@@ -57,7 +58,8 @@ export function MissionAirspaceAdvisor<T extends PlannedAirspaceForm>({
     onChange?: (update: (value: T) => T) => void;
     className?: string;
 }) {
-    const {t, formatNumber} = useI18n();
+    const {t, formatDate, formatNumber} = useI18n();
+    const deadline = permitFilingDeadline(form.startTime);
     const titleId = useId();
     const immediateInput = useMemo(
         () =>
@@ -123,6 +125,12 @@ export function MissionAirspaceAdvisor<T extends PlannedAirspaceForm>({
                 {data && <AirspaceClearanceBadge clearance={data.clearance} />}
             </CardHeader>
             <CardContent className="grid gap-4 px-5 py-4">
+                <Alert variant={deadline?.late ? 'warning' : 'info'} role="status" className="py-2.5 text-sm">
+                    {t('permit.filing.rule')}
+                    {deadline && (
+                        <> {t(deadline.late ? 'permit.filing.late' : 'permit.filing.due', {date: formatDate(deadline.date, {dateStyle: 'medium'})})}</>
+                    )}
+                </Alert>
                 {!located ? (
                     <p className="m-0 text-sm text-muted" role="status">
                         {t('airspace.advisor.pickLocation')}

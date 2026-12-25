@@ -99,6 +99,7 @@ public final class ProviderKycTestSupport {
                             type,
                             "Hồ sơ " + type.name(),
                             null,
+                            java.time.LocalDate.now().plusYears(1),
                             null,
                             uploadedDocumentMedia(
                                     providerService,
@@ -112,7 +113,8 @@ public final class ProviderKycTestSupport {
             adminService.moderateProviderDocument(
                     draft.id(),
                     doc.id(),
-                    new ProviderDocumentModerationRequest(ProviderDocumentStatus.APPROVED, null),
+                    new ProviderDocumentModerationRequest(
+                            ProviderDocumentStatus.APPROVED, null, null),
                     adminUsername);
         }
         return submitted;

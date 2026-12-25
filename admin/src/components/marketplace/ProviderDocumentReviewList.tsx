@@ -15,6 +15,7 @@ import {Button} from '@/components/ui';
 import {ProviderDocumentThumbnail} from '@/components/marketplace/ProviderDocumentViewer';
 import {sanitizeMarketplaceText} from '@/forms/admin-marketplace-form';
 import {computeProviderDocumentChecklist, providerDocumentKind} from '@/forms/provider-verification-checklist';
+import {DOCUMENTS_WITH_EXPIRY, expiryState} from '@/lib/credential-expiry';
 import {useI18n} from '@/providers/I18nContext';
 import type {AdminProviderDocument, AdminProviderProfile, ProviderVerificationStatus} from '@/types/marketplace.types';
 
@@ -42,13 +43,14 @@ export function ProviderDocumentReviewList({
     error?: string;
     onNoteChange?: (val: string) => void;
     onOpenDoc: (doc: AdminProviderDocument) => void;
-    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED', reviewerNote?: string) => void;
+    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED', reviewerNote?: string, expiresOn?: string) => void;
     onModerateProvider?: (status: ProviderVerificationStatus) => void;
     onAppendReason: (reason: string) => void;
 }) {
     const {t, formatDate} = useI18n();
     const docs = provider.documents ?? [];
     const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+    const [expiries, setExpiries] = useState<Record<number, string>>({});
     const [rejecting, setRejecting] = useState<{id: number; reason: string} | null>(null);
 
     const docTypeLabel = (code: string) => {
@@ -75,6 +77,9 @@ export function ProviderDocumentReviewList({
         const canOpen = Boolean(doc.mediaAssetId || doc.fileUrl);
         const showThumbnail = Boolean(doc.mediaAssetId)
             && providerDocumentKind(doc.contentType, doc.originalFileName ?? doc.fileUrl) === 'image';
+        const expiresOn = expiries[doc.id] ?? doc.expiresOn ?? '';
+        const needsExpiry = DOCUMENTS_WITH_EXPIRY.has(doc.documentType);
+        const expiry = expiryState(doc.expiresOn);
         const upperStatus = (doc.status || 'PENDING').toUpperCase();
         const statusTone =
             upperStatus === 'APPROVED' || upperStatus === 'VERIFIED'
@@ -131,6 +136,13 @@ export function ProviderDocumentReviewList({
                                     ? t('adminCommerce.marketplace.providers.docNumber', {num: doc.documentNumber})
                                     : t('adminCommerce.marketplace.providers.docNoNumber')}
                             </span>
+                            {(expiry || needsExpiry) && (
+                                <span className={expiry === 'OK' ? 'tabular-nums' : 'font-semibold text-[#ab2523] tabular-nums'}>
+                                    {t(`adminCommerce.marketplace.providers.docExpiry.${expiry ?? 'MISSING'}`, {
+                                        date: doc.expiresOn ? formatDate(doc.expiresOn, {dateStyle: 'medium'}) : '',
+                                    })}
+                                </span>
+                            )}
                             {doc.createdAt && (
                                 <span className="tabular-nums">
                                     {t('adminCommerce.marketplace.providers.docSubmittedAt', {
@@ -175,15 +187,26 @@ export function ProviderDocumentReviewList({
                                 {t('adminCommerce.marketplace.providers.docNoLink')}
                             </span>
                         )}
-                        {canModerate && onModerateDoc && upperStatus !== 'APPROVED' && (
+                        {canModerate && onModerateDoc && (needsExpiry || doc.expiresOn) && upperStatus !== 'REJECTED' && (
+                            <input
+                                type="date"
+                                aria-label={t('adminCommerce.marketplace.providers.docExpiryAria', {title: doc.title})}
+                                title={t('adminCommerce.marketplace.providers.docExpiryAria', {title: doc.title})}
+                                value={expiresOn}
+                                disabled={isModeratingDoc}
+                                onChange={e => setExpiries(prev => ({...prev, [doc.id]: e.target.value}))}
+                                className="h-[1.875rem] rounded-control border border-border-input bg-card px-[0.5rem] text-[0.75rem] text-foreground outline-none focus:border-[#ab2523]"
+                            />
+                        )}
+                        {canModerate && onModerateDoc && (upperStatus !== 'APPROVED' || (expiresOn && expiresOn !== doc.expiresOn)) && (
                             <Button
                                 type="button"
                                 size="sm"
-                                disabled={isModeratingDoc}
-                                onClick={() => onModerateDoc(doc, 'APPROVED')}
+                                disabled={isModeratingDoc || (needsExpiry && !expiresOn)}
+                                onClick={() => onModerateDoc(doc, 'APPROVED', undefined, expiresOn || undefined)}
                                 className="whitespace-nowrap"
                             >
-                                {docStatusLabel('APPROVED')}
+                                {upperStatus === 'APPROVED' ? t('adminCommerce.marketplace.providers.docExpirySave') : docStatusLabel('APPROVED')}
                             </Button>
                         )}
                         {canModerate && onModerateDoc && upperStatus !== 'REJECTED' && (

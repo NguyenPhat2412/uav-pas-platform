@@ -73,11 +73,23 @@ class PlatformDeviceKeyIntegrationTest {
                                                 UserRole.ROLE_ADMIN,
                                                 UserStatus.ACTIVE)));
         uavId =
-                uavs.create(new UavRequest("Key test", "DK-" + s, "Synthetic"), admin.getUsername())
+                uavs.create(
+                                new UavRequest(
+                                        "Key test",
+                                        "DK-" + s,
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
+                                admin.getUsername())
                         .id();
         otherUavId =
                 uavs.create(
-                                new UavRequest("Key test 2", "DK2-" + s, "Synthetic"),
+                                new UavRequest(
+                                        "Key test 2",
+                                        "DK2-" + s,
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
                                 admin.getUsername())
                         .id();
     }

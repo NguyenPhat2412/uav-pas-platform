@@ -60,6 +60,7 @@ export const ROOTS = [
     'lib/marketplace/service-categories.ts',
     'lib/vietnam-provinces.ts',
     'lib/format.ts',
+    'lib/credential-expiry.ts',
     'lib/query',
     'hooks/airspace-query-keys.ts',
     'hooks/assistant-query-keys.ts',

@@ -69,6 +69,8 @@ class MarketplaceAssignConflictIntegrationTest {
     @Autowired MarketplaceProviderService providerService;
     @Autowired MarketplaceProviderFleetService fleetService;
     @Autowired MarketplaceAdminService adminService;
+    @Autowired com.uav.platform.service.impl.CredentialReminderServiceImpl reminders;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
     MockMvc mvc;
@@ -98,11 +100,21 @@ class MarketplaceAssignConflictIntegrationTest {
 
         uav1 =
                 providerService.registerProviderUav(
-                        new ProviderUavCreateRequest("CF-UAV-01-" + suffix(), "Matrice 350", "DJI"),
+                        new ProviderUavCreateRequest(
+                                "Matrice 350",
+                                "CF-UAV-01-" + suffix(),
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         fleetOwner.getUsername());
         uav2 =
                 providerService.registerProviderUav(
-                        new ProviderUavCreateRequest("CF-UAV-02-" + suffix(), "Mavic 3E", "DJI"),
+                        new ProviderUavCreateRequest(
+                                "Mavic 3E",
+                                "CF-UAV-02-" + suffix(),
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         fleetOwner.getUsername());
 
         AppUser pilotUser1 = createUser("cf_pilot1", UserRole.ROLE_PILOT);
@@ -116,6 +128,8 @@ class MarketplaceAssignConflictIntegrationTest {
                                 pilotUser1.getEmail(),
                                 "0901112221",
                                 "LIC-CF-01",
+                                com.uav.platform.enums.PilotLicenseClass.B,
+                                java.time.LocalDate.now().plusYears(5),
                                 "Khảo sát",
                                 ProviderPilotStatus.AVAILABLE,
                                 uav1.id()),
@@ -129,6 +143,8 @@ class MarketplaceAssignConflictIntegrationTest {
                                 pilotUser2.getEmail(),
                                 "0901112222",
                                 "LIC-CF-02",
+                                com.uav.platform.enums.PilotLicenseClass.B,
+                                java.time.LocalDate.now().plusYears(5),
                                 "Nhiệt",
                                 ProviderPilotStatus.AVAILABLE,
                                 uav2.id()),
@@ -328,6 +344,103 @@ class MarketplaceAssignConflictIntegrationTest {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void assignRefusesMissingRegistrationWrongLicenceClassAndExpiredPapers() throws Exception {
+        Mission order = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
+
+        jdbc.update("UPDATE uavs SET registration_number=NULL WHERE id=?", uav1.id());
+        assignExpecting(order, "UAV_REGISTRATION_REQUIRED");
+
+        jdbc.update(
+                "UPDATE uavs SET registration_number='VN-1', max_takeoff_weight_kg=9.2 WHERE id=?",
+                uav1.id());
+        jdbc.update("UPDATE provider_pilots SET license_class='A' WHERE id=?", pilot1.id());
+        assignExpecting(order, "PILOT_LICENSE_CLASS_INSUFFICIENT");
+
+        // The order flies in four days, so a licence ending in three does not cover it.
+        jdbc.update(
+                "UPDATE provider_pilots SET license_class='B', license_expires_on=? WHERE id=?",
+                LocalDate.now().plusDays(3),
+                pilot1.id());
+        assignExpecting(order, "PILOT_LICENSE_EXPIRED");
+        jdbc.update(
+                "UPDATE provider_pilots SET license_expires_on=? WHERE id=?",
+                LocalDate.now().plusDays(4),
+                pilot1.id());
+
+        expireInsurance(LocalDate.now().plusDays(3));
+        assignExpecting(order, "PROVIDER_DOCUMENT_EXPIRED");
+
+        // Papers approved before expiry dates were recorded still count.
+        expireInsurance(null);
+        assign(order).andExpect(status().isOk());
+
+        jdbc.update(
+                "UPDATE missions SET permit_status='PENDING', start_time=?, expected_end_time=? WHERE id=?",
+                LocalDateTime.now().minusMinutes(5),
+                LocalDateTime.now().plusHours(1),
+                order.getId());
+        mvc.perform(
+                        post("/api/v1/marketplace/provider/orders/" + order.getId() + "/start")
+                                .with(authentication(authToken(fleetOwner)))
+                                .with(csrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MISSION_PERMIT_REQUIRED"));
+    }
+
+    @Test
+    void dailyRemindersReachTheFleetOwnerAboutExpiriesAndMissingPermits() {
+        Mission order = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
+        jdbc.update(
+                "UPDATE missions SET permit_status='PENDING', start_time=? WHERE id=?",
+                LocalDate.now().plusDays(8).atTime(9, 0),
+                order.getId());
+        jdbc.update(
+                "UPDATE provider_pilots SET license_expires_on=? WHERE id=?",
+                LocalDate.now().plusDays(7),
+                pilot1.id());
+        expireInsurance(LocalDate.now().plusDays(30));
+
+        reminders.sendDailyReminders();
+
+        String all =
+                String.join(
+                        "|",
+                        jdbc.queryForList(
+                                "SELECT content FROM notifications WHERE user_id=?",
+                                String.class,
+                                fleetOwner.getId()));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                all.contains("Giấy phép phi công Kỹ sư CF 1 còn 7 ngày")
+                        && all.contains("Bảo hiểm trách nhiệm")
+                        && all.contains("còn 30 ngày")
+                        && all.contains("Còn 8 ngày tới giờ bay"),
+                all);
+    }
+
+    private void expireInsurance(LocalDate on) {
+        jdbc.update(
+                "UPDATE provider_documents SET expires_on=? WHERE provider_id=? AND document_type='INSURANCE_POLICY'",
+                on,
+                fleetProfile.getId());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions assign(Mission order)
+            throws Exception {
+        return mvc.perform(
+                post("/api/v1/marketplace/provider/orders/" + order.getId() + "/assign")
+                        .with(authentication(authToken(fleetOwner)))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                json.writeValueAsString(
+                                        Map.of("uavId", uav1.id(), "pilotId", pilot1.id()))));
+    }
+
+    private void assignExpecting(Mission order, String code) throws Exception {
+        assign(order).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(code));
+    }
+
     private String suffix() {
         return UUID.randomUUID().toString().substring(0, 6);
     }
@@ -391,6 +504,7 @@ class MarketplaceAssignConflictIntegrationTest {
         m.setStatus(status);
         m.setCustomer(customer);
         m.setProvider(fleetProfile);
+        m.setPermitStatus(com.uav.platform.enums.FlightPermitStatus.VERIFIED);
         // A CONFIRMED marketplace order is one the provider already accepted (start requires it).
         boolean accepted = status == MissionStatus.CONFIRMED;
         m.setOperatorAccepted(accepted);

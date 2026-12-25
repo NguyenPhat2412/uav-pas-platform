@@ -30,11 +30,16 @@ export type ProviderEquipmentCategory = 'BATTERY' | 'CAMERA' | 'KV260' | 'SENSOR
 export type ProviderUavStatus = 'AVAILABLE' | 'IN_USE' | 'MAINTENANCE';
 export type ProviderPilotStatus = 'AVAILABLE' | 'IN_FLIGHT' | 'MAINTENANCE' | 'OFF_DUTY';
 
+/** A: under 2 kg within sight; B: 2 kg and up, beyond sight or pre-programmed. */
+export type PilotLicenseClass = 'A' | 'B';
+
 export interface ProviderDocument {
     id: number;
     documentType: ProviderDocumentType;
     title: string;
     documentNumber?: string | null;
+    /** Last valid day (YYYY-MM-DD); null when it was not recorded. */
+    expiresOn?: string | null;
     fileUrl?: string | null;
     mediaAssetId?: number | null;
     downloadUrl?: string | null;
@@ -92,6 +97,7 @@ export interface ProviderDocumentInput {
     documentType: ProviderDocumentType;
     title: string;
     documentNumber?: string;
+    expiresOn?: string;
     /** Required: new documents must carry an uploaded file (backend 400 DOCUMENT_FILE_REQUIRED). */
     mediaAssetId: number;
 }
@@ -175,6 +181,8 @@ export interface ProviderUav {
     model: string;
     serialNumber: string;
     manufacturer: string;
+    registrationNumber?: string | null;
+    maxTakeoffWeightKg?: number | null;
     status: string;
     createdAt?: string;
 }
@@ -199,6 +207,8 @@ export interface ProviderUavCreateInput {
     model: string;
     serialNumber: string;
     manufacturer: string;
+    registrationNumber: string;
+    maxTakeoffWeightKg: number | null;
     status?: ProviderUavStatus;
 }
 
@@ -206,6 +216,8 @@ export interface ProviderUavUpdateInput {
     model?: string;
     serialNumber?: string;
     manufacturer?: string;
+    registrationNumber?: string;
+    maxTakeoffWeightKg?: number | null;
     status?: ProviderUavStatus;
 }
 
@@ -226,6 +238,8 @@ export interface ProviderPilot {
     email?: string | null;
     phone?: string | null;
     licenseNumber?: string | null;
+    licenseClass?: PilotLicenseClass | null;
+    licenseExpiresOn?: string | null;
     specialization?: string | null;
     status: ProviderPilotStatus | string;
     assignedUavId?: number | null;
@@ -240,6 +254,8 @@ export interface ProviderPilotUpsertInput {
     email?: string;
     phone?: string;
     licenseNumber?: string;
+    licenseClass?: PilotLicenseClass;
+    licenseExpiresOn?: string;
     specialization?: string;
     status?: ProviderPilotStatus;
     assignedUavId?: number | null;

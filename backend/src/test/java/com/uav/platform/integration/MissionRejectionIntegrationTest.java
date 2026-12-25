@@ -30,6 +30,7 @@ import com.uav.platform.service.AuditLogService;
 import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.impl.StationOperations;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ServicePlanTestData;
 import com.uav.platform.support.TestTx;
 
@@ -86,7 +87,9 @@ class MissionRejectionIntegrationTest {
                                                 null,
                                                 StationStatus.ACTIVE)));
         stationId = station.getId();
-        Uav uav = new Uav("Test UAV", "REJ-UAV-" + suffix, "Test manufacturer");
+        Uav uav =
+                FlightReadyTestSupport.registered(
+                        new Uav("Test UAV", "REJ-UAV-" + suffix, "Test manufacturer"));
         uav.setStation(station);
         uavId = TestTx.call(() -> uavs.save(uav)).getId();
         equipmentId =
@@ -320,6 +323,7 @@ class MissionRejectionIntegrationTest {
                                         null),
                                 customer.getUsername())
                         .id();
+        FlightReadyTestSupport.verifiedPermit(db, id);
         missions.submit(id, auth(customer));
         return id;
     }

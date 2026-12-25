@@ -19,6 +19,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "provider_documents")
 @Getter
@@ -40,6 +42,10 @@ public class ProviderDocument extends BaseEntity {
     @Convert(converter = AesStringAttributeConverter.class)
     @Column(name = "document_number", length = 512)
     private String documentNumber;
+
+    /** Last valid day; null when the paper has no end date or it was not recorded. */
+    @Column(name = "expires_on")
+    private LocalDate expiresOn;
 
     @Column(name = "file_url", length = 500)
     private String fileUrl;

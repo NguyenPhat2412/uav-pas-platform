@@ -45,7 +45,16 @@ class UavServiceTest {
         when(repository.save(any(Uav.class))).thenReturn(uav);
         assertEquals(
                 "AVAILABLE",
-                service.create(new UavRequest("Mavic", "SN-01", "Acme"), "admin").status().name());
+                service.create(
+                                new UavRequest(
+                                        "Mavic",
+                                        "SN-01",
+                                        "Acme",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
+                                "admin")
+                        .status()
+                        .name());
         verify(history).save(any());
     }
 

@@ -38,7 +38,7 @@ public final class MissionPermitOperations {
         if (mission == null) return null;
         FlightPermitStatus status =
                 mission.getPermitStatus() == null
-                        ? FlightPermitStatus.NOT_REQUIRED
+                        ? FlightPermitStatus.PENDING
                         : mission.getPermitStatus();
         return new MissionPermitResponse(
                 status,
@@ -147,18 +147,22 @@ public final class MissionPermitOperations {
         }
     }
 
-    public static void updatePermitRequirement(
-            Mission mission, boolean needsPermit, boolean allowResetPending) {
-        boolean hasPermitNumber =
-                mission.getPermitNumber() != null && !mission.getPermitNumber().isBlank();
-        if (needsPermit) {
-            if (mission.getPermitStatus() == null
-                    || mission.getPermitStatus() == FlightPermitStatus.NOT_REQUIRED) {
-                mission.setPermitStatus(FlightPermitStatus.PENDING);
-            }
-        } else if (allowResetPending
-                && mission.getPermitStatus() == FlightPermitStatus.PENDING
-                && !hasPermitNumber) {
+    /** Puts an exempt mission back under the permit rule, e.g. inside a restricted zone. */
+    public static void updatePermitRequirement(Mission mission, boolean needsPermit) {
+        if (needsPermit
+                && (mission.getPermitStatus() == null
+                        || mission.getPermitStatus() == FlightPermitStatus.NOT_REQUIRED)) {
+            mission.setPermitStatus(FlightPermitStatus.PENDING);
+        }
+    }
+
+    /**
+     * Search and rescue flies without a permit (Decree 288/2025 art. 21). Only staff who may verify
+     * permits can grant this; a customer labelling a booking as SAR does not lift the rule.
+     */
+    public static void exemptRescue(Mission mission) {
+        if (mission.getPermitStatus() == null
+                || mission.getPermitStatus() == FlightPermitStatus.PENDING) {
             mission.setPermitStatus(FlightPermitStatus.NOT_REQUIRED);
         }
     }
@@ -169,20 +173,16 @@ public final class MissionPermitOperations {
      */
     public static void invalidateOnDraftEdit(Mission mission, boolean needsPermit) {
         FlightPermitStatus current = mission.getPermitStatus();
-        boolean hasPermitNumber =
-                mission.getPermitNumber() != null && !mission.getPermitNumber().isBlank();
         if (current == FlightPermitStatus.VERIFIED || current == FlightPermitStatus.REJECTED) {
+            boolean hasPermitNumber =
+                    mission.getPermitNumber() != null && !mission.getPermitNumber().isBlank();
             mission.setPermitVerifiedBy(null);
             mission.setPermitVerifiedAt(null);
-            if (hasPermitNumber) {
-                mission.setPermitStatus(FlightPermitStatus.SUBMITTED);
-            } else {
-                mission.setPermitStatus(
-                        needsPermit ? FlightPermitStatus.PENDING : FlightPermitStatus.NOT_REQUIRED);
-            }
+            mission.setPermitStatus(
+                    hasPermitNumber ? FlightPermitStatus.SUBMITTED : FlightPermitStatus.PENDING);
             return;
         }
-        updatePermitRequirement(mission, needsPermit, true);
+        updatePermitRequirement(mission, needsPermit);
     }
 
     public static void applyUpsert(Mission mission, MissionPermitUpsertRequest request) {
@@ -233,15 +233,12 @@ public final class MissionPermitOperations {
     public static void enforcePreflightPermit(
             Mission mission, boolean airspaceRequiresPermit, LocalDateTime now) {
         FlightPermitStatus status = mission.getPermitStatus();
-        boolean permitRequired =
-                airspaceRequiresPermit
-                        || (status != null && status != FlightPermitStatus.NOT_REQUIRED);
-        if (!permitRequired) {
+        if (status == FlightPermitStatus.NOT_REQUIRED && !airspaceRequiresPermit) {
             return;
         }
         if (status != FlightPermitStatus.VERIFIED) {
             throw SystemException.conflict(
-                    "Nhiệm vụ yêu cầu giấy phép bay đã được thẩm định trước khi cất cánh.",
+                    "Chuyến bay phải có giấy phép bay đã được thẩm định trước khi cất cánh.",
                     "MISSION_PERMIT_REQUIRED");
         }
         LocalDateTime validFrom = mission.getPermitValidFrom();

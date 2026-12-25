@@ -171,6 +171,8 @@ final class ProviderCatalogAndFleetOperations {
                     .at("serialNumber");
         }
         Uav uav = new Uav(request.model().trim(), serial, request.manufacturer().trim());
+        uav.setRegistrationNumber(request.registrationNumber().trim());
+        uav.setMaxTakeoffWeightKg(request.maxTakeoffWeightKg());
         uav.setProvider(provider);
         uav.setStatus(UavStatus.AVAILABLE);
         return mapper.toUavResponse(uavs.save(uav));

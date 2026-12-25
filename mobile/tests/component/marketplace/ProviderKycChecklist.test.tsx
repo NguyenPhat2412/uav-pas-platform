@@ -27,6 +27,13 @@ describe('ProviderKycChecklist', () => {
         expect(documentState('IDENTITY_CARD', [])).toBe('MISSING');
     });
 
+    test('an approved paper past its last day must be renewed', () => {
+        const expired = {...doc('INSURANCE_POLICY', 'APPROVED'), expiresOn: '2020-01-01'};
+        expect(documentState('INSURANCE_POLICY', [expired])).toBe('EXPIRED');
+        expect(missingRequiredTypes('INDIVIDUAL', [expired])).toContain('INSURANCE_POLICY');
+        expect(documentState('INSURANCE_POLICY', [expired, doc('INSURANCE_POLICY', 'PENDING', 2)])).toBe('PENDING');
+    });
+
     test('missing = required types without a non-rejected document (drives the step-3 submit gate)', () => {
         const docs = [doc('IDENTITY_CARD', 'APPROVED'), doc('PILOT_CERTIFICATE', 'PENDING', 2), doc('UAV_REGISTRATION', 'REJECTED', 3)];
         expect(missingRequiredTypes('INDIVIDUAL', docs)).toEqual(['UAV_REGISTRATION', 'INSURANCE_POLICY', 'PLATFORM_FEE_AGREEMENT']);

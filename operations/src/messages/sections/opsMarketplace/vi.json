@@ -109,7 +109,8 @@
           "MISSING": "Chưa nộp",
           "PENDING": "Chờ duyệt",
           "APPROVED": "Đã duyệt",
-          "REJECTED": "Bị từ chối"
+          "REJECTED": "Bị từ chối",
+          "EXPIRED": "Hết hạn"
         },
         "status": {
           "PENDING": "Chờ duyệt",
@@ -137,7 +138,11 @@
           "INSURANCE_POLICY": "Bảo hiểm trách nhiệm bay",
           "PLATFORM_FEE_AGREEMENT": "Phụ lục biểu phí đối soát",
           "TAX_SETTLEMENT_DOSSIER": "Hồ sơ thuế & ngân hàng"
-        }
+        },
+        "renew": "Gia hạn:",
+        "expiryAria": "Ngày hết hạn {label}",
+        "expiryRequired": "Nhập ngày hết hạn trước khi tải tệp",
+        "expiryOptional": "Ngày hết hạn (nếu có)"
       },
       "actions": {
         "saveDraft": "Lưu nháp",
@@ -200,8 +205,13 @@
           "modelSerial": "Mẫu UAV / Số sê-ri",
           "manufacturer": "Hãng sản xuất",
           "status": "Trạng thái",
-          "actions": "Thao tác"
-        }
+          "actions": "Thao tác",
+          "registration": "Số đăng ký / Trọng lượng"
+        },
+        "registrationNumber": "Số đăng ký",
+        "registrationPlaceholder": "Theo giấy chứng nhận đăng ký",
+        "maxTakeoffWeight": "Trọng lượng cất cánh tối đa (kg)",
+        "missingRegistration": "Thiếu số đăng ký hoặc trọng lượng"
       },
       "pilots": {
         "title": "Kỹ sư điều khiển",
@@ -227,7 +237,20 @@
           "assignedUav": "UAV gán",
           "status": "Trạng thái",
           "actions": "Thao tác"
-        }
+        },
+        "emailHint": "Nếu bạn tự bay, nhập đúng email tài khoản này.",
+        "licenseClass": "Hạng giấy phép",
+        "licenseClassPlaceholder": "Chọn hạng",
+        "licenseClassA": "Hạng A: UAV dưới 2 kg, trong tầm nhìn",
+        "licenseClassB": "Hạng B: UAV từ 2 kg, ngoài tầm nhìn hoặc bay lập trình sẵn",
+        "licenseClassShort": "Hạng {code}",
+        "licenseExpiresOn": "Ngày hết hạn giấy phép",
+        "missingLicense": "Thiếu hạng hoặc ngày hết hạn"
+      },
+      "expiry": {
+        "EXPIRED": "Hết hạn {date}",
+        "SOON": "Sắp hết hạn {date}",
+        "OK": "Hạn đến {date}"
       }
     },
     "listings": {

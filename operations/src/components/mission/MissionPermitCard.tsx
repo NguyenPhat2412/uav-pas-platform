@@ -17,6 +17,7 @@ import {
     type PermitDraft,
     type PermitFieldErrors,
 } from '@/forms/permit-form';
+import {permitFilingDeadline} from '@/lib/credential-expiry';
 import {cn} from '@/lib/utils';
 import {useAuth} from '@/providers/AuthContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -79,11 +80,12 @@ export function MissionPermitCard({
     className,
 }: MissionPermitCardProps) {
     const {user, can} = useAuth();
-    const {t} = useI18n();
+    const {t, formatDate} = useI18n();
     const titleId = useId();
 
     const permit = mission.permit ?? null;
     const status = effectivePermitStatus(permit);
+    const deadline = permitFilingDeadline(mission.startTime);
     const hasPermitDetails = Boolean(
         permit?.permitNumber || permit?.permitAuthority || permit?.validFrom || permit?.validUntil ||
             permit?.maxAltitudeMeters != null || permit?.permitMediaId != null || permit?.note,
@@ -220,6 +222,9 @@ export function MissionPermitCard({
                         className="py-2.5 text-xs"
                     >
                         {t(`permit.guidance.${status}`)}
+                        {status === 'PENDING' && deadline && (
+                            <> {t(deadline.late ? 'permit.filing.late' : 'permit.filing.due', {date: formatDate(deadline.date, {dateStyle: 'medium'})})}</>
+                        )}
                     </Alert>
                 )}
 

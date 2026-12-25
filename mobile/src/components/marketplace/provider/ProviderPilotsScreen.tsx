@@ -14,6 +14,7 @@ import {
     TextField,
     useConfirmDestructive,
 } from '@/components/ui';
+import {ExpiryDateField} from '@/components/marketplace/provider/ExpiryDateField';
 import {GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {
     useMyProviderFleet,
@@ -24,6 +25,8 @@ import {
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {extractActionableError} from '@/shared/forms/marketplace-forms';
+import {expiryState} from '@/shared/lib/credential-expiry';
+import type {PilotLicenseClass} from '@/shared/types/marketplace.types';
 import {cleanEntityName} from '@/utils/clean-text';
 import {colors, spacing} from '@/styles/tokens';
 
@@ -39,7 +42,7 @@ function pilotBadgeColors(status: ProviderPilotStatus) {
  * S1-mobile.md #7 & CONTRACT.md §3).
  */
 export function ProviderPilotsScreen() {
-    const {t} = useI18n();
+    const {t, formatDate} = useI18n();
     const toast = useToast();
     const pilotsQuery = useMyProviderPilots();
     const fleetQuery = useMyProviderFleet();
@@ -52,6 +55,8 @@ export function ProviderPilotsScreen() {
     const [phone, setPhone] = useState('');
     const [email, setEmail] = useState('');
     const [licenseNumber, setLicenseNumber] = useState('');
+    const [licenseClass, setLicenseClass] = useState<PilotLicenseClass | ''>('');
+    const [licenseExpiresOn, setLicenseExpiresOn] = useState('');
     const [specialization, setSpecialization] = useState('');
     const [assignedUavId, setAssignedUavId] = useState('');
 
@@ -75,12 +80,18 @@ export function ProviderPilotsScreen() {
             toast.show(t('mobile.sync.pilotLicenseRequired'), 'error');
             return;
         }
+        if (!licenseClass || !licenseExpiresOn) {
+            toast.show(t('mobile.provider.licenseClassRequired'), 'error');
+            return;
+        }
         mutations.createPilot.mutate(
             {
                 fullName: fullName.trim(),
                 phone: phone.trim() || undefined,
                 email: email.trim() || undefined,
                 licenseNumber: licenseNumber.trim(),
+                licenseClass,
+                licenseExpiresOn,
                 specialization: specialization.trim() || undefined,
                 assignedUavId: assignedUavId ? Number(assignedUavId) : undefined,
                 status: 'AVAILABLE',
@@ -92,6 +103,8 @@ export function ProviderPilotsScreen() {
                     setPhone('');
                     setEmail('');
                     setLicenseNumber('');
+                    setLicenseClass('');
+                    setLicenseExpiresOn('');
                     setSpecialization('');
                     setAssignedUavId('');
                     toast.show(t('mobile.overnight.pilotSavedToast'), 'success');
@@ -148,6 +161,7 @@ export function ProviderPilotsScreen() {
                         value={email}
                         onChangeText={setEmail}
                     />
+                    <AppText variant="caption">{t('mobile.provider.ownEmailHint')}</AppText>
                     <TextField
                         label={t('mobile.overnight.pilotLicenseLabel')}
                         required
@@ -155,6 +169,18 @@ export function ProviderPilotsScreen() {
                         value={licenseNumber}
                         onChangeText={setLicenseNumber}
                     />
+                    <GlassSelectField<PilotLicenseClass | ''>
+                        label={t('mobile.provider.licenseClassLabel')}
+                        required
+                        sheetTitle={t('mobile.provider.licenseClassLabel')}
+                        value={licenseClass}
+                        options={[
+                            {value: 'A', label: t('mobile.provider.licenseClassA'), description: t('mobile.provider.licenseClassADesc'), icon: Award},
+                            {value: 'B', label: t('mobile.provider.licenseClassB'), description: t('mobile.provider.licenseClassBDesc'), icon: Award},
+                        ]}
+                        onChange={setLicenseClass}
+                    />
+                    <ExpiryDateField label={t('mobile.provider.expiryLabel')} value={licenseExpiresOn} onChange={setLicenseExpiresOn}/>
                     <TextField
                         label={t('mobile.overnight.pilotSpecLabel')}
                         optional
@@ -204,6 +230,7 @@ export function ProviderPilotsScreen() {
             ) : (
                 pilots.map(pilot => {
                     const tone = pilotBadgeColors(pilot.status);
+                    const expiry = expiryState(pilot.licenseExpiresOn);
                     return (
                         <Card key={pilot.id}>
                             <View style={styles.rowBetween}>
@@ -233,6 +260,15 @@ export function ProviderPilotsScreen() {
                                     </AppText>
                                 </View>
                             ) : null}
+                            {expiry && pilot.licenseClass ? (
+                                <AppText variant="caption" style={expiry === 'OK' ? undefined : styles.danger}>
+                                    {t(`mobile.provider.licenseClass${pilot.licenseClass}`)}
+                                    {' · '}
+                                    {t(`mobile.provider.expiry.${expiry}`, {date: formatDate(pilot.licenseExpiresOn!, {dateStyle: 'medium'})})}
+                                </AppText>
+                            ) : (
+                                <AppText variant="caption" style={styles.danger}>{t('mobile.provider.licenseMissing')}</AppText>
+                            )}
                             {pilot.assignedUavModel ? (
                                 <View style={styles.metaRow}>
                                     <Plane size={14} color={colors.slate} strokeWidth={1.5}/>
@@ -278,4 +314,5 @@ const styles = StyleSheet.create({
     rowBetween: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs},
     metaRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs6},
     flex: {flex: 1},
+    danger: {color: colors.danger},
 });

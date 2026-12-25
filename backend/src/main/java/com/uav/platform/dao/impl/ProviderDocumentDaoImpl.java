@@ -3,11 +3,14 @@ package com.uav.platform.dao.impl;
 import com.uav.platform.dao.IProviderDocumentDao;
 import com.uav.platform.dao.base.HibernateGenericDao;
 import com.uav.platform.entity.ProviderDocument;
+import com.uav.platform.enums.ProviderDocumentStatus;
+import com.uav.platform.enums.ProviderDocumentType;
 
 import jakarta.persistence.EntityManager;
 
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -55,5 +58,27 @@ public class ProviderDocumentDaoImpl extends HibernateGenericDao<Long, ProviderD
                         .setParameter("mediaAssetId", mediaAssetId)
                         .uniqueResult();
         return count != null && count > 0;
+    }
+
+    @Override
+    public List<ProviderDocument> findApprovedExpiringBetween(LocalDate from, LocalDate until) {
+        // Licences and registrations belong to one pilot or drone each, so a newer paper of those
+        // types does not replace an older one.
+        return hql("select e from ProviderDocument e join fetch e.provider p join fetch p.user"
+                        + " where e.status = :approved and e.expiresOn between :from and :until"
+                        + " and (e.documentType in :perItemTypes or not exists ("
+                        + "select 1 from ProviderDocument n where n.provider = e.provider"
+                        + " and n.documentType = e.documentType and n.status <> :rejected"
+                        + " and n.expiresOn > e.expiresOn)) order by e.expiresOn")
+                .setParameter("approved", ProviderDocumentStatus.APPROVED)
+                .setParameter("rejected", ProviderDocumentStatus.REJECTED)
+                .setParameter(
+                        "perItemTypes",
+                        List.of(
+                                ProviderDocumentType.PILOT_CERTIFICATE,
+                                ProviderDocumentType.UAV_REGISTRATION))
+                .setParameter("from", from)
+                .setParameter("until", until)
+                .getResultList();
     }
 }

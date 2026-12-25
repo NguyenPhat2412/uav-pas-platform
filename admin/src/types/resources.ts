@@ -53,9 +53,19 @@ export interface Uav {
     model: string;
     serialNumber: string;
     manufacturer: string;
+    registrationNumber?: string | null;
+    maxTakeoffWeightKg?: number | null;
     status: string;
     stationId?: number;
     stationName?: string;
+}
+
+export interface UavWriteInput {
+    model: string;
+    serialNumber: string;
+    manufacturer: string;
+    registrationNumber: string;
+    maxTakeoffWeightKg: number | null;
 }
 
 export interface Equipment {

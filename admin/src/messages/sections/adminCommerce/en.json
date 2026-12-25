@@ -403,7 +403,15 @@
           "blockerDocs": "Not approved yet: {docs}.",
           "blockerBank": "The partner has not completed payout bank details.",
           "blockerStatus": "Only Pending review or Suspended dossiers can be verified (current: {status})."
-        }
+        },
+        "docExpiry": {
+          "EXPIRED": "Expired {date}",
+          "SOON": "Expires soon: {date}",
+          "OK": "Valid until {date}",
+          "MISSING": "No expiry date recorded"
+        },
+        "docExpiryAria": "Expiry date of {title}",
+        "docExpirySave": "Save date"
       },
       "listingStatus": {
         "ALL": "All",

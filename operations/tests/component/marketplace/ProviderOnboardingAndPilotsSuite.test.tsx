@@ -50,6 +50,7 @@ vi.mock('@/components/layout/OperationsPage', () => ({
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
         locale: 'vi',
+        formatDate: (value: string) => value,
         t: (key: string, params?: Record<string, string | number>) =>
             params ? `${key}:${JSON.stringify(params)}` : key,
     }),
@@ -170,6 +171,8 @@ function makePilot(overrides: Partial<ProviderPilot> = {}): ProviderPilot {
         phone: '0912345678',
         email: 'an@uav.vn',
         licenseNumber: 'CAAV-001',
+        licenseClass: 'B',
+        licenseExpiresOn: '2035-01-01',
         specialization: 'Lập bản đồ LiDAR',
         status: 'AVAILABLE',
         assignedUavId: 1,
@@ -267,6 +270,8 @@ describe('ProviderPilotsView & ProviderUavSelectField & ProviderStudioShell', ()
         fireEvent.change(fullNameInput, {target: {value: 'Phạm Quốc Dũng'}});
         const licenseInput = screen.getByPlaceholderText('opsMarketplace.fleet.pilots.licensePlaceholder');
         fireEvent.change(licenseInput, {target: {value: 'CAAV-099'}});
+        fireEvent.change(screen.getByRole('combobox', {name: /fleet\.pilots\.licenseClass/}), {target: {value: 'B'}});
+        fireEvent.change(screen.getByLabelText(/fleet\.pilots\.licenseExpiresOn/), {target: {value: '2036-01-31'}});
         const specInput = screen.getByPlaceholderText('opsMarketplace.fleet.pilots.specializationPlaceholder');
         fireEvent.change(specInput, {target: {value: 'Phun thuốc'}});
 
@@ -287,6 +292,8 @@ describe('ProviderPilotsView & ProviderUavSelectField & ProviderStudioShell', ()
                 expect.objectContaining({
                     fullName: 'Phạm Quốc Dũng',
                     licenseNumber: 'CAAV-099',
+                    licenseClass: 'B',
+                    licenseExpiresOn: '2036-01-31',
                     assignedUavId: 2,
                     status: 'IN_FLIGHT',
                 }),

@@ -222,6 +222,12 @@ try {
         await admin.page.reload();
         await mutation(admin.page, 'Sẵn sàng', '/ready');
         await operator.page.reload();
+        // Take-off needs a verified flight permit covering the schedule.
+        const localTime = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 19);
+        await api(operator.token, 'PUT', `/api/v1/missions/${id}/permit`, {
+            permitNumber: 'E2E-PERMIT', permitAuthority: 'E2E', validFrom: localTime(-1), validUntil: localTime(30),
+        });
+        await api(admin.token, 'POST', `/api/v1/missions/${id}/permit/verify`, {approved: true});
         await mutation(operator.page, 'Bắt đầu', '/start');
     });
     await check('Completion form requires both notes and a real handover result; mobile has no overflow', async () => {

@@ -3,6 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import {AppText, Badge, Card, SectionTitle} from '@/components/ui';
 import {DOCUMENT_TYPE_OPTIONS} from '@/shared/forms/marketplace-forms';
 import type {ProviderDocument, ProviderDocumentType, ProviderType} from '@/shared/types/marketplace.types';
+import {expiryState} from '@/shared/lib/credential-expiry';
 import {colors, spacing} from '@/styles/tokens';
 
 // Mirrors the backend's required lists (MarketplaceProviderOperations); REJECTED documents don't count.
@@ -14,12 +15,13 @@ const COMPANY_REQUIRED: ProviderDocumentType[] = [
     'PLATFORM_FEE_AGREEMENT', 'TAX_SETTLEMENT_DOSSIER',
 ];
 
-export type KycItemState = 'APPROVED' | 'PENDING' | 'REJECTED' | 'MISSING';
+export type KycItemState = 'APPROVED' | 'PENDING' | 'REJECTED' | 'MISSING' | 'EXPIRED';
 
 export const KYC_STATE_STYLE: Record<KycItemState, {label: string; background: string; color: string}> = {
     APPROVED: {label: 'Đã duyệt', background: colors.slate900, color: colors.white},
     PENDING: {label: 'Chờ duyệt', background: colors.warningLight, color: colors.warning},
     REJECTED: {label: 'Bị từ chối', background: colors.dangerLight, color: colors.danger},
+    EXPIRED: {label: 'Hết hạn', background: colors.dangerLight, color: colors.danger},
     MISSING: {label: 'Chưa nộp', background: colors.slateLight, color: colors.slateDark},
 };
 
@@ -28,9 +30,13 @@ export function requiredDocumentTypes(providerType: ProviderType | undefined): P
 }
 
 export function documentState(type: ProviderDocumentType, documents: ProviderDocument[]): KycItemState {
-    const statuses = documents.filter(doc => doc.documentType === type).map(doc => (doc.status || '').toUpperCase());
-    if (statuses.includes('APPROVED') || statuses.includes('VERIFIED')) return 'APPROVED';
-    if (statuses.includes('PENDING')) return 'PENDING';
+    const docs = documents.filter(doc => doc.documentType === type);
+    const upper = (list: ProviderDocument[]) => list.map(doc => (doc.status || '').toUpperCase());
+    const statuses = upper(docs);
+    const current = upper(docs.filter(doc => expiryState(doc.expiresOn) !== 'EXPIRED'));
+    if (current.includes('APPROVED') || current.includes('VERIFIED')) return 'APPROVED';
+    if (current.includes('PENDING')) return 'PENDING';
+    if (statuses.includes('APPROVED') || statuses.includes('VERIFIED')) return 'EXPIRED';
     if (statuses.includes('REJECTED')) return 'REJECTED';
     return 'MISSING';
 }
@@ -43,7 +49,7 @@ export function documentTypeLabel(type: ProviderDocumentType): string {
 export function missingRequiredTypes(providerType: ProviderType | undefined, documents: ProviderDocument[]): ProviderDocumentType[] {
     return requiredDocumentTypes(providerType).filter(type => {
         const state = documentState(type, documents);
-        return state === 'MISSING' || state === 'REJECTED';
+        return state !== 'APPROVED' && state !== 'PENDING';
     });
 }
 

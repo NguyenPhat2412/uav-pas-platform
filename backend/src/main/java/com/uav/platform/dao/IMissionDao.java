@@ -42,6 +42,9 @@ public interface IMissionDao extends IGenericDao<Long, Mission> {
     /** Marketplace orders still waiting for a provider whose start time passed before cutoff. */
     List<Long> findIdsOfUnacceptedMarketplaceOrdersStartedBefore(LocalDateTime startBefore);
 
+    /** Submitted, not yet flown missions whose flight permit was never filed or was rejected. */
+    List<Mission> findAwaitingPermitStartingBetween(LocalDateTime from, LocalDateTime until);
+
     List<Mission> findActiveWithResourcesNotIn(Collection<MissionStatus> excludedStatuses);
 
     List<IdCountRow> countCompletedByOperator();

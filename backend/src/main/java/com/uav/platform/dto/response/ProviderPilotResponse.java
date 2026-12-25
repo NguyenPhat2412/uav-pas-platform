@@ -1,7 +1,9 @@
 package com.uav.platform.dto.response;
 
+import com.uav.platform.enums.PilotLicenseClass;
 import com.uav.platform.enums.ProviderPilotStatus;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record ProviderPilotResponse(
@@ -13,6 +15,8 @@ public record ProviderPilotResponse(
         String email,
         String phone,
         String licenseNumber,
+        PilotLicenseClass licenseClass,
+        LocalDate licenseExpiresOn,
         String specialization,
         ProviderPilotStatus status,
         Long assignedUavId,

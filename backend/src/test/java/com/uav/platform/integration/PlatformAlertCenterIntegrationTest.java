@@ -87,17 +87,32 @@ class PlatformAlertCenterIntegrationTest {
         String s = UUID.randomUUID().toString().substring(0, 8);
         Long flying =
                 uavs.create(
-                                new UavRequest("Alert A", "AL-A-" + s, "Synthetic"),
+                                new UavRequest(
+                                        "Alert A",
+                                        "AL-A-" + s,
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
                                 admin.getUsername())
                         .id();
         Long silent =
                 uavs.create(
-                                new UavRequest("Alert B", "AL-B-" + s, "Synthetic"),
+                                new UavRequest(
+                                        "Alert B",
+                                        "AL-B-" + s,
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
                                 admin.getUsername())
                         .id();
         Long healthy =
                 uavs.create(
-                                new UavRequest("Alert C", "AL-C-" + s, "Synthetic"),
+                                new UavRequest(
+                                        "Alert C",
+                                        "AL-C-" + s,
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
                                 admin.getUsername())
                         .id();
         db.update("UPDATE uavs SET status = 'IN_USE' WHERE id IN (?, ?)", flying, silent);

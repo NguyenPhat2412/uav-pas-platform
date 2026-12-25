@@ -53,7 +53,7 @@ const INPUT_CLASS =
     'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
 
 export function ProviderFleetView() {
-    const {t} = useI18n();
+    const {t, formatNumber} = useI18n();
     const profileQuery = useMyProviderProfile();
     const profile = profileQuery.data;
     const fleetQuery = useMyProviderFleet(true);
@@ -104,6 +104,8 @@ export function ProviderFleetView() {
             model: sanitizeEntityName(uav.model),
             serialNumber: sanitizeEntityName(uav.serialNumber),
             manufacturer: sanitizeEntityName(uav.manufacturer),
+            registrationNumber: uav.registrationNumber ?? '',
+            maxTakeoffWeightKg: uav.maxTakeoffWeightKg ?? null,
             status: mappedStatus,
         });
         setShowForm(true);
@@ -113,12 +115,14 @@ export function ProviderFleetView() {
         e.preventDefault();
         if (registerUav.isPending || updateUav.isPending) return;
         setErrorMsg('');
-        if (!uavForm.model.trim() || !uavForm.serialNumber.trim()) return;
+        if (!uavForm.model.trim() || !uavForm.serialNumber.trim() || !uavForm.registrationNumber.trim() || !uavForm.maxTakeoffWeightKg) return;
         try {
             const payload = {
                 model: uavForm.model.trim(),
                 serialNumber: uavForm.serialNumber.trim(),
                 manufacturer: uavForm.manufacturer.trim() || 'DJI Enterprise',
+                registrationNumber: uavForm.registrationNumber.trim(),
+                maxTakeoffWeightKg: uavForm.maxTakeoffWeightKg,
                 status: uavForm.status ?? 'AVAILABLE',
             };
             if (editingUavId != null) {
@@ -332,6 +336,37 @@ export function ProviderFleetView() {
 
                                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                                     <span>
+                                        {t('opsMarketplace.fleet.uavs.registrationNumber')}
+                                        <RequiredMark/>
+                                    </span>
+                                    <input
+                                        required
+                                        maxLength={40}
+                                        className={INPUT_CLASS}
+                                        value={uavForm.registrationNumber}
+                                        onChange={e => setUavForm(s => ({...s, registrationNumber: e.target.value}))}
+                                        placeholder={t('opsMarketplace.fleet.uavs.registrationPlaceholder')}
+                                    />
+                                </label>
+
+                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                                    <span>
+                                        {t('opsMarketplace.fleet.uavs.maxTakeoffWeight')}
+                                        <RequiredMark/>
+                                    </span>
+                                    <input
+                                        required
+                                        type="number"
+                                        min="0.001"
+                                        step="0.001"
+                                        className={INPUT_CLASS}
+                                        value={uavForm.maxTakeoffWeightKg ?? ''}
+                                        onChange={e => setUavForm(s => ({...s, maxTakeoffWeightKg: e.target.value ? Number(e.target.value) : null}))}
+                                    />
+                                </label>
+
+                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                                    <span>
                                         {t('opsMarketplace.fleet.uavs.status')}
                                         <OptionalMark/>
                                     </span>
@@ -390,6 +425,7 @@ export function ProviderFleetView() {
                             <tr>
                                 <SystemTableTh>{t('opsMarketplace.fleet.uavs.col.modelSerial')}</SystemTableTh>
                                 <SystemTableTh>{t('opsMarketplace.fleet.uavs.col.manufacturer')}</SystemTableTh>
+                                <SystemTableTh>{t('opsMarketplace.fleet.uavs.col.registration')}</SystemTableTh>
                                 <SystemTableTh>{t('opsMarketplace.fleet.uavs.col.status')}</SystemTableTh>
                                 <SystemTableTh align="right">{t('opsMarketplace.fleet.uavs.col.actions')}</SystemTableTh>
                             </tr>
@@ -431,6 +467,13 @@ export function ProviderFleetView() {
                                         </SystemTableTd>
                                         <SystemTableTd className="whitespace-nowrap text-slate-600">
                                             {uav.manufacturer ? sanitizeMarketplaceText(uav.manufacturer) : '—'}
+                                        </SystemTableTd>
+                                        <SystemTableTd className="whitespace-nowrap text-slate-600">
+                                            {uav.registrationNumber && uav.maxTakeoffWeightKg != null ? (
+                                                <>{uav.registrationNumber} · {formatNumber(uav.maxTakeoffWeightKg)} kg</>
+                                            ) : (
+                                                <span className="font-semibold text-danger">{t('opsMarketplace.fleet.uavs.missingRegistration')}</span>
+                                            )}
                                         </SystemTableTd>
                                         <SystemTableTd>
                                             <div className="inline-flex items-center gap-1">

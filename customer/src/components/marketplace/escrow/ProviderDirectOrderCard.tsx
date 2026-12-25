@@ -2,6 +2,7 @@
 
 import {CheckCircle2, Play, XCircle} from 'lucide-react';
 import {Button, Status} from '@/components/customer/CustomerUi';
+import {MissionPermitCard} from '@/components/mission/MissionPermitCard';
 import {OptionalMark, RequiredMark} from '@/components/ui';
 import {
     formatVndCompact,
@@ -10,7 +11,7 @@ import {
 } from '@/forms/marketplace-forms';
 import {formatDate} from '@/lib/presentation';
 import type {ProviderPilot, ProviderUav} from '@/types/marketplace.types';
-import type {Mission} from '@/types/mission.types';
+import type {Mission, MissionPermitUpsertInput} from '@/types/mission.types';
 
 export const handoverNoteFieldId = (missionId: number) => `handover-note-${missionId}`;
 
@@ -33,6 +34,7 @@ export function ProviderDirectOrderCard({
     onRespond,
     onStart,
     onComplete,
+    onUpsertPermit,
 }: {
     mission: Mission;
     myUavs: ProviderUav[];
@@ -53,6 +55,7 @@ export function ProviderDirectOrderCard({
     onRespond: (accept: boolean) => void;
     onStart: () => void;
     onComplete: () => void;
+    onUpsertPermit: (payload: MissionPermitUpsertInput) => Promise<unknown>;
 }) {
     const pilotHintId = `pilot-hint-${mission.id}`;
     const pilotErrorId = `pilot-error-${mission.id}`;
@@ -159,6 +162,11 @@ export function ProviderDirectOrderCard({
                         Bắt đầu thực hiện chuyến bay
                     </Button>
                 </div>
+            )}
+
+            {/* The flying partner files the permit; take-off stays blocked until staff verify it. */}
+            {['CONFIRMED', 'RESOURCE_RESERVED', 'READY'].includes(mission.status) && mission.permit?.status !== 'NOT_REQUIRED' && (
+                <MissionPermitCard mission={mission} onUpsertPermit={onUpsertPermit}/>
             )}
 
             {mission.status === 'IN_PROGRESS' && (

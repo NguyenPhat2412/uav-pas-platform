@@ -15,11 +15,13 @@ describe('forms/uav-form', () => {
     it('validates and trims UAV creation draft and extracts field errors', () => {
         const empty = emptyUavCreateDraft();
         expect(canSubmitUavCreate(empty)).toBe(false);
-        expect(canSubmitUavCreate({model: 'M350', serialNumber: 'SN-1', manufacturer: 'DJI'})).toBe(true);
-        expect(toUavCreatePayload({model: ' M350 ', serialNumber: ' SN-1 ', manufacturer: ' DJI '})).toEqual({
+        expect(canSubmitUavCreate({model: 'M350', serialNumber: 'SN-1', manufacturer: 'DJI', registrationNumber: 'VN-01', maxTakeoffWeightKg: '9.2'})).toBe(true);
+        expect(canSubmitUavCreate({model: 'M350', serialNumber: 'SN-1', manufacturer: 'DJI', registrationNumber: 'VN-01', maxTakeoffWeightKg: '0'})).toBe(false);
+        expect(toUavCreatePayload({model: ' M350 ', serialNumber: ' SN-1 ', manufacturer: ' DJI ', registrationNumber: ' VN-01 ', maxTakeoffWeightKg: ' 9,2 '})).toEqual({
             model: 'M350',
             serialNumber: 'SN-1',
             manufacturer: 'DJI',
+            registrationNumber: 'VN-01', maxTakeoffWeightKg: 9.2,
         });
         expect(uavFieldErrors(null)).toBeNull();
         expect(uavFieldErrors({fields: {serialNumber: 'Trùng serial'}})).toEqual({serialNumber: 'Trùng serial'});

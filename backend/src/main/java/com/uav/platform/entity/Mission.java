@@ -122,7 +122,7 @@ public class Mission extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "permit_status", nullable = false, length = 20)
-    private FlightPermitStatus permitStatus = FlightPermitStatus.NOT_REQUIRED;
+    private FlightPermitStatus permitStatus = FlightPermitStatus.PENDING;
 
     @Column(name = "permit_number", length = 80)
     private String permitNumber;

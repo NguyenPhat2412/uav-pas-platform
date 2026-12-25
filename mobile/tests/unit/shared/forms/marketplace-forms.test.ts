@@ -111,7 +111,7 @@ describe('shared/forms/marketplace-forms', () => {
         expect(existingOnboard.serviceRadiusKm).toBe(150);
 
         expect(initialListingForm('TP.HCM', 50)).toMatchObject({province: 'TP.HCM', serviceRadiusKm: 50, basePriceVnd: 1500000});
-        expect(initialUavForm()).toEqual({model: '', serialNumber: '', manufacturer: 'DJI Enterprise'});
+        expect(initialUavForm()).toEqual({model: '', serialNumber: '', registrationNumber: '', maxTakeoffWeightKg: null, manufacturer: 'DJI Enterprise'});
         expect(initialEquipmentForm()).toEqual({name: '', type: 'SENSOR', serialNumber: '', quantity: 1});
         expect(initialBidForm()).toMatchObject({proposedPriceVnd: 2500000, estimatedDeliveryHours: 24});
     });

@@ -35,6 +35,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 
@@ -79,6 +80,7 @@ class MarketplaceIdorSecurityIntegrationTest {
                     "operatorName",
                     "uavSerialNumber");
 
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired WebApplicationContext context;
     @Autowired IUserDao users;
     @Autowired IServiceOfferingDao serviceOfferings;
@@ -141,7 +143,12 @@ class MarketplaceIdorSecurityIntegrationTest {
                 admin.getUsername());
         var uavA1 =
                 providerService.registerProviderUav(
-                        new ProviderUavCreateRequest("Mavic 3 Survey", "SN-SECA-" + tag, "DJI"),
+                        new ProviderUavCreateRequest(
+                                "Mavic 3 Survey",
+                                "SN-SECA-" + tag,
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         fleetOwnerA.getUsername());
 
         var profileB =
@@ -172,14 +179,20 @@ class MarketplaceIdorSecurityIntegrationTest {
         var uavB1 =
                 providerService.registerProviderUav(
                         new ProviderUavCreateRequest(
-                                "Matrice 350 Survey — minh hoạ", secretUavB1Serial, "DJI"),
+                                "Matrice 350 Survey — minh hoạ",
+                                secretUavB1Serial,
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         fleetOwnerB.getUsername());
         var uavB2 =
                 providerService.registerProviderUav(
                         new ProviderUavCreateRequest(
                                 "Mavic 3 Enterprise — minh hoạ",
                                 "SN-SECRET-B2-" + tag.toUpperCase(),
-                                "DJI"),
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         fleetOwnerB.getUsername());
 
         var pilotRowB1 =
@@ -191,6 +204,8 @@ class MarketplaceIdorSecurityIntegrationTest {
                                 pilotB1.getEmail(),
                                 "0909000111",
                                 "CC-SECB1",
+                                com.uav.platform.enums.PilotLicenseClass.B,
+                                java.time.LocalDate.now().plusYears(5),
                                 "Khảo sát 2D",
                                 ProviderPilotStatus.AVAILABLE,
                                 uavB1.id()),
@@ -204,6 +219,8 @@ class MarketplaceIdorSecurityIntegrationTest {
                                 pilotB2.getEmail(),
                                 "0909000222",
                                 "CC-SECB2",
+                                com.uav.platform.enums.PilotLicenseClass.B,
+                                java.time.LocalDate.now().plusYears(5),
                                 "Khảo sát 3D",
                                 ProviderPilotStatus.AVAILABLE,
                                 uavB2.id()),
@@ -465,6 +482,7 @@ class MarketplaceIdorSecurityIntegrationTest {
                     .andExpect(status().isForbidden());
         }
 
+        FlightReadyTestSupport.verifiedPermit(jdbc, missionB1Id);
         // Dispatch both missionB1 and missionB2 to Fleet B via Admin
         mvc.perform(
                         post("/api/v1/admin/marketplace/dispatch/" + missionB1Id)

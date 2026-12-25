@@ -4,6 +4,7 @@ import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.dao.IEquipmentDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IMissionEquipmentReservationDao;
+import com.uav.platform.dao.IProviderDocumentDao;
 import com.uav.platform.dao.IProviderPilotDao;
 import com.uav.platform.dao.IUavDao;
 import com.uav.platform.dao.IUserDao;
@@ -11,6 +12,8 @@ import com.uav.platform.dto.request.QuantityRequest;
 import com.uav.platform.entity.*;
 import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.Equipment;
+import com.uav.platform.entity.ProviderPilot;
+import com.uav.platform.entity.ProviderProfile;
 import com.uav.platform.entity.Station;
 import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.*;
@@ -27,7 +30,10 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /** Resource locks and release rules shared by dispatch and lifecycle workflows. */
 @Service
@@ -43,6 +49,9 @@ public class MissionResourceServiceImpl implements MissionResourceService {
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private IProviderPilotDao providerPilots;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private IProviderDocumentDao providerDocuments;
 
     @Override
     public AppUser lockOperator(Long id) {
@@ -105,6 +114,36 @@ public class MissionResourceServiceImpl implements MissionResourceService {
                     "Kỹ sư đã được phân công cho đơn khác trùng khung giờ.",
                     "OPERATOR_TIME_CONFLICT");
         }
+    }
+
+    @Override
+    public void requireFlightCredentials(
+            Mission mission, Uav uav, AppUser operator, LocalDate flightDate) {
+        ProviderProfile provider = mission.getProvider();
+        if (provider != null && providerDocuments != null) {
+            MarketplaceProviderOperations.requireDocumentsCurrent(
+                    provider,
+                    providerDocuments.findByProviderIdOrderByCreatedAtDesc(provider.getId()),
+                    flightDate);
+        }
+        if (uav != null) FlightCredentialOperations.requireRegistered(uav);
+        if (operator == null || providerPilots == null) return;
+        ProviderPilot pilot =
+                providerPilots.findByPilotUserIdAndDeletedFalse(operator.getId()).stream()
+                        .filter(
+                                p ->
+                                        provider == null
+                                                || Objects.equals(
+                                                        p.getProvider().getId(), provider.getId()))
+                        .max(
+                                Comparator.comparing(
+                                        ProviderPilot::getLicenseExpiresOn,
+                                        Comparator.nullsFirst(Comparator.naturalOrder())))
+                        .orElse(null);
+        // shortcut: in-house operators have no licence record to check; add one when staff accounts
+        // store licences.
+        if (pilot == null && provider == null) return;
+        FlightCredentialOperations.requireLicensed(pilot, uav, flightDate);
     }
 
     @Override

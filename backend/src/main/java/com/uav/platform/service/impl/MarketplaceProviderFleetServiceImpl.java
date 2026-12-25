@@ -298,6 +298,12 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         if (request.manufacturer() != null && !request.manufacturer().isBlank()) {
             uav.setManufacturer(request.manufacturer().trim());
         }
+        if (request.registrationNumber() != null && !request.registrationNumber().isBlank()) {
+            uav.setRegistrationNumber(request.registrationNumber().trim());
+        }
+        if (request.maxTakeoffWeightKg() != null) {
+            uav.setMaxTakeoffWeightKg(request.maxTakeoffWeightKg());
+        }
         if (request.status() != null) {
             if (request.status() != UavStatus.IN_USE
                     && missions.findFirstByUavIdAndStatusOrderByIdDesc(
@@ -385,6 +391,8 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         pilot.setEmail(trimOrNull(request.email()));
         pilot.setPhone(trimOrNull(request.phone()));
         pilot.setLicenseNumber(trimOrNull(request.licenseNumber()));
+        pilot.setLicenseClass(request.licenseClass());
+        pilot.setLicenseExpiresOn(request.licenseExpiresOn());
         pilot.setSpecialization(trimOrNull(request.specialization()));
         pilot.setPilotStatus(
                 request.status() != null ? request.status() : ProviderPilotStatus.AVAILABLE);
@@ -427,6 +435,12 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
                         .at("licenseNumber");
             }
             pilot.setLicenseNumber(request.licenseNumber().trim());
+        }
+        if (request.licenseClass() != null) {
+            pilot.setLicenseClass(request.licenseClass());
+        }
+        if (request.licenseExpiresOn() != null) {
+            pilot.setLicenseExpiresOn(request.licenseExpiresOn());
         }
         if (request.specialization() != null) {
             pilot.setSpecialization(trimOrNull(request.specialization()));
@@ -561,6 +575,8 @@ public class MarketplaceProviderFleetServiceImpl implements MarketplaceProviderF
         AppUser candidateOperator = resolveAssignedOperator(provider, request);
         AppUser assignedOperator = resources.lockOperator(candidateOperator.getId());
         resources.requireOperatorFreeFor(assignedOperator, mission);
+        resources.requireFlightCredentials(
+                mission, uav, assignedOperator, MarketplaceProviderOperations.flightDate(mission));
         MissionStatus previous = mission.getStatus();
         mission.setUav(uav);
         mission.setOperator(assignedOperator);

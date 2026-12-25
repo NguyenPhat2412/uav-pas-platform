@@ -1,3 +1,4 @@
+import {DOCUMENTS_WITH_EXPIRY, expiryState} from '@/lib/credential-expiry';
 import type {
     ProviderDocument,
     ProviderDocumentInput,
@@ -11,7 +12,7 @@ import type {
  */
 export type KycFileKind = 'IMAGE' | 'PDF';
 export type KycFileError = 'TYPE' | 'SIZE';
-export type KycTypeStatus = 'MISSING' | 'PENDING' | 'APPROVED' | 'REJECTED';
+export type KycTypeStatus = 'MISSING' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
 export type KycUploadPhase = 'UPLOADING' | 'SAVING';
 
 export const KYC_ACCEPT: Record<KycFileKind, string> = {
@@ -50,6 +51,12 @@ export const KYC_TYPES_WITH_NUMBER: ReadonlySet<ProviderDocumentType> = new Set<
     'FLIGHT_OPERATION_PERMIT',
 ]);
 
+/** Whether the upload form asks for an expiry date, and whether the backend insists on one. */
+export function kycExpiryField(code: ProviderDocumentType): 'REQUIRED' | 'OPTIONAL' | null {
+    if (DOCUMENTS_WITH_EXPIRY.has(code)) return 'REQUIRED';
+    return code === 'UAV_REGISTRATION' || code === 'IDENTITY_CARD' ? 'OPTIONAL' : null;
+}
+
 export function requiredDocTypes(providerType: ProviderType): ProviderDocumentType[] {
     return KYC_DOC_ORDER.filter(
         code => REQUIRED_ALL.includes(code) || (providerType === 'COMPANY' && REQUIRED_COMPANY_EXTRA.includes(code)),
@@ -62,12 +69,22 @@ export function optionalDocTypes(providerType: ProviderType): ProviderDocumentTy
 }
 
 export function docTypeStatus(docs: readonly ProviderDocument[]): KycTypeStatus {
-    if (docs.some(d => d.status === 'APPROVED')) return 'APPROVED';
-    if (docs.some(d => d.status === 'PENDING')) return 'PENDING';
+    const current = docs.filter(d => expiryState(d.expiresOn) !== 'EXPIRED');
+    if (current.some(d => d.status === 'APPROVED')) return 'APPROVED';
+    if (current.some(d => d.status === 'PENDING')) return 'PENDING';
+    if (docs.some(d => d.status === 'APPROVED')) return 'EXPIRED';
     return docs.length > 0 ? 'REJECTED' : 'MISSING';
 }
 
-/** A required type counts once it has any document that was not rejected (same rule as the backend). */
+/** Approved papers are locked, except that a new one may be sent in from 30 days before the last one ends. */
+export function canUploadDocType(docs: readonly ProviderDocument[]): boolean {
+    return !docs.some(d => {
+        const expiry = expiryState(d.expiresOn);
+        return d.status === 'APPROVED' && (expiry === null || expiry === 'OK');
+    });
+}
+
+/** A required type counts once it has a document in date that was not rejected (same rule as the backend). */
 export function kycReadiness(
     providerType: ProviderType,
     documents: readonly ProviderDocument[],
@@ -75,7 +92,7 @@ export function kycReadiness(
 ) {
     const required = requiredDocTypes(providerType);
     const missing = required.filter(
-        code => !documents.some(d => d.documentType === code && d.status !== 'REJECTED'),
+        code => !documents.some(d => d.documentType === code && d.status !== 'REJECTED' && expiryState(d.expiresOn) !== 'EXPIRED'),
     );
     const taxOk = Boolean(taxOrIdNumber?.trim());
     return {
@@ -114,6 +131,7 @@ export async function uploadKycDocument({
     documentType,
     title,
     documentNumber,
+    expiresOn,
     upload,
     attach,
     discard,
@@ -123,6 +141,7 @@ export async function uploadKycDocument({
     documentType: ProviderDocumentType;
     title: string;
     documentNumber?: string;
+    expiresOn?: string;
     upload: (file: File) => Promise<{mediaId: number}>;
     attach: (input: ProviderDocumentInput) => Promise<unknown>;
     discard?: (mediaId: number) => unknown;
@@ -136,6 +155,7 @@ export async function uploadKycDocument({
             documentType,
             title,
             documentNumber: documentNumber?.trim() || undefined,
+            expiresOn: expiresOn || undefined,
             mediaAssetId: mediaId,
         });
     } catch (err) {

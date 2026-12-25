@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+vi.mock('@/providers/AuthContext', () => ({useAuth: () => ({user: {id: 9}, can: (code: string) => code === 'MISSION_VIEW'})}));
+vi.mock('@/providers/I18nContext', () => ({
+    useI18n: () => ({locale: 'vi', t: (key: string) => key, formatDate: (value: string) => value, formatNumber: String}),
+}));
 import {ProviderDirectOrderCard} from '@/components/marketplace/escrow/ProviderDirectOrderCard';
 import type {Mission} from '@/types/mission.types';
 
@@ -20,6 +24,7 @@ function renderCard(mission: Partial<Mission>, extra: Partial<Parameters<typeof 
         onRespond: vi.fn(),
         onStart: vi.fn(),
         onComplete: vi.fn(),
+        onUpsertPermit: vi.fn().mockResolvedValue({}),
         ...extra,
     };
     render(<ProviderDirectOrderCard {...props}/>);
@@ -45,6 +50,16 @@ describe('ProviderDirectOrderCard', () => {
         renderCard({providerResponseStatus: 'ACCEPTED'});
         expect(screen.queryByRole('combobox', {name: /Kỹ sư điều khiển/})).toBeNull();
         expect(screen.queryByRole('button', {name: /Nhận đơn/})).toBeNull();
+    });
+
+    it('lets the fleet owner file the flight permit once the order is accepted', () => {
+        const permit = {status: 'PENDING'} as Mission['permit'];
+        renderCard({status: 'READY', providerResponseStatus: 'ACCEPTED', providerId: 3, operatorId: 77, permit});
+        expect(screen.getByRole('button', {name: 'permit.actions.submitNew'})).toBeTruthy();
+        cleanup();
+        // Rescue missions exempted by staff need none.
+        renderCard({status: 'READY', providerResponseStatus: 'ACCEPTED', providerId: 3, permit: {status: 'NOT_REQUIRED'} as Mission['permit']});
+        expect(screen.queryByRole('button', {name: 'permit.actions.submitNew'})).toBeNull();
     });
 
     it('shows the complete action only while IN_PROGRESS, with the note error wired to the field', () => {

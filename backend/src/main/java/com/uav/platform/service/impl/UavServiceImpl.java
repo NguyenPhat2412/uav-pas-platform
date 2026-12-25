@@ -56,9 +56,9 @@ public class UavServiceImpl implements UavService {
     public UavResponse create(UavRequest request, String actor) {
         if (repository.existsBySerialNumber(request.serialNumber()))
             throw SystemException.conflict("UAV serial number already exists").at("serialNumber");
-        Uav saved =
-                repository.save(
-                        new Uav(request.model(), request.serialNumber(), request.manufacturer()));
+        Uav uav = new Uav(request.model(), request.serialNumber(), request.manufacturer());
+        UavOperations.applyRegistration(uav, request);
+        Uav saved = repository.save(uav);
         history.save(new UavStatusHistory(saved, null, saved.getStatus(), "Created", actor));
         audit.record(
                 null,
@@ -73,7 +73,7 @@ public class UavServiceImpl implements UavService {
     @Override
     public UavResponse update(Long id, UavRequest request, String actor) {
         Uav uav = findForUpdate(id);
-        UavOperations.update(uav, request.model(), request.manufacturer());
+        UavOperations.update(uav, request);
         audit.record(null, actor, AuditAction.UPDATE, "UAV", id.toString(), uav.getSerialNumber());
         return uavMapper.toResponse(uav);
     }

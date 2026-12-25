@@ -23,6 +23,7 @@ import type {
     PayoutCreateInput,
     PayoutProcessInput,
     PayoutStatus,
+    PilotLicenseClass,
     PricingModel,
     ProviderDocument,
     ProviderDocumentInput,
@@ -53,6 +54,8 @@ export interface ProviderPilot {
     email?: string | null;
     phone?: string | null;
     licenseNumber?: string | null;
+    licenseClass?: PilotLicenseClass | null;
+    licenseExpiresOn?: string | null;
     specialization?: string | null;
     status: ProviderPilotStatus;
     assignedUavId?: number | null;
@@ -68,6 +71,8 @@ export interface ProviderPilotUpsertInput {
     email?: string;
     phone?: string;
     licenseNumber?: string;
+    licenseClass?: PilotLicenseClass;
+    licenseExpiresOn?: string;
     specialization?: string;
     status?: ProviderPilotStatus;
     assignedUavId?: number | null;

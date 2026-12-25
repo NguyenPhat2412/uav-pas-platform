@@ -28,6 +28,7 @@ import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.UavService;
 import com.uav.platform.service.impl.StationOperations;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ServicePlanTestData;
 import com.uav.platform.support.TestTx;
 
@@ -738,6 +739,7 @@ class MissionResourceRedispatchIntegrationTest {
                                         null),
                                 customer.getUsername())
                         .id();
+        FlightReadyTestSupport.verifiedPermit(db, id);
         missions.submit(id, auth(customer));
         missions.confirm(id, auth(admin));
         missions.assignStation(id, new ResourceAssignmentRequest(station.getId()), auth(admin));
@@ -792,7 +794,9 @@ class MissionResourceRedispatchIntegrationTest {
     }
 
     private Long uav(String name, Station home) {
-        Uav uav = new Uav("Dispatch test", "DSP-" + suffix + "-" + name, "Test");
+        Uav uav =
+                FlightReadyTestSupport.registered(
+                        new Uav("Dispatch test", "DSP-" + suffix + "-" + name, "Test"));
         uav.setStation(home);
         return TestTx.call(() -> uavs.save(uav)).getId();
     }

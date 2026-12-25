@@ -134,6 +134,21 @@ class SarCockpitTest {
     }
 
     @Test
+    void onlyStaffWhoVerifyPermitsCanExemptARescueFromThePermit() {
+        SarMission sar =
+                sarFor(
+                        com.uav.platform.enums.MissionStatus.PENDING_CONFIRMATION,
+                        SarStatus.SEARCHING);
+        service.registerSar(request(sar.getVersion()), auth);
+        verify(sar.getMission(), never()).setPermitStatus(any());
+
+        when(permissions.has(any(), eq("MISSION_CONFIRM"))).thenReturn(true);
+        service.registerSar(request(sar.getVersion()), auth);
+        verify(sar.getMission())
+                .setPermitStatus(com.uav.platform.enums.FlightPermitStatus.NOT_REQUIRED);
+    }
+
+    @Test
     void editingALiveSearchAreaNeedsTheCurrentVersion() {
         SarMission sar =
                 sarFor(com.uav.platform.enums.MissionStatus.IN_PROGRESS, SarStatus.SEARCHING);

@@ -26,6 +26,9 @@ const sampleProvider = {
 };
 
 const mocks = vi.hoisted(() => ({
+    createPilot: vi.fn(),
+    updatePilot: vi.fn(),
+    updateUav: vi.fn(),
     pathname: '/customer/provider/onboarding',
     toastSuccess: vi.fn(),
     toastError: vi.fn(),
@@ -164,6 +167,12 @@ vi.mock('@/providers/ToastContext', () => ({
 vi.mock('@/components/customer/CustomerLayout', () => ({
     PageGuard: ({children}: {children: ReactNode}) => <>{children}</>,
 }));
+vi.mock('@/providers/AuthContext', () => ({
+    useAuth: () => ({user: {id: 9, fullName: 'Chủ đội', email: 'owner@fleet.vn'}, can: () => true, permissionsReady: true}),
+}));
+vi.mock('@/hooks/useCustomerMissions', () => ({
+    useMissionActions: () => ({upsertPermit: {mutateAsync: vi.fn(), isPending: false}}),
+}));
 vi.mock('@/hooks/useSiteInfo', () => ({
     useSiteInfo: () => ({platformFeeRate: 0.1, minPayoutVnd: 100_000, maxPayoutVnd: 500_000_000, defaultServiceRadiusKm: 100, rfqEnabled: true}),
 }));
@@ -178,9 +187,14 @@ vi.mock('@/hooks/useMarketplace', () => ({
         getDocumentDownloadUrl: {mutateAsync: mocks.mutateAsync, isPending: false},
     }),
     useMyProviderFleet: () => mocks.fleetQuery,
-    useProviderPilots: () => ({data: []}),
+    useProviderPilots: () => ({data: [{id: 4, fullName: 'Trần Quân', licenseNumber: 'CC-1', status: 'AVAILABLE'}]}),
+    useProviderPilotActions: () => ({
+        createPilot: {mutateAsync: mocks.createPilot, isPending: false},
+        updatePilot: {mutateAsync: mocks.updatePilot, isPending: false},
+    }),
     useProviderFleetActions: () => ({
         registerUav: {mutateAsync: mocks.mutateAsync, isPending: false},
+        updateUav: {mutateAsync: mocks.updateUav, isPending: false},
         registerEquipment: {mutateAsync: mocks.mutateAsync, isPending: false},
     }),
     useMyProviderListings: () => mocks.listingsQuery,
@@ -253,8 +267,9 @@ describe('Provider Studio views', () => {
         uavForm.querySelectorAll('input[type="text"], input:not([type])').forEach((inp, idx) =>
             fireEvent.change(inp, {target: {value: `UAV-${idx}`}}),
         );
+        fireEvent.change(screen.getByLabelText('Trọng lượng cất cánh tối đa (kg)'), {target: {value: '1.05'}});
         fireEvent.submit(uavForm);
-        await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalled());
+        await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({maxTakeoffWeightKg: 1.05})));
 
         // Open Equipment popup and submit
         fireEvent.click(screen.getByRole('button', {name: /Thêm thiết bị/}));
@@ -264,6 +279,38 @@ describe('Provider Studio views', () => {
         );
         fireEvent.submit(eqForm);
         await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledTimes(2));
+    });
+
+    it('lets the fleet owner complete old drones and pilots, and add themselves as a pilot', async () => {
+        mocks.profileQuery = {isPending: false, data: sampleProvider};
+        render(<ProviderFleetView />);
+        // Rows saved before registration and licence data existed are flagged.
+        expect(screen.getByText('Thiếu số đăng ký hoặc trọng lượng, chưa được bay')).toBeTruthy();
+        expect(screen.getByText('Thiếu hạng hoặc ngày hết hạn, chưa được bay')).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Sửa DJI-001'}));
+        fireEvent.change(screen.getByLabelText('Hãng sản xuất UAV'), {target: {value: 'DJI'}});
+        fireEvent.change(screen.getByLabelText('Số đăng ký tàu bay UAV'), {target: {value: 'VN-1'}});
+        fireEvent.change(screen.getByLabelText('Trọng lượng cất cánh tối đa (kg)'), {target: {value: '9.2'}});
+        fireEvent.submit(document.querySelector('form')!);
+        await waitFor(() => expect(mocks.updateUav).toHaveBeenCalledWith({
+            id: 1, payload: expect.objectContaining({serialNumber: 'DJI-001', registrationNumber: 'VN-1', maxTakeoffWeightKg: 9.2}),
+        }));
+
+        fireEvent.click(screen.getByRole('button', {name: 'Sửa phi công Trần Quân'}));
+        fireEvent.change(screen.getByLabelText(/Hạng giấy phép/), {target: {value: 'B'}});
+        fireEvent.change(screen.getByLabelText(/Ngày hết hạn giấy phép/), {target: {value: '2035-01-31'}});
+        fireEvent.submit(document.querySelector('form')!);
+        await waitFor(() => expect(mocks.updatePilot).toHaveBeenCalledWith({
+            id: 4, payload: expect.objectContaining({licenseClass: 'B', licenseExpiresOn: '2035-01-31'}),
+        }));
+
+        fireEvent.click(screen.getByRole('button', {name: 'Thêm phi công'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Dùng tài khoản của tôi'}));
+        mocks.createPilot.mockRejectedValueOnce({status: 400, fields: {licenseExpiresOn: 'Giấy phép này đã hết hạn.'}});
+        fireEvent.submit(document.querySelector('form')!);
+        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Giấy phép này đã hết hạn.'));
+        expect(mocks.createPilot).toHaveBeenCalledWith(expect.objectContaining({fullName: 'Chủ đội', email: 'owner@fleet.vn'}));
     });
 
     it('renders ProviderListingsView + ProviderListingForm, edits and toggles pause', async () => {

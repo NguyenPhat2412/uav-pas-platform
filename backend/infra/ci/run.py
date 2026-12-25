@@ -264,7 +264,7 @@ try:
     sql(f"UPDATE users SET email_verified=true WHERE id IN ({','.join(str(u['id']) for u in users.values())}); UPDATE users SET role='ROLE_ADMIN' WHERE id={users['admin']['id']}; UPDATE users SET role='ROLE_OPERATOR' WHERE id IN ({users['operator']['id']},{users['operator_b']['id']}); INSERT INTO user_permissions(user_id,permission_id,granted,created_at,updated_at) SELECT {users['admin']['id']},id,true,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM permissions;")
     FIXTURE={'base':BASE,'password':password,'users':users,'ports':PORTS,'storagePort':PORTS['storage']};token=login('admin')
     station=api('/api/v1/stations',{'code':'E2E-ST-'+suffix,'name':'Synthetic station','address':'Synthetic','status':'ACTIVE'},token,expected=201)
-    uav=api('/api/v1/uavs',{'serialNumber':'E2E-UAV-'+suffix,'model':'Synthetic','manufacturer':'Synthetic'},token,expected=201)
+    uav=api('/api/v1/uavs',{'serialNumber':'E2E-UAV-'+suffix,'model':'Synthetic','manufacturer':'Synthetic','registrationNumber':'E2E-REG-'+suffix,'maxTakeoffWeightKg':1.5},token,expected=201)
     equipment=api('/api/v1/inventory/equipment',{'name':'Synthetic camera','type':'CAMERA','serialNumber':'E2E-CAM-'+suffix,'stationId':station['id']},token,expected=201)
     api(f"/api/v1/inventory/equipment/{equipment['id']}/stock-in",{'quantity':5,'note':'Synthetic E2E stock'},token)
     FIXTURE.update(stationId=station['id'],uavId=uav['id'],equipmentId=equipment['id'])

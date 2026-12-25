@@ -95,12 +95,14 @@ export function useModerateProviderDocument() {
             docId,
             status,
             reviewerNote,
+            expiresOn,
         }: {
             providerId: number;
             docId: number;
             status: 'PENDING' | 'APPROVED' | 'REJECTED';
             reviewerNote?: string;
-        }) => adminMarketplaceApi.moderateProviderDocument(providerId, docId, {status, reviewerNote}),
+            expiresOn?: string;
+        }) => adminMarketplaceApi.moderateProviderDocument(providerId, docId, {status, reviewerNote, expiresOn}),
         // Optimistic: the KYC drawer's checklist and step-3 readiness flip at once; rolled back if the PATCH fails.
         onMutate: async vars => {
             const queryKey = ['session', user?.id ?? 'anonymous', 'admin-marketplace', 'providers'];
@@ -114,6 +116,7 @@ export function useModerateProviderDocument() {
                         ...d,
                         status: vars.status,
                         reviewerNote: vars.reviewerNote ?? d.reviewerNote,
+                        expiresOn: vars.expiresOn ?? d.expiresOn,
                     }),
                 }),
             });

@@ -17,8 +17,8 @@ import * as stationForm from '../../../../operations/src/forms/station-form';
 
 test('asset, maintenance, billing, catalog, webhook, device-key, notification and contact forms preserve backend contract', () => {
     assert.deepEqual(
-        uavForm.toUavCreatePayload({model: ' DJI M30T ', serialNumber: ' SN-01 ', manufacturer: ' DJI '}),
-        {model: 'DJI M30T', serialNumber: 'SN-01', manufacturer: 'DJI'},
+        uavForm.toUavCreatePayload({model: ' DJI M30T ', serialNumber: ' SN-01 ', manufacturer: ' DJI ', registrationNumber: ' VN-01 ', maxTakeoffWeightKg: ' 9,2 '}),
+        {model: 'DJI M30T', serialNumber: 'SN-01', manufacturer: 'DJI', registrationNumber: 'VN-01', maxTakeoffWeightKg: 9.2},
     );
     assert.equal(uavForm.canAssignUavToStation('2', 1, [{id: 2, status: 'ACTIVE'}]), true);
     assert.equal(uavForm.canAssignUavToStation('1', 1, [{id: 1, status: 'ACTIVE'}]), false);

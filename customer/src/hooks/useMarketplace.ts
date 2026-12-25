@@ -14,6 +14,7 @@ import type {
     ProviderOnboardingInput,
     ProviderOrderActionInput,
     ProviderOrderCompleteInput,
+    ProviderPilotUpsertInput,
     ProviderUavCreateInput,
     PublicListingFilters,
 } from '@/types/marketplace.types';
@@ -142,7 +143,25 @@ export function useProviderFleetActions() {
         mutationFn: (payload: ProviderEquipmentCreateInput) => marketplaceApi.registerEquipment(payload),
         onSuccess: invalidate,
     });
-    return {registerUav, registerEquipment};
+    const updateUav = useMutation({
+        mutationFn: ({id, payload}: {id: number; payload: ProviderUavCreateInput}) => marketplaceApi.updateUav(id, payload),
+        onSuccess: invalidate,
+    });
+    return {registerUav, updateUav, registerEquipment};
+}
+
+export function useProviderPilotActions() {
+    const qc = useQueryClient();
+    const invalidate = () => void qc.invalidateQueries({queryKey: ['marketplace', 'provider-pilots']});
+    const createPilot = useMutation({
+        mutationFn: (payload: ProviderPilotUpsertInput) => marketplaceApi.createPilot(payload),
+        onSuccess: invalidate,
+    });
+    const updatePilot = useMutation({
+        mutationFn: ({id, payload}: {id: number; payload: ProviderPilotUpsertInput}) => marketplaceApi.updatePilot(id, payload),
+        onSuccess: invalidate,
+    });
+    return {createPilot, updatePilot};
 }
 
 export function useProviderOrders(enabled = true) {

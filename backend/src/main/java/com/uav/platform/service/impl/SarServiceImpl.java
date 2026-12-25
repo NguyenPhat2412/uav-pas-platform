@@ -188,6 +188,9 @@ public class SarServiceImpl implements SarService {
             sar.setVictimCountEstimated(request.victimCountEstimated());
         if (request.notes() != null) sar.setNotes(request.notes());
 
+        if (permissionService.has(authentication, "MISSION_CONFIRM")) {
+            MissionPermitOperations.exemptRescue(mission);
+        }
         SarMission saved = sarDao.saveAndFlush(sar);
         return sarMapper.toSarMissionResponse(saved);
     }

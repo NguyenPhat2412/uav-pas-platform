@@ -9,6 +9,7 @@ import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.UavStatus;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /** Resource locks and release rules shared by dispatch and lifecycle workflows. */
@@ -24,6 +25,12 @@ public interface MissionResourceService {
     void requireUavFreeFor(Uav uav, Mission mission);
 
     void requireOperatorFreeFor(AppUser operator, Mission mission);
+
+    /**
+     * Drone registration, pilot licence and partner papers must cover the flight date. Pass a null
+     * operator to skip the pilot check while nobody has been chosen yet.
+     */
+    void requireFlightCredentials(Mission mission, Uav uav, AppUser operator, LocalDate flightDate);
 
     Equipment lockEquipment(Long id);
 

@@ -41,7 +41,11 @@
       "noManagePermission": "UAVを更新する権限がありません。",
       "mediaNote": "UAVのファイルは「ファイル」にあります。",
       "newStatus": "新規",
-      "noHistory": "ステータス履歴はまだありません。"
+      "noHistory": "ステータス履歴はまだありません。",
+      "registrationNumber": "登録番号",
+      "maxTakeoffWeight": "最大離陸重量 (kg)",
+      "registrationMissing": "登録番号と重量が入力されるまで、このUAVは離陸できません。",
+      "saveRegistration": "登録情報を保存"
     },
     "audit": {
       "time": "日時",

@@ -782,6 +782,13 @@ export const SHARED_MODULES = [
     ]
   },
   {
+    "path": "components/uav/UavRegistrationForm.tsx",
+    "source": "operations",
+    "targets": [
+      "admin"
+    ]
+  },
+  {
     "path": "components/ui/Alert.tsx",
     "source": "customer",
     "targets": [
@@ -1329,6 +1336,14 @@ export const SHARED_MODULES = [
     "targets": [
       "customer",
       "operations"
+    ]
+  },
+  {
+    "path": "lib/credential-expiry.ts",
+    "source": "customer",
+    "targets": [
+      "operations",
+      "admin"
     ]
   },
   {

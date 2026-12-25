@@ -225,7 +225,7 @@
             "save409": "Yêu cầu vừa thay đổi. Tải bản mới nhất rồi lưu lại.",
             "saveUnknown": "Chưa rõ đã lưu chưa. Kiểm tra danh sách trước khi thử lại.",
             "AIRSPACE_PROHIBITED_ZONE": "Khu vực bay giao cắt vùng cấm bay. Vui lòng điều chỉnh lộ trình hoặc độ cao ra ngoài vùng cấm.",
-            "MISSION_PERMIT_REQUIRED": "Khu vực bay nằm trong vùng hạn chế. Cần giấy phép bay đã được xác minh trước khi thực hiện.",
+            "MISSION_PERMIT_REQUIRED": "Chuyến bay phải có giấy phép bay đã được xác minh trước khi sẵn sàng hoặc cất cánh.",
             "MISSION_PERMIT_EXPIRED": "Giấy phép bay không còn hiệu lực cho khung giờ thực hiện nhiệm vụ.",
             "MISSION_PERMIT_ALTITUDE_EXCEEDED": "Độ cao kế hoạch bay vượt quá trần bay được cấp trong giấy phép hoặc giới hạn không phận."
         }

@@ -403,7 +403,15 @@
           "blockerDocs": "Chưa duyệt Hợp lệ: {docs}.",
           "blockerBank": "Đối tác chưa cập nhật đủ thông tin ngân hàng nhận thanh toán.",
           "blockerStatus": "Chỉ xác minh được hồ sơ đang Chờ duyệt hoặc Tạm khoá (hiện tại: {status})."
-        }
+        },
+        "docExpiry": {
+          "EXPIRED": "Hết hạn {date}",
+          "SOON": "Sắp hết hạn {date}",
+          "OK": "Hạn đến {date}",
+          "MISSING": "Chưa ghi ngày hết hạn"
+        },
+        "docExpiryAria": "Ngày hết hạn {title}",
+        "docExpirySave": "Lưu hạn"
       },
       "listingStatus": {
         "ALL": "Tất cả",

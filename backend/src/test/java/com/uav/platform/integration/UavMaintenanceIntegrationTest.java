@@ -79,7 +79,12 @@ class UavMaintenanceIntegrationTest {
                         .getId();
         uavId =
                 uavs.create(
-                                new UavRequest("Inspection UAV", "MAINT-" + suffix, "Synthetic"),
+                                new UavRequest(
+                                        "Inspection UAV",
+                                        "MAINT-" + suffix,
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
                                 admin.getUsername())
                         .id();
         uavs.assign(uavId, stationId, admin.getUsername());

@@ -18,6 +18,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.impl.StationOperations;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ServicePlanTestData;
 
 import org.junit.jupiter.api.Test;
@@ -88,7 +89,7 @@ class MissionPhase2IntegrationTest {
                                 null,
                                 null,
                                 StationStatus.ACTIVE));
-        Uav uav = new Uav("Mavic", "UAV-" + suffix, "DJI");
+        Uav uav = FlightReadyTestSupport.registered(new Uav("Mavic", "UAV-" + suffix, "DJI"));
         uav.setStation(station);
         uav = uavs.save(uav);
         Equipment battery =
@@ -115,6 +116,7 @@ class MissionPhase2IntegrationTest {
                                 MissionPriority.NORMAL,
                                 null),
                         customer.getUsername());
+        FlightReadyTestSupport.verifiedPermit(db, created.id());
         missions.submit(created.id(), customerAuth);
         missions.confirm(created.id(), adminAuth);
         missions.assignStation(

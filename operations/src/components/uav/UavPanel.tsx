@@ -11,6 +11,7 @@ import {Drawer, Metadata, Tabs} from '@/components/data/Drawer';
 import {ErrorNotice, QueryState} from '@/components/data/WorkspaceState';
 import {UavHealthAnalyticsSection, UavHealthDetailBlock, uavHealthTierMeta} from '@/components/uav/UavHealthAnalyticsSection';
 import {Pagination} from "@/components/data/ResourceState";
+import {UavRegistrationForm} from "@/components/uav/UavRegistrationForm";
 import {UavLifecyclePanel} from "@/components/uav/UavLifecyclePanel";
 import {
     canSubmitUavCreate,
@@ -259,6 +260,12 @@ export function UavPanel() {
                                                                                                           ...form,
                                                                                                           manufacturer: e.target.value
                                                                                                       })}/></div>
+                    <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="uav-registration">{t('opsAssets.uav.registrationNumber')}<RequiredMark/></label>
+                        <Input id="uav-registration" aria-required maxLength={40} error={createFieldErrors?.registrationNumber} value={form.registrationNumber}
+                               onChange={e => setForm({...form, registrationNumber: e.target.value})}/></div>
+                    <div className="flex flex-col gap-1.5"><label className="text-xs font-semibold text-slate-700" htmlFor="uav-weight">{t('opsAssets.uav.maxTakeoffWeight')}<RequiredMark/></label>
+                        <Input id="uav-weight" aria-required type="number" min="0.001" step="0.001" error={createFieldErrors?.maxTakeoffWeightKg} value={form.maxTakeoffWeightKg}
+                               onChange={e => setForm({...form, maxTakeoffWeightKg: e.target.value})}/></div>
                 </div>
                 {create.error && !createFieldErrors && <ErrorNotice error={create.error}/>}
             </form>
@@ -279,10 +286,13 @@ export function UavPanel() {
                     [t('opsAssets.uav.model'), detail.data.model],
                     [t('opsAssets.uav.serial'), <span key="sn" className="font-mono">{detail.data.serialNumber}</span>],
                     [t('opsAssets.uav.manufacturer'), detail.data.manufacturer],
+                    [t('opsAssets.uav.registrationNumber'), detail.data.registrationNumber || '—'],
+                    [t('opsAssets.uav.maxTakeoffWeight'), detail.data.maxTakeoffWeightKg != null ? formatNumber(detail.data.maxTakeoffWeightKg) : '—'],
                     [t('opsAssets.uav.status'), <StatusBadge key="detail-status" status={detail.data.status}/>],
                     [t('opsAssets.uav.station'), detail.data.stationName || t('opsAssets.uav.unassigned')],
                 ]}
             />
+            {can('UAV_UPDATE') && <UavRegistrationForm key={detail.data.id} uav={detail.data} onSaved={refreshUav}/>}
             <UavHealthDetailBlock profile={healthByUavId.get(detail.data.id)}/>
             <div className="space-y-4 border-t border-border/70 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">

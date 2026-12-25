@@ -70,7 +70,7 @@ vi.mock('@/hooks/useUavs', () => ({
     useUav: () => detailQuery,
     useUavHealthAnalytics: () => ({data: undefined}),
     useUavHistory: () => historyQuery,
-    useUavMutations: () => ({create: createMut}),
+    useUavMutations: () => ({create: createMut, update: {mutateAsync: vi.fn(), isPending: false, error: null}}),
 }));
 
 vi.mock('@/components/uav/UavHealthAnalyticsSection', () => ({

@@ -41,7 +41,11 @@
       "noManagePermission": "You do not have permission to update UAVs.",
       "mediaNote": "UAV files are in Files.",
       "newStatus": "New",
-      "noHistory": "No status history yet."
+      "noHistory": "No status history yet.",
+      "registrationNumber": "Registration number",
+      "maxTakeoffWeight": "Max takeoff weight (kg)",
+      "registrationMissing": "This UAV cannot take off until its registration number and weight are filled in.",
+      "saveRegistration": "Save registration"
     },
     "audit": {
       "time": "Time",

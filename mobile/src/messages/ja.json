@@ -834,7 +834,7 @@
       "pauseListingBtn": "公開を一時停止",
       "fleetTabUav": "UAV機体",
       "fleetTabEquipment": "センサー・周辺機材",
-      "uavFieldsRequired": "機体モデルとシリアル番号を入力してください。",
+      "uavFieldsRequired": "機体モデル、シリアル番号、登録番号、重量を入力してください。",
       "uavAddedToast": "UAV機体を登録しました。",
       "equipNameRequired": "機材名を入力してください。",
       "equipAddedToast": "周辺機材を登録しました。",
@@ -926,7 +926,25 @@
       "welcomePointPayout": "注文を受注して銀行口座へ売上出金",
       "startStorefrontBtn": "ストア開設を始める",
       "bankSectionTitle": "振込先口座",
-      "extraInfoToggle": "追加情報（任意）"
+      "extraInfoToggle": "追加情報（任意）",
+      "registrationLabel": "登録番号",
+      "weightLabel": "最大離陸重量 (kg)",
+      "uavMissingRegistration": "登録番号または重量が未入力のため飛行できません。Webサイトの「Đội bay & Thiết bị」で入力してください。",
+      "licenseClassLabel": "ライセンス区分",
+      "licenseClassA": "区分 A",
+      "licenseClassADesc": "2 kg未満、目視内",
+      "licenseClassB": "区分 B",
+      "licenseClassBDesc": "2 kg以上、目視外または自動飛行",
+      "licenseClassRequired": "ライセンス区分と有効期限を選択してください。",
+      "licenseMissing": "区分または有効期限が未入力のため操縦できません。Webサイトの「Đội bay & Thiết bị」で入力してください。",
+      "expiryLabel": "有効期限",
+      "expiryRequired": "アップロード前に有効期限を選択してください。",
+      "expiry": {
+        "EXPIRED": "{date} に失効",
+        "SOON": "まもなく失効 {date}",
+        "OK": "有効期限 {date}"
+      },
+      "ownEmailHint": "ご自身が操縦する場合は、このアカウントのメールを入力してください。"
     },
     "shop": {
       "guestHeaderSub": "UAVフライト＆機材マーケット",

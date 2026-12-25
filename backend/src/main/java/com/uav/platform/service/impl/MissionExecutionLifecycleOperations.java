@@ -213,6 +213,8 @@ final class MissionExecutionLifecycleOperations {
             requireEscrowFunded.accept(mission);
         }
         requirePreflightClearance(mission);
+        resources.requireFlightCredentials(
+                mission, mission.getUav(), mission.getOperator(), now.toLocalDate());
         String weatherNote =
                 MissionLifecycleOperations.enforceStartSafetyGates(
                         mission,

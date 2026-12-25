@@ -50,6 +50,7 @@ public class MarketplaceMapper {
                 doc.getDocumentType(),
                 doc.getTitle(),
                 doc.getDocumentNumber(),
+                doc.getExpiresOn(),
                 doc.getFileUrl(),
                 media != null ? media.getId() : null,
                 resolveDocumentDownloadUrl(doc, media),
@@ -246,6 +247,8 @@ public class MarketplaceMapper {
                 uav.getModel(),
                 uav.getSerialNumber(),
                 uav.getManufacturer(),
+                uav.getRegistrationNumber(),
+                uav.getMaxTakeoffWeightKg(),
                 uav.getStatus(),
                 uav.getCreatedAt());
     }
@@ -273,6 +276,8 @@ public class MarketplaceMapper {
                 pilot.getEmail(),
                 pilot.getPhone(),
                 pilot.getLicenseNumber(),
+                pilot.getLicenseClass(),
+                pilot.getLicenseExpiresOn(),
                 pilot.getSpecialization(),
                 pilot.getPilotStatus(),
                 pilot.getAssignedUav() != null ? pilot.getAssignedUav().getId() : null,

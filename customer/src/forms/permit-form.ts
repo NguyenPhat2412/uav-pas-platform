@@ -132,14 +132,16 @@ export function effectivePermitStatus(permit?: MissionPermit | null): FlightPerm
 }
 
 export function canEditMissionPermit(
-    mission: Pick<Mission, 'status' | 'customerId' | 'operatorId'>,
+    mission: Pick<Mission, 'status' | 'customerId' | 'operatorId'> & {providerId?: number | null},
     userId: number | undefined,
     canConfirm: boolean,
     canManageUsers = false,
 ): boolean {
     if (NON_PREFLIGHT_MISSION_STATUSES.has(mission.status)) return false;
     if (canConfirm || canManageUsers) return true;
-    return userId != null && (mission.customerId === userId || mission.operatorId === userId);
+    if (userId == null) return false;
+    // Only the fleet owner, its assigned pilot and staff ever see providerId, and the backend lets the owner file.
+    return mission.customerId === userId || mission.operatorId === userId || mission.providerId != null;
 }
 
 export function canVerifyMissionPermit(

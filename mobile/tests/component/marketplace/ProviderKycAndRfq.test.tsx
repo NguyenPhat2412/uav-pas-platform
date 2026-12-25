@@ -37,6 +37,13 @@ const allRequired = (status: 'PENDING' | 'APPROVED' = 'PENDING') =>
     (Object.keys(LABEL) as DocType[]).map((type, idx) => doc(idx + 1, type, status));
 const typeRow = (type: DocType) => within(screen.getByLabelText(new RegExp(`^${LABEL[type].replace(/[/&()]/g, '.')}: `)));
 
+// The native date picker has no DOM; a plain input stands in for it.
+vi.mock('@/components/marketplace/provider/ExpiryDateField', () => ({
+    ExpiryDateField: ({label, value, onChange}: {label: string; value: string; onChange: (v: string) => void}) => (
+        <input aria-label={label} value={value} onChange={e => onChange(e.target.value)}/>
+    ),
+}));
+
 describe('ProviderOnboardingScreen: 3-step KYC', () => {
     beforeEach(() => {
         h.profile = q(providerProfile({
@@ -129,15 +136,20 @@ describe('ProviderOnboardingScreen: 3-step KYC', () => {
         vi.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
             canceled: false, assets: [{uri: 'file:///tmp/cert.pdf', name: 'cert.pdf', size: 2048}],
         } as never);
+        // A certificate always ends on a date, so the file picker waits for it.
+        fireEvent.click(typeRow('PILOT_CERTIFICATE').getByRole('button', {name: 'Nộp lại PDF'}));
+        await waitFor(() => expect(toast.show).toHaveBeenCalledWith('Vui lòng chọn ngày hết hạn trước khi tải giấy tờ.', 'error'));
+        fireEvent.change(typeRow('PILOT_CERTIFICATE').getByLabelText('Ngày hết hạn'), {target: {value: '2036-01-31'}});
         fireEvent.click(typeRow('PILOT_CERTIFICATE').getByRole('button', {name: 'Nộp lại PDF'}));
         await waitFor(() => expect(h.mutations.addDocument.mutateAsync).toHaveBeenCalledTimes(2));
         expect(h.mutations.uploadDocumentAsset.mutateAsync).toHaveBeenLastCalledWith(
             expect.objectContaining({mimeType: 'application/pdf', fileName: 'cert.pdf'}),
         );
         expect(h.mutations.addDocument.mutateAsync).toHaveBeenLastCalledWith(
-            {documentType: 'PILOT_CERTIFICATE', title: LABEL.PILOT_CERTIFICATE, documentNumber: undefined, mediaAssetId: 99},
+            {documentType: 'PILOT_CERTIFICATE', title: LABEL.PILOT_CERTIFICATE, documentNumber: undefined, expiresOn: '2036-01-31', mediaAssetId: 99},
         );
 
+        fireEvent.change(typeRow('INSURANCE_POLICY').getByLabelText('Ngày hết hạn'), {target: {value: '2030-06-30'}});
         // Creating the document fails with a raw dev code -> stored file is discarded, friendly fallback shown (never raw code)
         vi.mocked(h.mutations.addDocument.mutateAsync).mockRejectedValueOnce(new Error('DOCUMENT_FILE_REQUIRED'));
         vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({

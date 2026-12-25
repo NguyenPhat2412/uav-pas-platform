@@ -5,6 +5,7 @@ import {AppText, useConfirmDestructive} from '@/components/ui';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {extractActionableError} from '@/shared/forms/marketplace-forms';
+import {expiryState} from '@/shared/lib/credential-expiry';
 import type {ProviderDocument} from '@/shared/types/marketplace.types';
 import {colors, radius, spacing} from '@/styles/tokens';
 
@@ -20,7 +21,8 @@ export function ProviderKycDocumentRow({
     onGetDocumentDownloadUrl: (docId: number) => Promise<{mediaId: number; url: string}>;
     onDeleteDocument: (docId: number) => void;
 }) {
-    const {t} = useI18n();
+    const {t, formatDate} = useI18n();
+    const expiry = expiryState(doc.expiresOn);
     const toast = useToast();
     const confirmDestructive = useConfirmDestructive();
     const [freshUrl, setFreshUrl] = useState<string | null>(null);
@@ -91,6 +93,7 @@ export function ProviderKycDocumentRow({
                     <AppText variant="caption">
                         {statusLabel}
                         {doc.documentNumber ? ` · ${doc.documentNumber}` : ''}
+                        {expiry ? ` · ${t(`mobile.provider.expiry.${expiry}`, {date: formatDate(doc.expiresOn!, {dateStyle: 'medium'})})}` : ''}
                     </AppText>
                     {doc.reviewerNote ? (
                         <AppText variant="caption" style={doc.status === 'REJECTED' ? styles.danger : undefined}>

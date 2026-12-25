@@ -403,7 +403,15 @@
           "blockerDocs": "未承認：{docs}。",
           "blockerBank": "パートナーの受取銀行情報が未完了です。",
           "blockerStatus": "認証できるのは審査待ちまたは一時停止中の書類のみです（現在：{status}）。"
-        }
+        },
+        "docExpiry": {
+          "EXPIRED": "{date} に失効",
+          "SOON": "まもなく失効 {date}",
+          "OK": "有効期限 {date}",
+          "MISSING": "有効期限が未登録"
+        },
+        "docExpiryAria": "{title} の有効期限",
+        "docExpirySave": "期限を保存"
       },
       "listingStatus": {
         "ALL": "すべて",

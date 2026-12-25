@@ -834,7 +834,7 @@
       "pauseListingBtn": "Pause listing",
       "fleetTabUav": "UAV Airframes",
       "fleetTabEquipment": "Sensors & Gear",
-      "uavFieldsRequired": "Please enter UAV model and serial number.",
+      "uavFieldsRequired": "Please enter the UAV model, serial number, registration number and weight.",
       "uavAddedToast": "UAV registered in partner fleet.",
       "equipNameRequired": "Please enter sensor or equipment name.",
       "equipAddedToast": "Equipment registered in partner fleet.",
@@ -926,7 +926,25 @@
       "welcomePointPayout": "Receive orders & withdraw earnings to your bank",
       "startStorefrontBtn": "Start opening storefront",
       "bankSectionTitle": "Payout bank account",
-      "extraInfoToggle": "Additional details (optional)"
+      "extraInfoToggle": "Additional details (optional)",
+      "registrationLabel": "Registration number",
+      "weightLabel": "Max takeoff weight (kg)",
+      "uavMissingRegistration": "Registration or weight is missing, so it cannot fly yet. Add it on the website under Fleet & Equipment.",
+      "licenseClassLabel": "Licence class",
+      "licenseClassA": "Class A",
+      "licenseClassADesc": "UAVs under 2 kg, within sight",
+      "licenseClassB": "Class B",
+      "licenseClassBDesc": "UAVs of 2 kg and up, beyond sight or pre-programmed",
+      "licenseClassRequired": "Please choose the licence class and expiry date.",
+      "licenseMissing": "Class or expiry date is missing, so this pilot cannot fly yet. Add it on the website under Fleet & Equipment.",
+      "expiryLabel": "Expiry date",
+      "expiryRequired": "Please choose the expiry date before uploading.",
+      "expiry": {
+        "EXPIRED": "Expired {date}",
+        "SOON": "Expires soon: {date}",
+        "OK": "Valid until {date}"
+      },
+      "ownEmailHint": "If you fly yourself, enter the email of this account."
     },
     "shop": {
       "guestHeaderSub": "UAV Flight & Lease Marketplace",

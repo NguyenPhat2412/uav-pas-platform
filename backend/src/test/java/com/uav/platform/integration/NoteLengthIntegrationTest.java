@@ -28,6 +28,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.InventoryService;
 import com.uav.platform.service.MissionService;
 import com.uav.platform.service.impl.StationOperations;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ServicePlanTestData;
 import com.uav.platform.support.TestTx;
 
@@ -102,7 +103,9 @@ class NoteLengthIntegrationTest {
                                                 null,
                                                 StationStatus.ACTIVE)));
         stationId = station.getId();
-        Uav uav = new Uav("Note UAV", "NOTE-" + suffix, "Synthetic");
+        Uav uav =
+                FlightReadyTestSupport.registered(
+                        new Uav("Note UAV", "NOTE-" + suffix, "Synthetic"));
         uav.setStation(station);
         uavId = TestTx.call(() -> uavs.save(uav)).getId();
         equipmentId =
@@ -134,6 +137,7 @@ class NoteLengthIntegrationTest {
                                         null),
                                 customer.getUsername())
                         .id();
+        FlightReadyTestSupport.verifiedPermit(db, missionId);
     }
 
     @ParameterizedTest

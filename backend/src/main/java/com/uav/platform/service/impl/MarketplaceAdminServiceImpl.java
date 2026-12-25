@@ -57,6 +57,7 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -175,6 +176,18 @@ public class MarketplaceAdminServiceImpl implements MarketplaceAdminService {
             throw SystemException.badRequest(
                             "Vui lòng nhập lý do từ chối tài liệu.", "REVIEWER_NOTE_REQUIRED")
                     .at("reviewerNote");
+        }
+        if (request.expiresOn() != null) {
+            doc.setExpiresOn(request.expiresOn());
+        }
+        if (request.status() == ProviderDocumentStatus.APPROVED) {
+            MarketplaceProviderOperations.requireExpiryRecorded(
+                    doc.getDocumentType(), doc.getExpiresOn());
+            if (doc.getExpiresOn() != null && doc.getExpiresOn().isBefore(LocalDate.now())) {
+                throw SystemException.conflict(
+                                "Giấy tờ này đã hết hạn, không thể duyệt.", "DOCUMENT_EXPIRED")
+                        .at("expiresOn");
+            }
         }
         doc.setStatus(request.status());
         doc.setReviewerNote(truncate(cleanNote, 500));

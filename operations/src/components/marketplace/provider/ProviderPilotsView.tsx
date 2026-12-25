@@ -20,8 +20,6 @@ import {
     Alert,
     Button,
     ModalDialog,
-    OptionalMark,
-    RequiredMark,
     SystemTable,
     SystemTableBody,
     SystemTableHead,
@@ -31,7 +29,7 @@ import {
     SystemTableTh,
 } from '@/components/ui';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
-import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
+import {ProviderPilotFormFields} from '@/components/marketplace/provider/ProviderPilotFormFields';
 import {
     useMyProviderFleet,
     useMyProviderProfile,
@@ -42,10 +40,10 @@ import {
     extractActionableError,
     initialPilotForm,
     normalizeUavStatusCardKey,
-    PILOT_STATUS_CODES,
     sanitizeEntityName,
     sanitizeMarketplaceText,
 } from '@/forms/marketplace-forms';
+import {expiryState} from '@/lib/credential-expiry';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import type {
@@ -54,11 +52,8 @@ import type {
     ProviderPilotUpsertInput,
 } from '@/types/marketplace.types';
 
-const INPUT_CLASS =
-    'h-[2.25rem] w-full rounded-control border border-border-input bg-card px-[0.75rem] text-[0.8125rem] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20';
-
 export function ProviderPilotsView() {
-    const {t} = useI18n();
+    const {t, formatDate} = useI18n();
     const profileQuery = useMyProviderProfile();
     const profile = profileQuery.data;
     const pilotsQuery = useProviderPilots(true);
@@ -113,6 +108,8 @@ export function ProviderPilotsView() {
             phone: pilot.phone ?? '',
             email: pilot.email ?? '',
             licenseNumber: pilot.licenseNumber ?? '',
+            licenseClass: pilot.licenseClass ?? undefined,
+            licenseExpiresOn: pilot.licenseExpiresOn ?? '',
             specialization: sanitizeEntityName(pilot.specialization),
             status: mappedStatus,
             assignedUavId: pilot.assignedUavId ?? null,
@@ -135,6 +132,8 @@ export function ProviderPilotsView() {
                 phone: pilotForm.phone?.trim() || undefined,
                 email: pilotForm.email?.trim() || undefined,
                 licenseNumber: pilotForm.licenseNumber?.trim(),
+                licenseClass: pilotForm.licenseClass,
+                licenseExpiresOn: pilotForm.licenseExpiresOn || undefined,
                 specialization: pilotForm.specialization?.trim() || undefined,
                 status: pilotForm.status ?? 'AVAILABLE',
                 assignedUavId: pilotForm.assignedUavId ?? null,
@@ -305,102 +304,7 @@ export function ProviderPilotsView() {
                                     {errorMsg}
                                 </Alert>
                             )}
-                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                    <span>
-                                        {t('opsMarketplace.fleet.pilots.fullName')}
-                                        <RequiredMark/>
-                                    </span>
-                                    <input
-                                        required
-                                        className={INPUT_CLASS}
-                                        value={pilotForm.fullName}
-                                        onChange={e => setPilotForm(s => ({...s, fullName: e.target.value}))}
-                                        placeholder={t('opsMarketplace.fleet.pilots.fullNamePlaceholder')}
-                                    />
-                                </label>
-
-                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                    <span>
-                                        {t('opsMarketplace.fleet.pilots.phone')}
-                                        <OptionalMark/>
-                                    </span>
-                                    <input
-                                        className={INPUT_CLASS}
-                                        value={pilotForm.phone ?? ''}
-                                        onChange={e => setPilotForm(s => ({...s, phone: e.target.value}))}
-                                    />
-                                </label>
-
-                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                    <span>
-                                        {t('opsMarketplace.fleet.pilots.licenseNumber')}
-                                        <RequiredMark/>
-                                    </span>
-                                    <input
-                                        aria-required
-                                        className={INPUT_CLASS}
-                                        value={pilotForm.licenseNumber ?? ''}
-                                        onChange={e => setPilotForm(s => ({...s, licenseNumber: e.target.value}))}
-                                        placeholder={t('opsMarketplace.fleet.pilots.licensePlaceholder')}
-                                    />
-                                </label>
-
-                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                    <span>
-                                        {t('opsMarketplace.fleet.pilots.specialization')}
-                                        <OptionalMark/>
-                                    </span>
-                                    <input
-                                        className={INPUT_CLASS}
-                                        value={pilotForm.specialization ?? ''}
-                                        onChange={e => setPilotForm(s => ({...s, specialization: e.target.value}))}
-                                        placeholder={t('opsMarketplace.fleet.pilots.specializationPlaceholder')}
-                                    />
-                                </label>
-
-                                <div className="grid gap-1 text-xs font-semibold text-slate-700">
-                                    <span>
-                                        {t('opsMarketplace.fleet.pilots.assignedUav')}
-                                        <OptionalMark/>
-                                    </span>
-                                    <ProviderUavSelectField
-                                        uavs={uavs}
-                                        value={pilotForm.assignedUavId ?? ''}
-                                        onChange={nextUavId =>
-                                            setPilotForm(s => ({
-                                                ...s,
-                                                assignedUavId: typeof nextUavId === 'number' ? nextUavId : null,
-                                            }))
-                                        }
-                                        unassignedLabel={t('opsMarketplace.fleet.pilots.noUav')}
-                                        ariaLabel={t('opsMarketplace.fleet.pilots.assignedUav')}
-                                    />
-                                </div>
-
-                                <label className="grid gap-1 text-xs font-semibold text-slate-700">
-                                    <span>
-                                        {t('opsMarketplace.fleet.pilots.status')}
-                                        <OptionalMark/>
-                                    </span>
-                                    <select
-                                        className={INPUT_CLASS}
-                                        value={pilotForm.status ?? 'AVAILABLE'}
-                                        onChange={e =>
-                                            setPilotForm(s => ({...s, status: e.target.value as ProviderPilotStatus}))
-                                        }
-                                    >
-                                        {PILOT_STATUS_CODES.map(code => {
-                                            const cardKey = normalizeUavStatusCardKey(code);
-                                            return (
-                                                <option key={code} value={code}>
-                                                    {t(`opsMarketplace.fleet.status.${cardKey}`)}
-                                                </option>
-                                            );
-                                        })}
-                                    </select>
-                                </label>
-                            </div>
+                            <ProviderPilotFormFields form={pilotForm} uavs={uavs} onChange={setPilotForm}/>
                         </form>
                     </ModalDialog>
 
@@ -502,6 +406,19 @@ export function ProviderPilotsView() {
                                                     </span>
                                                 ) : (
                                                     <span className="text-muted">—</span>
+                                                )}
+                                                {pilot.licenseClass && pilot.licenseExpiresOn ? (
+                                                    <div className={`text-[0.6875rem] whitespace-nowrap ${
+                                                        expiryState(pilot.licenseExpiresOn) === 'OK' ? 'text-muted' : 'font-semibold text-danger'
+                                                    }`}>
+                                                        {t('opsMarketplace.fleet.pilots.licenseClassShort', {code: pilot.licenseClass})}
+                                                        {' · '}
+                                                        {t(`opsMarketplace.fleet.expiry.${expiryState(pilot.licenseExpiresOn)}`, {date: formatDate(pilot.licenseExpiresOn, {dateStyle: 'medium'})})}
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-[0.6875rem] font-semibold whitespace-nowrap text-danger">
+                                                        {t('opsMarketplace.fleet.pilots.missingLicense')}
+                                                    </div>
                                                 )}
                                                 {pilot.specialization && (
                                                     <div className="line-clamp-1 text-[0.6875rem] text-muted">

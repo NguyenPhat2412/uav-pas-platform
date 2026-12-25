@@ -304,7 +304,7 @@ export function initialListingForm(province = 'Hà Nội', defaultRadiusKm = 100
 }
 
 export function initialUavForm(): ProviderUavCreateInput {
-    return {model: '', serialNumber: '', manufacturer: 'DJI Enterprise', status: 'AVAILABLE'};
+    return {model: '', serialNumber: '', registrationNumber: '', maxTakeoffWeightKg: null, manufacturer: 'DJI Enterprise', status: 'AVAILABLE'};
 }
 
 export function initialPilotForm(): ProviderPilotUpsertInput {
@@ -313,6 +313,8 @@ export function initialPilotForm(): ProviderPilotUpsertInput {
         phone: '',
         email: '',
         licenseNumber: '',
+        licenseClass: undefined,
+        licenseExpiresOn: '',
         specialization: '',
         status: 'AVAILABLE',
         assignedUavId: null,

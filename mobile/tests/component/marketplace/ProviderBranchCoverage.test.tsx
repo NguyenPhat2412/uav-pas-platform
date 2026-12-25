@@ -67,6 +67,13 @@ function makeMutBoth(res: unknown = {}) {
     };
 }
 
+// The native date picker has no DOM; a plain input stands in for it.
+vi.mock('@/components/marketplace/provider/ExpiryDateField', () => ({
+    ExpiryDateField: ({label, value, onChange}: {label: string; value: string; onChange: (v: string) => void}) => (
+        <input aria-label={label} value={value} onChange={e => onChange(e.target.value)}/>
+    ),
+}));
+
 describe('Provider studio branch coverage', () => {
     beforeEach(() => {
         // Confirm every destructive prompt by pressing its last (destructive) button.
@@ -222,6 +229,20 @@ describe('Provider studio branch coverage', () => {
         h.mutations.registerEquipment = makeMutBoth();
 
         renderWithProviders(<ProviderFleetScreen/>);
+
+        // Registration and weight are required; a comma decimal is accepted
+        const addUavBtn = screen.getByRole('button', {name: 'Thêm tàu bay UAV'});
+        fireEvent.change(screen.getByLabelText(/Dòng tàu bay/), {target: {value: 'M3E'}});
+        fireEvent.change(screen.getByLabelText(/Số Serial/), {target: {value: 'SN-9'}});
+        fireEvent.click(addUavBtn);
+        expect(h.mutations.registerUav.mutate).not.toHaveBeenCalled();
+        fireEvent.change(screen.getByLabelText(/Số đăng ký/), {target: {value: 'VN-9'}});
+        fireEvent.change(screen.getByLabelText(/Trọng lượng cất cánh/), {target: {value: '1,05'}});
+        fireEvent.click(addUavBtn);
+        expect(h.mutations.registerUav.mutate).toHaveBeenCalledWith(
+            expect.objectContaining({registrationNumber: 'VN-9', maxTakeoffWeightKg: 1.05}),
+            expect.anything(),
+        );
 
         // Trigger UAV delete (hits onSuccess + onError)
         const delButtons = screen.getAllByRole('button').filter(b => /xóa/i.test(b.textContent ?? ''));
@@ -391,8 +412,18 @@ describe('Provider studio branch coverage', () => {
         // Fill all 5 text fields and save (lines 70-94)
         const boxes = screen.getAllByRole('textbox');
         boxes.forEach((box, idx) => fireEvent.change(box, {target: {value: idx === 0 ? 'Kỹ sư mới' : `val-${idx}`}}));
+        fireEvent.change(screen.getByLabelText('Ngày hết hạn'), {target: {value: ''}});
         fireEvent.click(saveBtn);
-        expect(h.mutations.createPilot.mutate).toHaveBeenCalled();
+        expect(toast.show).toHaveBeenLastCalledWith('Vui lòng chọn hạng và ngày hết hạn giấy phép.', 'error');
+        expect(h.mutations.createPilot.mutate).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', {name: /hạng giấy phép/i}));
+        fireEvent.click(screen.getByText('Hạng B'));
+        fireEvent.change(screen.getByLabelText('Ngày hết hạn'), {target: {value: '2036-01-31'}});
+        fireEvent.click(saveBtn);
+        expect(h.mutations.createPilot.mutate).toHaveBeenCalledWith(
+            expect.objectContaining({licenseClass: 'B', licenseExpiresOn: '2036-01-31'}),
+            expect.anything(),
+        );
 
         // Delete pilot (hits onSuccess + onError)
         const delBtns = screen.getAllByRole('button').filter(b => /x[oó][aá]/i.test(b.textContent ?? ''));

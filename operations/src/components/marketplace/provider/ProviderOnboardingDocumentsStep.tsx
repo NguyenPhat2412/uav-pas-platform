@@ -26,10 +26,12 @@ import {
 } from '@/components/ui';
 import {extractActionableError} from '@/forms/marketplace-forms';
 import {
+    canUploadDocType,
     docTypeStatus,
     isImageDocument,
     KYC_ACCEPT,
     KYC_TYPES_WITH_NUMBER,
+    kycExpiryField,
     kycReadiness,
     type KycFileKind,
     type KycTypeStatus,
@@ -40,6 +42,7 @@ import {
     uploadKycDocument,
     validateKycFile,
 } from '@/forms/provider-kyc';
+import {expiryState, localIsoDate} from '@/lib/credential-expiry';
 import opsMarketplaceVi from '@/messages/sections/opsMarketplace/vi.json';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
@@ -61,6 +64,7 @@ const STATUS_TONE: Record<KycTypeStatus, string> = {
     PENDING: 'bg-amber-100 text-amber-800',
     APPROVED: 'bg-slate-900 text-white',
     REJECTED: 'bg-rose-100 text-danger',
+    EXPIRED: 'bg-rose-100 text-danger',
 };
 
 const ACTION_BUTTON_CLASS =
@@ -95,8 +99,9 @@ export function ProviderOnboardingDocumentsStep({
     onBack,
     onNext,
 }: ProviderOnboardingDocumentsStepProps) {
-    const {t} = useI18n();
+    const {t, formatDate} = useI18n();
     const [numbers, setNumbers] = useState<Partial<Record<ProviderDocumentType, string>>>({});
+    const [expiries, setExpiries] = useState<Partial<Record<ProviderDocumentType, string>>>({});
     const [phases, setPhases] = useState<Partial<Record<ProviderDocumentType, KycUploadPhase>>>({});
     const [rowErrors, setRowErrors] = useState<Partial<Record<ProviderDocumentType, string>>>({});
     const [freshUrls, setFreshUrls] = useState<Record<number, string>>({});
@@ -127,12 +132,14 @@ export function ProviderOnboardingDocumentsStep({
                 documentType: code,
                 title: documentTitleVi(code),
                 documentNumber: KYC_TYPES_WITH_NUMBER.has(code) ? numbers[code] : undefined,
+                expiresOn: expiries[code],
                 upload: onUploadFile,
                 attach: onAddDocument,
                 discard: onDiscardUpload,
                 onPhase: phase => setPhases(prev => ({...prev, [code]: phase})),
             });
             setNumbers(prev => ({...prev, [code]: ''}));
+            setExpiries(prev => ({...prev, [code]: ''}));
         } catch (err) {
             setRowError(code, extractActionableError(err, t('opsMarketplace.onboarding.documents.errors.uploadFailed')));
         } finally {
@@ -189,14 +196,16 @@ export function ProviderOnboardingDocumentsStep({
         const rejectedNote = status === 'REJECTED'
             ? docs.find(d => d.status === 'REJECTED' && d.reviewerNote)?.reviewerNote
             : null;
-        const canUpload = Boolean(profile) && status !== 'APPROVED';
+        const canUpload = Boolean(profile) && canUploadDocType(docs);
+        const expiryField = kycExpiryField(code);
+        const needsExpiry = expiryField === 'REQUIRED' && !expiries[code];
         const StatusIcon =
-            status === 'APPROVED' ? CheckCircle2 : status === 'REJECTED' ? AlertCircle : status === 'PENDING' ? Clock : CircleDashed;
+            status === 'APPROVED' ? CheckCircle2 : status === 'REJECTED' || status === 'EXPIRED' ? AlertCircle : status === 'PENDING' ? Clock : CircleDashed;
 
         return (
             <SystemTableRow
                 key={code}
-                className={status === 'REJECTED' ? 'bg-danger/[0.03]' : undefined}
+                className={status === 'REJECTED' || status === 'EXPIRED' ? 'bg-danger/[0.03]' : undefined}
             >
                 <SystemTableTd className="min-w-[14rem] align-top">
                     <div className="flex items-start gap-2">
@@ -204,7 +213,7 @@ export function ProviderOnboardingDocumentsStep({
                             size={15}
                             aria-hidden="true"
                             className={`mt-0.5 shrink-0 ${
-                                status === 'APPROVED' ? 'text-slate-900' : status === 'REJECTED' ? 'text-danger' : 'text-amber-600'
+                                status === 'APPROVED' ? 'text-slate-900' : status === 'REJECTED' || status === 'EXPIRED' ? 'text-danger' : 'text-amber-600'
                             }`}
                         />
                         <div className="min-w-0 space-y-0.5">
@@ -266,6 +275,7 @@ export function ProviderOnboardingDocumentsStep({
                                                     <div className="text-[0.6875rem] text-muted">
                                                         {t(`opsMarketplace.onboarding.documents.status.${doc.status}`)}
                                                         {doc.documentNumber ? ` · ${doc.documentNumber}` : ''}
+                                                        {doc.expiresOn ? ` · ${t(`opsMarketplace.fleet.expiry.${expiryState(doc.expiresOn)}`, {date: formatDate(doc.expiresOn, {dateStyle: 'medium'})})}` : ''}
                                                     </div>
                                                     {doc.status === 'REJECTED' && doc.reviewerNote && (
                                                         <div className="text-[0.6875rem] font-medium text-danger">{doc.reviewerNote}</div>
@@ -322,6 +332,11 @@ export function ProviderOnboardingDocumentsStep({
                                     {t('opsMarketplace.onboarding.documents.resubmit')}
                                 </strong>
                             )}
+                            {docs.some(d => d.status === 'APPROVED') && (
+                                <strong className="text-[0.6875rem] font-semibold text-danger">
+                                    {t('opsMarketplace.onboarding.documents.renew')}
+                                </strong>
+                            )}
                             {KYC_TYPES_WITH_NUMBER.has(code) && (
                                 <input
                                     aria-label={t('opsMarketplace.onboarding.documents.numberAria', {label})}
@@ -331,6 +346,24 @@ export function ProviderOnboardingDocumentsStep({
                                     onChange={e => setNumbers(prev => ({...prev, [code]: e.target.value}))}
                                     placeholder={t('opsMarketplace.onboarding.documents.numberPlaceholder')}
                                 />
+                            )}
+                            {expiryField && (
+                                <input
+                                    type="date"
+                                    aria-label={t('opsMarketplace.onboarding.documents.expiryAria', {label})}
+                                    title={t(expiryField === 'REQUIRED' ? 'opsMarketplace.onboarding.documents.expiryAria' : 'opsMarketplace.onboarding.documents.expiryOptional', {label})}
+                                    aria-required={expiryField === 'REQUIRED'}
+                                    className="h-8 w-[8.5rem] rounded-control border border-border-input bg-card px-2 text-xs text-foreground outline-none focus:border-primary"
+                                    min={localIsoDate()}
+                                    value={expiries[code] ?? ''}
+                                    disabled={Boolean(phase)}
+                                    onChange={e => setExpiries(prev => ({...prev, [code]: e.target.value}))}
+                                />
+                            )}
+                            {expiryField && !expiries[code] && (
+                                <span className="basis-full text-[0.6875rem] text-muted">
+                                    {t(needsExpiry ? 'opsMarketplace.onboarding.documents.expiryRequired' : 'opsMarketplace.onboarding.documents.expiryOptional')}
+                                </span>
                             )}
                             {(['IMAGE', 'PDF'] as const).map(kind => (
                                 <span key={kind}>
@@ -351,7 +384,7 @@ export function ProviderOnboardingDocumentsStep({
                                     />
                                     <button
                                         type="button"
-                                        disabled={Boolean(phase)}
+                                        disabled={Boolean(phase) || needsExpiry}
                                         onClick={() => inputsRef.current[`${code}-${kind}`]?.click()}
                                         aria-label={t(
                                             kind === 'IMAGE'

@@ -834,7 +834,7 @@
       "pauseListingBtn": "Tạm ẩn gói",
       "fleetTabUav": "Tàu bay UAV",
       "fleetTabEquipment": "Cảm biến & Phụ kiện",
-      "uavFieldsRequired": "Vui lòng nhập dòng máy và số serial UAV.",
+      "uavFieldsRequired": "Vui lòng nhập dòng máy, số serial, số đăng ký và trọng lượng UAV.",
       "uavAddedToast": "Đã đăng ký tàu bay UAV vào đội bay đối tác.",
       "equipNameRequired": "Vui lòng nhập tên cảm biến / thiết bị.",
       "equipAddedToast": "Đã thêm thiết bị chuyên dụng.",
@@ -926,7 +926,25 @@
       "welcomePointPayout": "Nhận đơn trực tuyến & rút doanh thu về ngân hàng",
       "startStorefrontBtn": "Bắt đầu mở gian hàng",
       "bankSectionTitle": "Tài khoản nhận tiền",
-      "extraInfoToggle": "Thông tin bổ sung (tuỳ chọn)"
+      "extraInfoToggle": "Thông tin bổ sung (tuỳ chọn)",
+      "registrationLabel": "Số đăng ký",
+      "weightLabel": "Trọng lượng cất cánh tối đa (kg)",
+      "uavMissingRegistration": "Thiếu số đăng ký hoặc trọng lượng nên chưa được bay. Bổ sung trên web, mục Đội bay & Thiết bị.",
+      "licenseClassLabel": "Hạng giấy phép",
+      "licenseClassA": "Hạng A",
+      "licenseClassADesc": "UAV dưới 2 kg, trong tầm nhìn",
+      "licenseClassB": "Hạng B",
+      "licenseClassBDesc": "UAV từ 2 kg, ngoài tầm nhìn hoặc bay lập trình sẵn",
+      "licenseClassRequired": "Vui lòng chọn hạng và ngày hết hạn giấy phép.",
+      "licenseMissing": "Thiếu hạng hoặc ngày hết hạn nên chưa được bay. Bổ sung trên web, mục Đội bay & Thiết bị.",
+      "expiryLabel": "Ngày hết hạn",
+      "expiryRequired": "Vui lòng chọn ngày hết hạn trước khi tải giấy tờ.",
+      "expiry": {
+        "EXPIRED": "Hết hạn {date}",
+        "SOON": "Sắp hết hạn {date}",
+        "OK": "Hạn đến {date}"
+      },
+      "ownEmailHint": "Nếu bạn tự bay, nhập đúng email tài khoản này."
     },
     "shop": {
       "guestHeaderSub": "Sàn dịch vụ bay & cho thuê UAV",

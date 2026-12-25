@@ -28,6 +28,12 @@ const pm = vi.hoisted(() => ({
     requestPayout: {isPending: false, mutateAsync: vi.fn()},
 }));
 
+vi.mock('@/hooks/useCustomerMissions', () => ({
+    useMissionActions: () => ({upsertPermit: {mutateAsync: vi.fn(), isPending: false}}),
+}));
+vi.mock('@/providers/AuthContext', () => ({
+    useAuth: () => ({user: {id: 9, fullName: 'Chủ đội', email: 'owner@fleet.vn'}, can: () => true, permissionsReady: true}),
+}));
 vi.mock('next/link', () => ({
     default: ({href, children, className}: {href: string; children: ReactNode; className?: string}) => (
         <a href={href} className={className}>{children}</a>

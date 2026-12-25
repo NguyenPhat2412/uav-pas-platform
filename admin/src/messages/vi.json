@@ -902,11 +902,11 @@
       "REJECTED": "Cần bổ sung"
     },
     "guidance": {
-      "PENDING": "Nhiệm vụ này đi vào vùng không phận hạn chế hoặc có yêu cầu hỗ trợ phép bay. Hãy nộp thông tin giấy phép bay để điều độ viên xác minh trước khi cất cánh.",
+      "PENDING": "Mọi chuyến bay dịch vụ đều cần giấy phép bay. Hãy nộp thông tin giấy phép để điều độ viên xác minh trước khi cất cánh.",
       "REJECTED": "Hồ sơ giấy phép bay đã bị từ chối hoặc yêu cầu chỉnh sửa. Vui lòng kiểm tra ghi chú bên dưới và cập nhật lại."
     },
     "empty": {
-      "notRequired": "Chưa có yêu cầu giấy phép bay bắt buộc cho nhiệm vụ này. Bạn vẫn có thể lưu thông tin giấy phép nếu có.",
+      "notRequired": "Nhiệm vụ cứu nạn này được miễn giấy phép bay, nhưng vẫn phải thông báo cho cơ quan quản lý bay.",
       "pending": "Chưa có thông tin giấy phép bay được nộp cho nhiệm vụ này."
     },
     "fields": {
@@ -950,6 +950,11 @@
       "saveFailed": "Không thể lưu thông tin giấy phép bay. Vui lòng kiểm tra lại.",
       "uploadFailed": "Không thể tải tệp bản quét lên nhiệm vụ.",
       "verifyFailed": "Không thể cập nhật kết quả thẩm định giấy phép bay."
+    },
+    "filing": {
+      "due": "Nộp hồ sơ xin phép chậm nhất ngày {date}, tức trước ngày bay ít nhất 7 ngày.",
+      "late": "Đã quá hạn nộp hồ sơ xin phép ({date}). Nếu chưa có giấy phép, hãy dời ngày bay.",
+      "rule": "Mọi chuyến bay dịch vụ đều cần giấy phép bay."
     }
   },
   "capabilities": {

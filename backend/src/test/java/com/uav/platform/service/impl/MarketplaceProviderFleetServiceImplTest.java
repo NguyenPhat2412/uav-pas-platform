@@ -263,7 +263,8 @@ class MarketplaceProviderFleetServiceImplTest {
                 () ->
                         service.updateMyUav(
                                 100L,
-                                new ProviderUavUpdateRequest(null, "SN-DUP", null, null),
+                                new ProviderUavUpdateRequest(
+                                        null, "SN-DUP", null, null, null, null),
                                 "owner"));
 
         // In-flight mission blocks status change
@@ -275,7 +276,7 @@ class MarketplaceProviderFleetServiceImplTest {
                         service.updateMyUav(
                                 100L,
                                 new ProviderUavUpdateRequest(
-                                        null, null, null, UavStatus.MAINTENANCE),
+                                        null, null, null, null, null, UavStatus.MAINTENANCE),
                                 "owner"));
 
         // Valid updateMyUav
@@ -290,7 +291,7 @@ class MarketplaceProviderFleetServiceImplTest {
                 service.updateMyUav(
                         100L,
                         new ProviderUavUpdateRequest(
-                                "M350", "SN-2", "DJI Pro", UavStatus.MAINTENANCE),
+                                "M350", "SN-2", "DJI Pro", null, null, UavStatus.MAINTENANCE),
                         "owner"));
 
         // deleteMyUav blocked when in active order
@@ -333,7 +334,17 @@ class MarketplaceProviderFleetServiceImplTest {
         when(mapper.toPilotResponse(any(), anyLong())).thenReturn(pResp);
         service.createPilot(
                 new ProviderPilotUpsertRequest(
-                        null, null, "Pilot A", "pilot@uav.vn", "090", "LIC1", "SAR", null, null),
+                        null,
+                        null,
+                        "Pilot A",
+                        "pilot@uav.vn",
+                        "090",
+                        "LIC1",
+                        com.uav.platform.enums.PilotLicenseClass.B,
+                        java.time.LocalDate.now().plusYears(5),
+                        "SAR",
+                        null,
+                        null),
                 "owner");
 
         ProviderPilot pEntity = new ProviderPilot();
@@ -351,6 +362,8 @@ class MarketplaceProviderFleetServiceImplTest {
                         "b@uav.vn",
                         "091",
                         "LIC2",
+                        null,
+                        null,
                         "LiDAR",
                         ProviderPilotStatus.IN_FLIGHT,
                         100L),
@@ -551,6 +564,8 @@ class MarketplaceProviderFleetServiceImplTest {
                                     "not-an-email",
                                     null,
                                     " ",
+                                    com.uav.platform.enums.PilotLicenseClass.B,
+                                    java.time.LocalDate.now().plusYears(5),
                                     null,
                                     null,
                                     null));
@@ -563,7 +578,16 @@ class MarketplaceProviderFleetServiceImplTest {
                     validator
                             .validate(
                                     new ProviderPilotUpsertRequest(
-                                            null, null, "Pilot A", null, null, "LIC-1", null, null,
+                                            null,
+                                            null,
+                                            "Pilot A",
+                                            null,
+                                            null,
+                                            "LIC-1",
+                                            com.uav.platform.enums.PilotLicenseClass.B,
+                                            java.time.LocalDate.now().plusYears(5),
+                                            null,
+                                            null,
                                             null))
                             .isEmpty());
         }
@@ -582,7 +606,8 @@ class MarketplaceProviderFleetServiceImplTest {
                                 service.updatePilot(
                                         301L,
                                         new ProviderPilotPatchRequest(
-                                                null, null, null, "  ", null, null, null),
+                                                null, null, null, "  ", null, null, null, null,
+                                                null),
                                         "owner"));
         assertEquals("licenseNumber", cleared.getField());
         assertEquals("LIC-1", pilot.getLicenseNumber());

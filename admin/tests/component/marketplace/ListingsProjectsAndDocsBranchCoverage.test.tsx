@@ -251,6 +251,31 @@ describe('ProviderDocumentReviewList branch coverage', () => {
     });
     afterEach(cleanup);
 
+    it('needs an expiry date before insurance can be approved, and can add one to an approved paper', () => {
+        const onModerateDoc = vi.fn();
+        const provider = {
+            id: 1,
+            providerType: 'INDIVIDUAL',
+            documents: [
+                {id: 7, documentType: 'INSURANCE_POLICY', title: 'BH mới', status: 'PENDING', mediaAssetId: 1},
+                {id: 8, documentType: 'PILOT_CERTIFICATE', title: 'Bằng cũ', status: 'APPROVED', mediaAssetId: 2},
+            ],
+        } as unknown as AdminProviderProfile;
+        render(<ProviderDocumentReviewList provider={provider} canModerate onOpenDoc={vi.fn()} onModerateDoc={onModerateDoc} onAppendReason={vi.fn()}/>);
+
+        const approve = screen.getByRole('button', {name: /docStatus\.APPROVED/}) as HTMLButtonElement;
+        expect(approve.disabled).toBe(true);
+        const dates = screen.getAllByLabelText(/docExpiryAria/);
+        // Rows follow the checklist order: the pilot certificate comes before the insurance.
+        fireEvent.change(dates[1], {target: {value: '2035-05-01'}});
+        fireEvent.click(approve);
+        expect(onModerateDoc).toHaveBeenLastCalledWith(provider.documents![0], 'APPROVED', undefined, '2035-05-01');
+
+        fireEvent.change(dates[0], {target: {value: '2034-01-01'}});
+        fireEvent.click(screen.getByRole('button', {name: /docExpirySave/}));
+        expect(onModerateDoc).toHaveBeenLastCalledWith(provider.documents![1], 'APPROVED', undefined, '2034-01-01');
+    });
+
     it('covers APPROVED/REJECTED/PENDING docs, image preview, managed storage, missing link, otherDocuments, missing required append, checklist, and quick reasons', () => {
         const docs: AdminProviderDocument[] = [
             {id: 1, documentType: 'IDENTITY_CARD', title: 'CCCD', status: 'APPROVED', downloadUrl: 'https://cdn/id.png', mediaAssetId: 10, documentNumber: '01234', createdAt: '2026-01-01', reviewerNote: 'Looks clear'},
@@ -284,7 +309,7 @@ describe('ProviderDocumentReviewList branch coverage', () => {
         expect(onOpenDoc).toHaveBeenCalledWith(docs[0]);
 
         fireEvent.click(screen.getAllByRole('button', {name: /APPROVED/})[0]);
-        expect(onModerateDoc).toHaveBeenCalledWith(expect.anything(), 'APPROVED');
+        expect(onModerateDoc).toHaveBeenCalledWith(expect.anything(), 'APPROVED', undefined, undefined);
         // Reject opens an inline required-reason form; confirm stays disabled until a reason is typed.
         fireEvent.click(screen.getAllByRole('button', {name: /REJECTED/})[0]);
         const confirmReject = screen.getByRole('button', {name: /docRejectConfirm/}) as HTMLButtonElement;

@@ -129,11 +129,21 @@ class MarketplaceConcurrencyPostgresTest {
 
         uav1 =
                 providerService.registerProviderUav(
-                        new ProviderUavCreateRequest("PG-UAV-01", "Matrice 350", "DJI"),
+                        new ProviderUavCreateRequest(
+                                "PG-UAV-01",
+                                "Matrice 350",
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         fleetOwner.getUsername());
         uav2 =
                 providerService.registerProviderUav(
-                        new ProviderUavCreateRequest("PG-UAV-02", "Mavic 3E", "DJI"),
+                        new ProviderUavCreateRequest(
+                                "PG-UAV-02",
+                                "Mavic 3E",
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         fleetOwner.getUsername());
 
         AppUser pilotUser1 = saveUser("pl1", UserRole.ROLE_PILOT);
@@ -147,6 +157,8 @@ class MarketplaceConcurrencyPostgresTest {
                                 pilotUser1.getEmail(),
                                 "0901000001",
                                 "LIC-PG-01",
+                                com.uav.platform.enums.PilotLicenseClass.B,
+                                java.time.LocalDate.now().plusYears(5),
                                 "Khảo sát",
                                 ProviderPilotStatus.AVAILABLE,
                                 uav1.id()),
@@ -160,6 +172,8 @@ class MarketplaceConcurrencyPostgresTest {
                                 pilotUser2.getEmail(),
                                 "0901000002",
                                 "LIC-PG-02",
+                                com.uav.platform.enums.PilotLicenseClass.B,
+                                java.time.LocalDate.now().plusYears(5),
                                 "Nhiệt",
                                 ProviderPilotStatus.AVAILABLE,
                                 uav2.id()),
@@ -577,6 +591,7 @@ class MarketplaceConcurrencyPostgresTest {
         m.setStatus(status);
         m.setCustomer(customer);
         m.setProvider(fleetProfile);
+        m.setPermitStatus(com.uav.platform.enums.FlightPermitStatus.VERIFIED);
         m.setProviderResponseStatus(ProviderOrderStatus.PENDING_PROVIDER);
         m.setRequestedDate(day);
         m.setStartTime(start);

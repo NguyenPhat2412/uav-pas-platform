@@ -3280,7 +3280,7 @@
             "description": "### Đăng ký máy bay UAV mới (Create UAV)\n\nKhai báo thêm một máy bay UAV vào phi đội.\n\n* **Phương thức:** `POST`\n* **Endpoint:** `/api/v1/uavs`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\"\n}",
+              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\",\n  \"registrationNumber\": \"VN-UAV-0001\",\n  \"maxTakeoffWeightKg\": 100.0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3392,7 +3392,7 @@
             "description": "### Cập nhật thông tin UAV (Update UAV)\n\nChỉnh sửa model, serial, nhà sản xuất máy bay.\n\n* **Phương thức:** `PUT`\n* **Endpoint:** `/api/v1/uavs/{id}`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\"\n}",
+              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\",\n  \"registrationNumber\": \"VN-UAV-0001\",\n  \"maxTakeoffWeightKg\": 100.0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8491,7 +8491,7 @@
             "description": "### Thêm UAV vào đội bay (Register Fleet UAV)\n\nĐăng ký thiết bị bay mới cho đội bay đối tác.\n\n* **Phương thức:** `POST`\n* **Endpoint:** `/api/v1/marketplace/provider/fleet/uavs`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\"\n}",
+              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\",\n  \"registrationNumber\": \"VN-UAV-0001\",\n  \"maxTakeoffWeightKg\": 100.0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9143,7 +9143,7 @@
             "description": "### Thêm kỹ sư điều khiển vào đội (Create Provider Pilot)\n\nThêm kỹ sư điều khiển mới và liên kết tài khoản vận hành.\n\n* **Phương thức:** `POST`\n* **Endpoint:** `/api/v1/marketplace/provider/pilots`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pilotUserId\": 1,\n  \"fullName\": \"Kỹ sư Nguyễn Văn Minh\",\n  \"email\": \"admin@uav-platform.com\",\n  \"phone\": \"0987654321\",\n  \"licenseNumber\": \"CC-UAV-2026-19\",\n  \"specialization\": \"Khảo sát bản đồ & kiểm tra nhiệt\",\n  \"status\": \"AVAILABLE\",\n  \"assignedUavId\": 1\n}",
+              "raw": "{\n  \"pilotUserId\": 1,\n  \"fullName\": \"Kỹ sư Nguyễn Văn Minh\",\n  \"email\": \"admin@uav-platform.com\",\n  \"phone\": \"0987654321\",\n  \"licenseNumber\": \"CC-UAV-2026-19\",\n  \"licenseClass\": \"A\",\n  \"licenseExpiresOn\": \"2036-01-31\",\n  \"specialization\": \"Khảo sát bản đồ & kiểm tra nhiệt\",\n  \"status\": \"AVAILABLE\",\n  \"assignedUavId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9364,7 +9364,7 @@
             "description": "### Cập nhật kỹ sư điều khiển (Update Provider Pilot)\n\nĐổi trạng thái làm việc, chứng chỉ hoặc UAV gán cho kỹ sư.\n\n* **Phương thức:** `PATCH`\n* **Endpoint:** `/api/v1/marketplace/provider/pilots/{id}`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Kỹ sư Nguyễn Văn Minh\",\n  \"phone\": \"0987654321\",\n  \"specialization\": \"Khảo sát bản đồ & mô hình 3D\",\n  \"status\": \"AVAILABLE\",\n  \"assignedUavId\": 1\n}",
+              "raw": "{\n  \"fullName\": \"Kỹ sư Nguyễn Văn Minh\",\n  \"phone\": \"0987654321\",\n  \"licenseNumber\": \"CC-UAV-2026-19\",\n  \"licenseClass\": \"A\",\n  \"licenseExpiresOn\": \"2036-01-31\",\n  \"specialization\": \"Khảo sát bản đồ & mô hình 3D\",\n  \"status\": \"AVAILABLE\",\n  \"assignedUavId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9427,7 +9427,7 @@
             "description": "### Cập nhật trạng thái hoặc thông tin UAV (Update Fleet UAV)\n\nCập nhật model, serial hoặc đổi trạng thái AVAILABLE/MAINTENANCE.\n\n* **Phương thức:** `PATCH`\n* **Endpoint:** `/api/v1/marketplace/provider/fleet/uavs/{id}`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\",\n  \"status\": \"AVAILABLE\"\n}",
+              "raw": "{\n  \"model\": \"Matrice 350 Survey\",\n  \"serialNumber\": \"SN-DJI-M300-2026\",\n  \"manufacturer\": \"DJI Enterprise\",\n  \"registrationNumber\": \"VN-UAV-0001\",\n  \"maxTakeoffWeightKg\": 100.0,\n  \"status\": \"AVAILABLE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

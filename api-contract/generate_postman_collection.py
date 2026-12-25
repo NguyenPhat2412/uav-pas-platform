@@ -307,6 +307,8 @@ def get_field_smart_example(field_name, prop_spec):
         return 'AREA_INSPECTION'
     if name_lower == 'requesteddate':
         return '2026-10-23'
+    if name_lower == 'licenseexpireson':
+        return '2036-01-31'
     if name_lower in ('starttime', 'begintime'):
         return '2026-10-23T08:00:00Z'
     if name_lower in ('expectedendtime', 'endtime'):

@@ -134,7 +134,7 @@ final class MissionPermitAndAcceptanceOperations {
                 authentication,
                 mission.getStatus(),
                 mission.getStatus(),
-                "Flight permit submitted: " + mission.getPermitNumber());
+                "Giấy phép bay " + mission.getPermitNumber() + " đã được nộp, chờ xác minh.");
         audit.record(
                 null,
                 authentication.getName(),

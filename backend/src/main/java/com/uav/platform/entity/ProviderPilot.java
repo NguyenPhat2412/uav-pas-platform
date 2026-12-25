@@ -1,6 +1,7 @@
 package com.uav.platform.entity;
 
 import com.uav.platform.common.entity.BaseEntity;
+import com.uav.platform.enums.PilotLicenseClass;
 import com.uav.platform.enums.ProviderPilotStatus;
 
 import jakarta.persistence.Column;
@@ -15,6 +16,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "provider_pilots")
@@ -46,6 +49,13 @@ public class ProviderPilot extends BaseEntity {
 
     @Column(name = "license_number", length = 80)
     private String licenseNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "license_class", length = 10)
+    private PilotLicenseClass licenseClass;
+
+    @Column(name = "license_expires_on")
+    private LocalDate licenseExpiresOn;
 
     @Column(length = 120)
     private String specialization;

@@ -125,7 +125,7 @@ class MarketplaceAdminControllerTest {
         assertSame(docs, controller.listProviderDocuments(5L).getBody());
 
         ProviderDocumentModerationRequest docReq =
-                new ProviderDocumentModerationRequest(ProviderDocumentStatus.APPROVED, "ok");
+                new ProviderDocumentModerationRequest(ProviderDocumentStatus.APPROVED, "ok", null);
         ProviderDocumentResponse docRes = mock(ProviderDocumentResponse.class);
         when(adminService.moderateProviderDocument(5L, 9L, docReq, "admin")).thenReturn(docRes);
         assertSame(docRes, controller.moderateProviderDocument(5L, 9L, docReq, auth).getBody());

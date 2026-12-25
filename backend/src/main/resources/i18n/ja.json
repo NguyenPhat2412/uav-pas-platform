@@ -992,11 +992,11 @@
       "REJECTED": "差し戻し"
     },
     "guidance": {
-      "PENDING": "このミッションは制限空域に入るか、許可サポートが指定されています。離陸前に審査できるよう飛行許可証情報を提出してください。",
+      "PENDING": "すべての業務飛行には飛行許可が必要です。離陸前に確認できるよう、許可証の情報を提出してください。",
       "REJECTED": "提出された飛行許可証が却下または再提出扱いとなりました。下記のメモを確認し、内容を更新してください。"
     },
     "empty": {
-      "notRequired": "このミッションに必須の飛行許可証要件はありませんが、必要に応じて許可記録を登録できます。",
+      "notRequired": "この救助任務は飛行許可が免除されますが、航空管理当局への通知は必要です。",
       "pending": "このミッションの飛行許可証情報はまだ提出されていません。"
     },
     "fields": {
@@ -1356,7 +1356,7 @@
       "save409": "依頼が更新されました。最新版を読み込んで保存し直してください。",
       "saveUnknown": "保存を確認できません。一覧を確認してから再試行してください。",
       "AIRSPACE_PROHIBITED_ZONE": "飛行計画エリアが飛行禁止空域と交差しています。禁止空域の外側へ経路または高度を調整してください。",
-      "MISSION_PERMIT_REQUIRED": "飛行エリアが制限空域に含まれています。実施前に承認済みの飛行許可証が必要です。",
+      "MISSION_PERMIT_REQUIRED": "準備完了または離陸の前に、承認済みの飛行許可証が必要です。",
       "MISSION_PERMIT_EXPIRED": "飛行許可証の有効期間がミッション予定時間帯をカバーしていません。",
       "MISSION_PERMIT_ALTITUDE_EXCEEDED": "計画飛行高度が許可証または空域の上限高度を超えています。"
     }
@@ -2483,7 +2483,7 @@
       "pauseListingBtn": "公開を一時停止",
       "fleetTabUav": "UAV機体",
       "fleetTabEquipment": "センサー・周辺機材",
-      "uavFieldsRequired": "機体モデルとシリアル番号を入力してください。",
+      "uavFieldsRequired": "機体モデル、シリアル番号、登録番号、重量を入力してください。",
       "uavAddedToast": "UAV機体を登録しました。",
       "equipNameRequired": "機材名を入力してください。",
       "equipAddedToast": "周辺機材を登録しました。",
@@ -5486,7 +5486,7 @@
       "INVENTORY_NOT_AVAILABLE": "機材の数量が不足しています。",
       "MISSION_WEATHER_UNSAFE": "飛行地点の気象がNO-GOで、管理者が離陸ブロックを有効にしています。より安全な時間帯をお待ちください。",
       "AIRSPACE_PROHIBITED_ZONE": "飛行エリアが飛行禁止空域と交差しています。禁止空域の外側へ境界または高度を調整してください。",
-      "MISSION_PERMIT_REQUIRED": "飛行エリアが制限空域に含まれています。準備完了または開始前に承認済みの飛行許可証が必要です。",
+      "MISSION_PERMIT_REQUIRED": "準備完了または離陸の前に、承認済みの飛行許可証が必要です。",
       "MISSION_PERMIT_EXPIRED": "飛行許可証の有効期間がミッション予定時間帯をカバーしていません。",
       "MISSION_PERMIT_ALTITUDE_EXCEEDED": "計画飛行高度が許可証または空域の上限高度を超えています。",
       "MISSION_PERMIT_NOT_SUBMITTED": "審査対象の飛行許可証が提出されていません。",

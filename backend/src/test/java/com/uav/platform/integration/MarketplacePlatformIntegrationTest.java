@@ -55,6 +55,7 @@ import com.uav.platform.service.MissionExtendedWorkflowService;
 import com.uav.platform.service.MissionLifecycleService;
 import com.uav.platform.service.SystemConfigService;
 import com.uav.platform.service.impl.MarketplaceStaleOrderServiceImpl;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 
@@ -131,12 +132,14 @@ class MarketplacePlatformIntegrationTest {
                                 true),
                         seller.getUsername());
         assertEquals(ProviderVerificationStatus.PENDING_REVIEW, profile.verificationStatus());
+        FlightReadyTestSupport.licensedPilot(jdbc, profile.id(), seller.getId());
 
         providerService.addDocument(
                 new ProviderDocumentCreateRequest(
                         ProviderDocumentType.PILOT_CERTIFICATE,
                         "Chứng chỉ điều khiển UAV hạng A",
                         "CAAV-889",
+                        java.time.LocalDate.now().plusYears(1),
                         null,
                         ProviderKycTestSupport.uploadedDocumentMedia(
                                 providerService,
@@ -182,14 +185,23 @@ class MarketplacePlatformIntegrationTest {
                 admin.getUsername());
         var rivalUav =
                 providerService.registerProviderUav(
-                        new ProviderUavCreateRequest("Matrice 350", "SN-RIVAL-" + suffix(), "DJI"),
+                        new ProviderUavCreateRequest(
+                                "Matrice 350",
+                                "SN-RIVAL-" + suffix(),
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         rivalSeller.getUsername());
 
         // 2. Seller registers 3P UAV + creates Marketplace Listing -> Admin publishes
         var sellerUav =
                 providerService.registerProviderUav(
                         new ProviderUavCreateRequest(
-                                "DJI Matrice 350 RTK", "SN-SKYMAP-" + suffix(), "DJI"),
+                                "DJI Matrice 350 RTK",
+                                "SN-SKYMAP-" + suffix(),
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         seller.getUsername());
 
         var draftListing =
@@ -328,6 +340,7 @@ class MarketplacePlatformIntegrationTest {
         assertEquals(0, new BigDecimal("9000000").compareTo(heldWallet.escrowHeldVnd()));
         assertEquals(0, BigDecimal.ZERO.compareTo(heldWallet.availableBalanceVnd()));
 
+        FlightReadyTestSupport.verifiedPermit(jdbc, bookedMission.id());
         providerService.startOrder(bookedMission.id(), seller.getUsername());
         var completedOrder =
                 providerService.completeOrder(
@@ -468,6 +481,7 @@ class MarketplacePlatformIntegrationTest {
                                     true),
                             seller.getUsername());
             assertEquals(175, profile.serviceRadiusKm());
+            FlightReadyTestSupport.licensedPilot(jdbc, profile.id(), seller.getId());
 
             // 2. Security: external links (incl. javascript: URLs) are no longer accepted as the
             // document source, and cross-user MediaAsset IDOR is rejected
@@ -480,6 +494,7 @@ class MarketplacePlatformIntegrationTest {
                                                     ProviderDocumentType.BUSINESS_LICENSE,
                                                     "Giấy phép",
                                                     "GP-01",
+                                                    java.time.LocalDate.now().plusYears(1),
                                                     "javascript:alert(document.cookie)",
                                                     null),
                                             seller.getUsername()));
@@ -505,6 +520,7 @@ class MarketplacePlatformIntegrationTest {
                                                     ProviderDocumentType.PILOT_CERTIFICATE,
                                                     "CCCD",
                                                     "001",
+                                                    java.time.LocalDate.now().plusYears(1),
                                                     null,
                                                     savedForeign.getId()),
                                             seller.getUsername()));
@@ -516,7 +532,12 @@ class MarketplacePlatformIntegrationTest {
                             ProviderVerificationStatus.VERIFIED, "OK", new BigDecimal("0.1000")),
                     admin.getUsername());
             providerService.registerProviderUav(
-                    new ProviderUavCreateRequest("ESCROW-UAV-01", "Matrice 300", "DJI"),
+                    new ProviderUavCreateRequest(
+                            "ESCROW-UAV-01",
+                            "Matrice 300",
+                            "DJI",
+                            "VN-REG-TEST",
+                            new java.math.BigDecimal("1.5")),
                     seller.getUsername());
 
             SystemException xssListingErr =
@@ -628,6 +649,7 @@ class MarketplacePlatformIntegrationTest {
             TestTx.call(() -> invoices.saveAndFlush(inv1));
             escrowService.onInvoicePaid(inv1.getId());
 
+            FlightReadyTestSupport.verifiedPermit(jdbc, m1.id());
             providerService.startOrder(m1.id(), seller.getUsername());
             providerService.completeOrder(
                     m1.id(),

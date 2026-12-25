@@ -15,6 +15,7 @@ import {
     useProviderOrders,
     useProviderPilots,
 } from '@/hooks/useMarketplace';
+import {useMissionActions} from '@/hooks/useCustomerMissions';
 import {useSiteInfo} from '@/hooks/useSiteInfo';
 import {extractActionableError} from '@/forms/marketplace-forms';
 
@@ -28,6 +29,7 @@ export default function ProviderOrdersView() {
     const fleetQuery = useMyProviderFleet(Boolean(profile));
     const pilotsQuery = useProviderPilots(Boolean(profile));
     const {respondToOrder, startOrder, completeOrder, submitBid} = useProviderOrderActions();
+    const {upsertPermit} = useMissionActions();
 
     const [activeTab, setActiveTab] = useState<'orders' | 'rfq'>('orders');
     const [selectedUavByMission, setSelectedUavByMission] = useState<Record<number, number>>({});
@@ -178,6 +180,7 @@ export default function ProviderOrdersView() {
                                         onRespond={accept => void handleRespond(mission.id, accept)}
                                         onStart={() => void handleStart(mission.id)}
                                         onComplete={() => void handleComplete(mission.id)}
+                                        onUpsertPermit={payload => upsertPermit.mutateAsync({id: mission.id, payload})}
                                     />
                                 ))}
                             </div>

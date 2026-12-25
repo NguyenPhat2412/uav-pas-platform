@@ -1,4 +1,4 @@
-import type {Station, Uav} from '@/types/resources';
+import type {Station, Uav, UavWriteInput} from '@/types/resources';
 
 export type {Station, Uav};
 
@@ -6,6 +6,8 @@ export interface UavCreateDraft {
     model: string;
     serialNumber: string;
     manufacturer: string;
+    registrationNumber: string;
+    maxTakeoffWeightKg: string;
 }
 
 export type UavCreateFieldErrors = Partial<Record<keyof UavCreateDraft, string>>;
@@ -22,18 +24,31 @@ export function emptyUavCreateDraft(): UavCreateDraft {
         model: '',
         serialNumber: '',
         manufacturer: '',
+        registrationNumber: '',
+        maxTakeoffWeightKg: '',
     };
 }
 
-export function canSubmitUavCreate(draft: UavCreateDraft): boolean {
-    return Boolean(draft.model.trim() && draft.serialNumber.trim() && draft.manufacturer.trim());
+/** A positive weight in kg, or null while the field is empty or invalid. */
+export function parseTakeoffWeight(value: string): number | null {
+    const kg = Number(value.trim().replace(',', '.'));
+    return Number.isFinite(kg) && kg > 0 ? kg : null;
 }
 
-export function toUavCreatePayload(draft: UavCreateDraft): UavCreateDraft {
+export function canSubmitUavCreate(draft: UavCreateDraft): boolean {
+    return Boolean(
+        draft.model.trim() && draft.serialNumber.trim() && draft.manufacturer.trim() &&
+            draft.registrationNumber.trim() && parseTakeoffWeight(draft.maxTakeoffWeightKg),
+    );
+}
+
+export function toUavCreatePayload(draft: UavCreateDraft): UavWriteInput {
     return {
         model: draft.model.trim(),
         serialNumber: draft.serialNumber.trim(),
         manufacturer: draft.manufacturer.trim(),
+        registrationNumber: draft.registrationNumber.trim(),
+        maxTakeoffWeightKg: parseTakeoffWeight(draft.maxTakeoffWeightKg),
     };
 }
 

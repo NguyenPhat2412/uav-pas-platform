@@ -14,6 +14,7 @@ import {
     TextField,
     useConfirmDestructive,
 } from '@/components/ui';
+import {ProviderUavForm} from '@/components/marketplace/provider/ProviderUavForm';
 import {GlassSelectCards, GlassSelectField, type GlassOption} from '@/components/ui/GlassSelect';
 import {
     useMyProviderFleet,
@@ -25,7 +26,6 @@ import {
     EQUIPMENT_CATEGORY_OPTIONS,
     extractActionableError,
     initialEquipmentForm,
-    initialUavForm,
 } from '@/shared/forms/marketplace-forms';
 import type {ProviderEquipmentCategory} from '@/shared/types/marketplace.types';
 import {cleanEntityName} from '@/utils/clean-text';
@@ -42,7 +42,6 @@ export function ProviderFleetScreen() {
 
     const [tab, setTab] = useState<FleetTab>('UAV');
     const [pullRefreshing, setPullRefreshing] = useState(false);
-    const [uavForm, setUavForm] = useState(initialUavForm);
     const [equipForm, setEquipForm] = useState(initialEquipmentForm);
 
     const tabOptions: GlassOption<FleetTab>[] = [
@@ -66,31 +65,6 @@ export function ProviderFleetScreen() {
             label: opt.label,
             icon: Cpu,
         }));
-
-    const submitUav = () => {
-        if (!uavForm.model.trim() || !uavForm.serialNumber.trim()) {
-            toast.show(t('mobile.provider.uavFieldsRequired'), 'error');
-            return;
-        }
-        mutations.registerUav.mutate(
-            {
-                model: uavForm.model.trim(),
-                serialNumber: uavForm.serialNumber.trim(),
-                manufacturer: uavForm.manufacturer.trim() || 'DJI Enterprise',
-            },
-            {
-                onSuccess: () => {
-                    setUavForm(initialUavForm());
-                    toast.show(t('mobile.provider.uavAddedToast'), 'success');
-                },
-                onError: err =>
-                    toast.show(
-                        extractActionableError(err, t('mobile.provider.saveError')),
-                        'error',
-                    ),
-            },
-        );
-    };
 
     const submitEquip = () => {
         if (!equipForm.name.trim()) {
@@ -149,36 +123,7 @@ export function ProviderFleetScreen() {
 
             {tab === 'UAV' ? (
                 <>
-                    <Card>
-                        <SectionTitle title={t('mobile.provider.addUavTitle')}/>
-                        <TextField
-                            label={t('mobile.provider.uavModelLabel')} required
-                            placeholder="M350 / M3E"
-                            value={uavForm.model}
-                            onChangeText={val => setUavForm(prev => ({...prev, model: val}))}
-                        />
-                        <TextField
-                            label={t('mobile.provider.serialLabel')} required
-                            autoCapitalize="characters"
-                            value={uavForm.serialNumber}
-                            onChangeText={val =>
-                                setUavForm(prev => ({...prev, serialNumber: val}))
-                            }
-                        />
-                        <TextField
-                            label={t('mobile.provider.manufacturerLabel')} required
-                            value={uavForm.manufacturer}
-                            onChangeText={val =>
-                                setUavForm(prev => ({...prev, manufacturer: val}))
-                            }
-                        />
-                        <Button
-                            icon={Plus}
-                            loading={mutations.registerUav.isPending}
-                            label={t('mobile.provider.addUavBtn')}
-                            onPress={submitUav}
-                        />
-                    </Card>
+                    <ProviderUavForm/>
 
                     {fleetQuery.isPending && !fleetQuery.data ? (
                         <LoadingState/>
@@ -218,6 +163,7 @@ export function ProviderFleetScreen() {
                                 <View style={styles.rowBetween}>
                                     <AppText variant="caption" numberOfLines={1} style={styles.flex}>
                                         {item.manufacturer} · SN: {item.serialNumber}
+                                        {item.registrationNumber ? ` · ${item.registrationNumber}` : ''}
                                     </AppText>
                                     {item.status !== 'IN_USE' ? (
                                         <Button
@@ -237,6 +183,9 @@ export function ProviderFleetScreen() {
                                         />
                                     ) : null}
                                 </View>
+                                {!item.registrationNumber || item.maxTakeoffWeightKg == null ? (
+                                    <AppText variant="caption" style={styles.danger}>{t('mobile.provider.uavMissingRegistration')}</AppText>
+                                ) : null}
                             </Card>
                         ))
                     )}
@@ -349,4 +298,5 @@ const styles = StyleSheet.create({
         gap: spacing.sm,
     },
     flex: {flex: 1},
+    danger: {color: colors.danger},
 });

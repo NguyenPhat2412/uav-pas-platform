@@ -37,7 +37,9 @@ import org.springframework.security.access.AccessDeniedException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -65,6 +67,12 @@ final class MarketplaceProviderOperations {
                     ProviderDocumentType.INSURANCE_POLICY,
                     ProviderDocumentType.PLATFORM_FEE_AGREEMENT,
                     ProviderDocumentType.TAX_SETTLEMENT_DOSSIER);
+
+    private static final Set<ProviderDocumentType> EXPIRING_DOCUMENTS =
+            Set.of(
+                    ProviderDocumentType.INSURANCE_POLICY,
+                    ProviderDocumentType.PILOT_CERTIFICATE,
+                    ProviderDocumentType.FLIGHT_OPERATION_PERMIT);
 
     private static final java.util.Map<String, String> DOCUMENT_LABELS =
             java.util.Map.of(
@@ -154,15 +162,62 @@ final class MarketplaceProviderOperations {
 
     static List<String> missingRequiredDocuments(
             ProviderProfile provider, List<ProviderDocument> docs) {
+        LocalDate today = LocalDate.now();
         return requiredTypesWithout(
-                provider, docs, d -> d.getStatus() != ProviderDocumentStatus.REJECTED);
+                provider,
+                docs,
+                d -> d.getStatus() != ProviderDocumentStatus.REJECTED && isCurrent(d, today));
     }
 
-    /** Required document types that have no APPROVED document yet. */
+    /** Required document types that have no APPROVED document in date. */
     static List<String> unapprovedRequiredDocuments(
             ProviderProfile provider, List<ProviderDocument> docs) {
+        return withoutApproved(provider, docs, LocalDate.now());
+    }
+
+    private static List<String> withoutApproved(
+            ProviderProfile provider, List<ProviderDocument> docs, LocalDate on) {
         return requiredTypesWithout(
-                provider, docs, d -> d.getStatus() == ProviderDocumentStatus.APPROVED);
+                provider,
+                docs,
+                d -> d.getStatus() == ProviderDocumentStatus.APPROVED && isCurrent(d, on));
+    }
+
+    private static boolean isCurrent(ProviderDocument doc, LocalDate on) {
+        return doc.getExpiresOn() == null || !doc.getExpiresOn().isBefore(on);
+    }
+
+    static LocalDate flightDate(Mission mission) {
+        LocalDateTime end = mission.getExpectedEndTime();
+        return end != null ? end.toLocalDate() : LocalDate.now();
+    }
+
+    /**
+     * Blocks a flight when a required paper was approved but runs out before the flight date. Papers
+     * approved before expiry dates were recorded have none and still count.
+     */
+    static void requireDocumentsCurrent(
+            ProviderProfile provider, List<ProviderDocument> docs, LocalDate flightDate) {
+        List<String> expired = new ArrayList<>(withoutApproved(provider, docs, flightDate));
+        expired.removeAll(
+                requiredTypesWithout(
+                        provider, docs, d -> d.getStatus() == ProviderDocumentStatus.APPROVED));
+        if (!expired.isEmpty()) {
+            throw SystemException.conflict(
+                    "Giấy tờ hết hạn trước ngày bay: "
+                            + documentLabels(expired)
+                            + ". Hãy tải bản mới trong hồ sơ đối tác và chờ duyệt.",
+                    "PROVIDER_DOCUMENT_EXPIRED");
+        }
+    }
+
+    /** Insurance, licences and operating permits always end on a date; other papers may not. */
+    static void requireExpiryRecorded(ProviderDocumentType type, LocalDate expiresOn) {
+        if (expiresOn == null && EXPIRING_DOCUMENTS.contains(type)) {
+            throw SystemException.badRequest(
+                            "Nhập ngày hết hạn của giấy tờ này.", "DOCUMENT_EXPIRY_REQUIRED")
+                    .at("expiresOn");
+        }
     }
 
     private static List<String> requiredTypesWithout(

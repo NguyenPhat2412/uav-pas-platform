@@ -291,7 +291,7 @@ export function initialListingForm(province = 'Hà Nội', defaultRadiusKm = 100
 }
 
 export function initialUavForm(): ProviderUavCreateInput {
-    return {model: '', serialNumber: '', manufacturer: 'DJI Enterprise'};
+    return {model: '', serialNumber: '', registrationNumber: '', maxTakeoffWeightKg: null, manufacturer: 'DJI Enterprise'};
 }
 
 export function initialEquipmentForm(): ProviderEquipmentCreateInput {

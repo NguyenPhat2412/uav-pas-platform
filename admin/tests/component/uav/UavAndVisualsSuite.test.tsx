@@ -541,6 +541,8 @@ describe('UavPanel, UavHealthAnalyticsSection & UavLifecyclePanel', () => {
         fireEvent.change(document.getElementById('uav-model')!, {target: {value: 'Mavic 3E'}});
         fireEvent.change(document.getElementById('uav-serial')!, {target: {value: 'UAV-M3E-009'}});
         fireEvent.change(document.getElementById('uav-maker')!, {target: {value: 'DJI'}});
+        fireEvent.change(document.getElementById('uav-registration')!, {target: {value: 'VN-01'}});
+        fireEvent.change(document.getElementById('uav-weight')!, {target: {value: '9.2'}});
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.create'}));
 
         await waitFor(() => {
@@ -556,6 +558,16 @@ describe('UavPanel, UavHealthAnalyticsSection & UavLifecyclePanel', () => {
         });
 
         expect(screen.queryByRole('button', {name: 'opsAssets.uav.close3d'})).toBeNull();
+
+        // An existing UAV without registration is flagged and can be completed in place
+        expect(screen.getByText('opsAssets.uav.registrationMissing')).toBeTruthy();
+        fireEvent.change(document.getElementById('uav-edit-registration')!, {target: {value: 'VN-UAV-7'}});
+        fireEvent.change(document.getElementById('uav-edit-weight')!, {target: {value: '9.2'}});
+        fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.saveRegistration'}));
+        await waitFor(() => {
+            const put = fetchMock.mock.calls.find(([u, init]) => /\/uavs\/\d+$/.test(String(u)) && init?.method === 'PUT');
+            expect(JSON.parse(String(put?.[1]?.body))).toMatchObject({registrationNumber: 'VN-UAV-7', maxTakeoffWeightKg: 9.2});
+        });
 
         // Switch to maintenance tab and submit maintenance reason
         fireEvent.click(screen.getByRole('tab', {name: 'opsAssets.uav.tabs.maintenance'}));

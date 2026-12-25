@@ -9,6 +9,7 @@ export interface AdminProviderDocument {
     documentType: string;
     title: string;
     documentNumber?: string | null;
+    expiresOn?: string | null;
     fileUrl?: string | null;
     downloadUrl?: string | null;
     mediaAssetId?: number | null;
@@ -26,6 +27,7 @@ export type ProviderDocumentReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export interface ProviderDocumentModerationInput {
     status: ProviderDocumentReviewStatus;
     reviewerNote?: string;
+    expiresOn?: string;
 }
 
 export interface AdminProviderProfile {

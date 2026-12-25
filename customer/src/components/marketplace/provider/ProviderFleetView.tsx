@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
-import {Cpu, Plane, Plus} from 'lucide-react';
+import {Cpu, Pencil, Plane, Plus} from 'lucide-react';
 import {Button} from '@/components/customer/CustomerUi';
 import {
     ModalDialog,
@@ -15,11 +15,12 @@ import {
     SystemTableTd,
     SystemTableTh,
 } from '@/components/ui';
+import {ProviderPilotsSection} from '@/components/marketplace/provider/ProviderPilotsSection';
 import {ProviderStudioShell} from '@/components/marketplace/provider/ProviderStudioShell';
 import {useMyProviderFleet, useMyProviderProfile, useProviderFleetActions} from '@/hooks/useMarketplace';
 import {EQUIPMENT_CATEGORY_OPTIONS, extractActionableError, initialEquipmentForm, initialUavForm} from '@/forms/marketplace-forms';
 import {displayLabel} from '@/lib/presentation';
-import type {ProviderEquipmentCategory} from '@/types/marketplace.types';
+import type {ProviderEquipmentCategory, ProviderUav} from '@/types/marketplace.types';
 
 const INPUT_CLASS = 'h-10 w-full rounded-control border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-primary';
 
@@ -27,10 +28,12 @@ export default function ProviderFleetView() {
     const profileQuery = useMyProviderProfile();
     const profile = profileQuery.data;
     const fleetQuery = useMyProviderFleet(Boolean(profile));
-    const {registerUav, registerEquipment} = useProviderFleetActions();
+    const {registerUav, updateUav, registerEquipment} = useProviderFleetActions();
 
     const [modalMode, setModalMode] = useState<'uav' | 'equipment' | null>(null);
     const [uavForm, setUavForm] = useState(initialUavForm);
+    const [editingUavId, setEditingUavId] = useState<number | null>(null);
+    const savingUav = registerUav.isPending || updateUav.isPending;
     const [eqForm, setEqForm] = useState(initialEquipmentForm);
     const [errorMsg, setErrorMsg] = useState('');
 
@@ -39,27 +42,46 @@ export default function ProviderFleetView() {
 
     const openModal = (mode: 'uav' | 'equipment') => {
         setErrorMsg('');
+        setEditingUavId(null);
+        if (mode === 'uav') setUavForm(initialUavForm());
         setModalMode(mode);
     };
 
-    const handleCreateUav = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (registerUav.isPending) return;
+    const openUavEditor = (uav: ProviderUav) => {
         setErrorMsg('');
-        if (!uavForm.model.trim() || !uavForm.serialNumber.trim()) {
-            setErrorMsg('Vui lòng nhập đầy đủ Model và Số Serial của tàu bay UAV.');
+        setEditingUavId(uav.id);
+        setUavForm({
+            model: uav.model,
+            serialNumber: uav.serialNumber,
+            manufacturer: uav.manufacturer,
+            registrationNumber: uav.registrationNumber ?? '',
+            maxTakeoffWeightKg: uav.maxTakeoffWeightKg ?? null,
+        });
+        setModalMode('uav');
+    };
+
+    const handleSaveUav = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (savingUav) return;
+        setErrorMsg('');
+        if (!uavForm.model.trim() || !uavForm.serialNumber.trim() || !uavForm.registrationNumber.trim() || !uavForm.maxTakeoffWeightKg) {
+            setErrorMsg('Vui lòng nhập đầy đủ Model, Số Serial, Số đăng ký và Trọng lượng của tàu bay UAV.');
             return;
         }
         try {
-            await registerUav.mutateAsync({
+            const payload = {
                 model: uavForm.model.trim(),
                 serialNumber: uavForm.serialNumber.trim(),
                 manufacturer: uavForm.manufacturer.trim() || 'DJI Enterprise',
-            });
+                registrationNumber: uavForm.registrationNumber.trim(),
+                maxTakeoffWeightKg: uavForm.maxTakeoffWeightKg,
+            };
+            if (editingUavId != null) await updateUav.mutateAsync({id: editingUavId, payload});
+            else await registerUav.mutateAsync(payload);
             setUavForm(initialUavForm());
             setModalMode(null);
         } catch (err) {
-            setErrorMsg(extractActionableError(err, 'Không thể đăng ký tàu bay UAV (kiểm tra trùng số Serial).'));
+            setErrorMsg(extractActionableError(err, 'Không thể lưu tàu bay UAV (kiểm tra trùng số Serial).'));
         }
     };
 
@@ -100,7 +122,8 @@ export default function ProviderFleetView() {
                 </div>
             ) : (
                 <div className="mx-auto max-w-6xl space-y-6">
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <ProviderPilotsSection enabled={Boolean(profile)}/>
+                    <div className="grid grid-cols-1 gap-5">
                         <section className="overflow-hidden rounded-panel border border-slate-200 bg-white">
                             <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
                                 <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -125,7 +148,9 @@ export default function ProviderFleetView() {
                                             <SystemTableTh>Model</SystemTableTh>
                                             <SystemTableTh>Số Serial</SystemTableTh>
                                             <SystemTableTh>Hãng</SystemTableTh>
-                                            <SystemTableTh align="right">Trạng thái</SystemTableTh>
+                                            <SystemTableTh>Số đăng ký</SystemTableTh>
+                                            <SystemTableTh>Trạng thái</SystemTableTh>
+                                            <SystemTableTh align="right">Thao tác</SystemTableTh>
                                         </tr>
                                     </SystemTableHead>
                                     <SystemTableBody>
@@ -134,8 +159,18 @@ export default function ProviderFleetView() {
                                                 <SystemTableTd className="font-bold text-slate-900">{uav.model}</SystemTableTd>
                                                 <SystemTableTd className="font-mono text-slate-600">{uav.serialNumber}</SystemTableTd>
                                                 <SystemTableTd className="text-slate-500">{uav.manufacturer}</SystemTableTd>
-                                                <SystemTableTd align="right">
+                                                <SystemTableTd className={uav.registrationNumber && uav.maxTakeoffWeightKg != null ? 'text-slate-600' : 'font-semibold text-danger'}>
+                                                    {uav.registrationNumber && uav.maxTakeoffWeightKg != null
+                                                        ? `${uav.registrationNumber} · ${uav.maxTakeoffWeightKg} kg`
+                                                        : 'Thiếu số đăng ký hoặc trọng lượng, chưa được bay'}
+                                                </SystemTableTd>
+                                                <SystemTableTd>
                                                     <span className="rounded-badge border border-slate-200 bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-bold text-slate-800">{displayLabel(uav.status)}</span>
+                                                </SystemTableTd>
+                                                <SystemTableTd align="right">
+                                                    <Button type="button" variant="secondary" onClick={() => openUavEditor(uav)} aria-label={`Sửa ${uav.serialNumber}`} title="Sửa" className="h-8 w-8 p-0">
+                                                        <Pencil size={14} aria-hidden="true"/>
+                                                    </Button>
                                                 </SystemTableTd>
                                             </SystemTableRow>
                                         ))}
@@ -186,11 +221,11 @@ export default function ProviderFleetView() {
 
                     <ModalDialog
                         open={modalMode === 'uav'}
-                        onClose={() => { if (!registerUav.isPending) setModalMode(null); }}
-                        title="Thêm tàu bay UAV"
+                        onClose={() => { if (!savingUav) setModalMode(null); }}
+                        title={editingUavId != null ? 'Sửa tàu bay UAV' : 'Thêm tàu bay UAV'}
                         maxWidth="sm"
                     >
-                        <form onSubmit={handleCreateUav} className="space-y-3.5">
+                        <form onSubmit={handleSaveUav} className="space-y-3.5">
                             {errorMsg && <div className="rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-danger" role="alert">{errorMsg}</div>}
                             <label className="grid gap-1 text-xs font-bold text-slate-700">
                                 <span>Model tàu bay<RequiredMark/></span>
@@ -204,9 +239,17 @@ export default function ProviderFleetView() {
                                 <span>Hãng sản xuất<RequiredMark/></span>
                                 <input required aria-label="Hãng sản xuất UAV" className={INPUT_CLASS} value={uavForm.manufacturer} onChange={e => setUavForm(s => ({...s, manufacturer: e.target.value}))} placeholder="Hãng SX"/>
                             </label>
+                            <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                <span>Số đăng ký<RequiredMark/></span>
+                                <input required maxLength={40} aria-label="Số đăng ký tàu bay UAV" className={INPUT_CLASS} value={uavForm.registrationNumber} onChange={e => setUavForm(s => ({...s, registrationNumber: e.target.value}))} placeholder="Theo giấy chứng nhận đăng ký"/>
+                            </label>
+                            <label className="grid gap-1 text-xs font-bold text-slate-700">
+                                <span>Trọng lượng cất cánh tối đa (kg)<RequiredMark/></span>
+                                <input required type="number" min="0.001" step="0.001" aria-label="Trọng lượng cất cánh tối đa (kg)" className={INPUT_CLASS} value={uavForm.maxTakeoffWeightKg ?? ''} onChange={e => setUavForm(s => ({...s, maxTakeoffWeightKg: e.target.value ? Number(e.target.value) : null}))}/>
+                            </label>
                             <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-3">
-                                <Button type="button" variant="secondary" disabled={registerUav.isPending} onClick={() => setModalMode(null)}>Huỷ</Button>
-                                <Button type="submit" disabled={registerUav.isPending} aria-label="Thêm tàu bay UAV">Lưu tàu bay</Button>
+                                <Button type="button" variant="secondary" disabled={savingUav} onClick={() => setModalMode(null)}>Huỷ</Button>
+                                <Button type="submit" disabled={savingUav} aria-label="Lưu tàu bay UAV">Lưu tàu bay</Button>
                             </div>
                         </form>
                     </ModalDialog>

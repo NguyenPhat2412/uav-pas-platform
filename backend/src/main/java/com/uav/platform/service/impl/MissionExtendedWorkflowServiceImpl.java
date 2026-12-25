@@ -265,7 +265,7 @@ public class MissionExtendedWorkflowServiceImpl implements MissionExtendedWorkfl
         boolean needsPermit =
                 (check != null && check.requiresPermit())
                         || (storedPlan != null && storedPlan.permitSupport());
-        MissionPermitOperations.updatePermitRequirement(draft, needsPermit, false);
+        MissionPermitOperations.updatePermitRequirement(draft, needsPermit);
 
         Mission saved = missions.save(draft);
         Map<String, Object> metaPayload = new LinkedHashMap<>();

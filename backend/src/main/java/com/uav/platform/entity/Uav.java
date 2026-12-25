@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -25,6 +26,12 @@ public class Uav extends BaseEntity {
 
     @Column(nullable = false, length = 120)
     private String manufacturer;
+
+    @Column(name = "registration_number", length = 40)
+    private String registrationNumber;
+
+    @Column(name = "max_takeoff_weight_kg", precision = 7, scale = 3)
+    private BigDecimal maxTakeoffWeightKg;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

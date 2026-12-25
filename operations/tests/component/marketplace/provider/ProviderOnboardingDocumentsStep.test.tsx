@@ -6,6 +6,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
         locale: 'en',
+        formatDate: (value: string) => value,
         t: (key: string, params?: Record<string, string | number>) => (params ? `${key}:${JSON.stringify(params)}` : key),
     }),
 }));
@@ -77,6 +78,24 @@ describe('ProviderOnboardingDocumentsStep (per-type rows)', () => {
             mediaAssetId: 42,
         });
         expect(payload).not.toHaveProperty('fileUrl');
+    });
+
+    it('asks for the expiry date before an insurance upload and offers renewal once the approved one has ended', async () => {
+        const props = setup({
+            id: 1,
+            documents: [{id: 7, documentType: 'INSURANCE_POLICY', title: 'BH', status: 'APPROVED', expiresOn: '2020-01-01', mediaAssetId: 3}],
+        } as unknown as ProviderProfile);
+        expect(screen.getByText('opsMarketplace.onboarding.documents.typeStatus.EXPIRED')).toBeTruthy();
+        expect(screen.getByText('opsMarketplace.onboarding.documents.renew')).toBeTruthy();
+
+        const upload = screen.getByRole('button', {name: withLabel('uploadPdfAria', 'INSURANCE_POLICY')}) as HTMLButtonElement;
+        expect(upload.disabled).toBe(true);
+        fireEvent.change(screen.getByLabelText(withLabel('expiryAria', 'INSURANCE_POLICY')), {target: {value: '2035-06-30'}});
+        expect(upload.disabled).toBe(false);
+        fireEvent.change(screen.getByLabelText(withLabel('pdfInputAria', 'INSURANCE_POLICY')), {
+            target: {files: [new File(['%PDF'], 'bh.pdf', {type: 'application/pdf'})]},
+        });
+        await waitFor(() => expect(props.onAddDocument).toHaveBeenCalledWith(expect.objectContaining({documentType: 'INSURANCE_POLICY', expiresOn: '2035-06-30'})));
     });
 
     it('rejects a wrong file type for the picker and frees the upload when creation fails', async () => {

@@ -68,6 +68,7 @@ import com.uav.platform.service.MarketplaceProviderService;
 import com.uav.platform.service.MissionQueryService;
 import com.uav.platform.service.OrderTrackingService;
 import com.uav.platform.service.ProjectService;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 
@@ -96,6 +97,7 @@ import java.util.UUID;
                 "spring.datasource.url=jdbc:h2:mem:uav_projects;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 class ProjectSubscriptionIntegrationTest {
 
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired WebApplicationContext context;
     @Autowired IUserDao users;
     @Autowired IMissionDao missions;
@@ -169,17 +171,26 @@ class ProjectSubscriptionIntegrationTest {
         var uav1 =
                 providerService.registerProviderUav(
                         new ProviderUavCreateRequest(
-                                "Matrice 350 Survey (minh hoạ)", "SN-S0-UAV1-" + suffix(), "DJI"),
+                                "Matrice 350 Survey (minh hoạ)",
+                                "SN-S0-UAV1-" + suffix(),
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         seller.getUsername());
         var uav2 =
                 providerService.registerProviderUav(
                         new ProviderUavCreateRequest(
-                                "Mavic 3 Enterprise (minh hoạ)", "SN-S0-UAV2-" + suffix(), "DJI"),
+                                "Mavic 3 Enterprise (minh hoạ)",
+                                "SN-S0-UAV2-" + suffix(),
+                                "DJI",
+                                "VN-REG-TEST",
+                                new java.math.BigDecimal("1.5")),
                         seller.getUsername());
         var updatedUav2 =
                 fleetService.updateMyUav(
                         uav2.id(),
-                        new ProviderUavUpdateRequest(null, null, null, UavStatus.MAINTENANCE),
+                        new ProviderUavUpdateRequest(
+                                null, null, null, null, null, UavStatus.MAINTENANCE),
                         seller.getUsername());
         assertEquals(UavStatus.MAINTENANCE, updatedUav2.status());
         fleetService.deleteMyUav(uav2.id(), seller.getUsername());
@@ -194,6 +205,8 @@ class ProjectSubscriptionIntegrationTest {
                                 "pilot." + suffix() + "@uav.local",
                                 "0909888777",
                                 "CC-DEMO-01",
+                                com.uav.platform.enums.PilotLicenseClass.B,
+                                java.time.LocalDate.now().plusYears(5),
                                 "Khảo sát bản đồ 2D",
                                 ProviderPilotStatus.AVAILABLE,
                                 uav1.id()),
@@ -203,7 +216,15 @@ class ProjectSubscriptionIntegrationTest {
                 fleetService.updatePilot(
                         pilot.id(),
                         new ProviderPilotPatchRequest(
-                                null, null, null, null, "Khảo sát bản đồ & 3D", null, null),
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                "Khảo sát bản đồ & 3D",
+                                null,
+                                null),
                         seller.getUsername());
         assertEquals("Khảo sát bản đồ & 3D", patchedPilot.specialization());
 
@@ -378,6 +399,7 @@ class ProjectSubscriptionIntegrationTest {
         var adminStats = dispatchService.getStats();
         assertTrue(adminStats.totalOrders() >= 1);
 
+        FlightReadyTestSupport.verifiedPermit(jdbc, firstOrder.getId());
         // 6. Fleet assigns pilot + UAV -> starts order (starts Simulation!) -> Customer tracks!
         var assigned =
                 fleetService.assignOrder(

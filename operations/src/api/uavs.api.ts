@@ -1,6 +1,6 @@
 import {apiClient, API_ROUTES} from '@/lib/api';
 import {uavChangeReason} from '@/utils/uav-workflows';
-import type {PageResponse, Uav, UavHistory} from '@/types/resources';
+import type {PageResponse, Uav, UavHistory, UavWriteInput} from '@/types/resources';
 import type {UavHealthAnalytics} from '@/types/telemetry.types';
 
 export const uavsService = {
@@ -11,11 +11,8 @@ export const uavsService = {
         apiClient.get<PageResponse<UavHistory>>(`${API_ROUTES.uavs.history(id)}?page=${page}&size=20`, {signal}),
     healthAnalytics: (signal?: AbortSignal) =>
         apiClient.get<UavHealthAnalytics>(API_ROUTES.uavs.healthAnalytics, {signal}),
-    createUav: (data: {
-        model: string;
-        serialNumber: string;
-        manufacturer: string
-    }) => apiClient.post<Uav>(API_ROUTES.uavs.list, data),
+    createUav: (data: UavWriteInput) => apiClient.post<Uav>(API_ROUTES.uavs.list, data),
+    updateUav: ({id, ...data}: UavWriteInput & {id: number}) => apiClient.put<Uav>(API_ROUTES.uavs.detail(id), data),
     maintenanceUav: ({id, reason, expectedStatus}: {
         id: number;
         reason: string;

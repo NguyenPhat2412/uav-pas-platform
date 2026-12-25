@@ -24,6 +24,7 @@ import type {
     ProviderOrderCompleteInput,
     ProviderPayout,
     ProviderPilot,
+    ProviderPilotUpsertInput,
     ProviderProfile,
     ProviderUav,
     ProviderUavCreateInput,
@@ -107,11 +108,17 @@ export const marketplaceApi = {
         apiClient.get<ProviderFleetSummary>(API_ROUTES.marketplace.providerFleet),
     registerUav: (payload: ProviderUavCreateInput) =>
         apiClient.post<ProviderUav>(API_ROUTES.marketplace.providerFleetUavs, payload),
+    updateUav: (id: number, payload: ProviderUavCreateInput) =>
+        apiClient.patch<ProviderUav>(API_ROUTES.marketplace.providerFleetUavById(id), payload),
     registerEquipment: (payload: ProviderEquipmentCreateInput) =>
         apiClient.post<ProviderEquipment>(API_ROUTES.marketplace.providerFleetEquipment, payload),
 
     listMyPilots: () =>
         apiClient.get<ProviderPilot[]>(API_ROUTES.marketplace.providerPilots),
+    createPilot: (payload: ProviderPilotUpsertInput) =>
+        apiClient.post<ProviderPilot>(API_ROUTES.marketplace.providerPilots, payload),
+    updatePilot: (id: number, payload: ProviderPilotUpsertInput) =>
+        apiClient.patch<ProviderPilot>(API_ROUTES.marketplace.providerPilotById(id), payload),
     listMyOrders: () =>
         apiClient.get<Mission[]>(API_ROUTES.marketplace.providerOrders),
     respondToOrder: (missionId: number, payload: ProviderOrderActionInput) =>

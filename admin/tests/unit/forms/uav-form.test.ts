@@ -16,9 +16,9 @@ describe('forms/uav-form', () => {
         const empty = emptyUavCreateDraft();
         expect(canSubmitUavCreate(empty)).toBe(false);
 
-        const draft = {model: ' M350 RTK ', serialNumber: ' SN-001 ', manufacturer: ' DJI '};
+        const draft = {model: ' M350 RTK ', serialNumber: ' SN-001 ', manufacturer: ' DJI ', registrationNumber: ' VN-01 ', maxTakeoffWeightKg: ' 9,2 '};
         expect(canSubmitUavCreate(draft)).toBe(true);
-        expect(toUavCreatePayload(draft)).toEqual({model: 'M350 RTK', serialNumber: 'SN-001', manufacturer: 'DJI'});
+        expect(toUavCreatePayload(draft)).toEqual({model: 'M350 RTK', serialNumber: 'SN-001', manufacturer: 'DJI', registrationNumber: 'VN-01', maxTakeoffWeightKg: 9.2});
         expect(uavFieldErrors({fields: {serialNumber: 'Trùng serial'}})).toEqual({serialNumber: 'Trùng serial'});
         expect(uavFieldErrors(null)).toBeNull();
     });

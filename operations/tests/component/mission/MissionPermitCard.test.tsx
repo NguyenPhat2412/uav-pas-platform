@@ -59,7 +59,7 @@ describe('components/mission/MissionPermitCard', () => {
             />,
         );
 
-        expect(screen.getByText('permit.guidance.PENDING')).toBeTruthy();
+        expect(screen.getByText(/permit\.guidance\.PENDING/)).toBeTruthy();
 
         fireEvent.click(screen.getByRole('button', {name: /permit\.actions\.submitNew/}));
 

@@ -196,7 +196,10 @@ final class ProviderOnboardingAndWalletOperations {
                             "Vui lòng tải ảnh hoặc tệp PDF của giấy tờ.", "DOCUMENT_FILE_REQUIRED")
                     .at("mediaAssetId");
         }
+        MarketplaceProviderOperations.requireExpiryRecorded(
+                request.documentType(), request.expiresOn());
         ProviderDocument doc = new ProviderDocument();
+        doc.setExpiresOn(request.expiresOn());
         doc.setProvider(provider);
         doc.setDocumentType(request.documentType());
         doc.setTitle(request.title().trim());

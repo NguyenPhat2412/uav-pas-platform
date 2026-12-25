@@ -41,7 +41,11 @@
       "noManagePermission": "Bạn không có quyền cập nhật UAV.",
       "mediaNote": "Tệp của UAV nằm ở mục Tệp.",
       "newStatus": "Mới",
-      "noHistory": "Chưa có lịch sử trạng thái."
+      "noHistory": "Chưa có lịch sử trạng thái.",
+      "registrationNumber": "Số đăng ký",
+      "maxTakeoffWeight": "Trọng lượng cất cánh tối đa (kg)",
+      "registrationMissing": "Thiếu số đăng ký hoặc trọng lượng nên UAV này chưa được phép cất cánh.",
+      "saveRegistration": "Lưu đăng ký"
     },
     "audit": {
       "time": "Thời gian",

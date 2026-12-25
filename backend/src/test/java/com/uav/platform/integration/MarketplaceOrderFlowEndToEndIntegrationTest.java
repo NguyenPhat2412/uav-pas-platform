@@ -44,6 +44,7 @@ import com.uav.platform.enums.UserStatus;
 import com.uav.platform.service.MarketplaceAdminService;
 import com.uav.platform.service.MarketplaceProviderFleetService;
 import com.uav.platform.service.MarketplaceProviderService;
+import com.uav.platform.support.FlightReadyTestSupport;
 import com.uav.platform.support.ProviderKycTestSupport;
 import com.uav.platform.support.TestTx;
 import com.uav.platform.transport.RealtimeEventBroadcaster;
@@ -80,6 +81,7 @@ import java.util.UUID;
                 "spring.datasource.url=jdbc:h2:mem:uav_e2e_order_flow;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 class MarketplaceOrderFlowEndToEndIntegrationTest {
 
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired WebApplicationContext context;
     @Autowired IUserDao users;
     @Autowired IServiceOfferingDao serviceOfferings;
@@ -170,7 +172,12 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
                     new ProviderModerationRequest(ProviderVerificationStatus.VERIFIED, "OK", null),
                     admin.getUsername());
             providerService.registerProviderUav(
-                    new ProviderUavCreateRequest("Mavic 3 Survey", "SN-A-" + suffix(), "DJI"),
+                    new ProviderUavCreateRequest(
+                            "Mavic 3 Survey",
+                            "SN-A-" + suffix(),
+                            "DJI",
+                            "VN-REG-TEST",
+                            new java.math.BigDecimal("1.5")),
                     fleetOwnerA.getUsername());
 
             var profileB =
@@ -199,11 +206,19 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
             var uavB1 =
                     providerService.registerProviderUav(
                             new ProviderUavCreateRequest(
-                                    "Matrice 350 Survey — minh hoạ", "SN-B1-" + suffix(), "DJI"),
+                                    "Matrice 350 Survey — minh hoạ",
+                                    "SN-B1-" + suffix(),
+                                    "DJI",
+                                    "VN-REG-TEST",
+                                    new java.math.BigDecimal("1.5")),
                             fleetOwnerB.getUsername());
             providerService.registerProviderUav(
                     new ProviderUavCreateRequest(
-                            "Mavic 3 Enterprise — minh hoạ", "SN-B2-" + suffix(), "DJI"),
+                            "Mavic 3 Enterprise — minh hoạ",
+                            "SN-B2-" + suffix(),
+                            "DJI",
+                            "VN-REG-TEST",
+                            new java.math.BigDecimal("1.5")),
                     fleetOwnerB.getUsername());
             var pilotRecord =
                     fleetService.createPilot(
@@ -214,6 +229,8 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
                                     pilotB.getEmail(),
                                     "0909111222",
                                     "CC-B1-2026",
+                                    com.uav.platform.enums.PilotLicenseClass.B,
+                                    java.time.LocalDate.now().plusYears(5),
                                     "Khảo sát bản đồ 2D/3D",
                                     ProviderPilotStatus.AVAILABLE,
                                     uavB1.id()),
@@ -393,6 +410,7 @@ class MarketplaceOrderFlowEndToEndIntegrationTest {
             assertTrue(customerMissionNode.get("providerDisplayName").isNull());
             assertTrue(customerMissionNode.get("providerId").isNull());
 
+            FlightReadyTestSupport.verifiedPermit(jdbc, missionId);
             // 5. Fleet B accepts, assigns Pilot B + UAV B1, and starts simulation
             mvc.perform(
                             post("/api/v1/marketplace/provider/orders/" + missionId + "/respond")

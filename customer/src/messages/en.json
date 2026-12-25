@@ -863,11 +863,11 @@
       "REJECTED": "Rejected"
     },
     "guidance": {
-      "PENDING": "This mission enters restricted airspace or requested permit support. Submit permit details so dispatch can verify clearance before launch.",
+      "PENDING": "Every service flight needs a flight permit. Submit the permit details so dispatch can verify them before takeoff.",
       "REJECTED": "The submitted permit was rejected or needs revision. Review the note below and submit updated details."
     },
     "empty": {
-      "notRequired": "No mandatory flight permit is flagged for this mission. You may still attach an authorization record if applicable.",
+      "notRequired": "This rescue mission is exempt from the flight permit, but the airspace authority must still be notified.",
       "pending": "No flight permit details have been submitted for this mission yet."
     },
     "fields": {
@@ -911,6 +911,11 @@
       "saveFailed": "Unable to save flight permit details. Please check your inputs.",
       "uploadFailed": "Unable to upload the permit scan file.",
       "verifyFailed": "Unable to record flight permit verification."
+    },
+    "filing": {
+      "due": "File the permit application by {date}, at least 7 days before the flight.",
+      "late": "The permit filing deadline of {date} has passed. If you do not have a permit yet, move the flight date.",
+      "rule": "Every service flight needs a flight permit."
     }
   },
   "capabilities": {

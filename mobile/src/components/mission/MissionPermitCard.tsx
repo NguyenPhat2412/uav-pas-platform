@@ -16,6 +16,7 @@ import {
     toPermitVerifyPayload,
     type PermitDraft,
 } from '@/shared/forms/permit-form';
+import {permitFilingDeadline} from '@/shared/lib/credential-expiry';
 import type {
     FlightPermitStatus,
     Mission,
@@ -101,6 +102,7 @@ export function MissionPermitCard({
     const {user, can} = useAuth();
     const permit = mission.permit;
     const status = effectivePermitStatus(permit);
+    const deadline = permitFilingDeadline(mission.startTime);
     const editable = canEditMissionPermit(mission, user?.id, can('MISSION_CONFIRM'), can('USER_MANAGE'));
     const verifiable = allowVerify && !!onVerify && canVerifyMissionPermit(mission, can('MISSION_CONFIRM'));
 
@@ -203,6 +205,11 @@ export function MissionPermitCard({
             ) : (
                 <AppText variant="small">{t('mobile.permit.emptyHint')}</AppText>
             )}
+            {status === 'PENDING' && deadline ? (
+                <AppText variant="caption" style={deadline.late ? {color: colors.danger} : undefined}>
+                    {t(deadline.late ? 'permit.filing.late' : 'permit.filing.due', {date: formatDate(deadline.date, {dateStyle: 'medium'})})}
+                </AppText>
+            ) : null}
 
             {editable && !editing && (
                 <Button size="sm"

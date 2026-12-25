@@ -5,6 +5,7 @@ import com.uav.platform.dao.base.HibernateGenericDao;
 import com.uav.platform.dto.record.IdCountRow;
 import com.uav.platform.entity.Mission;
 import com.uav.platform.enums.*;
+import com.uav.platform.enums.FlightPermitStatus;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -194,6 +195,26 @@ public class MissionDaoImpl extends HibernateGenericDao<Long, Mission> implement
                 .setParameter(
                         "notApplicable", com.uav.platform.enums.ProviderOrderStatus.NOT_APPLICABLE)
                 .setParameter("cutoff", startBefore)
+                .getResultList();
+    }
+
+    @Override
+    public List<Mission> findAwaitingPermitStartingBetween(
+            LocalDateTime from, LocalDateTime until) {
+        return hql("select m from Mission m join fetch m.customer left join fetch m.provider p left join fetch p.user"
+                        + " where m.permitStatus in :missing and m.status in :open"
+                        + " and m.startTime >= :from and m.startTime < :until order by m.startTime")
+                .setParameter(
+                        "missing", List.of(FlightPermitStatus.PENDING, FlightPermitStatus.REJECTED))
+                .setParameter(
+                        "open",
+                        List.of(
+                                MissionStatus.PENDING_CONFIRMATION,
+                                MissionStatus.CONFIRMED,
+                                MissionStatus.RESOURCE_RESERVED,
+                                MissionStatus.READY))
+                .setParameter("from", from)
+                .setParameter("until", until)
                 .getResultList();
     }
 

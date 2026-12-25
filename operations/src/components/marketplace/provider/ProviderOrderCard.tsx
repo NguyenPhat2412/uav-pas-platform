@@ -11,7 +11,7 @@ import {
     UserCheck,
     XCircle,
 } from 'lucide-react';
-import {Button, OptionalMark, RequiredMark} from '@/components/ui';
+import {Alert, Button, OptionalMark, RequiredMark} from '@/components/ui';
 import {ProviderOrderInFlightSection} from '@/components/marketplace/provider/ProviderOrderInFlightSection';
 import {ProviderUavSelectField} from '@/components/marketplace/provider/ProviderUavSelectField';
 import {
@@ -20,6 +20,7 @@ import {
     sanitizeMarketplaceText,
     type SellerOrderTab,
 } from '@/forms/marketplace-forms';
+import {permitFilingDeadline} from '@/lib/credential-expiry';
 import {useI18n} from '@/providers/I18nContext';
 import type {ProviderUav} from '@/types/marketplace.types';
 import type {Mission} from '@/types/mission.types';
@@ -108,7 +109,8 @@ export function ProviderOrderCard({
     onUploadDeliverable,
     onComplete,
 }: ProviderOrderCardProps) {
-    const {t} = useI18n();
+    const {t, formatDate} = useI18n();
+    const deadline = permitFilingDeadline(mission.startTime);
     // Respond is only accepted by the backend while the order awaits this provider.
     const awaitingResponse = mission.providerResponseStatus === 'PENDING_PROVIDER';
     // An accepted order may still be handed back before the flight starts.
@@ -210,6 +212,16 @@ export function ProviderOrderCard({
                         )}
                     </div>
                 </div>
+            )}
+
+            {showAssignment && mission.permit && mission.permit.status !== 'NOT_REQUIRED' && mission.permit.status !== 'VERIFIED' && (
+                <Alert variant="warning" className="mt-3 py-2.5 text-xs">
+                    {t('permit.title')}: {t(`permit.status.${mission.permit.status}`)}.{' '}
+                    {deadline && t(deadline.late ? 'permit.filing.late' : 'permit.filing.due', {date: formatDate(deadline.date, {dateStyle: 'medium'})})}{' '}
+                    <Link href={`/operations/missions/${mission.id}`} className="font-semibold underline">
+                        {t('opsMarketplace.orders.card.openDetail')}
+                    </Link>
+                </Alert>
             )}
 
             {/* Hành động ở tab Chờ nhận */}

@@ -168,6 +168,7 @@ describe('FleetAndOpsPanelsSuite', () => {
         } as never);
         vi.mocked(useUavMutations).mockReturnValue({
             create: {mutateAsync: createUavAsync, isPending: false, error: null},
+            update: {mutateAsync: vi.fn(), isPending: false, error: null},
             maintenance: {mutateAsync: maintenanceUavAsync},
             recover: {mutateAsync: recoverUavAsync},
             assign: {mutateAsync: assignUavAsync},
@@ -247,6 +248,8 @@ describe('FleetAndOpsPanelsSuite', () => {
         fireEvent.change(container.querySelector('#uav-model')!, {target: {value: 'Matrice 350'}});
         fireEvent.change(container.querySelector('#uav-serial')!, {target: {value: 'SN-350-99'}});
         fireEvent.change(container.querySelector('#uav-maker')!, {target: {value: 'DJI'}});
+        fireEvent.change(document.getElementById('uav-registration')!, {target: {value: 'VN-01'}});
+        fireEvent.change(document.getElementById('uav-weight')!, {target: {value: '9.2'}});
         fireEvent.click(screen.getByRole('button', {name: 'opsAssets.uav.create'}));
         await waitFor(() => expect(createUavAsync).toHaveBeenCalled());
 

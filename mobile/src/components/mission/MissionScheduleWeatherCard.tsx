@@ -5,6 +5,7 @@ import {AppText, Badge, Card, FieldLabel, ScaledText} from '@/components/ui';
 import {CrossPlatformDateTimePicker} from '@/components/ui/CrossPlatformDateTimePicker';
 import {fromLocalIso} from '@/forms/mission-draft';
 import {useI18n} from '@/providers/I18nContext';
+import {permitFilingDeadline} from '@/shared/lib/credential-expiry';
 import type {FlightClearanceLevel} from '@/shared/types/weather.types';
 import {colors, font, radius, spacing} from '@/styles/tokens';
 
@@ -67,6 +68,7 @@ export function MissionScheduleWeatherCard({
     onSelectWindow: (windowStartIso: string) => void;
 }) {
     const {t, formatDate} = useI18n();
+    const deadline = permitFilingDeadline(startTime);
 
     return (
         <Card>
@@ -85,6 +87,12 @@ export function MissionScheduleWeatherCard({
                 error={endError}
             />
             <AppText variant="caption">{t('missionForm.timeHint')}</AppText>
+            <AppText variant="caption" style={deadline?.late ? styles.error : undefined}>
+                {t('permit.filing.rule')}
+                {deadline
+                    ? ` ${t(deadline.late ? 'permit.filing.late' : 'permit.filing.due', {date: formatDate(deadline.date, {dateStyle: 'medium'})})}`
+                    : ''}
+            </AppText>
 
             {clearance === 'NO_GO' || clearance === 'CAUTION' ? (
                 <View style={styles.windowsHeader}>

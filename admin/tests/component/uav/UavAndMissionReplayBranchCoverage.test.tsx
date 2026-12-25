@@ -82,7 +82,7 @@ vi.mock('@/hooks/useUavs', () => ({
     useUav: () => state.detailQuery,
     useUavHealthAnalytics: () => ({data: undefined}),
     useUavHistory: () => state.historyQuery,
-    useUavMutations: () => ({create: state.createMutation}),
+    useUavMutations: () => ({create: state.createMutation, update: {mutateAsync: vi.fn(), isPending: false, error: null}}),
 }));
 
 vi.mock('@/hooks/useTelemetry', () => ({
@@ -185,6 +185,8 @@ describe('UavPanel branch coverage', () => {
         fireEvent.change(document.getElementById('uav-model')!, {target: {value: 'Matrice 350'}});
         fireEvent.change(document.getElementById('uav-serial')!, {target: {value: 'SN-350'}});
         fireEvent.change(document.getElementById('uav-maker')!, {target: {value: 'DJI'}});
+        fireEvent.change(document.getElementById('uav-registration')!, {target: {value: 'VN-01'}});
+        fireEvent.change(document.getElementById('uav-weight')!, {target: {value: '9.2'}});
 
         state.createMutation.mutateAsync.mockRejectedValueOnce(new Error('dup serial'));
         state.createMutation.error = new ApiError(500, 'Err', 'dup serial', '/uavs');

@@ -238,7 +238,12 @@ class MarketplaceProviderServiceImplTest {
                 () ->
                         service.addDocument(
                                 new ProviderDocumentCreateRequest(
-                                        ProviderDocumentType.IDENTITY_CARD, "ID", "123", null, 99L),
+                                        ProviderDocumentType.IDENTITY_CARD,
+                                        "ID",
+                                        "123",
+                                        java.time.LocalDate.now().plusYears(1),
+                                        null,
+                                        99L),
                                 "owner"));
         for (String link : new String[] {null, "https://example.com/cccd.jpg"}) {
             SystemException noFile =
@@ -250,6 +255,7 @@ class MarketplaceProviderServiceImplTest {
                                                     ProviderDocumentType.IDENTITY_CARD,
                                                     "ID",
                                                     "123",
+                                                    java.time.LocalDate.now().plusYears(1),
                                                     link,
                                                     null),
                                             "owner"));
@@ -336,7 +342,13 @@ class MarketplaceProviderServiceImplTest {
                 SystemException.class,
                 () ->
                         service.registerProviderUav(
-                                new ProviderUavCreateRequest("M30", "DUP-U", "DJI"), "owner"));
+                                new ProviderUavCreateRequest(
+                                        "M30",
+                                        "DUP-U",
+                                        "DJI",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
+                                "owner"));
         when(equipmentRepository.existsBySerialNumber("DUP-E")).thenReturn(true);
         assertThrows(
                 SystemException.class,
@@ -775,6 +787,7 @@ class MarketplaceProviderServiceImplTest {
                                                     ProviderDocumentType.IDENTITY_CARD,
                                                     "CCCD",
                                                     "079099001122",
+                                                    java.time.LocalDate.now().plusYears(1),
                                                     null,
                                                     id),
                                             "owner"));
@@ -789,6 +802,7 @@ class MarketplaceProviderServiceImplTest {
                                                 ProviderDocumentType.IDENTITY_CARD,
                                                 "CCCD",
                                                 "079099001122",
+                                                java.time.LocalDate.now().plusYears(1),
                                                 null,
                                                 7L),
                                         "owner"));
@@ -805,6 +819,7 @@ class MarketplaceProviderServiceImplTest {
                         ProviderDocumentType.IDENTITY_CARD,
                         "CCCD",
                         "079099001122",
+                        java.time.LocalDate.now().plusYears(1),
                         "https://example.com/cccd.jpg",
                         8L),
                 "owner");

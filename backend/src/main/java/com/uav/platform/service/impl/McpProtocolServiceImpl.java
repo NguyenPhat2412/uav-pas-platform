@@ -772,14 +772,20 @@ public class McpProtocolServiceImpl implements McpProtocolService {
                                         "serialNumber",
                                         prop("string", "Số serial duy nhất của UAV"),
                                         "manufacturer",
-                                        prop("string", "Hãng sản xuất (VD: DJI)")),
+                                        prop("string", "Hãng sản xuất (VD: DJI)"),
+                                        "registrationNumber",
+                                        prop("string", "Số đăng ký tàu bay theo giấy chứng nhận"),
+                                        "maxTakeoffWeightKg",
+                                        prop("number", "Trọng lượng cất cánh tối đa (kg)")),
                                 List.of("model", "serialNumber", "manufacturer")),
                         (args, auth) ->
                                 uavs.create(
                                         new UavRequest(
                                                 requireStr(args, "model"),
                                                 requireStr(args, "serialNumber"),
-                                                requireStr(args, "manufacturer")),
+                                                requireStr(args, "manufacturer"),
+                                                str(args, "registrationNumber"),
+                                                decimalVal(args, "maxTakeoffWeightKg")),
                                         auth.getName())));
 
         list.add(
@@ -935,14 +941,25 @@ public class McpProtocolServiceImpl implements McpProtocolService {
                                         "serialNumber",
                                         prop("string", "Số serial tàu bay"),
                                         "manufacturer",
-                                        prop("string", "Hãng sản xuất")),
-                                List.of("model", "serialNumber", "manufacturer")),
+                                        prop("string", "Hãng sản xuất"),
+                                        "registrationNumber",
+                                        prop("string", "Số đăng ký tàu bay theo giấy chứng nhận"),
+                                        "maxTakeoffWeightKg",
+                                        prop("number", "Trọng lượng cất cánh tối đa (kg)")),
+                                List.of(
+                                        "model",
+                                        "serialNumber",
+                                        "manufacturer",
+                                        "registrationNumber",
+                                        "maxTakeoffWeightKg")),
                         (args, auth) ->
                                 providerOps.registerProviderUav(
                                         new ProviderUavCreateRequest(
                                                 requireStr(args, "model"),
                                                 requireStr(args, "serialNumber"),
-                                                requireStr(args, "manufacturer")),
+                                                requireStr(args, "manufacturer"),
+                                                requireStr(args, "registrationNumber"),
+                                                requireDecimal(args, "maxTakeoffWeightKg")),
                                         auth.getName())));
 
         list.add(

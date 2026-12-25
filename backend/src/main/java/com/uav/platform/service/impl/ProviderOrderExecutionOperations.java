@@ -37,6 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -152,6 +153,14 @@ final class ProviderOrderExecutionOperations {
             } else if (mission.getOperator() == null) {
                 mission.setOperator(lockFreeOperator(provider.getUser(), mission, true));
             }
+            // Without a drone the owner is only a placeholder operator until the order is assigned.
+            resources.requireFlightCredentials(
+                    mission,
+                    mission.getUav(),
+                    request.pilotId() != null || mission.getUav() != null
+                            ? mission.getOperator()
+                            : null,
+                    MarketplaceProviderOperations.flightDate(mission));
             mission.setOperatorAccepted(true);
             mission.setProviderResponseStatus(ProviderOrderStatus.ACCEPTED);
             mission.setStatus(
@@ -230,6 +239,7 @@ final class ProviderOrderExecutionOperations {
         String weatherNote =
                 missionLifecycle == null ? null : missionLifecycle.requireStartGates(mission);
         Uav uav = lockUavForStart(provider, mission);
+        resources.requireFlightCredentials(mission, uav, mission.getOperator(), LocalDate.now());
         uav.setStatus(UavStatus.IN_USE);
         uavs.save(uav);
         mission.setUav(uav);
@@ -452,7 +462,12 @@ final class ProviderOrderExecutionOperations {
         List<Uav> candidates =
                 uavs.findByProviderIdOrderByIdDesc(provider.getId()).stream()
                         .filter(u -> u.getStatus() == UavStatus.AVAILABLE)
-                        .sorted(Comparator.comparing(Uav::getId))
+                        // Registered drones first; an unregistered one is refused at take-off.
+                        .sorted(
+                                Comparator.comparing(
+                                                (Uav u) ->
+                                                        !FlightCredentialOperations.isRegistered(u))
+                                        .thenComparing(Uav::getId))
                         .toList();
         for (Uav candidate : candidates) {
             Uav locked = resources.lockUav(candidate.getId());

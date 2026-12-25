@@ -992,11 +992,11 @@
       "REJECTED": "Cần bổ sung"
     },
     "guidance": {
-      "PENDING": "Nhiệm vụ này đi vào vùng không phận hạn chế hoặc có yêu cầu hỗ trợ phép bay. Hãy nộp thông tin giấy phép bay để điều độ viên xác minh trước khi cất cánh.",
+      "PENDING": "Mọi chuyến bay dịch vụ đều cần giấy phép bay. Hãy nộp thông tin giấy phép để điều độ viên xác minh trước khi cất cánh.",
       "REJECTED": "Hồ sơ giấy phép bay đã bị từ chối hoặc yêu cầu chỉnh sửa. Vui lòng kiểm tra ghi chú bên dưới và cập nhật lại."
     },
     "empty": {
-      "notRequired": "Chưa có yêu cầu giấy phép bay bắt buộc cho nhiệm vụ này. Bạn vẫn có thể lưu thông tin giấy phép nếu có.",
+      "notRequired": "Nhiệm vụ cứu nạn này được miễn giấy phép bay, nhưng vẫn phải thông báo cho cơ quan quản lý bay.",
       "pending": "Chưa có thông tin giấy phép bay được nộp cho nhiệm vụ này."
     },
     "fields": {
@@ -1356,7 +1356,7 @@
       "save409": "Yêu cầu vừa thay đổi. Tải bản mới nhất rồi lưu lại.",
       "saveUnknown": "Chưa rõ đã lưu chưa. Kiểm tra danh sách trước khi thử lại.",
       "AIRSPACE_PROHIBITED_ZONE": "Khu vực bay giao cắt vùng cấm bay. Vui lòng điều chỉnh lộ trình hoặc độ cao ra ngoài vùng cấm.",
-      "MISSION_PERMIT_REQUIRED": "Khu vực bay nằm trong vùng hạn chế. Cần giấy phép bay đã được xác minh trước khi thực hiện.",
+      "MISSION_PERMIT_REQUIRED": "Chuyến bay phải có giấy phép bay đã được xác minh trước khi sẵn sàng hoặc cất cánh.",
       "MISSION_PERMIT_EXPIRED": "Giấy phép bay không còn hiệu lực cho khung giờ thực hiện nhiệm vụ.",
       "MISSION_PERMIT_ALTITUDE_EXCEEDED": "Độ cao kế hoạch bay vượt quá trần bay được cấp trong giấy phép hoặc giới hạn không phận."
     }
@@ -2483,7 +2483,7 @@
       "pauseListingBtn": "Tạm ẩn gói",
       "fleetTabUav": "Tàu bay UAV",
       "fleetTabEquipment": "Cảm biến & Phụ kiện",
-      "uavFieldsRequired": "Vui lòng nhập dòng máy và số serial UAV.",
+      "uavFieldsRequired": "Vui lòng nhập dòng máy, số serial, số đăng ký và trọng lượng UAV.",
       "uavAddedToast": "Đã đăng ký tàu bay UAV vào đội bay đối tác.",
       "equipNameRequired": "Vui lòng nhập tên cảm biến / thiết bị.",
       "equipAddedToast": "Đã thêm thiết bị chuyên dụng.",
@@ -5486,7 +5486,7 @@
       "INVENTORY_NOT_AVAILABLE": "Thiết bị không còn đủ số lượng.",
       "MISSION_WEATHER_UNSAFE": "Thời tiết tại điểm bay đang ở mức NO-GO và quản trị viên đã bật chặn cất cánh. Hãy chờ khung giờ an toàn hơn.",
       "AIRSPACE_PROHIBITED_ZONE": "Khu vực bay giao cắt vùng cấm bay. Vui lòng điều chỉnh lộ trình hoặc độ cao ra ngoài vùng cấm.",
-      "MISSION_PERMIT_REQUIRED": "Khu vực bay nằm trong vùng hạn chế. Cần giấy phép bay đã được xác minh trước khi chuyển sang sẵn sàng hoặc cất cánh.",
+      "MISSION_PERMIT_REQUIRED": "Chuyến bay phải có giấy phép bay đã được xác minh trước khi sẵn sàng hoặc cất cánh.",
       "MISSION_PERMIT_EXPIRED": "Giấy phép bay không còn hiệu lực cho khung giờ thực hiện nhiệm vụ.",
       "MISSION_PERMIT_ALTITUDE_EXCEEDED": "Độ cao kế hoạch bay vượt quá trần bay cho phép trong giấy phép hoặc vùng không phận.",
       "MISSION_PERMIT_NOT_SUBMITTED": "Chưa có hồ sơ giấy phép bay được nộp để xác minh.",

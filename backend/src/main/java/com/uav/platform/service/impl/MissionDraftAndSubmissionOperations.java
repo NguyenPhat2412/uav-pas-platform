@@ -144,7 +144,7 @@ final class MissionDraftAndSubmissionOperations {
         boolean needsPermit =
                 (airspaceCheck != null && airspaceCheck.requiresPermit())
                         || (request.flightPlan() != null && request.flightPlan().permitSupport());
-        MissionPermitOperations.updatePermitRequirement(mission, needsPermit, false);
+        MissionPermitOperations.updatePermitRequirement(mission, needsPermit);
         if (request.serviceId() != null) mission.setService(activeService(request.serviceId()));
         applyMarketplaceBooking(mission, request, customer);
         Mission saved = missions.save(mission);
@@ -305,7 +305,7 @@ final class MissionDraftAndSubmissionOperations {
         boolean needsPermit =
                 (airspaceCheck != null && airspaceCheck.requiresPermit())
                         || (storedPlan != null && storedPlan.permitSupport());
-        MissionPermitOperations.updatePermitRequirement(mission, needsPermit, false);
+        MissionPermitOperations.updatePermitRequirement(mission, needsPermit);
         MissionOperations.transitionTo(mission, MissionStatus.PENDING_CONFIRMATION);
         if (marketplaceEscrow != null
                 && mission.getQuotedSubtotalVnd() != null

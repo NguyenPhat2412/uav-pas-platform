@@ -17,6 +17,7 @@ import com.uav.platform.entity.Uav;
 import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.ListingType;
 import com.uav.platform.enums.MissionType;
+import com.uav.platform.enums.PilotLicenseClass;
 import com.uav.platform.enums.PricingModel;
 import com.uav.platform.enums.ProjectStatus;
 import com.uav.platform.enums.ProviderPilotStatus;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -230,6 +232,14 @@ public class DevSeedDataInitializer implements ApplicationRunner {
                 uavs.save(uav);
             }
         }
+        // Rows from the demo migrations predate registration data; without it nothing can fly.
+        for (Uav uav : uavs.findByProviderIdOrderByIdDesc(fleet.getId())) {
+            if (uav.getRegistrationNumber() != null) continue;
+            uav.setRegistrationNumber("VN-UAV-DEMO-" + uav.getId());
+            uav.setMaxTakeoffWeightKg(
+                    new BigDecimal(uav.getModel().contains("350") ? "9.200" : "1.050"));
+            uavs.save(uav);
+        }
     }
 
     private void ensureTwoFleetPilots(
@@ -276,9 +286,14 @@ public class DevSeedDataInitializer implements ApplicationRunner {
             pilot.setLicenseNumber(licenseNumber);
             pilot.setSpecialization(specialization);
             pilot.setPilotStatus(ProviderPilotStatus.AVAILABLE);
-        } else if (pilot.getPilotUser() != null
+        } else if (pilot.getLicenseClass() != null
+                && pilot.getPilotUser() != null
                 && Objects.equals(pilot.getPilotUser().getId(), pilotUser.getId())) {
             return;
+        }
+        if (pilot.getLicenseClass() == null) {
+            pilot.setLicenseClass(PilotLicenseClass.B);
+            pilot.setLicenseExpiresOn(LocalDate.now().plusYears(5));
         }
         pilot.setPilotUser(pilotUser);
         pilots.save(pilot);

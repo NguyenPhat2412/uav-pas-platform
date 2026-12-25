@@ -13,6 +13,7 @@ vi.mock('@/providers/ConfirmContext', async importOriginal => ({
 vi.mock('@/providers/I18nContext', () => ({
     useI18n: () => ({
         t: (key: string) => key,
+        formatNumber: (value: number) => String(value),
     }),
 }));
 
@@ -36,7 +37,7 @@ function renderFleet() {
 }
 
 const sampleUavs = [
-    {id: 1, model: 'Matrice 350 RTK', serialNumber: 'SN-350', manufacturer: 'DJI', status: 'AVAILABLE'},
+    {id: 1, model: 'Matrice 350 RTK', serialNumber: 'SN-350', manufacturer: 'DJI', registrationNumber: 'VN-REG-1', maxTakeoffWeightKg: 9.2, status: 'AVAILABLE'},
     {id: 2, model: 'Agras T50', serialNumber: 'SN-T50', manufacturer: 'DJI', status: 'MAINTENANCE'},
 ];
 
@@ -81,6 +82,8 @@ describe('components/marketplace/provider/ProviderFleetView', () => {
         // sanitizeMarketplaceText normalizes legacy RTK label to GNSS
         await waitFor(() => expect(screen.getByText('Matrice 350 GNSS')).toBeTruthy());
         expect(screen.getByText('Agras T50')).toBeTruthy();
+        // The drone without a registration is flagged; the backend refuses to fly it.
+        expect(screen.getAllByText('opsMarketplace.fleet.uavs.missingRegistration')).toHaveLength(1);
 
         // Filter to MAINTENANCE tab -> hides Matrice 350 GNSS
         fireEvent.click(screen.getByRole('tab', {name: /opsMarketplace\.fleet\.filter\.MAINTENANCE/}));
@@ -93,6 +96,8 @@ describe('components/marketplace/provider/ProviderFleetView', () => {
         fireEvent.change(screen.getByPlaceholderText('opsMarketplace.fleet.uavs.modelPlaceholder'), {target: {value: 'Mavic 3E'}});
         fireEvent.change(screen.getByPlaceholderText('opsMarketplace.fleet.uavs.serialPlaceholder'), {target: {value: 'SN-M3E'}});
         fireEvent.change(screen.getByPlaceholderText('opsMarketplace.fleet.uavs.manufacturerPlaceholder'), {target: {value: 'DJI'}});
+        fireEvent.change(screen.getByPlaceholderText('opsMarketplace.fleet.uavs.registrationPlaceholder'), {target: {value: 'VN-REG-3'}});
+        fireEvent.change(screen.getByLabelText(/opsMarketplace\.fleet\.uavs\.maxTakeoffWeight/), {target: {value: '1.05'}});
         fireEvent.click(screen.getByRole('button', {name: 'opsMarketplace.common.save'}));
         await waitFor(() => expect(calls.some(c => c.method === 'POST' && c.url.includes('/fleet/uavs'))).toBe(true));
 

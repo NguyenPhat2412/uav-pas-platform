@@ -253,7 +253,7 @@ export function AdminMarketplaceProviders() {
                     onNoteChange={val => setNoteById(s => ({...s, [selectedProvider.id]: val}))}
                     onFeeChange={val => setFeePctById(s => ({...s, [selectedProvider.id]: val}))}
                     onModerate={nextStatus => handleModerate(selectedProvider, nextStatus)}
-                    onModerateDoc={(doc, nextDocStatus, reviewerNote) => {
+                    onModerateDoc={(doc, nextDocStatus, reviewerNote, expiresOn) => {
                         const rawNote = reviewerNote?.trim() ?? '';
                         if (nextDocStatus === 'REJECTED' && !rawNote) {
                             setRowError({id: selectedProvider.id, text: t('adminCommerce.marketplace.providers.docRejectReasonRequired')});
@@ -263,9 +263,9 @@ export function AdminMarketplaceProviders() {
                         moderateDoc.mutate(
                             {
                                 providerId: selectedProvider.id,
-                                docId: doc.id,
-                                status: nextDocStatus,
+                                docId: doc.id, status: nextDocStatus,
                                 reviewerNote: rawNote || undefined,
+                                expiresOn,
                             },
                             {
                                 onSuccess: () =>

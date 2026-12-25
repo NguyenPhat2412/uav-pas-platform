@@ -25,10 +25,12 @@ import {
 } from '@/components/ui';
 import {DOCUMENT_TYPE_OPTIONS, extractActionableError} from '@/forms/marketplace-forms';
 import {
+    canUploadDocType,
     docTypeStatus,
     isImageDocument,
     KYC_ACCEPT,
     KYC_TYPES_WITH_NUMBER,
+    kycExpiryField,
     kycReadiness,
     type KycFileKind,
     type KycTypeStatus,
@@ -39,6 +41,7 @@ import {
     uploadKycDocument,
     validateKycFile,
 } from '@/forms/provider-kyc';
+import {expiryState, localIsoDate} from '@/lib/credential-expiry';
 import type {
     ProviderDocument,
     ProviderDocumentInput,
@@ -56,6 +59,7 @@ const STATUS_BADGE: Record<KycTypeStatus, {label: string; className: string}> = 
     PENDING: {label: 'Chờ duyệt', className: 'bg-uav-red-light text-primary'},
     APPROVED: {label: 'Đã duyệt', className: 'bg-slate-900 text-white'},
     REJECTED: {label: 'Bị từ chối', className: 'bg-rose-100 text-danger'},
+    EXPIRED: {label: 'Hết hạn', className: 'bg-rose-100 text-danger'},
 };
 
 const FILE_STATUS_LABEL: Record<ProviderDocument['status'], string> = {
@@ -63,6 +67,8 @@ const FILE_STATUS_LABEL: Record<ProviderDocument['status'], string> = {
     APPROVED: 'Đã duyệt',
     REJECTED: 'Bị từ chối',
 };
+
+const EXPIRY_LABEL = {EXPIRED: 'Hết hạn', SOON: 'Sắp hết hạn', OK: 'Hạn đến'} as const;
 
 const FILE_ERROR: Record<'TYPE' | 'SIZE', Record<KycFileKind, string>> = {
     TYPE: {
@@ -107,6 +113,7 @@ export function ProviderDocumentsSection({
     onError: (msg: string) => void;
 }) {
     const [numbers, setNumbers] = useState<Partial<Record<ProviderDocumentType, string>>>({});
+    const [expiries, setExpiries] = useState<Partial<Record<ProviderDocumentType, string>>>({});
     const [phases, setPhases] = useState<Partial<Record<ProviderDocumentType, KycUploadPhase>>>({});
     const [rowErrors, setRowErrors] = useState<Partial<Record<ProviderDocumentType, string>>>({});
     const [freshUrls, setFreshUrls] = useState<Record<number, string>>({});
@@ -138,12 +145,14 @@ export function ProviderDocumentsSection({
                 documentType: code,
                 title: documentTypeLabel(code),
                 documentNumber: KYC_TYPES_WITH_NUMBER.has(code) ? numbers[code] : undefined,
+                expiresOn: expiries[code],
                 upload: onUploadFile,
                 attach: onAddDocument,
                 discard: onDiscardUpload,
                 onPhase: phase => setPhases(prev => ({...prev, [code]: phase})),
             });
             setNumbers(prev => ({...prev, [code]: ''}));
+            setExpiries(prev => ({...prev, [code]: ''}));
         } catch (err) {
             setRowError(code, extractActionableError(err, 'Không thể tải giấy tờ lên. Vui lòng thử lại.'));
         } finally {
@@ -202,14 +211,16 @@ export function ProviderDocumentsSection({
         const rejectedNote = status === 'REJECTED'
             ? docs.find(d => d.status === 'REJECTED' && d.reviewerNote)?.reviewerNote
             : null;
-        const canUpload = Boolean(profile) && status !== 'APPROVED';
+        const canUpload = Boolean(profile) && canUploadDocType(docs);
+        const expiryField = kycExpiryField(code);
+        const needsExpiry = expiryField === 'REQUIRED' && !expiries[code];
         const StatusIcon =
-            status === 'APPROVED' ? CheckCircle2 : status === 'REJECTED' ? AlertCircle : status === 'PENDING' ? Clock : CircleDashed;
+            status === 'APPROVED' ? CheckCircle2 : status === 'REJECTED' || status === 'EXPIRED' ? AlertCircle : status === 'PENDING' ? Clock : CircleDashed;
 
         return (
             <SystemTableRow
                 key={code}
-                className={status === 'REJECTED' ? 'bg-danger/[0.03]' : undefined}
+                className={status === 'REJECTED' || status === 'EXPIRED' ? 'bg-danger/[0.03]' : undefined}
             >
                 <SystemTableTd className="min-w-[14rem] align-top">
                     <div className="flex items-start gap-2">
@@ -217,7 +228,7 @@ export function ProviderDocumentsSection({
                             size={15}
                             aria-hidden="true"
                             className={`mt-0.5 shrink-0 ${
-                                status === 'APPROVED' ? 'text-slate-900' : status === 'REJECTED' ? 'text-danger' : 'text-primary'
+                                status === 'APPROVED' ? 'text-slate-900' : status === 'REJECTED' || status === 'EXPIRED' ? 'text-danger' : 'text-primary'
                             }`}
                         />
                         <div className="min-w-0 space-y-0.5">
@@ -279,6 +290,7 @@ export function ProviderDocumentsSection({
                                                     <div className="text-[0.6875rem] text-muted">
                                                         {FILE_STATUS_LABEL[doc.status]}
                                                         {doc.documentNumber ? ` · Số: ${doc.documentNumber}` : ''}
+                                                        {doc.expiresOn ? ` · ${EXPIRY_LABEL[expiryState(doc.expiresOn) ?? 'OK']} ${doc.expiresOn.split('-').reverse().join('/')}` : ''}
                                                     </div>
                                                     {doc.status === 'REJECTED' && doc.reviewerNote && (
                                                         <div className="text-[0.6875rem] font-medium text-danger">{doc.reviewerNote}</div>
@@ -330,6 +342,7 @@ export function ProviderDocumentsSection({
                     {canUpload ? (
                         <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                             {status === 'REJECTED' && <strong className="text-[0.6875rem] font-bold text-danger">Nộp lại:</strong>}
+                            {docs.some(d => d.status === 'APPROVED') && <strong className="text-[0.6875rem] font-bold text-danger">Gia hạn:</strong>}
                             {KYC_TYPES_WITH_NUMBER.has(code) && (
                                 <input
                                     aria-label={`Số hiệu ${label}`}
@@ -339,6 +352,24 @@ export function ProviderDocumentsSection({
                                     onChange={e => setNumbers(prev => ({...prev, [code]: e.target.value}))}
                                     placeholder="Số hiệu (không bắt buộc)"
                                 />
+                            )}
+                            {expiryField && (
+                                <input
+                                    type="date"
+                                    aria-label={`Ngày hết hạn ${label}`}
+                                    title={expiryField === 'REQUIRED' ? 'Ngày hết hạn' : 'Ngày hết hạn (nếu có)'}
+                                    aria-required={expiryField === 'REQUIRED'}
+                                    className="h-8 w-[8.5rem] rounded-control border border-border-input bg-card px-2 text-xs text-foreground outline-none focus:border-primary"
+                                    min={localIsoDate()}
+                                    value={expiries[code] ?? ''}
+                                    disabled={Boolean(phase)}
+                                    onChange={e => setExpiries(prev => ({...prev, [code]: e.target.value}))}
+                                />
+                            )}
+                            {expiryField && !expiries[code] && (
+                                <span className="basis-full text-[0.6875rem] text-muted">
+                                    {needsExpiry ? 'Nhập ngày hết hạn trước khi tải tệp' : 'Ngày hết hạn (nếu có)'}
+                                </span>
                             )}
                             {(['IMAGE', 'PDF'] as const).map(kind => (
                                 <span key={kind}>
@@ -354,7 +385,7 @@ export function ProviderDocumentsSection({
                                     />
                                     <button
                                         type="button"
-                                        disabled={Boolean(phase)}
+                                        disabled={Boolean(phase) || needsExpiry}
                                         onClick={() => inputsRef.current[`${code}-${kind}`]?.click()}
                                         aria-label={`${kind === 'IMAGE' ? 'Tải ảnh' : 'Chọn tệp PDF'} – ${label}`}
                                         className={ACTION_BUTTON_CLASS}

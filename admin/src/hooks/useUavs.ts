@@ -47,6 +47,7 @@ export function useUavHealthAnalytics(enabled = true) {
 export function useUavMutations() {
     return {
         create: useOperationMutation(uavsService.createUav, ['uavs', 'dashboard', 'audit']),
+        update: useOperationMutation(uavsService.updateUav, ['uavs', 'audit']),
         maintenance: useOperationMutation(uavsService.maintenanceUav, ['uavs', 'dashboard', 'audit']),
         recover: useOperationMutation(uavsService.completeUavMaintenance, ['uavs', 'dashboard', 'audit']),
         assign: useOperationMutation(({id, stationId}: { id: number; stationId: number }) => uavsService.assignUav(id, stationId), ['uavs', 'audit']),

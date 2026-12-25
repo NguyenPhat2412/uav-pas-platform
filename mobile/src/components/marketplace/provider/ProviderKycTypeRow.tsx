@@ -7,11 +7,13 @@ import {
     documentState,
     documentTypeLabel,
 } from '@/components/marketplace/provider/ProviderKycChecklist';
+import {ExpiryDateField} from '@/components/marketplace/provider/ExpiryDateField';
 import {ProviderKycDocumentRow} from '@/components/marketplace/provider/ProviderKycDocumentRow';
 import {pickKycPdf, pickKycPhoto, type PickedKycFile} from '@/components/marketplace/provider/kycFilePicker';
 import {useI18n} from '@/providers/I18nContext';
 import {useToast} from '@/providers/ToastContext';
 import {extractActionableError} from '@/shared/forms/marketplace-forms';
+import {DOCUMENTS_WITH_EXPIRY, expiryState} from '@/shared/lib/credential-expiry';
 import type {
     ProviderDocument,
     ProviderDocumentInput,
@@ -45,14 +47,22 @@ export function ProviderKycTypeRow({type, documents, actions}: {
     const {t} = useI18n();
     const toast = useToast();
     const [number, setNumber] = useState('');
+    const [expiresOn, setExpiresOn] = useState('');
     const [busy, setBusy] = useState(false);
     const label = documentTypeLabel(type);
     const docs = documents.filter(doc => doc.documentType === type);
     const state = documentState(type, documents);
     const style = KYC_STATE_STYLE[state];
     const rejected = state === 'REJECTED';
+    const needsExpiry = DOCUMENTS_WITH_EXPIRY.has(type);
+    // An approved paper is locked until 30 days before it ends, when its renewal may be sent in.
+    const renewable = docs.some(doc => expiryState(doc.expiresOn) === 'SOON');
 
     const upload = async (pick: () => Promise<PickedKycFile | null>) => {
+        if (needsExpiry && !expiresOn) {
+            toast.show(t('mobile.provider.expiryRequired'), 'error');
+            return;
+        }
         let file: PickedKycFile | null;
         try {
             file = await pick();
@@ -69,9 +79,11 @@ export function ProviderKycTypeRow({type, documents, actions}: {
                 documentType: type,
                 title: label,
                 documentNumber: number.trim() || undefined,
+                expiresOn: expiresOn || undefined,
                 mediaAssetId: mediaId,
             });
             setNumber('');
+            setExpiresOn('');
             toast.show(t('mobile.provider.docUploadedToast', {label}), 'success');
         } catch (err) {
             // The stored file is useless without its document row: drop it instead of leaving an orphan.
@@ -96,7 +108,7 @@ export function ProviderKycTypeRow({type, documents, actions}: {
                     onDeleteDocument={actions.onDeleteDocument}
                 />
             ))}
-            {state !== 'APPROVED' ? (
+            {state !== 'APPROVED' || renewable ? (
                 <>
                     {NUMBERED_TYPES.includes(type) ? (
                         <TextField
@@ -106,6 +118,9 @@ export function ProviderKycTypeRow({type, documents, actions}: {
                             onChangeText={setNumber}
                             maxLength={80}
                         />
+                    ) : null}
+                    {needsExpiry ? (
+                        <ExpiryDateField label={t('mobile.provider.expiryLabel')} value={expiresOn} onChange={setExpiresOn}/>
                     ) : null}
                     <View style={styles.pickRow}>
                         <Button

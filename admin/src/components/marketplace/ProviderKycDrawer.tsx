@@ -38,7 +38,7 @@ export function ProviderKycDrawer({
     onNoteChange: (val: string) => void;
     onFeeChange: (val: string) => void;
     onModerate: (status: ProviderVerificationStatus) => void;
-    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED', reviewerNote?: string) => void;
+    onModerateDoc?: (doc: AdminProviderDocument, status: 'APPROVED' | 'REJECTED', reviewerNote?: string, expiresOn?: string) => void;
     onOpenDoc: (doc: AdminProviderDocument) => void;
     onClose: () => void;
 }) {

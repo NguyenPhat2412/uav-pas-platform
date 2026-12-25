@@ -130,7 +130,7 @@ class MarketplaceAdminServiceImplTest {
                                         19L,
                                         190L,
                                         new ProviderDocumentModerationRequest(
-                                                ProviderDocumentStatus.REJECTED, "   "),
+                                                ProviderDocumentStatus.REJECTED, "   ", null),
                                         "admin"));
         assertEquals("REVIEWER_NOTE_REQUIRED", noteReq.getCode());
 
@@ -140,7 +140,7 @@ class MarketplaceAdminServiceImplTest {
                         19L,
                         190L,
                         new ProviderDocumentModerationRequest(
-                                ProviderDocumentStatus.REJECTED, "Ảnh bị mờ"),
+                                ProviderDocumentStatus.REJECTED, "Ảnh bị mờ", null),
                         "admin");
         assertEquals(ProviderDocumentStatus.REJECTED, rejected.status());
         assertEquals("Ảnh bị mờ", rejected.reviewerNote());
@@ -151,7 +151,7 @@ class MarketplaceAdminServiceImplTest {
                         19L,
                         190L,
                         new ProviderDocumentModerationRequest(
-                                ProviderDocumentStatus.APPROVED, "Hợp lệ"),
+                                ProviderDocumentStatus.APPROVED, "Hợp lệ", null),
                         "admin");
         assertEquals(ProviderDocumentStatus.APPROVED, approved.status());
 
@@ -164,7 +164,7 @@ class MarketplaceAdminServiceImplTest {
                                 19L,
                                 999L,
                                 new ProviderDocumentModerationRequest(
-                                        ProviderDocumentStatus.APPROVED, null),
+                                        ProviderDocumentStatus.APPROVED, null, null),
                                 "admin"));
     }
 
@@ -312,7 +312,7 @@ class MarketplaceAdminServiceImplTest {
                 22L,
                 target.getId(),
                 new ProviderDocumentModerationRequest(
-                        ProviderDocumentStatus.REJECTED, "CCCD bị mờ, vui lòng nộp lại"),
+                        ProviderDocumentStatus.REJECTED, "CCCD bị mờ, vui lòng nộp lại", null),
                 "admin");
 
         assertEquals(ProviderVerificationStatus.REJECTED, p.getVerificationStatus());
@@ -336,7 +336,7 @@ class MarketplaceAdminServiceImplTest {
         service.moderateProviderDocument(
                 14L,
                 140L,
-                new ProviderDocumentModerationRequest(ProviderDocumentStatus.APPROVED, null),
+                new ProviderDocumentModerationRequest(ProviderDocumentStatus.APPROVED, null, null),
                 "admin");
         verify(events)
                 .notifyUser(
@@ -351,7 +351,7 @@ class MarketplaceAdminServiceImplTest {
                 14L,
                 140L,
                 new ProviderDocumentModerationRequest(
-                        ProviderDocumentStatus.REJECTED, "Ảnh bị mờ, thiếu số hiệu"),
+                        ProviderDocumentStatus.REJECTED, "Ảnh bị mờ, thiếu số hiệu", null),
                 "admin");
         verify(events)
                 .notifyUser(
@@ -450,7 +450,7 @@ class MarketplaceAdminServiceImplTest {
                         17L,
                         170L,
                         new ProviderDocumentModerationRequest(
-                                ProviderDocumentStatus.APPROVED, null),
+                                ProviderDocumentStatus.APPROVED, null, null),
                         "provider_17");
         assertEquals(ProviderDocumentStatus.APPROVED, selfDoc.status());
         verify(providers, never()).save(any());
@@ -688,7 +688,7 @@ class MarketplaceAdminServiceImplTest {
                                         21L,
                                         210L,
                                         new ProviderDocumentModerationRequest(
-                                                ProviderDocumentStatus.REJECTED, "   "),
+                                                ProviderDocumentStatus.REJECTED, "   ", null),
                                         "admin"));
         assertEquals("REVIEWER_NOTE_REQUIRED", noteErr.getCode());
 
@@ -698,7 +698,7 @@ class MarketplaceAdminServiceImplTest {
                         21L,
                         210L,
                         new ProviderDocumentModerationRequest(
-                                ProviderDocumentStatus.REJECTED, "Bản scan mờ số hiệu"),
+                                ProviderDocumentStatus.REJECTED, "Bản scan mờ số hiệu", null),
                         "admin");
         assertEquals(ProviderDocumentStatus.REJECTED, rejected.status());
         assertEquals("Bản scan mờ số hiệu", rejected.reviewerNote());
@@ -709,7 +709,7 @@ class MarketplaceAdminServiceImplTest {
                         21L,
                         210L,
                         new ProviderDocumentModerationRequest(
-                                ProviderDocumentStatus.APPROVED, "Hợp lệ"),
+                                ProviderDocumentStatus.APPROVED, "Hợp lệ", null),
                         "admin");
         assertEquals(ProviderDocumentStatus.APPROVED, approved.status());
         assertEquals("Hợp lệ", approved.reviewerNote());
@@ -726,7 +726,7 @@ class MarketplaceAdminServiceImplTest {
                                         21L,
                                         999L,
                                         new ProviderDocumentModerationRequest(
-                                                ProviderDocumentStatus.APPROVED, "OK"),
+                                                ProviderDocumentStatus.APPROVED, "OK", null),
                                         "admin"));
         assertEquals("DOCUMENT_NOT_FOUND", docNotFound.getCode());
 
@@ -740,7 +740,7 @@ class MarketplaceAdminServiceImplTest {
                                         888L,
                                         210L,
                                         new ProviderDocumentModerationRequest(
-                                                ProviderDocumentStatus.APPROVED, "OK"),
+                                                ProviderDocumentStatus.APPROVED, "OK", null),
                                         "admin"));
         assertEquals("PROVIDER_NOT_FOUND", provNotFound.getCode());
     }
@@ -955,6 +955,7 @@ class MarketplaceAdminServiceImplTest {
         d.setProvider(p);
         d.setDocumentType(ProviderDocumentType.PILOT_CERTIFICATE);
         d.setTitle("Chứng chỉ bay UAV");
+        d.setExpiresOn(java.time.LocalDate.now().plusYears(1));
         d.setFileUrl("https://example.com/doc-" + id + ".pdf");
         d.setStatus(status);
         return d;

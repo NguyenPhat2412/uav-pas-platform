@@ -109,7 +109,8 @@
           "MISSING": "未提出",
           "PENDING": "審査待ち",
           "APPROVED": "承認済み",
-          "REJECTED": "却下"
+          "REJECTED": "却下",
+          "EXPIRED": "期限切れ"
         },
         "status": {
           "PENDING": "審査待ち",
@@ -137,7 +138,11 @@
           "INSURANCE_POLICY": "賠償責任保険証券",
           "PLATFORM_FEE_AGREEMENT": "手数料・精算規約同意書",
           "TAX_SETTLEMENT_DOSSIER": "税務・口座登録書類"
-        }
+        },
+        "renew": "更新：",
+        "expiryAria": "{label} の有効期限",
+        "expiryRequired": "アップロード前に有効期限を入力してください",
+        "expiryOptional": "有効期限（ある場合）"
       },
       "actions": {
         "saveDraft": "下書き保存",
@@ -200,8 +205,13 @@
           "modelSerial": "UAVモデル / シリアル",
           "manufacturer": "メーカー",
           "status": "状態",
-          "actions": "操作"
-        }
+          "actions": "操作",
+          "registration": "登録番号 / 重量"
+        },
+        "registrationNumber": "登録番号",
+        "registrationPlaceholder": "登録証明書の記載どおり",
+        "maxTakeoffWeight": "最大離陸重量 (kg)",
+        "missingRegistration": "登録番号または重量が未入力"
       },
       "pilots": {
         "title": "操縦エンジニア",
@@ -227,7 +237,20 @@
           "assignedUav": "担当UAV",
           "status": "状態",
           "actions": "操作"
-        }
+        },
+        "emailHint": "ご自身が操縦する場合は、このアカウントのメールを入力してください。",
+        "licenseClass": "ライセンス区分",
+        "licenseClassPlaceholder": "区分を選択",
+        "licenseClassA": "A: 2 kg未満、目視内",
+        "licenseClassB": "B: 2 kg以上、目視外または自動飛行",
+        "licenseClassShort": "区分 {code}",
+        "licenseExpiresOn": "ライセンス有効期限",
+        "missingLicense": "区分または有効期限が未入力"
+      },
+      "expiry": {
+        "EXPIRED": "{date} に失効",
+        "SOON": "まもなく失効 {date}",
+        "OK": "有効期限 {date}"
       }
     },
     "listings": {

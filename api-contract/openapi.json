@@ -6562,6 +6562,15 @@
             "type": "string",
             "maxLength": 120,
             "minLength": 0
+          },
+          "registrationNumber": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "VN-UAV-0001"
+          },
+          "maxTakeoffWeightKg": {
+            "type": "number",
+            "example": 9.2
           }
         },
         "required": [
@@ -6585,6 +6594,15 @@
           },
           "manufacturer": {
             "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "VN-UAV-0001"
+          },
+          "maxTakeoffWeightKg": {
+            "type": "number",
+            "example": 9.2
           },
           "status": {
             "type": "string",
@@ -11356,7 +11374,9 @@
         "required": [
           "model",
           "serialNumber",
-          "manufacturer"
+          "manufacturer",
+          "registrationNumber",
+          "maxTakeoffWeightKg"
         ],
         "properties": {
           "model": {
@@ -11370,6 +11390,15 @@
           "manufacturer": {
             "type": "string",
             "example": "DJI"
+          },
+          "registrationNumber": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "VN-UAV-0001"
+          },
+          "maxTakeoffWeightKg": {
+            "type": "number",
+            "example": 9.2
           }
         }
       },
@@ -11388,6 +11417,15 @@
             "type": "string",
             "example": "DJI"
           },
+          "registrationNumber": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "VN-UAV-0001"
+          },
+          "maxTakeoffWeightKg": {
+            "type": "number",
+            "example": 9.2
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -11401,7 +11439,10 @@
       "ProviderPilotUpsertRequest": {
         "type": "object",
         "required": [
-          "fullName"
+          "fullName",
+          "licenseNumber",
+          "licenseClass",
+          "licenseExpiresOn"
         ],
         "properties": {
           "pilotUserId": {
@@ -11424,6 +11465,19 @@
           "licenseNumber": {
             "type": "string",
             "example": "CC-UAV-2026-19"
+          },
+          "licenseClass": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ],
+            "example": "B"
+          },
+          "licenseExpiresOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2036-01-31"
           },
           "specialization": {
             "type": "string",
@@ -11454,6 +11508,23 @@
           "phone": {
             "type": "string",
             "example": "0909888777"
+          },
+          "licenseNumber": {
+            "type": "string",
+            "example": "CC-UAV-2026-19"
+          },
+          "licenseClass": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ],
+            "example": "B"
+          },
+          "licenseExpiresOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2036-01-31"
           },
           "specialization": {
             "type": "string",

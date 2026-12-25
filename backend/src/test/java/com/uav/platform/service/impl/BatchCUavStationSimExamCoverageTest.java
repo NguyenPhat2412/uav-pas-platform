@@ -91,7 +91,10 @@ class BatchCUavStationSimExamCoverageTest {
     @Test
     void uavOperations_updateAndMarkMaintenance() {
         Uav uav = new Uav("OldModel", "SN-01", "OldMfg");
-        UavOperations.update(uav, "Matrice 350 RTK", "DJI");
+        UavOperations.update(
+                uav,
+                new com.uav.platform.dto.request.UavRequest(
+                        "Matrice 350 RTK", "SN", "DJI", null, null));
         assertThat(uav.getModel()).isEqualTo("Matrice 350 RTK");
         assertThat(uav.getManufacturer()).isEqualTo("DJI");
 

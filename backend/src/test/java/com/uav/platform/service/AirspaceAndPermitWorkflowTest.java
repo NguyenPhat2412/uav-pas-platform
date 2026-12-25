@@ -450,7 +450,8 @@ class AirspaceAndPermitWorkflowTest {
                         null,
                         clearPlan),
                 customerAuth);
-        assertEquals(FlightPermitStatus.NOT_REQUIRED, mission.getPermitStatus());
+        // A clear area still needs a permit: every commercial flight does.
+        assertEquals(FlightPermitStatus.PENDING, mission.getPermitStatus());
 
         lifecycle.updateDraft(
                 101L,
@@ -825,5 +826,29 @@ class AirspaceAndPermitWorkflowTest {
                                         readyMission, true, now));
         assertEquals(HttpStatus.CONFLICT, dynamicRestrictedEx.getStatus());
         assertEquals("MISSION_PERMIT_REQUIRED", dynamicRestrictedEx.getCode());
+    }
+
+    @Test
+    void everyFlightNeedsAPermitExceptARescueExemptedByStaff() {
+        Mission mission = new Mission();
+        SystemException missing =
+                assertThrows(
+                        SystemException.class,
+                        () ->
+                                MissionPermitOperations.enforcePreflightPermit(
+                                        mission, false, LocalDateTime.now()));
+        assertEquals("MISSION_PERMIT_REQUIRED", missing.getCode());
+
+        MissionPermitOperations.exemptRescue(mission);
+        assertEquals(FlightPermitStatus.NOT_REQUIRED, mission.getPermitStatus());
+        MissionPermitOperations.enforcePreflightPermit(mission, false, LocalDateTime.now());
+
+        // Submitting the exempt mission inside a restricted zone brings the rule back.
+        MissionPermitOperations.updatePermitRequirement(mission, true);
+        assertEquals(FlightPermitStatus.PENDING, mission.getPermitStatus());
+
+        mission.setPermitStatus(FlightPermitStatus.REJECTED);
+        MissionPermitOperations.exemptRescue(mission);
+        assertEquals(FlightPermitStatus.REJECTED, mission.getPermitStatus());
     }
 }

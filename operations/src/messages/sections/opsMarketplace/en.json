@@ -109,7 +109,8 @@
           "MISSING": "Not submitted",
           "PENDING": "Pending review",
           "APPROVED": "Approved",
-          "REJECTED": "Rejected"
+          "REJECTED": "Rejected",
+          "EXPIRED": "Expired"
         },
         "status": {
           "PENDING": "Pending review",
@@ -137,7 +138,11 @@
           "INSURANCE_POLICY": "Liability Insurance",
           "PLATFORM_FEE_AGREEMENT": "Settlement Fee Schedule",
           "TAX_SETTLEMENT_DOSSIER": "Tax & Bank Dossier"
-        }
+        },
+        "renew": "Renew:",
+        "expiryAria": "Expiry date of {label}",
+        "expiryRequired": "Enter the expiry date before uploading",
+        "expiryOptional": "Expiry date (if any)"
       },
       "actions": {
         "saveDraft": "Save draft",
@@ -200,8 +205,13 @@
           "modelSerial": "UAV Model / Serial",
           "manufacturer": "Manufacturer",
           "status": "Status",
-          "actions": "Actions"
-        }
+          "actions": "Actions",
+          "registration": "Registration / Weight"
+        },
+        "registrationNumber": "Registration number",
+        "registrationPlaceholder": "As on the registration certificate",
+        "maxTakeoffWeight": "Max takeoff weight (kg)",
+        "missingRegistration": "Registration or weight missing"
       },
       "pilots": {
         "title": "Control Engineers",
@@ -227,7 +237,20 @@
           "assignedUav": "Assigned UAV",
           "status": "Status",
           "actions": "Actions"
-        }
+        },
+        "emailHint": "If you fly yourself, enter the email of this account.",
+        "licenseClass": "Licence class",
+        "licenseClassPlaceholder": "Choose a class",
+        "licenseClassA": "Class A: UAVs under 2 kg, within sight",
+        "licenseClassB": "Class B: UAVs of 2 kg and up, beyond sight or pre-programmed",
+        "licenseClassShort": "Class {code}",
+        "licenseExpiresOn": "Licence expiry date",
+        "missingLicense": "Class or expiry date missing"
+      },
+      "expiry": {
+        "EXPIRED": "Expired {date}",
+        "SOON": "Expires soon: {date}",
+        "OK": "Valid until {date}"
       }
     },
     "listings": {

@@ -45,7 +45,7 @@ export const adminMarketplaceApi = {
     moderateProviderDocument: (
         providerId: number,
         docId: number,
-        payload: { status: 'PENDING' | 'APPROVED' | 'REJECTED'; reviewerNote?: string },
+        payload: { status: 'PENDING' | 'APPROVED' | 'REJECTED'; reviewerNote?: string; expiresOn?: string },
     ) =>
         apiClient.patch(API_ROUTES.adminMarketplace.moderateProviderDocument(providerId, docId), payload),
     providerDocumentFile: (providerId: number, docId: number, signal?: AbortSignal) =>

@@ -53,6 +53,7 @@ class MissionWeatherPreflightTest {
         provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(weather);
         mission = new Mission();
+        mission.setPermitStatus(com.uav.platform.enums.FlightPermitStatus.VERIFIED);
         mission.setStatus(MissionStatus.READY);
         mission.setStartTime(LocalDateTime.now());
         mission.setOperatorAccepted(true);

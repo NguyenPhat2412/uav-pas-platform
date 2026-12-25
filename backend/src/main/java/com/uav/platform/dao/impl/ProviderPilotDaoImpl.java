@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,6 +47,14 @@ public class ProviderPilotDaoImpl extends HibernateGenericDao<Long, ProviderPilo
     public List<ProviderPilot> findByPilotUserIdAndDeletedFalse(Long pilotUserId) {
         return hql("select e from ProviderPilot e where e.pilotUser.id = :pilotUserId and e.deleted = false")
                 .setParameter("pilotUserId", pilotUserId)
+                .getResultList();
+    }
+
+    @Override
+    public List<ProviderPilot> findWithLicenseExpiringBetween(LocalDate from, LocalDate until) {
+        return hql("select e from ProviderPilot e join fetch e.provider p join fetch p.user where e.deleted = false and e.licenseExpiresOn between :from and :until order by e.licenseExpiresOn")
+                .setParameter("from", from)
+                .setParameter("until", until)
                 .getResultList();
     }
 }

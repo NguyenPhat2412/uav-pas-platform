@@ -796,6 +796,7 @@ class NewCapabilitiesWorkflowTest {
         Mission mission = new Mission();
         ReflectionTestUtils.setField(mission, "id", 700L);
         mission.setCode("MSN-2026-0700");
+        mission.setPermitStatus(com.uav.platform.enums.FlightPermitStatus.VERIFIED);
         mission.setStatus(MissionStatus.READY);
         mission.setOperator(operator);
         mission.setOperatorAccepted(true);

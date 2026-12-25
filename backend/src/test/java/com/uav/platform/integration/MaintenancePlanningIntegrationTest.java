@@ -92,7 +92,12 @@ class MaintenancePlanningIntegrationTest {
                         .getId();
         uavId =
                 uavs.create(
-                                new UavRequest("Repair test", "PLAN-" + s, "Synthetic"),
+                                new UavRequest(
+                                        "Repair test",
+                                        "PLAN-" + s,
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
                                 admin.getUsername())
                         .id();
         uavs.assign(uavId, stationId, admin.getUsername());
@@ -374,7 +379,12 @@ class MaintenancePlanningIntegrationTest {
         var s = schedule(today);
         Long other =
                 uavs.create(
-                                new UavRequest("Other", "OTHER-" + UUID.randomUUID(), "Synthetic"),
+                                new UavRequest(
+                                        "Other",
+                                        "OTHER-" + UUID.randomUUID(),
+                                        "Synthetic",
+                                        "VN-REG-TEST",
+                                        new java.math.BigDecimal("1.5")),
                                 actor())
                         .id();
         assertCode(

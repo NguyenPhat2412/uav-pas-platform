@@ -225,7 +225,7 @@
             "save409": "The request changed. Reload the latest version, then save.",
             "saveUnknown": "Save not confirmed. Check your list before retrying.",
             "AIRSPACE_PROHIBITED_ZONE": "The planned flight area intersects a prohibited no-fly zone. Adjust the boundary or altitude outside the prohibited zone.",
-            "MISSION_PERMIT_REQUIRED": "The flight area intersects restricted airspace. A verified flight permit is required before execution.",
+            "MISSION_PERMIT_REQUIRED": "A verified flight permit is required before the flight can be marked ready or take off.",
             "MISSION_PERMIT_EXPIRED": "The flight permit does not cover the scheduled mission timeframe.",
             "MISSION_PERMIT_ALTITUDE_EXCEEDED": "Planned flight altitude exceeds the authorized permit ceiling or airspace limit."
         }

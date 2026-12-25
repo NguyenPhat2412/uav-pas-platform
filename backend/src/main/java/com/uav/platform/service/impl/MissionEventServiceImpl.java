@@ -59,8 +59,8 @@ public class MissionEventServiceImpl implements MissionEventService {
         if (operator != null && (customer == null || !operator.getId().equals(customer.getId()))) {
             notifyUser(operator, actorName, mission, type, description);
         }
-        if (type == MissionEventType.SUBMITTED) {
-            // Dispatch staff must learn about a new request without polling the list.
+        if (type == MissionEventType.SUBMITTED || type == MissionEventType.PERMIT_SUBMITTED) {
+            // Staff must learn about a new request, or a permit to verify, without polling.
             for (AppUser staff : access.dispatchers()) {
                 if (customer != null && staff.getId().equals(customer.getId())) continue;
                 if (operator != null && staff.getId().equals(operator.getId())) continue;
