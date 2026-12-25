@@ -4,7 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import {MapPin, X} from 'lucide-react';
 import type {Map as LeafletMap, Marker, TileLayer} from 'leaflet';
 import {Button} from '@/components/ui';
-import {DEFAULT_PLATFORM_MAP_CONFIG, MAP_BASEMAPS} from '@/lib/map-config';
+import {destroyMap, DEFAULT_PLATFORM_MAP_CONFIG, MAP_BASEMAPS} from '@/lib/map-config';
 import {useI18n} from '@/providers/I18nContext';
 
 const DEFAULT_CENTER: [number, number] = [21.0285, 105.8048];
@@ -66,7 +66,7 @@ export function StationLocationPicker({id, latitude, longitude, onChange}: Stati
             resize?.disconnect();
             markerRef.current?.remove();
             markerRef.current = null;
-            mapRef.current?.remove();
+            destroyMap(mapRef.current);
             mapRef.current = null;
         };
         // Map initializes once; marker/tiles sync in the effects below.

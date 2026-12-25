@@ -133,6 +133,7 @@ vi.mock('@/lib/map-config', () => ({
         satellite: {url: 'https://sat/{z}/{x}/{y}.png', maxZoom: 18, attribution: 'SAT'},
     },
     syncScaleControl: vi.fn(),
+    destroyMap: (map: {remove: () => void} | null) => map?.remove(),
     useMapConfig: () => mockMapConfig,
 }));
 

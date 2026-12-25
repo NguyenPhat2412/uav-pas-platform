@@ -4,7 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {Control, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
 import {MapLayerToolbar} from '@/components/shared/MapLayerToolbar';
 import type {FleetStation, FleetUav} from '@/types/fleet-map.types';
-import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {escapeHtml} from '@/utils/map-overlays';
 
 export const uavStatusColor: Record<string, string> = {
@@ -60,7 +60,7 @@ export function FleetMap({uavs, stations, selectedId, onSelect, labels}: {
             resizeObserver?.disconnect();
             scaleControl.current = null;
             tiles.current = null;
-            map.current?.remove();
+            destroyMap(map.current);
             map.current = null;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps

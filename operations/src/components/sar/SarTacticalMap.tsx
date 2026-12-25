@@ -12,7 +12,7 @@ import {calculateHaversineDistance, isPointInsideGeofence} from '@/utils/sar-alg
 import type {SarFlightPlan, SarTacticalMapProps} from '@/types/sar.types';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
-import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
 import {escapeHtml} from '@/utils/map-overlays';
 
@@ -79,7 +79,7 @@ export function SarTacticalMap({mission, detections, telemetry, selectedId, onSe
             disposed = true;
             resizeObserver?.disconnect();
             scaleControl.current = null;
-            map.current?.remove();
+            destroyMap(map.current);
             map.current = null;
             tiles.current = null;
         };

@@ -163,12 +163,14 @@ jobs:
           cache: npm
           cache-dependency-path: |
             customer/package-lock.json
+            operations/package-lock.json
+            admin/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
           cache: maven
-      - run: npm ci --prefix customer
+      - run: for portal in customer operations admin; do npm ci --prefix "$portal"; done
       - run: npx --no-install playwright install --with-deps chromium
         working-directory: customer
       - name: Build and run isolated browser suite

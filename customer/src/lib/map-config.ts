@@ -165,3 +165,13 @@ export function syncScaleControl(
         scaleRef.current = null;
     }
 }
+
+/**
+ * Removes a map. Leaflet 1.9 leaves the timer of a running zoom animation behind, and it then reads the removed map
+ * and throws; clearing the flag makes that late call a no-op.
+ */
+export function destroyMap(map: LeafletMap | null): void {
+    if (!map) return;
+    (map as LeafletMap & {_animatingZoom?: boolean})._animatingZoom = false;
+    map.remove();
+}

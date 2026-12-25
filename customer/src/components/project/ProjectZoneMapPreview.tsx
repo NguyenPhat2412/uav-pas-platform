@@ -6,7 +6,7 @@ import type {LayerGroup, Map as LeafletMap} from 'leaflet';
 import {Radar} from 'lucide-react';
 import {renderFlightPlanOverlay} from '@/components/mission/customer/location-picker-helpers';
 import {geoJsonToFlightPlan} from '@/forms/project-form';
-import {MAP_BASEMAPS, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, useMapConfig} from '@/lib/map-config';
 import {useI18n} from '@/providers/I18nContext';
 import {flightGeometry} from '@/utils/flight-geometry';
 
@@ -55,7 +55,7 @@ export function ProjectZoneMapPreview({areaGeoJson}: {areaGeoJson?: string | nul
         });
         return () => {
             disposed = true;
-            mapRef.current?.remove();
+            destroyMap(mapRef.current);
             mapRef.current = null;
             overlayRef.current = null;
         };

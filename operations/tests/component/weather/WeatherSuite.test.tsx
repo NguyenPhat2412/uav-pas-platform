@@ -69,6 +69,7 @@ vi.mock('@/providers/I18nContext', () => ({
 }));
 
 vi.mock('@/lib/map-config', () => ({
+    destroyMap: (map: {remove: () => void} | null) => map?.remove(),
     MAP_BASEMAPS: {streets: {url: 'https://tile/{z}/{x}/{y}.png', maxZoom: 18, attribution: 'OSM'}},
     useMapConfig: () => ({
         config: {defaultCenter: [21.0285, 105.8048]},

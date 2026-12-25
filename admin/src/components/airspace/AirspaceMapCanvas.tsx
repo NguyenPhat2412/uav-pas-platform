@@ -17,7 +17,7 @@ import {
     syncBasemapTileLayer,
 } from '@/components/airspace/airspace-map-layers';
 import {formatPolygonVerticesText, type AirspaceZoneDraft} from '@/forms/airspace-zone-form';
-import {syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {destroyMap, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {useI18n} from '@/providers/I18nContext';
 import type {AirspaceZone} from '@/types/airspace.types';
 
@@ -69,7 +69,7 @@ export function AirspaceOverviewMap({
             scaleRef.current = null;
             groupRef.current = null;
             tileRef.current = null;
-            mapRef.current?.remove();
+            destroyMap(mapRef.current);
             mapRef.current = null;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -191,7 +191,7 @@ export function AirspaceDraftMap({
             bgGroupRef.current = null;
             fgGroupRef.current = null;
             tileRef.current = null;
-            mapRef.current?.remove();
+            destroyMap(mapRef.current);
             mapRef.current = null;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps

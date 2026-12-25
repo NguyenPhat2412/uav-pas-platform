@@ -9,7 +9,7 @@ import {
     roundCoord,
 } from '@/components/mission/customer/location-picker-helpers';
 import {useAirspaceZones} from '@/hooks/useAirspace';
-import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {findProvinceCoords} from '@/lib/vietnam-provinces';
 import {useI18n} from '@/providers/I18nContext';
 import {defaultFlightPlan, type FlightPlanInput} from '@/types/flight-plan.types';
@@ -121,7 +121,7 @@ export function LocationPicker({
             scaleControl.current = null;
             airspaceLayer.current = null;
             overlay.current = null;
-            map.current?.remove();
+            destroyMap(map.current);
             map.current = null;
             tiles.current = null;
         };

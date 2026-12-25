@@ -4,7 +4,7 @@ import argparse, concurrent.futures, hashlib, json, os, pathlib, re, secrets, sh
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 PARSER = argparse.ArgumentParser()
-PARSER.add_argument('--frontend', type=pathlib.Path, default=ROOT/'customer')
+PARSER.add_argument('--frontend', type=pathlib.Path, default=ROOT/'customer', help='Customer portal; operations and admin are taken from the same parent directory')
 PARSER.add_argument('--work-dir', type=pathlib.Path, default=ROOT/'docs/work/e2e-private')
 PARSER.add_argument('--result-dir', type=pathlib.Path, default=ROOT/'docs/work/e2e-safe')
 PARSER.add_argument('--project', default='uav-e2e-'+secrets.token_hex(6))
@@ -19,7 +19,7 @@ assert not W.exists(), 'Use a fresh private work directory'
 assert W != O and W not in O.parents, 'Safe results must be outside private work'
 W.mkdir(parents=True); O.mkdir(parents=True,exist_ok=True)
 (W/'owner.json').write_text(json.dumps({'project':ARGS.project}))
-PORTS={k:int(os.getenv('UAV_E2E_'+k.upper()+'_PORT',v)) for k,v in dict(db=55446,storage=9044,storage_console=9045,backend=18584,web=3410).items()}
+PORTS={k:int(os.getenv('UAV_E2E_'+k.upper()+'_PORT',v)) for k,v in dict(db=55446,storage=9044,storage_console=9045,backend=18584,web=3410,customer=3411,operations=3412,admin=3413).items()}
 assert len(set(PORTS.values()))==len(PORTS), 'Ports must be distinct'
 for port in PORTS.values():
     with socket.socket() as sock:
@@ -32,7 +32,8 @@ for key in list(ENV):
 for key,value in {'UAV_TEST_DB_PASSWORD':secrets.token_hex(24),'UAV_TEST_STORAGE_PASSWORD':secrets.token_hex(24),'APP_JWT_SECRET':secrets.token_hex(64),'APP_CRYPTO_AES_SECRET':secrets.token_hex(64),'APP_STORAGE_SIGNING_SECRET':secrets.token_hex(64)}.items():
     if os.getenv('GITHUB_ACTIONS')=='true': print('::add-mask::'+value,flush=True)
     ENV[key]=value
-ENV.update(COMPOSE_PROJECT_NAME=ARGS.project,UAV_VOLUME_GENERATION='source',UAV_TEST_STORAGE_USER='uav_e2e',
+# One time zone for the server and the browser, as in production.
+ENV.update(TZ='Asia/Ho_Chi_Minh',COMPOSE_PROJECT_NAME=ARGS.project,UAV_VOLUME_GENERATION='source',UAV_TEST_STORAGE_USER='uav_e2e',
  SPRING_PROFILES_ACTIVE='stabilization',SERVER_PORT=str(PORTS['backend']),SERVER_ADDRESS='127.0.0.1',
  SPRING_DATASOURCE_URL=f"jdbc:postgresql://127.0.0.1:{PORTS['db']}/uav_e2e",SPRING_DATASOURCE_USERNAME='uav_test',SPRING_DATASOURCE_PASSWORD=ENV['UAV_TEST_DB_PASSWORD'],
  APP_STORAGE_ENDPOINT=f"http://127.0.0.1:{PORTS['storage']}",APP_STORAGE_PUBLIC_ENDPOINT=f"http://127.0.0.1:{PORTS['storage']}",APP_STORAGE_ACCESS_KEY='uav_e2e',APP_STORAGE_SECRET_KEY=ENV['UAV_TEST_STORAGE_PASSWORD'],APP_STORAGE_BUCKET='uav-e2e',APP_STORAGE_ENSURE_BUCKET='true',
@@ -40,20 +41,22 @@ ENV.update(COMPOSE_PROJECT_NAME=ARGS.project,UAV_VOLUME_GENERATION='source',UAV_
  APP_WEBHOOK_ENABLED='false',APP_WEBHOOK_APPROVED_URLS='',APP_BILLING_PROVIDER_ENABLED='false',APP_COOKIE_SECURE='false',APP_COOKIE_DOMAIN='',APP_COOKIE_SAME_SITE='Lax',
  APP_AUTH_RATE_LIMIT_ENABLED='false',
  APP_BILLING_INVOICE_WORKER_ENABLED='false',APP_FINANCIAL_OUTBOX_WORKER_ENABLED='false',APP_FINANCIAL_OUTBOX_RETRY_DELAY_MS='1000',
- NEXT_TELEMETRY_DISABLED='1',NEXT_PUBLIC_API_URL=f"http://localhost:{PORTS['backend']}",UAV_E2E_PRIVATE_DIR=str(W),UAV_E2E_RESULT_DIR=str(O))
+ NEXT_TELEMETRY_DISABLED='1',NEXT_PUBLIC_API_URL=f"http://localhost:{PORTS['backend']}",
+ **{f'NEXT_PUBLIC_{name}_URL':f"http://localhost:{PORTS['web']}" for name in ['APP','CUSTOMER','OPERATIONS','ADMIN']},UAV_E2E_PRIVATE_DIR=str(W),UAV_E2E_RESULT_DIR=str(O))
 for key in ['db','storage','storage_console']: ENV['UAV_E2E_'+key.upper()+'_PORT']=str(PORTS[key])
 BASE=f"http://localhost:{PORTS['backend']}"; PROCESSES={}; RESULTS=[]; COMMANDS=[]; GENERATIONS=[]; CURRENT='initialization'; COUNTER=0
+PORTALS={'customer':F,'operations':F.parent/'operations','admin':F.parent/'admin'}
 COMPOSE=['docker','compose','-p',ARGS.project,'-f',str(ROOT/'backend/infra/ci/compose.e2e.yml')]
 
-def frontend_build_identity():
+def frontend_build_identity(portal):
     digest=hashlib.sha256()
-    for directory, dirs, files in os.walk(F):
+    for directory, dirs, files in os.walk(portal):
         dirs[:]=sorted(d for d in dirs if d not in ['node_modules','.next','.git','out','dist','tests'])
         for filename in sorted(files):
             source=pathlib.Path(directory)/filename
             if filename.endswith('.tsbuildinfo') or filename=='next-env.d.ts': continue
-            digest.update(str(source.relative_to(F)).encode());digest.update(source.read_bytes())
-    return {'sourceSha256':digest.hexdigest(),'apiOrigin':ENV['NEXT_PUBLIC_API_URL']}
+            digest.update(str(source.relative_to(portal)).encode());digest.update(source.read_bytes())
+    return {'sourceSha256':digest.hexdigest(),'apiOrigin':ENV['NEXT_PUBLIC_API_URL'],'webOrigin':ENV['NEXT_PUBLIC_APP_URL']}
 
 
 def command(args,cwd=ROOT,timeout=180, input=None):
@@ -270,17 +273,19 @@ try:
     FIXTURE.update(stationId=station['id'],uavId=uav['id'],equipmentId=equipment['id'])
     (W/'fixture.json').write_text(json.dumps(FIXTURE));passed(CURRENT,users=5)
     stage('production frontend builds')
-    identity=frontend_build_identity();manifest=F/'node_modules/.cache/uav-e2e-build.json'
-    if ARGS.reuse_build:
-        assert manifest.exists() and json.loads(manifest.read_text())==identity,'STALE_BUILD_OR_API_ORIGIN'
-    else:
-        command(['npm','run','build'],cwd=F,timeout=900)
-        manifest.parent.mkdir(parents=True,exist_ok=True);manifest.write_text(json.dumps(frontend_build_identity()))
-    # One production application serves public, customer, operations and admin paths.
-    ENV['PORT']=str(PORTS['web']); ENV['UAV_FRONTEND_HOST']='127.0.0.1'
-    assert (F/'.next/BUILD_ID').exists(),'PRODUCTION_BUILD_REQUIRED'
-    process=start('frontend',['node',F/'scripts/start.mjs'],F)
-    wait_url(f'http://127.0.0.1:{PORTS["web"]}',process)
+    for name,portal in PORTALS.items():
+        manifest=portal/'node_modules/.cache/uav-e2e-build.json'
+        if ARGS.reuse_build:
+            assert manifest.exists() and json.loads(manifest.read_text())==frontend_build_identity(portal),'STALE_BUILD_OR_API_ORIGIN'
+        else:
+            command(['npm','run','build'],cwd=portal,timeout=900)
+            manifest.parent.mkdir(parents=True,exist_ok=True);manifest.write_text(json.dumps(frontend_build_identity(portal)))
+        assert (portal/'.next/BUILD_ID').exists(),'PRODUCTION_BUILD_REQUIRED'
+        process=start(name,['node',portal/'scripts/start.mjs'],portal,{'PORT':str(PORTS[name]),'UAV_FRONTEND_HOST':'127.0.0.1'})
+        wait_url(f"http://127.0.0.1:{PORTS[name]}/uav-pas-logo.svg",process)
+    # The portals share one origin in production, so the suite reaches them through the same path rules.
+    process=start('proxy',['node',ROOT/'backend/infra/ci/portal-proxy.mjs'],ROOT,{'UAV_PROXY_PORT':str(PORTS['web']),**{f'UAV_{name.upper()}_PORT':str(PORTS[name]) for name in PORTALS}})
+    wait_url(f"http://127.0.0.1:{PORTS['web']}",process)
     passed(CURRENT,reused=ARGS.reuse_build)
     stage('portable real browser mission suite');command(['npm','run','test:e2e'],cwd=F,timeout=420);passed(CURRENT)
     if ARGS.recovery: recovery()

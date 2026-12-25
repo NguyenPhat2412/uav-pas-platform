@@ -3,7 +3,7 @@
 import 'leaflet/dist/leaflet.css';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import type {LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
-import {MAP_BASEMAPS, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, useMapConfig} from '@/lib/map-config';
 import type {OrderTrackingPosition} from '@/types/project.types';
 
 function toLatLngList(raw?: readonly (readonly [number, number])[] | null): [number, number][] {
@@ -83,7 +83,7 @@ export function OrderTrackingPathMap({
             observer?.disconnect();
             tilesRef.current = null;
             layerRef.current = null;
-            mapRef.current?.remove();
+            destroyMap(mapRef.current);
             mapRef.current = null;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps

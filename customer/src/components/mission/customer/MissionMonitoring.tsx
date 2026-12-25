@@ -13,7 +13,7 @@ import type {UavTelemetry} from '@/types/telemetry.types';
 import type {Mission} from '@/types/mission.types';
 import type {OrderTrackingSnapshot} from '@/types/project.types';
 import {formatTelemetryNumber} from '@/lib/format';
-import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import {cn} from '@/lib/utils';
 import {useAirspaceZones} from '@/hooks/useAirspace';
 import {escapeHtml, renderAirspaceZonesLayer} from '@/utils/map-overlays';
@@ -150,7 +150,7 @@ function FlightMap({mission, fix, sim, center}: { mission: Mission; fix: UavTele
             planLayer.current = null;
             uavLayer.current = null;
             tiles.current = null;
-            map.current?.remove();
+            destroyMap(map.current);
             map.current = null;
         };
         // One map per mission view; layers below follow the data.

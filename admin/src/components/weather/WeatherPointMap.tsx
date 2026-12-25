@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import type {CircleMarker, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
-import {MAP_BASEMAPS, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, useMapConfig} from '@/lib/map-config';
 
 /** A place drawn on the map as a React node (e.g. a weather icon with its temperature). */
 export interface WeatherMapPlace {
@@ -61,7 +61,7 @@ export function WeatherPointMap({point, places, onPick, className}: {
         return () => {
             cancelled = true;
             resize?.disconnect();
-            map.current?.remove();
+            destroyMap(map.current);
             map.current = null;
         };
         // The map is created once; later point changes move the pin below.

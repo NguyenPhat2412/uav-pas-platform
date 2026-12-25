@@ -3,7 +3,8 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {act, renderHook, waitFor} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {useMapConfig} from '@/lib/map-config';
+import L from 'leaflet';
+import {destroyMap, useMapConfig} from '@/lib/map-config';
 
 describe('useMapConfig', () => {
     beforeEach(() => {
@@ -33,5 +34,20 @@ describe('useMapConfig', () => {
             basemap: 'dark',
             showStationRadius: true,
         });
+    });
+});
+
+describe('destroyMap', () => {
+    it('lets a zoom animation that ends after the map is gone pass without an error', () => {
+        const map = L.map(document.createElement('div')).setView([21, 105], 10) as L.Map & {
+            _animatingZoom?: boolean;
+            _onZoomTransitionEnd: () => void;
+        };
+        map._animatingZoom = true;
+
+        destroyMap(map);
+
+        expect(() => map._onZoomTransitionEnd()).not.toThrow();
+        expect(() => destroyMap(null)).not.toThrow();
     });
 });

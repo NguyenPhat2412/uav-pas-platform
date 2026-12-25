@@ -5,7 +5,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import type {Control, LayerGroup, Map as LeafletMap, TileLayer} from 'leaflet';
 import {MapLayerToolbar} from '@/components/shared/MapLayerToolbar';
 import {Badge, Card, CardHeader} from '@/components/ui';
-import {MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
+import {destroyMap, MAP_BASEMAPS, syncScaleControl, useMapConfig} from '@/lib/map-config';
 import type {AirspaceZone} from '@/types/airspace.types';
 import type {LatLng, SimulationState} from '@/types/simulation.types';
 import {escapeHtml} from '@/utils/map-overlays';
@@ -76,7 +76,7 @@ export function SimulationMap({state, draftRoute, draftArea, drawMode, airspaceZ
             disposed = true;
             resizeObserver?.disconnect();
             scaleControl.current = null;
-            map.current?.remove();
+            destroyMap(map.current);
             map.current = null;
             tiles.current = null;
         };

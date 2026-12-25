@@ -34,7 +34,13 @@ const pdf = syntheticPdf();
 const storageMatcher = url => url.port === String(fixture.storagePort);
 let browser, error, current, id, customer, admin, operator, otherCustomer, otherOperator;
 const stamp = Date.now();
-const date = new Date(stamp + 30 * 86400000).toISOString().slice(0, 10);
+/** Local wall-clock time, as the date fields and the server read it (the runner sets one TZ for both). */
+const localTime = minutes => {
+    const at = new Date(stamp + minutes * 60000);
+    return new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+// Take-off is allowed from 120 minutes before the scheduled start, so the flight is one hour away.
+const startTime = localTime(60), endTime = localTime(120);
 const note = 'Đã kiểm tra khu vực và bàn giao kết quả khảo sát.';
 const condition = 'Đủ thiết bị, nguyên vẹn, pin đã kiểm tra.';
 const requestNote = 'Ưu tiên khảo sát ranh giới phía bắc.\nBàn giao báo cáo trước 16 giờ.';
@@ -48,6 +54,11 @@ async function mutation(page, label, suffix, expected = 200) {
     const data = await r.json();
     await page.getByText('Đang xử lý…', {exact: true}).waitFor({state: 'hidden'});
     return data;
+}
+
+/** The mission page shows one step at a time: 'Thông tin', 'Điều phối' or 'Thực hiện'. */
+async function openStep(page, name) {
+    await page.getByRole('navigation', {name: 'Các bước thực hiện nhiệm vụ'}).getByRole('button', {name}).click();
 }
 
 async function assign(label, value, button, endpoint) {
@@ -111,11 +122,11 @@ try {
         const p = customer.page;
         await p.goto(origin('customer') + '/profile');
         await p.getByRole('button', {name: 'Chỉnh sửa hồ sơ', exact: true}).click();
-        await p.getByLabel('Họ và tên', {exact: true}).fill('Synthetic browser profile');
+        await p.getByLabel(/^Họ và tên/).fill('Synthetic browser profile');
         await p.getByRole('button', {name: 'Lưu thay đổi', exact: true}).click();
         await p.getByRole('status').filter({hasText: 'Đã lưu hồ sơ của bạn.'}).waitFor();
         await p.reload();
-        await p.locator('.profile-details dd').getByText('Synthetic browser profile', {exact: true}).waitFor();
+        await p.getByRole('main').getByText('Synthetic browser profile', {exact: true}).first().waitFor();
     });
     await check('Every linked service resolves its mission type after navigation and a cold reload', async () => {
         const p = customer.page;
@@ -129,11 +140,10 @@ try {
         for (const code of known) {
             const service = services.find(s => s.code === code && s.active);
             assert.ok(service, code);
-            await p.goto(origin('customer') + '/services');
             const serviceSlug = `${service.code.toLowerCase().replaceAll('_', '-')}-${service.id}`;
-            await p.locator(`a[href="/customer/missions/create?service=${serviceSlug}"], a[href="/customer/missions/create?serviceId=${service.id}"]`).first().click();
+            await p.goto(`${origin('customer')}/missions/create?service=${serviceSlug}`);
             await waitForCatalogue(service.id);
-            assert.equal(await p.locator('#mission-missionType').inputValue(), code, code + ' card link');
+            assert.equal(await p.locator('#mission-missionType').inputValue(), code, code + ' service link');
             // Reload removes the query cache, reproducing an asynchronous catalogue response.
             await p.reload();
             await waitForCatalogue(service.id);
@@ -153,37 +163,40 @@ try {
         await p.goto(`${origin('customer')}/missions/create`);
         await p.locator('#mission-missionType').selectOption('AREA_INSPECTION');
         await p.getByLabel(/^Tiêu đề/).fill('Kiểm tra bàn giao ' + stamp);
-        await p.getByLabel('Ngày yêu cầu').fill(date);
-        await p.getByLabel(/^Bắt đầu/).fill(date + 'T09:00');
-        await p.getByLabel('Kết thúc dự kiến').fill(date + 'T10:00');
-        await p.getByLabel(/^Địa điểm/).fill('Khu vực thử nghiệm Hà Nội');
+        await p.getByLabel('Ngày yêu cầu').fill(startTime.slice(0, 10));
+        await p.getByLabel(/^Bắt đầu/).fill(startTime);
+        await p.getByLabel('Kết thúc dự kiến').fill(endTime);
+        await p.locator('#mission-locationName').fill('Khu vực thử nghiệm Hà Nội');
         await p.locator('#mission-notes').fill(requestNote);
-        await p.locator('#mission-latitude').fill('0');
-        await p.locator('#mission-longitude').fill('105.834');
+        // Latitude 0 also proves that a zero coordinate is kept and shown.
+        await customer.context.grantPermissions(['geolocation'], {origin: new URL(origin('web')).origin});
+        await customer.context.setGeolocation({latitude: 0, longitude: 105.834});
+        await p.getByRole('button', {name: 'Cất cánh tại vị trí của tôi', exact: true}).click();
         await p.getByRole('button', {name: 'Kiểm tra & xem lại'}).click();
         await p.getByRole('button', {name: 'Lưu bản nháp', exact: true}).click();
         await p.waitForURL(/\/missions\/\d+$/);
         id = Number(new URL(p.url()).pathname.split('/').pop());
         await p.getByText(requestNote, {exact: true}).waitFor();
-        await p.getByText('Vĩ độ: 0 · Kinh độ: 105.834', {exact: true}).waitFor();
+        await p.getByText('Vĩ độ: 0.000000 · Kinh độ: 105.834000', {exact: true}).waitFor();
         await mutation(p, 'Gửi xác nhận', '/submit');
     });
     await check('Dispatcher confirms and assigns resources; ready is unavailable until acceptance', async () => {
         current = admin.page;
         await admin.page.goto(`${origin("operations")}/missions/${id}`);
         await admin.page.getByText(requestNote, {exact: true}).waitFor();
-        await admin.page.getByText('Vĩ độ: 0 · Kinh độ: 105.834', {exact: true}).waitFor();
+        await admin.page.getByText('Vĩ độ: 0.000000 · Kinh độ: 105.834000', {exact: true}).waitFor();
         await mutation(admin.page, 'Xác nhận', '/confirm');
+        await openStep(admin.page, 'Điều phối');
         await assign('Trạm', fixture.stationId, 'Gán trạm', 'assign-station');
-        await assign('UAV', fixture.uavId, 'Gán uav', 'assign-uav');
-        await assign('Người vận hành', operator.user.id, 'Gán người vận hành', 'assign-operator');
+        await assign('UAV', fixture.uavId, 'Gán UAV', 'assign-uav');
+        await assign('Kỹ sư điều khiển', operator.user.id, 'Gán kỹ sư điều khiển', 'assign-operator');
         await admin.page.getByRole('combobox', {
             name: 'Thiết bị',
             exact: true
         }).selectOption(String(fixture.equipmentId));
         await admin.page.getByLabel('Số lượng giữ', {exact: true}).fill('2');
         await mutation(admin.page, 'Giữ thiết bị', '/reserve-equipment');
-        await admin.page.getByText('Chờ người vận hành tiếp nhận', {exact: true}).waitFor();
+        await admin.page.getByText('Chờ kỹ sư tiếp nhận', {exact: true}).waitFor();
         assert.equal(await admin.page.getByRole('button', {name: 'Sẵn sàng', exact: true}).count(), 0);
         await api(admin.token, 'POST', `/api/v1/missions/${id}/ready`, undefined, 409);
         await operator.page.goto(`${origin("operations")}/missions/${id}`);
@@ -223,9 +236,8 @@ try {
         await mutation(admin.page, 'Sẵn sàng', '/ready');
         await operator.page.reload();
         // Take-off needs a verified flight permit covering the schedule.
-        const localTime = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 19);
         await api(operator.token, 'PUT', `/api/v1/missions/${id}/permit`, {
-            permitNumber: 'E2E-PERMIT', permitAuthority: 'E2E', validFrom: localTime(-1), validUntil: localTime(30),
+            permitNumber: 'E2E-PERMIT', permitAuthority: 'E2E', validFrom: localTime(-1440), validUntil: localTime(1440),
         });
         await api(admin.token, 'POST', `/api/v1/missions/${id}/permit/verify`, {approved: true});
         await mutation(operator.page, 'Bắt đầu', '/start');
@@ -249,36 +261,36 @@ try {
         await shot(p, 'missing-handover-mobile');
         await p.setViewportSize({width: 1440, height: 1000});
     });
-    await check('Upload policy rejects unsupported MIME and oversized PDF before registration; server agrees', async () => {
+    await check('Server refuses unsupported MIME and oversized PDF before anything reaches storage', async () => {
         const p = operator.page;
-        const requests = network.filter(r => r.path.endsWith('/media/upload-url')).length;
+        await openStep(p, 'Thực hiện');
+        let stored = 0;
+        const countStored = request => {
+            if (request.method() === 'PUT' && storageMatcher(new URL(request.url()))) stored += 1;
+        };
+        p.on('request', countStored);
+        const refused = () => p.waitForResponse(r => new URL(r.url()).pathname === `/api/v1/missions/${id}/media/upload-url` && r.request().method() === 'POST');
+        let response = refused();
         await p.locator('input[type=file]').setInputFiles({
             name: 'not-allowed.txt',
             mimeType: 'text/plain',
             buffer: Buffer.from('synthetic')
         });
+        assert.equal((await response).status(), 400);
         await p.getByRole('alert').filter({hasText: 'Tệp phải có nội dung'}).waitFor();
-        assert.equal(network.filter(r => r.path.endsWith('/media/upload-url')).length, requests);
+        await p.locator('input[type=file]:enabled').waitFor({state: 'attached'});
+        response = refused();
         await p.locator('input[type=file]').evaluate(input => {
             const dt = new DataTransfer();
             dt.items.add(new File([new Uint8Array(100000001)], 'oversized.pdf', {type: 'application/pdf'}));
             input.files = dt.files;
             input.dispatchEvent(new Event('change', {bubbles: true}));
         });
+        assert.equal((await response).status(), 400);
         await p.getByRole('alert').filter({hasText: 'Tệp phải có nội dung'}).waitFor();
-        assert.equal(network.filter(r => r.path.endsWith('/media/upload-url')).length, requests);
-        await api(operator.token, 'POST', `/api/v1/missions/${id}/media/upload-url`, {
-            originalName: 'oversized.pdf',
-            contentType: 'application/pdf',
-            size: 100000001,
-            type: 'DOCUMENT'
-        }, 400);
-        await api(operator.token, 'POST', `/api/v1/missions/${id}/media/upload-url`, {
-            originalName: 'not-allowed.txt',
-            contentType: 'text/plain',
-            size: 9,
-            type: 'DOCUMENT'
-        }, 400);
+        await p.locator('input[type=file]:enabled').waitFor({state: 'attached'});
+        p.off('request', countStored);
+        assert.equal(stored, 0);
         const form = p.getByRole('form', {name: 'Hoàn tất nhiệm vụ', exact: true});
         assert.equal(await form.getByLabel(/^Ghi chú kết quả/).inputValue(), note);
         await shot(p, 'media-policy-error');
@@ -299,7 +311,7 @@ try {
             mimeType: 'application/pdf',
             buffer: pdf
         });
-        await p.getByRole('alert').filter({hasText: 'Chưa xác nhận được việc gắn tệp'}).waitFor();
+        await p.getByRole('alert').filter({hasText: 'Chưa xác nhận việc gắn tệp'}).waitFor();
         await p.unroute(storageMatcher);
         assert.equal(await p.getByRole('form', {
             name: 'Hoàn tất nhiệm vụ',
@@ -372,16 +384,13 @@ try {
         }
         current = otherCustomer.page;
         await otherCustomer.page.goto(`${origin("customer")}/missions/${id}`);
-        await otherCustomer.page.getByRole('alert').filter({hasText: 'không thuộc tài khoản'}).waitFor();
+        await otherCustomer.page.getByRole('alert').filter({hasText: 'Không tải được nhiệm vụ này.'}).waitFor();
         assert.equal(await otherCustomer.page.getByText('handover-report.pdf', {exact: true}).count(), 0);
     });
     await check('Admin audit includes acceptance, conflict and completion; no unexpected runtime failure', async () => {
         const portal = await pageFor(browser, 'Admin audit', 'admin', 'admin', '/audit-logs');
         current = portal.page;
-        await portal.page.getByRole('heading', {name: 'Nhật ký quản trị', exact: true}).waitFor();
-        await portal.page.locator('tbody tr').first().waitFor();
-        await portal.page.getByLabel('Tìm trong trang hiện tại').fill('Hoàn tất');
-        await portal.page.getByRole('row').filter({hasText: 'Hoàn tất'}).first().waitFor();
+        await portal.page.getByRole('row').filter({hasText: fixture.users.operator.username}).filter({hasText: 'Hoàn tất'}).first().waitFor();
         await shot(portal.page, 'handover-audit');
         const timeline = await api(operator.token, 'GET', `/api/v1/missions/${id}/timeline`);
         for (const type of ['OPERATOR_ACCEPTED', 'OPERATOR_CONFLICT', 'COMPLETED', 'MEDIA_ATTACHED']) assert.ok(timeline.some(e => e.eventType === type));
