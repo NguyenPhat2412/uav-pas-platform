@@ -58,7 +58,7 @@ function parse(markdown: string): Block[] {
 /** **bold** and `code` inside a line; everything else is plain text. */
 function Inline({text}: { text: string }) {
     return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).map((part, index) => {
-        if (part.startsWith('**') && part.endsWith('**')) return <ScaledText key={index} style={styles.bold}>{part.slice(2, -2)}</ScaledText>;
+        if (part.startsWith('**') && part.endsWith('**')) return <ScaledText key={index} style={styles.bold}><Inline text={part.slice(2, -2)}/></ScaledText>;
         if (part.startsWith('`') && part.endsWith('`')) return <ScaledText key={index} style={styles.code}>{part.slice(1, -1)}</ScaledText>;
         return <Fragment key={index}>{part}</Fragment>;
     });

@@ -128,6 +128,13 @@ describe('TrainingCourseScreen', () => {
         screen.getAllByRole('button').forEach(button => fireEvent.click(button));
         unmount();
         h.course = q(course({sections: [], lessonCount: 0, checklistSteps: [], overviewMarkdown: ''}));
+        const blank = renderWithProviders(<TrainingCourseScreen/>);
+        expect(screen.getByText(/Chưa có bài học/)).toBeTruthy();
+        blank.unmount();
+        // Text only: the text is the lesson, so nothing says the course is empty.
+        h.course = q(course({sections: [], lessonCount: 0, status: 'COMPLETED'}));
         renderWithProviders(<TrainingCourseScreen/>);
+        expect(screen.queryByText(/Chưa có bài học/)).toBeNull();
+        expect(screen.getByText('Đã hoàn thành')).toBeTruthy();
     });
 });

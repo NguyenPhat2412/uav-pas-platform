@@ -124,6 +124,86 @@ class McpKeyServiceTest {
     }
 
     @Test
+    void keysAreRefusedWhenMcpIsOffTheLimitIsReachedOrTheKeyIsSomeoneElses() {
+        AppUser ops = user(7L, "ops_lead", UserRole.ROLE_COMMANDER);
+        AppUser admin = user(1L, "admin", UserRole.ROLE_ADMIN);
+        for (AppUser u : List.of(ops, admin)) {
+            when(userDao.findByUsername(u.getUsername())).thenReturn(Optional.of(u));
+            when(userDao.findById(u.getId())).thenReturn(Optional.of(u));
+        }
+        java.util.Map<String, com.uav.platform.entity.SystemConfiguration> stored =
+                new java.util.HashMap<>();
+        var settings = mock(com.uav.platform.dao.ISystemConfigurationDao.class);
+        when(settings.findByConfigKey(any()))
+                .thenAnswer(inv -> Optional.ofNullable(stored.get(inv.getArgument(0))));
+        when(settings.save(any()))
+                .thenAnswer(
+                        inv -> {
+                            com.uav.platform.entity.SystemConfiguration c = inv.getArgument(0);
+                            stored.put(c.getConfigKey(), c);
+                            return c;
+                        });
+        var configured = new McpKeyServiceImpl(keyDao, userDao, audit, settings);
+        var request = new CreateMcpKeyRequest("Claude", McpPortalScope.OPERATIONS, 30);
+
+        var tenKeys =
+                java.util.stream.LongStream.range(0, 10)
+                        .mapToObj(
+                                i -> {
+                                    McpApiKey k = new McpApiKey();
+                                    k.setId(100 + i);
+                                    k.setUserId(7L);
+                                    k.setPortal(McpPortalScope.OPERATIONS);
+                                    k.setCreatedAt(LocalDateTime.now());
+                                    return k;
+                                })
+                        .toList();
+        when(keyDao.findByUserIdAndPortalOrderByCreatedAtDescIdDesc(7L, McpPortalScope.OPERATIONS))
+                .thenReturn(tenKeys);
+        assertEquals(
+                "MCP_KEY_LIMIT_REACHED",
+                refused(() -> configured.createKey(request, "", auth(ops))));
+        // An expired key no longer counts.
+        tenKeys.get(0).setExpiresAt(LocalDateTime.now().minusMinutes(1));
+        assertNotNull(configured.createKey(request, "", auth(ops)).secret());
+
+        McpApiKey adminKey = new McpApiKey();
+        adminKey.setId(55L);
+        adminKey.setUserId(1L);
+        adminKey.setPortal(McpPortalScope.ADMIN);
+        adminKey.setCreatedAt(LocalDateTime.now());
+        when(keyDao.findById(55L)).thenReturn(Optional.of(adminKey));
+        when(keyDao.findById(100L)).thenReturn(Optional.of(tenKeys.get(0)));
+        when(keyDao.findAllByOrderByCreatedAtDescIdDesc())
+                .thenReturn(List.of(adminKey, tenKeys.get(1)));
+        assertEquals("MCP_KEY_FORBIDDEN", refused(() -> configured.revokeKey(55L, auth(ops))));
+        assertEquals("MCP_KEY_NOT_FOUND", refused(() -> configured.revokeKey(404L, auth(ops))));
+        assertEquals("ops_lead", configured.revokeKey(100L, auth(admin)).ownerUsername());
+        assertEquals(
+                "MCP_ADMIN_FORBIDDEN", refused(() -> configured.listAllKeysForAdmin(auth(ops))));
+        assertEquals(
+                List.of("admin", "ops_lead"),
+                configured.listAllKeysForAdmin(auth(admin)).stream()
+                        .map(k -> k.ownerUsername())
+                        .toList());
+
+        var off =
+                new com.uav.platform.dto.request.UpdateMcpAdminConfigRequest(
+                        true, true, false, List.of("uav_create_uav"));
+        assertEquals(
+                "MCP_ADMIN_FORBIDDEN", refused(() -> configured.updateAdminConfig(off, auth(ops))));
+        configured.updateAdminConfig(off, auth(admin));
+        assertEquals(java.util.Set.of("uav_create_uav"), configured.disabledTools());
+        assertEquals(
+                "MCP_PORTAL_DISABLED", refused(() -> configured.createKey(request, "", auth(ops))));
+        assertThrows(SystemException.class, () -> configured.createKey(request, "", null));
+    }
+
+    private static String refused(org.junit.jupiter.api.function.Executable call) {
+        return assertThrows(SystemException.class, call).getCode();
+    }
+
+    @Test
     void revokedOrLockedUserKeysFailAuthentication() {
         AppUser admin = user(1L, "admin", UserRole.ROLE_ADMIN);
         admin.setManualLocked(true);

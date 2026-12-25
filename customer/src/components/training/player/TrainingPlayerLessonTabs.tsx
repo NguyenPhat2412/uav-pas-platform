@@ -83,7 +83,7 @@ function CourseOverview({course}: {course: TrainingCourseDetail}) {
                 {level && <Badge>{level.label}</Badge>}
                 {course.isMandatory && <Badge variant="warning">Bắt buộc</Badge>}
                 <span>
-                    {course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Chưa có bài học'} · {course.estimatedMinutes} phút
+                    {course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Bài đọc'} · {course.estimatedMinutes} phút
                     {documentCount > 0 && ` · ${documentCount} tài liệu`}
                 </span>
             </div>

@@ -11,7 +11,7 @@ function renderInlineFormatting(text: string): React.ReactNode {
         if (part.startsWith('**') && part.endsWith('**')) {
             return (
                 <strong key={idx} className="font-semibold text-foreground">
-                    {part.slice(2, -2)}
+                    {renderInlineFormatting(part.slice(2, -2))}
                 </strong>
             );
         }
@@ -131,7 +131,7 @@ export function MarkdownSopRenderer({markdown}: {markdown: string}) {
                             key={index}
                             className="border-l-2 border-primary bg-surface-variant/60 px-3.5 py-2 font-semibold text-foreground"
                         >
-                            {block.text}
+                            {renderInlineFormatting(block.text)}
                         </div>
                     );
                 }

@@ -103,9 +103,11 @@ export function McpConnectionPanel({portal}: { portal: McpPortalScope }) {
 
     const copyLink = (url: string) => {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
-            void navigator.clipboard.writeText(url);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2500);
+            // Browsers may refuse (no focus, no permission): then the button must not claim success.
+            navigator.clipboard.writeText(url).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2500);
+            }, () => setCopied(false));
         }
     };
 

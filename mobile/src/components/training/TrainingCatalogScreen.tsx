@@ -31,18 +31,16 @@ function CourseCard({course, onPress}: { course: TrainingCourseSummary; onPress:
             </View>
             <View style={styles.body}>
                 <AppText variant="title" numberOfLines={2}>{course.title}</AppText>
-                {empty ? <AppText variant="caption">{t('mobile.training.noLessons')}</AppText> : (
-                    <>
-                        <AppText variant="caption">
-                            {t('mobile.training.meta', {lessons: course.lessonCount, minutes: course.estimatedMinutes})}
-                            {documents > 0 ? ` · ${t('mobile.training.documents', {count: documents})}` : ''}
-                        </AppText>
-                        {cta === 'continue' && <ProgressBar percent={percent} label={`${percent}%`}/>}
-                        {cta === 'done'
-                            ? <Badge label={t('mobile.training.done')} icon={CircleCheck}/>
-                            : <AppText style={styles.cta}>{t(cta === 'continue' ? 'mobile.training.continue' : 'mobile.training.start')}</AppText>}
-                    </>
-                )}
+                <AppText variant="caption">
+                    {empty
+                        ? `${t('mobile.training.types.ARTICLE')} · ${t('mobile.training.minutes', {minutes: course.estimatedMinutes})}`
+                        : t('mobile.training.meta', {lessons: course.lessonCount, minutes: course.estimatedMinutes})}
+                    {documents > 0 ? ` · ${t('mobile.training.documents', {count: documents})}` : ''}
+                </AppText>
+                {cta === 'continue' && <ProgressBar percent={percent} label={`${percent}%`}/>}
+                {cta === 'done'
+                    ? <Badge label={t('mobile.training.done')} icon={CircleCheck}/>
+                    : <AppText style={styles.cta}>{t(cta === 'continue' ? 'mobile.training.continue' : 'mobile.training.start')}</AppText>}
             </View>
         </Card>
     );

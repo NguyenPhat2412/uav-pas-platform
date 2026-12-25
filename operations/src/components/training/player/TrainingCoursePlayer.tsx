@@ -10,7 +10,7 @@ import {ApiError} from '@/lib/api';
 import {useTrainingCourse, useTrainingLesson, useTrainingLessonProgress} from '@/hooks/useTraining';
 import {ErrorNotice} from '@/components/data/WorkspaceState';
 import type {UpdateTrainingLessonProgressPayload} from '@/types/training.types';
-import {STAGE_FRAME} from '@/components/training/player/TrainingLessonViewers';
+import {ArticleLesson, STAGE_FRAME} from '@/components/training/player/TrainingLessonViewers';
 import {TrainingPlayerCurriculumSidebar} from '@/components/training/player/TrainingPlayerCurriculumSidebar';
 import {TrainingPlayerLessonTabs} from '@/components/training/player/TrainingPlayerLessonTabs';
 import {
@@ -128,12 +128,14 @@ export function TrainingCoursePlayer({
     const nav = lessonId !== null ? neighbourLessons(sections, lessonId) : {prev: null, next: null};
     const currentItem = flattenLessons(sections).find(item => item.id === lessonId) ?? null;
     const counts = courseLessonProgress(sections);
+    // A course without lesson files is read from its own text instead of opening on an empty stage.
+    const readsOverview = lessonId === null && Boolean(course.overviewMarkdown?.trim());
 
     return (
         <div className="flex flex-col bg-card" data-course-player>
             <TopBar backHref={backHref} backLabel={backLabel} title={course.title}>
-                <ProgressRing done={counts.done} total={counts.total} percent={counts.percent} />
-                <Button
+                {!readsOverview && <ProgressRing done={counts.done} total={counts.total} percent={counts.percent} />}
+                {!readsOverview && <Button
                     type="button"
                     variant="ghost"
                     size="sm"
@@ -145,23 +147,25 @@ export function TrainingCoursePlayer({
                 >
                     {sidebarOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
                     <span className="hidden sm:inline">{sidebarOpen ? 'Ẩn nội dung' : 'Nội dung khóa học'}</span>
-                </Button>
+                </Button>}
             </TopBar>
 
             <div className="flex flex-col lg:flex-row lg:items-start">
                 <div className="min-w-0 flex-1">
                     <div className={isDarkStage(currentItem?.type) ? 'bg-black' : 'border-b border-border bg-white'}>
-                        <TrainingPlayerStage
-                            lessonId={lessonId}
-                            expectedType={currentItem?.type}
-                            lesson={lesson}
-                            error={lessonQuery.error}
-                            emptyHint={emptyHint}
-                            onSave={saveProgress}
-                        />
+                        {readsOverview ? <ArticleLesson markdown={course.overviewMarkdown} /> : (
+                            <TrainingPlayerStage
+                                lessonId={lessonId}
+                                expectedType={currentItem?.type}
+                                lesson={lesson}
+                                error={lessonQuery.error}
+                                emptyHint={emptyHint}
+                                onSave={saveProgress}
+                            />
+                        )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 sm:px-8">
+                    {!readsOverview && <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 sm:px-8">
                         <div className="min-w-0 flex-1">
                             <h2 className="truncate text-base font-bold text-foreground sm:text-lg">
                                 {currentItem?.title ?? (lessonId === null ? 'Chưa có bài học' : 'Đang tải bài học')}
@@ -183,7 +187,7 @@ export function TrainingCoursePlayer({
                             <TrainingPlayerNavButton href={nav.prev !== null ? hrefForLesson(nav.prev) : null} direction="prev" />
                             <TrainingPlayerNavButton href={nav.next !== null ? hrefForLesson(nav.next) : null} direction="next" />
                         </div>
-                    </div>
+                    </div>}
                     {progress.error && <div className="px-5 pt-3 sm:px-8"><ErrorNotice error={progress.error} /></div>}
 
                     <TrainingPlayerLessonTabs
@@ -195,7 +199,7 @@ export function TrainingCoursePlayer({
                     />
                 </div>
 
-                {sidebarOpen && (
+                {sidebarOpen && !readsOverview && (
                     <TrainingPlayerCurriculumSidebar
                         sections={sections}
                         currentId={lessonId}

@@ -346,9 +346,13 @@
       "q6": "Tôi có thể huỷ đơn bay trước khi cất cánh không?",
       "a6": "Có. Bạn có thể huỷ đơn trực tiếp trên Cổng Khách hàng khi đơn chưa bước sang trạng thái đang bay mô phỏng.",
       "q7": "Chủ đội bay muốn nhận đơn từ UAV PAS cần làm gì?",
-      "a7": "Đăng ký hồ sơ Đối tác đội bay, khai báo danh sách thiết bị UAV, kỹ sư điều khiển và tạo gói dịch vụ. Sau khi quản trị viên xác minh hồ sơ, đội bay sẽ nhận được đơn điều phối từ nền tảng.",
+      "a7": "Đăng ký hồ sơ Đối tác đội bay, khai báo thiết bị UAV kèm số đăng ký và khối lượng cất cánh, thêm kỹ sư điều khiển kèm hạng giấy phép và ngày hết hạn, rồi tạo gói dịch vụ. Sau khi quản trị viên xác minh hồ sơ, đội bay sẽ nhận được đơn điều phối từ nền tảng.",
       "q8": "Dữ liệu bàn giao sau chuyến bay được xem ở đâu?",
-      "a8": "Khi đội bay hoàn tất bàn giao, khách hàng xem tệp kết quả ngay trong chi tiết đơn hàng, xác nhận nghiệm thu và gửi đánh giá sao."
+      "a8": "Khi đội bay hoàn tất bàn giao, khách hàng xem tệp kết quả ngay trong chi tiết đơn hàng, xác nhận nghiệm thu và gửi đánh giá sao.",
+      "q9": "Chuyến bay có cần giấy phép bay không?",
+      "a9": "Có. Mọi chuyến bay dịch vụ đều cần giấy phép bay, trừ nhiệm vụ cứu nạn khẩn cấp. Hồ sơ xin phép phải nộp trước ngày bay ít nhất 7 ngày, nên bạn hãy đặt lịch sớm. Khách hàng hoặc đội bay nhập số giấy phép trong chi tiết đơn, điều phối viên xác minh rồi chuyến bay mới được cất cánh.",
+      "q10": "Vì sao đội bay của tôi không được giao đơn hoặc không cất cánh được?",
+      "a10": "Thường do thiết bị chưa có số đăng ký hoặc khối lượng cất cánh, kỹ sư chưa khai hạng giấy phép, giấy phép đã hết hạn, hoặc kỹ sư hạng A được giao thiết bị từ 2 kg trở lên (cần hạng B). Hãy bổ sung trong mục Đội bay & Thiết bị."
     },
     "howItWorksPage": {
       "eyebrow": "Quy trình thực hiện · 4 bước rõ ràng",

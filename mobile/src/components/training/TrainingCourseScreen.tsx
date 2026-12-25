@@ -66,6 +66,8 @@ export function TrainingCourseScreen() {
     const progress = courseLessonProgress(sections);
     const startId = pickStartLesson(sections, null);
     const cta = courseCallToAction(course.status, progress.done);
+    // A course without lesson files is read from its own text, so it needs no empty curriculum.
+    const readsOverview = progress.total === 0 && Boolean(course.overviewMarkdown?.trim());
     const openLesson = (id: number) => router.push({pathname: lessonPathname, params: {id: String(id), slug}});
 
     return (
@@ -88,6 +90,7 @@ export function TrainingCourseScreen() {
                     </View>
                     <AppText variant="heading">{course.title}</AppText>
                     {course.summary ? <AppText variant="small" numberOfLines={2}>{course.summary}</AppText> : null}
+                    {readsOverview && cta === 'done' && <Badge label={t('mobile.training.done')} icon={CircleCheck}/>}
                     {progress.total > 0 && (
                         <>
                             <ProgressBar percent={progress.percent} label={t('mobile.training.lessonsDone', {done: progress.done, total: progress.total})}/>
@@ -101,8 +104,8 @@ export function TrainingCourseScreen() {
 
             {course.overviewMarkdown?.trim() ? <Card><MarkdownText markdown={course.overviewMarkdown}/></Card> : null}
 
-            <SectionTitle title={t('mobile.training.curriculum')}/>
-            {progress.total === 0 ? <EmptyState icon={GraduationCap} message={t('mobile.training.noLessons')}/> : sections.map((section, s) => (
+            {!readsOverview && <SectionTitle title={t('mobile.training.curriculum')}/>}
+            {readsOverview ? null : progress.total === 0 ? <EmptyState icon={GraduationCap} message={t('mobile.training.noLessons')}/> : sections.map((section, s) => (
                 <Card key={`${section.title}-${s}`}>
                     {section.title ? <AppText variant="title">{section.title}</AppText> : null}
                     {section.lessons.map(lesson => {

@@ -213,6 +213,31 @@ class TrainingProgressPostgresTest {
     }
 
     @Test
+    void seededCoursesTeachTheFlightRulesAndNameThingsThatExist() {
+        for (String code : List.of("TRN-CUST-01", "TRN-CUST-04", "TRN-OPS-01", "TRN-OPS-03")) {
+            String text =
+                    db.queryForObject(
+                            "SELECT content_markdown FROM training_documents WHERE code = ?",
+                            String.class,
+                            code);
+            assertTrue(text.toLowerCase().contains("giấy phép bay"), code);
+            assertTrue(text.contains("\n- ") && !text.contains("\\n"), code);
+        }
+        // Letters of other scripts, and names the running system does not have.
+        assertEquals(
+                List.of(),
+                db.queryForList(
+                        "SELECT code FROM training_documents WHERE content_markdown || summary || checklist_json"
+                                + " ~ '[а-яА-Я가-힣ぁ-んァ-ン]|SUPER_ADMIN|SYSTEM_ADMIN|X-UAV-Signature|AI_CANDIDATE|RESCUE_DISPATCHED|Bàn giao kết quả|10\\.5'",
+                        String.class));
+        assertEquals(
+                0,
+                db.queryForObject(
+                        "SELECT count(*) FROM training_documents WHERE jsonb_array_length(checklist_json::jsonb) = 0",
+                        Integer.class));
+    }
+
+    @Test
     void v35SwitchesOffOnlyTheV34GeneratedArticles() throws Exception {
         String schema = "training_v35_" + UUID.randomUUID().toString().replace("-", "");
         try (Connection c = connection();

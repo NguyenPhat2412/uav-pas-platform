@@ -871,6 +871,29 @@ class MarketplacePlatformIntegrationTest {
                                         booking(tomorrow, "0", "0", listing.id()),
                                         buyer.getUsername()));
         assertEquals("LOCATION_OUTSIDE_SERVICE_COUNTRY", outside.getCode());
+        assertEquals(
+                "MIN_BOOKING_UNITS",
+                assertThrows(
+                                SystemException.class,
+                                () ->
+                                        missionLifecycle.create(
+                                                booking(
+                                                        tomorrow,
+                                                        "21.0285",
+                                                        "105.8542",
+                                                        listing.id(),
+                                                        "0.5"),
+                                                buyer.getUsername()))
+                        .getCode());
+        assertEquals(
+                "LISTING_NOT_FOUND",
+                assertThrows(
+                                SystemException.class,
+                                () ->
+                                        missionLifecycle.create(
+                                                booking(tomorrow, "21.0285", "105.8542", -1L),
+                                                buyer.getUsername()))
+                        .getCode());
 
         var order =
                 missionLifecycle.create(
@@ -925,6 +948,11 @@ class MarketplacePlatformIntegrationTest {
 
     private static MissionCreateRequest booking(
             LocalDate day, String lat, String lng, Long listingId) {
+        return booking(day, lat, lng, listingId, "2");
+    }
+
+    private static MissionCreateRequest booking(
+            LocalDate day, String lat, String lng, Long listingId, String units) {
         return new MissionCreateRequest(
                 MissionType.DATA_COLLECTION,
                 "Khảo sát khu dân cư",
@@ -940,7 +968,7 @@ class MarketplacePlatformIntegrationTest {
                 null,
                 null,
                 listingId,
-                new BigDecimal("2"),
+                new BigDecimal(units),
                 false);
     }
 

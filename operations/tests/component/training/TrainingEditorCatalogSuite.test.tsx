@@ -427,13 +427,24 @@ describe('TrainingEditorCatalogSuite', () => {
         expect(screen.getByRole('dialog')).toBeTruthy();
     });
 
+    it('says the documents could not be loaded instead of blaming the filters', () => {
+        const refetch = vi.fn();
+        vi.mocked(useTrainingOverview).mockReturnValue({data: undefined, isLoading: false, error: new Error('Mất kết nối'), refetch} as never);
+        render(<OperationsTrainingWorkspace/>);
+        expect(screen.queryByText('Không có bài học phù hợp')).toBeNull();
+        fireEvent.click(screen.getByRole('button', {name: 'Thử lại'}));
+        expect(refetch).toHaveBeenCalled();
+    });
+
     it('exercises OperationsTrainingWorkspace, TrainingAcademyWorkspace (manage + learner), TrainingCourseFormModal, and TrainingCourseCatalog', async () => {
         // 1. Without permission -> learner TrainingCourseCatalog
         mockCanManage = false;
         const {rerender} = render(<OperationsTrainingWorkspace/>);
         expect(screen.getByText('Quy trình bay chuẩn')).toBeTruthy();
         expect(screen.getByText('Đã hoàn thành')).toBeTruthy();
-        expect(screen.getByText('Chưa có bài học')).toBeTruthy();
+        // A course without lesson files still opens: its text is the lesson.
+        expect(screen.getByText('Bài đọc · 0 phút')).toBeTruthy();
+        expect(screen.queryByText('Chưa có bài học')).toBeNull();
 
         const catSearch = screen.getByLabelText('Tìm khóa học');
         fireEvent.change(catSearch, {target: {value: 'không tồn tại'}});

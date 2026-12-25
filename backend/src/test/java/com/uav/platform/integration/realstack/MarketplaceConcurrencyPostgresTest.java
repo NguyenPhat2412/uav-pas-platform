@@ -592,13 +592,18 @@ class MarketplaceConcurrencyPostgresTest {
         m.setCustomer(customer);
         m.setProvider(fleetProfile);
         m.setPermitStatus(com.uav.platform.enums.FlightPermitStatus.VERIFIED);
-        m.setProviderResponseStatus(ProviderOrderStatus.PENDING_PROVIDER);
+        // A CONFIRMED marketplace order is one the provider already accepted (start requires it).
+        boolean accepted = status == MissionStatus.CONFIRMED;
+        m.setOperatorAccepted(accepted);
+        m.setProviderResponseStatus(
+                accepted ? ProviderOrderStatus.ACCEPTED : ProviderOrderStatus.PENDING_PROVIDER);
         m.setRequestedDate(day);
         m.setStartTime(start);
         m.setExpectedEndTime(end);
-        m.setLocationName("TP. Hồ Chí Minh");
-        m.setLatitude(new java.math.BigDecimal("10.7769"));
-        m.setLongitude(new java.math.BigDecimal("106.7009"));
+        // Outside every seeded no-fly zone.
+        m.setLocationName("Vĩnh Long");
+        m.setLatitude(new java.math.BigDecimal("10.2500"));
+        m.setLongitude(new java.math.BigDecimal("105.9700"));
         return TestTx.call(() -> missions.save(m));
     }
 }

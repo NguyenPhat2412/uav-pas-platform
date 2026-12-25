@@ -4,6 +4,7 @@ import {useMemo, useState} from 'react';
 import Link from 'next/link';
 import {Eye, Plus, ShieldCheck} from 'lucide-react';
 import {Button} from '@/components/ui';
+import {ErrorNotice} from '@/components/data/WorkspaceState';
 import {useAuth} from '@/providers/AuthContext';
 import {
     useSaveTrainingDocument,
@@ -78,7 +79,7 @@ export function TrainingAcademyWorkspace({
         emptyTrainingDocumentDraft(defaultPortal),
     );
 
-    const {data, isLoading} = useTrainingOverview(activePortal);
+    const {data, isLoading, error: loadError, refetch} = useTrainingOverview(activePortal);
     const allDocuments = useMemo(() => data?.documents ?? [], [data?.documents]);
 
     const filteredDocuments = useMemo(() => {
@@ -282,7 +283,14 @@ export function TrainingAcademyWorkspace({
                         getCategoryLabel={getCategoryLabel}
                     />
 
-                    <TrainingDocumentMasterDetail
+                    {loadError && !data ? (
+                        <div className="space-y-3 p-5">
+                            <ErrorNotice error={loadError} />
+                            <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>
+                                Thử lại
+                            </Button>
+                        </div>
+                    ) : <TrainingDocumentMasterDetail
                         isLoading={isLoading}
                         manage={manage}
                         activePortal={activePortal}
@@ -296,7 +304,7 @@ export function TrainingAcademyWorkspace({
                         onMarkAllCompleted={handleMarkAllCompleted}
                         onResetProgress={handleResetProgress}
                         getCategoryLabel={getCategoryLabel}
-                    />
+                    />}
                 </>
             )}
 

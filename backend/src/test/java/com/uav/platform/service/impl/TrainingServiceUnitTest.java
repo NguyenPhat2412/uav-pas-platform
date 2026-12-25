@@ -192,6 +192,14 @@ class TrainingServiceUnitTest {
         when(docDao.findBySlugIgnoreCase(anyString())).thenReturn(Optional.empty());
         var updatedDoc = service.updateDocument(20L, updReq, adminAuth);
         assertEquals("SOP-2026.2", updatedDoc.getVersionTag());
+        // A new title and code must not change the address: learners' links keep working.
+        assertEquals("sop-01-safety", updatedDoc.getSlug());
+        assertEquals(
+                "TRAINING_COURSE_NOT_FOUND",
+                assertThrows(
+                                SystemException.class,
+                                () -> service.updateDocument(404L, updReq, adminAuth))
+                        .getCode());
 
         // Portal helpers
         AppUser pilot = new AppUser();

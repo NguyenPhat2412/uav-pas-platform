@@ -1039,7 +1039,9 @@
       "providerOrderFilterAll": "Tất cả",
       "providerOrderFilterPending": "Chờ nhận",
       "providerOrderFilterActive": "Đang chạy",
-      "providerOrderFilterDone": "Hoàn tất"
+      "providerOrderFilterDone": "Hoàn tất",
+      "supportFaqQ4": "Chuyến bay có cần giấy phép không?",
+      "supportFaqA4": "Có, trừ nhiệm vụ cứu nạn khẩn cấp. Hồ sơ phải nộp trước ngày bay ít nhất 7 ngày, và điều phối viên xác minh giấy phép rồi chuyến bay mới được cất cánh."
     },
     "overnight": {
       "navProjects": "Dự án",

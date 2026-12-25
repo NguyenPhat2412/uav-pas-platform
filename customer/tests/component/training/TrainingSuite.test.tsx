@@ -192,6 +192,14 @@ describe('training-pdf-helpers & MarkdownSopRenderer', () => {
     });
 });
 
+describe('MarkdownSopRenderer', () => {
+    it('renders code inside bold text and headings without stray backticks', () => {
+        const {container} = render(<MarkdownSopRenderer markdown={'## Trang (`/admin`)\n- **Hạn mức (`Quota`)** còn lại'}/>);
+        expect(container.textContent).toBe('Trang (/admin)Hạn mức (Quota) còn lại');
+        expect(container.querySelector('strong code')?.textContent).toBe('Quota');
+    });
+});
+
 describe('TrainingCourseCatalog', () => {
     it('renders loading, error, populated, search filter, category filter, and empty states', () => {
         mocks.coursesQuery = {isPending: true, isError: false, error: null, data: [], refetch: vi.fn()};
@@ -302,6 +310,18 @@ describe('PdfPageViewer, SlidesLesson, DocumentLesson, LessonResourceList & Vide
 });
 
 describe('TrainingCoursePlayer full integration', () => {
+    it('shows the course text when no lesson file was uploaded, with its checklist', () => {
+        const readable = {...sampleCourse, sections: [], lessonCount: 0, estimatedMinutes: 15, overviewMarkdown: '## Giấy phép bay\nNộp trước 7 ngày.'};
+        mocks.courseQuery = {data: readable, error: null, isPending: false} as never;
+        mocks.lessonQuery = {data: undefined, error: null, isPending: false} as never;
+        render(<TrainingCoursePlayer slug="drone-101" backHref="/customer/training"/>);
+        expect(screen.getByText('Nộp trước 7 ngày.')).toBeTruthy();
+        expect(screen.queryByText('Chưa có bài học')).toBeNull();
+        expect(screen.queryByText('0/0 bài')).toBeNull();
+        fireEvent.click(screen.getByRole('tab', {name: /Checklist/}));
+        expect(screen.getByText('Verify GPS lock')).toBeTruthy();
+    });
+
     it('renders course player across 404, loading, and all lesson types + tabs + sidebar toggle + completion', () => {
         mocks.courseQuery = {isPending: false, error: new ApiError(404, 'NOT_FOUND', 'Missing'), data: undefined};
         const {rerender} = render(<TrainingCoursePlayer slug="missing" backHref="/customer/training" />);

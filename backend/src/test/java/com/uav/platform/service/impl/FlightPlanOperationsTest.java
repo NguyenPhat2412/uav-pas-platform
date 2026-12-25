@@ -89,6 +89,42 @@ class FlightPlanOperationsTest {
     }
 
     @Test
+    void rejectsHalfDrawnAreasWithTheFieldToFix() {
+        List<List<Double>> line = List.of(List.of(21.0, 105.8), List.of(21.0, 105.9));
+        assertRefused("FLIGHT_GSD_INVALID", plan("POINT", List.of(), null, 50, 2.2));
+        assertRefused("FLIGHT_POLYGON_TOO_SMALL", plan("POLYGON", line, null, 50, 3.0));
+        assertRefused("FLIGHT_POLYGON_TOO_SMALL", plan("POLYGON", null, null, 50, 3.0));
+        assertRefused("FLIGHT_CIRCLE_INVALID", plan("CIRCLE", line.subList(0, 1), null, 50, 3.0));
+        assertRefused("FLIGHT_CIRCLE_INVALID", plan("CIRCLE", List.of(), 500, 50, 3.0));
+        // Latitude and longitude typed the wrong way round.
+        assertRefused(
+                "FLIGHT_COORDINATE_INVALID",
+                plan("CIRCLE", List.of(List.of(105.8, 21.0)), 500, 50, 3.0));
+        FlightPlanRequest noTakeoff =
+                new FlightPlanRequest(
+                        "POINT",
+                        null,
+                        null,
+                        null,
+                        null,
+                        50,
+                        3.0,
+                        80,
+                        70,
+                        List.of("RGB_4K"),
+                        null,
+                        false);
+        assertRefused("FLIGHT_TAKEOFF_REQUIRED", noTakeoff);
+    }
+
+    private static void assertRefused(String code, FlightPlanRequest plan) {
+        assertEquals(
+                code,
+                assertThrows(SystemException.class, () -> FlightPlanOperations.resolve(plan))
+                        .getCode());
+    }
+
+    @Test
     void roundTripsThroughJsonAndToleratesLegacyText() {
         FlightPlanResponse r =
                 FlightPlanOperations.resolve(plan("POINT", List.of(), null, 50, 1.5));

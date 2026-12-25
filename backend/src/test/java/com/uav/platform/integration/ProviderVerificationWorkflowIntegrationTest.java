@@ -512,6 +512,92 @@ class ProviderVerificationWorkflowIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    /** What goes wrong with partner papers: out of date, half uploaded, or a suspended account. */
+    @Test
+    void expiredHalfUploadedAndSuspendedPartnerPapersAreRefused() {
+        AppUser admin = createUser("kyc_adm2_" + suffix(), UserRole.ROLE_ADMIN);
+        AppUser owner = createUser("kyc_own2_" + suffix(), UserRole.ROLE_PILOT);
+        String name = owner.getUsername();
+        var profile =
+                providerService.upsertMyProfile(
+                        new ProviderOnboardingRequest(
+                                "Đội bay giấy tờ lỗi",
+                                ProviderType.INDIVIDUAL,
+                                "079091000222",
+                                "CAAV-IND-02",
+                                "Cá nhân",
+                                "Huế",
+                                80,
+                                "0912333555",
+                                "ACB",
+                                "99887767",
+                                "NGUYEN VAN B",
+                                false),
+                        name);
+
+        Long halfUploaded =
+                ProviderKycTestSupport.uploadedDocumentMedia(
+                        providerService, profile.id(), name, "half.pdf");
+        MediaAsset pending = mediaAssets.findById(halfUploaded).orElseThrow();
+        pending.setConfirmed(false);
+        TestTx.call(() -> mediaAssets.save(pending));
+        assertEquals(
+                "MEDIA_NOT_CONFIRMED",
+                refusal(() -> providerService.addDocument(insurance(1, halfUploaded), name)));
+        assertEquals(
+                "DOCUMENT_EXPIRY_REQUIRED",
+                refusal(() -> providerService.addDocument(insurance(null, halfUploaded), name)));
+
+        var doc =
+                providerService.addDocument(
+                        insurance(
+                                1,
+                                ProviderKycTestSupport.uploadedDocumentMedia(
+                                        providerService, profile.id(), name, "ok.pdf")),
+                        name);
+        // The date on the scan is already past, so the reviewer cannot approve it by mistake.
+        assertEquals(
+                "DOCUMENT_EXPIRED",
+                refusal(
+                        () ->
+                                adminService.moderateProviderDocument(
+                                        profile.id(),
+                                        doc.id(),
+                                        new ProviderDocumentModerationRequest(
+                                                ProviderDocumentStatus.APPROVED,
+                                                null,
+                                                java.time.LocalDate.now().minusDays(1)),
+                                        admin.getUsername())));
+        var stored = providerDocuments.findById(doc.id()).orElseThrow();
+        assertEquals(ProviderDocumentStatus.PENDING, stored.getStatus());
+        assertEquals(java.time.LocalDate.now().plusYears(1), stored.getExpiresOn());
+
+        // Only a verified partner can be suspended through the API; the rule is the same either
+        // way.
+        var suspended = providerProfiles.findById(profile.id()).orElseThrow();
+        suspended.setVerificationStatus(ProviderVerificationStatus.SUSPENDED);
+        TestTx.call(() -> providerProfiles.save(suspended));
+        assertEquals(
+                "PROVIDER_SUSPENDED", refusal(() -> providerService.submitForVerification(name)));
+        assertEquals(
+                "PROVIDER_SUSPENDED",
+                refusal(() -> providerService.deleteDocument(doc.id(), name)));
+    }
+
+    private static ProviderDocumentCreateRequest insurance(Integer years, Long mediaId) {
+        return new ProviderDocumentCreateRequest(
+                ProviderDocumentType.INSURANCE_POLICY,
+                "Bảo hiểm",
+                null,
+                years == null ? null : java.time.LocalDate.now().plusYears(years),
+                null,
+                mediaId);
+    }
+
+    private static String refusal(org.junit.jupiter.api.function.Executable call) {
+        return assertThrows(SystemException.class, call).getCode();
+    }
+
     private AppUser createUser(String username, UserRole role) {
         AppUser u = new AppUser();
         u.setUsername(username);

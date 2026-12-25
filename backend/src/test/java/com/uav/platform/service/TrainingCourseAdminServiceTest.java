@@ -204,6 +204,105 @@ class TrainingCourseAdminServiceTest {
     }
 
     @Test
+    void halfFilledLessonsAreRefusedWithTheFieldToFix() {
+        for (String title : new String[] {null, "   "})
+            assertEquals(
+                    "TRAINING_LESSON_TITLE_REQUIRED",
+                    errorCode(
+                            () ->
+                                    service.createLesson(
+                                            lesson("ARTICLE")
+                                                    .title(title)
+                                                    .bodyMarkdown("x")
+                                                    .build())));
+        for (int minutes : new int[] {-1, 1441})
+            assertEquals(
+                    "TRAINING_LESSON_DURATION_INVALID",
+                    errorCode(
+                            () ->
+                                    service.createLesson(
+                                            lesson("ARTICLE")
+                                                    .bodyMarkdown("x")
+                                                    .durationMinutes(minutes)
+                                                    .build())));
+        assertEquals(
+                "TRAINING_LESSON_SLIDES_REQUIRED",
+                errorCode(
+                        () ->
+                                service.createLesson(
+                                        lesson("SLIDES")
+                                                .slides(List.of(new SlideRequest(null, "x")))
+                                                .build())));
+        assertEquals(
+                "TRAINING_LESSON_RESOURCE_INVALID",
+                errorCode(
+                        () ->
+                                service.createLesson(
+                                        lesson("ARTICLE")
+                                                .bodyMarkdown("x")
+                                                .resources(
+                                                        List.of(
+                                                                new UpsertTrainingLessonRequest
+                                                                        .ResourceRequest(
+                                                                        null, "x")))
+                                                .build())));
+        assertEquals(
+                "TRAINING_COURSE_NOT_FOUND",
+                errorCode(
+                        () ->
+                                service.createLesson(
+                                        lesson("ARTICLE")
+                                                .courseId(404L)
+                                                .bodyMarkdown("x")
+                                                .build())));
+        assertEquals("TRAINING_LESSON_NOT_FOUND", errorCode(() -> service.deleteLesson(404L)));
+        verify(lessons, never()).save(any());
+    }
+
+    @Test
+    void uploadsAreRefusedWhenExpiredRepeatedOrUnknownAndSayWhenStorageIsDown() {
+        assertEquals(
+                "TRAINING_ASSET_FILE_NAME_REQUIRED",
+                errorCode(
+                        () ->
+                                service.createAsset(
+                                        new CreateTrainingAssetRequest(" ", "image/png", 10L),
+                                        "admin")));
+        var admin =
+                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        "admin",
+                        null,
+                        List.of(
+                                new org.springframework.security.core.authority
+                                        .SimpleGrantedAuthority("ROLE_ADMIN")));
+        var body = new java.io.ByteArrayInputStream(new byte[0]);
+        assertEquals(
+                "TRAINING_ASSET_UPLOAD_FORBIDDEN",
+                errorCode(() -> service.uploadAssetContent(5L, 1L, "bad", body, null)));
+        assertEquals(
+                "TRAINING_ASSET_NOT_FOUND",
+                errorCode(() -> service.uploadAssetContent(404L, null, null, body, admin)));
+        asset(5, "image/png", TrainingAssetStatus.READY);
+        assertEquals(
+                "TRAINING_ASSET_ALREADY_CONFIRMED",
+                errorCode(() -> service.uploadAssetContent(5L, null, null, body, admin)));
+        verify(storage, never()).uploadObject(any(), any(), anyLong(), any());
+
+        TrainingAsset waiting = asset(6, "image/png", TrainingAssetStatus.PENDING);
+        org.mockito.Mockito.doThrow(new IllegalStateException("down"))
+                .when(storage)
+                .uploadObject(any(), any(), anyLong(), any());
+        when(storage.objectExists(waiting.getObjectKey()))
+                .thenThrow(new IllegalStateException("down"));
+        assertEquals(
+                "TRAINING_STORAGE_UNAVAILABLE",
+                errorCode(() -> service.uploadAssetContent(6L, null, null, body, admin)));
+        assertEquals("TRAINING_STORAGE_UNAVAILABLE", errorCode(() -> service.confirmAsset(6L)));
+        assertEquals("TRAINING_ASSET_NOT_FOUND", errorCode(() -> service.confirmAsset(404L)));
+        assertEquals(TrainingAssetStatus.PENDING, waiting.getStatus());
+    }
+
+    @Test
     void articleNeedsBodyAndLengthsAreChecked() {
         assertEquals(
                 "TRAINING_LESSON_BODY_REQUIRED",

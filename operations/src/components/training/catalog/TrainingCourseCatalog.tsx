@@ -145,27 +145,27 @@ function CourseCard({course, href, portal, manage}: {course: TrainingCourseSumma
             <div className="flex flex-1 flex-col gap-1.5 p-3">
                 <h2 className="line-clamp-2 text-sm leading-snug font-semibold text-foreground">{course.title}</h2>
                 {course.summary && <p className="line-clamp-1 text-xs text-muted">{course.summary}</p>}
-                {!empty && (
+                {!(empty && manage) && (
                     <p className="text-[0.6875rem] text-muted-foreground">
-                        {course.lessonCount} bài · {course.estimatedMinutes} phút
+                        {empty ? 'Bài đọc' : `${course.lessonCount} bài`} · {course.estimatedMinutes} phút
                         {(course.documentCount ?? 0) > 0 && ` · ${course.documentCount} tài liệu`}
                     </p>
                 )}
                 <div className="mt-auto pt-2">
-                    {empty ? <EmptyCourseNote manage={manage} /> : <CourseProgress cta={cta} percent={percent} />}
+                    {empty && manage ? <EmptyCourseNote /> : <CourseProgress cta={cta} percent={percent} />}
                 </div>
             </div>
         </Link>
     );
 }
 
-/** A course with no active lessons yet (admins have not added files). */
-function EmptyCourseNote({manage}: {manage: boolean}) {
+/** Tells admins a course has no lesson files yet; learners read its text instead. */
+function EmptyCourseNote() {
     return (
         <div className="space-y-0.5">
             <Badge>Chưa có bài học</Badge>
             <p className="text-[0.6875rem] text-muted-foreground">
-                {manage ? 'Thêm video, PDF hoặc tài liệu trong Đào tạo (mục Bài học của khóa).' : 'Nội dung sẽ sớm được cập nhật.'}
+                Thêm video, PDF hoặc tài liệu trong Đào tạo (mục Bài học của khóa).
             </p>
         </div>
     );

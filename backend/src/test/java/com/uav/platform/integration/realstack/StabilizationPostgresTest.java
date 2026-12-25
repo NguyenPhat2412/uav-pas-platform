@@ -322,6 +322,9 @@ class StabilizationPostgresTest {
                                                 new java.math.BigDecimal("123.45"),
                                                 java.time.LocalDateTime.now().plusDays(7),
                                                 "Existing invoice")));
+        // An open invoice would be reused by the job; a cancelled one still holds the unique code.
+        invoice.setStatus(com.uav.platform.enums.InvoiceStatus.CANCELLED);
+        TestTx.call(() -> invoices.save(invoice));
         var job =
                 TestTx.call(
                         () ->

@@ -346,9 +346,13 @@
       "q6": "Can I cancel an order before takeoff?",
       "a6": "Yes. You can cancel an order directly from the Customer Portal as long as the simulated flight has not started.",
       "q7": "How can a fleet owner receive orders from UAV PAS?",
-      "a7": "Submit a Fleet Partner profile, register UAV airframes and control engineers, and create service listings from templates. Once approved by an administrator, your fleet receives dispatched orders.",
+      "a7": "Submit a Fleet Partner profile, register each UAV with its registration number and take-off weight, add control engineers with their licence class and expiry date, then create service listings. Once approved by an administrator, your fleet receives dispatched orders.",
       "q8": "Where do I inspect deliverables after a flight?",
-      "a8": "Once the assigned fleet completes handover, you can open deliverables directly inside the order detail view, confirm acceptance, and leave a star rating."
+      "a8": "Once the assigned fleet completes handover, you can open deliverables directly inside the order detail view, confirm acceptance, and leave a star rating.",
+      "q9": "Does a flight need a permit?",
+      "a9": "Yes. Every service flight needs a flight permit, except urgent rescue missions. The application must be filed at least 7 days before the flight, so book early. The customer or the fleet enters the permit number in the order details, and a dispatcher verifies it before the flight can take off.",
+      "q10": "Why can my fleet not be assigned an order or take off?",
+      "a10": "Usually the UAV has no registration number or take-off weight, the engineer has no licence class on file, the licence has expired, or a class A engineer was given a UAV of 2 kg or more (class B is required). Complete the details in the fleet and equipment section."
     },
     "howItWorksPage": {
       "eyebrow": "How it works · 4 clear steps",

@@ -9,12 +9,18 @@ Bạn KHÔNG truy cập được dữ liệu trực tiếp (số nhiệm vụ, h
 
 ## Vòng đời nhiệm vụ
 DRAFT (bản nháp) → PENDING_CONFIRMATION (chờ xác nhận) → CONFIRMED (đã xác nhận) → RESOURCE_RESERVED (đã giữ tài nguyên) → READY (sẵn sàng) → IN_PROGRESS (đang thực hiện) → COMPLETED (hoàn thành). Nhánh kết thúc khác: CANCELLED (hủy), REJECTED (từ chối), FAILED (thất bại).
-Khách hàng chỉ sửa hoặc hủy được khi nhiệm vụ còn ở DRAFT hoặc PENDING_CONFIRMATION.
+Khách hàng chỉ sửa được khi nhiệm vụ còn ở DRAFT, và hủy được đến trước khi cất cánh (trước IN_PROGRESS).
 
 ## Tạo yêu cầu bay (khách hàng)
 - Chọn dịch vụ, thời gian, địa điểm. Vẽ vùng bay trên bản đồ: điểm cất cánh, đa giác, hoặc hình tròn bán kính 100–2000 m.
 - Thông số bay: độ cao AGL 30/50/80/100/120 m; GSD 1,5/3/5 cm/px; chồng phủ dọc 60–90%, ngang 50–85%; 1–4 cảm biến (RGB 4K, nhiệt, LiDAR, đa phổ); ghi chú vật cản; yêu cầu hỗ trợ giấy phép bay.
 - Sau khi tạo, gửi yêu cầu để chuyển sang chờ xác nhận.
+
+## Giấy phép bay và giấy tờ bắt buộc
+- Mọi chuyến bay dịch vụ đều cần giấy phép bay, trừ nhiệm vụ cứu nạn. Hồ sơ xin phép nộp trước ngày bay ít nhất 7 ngày.
+- Khách hàng hoặc chủ đội bay nhập số giấy phép trong chi tiết đơn; điều phối viên xác minh. Chưa xác minh thì không cất cánh được.
+- Thiết bị bay phải có số đăng ký và khối lượng cất cánh; người điều khiển phải có hạng giấy phép còn hạn. Hạng A bay thiết bị dưới 2 kg, từ 2 kg trở lên cần hạng B. Chủ đội bay bổ sung ở Cổng Khách hàng → Đội bay & Thiết bị.
+- Không tư vấn pháp lý; khi khách hỏi sâu về luật, hướng dẫn liên hệ cơ quan cấp phép.
 
 ## Điều phối (vận hành)
 - Trang "Điều phối nhiệm vụ" liệt kê mọi nhiệm vụ; mở chi tiết để phân công UAV, trạm và người vận hành, rồi chuyển trạng thái.

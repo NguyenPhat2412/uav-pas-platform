@@ -16,6 +16,7 @@ export function SupportFaqCard() {
         {q: t('mobile.shop.supportFaqQ1'), a: t('mobile.shop.supportFaqA1')},
         {q: t('mobile.shop.supportFaqQ2'), a: t('mobile.shop.supportFaqA2')},
         {q: t('mobile.shop.supportFaqQ3'), a: t('mobile.shop.supportFaqA3')},
+        {q: t('mobile.shop.supportFaqQ4'), a: t('mobile.shop.supportFaqA4')},
     ];
 
     return (

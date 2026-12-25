@@ -3,7 +3,11 @@ package com.uav.platform.integration;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -403,19 +407,305 @@ class MarketplaceAssignConflictIntegrationTest {
 
         reminders.sendDailyReminders();
 
-        String all =
-                String.join(
-                        "|",
-                        jdbc.queryForList(
-                                "SELECT content FROM notifications WHERE user_id=?",
-                                String.class,
-                                fleetOwner.getId()));
+        String all = notificationsOf(fleetOwner);
         org.junit.jupiter.api.Assertions.assertTrue(
                 all.contains("Giấy phép phi công Kỹ sư CF 1 còn 7 ngày")
                         && all.contains("Bảo hiểm trách nhiệm")
                         && all.contains("còn 30 ngày")
                         && all.contains("Còn 8 ngày tới giờ bay"),
                 all);
+    }
+
+    /** Slips a fleet owner makes on an order: nothing picked, wrong moment, wrong person, twice. */
+    @Test
+    void ownerMistakesOnAnOrderAreRefusedWithAReasonAndChangeNothing() throws Exception {
+        String orders = "/api/v1/marketplace/provider/orders/";
+        Mission draft = createProviderOrder(9, 11, MissionStatus.DRAFT);
+        refused(
+                fleetPost(
+                        orders + draft.getId() + "/assign",
+                        Map.of("uavId", uav1.id(), "pilotId", pilot1.id())),
+                409,
+                "ORDER_NOT_SUBMITTED");
+        mvc.perform(get(orders + draft.getId()).with(authentication(authToken(fleetOwner))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ORDER_ACCESS_DENIED"));
+
+        Mission order = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
+        String base = orders + order.getId();
+        fleetPost(base + "/assign", Map.of("pilotId", pilot1.id()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.uavId").exists());
+
+        jdbc.update("UPDATE provider_pilots SET pilot_status='OFF_DUTY' WHERE id=?", pilot1.id());
+        refused(assign(order), 409, "PILOT_NOT_AVAILABLE");
+        jdbc.update("UPDATE provider_pilots SET pilot_status='AVAILABLE' WHERE id=?", pilot1.id());
+
+        refused(
+                fleetPost(base + "/complete", Map.of("completionNote", "Xong")),
+                409,
+                "ORDER_CANNOT_COMPLETE");
+        fleetPost(base + "/complete", Map.of("completionNote", "  "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.completionNote").exists());
+
+        assign(order).andExpect(status().isOk());
+        jdbc.update("UPDATE uavs SET status='MAINTENANCE' WHERE id=?", uav1.id());
+        refused(fleetPost(base + "/start", Map.of()), 409, "UAV_NOT_AVAILABLE");
+        jdbc.update("UPDATE uavs SET status='AVAILABLE' WHERE id=?", uav1.id());
+
+        fleetPost(base + "/start", Map.of()).andExpect(status().isOk());
+        refused(fleetPost(base + "/start", Map.of()), 409, "ORDER_NOT_CONFIRM_READY");
+        refused(assign(order), 409, "ORDER_CANNOT_ASSIGN");
+        fleetPost(base + "/complete", Map.of("completionNote", "Đã bàn giao"))
+                .andExpect(status().isOk());
+        refused(
+                fleetPost(base + "/complete", Map.of("completionNote", "Bấm lần hai")),
+                409,
+                "ORDER_CANNOT_COMPLETE");
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Đã bàn giao",
+                jdbc.queryForObject(
+                        "SELECT completion_note FROM missions WHERE id=?",
+                        String.class,
+                        order.getId()));
+    }
+
+    /** The way out of the refusals above: the owner fills in the missing data and can fly. */
+    @Test
+    void ownerFixesTheDroneAndPilotDataAndTheOrderCanBeAssigned() throws Exception {
+        Mission order = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
+        jdbc.update(
+                "UPDATE uavs SET registration_number=NULL, max_takeoff_weight_kg=NULL WHERE id=?",
+                uav1.id());
+        jdbc.update(
+                "UPDATE provider_pilots SET license_class=NULL, license_expires_on=NULL WHERE id=?",
+                pilot1.id());
+        String uavUrl = "/api/v1/marketplace/provider/fleet/uavs/" + uav1.id();
+        String pilotUrl = "/api/v1/marketplace/provider/pilots/" + pilot1.id();
+
+        assignExpecting(order, "UAV_REGISTRATION_REQUIRED");
+        fleetPatch(uavUrl, Map.of("maxTakeoffWeightKg", 0)).andExpect(status().isBadRequest());
+        fleetPatch(uavUrl, Map.of("serialNumber", uav2.serialNumber()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fields.serialNumber").exists());
+        fleetPatch(uavUrl, Map.of("registrationNumber", " VN-9 ", "maxTakeoffWeightKg", 9.2))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registrationNumber").value("VN-9"));
+
+        assignExpecting(order, "PILOT_LICENSE_REQUIRED");
+        fleetPatch(pilotUrl, Map.of("licenseNumber", " ")).andExpect(status().isBadRequest());
+        fleetPatch(
+                        pilotUrl,
+                        Map.of(
+                                "licenseClass",
+                                "B",
+                                "licenseExpiresOn",
+                                LocalDate.now().plusYears(1)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.licenseClass").value("B"));
+        assign(order).andExpect(status().isOk());
+
+        mvc.perform(delete(uavUrl).with(authentication(authToken(fleetOwner))).with(csrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("UAV_IN_ACTIVE_ORDER"));
+    }
+
+    @Test
+    void addingAPilotRefusesTakenPhonesStaffAccountsAndOtherFleetsPeople() throws Exception {
+        jdbc.update("UPDATE users SET phone_number='0977000111' WHERE id=?", customer.getId());
+        refused(newPilot(null, "0977000111"), 409, "PHONE_ALREADY_EXISTS");
+        AppUser staff = createUser("cf_ops", UserRole.ROLE_OPERATOR);
+        refused(newPilot(staff.getId(), null), 403, "PILOT_USER_FORBIDDEN");
+        refused(newPilot(otherFleetOwner.getId(), null), 409, "PILOT_ALREADY_IN_OTHER_FLEET");
+
+        var expired =
+                new java.util.HashMap<String, Object>(
+                        Map.of(
+                                "fullName", "Kỹ sư hết hạn",
+                                "licenseNumber", "LIC-OLD",
+                                "licenseClass", "A",
+                                "licenseExpiresOn", LocalDate.now().minusDays(1)));
+        fleetPost("/api/v1/marketplace/provider/pilots", expired)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.licenseExpiresOn").exists());
+    }
+
+    /** Filing the flight permit: wrong dates, wrong people, a rejection and a permit too short. */
+    @Test
+    void permitMistakesKeepTheFlightOnTheGroundUntilAValidPermitIsVerified() throws Exception {
+        Mission order = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
+        assign(order).andExpect(status().isOk());
+        LocalDateTime start = LocalDateTime.now().minusMinutes(5);
+        jdbc.update(
+                "UPDATE missions SET permit_status='PENDING', start_time=?, expected_end_time=? WHERE id=?",
+                start,
+                start.plusHours(2),
+                order.getId());
+        String permit = "/api/v1/missions/" + order.getId() + "/permit";
+        String takeOff = "/api/v1/marketplace/provider/orders/" + order.getId() + "/start";
+        var owner = withAuthorities(fleetOwner, "MISSION_VIEW");
+        var staff = withAuthorities(admin, "MISSION_VIEW", "MISSION_VIEW_ALL", "MISSION_CONFIRM");
+
+        refused(verifyPermit(permit, staff, true, null), 409, "MISSION_PERMIT_NOT_SUBMITTED");
+        refused(
+                filePermit(permit, owner, start.plusDays(1), start),
+                400,
+                "PERMIT_VALIDITY_RANGE_INVALID");
+        filePermit(
+                        permit,
+                        withAuthorities(otherFleetOwner, "MISSION_VIEW"),
+                        start,
+                        start.plusDays(1))
+                .andExpect(status().is4xxClientError());
+        refused(fleetPost(takeOff, Map.of()), 409, "MISSION_PERMIT_REQUIRED");
+
+        // Ends an hour before the flight does.
+        filePermit(permit, owner, start.minusDays(1), start.plusHours(1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permit.status").value("SUBMITTED"));
+        verifyPermit(permit, owner, true, null).andExpect(status().isForbidden());
+        refused(fleetPost(takeOff, Map.of()), 409, "MISSION_PERMIT_REQUIRED");
+        verifyPermit(permit, staff, true, null).andExpect(status().isOk());
+        refused(fleetPost(takeOff, Map.of()), 409, "MISSION_PERMIT_EXPIRED");
+
+        verifyPermit(permit, staff, false, "Thời hạn chưa đủ").andExpect(status().isOk());
+        refused(fleetPost(takeOff, Map.of()), 409, "MISSION_PERMIT_REQUIRED");
+
+        filePermit(permit, owner, start.minusDays(1), start.plusDays(1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permit.status").value("SUBMITTED"));
+        verifyPermit(permit, staff, true, null).andExpect(status().isOk());
+        fleetPost(takeOff, Map.of()).andExpect(status().isOk());
+        refused(filePermit(permit, owner, start, start.plusDays(2)), 409, "MISSION_INVALID_STATUS");
+    }
+
+    @Test
+    void remindersSayWhatHasExpiredWhatExpiresTodayAndShortenLongLists() {
+        jdbc.update(
+                "UPDATE provider_pilots SET license_expires_on=? WHERE id=?",
+                LocalDate.now(),
+                pilot1.id());
+        jdbc.update(
+                "UPDATE provider_documents SET expires_on=? WHERE provider_id=?",
+                LocalDate.now().minusDays(7),
+                fleetProfile.getId());
+        for (int i = 0; i < 4; i++) {
+            fleetService.createPilot(
+                    new ProviderPilotUpsertRequest(
+                            createUser("cf_more", UserRole.ROLE_PILOT).getId(),
+                            null,
+                            "Kỹ sư thêm " + i,
+                            null,
+                            null,
+                            "LIC-MORE-" + i,
+                            com.uav.platform.enums.PilotLicenseClass.A,
+                            LocalDate.now().plusDays(7),
+                            null,
+                            ProviderPilotStatus.AVAILABLE,
+                            null),
+                    fleetOwner.getUsername());
+        }
+        Mission late = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
+        jdbc.update(
+                "UPDATE missions SET permit_status='PENDING', start_time=? WHERE id=?",
+                LocalDate.now().plusDays(3).atTime(9, 0),
+                late.getId());
+
+        reminders.sendDailyReminders();
+
+        String all = notificationsOf(fleetOwner);
+        for (String expected :
+                List.of("hết hạn hôm nay", "đã hết hạn ngày", "mục khác", "Đã quá hạn nộp hồ sơ")) {
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    all.contains(expected), expected + ": " + all);
+        }
+    }
+
+    private String notificationsOf(AppUser user) {
+        return String.join(
+                "|",
+                jdbc.queryForList(
+                        "SELECT content FROM notifications WHERE user_id=?",
+                        String.class,
+                        user.getId()));
+    }
+
+    private static void refused(
+            org.springframework.test.web.servlet.ResultActions result, int status, String code)
+            throws Exception {
+        result.andExpect(status().is(status)).andExpect(jsonPath("$.code").value(code));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions fleetPost(String url, Object body)
+            throws Exception {
+        return send(post(url), authToken(fleetOwner), body);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions fleetPatch(String url, Object body)
+            throws Exception {
+        return send(patch(url), authToken(fleetOwner), body);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions send(
+            org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
+            UsernamePasswordAuthenticationToken who,
+            Object body)
+            throws Exception {
+        return mvc.perform(
+                request.with(authentication(who))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions newPilot(Long userId, String phone)
+            throws Exception {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("userId", userId);
+        body.put("phone", phone);
+        body.put("fullName", "Kỹ sư mới");
+        body.put("licenseNumber", "LIC-NEW");
+        body.put("licenseClass", "B");
+        body.put("licenseExpiresOn", LocalDate.now().plusYears(1));
+        return fleetPost("/api/v1/marketplace/provider/pilots", body);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions filePermit(
+            String url,
+            UsernamePasswordAuthenticationToken who,
+            LocalDateTime from,
+            LocalDateTime until)
+            throws Exception {
+        return send(
+                put(url),
+                who,
+                Map.of(
+                        "permitNumber",
+                        "GP-01",
+                        "permitAuthority",
+                        "Cục Tác chiến",
+                        "validFrom",
+                        from.toString(),
+                        "validUntil",
+                        until.toString()));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions verifyPermit(
+            String url, UsernamePasswordAuthenticationToken who, boolean approved, String note)
+            throws Exception {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("approved", approved);
+        body.put("note", note);
+        return send(post(url + "/verify"), who, body);
+    }
+
+    private static UsernamePasswordAuthenticationToken withAuthorities(
+            AppUser user, String... codes) {
+        var all = new java.util.ArrayList<SimpleGrantedAuthority>();
+        all.add(new SimpleGrantedAuthority(user.getRole().name()));
+        for (String code : codes) all.add(new SimpleGrantedAuthority(code));
+        return UsernamePasswordAuthenticationToken.authenticated(user.getUsername(), null, all);
     }
 
     private void expireInsurance(LocalDate on) {

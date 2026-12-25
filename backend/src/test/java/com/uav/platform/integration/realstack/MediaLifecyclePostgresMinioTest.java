@@ -18,6 +18,7 @@ import com.uav.platform.error.SystemException;
 import com.uav.platform.service.*;
 import com.uav.platform.service.impl.MediaCleanupServiceImpl;
 import com.uav.platform.service.impl.MissionOperations;
+import com.uav.platform.support.TestTx;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -94,16 +95,18 @@ class MediaLifecyclePostgresMinioTest {
     void fixture() {
         db.execute("TRUNCATE users,uav_stations,media_assets,audit_logs CASCADE");
         owner =
-                users.save(
-                        new AppUser(
-                                "media_owner",
-                                "media@example.invalid",
-                                "fixture",
-                                null,
-                                null,
-                                null,
-                                UserRole.ROLE_ADMIN,
-                                UserStatus.ACTIVE));
+                TestTx.call(
+                        () ->
+                                users.save(
+                                        new AppUser(
+                                                "media_owner",
+                                                "media@example.invalid",
+                                                "fixture",
+                                                null,
+                                                null,
+                                                null,
+                                                UserRole.ROLE_ADMIN,
+                                                UserStatus.ACTIVE)));
         LocalDateTime start = LocalDateTime.now().plusDays(1);
         mission =
                 MissionOperations.draft(
@@ -120,7 +123,7 @@ class MediaLifecyclePostgresMinioTest {
                         MissionPriority.NORMAL,
                         null);
         mission.setCode("MEDIA-" + UUID.randomUUID().toString().substring(0, 8));
-        mission = missions.save(mission);
+        mission = TestTx.call(() -> missions.save(mission));
         authenticate();
     }
 
@@ -224,7 +227,7 @@ class MediaLifecyclePostgresMinioTest {
         put(handover, PDF, true);
         media.confirm(handover.getId(), owner.getUsername());
         expire(handover);
-        links.save(new MissionMedia(mission, handover, MediaRole.OUTPUT, owner));
+        TestTx.call(() -> links.save(new MissionMedia(mission, handover, MediaRole.OUTPUT, owner)));
         db.update("UPDATE missions SET status='COMPLETED' WHERE id=?", mission.getId());
         assertEquals(1, cleanup.runBatch());
         assertFalse(storage.objectExists(orphan.getObjectKey()));
@@ -396,7 +399,7 @@ class MediaLifecyclePostgresMinioTest {
         var attached = register(true);
         put(attached, PDF, true);
         media.confirm(attached.getId(), owner.getUsername());
-        links.save(new MissionMedia(mission, attached, MediaRole.OUTPUT, owner));
+        TestTx.call(() -> links.save(new MissionMedia(mission, attached, MediaRole.OUTPUT, owner)));
         assertThrows(
                 SystemException.class, () -> media.delete(attached.getId(), owner.getUsername()));
         var preserved = assets.findById(attached.getId()).orElseThrow();
@@ -581,7 +584,8 @@ class MediaLifecyclePostgresMinioTest {
         for (int i = 0; i < 25; i++) {
             var attached = register(true);
             expire(attached);
-            links.save(new MissionMedia(mission, attached, MediaRole.OTHER, owner));
+            TestTx.call(
+                    () -> links.save(new MissionMedia(mission, attached, MediaRole.OTHER, owner)));
             db.update(
                     "UPDATE media_assets SET deleted=true,delete_after=? WHERE id=?",
                     LocalDateTime.now().minusDays(3),

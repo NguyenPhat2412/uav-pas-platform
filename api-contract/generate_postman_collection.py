@@ -1006,6 +1006,16 @@ order_flow_folder = {
             ]
         ),
         make_flow_item(
+            '07a. Admin bật bay mô phỏng khi bắt đầu đơn (để có telemetry theo dõi)',
+            'PUT',
+            '/api/v1/settings/marketplace.simulate_on_start',
+            token_var='adminToken',
+            body={'configValue': 'true'},
+            test_lines=[
+                'pm.test("Simulation on start enabled 200", function () { pm.response.to.have.status(200); });'
+            ]
+        ),
+        make_flow_item(
             '08. Admin kiểm tra Hàng đợi điều phối PENDING_DISPATCH',
             'GET',
             '/api/v1/admin/marketplace/dispatch',
@@ -1081,6 +1091,36 @@ order_flow_folder = {
                 'var pilots = pm.response.json() || [];',
                 'if (pilots.length > 0) pm.collectionVariables.set("flowPilotId", String(pilots[0].id));',
                 'if (pilots.length > 1) pm.collectionVariables.set("flowSecondPilotId", String(pilots[1].id));'
+            ]
+        ),
+        make_flow_item(
+            '12a. Đội bay khai số đăng ký & khối lượng cất cánh của UAV',
+            'PATCH',
+            '/api/v1/marketplace/provider/fleet/uavs/{{flowUavId}}',
+            token_var='fleetToken',
+            body={'registrationNumber': 'VN-UAV-POSTMAN-01', 'maxTakeoffWeightKg': 9.2},
+            test_lines=[
+                'pm.test("UAV registration saved 200", function () { pm.response.to.have.status(200); });'
+            ]
+        ),
+        make_flow_item(
+            '12b. Đội bay khai hạng giấy phép & ngày hết hạn của Kỹ sư thứ nhất',
+            'PATCH',
+            '/api/v1/marketplace/provider/pilots/{{flowPilotId}}',
+            token_var='fleetToken',
+            body={'licenseClass': 'B', 'licenseExpiresOn': '2099-12-31'},
+            test_lines=[
+                'pm.test("Pilot licence saved 200", function () { pm.response.to.have.status(200); });'
+            ]
+        ),
+        make_flow_item(
+            '12c. Đội bay khai hạng giấy phép & ngày hết hạn của Kỹ sư thứ hai',
+            'PATCH',
+            '/api/v1/marketplace/provider/pilots/{{flowSecondPilotId}}',
+            token_var='fleetToken',
+            body={'licenseClass': 'B', 'licenseExpiresOn': '2099-12-31'},
+            test_lines=[
+                'pm.test("Pilot licence saved 200", function () { pm.response.to.have.status(200); });'
             ]
         ),
         make_flow_item(
@@ -1190,6 +1230,50 @@ order_flow_folder = {
             ]
         ),
         make_flow_item(
+            '14e. Đội bay chưa có giấy phép bay → chặn cất cánh 409 MISSION_PERMIT_REQUIRED',
+            'POST',
+            '/api/v1/marketplace/provider/orders/{{flowMissionId}}/start',
+            token_var='fleetToken',
+            test_lines=[
+                'pm.test("Take-off without a permit rejected with 409", function () {',
+                '    pm.response.to.have.status(409);',
+                '    pm.expect(pm.response.json().code).to.eql("MISSION_PERMIT_REQUIRED");',
+                '});'
+            ]
+        ),
+        make_flow_item(
+            '14f. Đội bay nộp giấy phép bay',
+            'PUT',
+            '/api/v1/missions/{{flowMissionId}}/permit',
+            token_var='fleetToken',
+            body={
+                'permitNumber': 'GPB-POSTMAN-01',
+                'permitAuthority': 'Cơ quan cấp phép bay',
+                'validFrom': '2026-01-01T00:00:00',
+                'validUntil': '2099-12-31T23:59:00',
+                'maxAltitudeMeters': 120
+            },
+            test_lines=[
+                'pm.test("Permit submitted 200", function () {',
+                '    pm.response.to.have.status(200);',
+                '    pm.expect(pm.response.json().permit.status).to.eql("SUBMITTED");',
+                '});'
+            ]
+        ),
+        make_flow_item(
+            '14g. Admin xác minh giấy phép bay',
+            'POST',
+            '/api/v1/missions/{{flowMissionId}}/permit/verify',
+            token_var='adminToken',
+            body={'approved': True, 'note': 'Đã đối chiếu'},
+            test_lines=[
+                'pm.test("Permit verified 200", function () {',
+                '    pm.response.to.have.status(200);',
+                '    pm.expect(pm.response.json().permit.status).to.eql("VERIFIED");',
+                '});'
+            ]
+        ),
+        make_flow_item(
             '15. Đội bay bắt đầu chuyến bay mô phỏng',
             'POST',
             '/api/v1/marketplace/provider/orders/{{flowMissionId}}/start',
@@ -1237,7 +1321,7 @@ order_flow_folder = {
             'PUT',
             '/api/v1/missions/{{flowMissionId}}/review',
             token_var='customerToken',
-            body={'rating': 5, 'comment': 'Dữ liệu bàn giao rõ nét, đúng tiến độ dự án.'},
+            body={'rating': 5, 'deliverablesAccepted': True, 'comment': 'Dữ liệu bàn giao rõ nét, đúng tiến độ dự án.'},
             test_lines=[
                 'pm.test("Customer review saved 200", function () { pm.response.to.have.status(200); });'
             ]

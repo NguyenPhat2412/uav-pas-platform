@@ -14,6 +14,9 @@ import type {
     TrainingPortalTier,
     UpsertTrainingDocumentPayload,
 } from '@/types/training.types';
+import {LEVEL_LABELS} from '@/utils/training-meta';
+
+const FORM_LEVELS = ['FOUNDATION', 'STANDARD', 'ADVANCED', 'SOP_CRITICAL'];
 
 export interface TrainingCourseFormModalProps {
     editingDoc: TrainingDocument | null;
@@ -54,7 +57,7 @@ export function TrainingCourseFormModal({
                             {editingDoc ? `Sửa tài liệu ${editingDoc.code}` : 'Thêm tài liệu đào tạo'}
                         </h3>
                         <p className="text-[0.6875rem] text-muted-foreground">
-                            Tài liệu hiện ngay ở cổng đã chọn sau khi lưu.
+                            {formState.active ? 'Tài liệu hiện ngay ở cổng đã chọn sau khi lưu.' : 'Tài liệu đang ẩn với học viên.'}
                         </p>
                     </div>
                     <Button
@@ -110,15 +113,22 @@ export function TrainingCourseFormModal({
                                 <option value="STANDARD">STANDARD (Tiêu chuẩn)</option>
                                 <option value="ADVANCED">ADVANCED (Chuyên sâu)</option>
                                 <option value="SOP_CRITICAL">SOP_CRITICAL (SOP Trọng yếu)</option>
+                                {/* The first courses carry older level codes; without their own option the list would show the wrong one. */}
+                                {!FORM_LEVELS.includes(formState.level) && (
+                                    <option value={formState.level}>
+                                        {formState.level} ({LEVEL_LABELS[formState.level]?.label ?? 'Khác'})
+                                    </option>
+                                )}
                             </Select>
                         </FormField>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                        <FormField label="Mã chuyên đề (Category)" required className="sm:col-span-2">
+                        <FormField label="Mã chuyên đề (Category)" required error={fieldErrors?.category} className="sm:col-span-2">
                             <Input
                                 type="text"
                                 aria-required
+                                aria-invalid={Boolean(fieldErrors?.category)}
                                 value={formState.category}
                                 onChange={e => onChangeForm({...formState, category: e.target.value})}
                                 className="font-mono text-xs"
@@ -195,10 +205,8 @@ export function TrainingCourseFormModal({
                             onChange={e =>
                                 onChangeForm({
                                     ...formState,
-                                    checklistSteps: e.target.value
-                                        .split('\n')
-                                        .map(s => s.trim())
-                                        .filter(Boolean),
+                                    // Kept as typed: trimming here would eat every space and new line. Saving cleans it.
+                                    checklistSteps: e.target.value.split('\n'),
                                 })
                             }
                             className="text-xs"
@@ -215,6 +223,16 @@ export function TrainingCourseFormModal({
                         <span className="font-medium text-foreground">
                             Đánh dấu là tài liệu SOP bắt buộc (Mandatory SOP)
                         </span>
+                    </label>
+
+                    <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={formState.active}
+                            onChange={e => onChangeForm({...formState, active: e.target.checked})}
+                            className="h-4 w-4 accent-primary"
+                        />
+                        <span className="font-medium text-foreground">Hiện cho học viên (bỏ chọn để ẩn tài liệu)</span>
                     </label>
 
                     {error && <ErrorNotice error={error} />}

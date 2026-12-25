@@ -1039,7 +1039,9 @@
       "providerOrderFilterAll": "すべて",
       "providerOrderFilterPending": "確認待ち",
       "providerOrderFilterActive": "進行中",
-      "providerOrderFilterDone": "完了"
+      "providerOrderFilterDone": "完了",
+      "supportFaqQ4": "飛行には許可が必要ですか？",
+      "supportFaqA4": "はい。緊急救助を除きます。申請は飛行日の7日前までに提出し、運航管理者が許可を確認した後に離陸できます。"
     },
     "overnight": {
       "navProjects": "案件",

@@ -34,6 +34,17 @@ class PaymentStatisticsServiceImplTest {
             new PaymentStatisticsServiceImpl(invoices, payments);
 
     @Test
+    void reversedAndOverlongPeriodsAreRefused() {
+        for (LocalDate from : List.of(END.plusDays(1), END.minusYears(2)))
+            org.junit.jupiter.api.Assertions.assertEquals(
+                    "INVALID_DATE_RANGE",
+                    org.junit.jupiter.api.Assertions.assertThrows(
+                                    com.uav.platform.error.SystemException.class,
+                                    () -> service.statistics(from, END))
+                            .getCode());
+    }
+
+    @Test
     void periodOutstandingAgingAndReviewFollowTheDefinitions() {
         AppUser alice = user(1L, "alice");
         AppUser bob = user(2L, "bob");

@@ -16,6 +16,8 @@ export function FaqPageView() {
         [t('publicSite.faqPage.q6'), t('publicSite.faqPage.a6')],
         [t('publicSite.faqPage.q7'), t('publicSite.faqPage.a7')],
         [t('publicSite.faqPage.q8'), t('publicSite.faqPage.a8')],
+        [t('publicSite.faqPage.q9'), t('publicSite.faqPage.a9')],
+        [t('publicSite.faqPage.q10'), t('publicSite.faqPage.a10')],
     ] as const;
 
     return (

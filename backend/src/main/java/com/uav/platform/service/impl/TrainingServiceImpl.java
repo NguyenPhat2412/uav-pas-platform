@@ -206,10 +206,7 @@ public class TrainingServiceImpl implements TrainingService {
         TrainingDocument doc =
                 trainingDocumentDao
                         .findByCodeIgnoreCaseOrSlugIgnoreCase(key, key)
-                        .orElseThrow(
-                                () ->
-                                        SystemException.notFound(
-                                                "Training document not found: " + key));
+                        .orElseThrow(TrainingCourseServiceImpl::courseNotFound);
 
         AppUser user = resolveUser(authentication);
         requireReadable(doc, user, authentication);
@@ -230,10 +227,7 @@ public class TrainingServiceImpl implements TrainingService {
         TrainingDocument doc =
                 trainingDocumentDao
                         .findById(documentId)
-                        .orElseThrow(
-                                () ->
-                                        SystemException.notFound(
-                                                "Training document not found: " + documentId));
+                        .orElseThrow(TrainingCourseServiceImpl::courseNotFound);
         requireReadable(doc, user, authentication);
 
         List<String> totalChecklist = parseStringList(doc.getChecklistJson());
@@ -342,7 +336,7 @@ public class TrainingServiceImpl implements TrainingService {
                         });
 
         String targetPortal = normalizePortal(request.getTargetPortal());
-        String slug = buildUniqueSlug(normalizedCode, request.getTitle(), null);
+        String slug = buildUniqueSlug(normalizedCode, request.getTitle());
 
         TrainingDocument doc = new TrainingDocument();
         doc.setCode(normalizedCode);
@@ -381,10 +375,7 @@ public class TrainingServiceImpl implements TrainingService {
         TrainingDocument doc =
                 trainingDocumentDao
                         .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        SystemException.notFound(
-                                                "Training document not found: " + id));
+                        .orElseThrow(TrainingCourseServiceImpl::courseNotFound);
 
         String normalizedCode = request.getCode().trim().toUpperCase(Locale.ROOT);
         trainingDocumentDao
@@ -400,7 +391,7 @@ public class TrainingServiceImpl implements TrainingService {
                         });
 
         doc.setCode(normalizedCode);
-        doc.setSlug(buildUniqueSlug(normalizedCode, request.getTitle(), id));
+        // The slug stays: learners' open pages and shared links use it.
         doc.setTargetPortal(normalizePortal(request.getTargetPortal()));
         doc.setCategory(request.getCategory().trim().toUpperCase(Locale.ROOT));
         doc.setLevel(request.getLevel().trim().toUpperCase(Locale.ROOT));
@@ -474,7 +465,7 @@ public class TrainingServiceImpl implements TrainingService {
         boolean manager = canManage(user, auth);
         boolean visible = manager || Boolean.TRUE.equals(doc.getActive());
         if (!visible || !portalsFor(user, manager).contains(doc.getTargetPortal()))
-            throw SystemException.notFound("Training document not found");
+            throw TrainingCourseServiceImpl.courseNotFound();
     }
 
     private String normalizePortal(String portal) {
@@ -638,7 +629,7 @@ public class TrainingServiceImpl implements TrainingService {
         }
     }
 
-    private String buildUniqueSlug(String code, String title, Long currentId) {
+    private String buildUniqueSlug(String code, String title) {
         String raw = (code + "-" + (title != null ? title : "")).toLowerCase(Locale.ROOT);
         String normalized =
                 Normalizer.normalize(raw, Normalizer.Form.NFD)
@@ -652,9 +643,7 @@ public class TrainingServiceImpl implements TrainingService {
         String candidate = normalized;
         int suffix = 2;
         while (true) {
-            var existing = trainingDocumentDao.findBySlugIgnoreCase(candidate);
-            if (existing.isEmpty()
-                    || (currentId != null && existing.get().getId().equals(currentId))) {
+            if (trainingDocumentDao.findBySlugIgnoreCase(candidate).isEmpty()) {
                 return candidate;
             }
             candidate = normalized + "-" + suffix++;

@@ -1039,7 +1039,9 @@
       "providerOrderFilterAll": "All",
       "providerOrderFilterPending": "Pending",
       "providerOrderFilterActive": "Active",
-      "providerOrderFilterDone": "Done"
+      "providerOrderFilterDone": "Done",
+      "supportFaqQ4": "Does a flight need a permit?",
+      "supportFaqA4": "Yes, except urgent rescue missions. The application must be filed at least 7 days before the flight, and a dispatcher verifies the permit before take-off."
     },
     "overnight": {
       "navProjects": "Projects",

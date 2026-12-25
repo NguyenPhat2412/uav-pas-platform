@@ -92,9 +92,9 @@ into migrations.
 
 - **No seeded lesson text.** The ARTICLE lessons that V34 generated from each document's
   `contentMarkdown` are switched off (`active = false`, not deleted) by a new migration. A course
-  with no active lessons shows "Chưa có bài học" until an admin adds files. ARTICLE stays available
+  with no active lessons is read from its own `overviewMarkdown` until an admin adds files. ARTICLE stays available
   for admins who want to write a short text lesson themselves.
-- **The player no longer prints `overviewMarkdown`.** The "Tổng quan" tab shows the course summary
+- **The player prints `overviewMarkdown` only when the course has no active lessons.** The "Tổng quan" tab shows the course summary
   and meta only. The API still returns the field, so nothing breaks.
 - **DOCUMENT lessons take one source, either:**
   - `documentAssetId`: a READY `application/pdf` asset, as before; or

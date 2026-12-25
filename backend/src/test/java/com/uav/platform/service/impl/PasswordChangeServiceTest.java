@@ -48,6 +48,30 @@ class PasswordChangeServiceTest {
     }
 
     @Test
+    void rejectsAMistypedConfirmationAndAccountsThatOnlyUseGoogle() {
+        assertEquals(
+                "PASSWORD_MISMATCH",
+                assertThrows(
+                                SystemException.class,
+                                () ->
+                                        service.change(
+                                                "admin",
+                                                new PasswordChangeRequest(
+                                                        "Current-Pass-1",
+                                                        "Brand-New-Pass-2",
+                                                        "Brand-New-Pass-3")))
+                        .getCode());
+        // Signed in with Google: there is no password to compare with, and it must not be a crash.
+        admin.setPasswordHash(null);
+        assertThrows(
+                SystemException.class,
+                () ->
+                        service.change(
+                                "admin", new PasswordChangeRequest("guess", "Brand-New-Pass-2")));
+        verify(users, never()).save(any());
+    }
+
+    @Test
     void rejectsReusingTheCurrentPassword() {
         SystemException error =
                 assertThrows(

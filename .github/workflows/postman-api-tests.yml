@@ -53,6 +53,8 @@ jobs:
           APP_STORAGE_SIGNING_SECRET: uav-pas-platform-storage-signing-key-32-chars-minimum-ci-only
           APP_STORAGE_PROVIDER: test
           APP_AUTH_RATE_LIMIT_ENABLED: "false"
+          # The order flow books three days ahead and takes off at once.
+          APP_MISSION_START_LEAD_MINUTES: "10080"
         run: |
           ./mvnw spring-boot:run &
           echo "Waiting for Spring Boot to start on port 8080..."

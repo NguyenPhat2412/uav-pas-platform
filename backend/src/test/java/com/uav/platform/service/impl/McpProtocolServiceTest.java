@@ -151,6 +151,115 @@ class McpProtocolServiceTest {
                         any());
     }
 
+    /**
+     * Every tool, called the way an assistant gets it wrong or right: nothing filled in, words where
+     * numbers belong, then every field filled from the tool's own schema.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void everyToolNamesTheMissingOrWrongFieldAndRunsWithTheFieldsItDeclares() {
+        when(permissions.has(any(), anyString())).thenReturn(true);
+        when(permissions.current(any())).thenReturn(new PermissionCodesResponse(List.of()));
+        var full =
+                new McpProtocolServiceImpl(
+                        users,
+                        permissions,
+                        dashboard,
+                        adminAnalytics,
+                        mock(MissionQueryService.class),
+                        mock(SlaIntelligenceService.class),
+                        mock(UavService.class),
+                        mock(StationService.class),
+                        mock(InventoryService.class),
+                        mock(MarketplaceProviderService.class),
+                        mock(MarketplaceAdminService.class),
+                        auditLogs,
+                        mock(SystemHealthService.class),
+                        mock(com.uav.platform.service.TrainingService.class),
+                        mock(com.uav.platform.service.TrainingCourseAdminService.class),
+                        mock(com.uav.platform.service.ServiceOfferingService.class),
+                        mock(com.uav.platform.service.SupportService.class),
+                        null,
+                        null);
+        var auth = mcpAuth("admin", UserRole.ROLE_ADMIN, McpPortalScope.ADMIN);
+        var listed = full.handleMessage(new McpRpcRequest("2.0", 1, "tools/list", null), auth);
+        var tools =
+                (List<Map<String, Object>>) ((Map<String, Object>) listed.result()).get("tools");
+        assertTrue(tools.size() > 25);
+        Map<String, String> failures = new java.util.TreeMap<>();
+        for (var tool : tools) {
+            String name = String.valueOf(tool.get("name"));
+            var schema = (Map<String, Object>) tool.get("inputSchema");
+            var properties = (Map<String, Map<String, Object>>) schema.get("properties");
+            var required = (List<String>) schema.getOrDefault("required", List.of());
+
+            var empty = call(full, auth, name, Map.of());
+            assertEquals(!required.isEmpty(), empty.get("isError"), name + ": " + text(empty));
+            if (!required.isEmpty())
+                assertTrue(
+                        required.stream().anyMatch(field -> text(empty).endsWith(": " + field)),
+                        name + ": " + text(empty));
+
+            Map<String, Object> args = new java.util.HashMap<>();
+            properties.forEach((field, type) -> args.put(field, sample(field, type)));
+            var filled = call(full, auth, name, args);
+            if (Boolean.TRUE.equals(filled.get("isError"))) failures.put(name, text(filled));
+
+            for (String field : required) {
+                if (!List.of("integer", "number").contains(properties.get(field).get("type")))
+                    continue;
+                Map<String, Object> words = new java.util.HashMap<>(args);
+                words.put(field, "nhiều");
+                assertEquals(true, call(full, auth, name, words).get("isError"), name + field);
+            }
+        }
+        assertEquals(Map.of(), failures);
+        for (Object quantity : List.of(0, -5, "ba"))
+            assertEquals(
+                    true,
+                    call(
+                                    full,
+                                    auth,
+                                    "uav_inventory_stock_in",
+                                    Map.of("equipmentId", 1, "quantity", quantity))
+                            .get("isError"));
+    }
+
+    private static Object sample(String field, Map<String, Object> type) {
+        String hint = String.valueOf(type.get("description"));
+        // Enum fields list their values in the description, e.g. "(BATTERY, CAMERA, ...)".
+        var values = java.util.regex.Pattern.compile("[A-Z][A-Z_]{3,}(?=[,/| )])").matcher(hint);
+        return switch (String.valueOf(type.get("type"))) {
+            case "integer", "number" -> 1;
+            case "boolean" -> true;
+            case "array" -> List.of("x");
+            default -> values.find() ? values.group() : "x";
+        };
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> call(
+            McpProtocolServiceImpl server,
+            UsernamePasswordAuthenticationToken auth,
+            String tool,
+            Map<String, Object> args) {
+        return (Map<String, Object>)
+                server.handleMessage(
+                                new McpRpcRequest(
+                                        "2.0",
+                                        7,
+                                        "tools/call",
+                                        Map.of("name", tool, "arguments", args)),
+                                auth)
+                        .result();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String text(Map<String, Object> result) {
+        return String.valueOf(
+                ((List<Map<String, Object>>) result.get("content")).get(0).get("text"));
+    }
+
     @Test
     @SuppressWarnings("unchecked")
     void writeToolsExposeReadOnlyHintFalseAndEnforceRbac() {

@@ -373,7 +373,7 @@ public class McpProtocolServiceImpl implements McpProtocolService {
                                         "status",
                                         prop(
                                                 "string",
-                                                "Lọc theo trạng thái nhiệm vụ (REQUESTED, CONFIRMED, ASSIGNED, IN_PROGRESS, COMPLETED, CANCELLED)"),
+                                                "Lọc theo trạng thái nhiệm vụ (PENDING_CONFIRMATION, CONFIRMED, READY, IN_PROGRESS, COMPLETED, CANCELLED)"),
                                         "search",
                                         prop(
                                                 "string",
@@ -622,7 +622,7 @@ public class McpProtocolServiceImpl implements McpProtocolService {
                                         "status",
                                         prop(
                                                 "string",
-                                                "Trạng thái giải ngân (REQUESTED, PROCESSING, PAID, REJECTED)"),
+                                                "Trạng thái giải ngân (PENDING, PAID, REJECTED)"),
                                         "page",
                                         prop("integer", "Số trang (bắt đầu từ 0)"),
                                         "size",
@@ -835,7 +835,7 @@ public class McpProtocolServiceImpl implements McpProtocolService {
                                 inventory.stockIn(
                                         requireLong(args, "equipmentId"),
                                         new QuantityRequest(
-                                                Math.max(1, intVal(args, "quantity", 1)),
+                                                requirePositiveInt(args, "quantity"),
                                                 str(args, "note")),
                                         auth.getName())));
 
@@ -1377,8 +1377,8 @@ public class McpProtocolServiceImpl implements McpProtocolService {
         if (val instanceof String s && !s.isBlank()) {
             try {
                 return Integer.parseInt(s.trim());
-            } catch (NumberFormatException ignored) {
-                return null;
+            } catch (NumberFormatException ex) {
+                throw new IllegalArgumentException("Tham số " + key + " phải là số nguyên hợp lệ.");
             }
         }
         return null;
@@ -1437,6 +1437,16 @@ public class McpProtocolServiceImpl implements McpProtocolService {
         Long v = optionalLong(args, key);
         if (v == null) throw new IllegalArgumentException("Thiếu tham số bắt buộc: " + key);
         return v;
+    }
+
+    /** Stock is counted from this number, so a missing or impossible one is refused, not guessed. */
+    private static int requirePositiveInt(Map<String, Object> args, String key) {
+        long v = requireLong(args, key);
+        if (v < 1 || v > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(
+                    "Tham số " + key + " phải là số nguyên từ 1 trở lên.");
+        }
+        return (int) v;
     }
 
     private static List<String> stringList(Map<String, Object> args, String key) {
