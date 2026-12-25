@@ -3,6 +3,7 @@ import {StyleSheet} from 'react-native';
 import {usePathname} from 'expo-router';
 import {RefreshCw, Save} from 'lucide-react-native';
 import {AppText, Button, Card, ErrorState, LoadingState, Screen, SectionTitle, TextField} from '@/components/ui';
+import {BankAccountsCard} from '@/components/profile/BankAccountsCard';
 import {MobileBillingProfileCard, MobileSellerDossierCard} from '@/components/profile/MobileBillingProfileCard';
 import {useBillingProfile, useProfile} from '@/hooks/useProfile';
 import {useAuth} from '@/providers/AuthContext';
@@ -73,6 +74,7 @@ export function ProfileScreen() {
             {/* Keyed by revision: loading the latest version replaces the draft. */}
             <ProfileForm key={profile.data.revision} profile={profile.data} onReload={() => void profile.refetch()}/>
             <MobileBillingProfileCard/>
+            <BankAccountsCard/>
             {isCustomerPortal ? <MobileSellerDossierCard/> : null}
             <Card>
                 <SectionTitle title={t('profile.accountInfo')}/>

@@ -429,5 +429,38 @@
     "heroTrustEscrow": "Bảo vệ ký quỹ 7 ngày",
     "heroTrustKyc": "100% đội bay thẩm định hồ sơ",
     "heroTrustWorkflow": "Theo dõi bay & nghiệm thu số"
+  },
+  "bankAccounts": {
+    "title": "Tài khoản ngân hàng",
+    "hint": "Tiền hoàn sẽ về tài khoản mặc định, trừ khi bạn chọn tài khoản khác cho từng đơn.",
+    "add": "Thêm tài khoản",
+    "bankName": "Ngân hàng",
+    "accountNumber": "Số tài khoản",
+    "accountHolder": "Chủ tài khoản",
+    "save": "Lưu tài khoản",
+    "saved": "Đã lưu tài khoản ngân hàng",
+    "default": "Mặc định",
+    "makeDefault": "Đặt mặc định",
+    "remove": "Xoá",
+    "removeConfirm": "Xoá tài khoản {account}? Khoản hoàn đang chờ chuyển về tài khoản này vẫn giữ nguyên.",
+    "empty": "Bạn chưa lưu tài khoản nào.",
+    "errors": {
+      "bankName": "Chọn hoặc nhập tên ngân hàng.",
+      "accountNumber": "Số tài khoản gồm 4 đến 19 chữ hoặc số.",
+      "accountHolder": "Nhập tên chủ tài khoản."
+    }
+  },
+  "refunds": {
+    "title": "Bạn sẽ được hoàn {amount}",
+    "hint": "Tiền về tài khoản đang chọn bên dưới. Bạn đổi được cho đến khi sàn chuyển tiền.",
+    "chooseHint": "Chọn tài khoản ngân hàng để nhận lại tiền.",
+    "pickAccount": "Chọn tài khoản nhận tiền hoàn",
+    "otherAccount": "Dùng tài khoản khác",
+    "accountSaved": "Đã chọn tài khoản nhận tiền hoàn",
+    "sendingTo": "Tiền sẽ về {account}.",
+    "done": "Đã hoàn {amount}",
+    "sentTo": "Tiền đã chuyển về {account}.",
+    "reference": "Mã giao dịch {reference} · {time}",
+    "cancelPromise": "Đơn này đã thanh toán: huỷ bây giờ bạn được hoàn lại 100% số tiền."
   }
 }

@@ -140,6 +140,27 @@ public class InvoiceDaoImpl extends HibernateGenericDao<Long, Invoice> implement
     }
 
     @Override
+    public List<Invoice> findByEscrowStatus(com.uav.platform.enums.EscrowStatus status) {
+        return hql(
+                        "select i from Invoice i join fetch i.user left join fetch i.provider"
+                                + " left join fetch i.mission where i.escrowStatus = :status order by i.id",
+                        Invoice.class)
+                .setParameter("status", status)
+                .getResultList();
+    }
+
+    @Override
+    public long countByUserIdAndEscrowStatus(
+            Long userId, com.uav.platform.enums.EscrowStatus escrowStatus) {
+        return hql(
+                        "select count(i) from Invoice i where i.user.id = :userId and i.escrowStatus = :status",
+                        Long.class)
+                .setParameter("userId", userId)
+                .setParameter("status", escrowStatus)
+                .getSingleResult();
+    }
+
+    @Override
     public List<Invoice> findByStatusAndDueDateBeforeAndMissionIsNull(
             InvoiceStatus status, LocalDateTime dueBefore) {
         return hql("select e from Invoice e where e.status = :status and e.dueDate < :dueBefore and e.mission is null")

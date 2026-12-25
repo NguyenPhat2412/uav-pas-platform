@@ -49,6 +49,7 @@ export const ROOTS = [
     'types/weather.types.ts',
     'forms/airspace-zone-form.ts',
     'forms/auth-form.ts',
+    'forms/bank-account-form.ts',
     'forms/marketplace-forms.ts',
     'forms/mission-form.ts',
     'forms/permit-form.ts',

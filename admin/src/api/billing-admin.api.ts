@@ -4,12 +4,15 @@ import type {PageResponse} from '@/types';
 import type {
     AdminBillingProfile,
     AdminPaymentTransaction,
+    DisputeDecision,
+    EscrowDispute,
     FinancialOutboxEvent,
     PaymentGatewayConfig,
     PaymentGatewayConfigInput,
+    RefundCompleteInput,
     TransactionFilters,
 } from '@/types/billing-admin.types';
-import type {InvoiceEmailDispatchResult} from '@/types/billing.types';
+import type {CustomerRefund, InvoiceEmailDispatchResult} from '@/types/billing.types';
 
 const BASE = API_ROUTES.billing.admin;
 
@@ -27,6 +30,13 @@ export const billingAdminService = {
         })}`, {signal}),
     refundTransaction: (id: number, body: {bankReference: string; note?: string}) =>
         apiClient.post<AdminPaymentTransaction>(`${BASE}/transactions/${id}/refund`, body),
+    refunds: (status: CustomerRefund['status'], page: number, signal?: AbortSignal) =>
+        apiClient.get<PageResponse<CustomerRefund>>(`${BASE}/refunds?${buildQueryString({status, page, size: 20})}`, {signal}),
+    completeRefund: (id: number, body: RefundCompleteInput) =>
+        apiClient.post<CustomerRefund>(`${BASE}/refunds/${id}/complete`, body),
+    disputes: (signal?: AbortSignal) => apiClient.get<EscrowDispute[]>(`${BASE}/disputes`, {signal}),
+    resolveDispute: (invoiceId: number, body: DisputeDecision) =>
+        apiClient.post<void>(`${BASE}/disputes/${invoiceId}/resolve`, body),
     paymentGateway: (signal?: AbortSignal) =>
         apiClient.get<PaymentGatewayConfig>(`${BASE}/payment-gateway`, {signal}),
     updatePaymentGateway: (body: PaymentGatewayConfigInput) =>

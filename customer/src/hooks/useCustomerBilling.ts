@@ -16,7 +16,7 @@ import {bankTransferService} from '@/api/billing.api';
 import {billingKeys} from '@/hooks/billing-query-keys';
 import {triggerReceiptDownload} from '@/utils/receipt-download';
 import type {Invoice, InvoiceStatus, PageResponse} from '@/types';
-import type {BankTransferInstructions, InvoiceEmailDispatchResult, SettledInvoiceEvent} from '@/types/billing.types';
+import type {BankTransferInstructions, CustomerRefund, InvoiceEmailDispatchResult, SettledInvoiceEvent} from '@/types/billing.types';
 
 const getServerRealtimeStatus = () => 'disconnected' as const;
 
@@ -243,5 +243,29 @@ export function useSendInvoiceEmail(options?: MutationOptions<InvoiceEmailDispat
             void client.invalidateQueries({queryKey: billingKeys.customer(user?.id)});
         }),
         retry: false,
+    });
+}
+
+/** The refund of one cancelled order; the billing status in the key reloads it when the order changes. */
+export function useMissionRefund(missionId: number, billingStatus: string | undefined, enabled: boolean) {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: billingKeys.customer(user?.id, 'refunds', billingStatus),
+        enabled: !!user && enabled,
+        queryFn: ({signal}) => customerBillingService.refunds(signal),
+        select: refunds => refunds.find(refund => refund.missionId === missionId) ?? null,
+    });
+}
+
+export function useChooseRefundAccount() {
+    const {user} = useAuth();
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: ({refundId, bankAccountId}: { refundId: number; bankAccountId: number }) =>
+            customerBillingService.chooseRefundAccount(refundId, bankAccountId),
+        onSuccess: updated => client.setQueriesData<CustomerRefund[]>(
+            {queryKey: billingKeys.customer(user?.id, 'refunds')},
+            refunds => refunds?.map(refund => refund.id === updated.id ? updated : refund),
+        ),
     });
 }

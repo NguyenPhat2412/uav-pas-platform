@@ -1239,8 +1239,6 @@
       "feeDeductionLabel": "Phí sàn: {fee}",
       "invalidLinkError": "Liên kết hoặc mã mục không hợp lệ.",
       "goBackBtn": "Quay lại",
-      "refundPendingTitle": "Đang xử lý hoàn tiền ký quỹ",
-      "refundPendingBody": "Đơn hàng đã huỷ sau khi thanh toán ký quỹ. Quản trị viên sẽ hoàn tiền về tài khoản của bạn.",
       "missionCancelledToast": "Đã huỷ nhiệm vụ.",
       "missionCancelledRefundToast": "Đã huỷ đơn. Yêu cầu hoàn tiền ký quỹ đang được xử lý.",
       "cancelSubConfirmTitle": "Huỷ gói bay định kỳ?",

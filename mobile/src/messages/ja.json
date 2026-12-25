@@ -1239,8 +1239,6 @@
       "feeDeductionLabel": "手数料: {fee}",
       "invalidLinkError": "リンクまたはIDが無効です。",
       "goBackBtn": "戻る",
-      "refundPendingTitle": "エスクロー返金処理中",
-      "refundPendingBody": "入金済み注文がキャンセルされました。管理者が返金処理を行います。",
       "missionCancelledToast": "ミッションをキャンセルしました。",
       "missionCancelledRefundToast": "キャンセルしました。エスクロー返金を処理中です。",
       "cancelSubConfirmTitle": "定期プランを解約しますか？",

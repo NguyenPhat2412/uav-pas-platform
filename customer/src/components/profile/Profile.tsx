@@ -10,6 +10,7 @@ import {useOwnProfile, useUpdateProfile} from '@/hooks/useProfile';
 import {confirmDialog} from '@/providers/ConfirmContext';
 import {useI18n} from '@/providers/I18nContext';
 import {toast} from '@/providers/ToastContext';
+import {BankAccountsCard} from '@/components/profile/BankAccountsCard';
 import {EnterpriseProfilePanel} from '@/components/profile/EnterpriseProfilePanel';
 import {AvatarEditor} from '@/components/profile/AvatarEditor';
 import {AccountDeletionCard} from '@/components/profile/AccountDeletionCard';
@@ -216,6 +217,9 @@ function Profile() {
             {tab === 'info' && (
                 <div className="divide-y divide-slate-200">
                     <EnterpriseProfilePanel hideTwoFactor/>
+                    <div id="bank-accounts" className="[&>*]:rounded-none [&>*]:border-0">
+                        <BankAccountsCard/>
+                    </div>
                     <div className="[&>*]:rounded-none [&>*]:border-0">
                         <CustomerSellerDossierCard/>
                     </div>

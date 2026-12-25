@@ -1,7 +1,7 @@
 import {apiClient, apiRequest} from '@/lib/api';
 import {API_ROUTES} from '@/lib/api/routes';
 import {profilePayload} from '@/forms/profile-form';
-import type {AccountDeletionPolicy, BillingProfile, BillingProfileFields, CustomerProfile, DeleteOwnAccountRequest, ProfileFields, SignedAvatarUpload} from '@/types/profile.types';
+import type {AccountDeletionPolicy, BankAccountFields, BillingProfile, BillingProfileFields, CustomerProfile, DeleteOwnAccountRequest, ProfileFields, SignedAvatarUpload, UserBankAccount} from '@/types/profile.types';
 
 /** Signed upload straight to storage, then the backend confirms the object and makes it the avatar. */
 export const avatarService = {
@@ -30,6 +30,14 @@ export const profileService = {
         apiClient.get<BillingProfile>(API_ROUTES.users.profileBilling, {signal}),
     updateBilling: (fields: BillingProfileFields, expectedVersion: number) =>
         apiClient.put<BillingProfile>(API_ROUTES.users.profileBilling, {expectedVersion, ...fields}),
+    bankAccounts: (signal?: AbortSignal) =>
+        apiClient.get<UserBankAccount[]>(API_ROUTES.users.bankAccounts, {signal}),
+    addBankAccount: (fields: BankAccountFields) =>
+        apiClient.post<UserBankAccount>(API_ROUTES.users.bankAccounts, fields),
+    makeDefaultBankAccount: (id: number) =>
+        apiClient.put<UserBankAccount[]>(API_ROUTES.users.bankAccountDefault(id)),
+    removeBankAccount: (id: number) =>
+        apiClient.delete<UserBankAccount[]>(API_ROUTES.users.bankAccount(id)),
     getDeletionPolicy: (signal?: AbortSignal) =>
         apiClient.get<AccountDeletionPolicy>(API_ROUTES.users.deletionPolicy, {signal}),
     deleteOwnAccount: (payload: DeleteOwnAccountRequest) =>

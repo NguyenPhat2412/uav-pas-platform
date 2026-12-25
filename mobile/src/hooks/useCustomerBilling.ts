@@ -7,7 +7,7 @@ import {realtimeWs, type RealtimeServerFrame} from '@/lib/realtime/realtime-ws';
 import {useAuth} from '@/providers/AuthContext';
 import {billingKeys} from '@/shared/hooks/billing-query-keys';
 import {queryKeys} from '@/shared/lib/query';
-import type {BankTransferInstructions, InvoiceEmailDispatchResult} from '@/shared/types/billing.types';
+import type {BankTransferInstructions, CustomerRefund, InvoiceEmailDispatchResult} from '@/shared/types/billing.types';
 import type {Invoice, InvoiceStatus, PageResponse} from '@/shared/types/customer';
 
 export interface InvoiceSettlementEvent {
@@ -211,4 +211,29 @@ export function useBillingActions() {
             retry: false,
         }),
     };
+}
+
+/** The refund of one cancelled order; the billing status in the key reloads it when the order changes. */
+export function useMissionRefund(missionId: number, billingStatus: string | undefined, enabled: boolean) {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: billingKeys.customer(user?.id, 'refunds', billingStatus),
+        queryFn: ({signal}) => customerBillingService.refunds(signal),
+        enabled: !!user && enabled,
+        select: refunds => refunds.find(refund => refund.missionId === missionId) ?? null,
+    });
+}
+
+export function useChooseRefundAccount() {
+    const {user} = useAuth();
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: ({refundId, bankAccountId}: { refundId: number; bankAccountId: number }) =>
+            customerBillingService.chooseRefundAccount(refundId, bankAccountId),
+        onSuccess: updated => client.setQueriesData<CustomerRefund[]>(
+            {queryKey: billingKeys.customer(user?.id, 'refunds')},
+            refunds => refunds?.map(refund => refund.id === updated.id ? updated : refund),
+        ),
+        retry: false,
+    });
 }

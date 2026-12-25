@@ -494,7 +494,8 @@ describe('PublicMarketplaceCatalog, CustomerShopCatalogView & CustomerMissionMar
         mm.acceptBid.isError = true;
         mm.acceptBid.error = new Error('Bid err');
         render(<CustomerMissionMarketplaceCard mission={{id: 15, status: 'CANCELLED', providerResponseStatus: 'OPEN_RFQ'} as never} isOwner />);
-        expect(screen.getByText(/hoàn trả vào sổ đối soát/)).toBeTruthy();
+        // The refund itself is shown by RefundCard, which knows whether the money was really sent.
+        expect(screen.queryByText(/hoàn trả vào sổ/)).toBeNull();
         fireEvent.click(screen.getByTestId('accept-bid-btn'));
         expect(mm.acceptBid.mutate).toHaveBeenCalledWith(88);
     });

@@ -45,6 +45,7 @@ const mocks = vi.hoisted(() => ({
     qrToDataURL: vi.fn(async () => 'data:image/png;base64,AAA'),
 }));
 
+vi.mock('@/components/profile/BankAccountsCard', () => ({BankAccountsCard: () => null}));
 vi.mock('next/link', () => ({
     default: ({href, children, className}: {href: string; children: ReactNode; className?: string}) => (
         <a href={href} className={className}>{children}</a>

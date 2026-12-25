@@ -67,6 +67,9 @@ public final class ApiRoutes {
         public static final String FULL_USERS = BASE;
         public static final String FULL_PROFILE = BASE + PROFILE;
         public static final String FULL_PROFILE_BILLING = FULL_PROFILE + "/billing";
+        public static final String FULL_PROFILE_BANK_ACCOUNTS = FULL_PROFILE + "/bank-accounts";
+        public static final String BANK_ACCOUNT_BY_ID = "/{id}";
+        public static final String BANK_ACCOUNT_DEFAULT = "/{id}/default";
         public static final String FULL_PROFILE_PASSWORD = FULL_PROFILE + "/password";
         public static final String PROFILE_DELETION_POLICY = "/profile/deletion-policy";
         public static final String PROFILE_DELETE = "/profile/delete";
@@ -321,6 +324,12 @@ public final class ApiRoutes {
                 "/admin/invoices/{id}/confirm-payment";
         public static final String ADMIN_TRANSACTIONS = "/transactions";
         public static final String ADMIN_TRANSACTION_REFUND = "/transactions/{id}/refund";
+        public static final String REFUNDS = "/refunds";
+        public static final String REFUND_ACCOUNT = "/refunds/{id}/account";
+        public static final String ADMIN_REFUNDS = "/admin/refunds";
+        public static final String ADMIN_REFUND_COMPLETE = "/admin/refunds/{id}/complete";
+        public static final String ADMIN_DISPUTES = "/admin/disputes";
+        public static final String ADMIN_DISPUTE_RESOLVE = "/admin/disputes/{invoiceId}/resolve";
         public static final String ADMIN_STATISTICS = "/statistics";
         public static final String ADMIN_PAYMENT_GATEWAY = "/payment-gateway";
         public static final String ADMIN_OUTBOX = "/outbox";

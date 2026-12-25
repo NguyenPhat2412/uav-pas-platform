@@ -129,3 +129,26 @@ export interface VietQrOptions {
     amount: number;
     memo: string;
 }
+
+/** Money owed to a customer for a paid order that did not happen. */
+export interface CustomerRefund {
+    id: number;
+    invoiceId: number;
+    invoiceCode: string;
+    missionId: number | null;
+    missionCode: string | null;
+    customerId: number;
+    customerName: string | null;
+    customerEmail: string | null;
+    amountVnd: number;
+    status: 'PENDING' | 'REFUNDED';
+    reason: string | null;
+    bankName: string | null;
+    bankAccountNumber: string | null;
+    bankAccountHolder: string | null;
+    bankReference: string | null;
+    adminNote: string | null;
+    processedBy: string | null;
+    processedAt: string | null;
+    createdAt: string;
+}

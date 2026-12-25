@@ -36,6 +36,10 @@ Khách hàng chỉ sửa được khi nhiệm vụ còn ở DRAFT, và hủy đ�
 ## Gói cước & thanh toán
 - Khách hàng đăng ký gói ở trang "Gói cước & Hóa đơn"; gói miễn phí áp dụng ngay, gói trả phí tạo hóa đơn hạn 7 ngày.
 - Thanh toán bằng chuyển khoản VietQR; nội dung chuyển khoản dạng "UAV INV <mã hóa đơn>". Số tiền đã gồm VAT (mặc định 10%).
+- Sàn giữ tiền của đơn đặt dịch vụ, chỉ trả cho đối tác khi khách nghiệm thu hoặc hết hạn khiếu nại.
+- Khách hủy trước khi bay, đơn không có đối tác nhận hoặc bay không thành: được hoàn 100%. Tiền về tài khoản ngân hàng mặc định trong Hồ sơ → Tài khoản ngân hàng; đổi tài khoản nhận trong trang đơn cho đến khi sàn chuyển tiền.
+- Khách không nghiệm thu kết quả: tiền được giữ lại, quản trị viên xem xét rồi hoàn cho khách hoặc trả cho đối tác.
+- Quản trị viên xử lý tại Đối soát & Giải ngân → Hoàn tiền: chuyển khoản cho khách rồi nhập mã giao dịch.
 - Quản trị viên xác nhận đã nhận tiền ở Quản trị → Gói cước & Hạn mức → tab Hóa đơn → "Xác nhận đã nhận tiền" (nhập mã tham chiếu ngân hàng). Khi xác nhận, hạn mức gói được áp dụng.
 
 ## Bảo trì

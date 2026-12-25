@@ -37,6 +37,7 @@ const TAB_GROUPS: readonly (readonly AdminRouteTab[])[] = [
     [
         {href: '/admin/billing/transactions', label: 'Giao dịch'},
         {href: '/admin/billing/payouts', label: 'Giải ngân'},
+        {href: '/admin/billing/refunds', label: 'Hoàn tiền'},
         {href: '/admin/billing/outbox', label: 'Hàng đợi đối soát'},
     ],
     [

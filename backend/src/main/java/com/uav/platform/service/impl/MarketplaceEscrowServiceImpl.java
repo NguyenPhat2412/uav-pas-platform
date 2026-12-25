@@ -7,6 +7,7 @@ import com.uav.platform.dao.IMissionReviewDao;
 import com.uav.platform.dao.IProviderProfileDao;
 import com.uav.platform.dao.IProviderWalletDao;
 import com.uav.platform.dao.IWalletTransactionDao;
+import com.uav.platform.dto.response.EscrowDisputeResponse;
 import com.uav.platform.entity.Invoice;
 import com.uav.platform.entity.MarketplaceListing;
 import com.uav.platform.entity.Mission;
@@ -17,6 +18,7 @@ import com.uav.platform.entity.WalletTransaction;
 import com.uav.platform.enums.EscrowStatus;
 import com.uav.platform.enums.InvoiceStatus;
 import com.uav.platform.enums.WalletTransactionType;
+import com.uav.platform.error.SystemException;
 import com.uav.platform.service.MarketplaceEscrowService;
 import com.uav.platform.service.SystemConfigService;
 
@@ -58,6 +60,11 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
 
     @Autowired(required = false)
     private org.springframework.jdbc.core.JdbcTemplate billingJdbc;
+
+    @Autowired private com.uav.platform.service.CustomerRefundService refunds;
+
+    @Autowired(required = false)
+    private com.uav.platform.service.AuditLogService audit;
 
     private void notifyProvider(
             ProviderProfile provider, String title, String content, String refType, Long refId) {
@@ -292,7 +299,7 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
         }
 
         MissionReview review = reviews.findByMissionId(missionId).orElse(null);
-        if (review == null || mission.getProvider() == null) {
+        if (review == null) {
             return;
         }
 
@@ -300,7 +307,21 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
                 invoices.findByMissionIdAndStatus(missionId, InvoiceStatus.PAID);
         for (Invoice item : paidInvoices) {
             Invoice invoice = invoices.findByIdForUpdate(item.getId()).orElse(null);
-            if (invoice == null || invoice.getProvider() == null) continue;
+            if (invoice == null) continue;
+            if (invoice.getProvider() == null) {
+                // The platform's own service: no wallet, but a refused result still needs a
+                // decision.
+                if (!review.isDeliverablesAccepted()
+                        && invoice.getEscrowStatus() == EscrowStatus.NONE) {
+                    invoice.setEscrowStatus(EscrowStatus.DISPUTED);
+                    invoices.save(invoice);
+                } else if (review.isDeliverablesAccepted()
+                        && invoice.getEscrowStatus() == EscrowStatus.DISPUTED) {
+                    invoice.setEscrowStatus(EscrowStatus.NONE);
+                    invoices.save(invoice);
+                }
+                continue;
+            }
             if (review.isDeliverablesAccepted()) {
                 if (invoice.getEscrowStatus() == EscrowStatus.HELD
                         || invoice.getEscrowStatus() == EscrowStatus.DISPUTED) {
@@ -344,59 +365,141 @@ public class MarketplaceEscrowServiceImpl implements MarketplaceEscrowService {
 
         for (Invoice paid : invoices.findByMissionIdAndStatus(missionId, InvoiceStatus.PAID)) {
             Invoice locked = invoices.findByIdForUpdate(paid.getId()).orElse(null);
-            if (locked == null || locked.getProvider() == null) continue;
-            if (locked.getEscrowStatus() != EscrowStatus.HELD
-                    && locked.getEscrowStatus() != EscrowStatus.DISPUTED) {
+            if (locked == null
+                    || locked.getEscrowStatus() == EscrowStatus.RELEASED
+                    || locked.getEscrowStatus() == EscrowStatus.REFUNDED) {
                 continue;
             }
-            ProviderWallet wallet = ensureAndLockWallet(locked.getProvider());
+            returnToCustomer(locked, mission, detail);
+        }
+        if (mission != null) {
+            missions.save(mission);
+        }
+    }
+
+    /** Takes held money out of the provider's wallet and records that the customer is owed it. */
+    private void returnToCustomer(Invoice invoice, Mission mission, String reason) {
+        // An order paid before any partner took it was never credited to a wallet.
+        if (invoice.getProvider() != null
+                && (invoice.getEscrowStatus() == EscrowStatus.HELD
+                        || invoice.getEscrowStatus() == EscrowStatus.DISPUTED)) {
+            ProviderWallet wallet = ensureAndLockWallet(invoice.getProvider());
             BigDecimal net =
-                    locked.getProviderNetVnd() != null
-                            ? locked.getProviderNetVnd()
+                    invoice.getProviderNetVnd() != null
+                            ? invoice.getProviderNetVnd()
                             : BigDecimal.ZERO;
             BigDecimal newHeld = wallet.getEscrowHeldVnd().subtract(net);
             wallet.setEscrowHeldVnd(newHeld.signum() < 0 ? BigDecimal.ZERO : newHeld);
             wallets.save(wallet);
 
-            // No customer-refund flow exists for paid invoices (BillingAdmin refunds only unmatched
-            // transfers): escrow leaves the provider wallet here, finance pays the customer back.
-            locked.setEscrowStatus(EscrowStatus.REFUNDED);
-            locked.setNotes(
-                    appendNote(
-                            locked.getNotes(),
-                            "[Chờ hoàn tiền thủ công cho khách hàng] " + detail));
-            invoices.save(locked);
-
-            String missionCode = mission != null ? mission.getCode() : locked.getCode();
             WalletTransaction refundTx = new WalletTransaction();
             refundTx.setWallet(wallet);
-            refundTx.setInvoice(locked);
+            refundTx.setInvoice(invoice);
             refundTx.setTransactionType(WalletTransactionType.ESCROW_REFUND);
-            refundTx.setGrossAmountVnd(locked.getAmount());
+            refundTx.setGrossAmountVnd(invoice.getAmount());
             refundTx.setFeeAmountVnd(BigDecimal.ZERO);
             refundTx.setNetAmountVnd(net.negate());
             refundTx.setBalanceAfterVnd(wallet.getAvailableBalanceVnd());
-            refundTx.setDescription("Hoàn tạm giữ Escrow cho khách hàng (" + missionCode + ")");
+            refundTx.setDescription(
+                    "Hoàn tạm giữ Escrow cho khách hàng ("
+                            + (mission != null ? mission.getCode() : invoice.getCode())
+                            + ")");
             ledger.save(refundTx);
+        }
+        invoice.setEscrowStatus(EscrowStatus.REFUNDED);
+        invoices.save(invoice);
+        if (mission != null) mission.setBillingStatus("REFUND_PENDING");
+        refunds.open(invoice, reason);
+    }
 
-            if (mission != null) mission.setBillingStatus("REFUND_PENDING");
-            if (notificationEvents != null) {
-                notificationEvents.notifyRoles(
-                        List.of(com.uav.platform.enums.UserRole.ROLE_ADMIN),
-                        null,
-                        "Cần hoàn tiền thủ công " + locked.getCode(),
-                        "Đơn "
-                                + missionCode
-                                + " đã hủy/thất bại sau khi khách thanh toán "
-                                + locked.getAmount().setScale(0, RoundingMode.HALF_UP)
-                                + " VNĐ. Vui lòng chuyển khoản hoàn tiền cho khách hàng.",
+    @Override
+    @Transactional(readOnly = true)
+    public List<EscrowDisputeResponse> listDisputes() {
+        return invoices.findByEscrowStatus(EscrowStatus.DISPUTED).stream()
+                .map(
+                        i -> {
+                            Mission mission = i.getMission();
+                            MissionReview review =
+                                    mission == null
+                                            ? null
+                                            : reviews.findByMissionId(mission.getId()).orElse(null);
+                            return new EscrowDisputeResponse(
+                                    i.getId(),
+                                    i.getCode(),
+                                    i.getAmount(),
+                                    i.getProviderNetVnd(),
+                                    mission != null ? mission.getId() : null,
+                                    mission != null ? mission.getCode() : null,
+                                    i.getUser() != null ? i.getUser().getFullName() : null,
+                                    i.getProvider() != null
+                                            ? i.getProvider().getDisplayName()
+                                            : null,
+                                    review != null ? review.getOverallRating() : null,
+                                    review != null ? review.getComment() : null,
+                                    review != null ? review.getUpdatedAt() : null);
+                        })
+                .toList();
+    }
+
+    @Override
+    public void resolveDispute(
+            Long invoiceId, boolean refundCustomer, String note, String adminUsername) {
+        Long missionId =
+                invoices.findById(invoiceId)
+                        .map(i -> i.getMission() != null ? i.getMission().getId() : null)
+                        .orElseThrow(() -> SystemException.notFound("INVOICE_NOT_FOUND"));
+        // Mission lock first, like the customer's review, so the two cannot overtake each other.
+        Mission mission =
+                missionId == null ? null : missions.findByIdForUpdate(missionId).orElse(null);
+        Invoice invoice = invoices.findByIdForUpdate(invoiceId).orElseThrow();
+        if (invoice.getEscrowStatus() != EscrowStatus.DISPUTED) {
+            throw SystemException.conflict(
+                    "Khoản tiền này không còn trong trạng thái tranh chấp.", "DISPUTE_NOT_OPEN");
+        }
+        String reason = note.trim();
+        String code = mission != null ? mission.getCode() : invoice.getCode();
+        if (refundCustomer) {
+            returnToCustomer(invoice, mission, reason);
+            if (mission != null) missions.save(mission);
+        } else {
+            if (invoice.getProvider() != null) {
+                releaseHeldEscrow(invoice, ensureAndLockWallet(invoice.getProvider()));
+            } else {
+                invoice.setEscrowStatus(EscrowStatus.RELEASED);
+                invoice.setEscrowReleasedAt(LocalDateTime.now());
+            }
+            if (notificationEvents != null && invoice.getUser() != null) {
+                notificationEvents.notifyUser(
+                        invoice.getUser().getId(),
+                        "Đã có quyết định cho đơn " + code,
+                        "Sàn đã xem xét kết quả và không hoàn tiền. Lý do: " + reason,
                         com.uav.platform.enums.NotificationType.PAYMENT,
-                        "INVOICE",
-                        locked.getId());
+                        "MISSION",
+                        missionId);
             }
         }
-        if (mission != null) {
-            missions.save(mission);
+        invoice.setNotes(
+                appendNote(
+                        invoice.getNotes(),
+                        (refundCustomer ? "[Hoàn khách] " : "[Trả đối tác] ") + reason));
+        invoices.save(invoice);
+        notifyProvider(
+                invoice.getProvider(),
+                "Đã có quyết định cho đơn " + code,
+                (refundCustomer
+                                ? "Sàn quyết định hoàn tiền cho khách. Lý do: "
+                                : "Sàn quyết định trả tiền cho bạn, doanh thu đã cộng vào ví. Lý do: ")
+                        + reason,
+                "MISSION",
+                missionId);
+        if (audit != null) {
+            audit.record(
+                    null,
+                    adminUsername,
+                    com.uav.platform.enums.AuditAction.UPDATE,
+                    "ESCROW_DISPUTE",
+                    invoiceId.toString(),
+                    (refundCustomer ? "REFUND_CUSTOMER " : "PAY_PROVIDER ") + reason);
         }
     }
 

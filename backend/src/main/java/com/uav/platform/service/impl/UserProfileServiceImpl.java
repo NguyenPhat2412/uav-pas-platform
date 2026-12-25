@@ -4,12 +4,14 @@ import com.uav.platform.common.constant.CoreConstants;
 import com.uav.platform.common.util.Hashing;
 import com.uav.platform.common.util.OrderStatusGroups;
 import com.uav.platform.common.util.PhoneNumbers;
+import com.uav.platform.dao.ICustomerRefundDao;
 import com.uav.platform.dao.IInvoiceDao;
 import com.uav.platform.dao.IMarketplaceListingDao;
 import com.uav.platform.dao.IMissionDao;
 import com.uav.platform.dao.IProviderProfileDao;
 import com.uav.platform.dao.IProviderWalletDao;
 import com.uav.platform.dao.IPushDeviceTokenDao;
+import com.uav.platform.dao.IUserBankAccountDao;
 import com.uav.platform.dao.IUserDao;
 import com.uav.platform.dao.IUserPermissionDao;
 import com.uav.platform.dao.IUserQuotaDao;
@@ -22,9 +24,11 @@ import com.uav.platform.entity.AppUser;
 import com.uav.platform.entity.ProviderProfile;
 import com.uav.platform.entity.ProviderWallet;
 import com.uav.platform.enums.AuditAction;
+import com.uav.platform.enums.EscrowStatus;
 import com.uav.platform.enums.InvoiceStatus;
 import com.uav.platform.enums.ListingModerationStatus;
 import com.uav.platform.enums.ProviderVerificationStatus;
+import com.uav.platform.enums.RefundStatus;
 import com.uav.platform.enums.UserRole;
 import com.uav.platform.enums.UserStatus;
 import com.uav.platform.error.SystemException;
@@ -75,6 +79,8 @@ public class UserProfileServiceImpl implements UserProfileService {
     private SystemConfigService systemConfigService;
     private IMissionDao missionDao;
     private IInvoiceDao invoiceDao;
+    private ICustomerRefundDao refundDao;
+    private IUserBankAccountDao bankAccountDao;
     private PasswordEncoder passwordEncoder;
     private SessionRevocationService sessionRevocationService;
     private SessionTerminationService sessionTerminationService;
@@ -99,6 +105,13 @@ public class UserProfileServiceImpl implements UserProfileService {
     @Autowired(required = false)
     public void setInvoiceRepository(IInvoiceDao invoiceDao) {
         this.invoiceDao = invoiceDao;
+    }
+
+    @Autowired(required = false)
+    public void setRefundRepositories(
+            ICustomerRefundDao refundDao, IUserBankAccountDao bankAccountDao) {
+        this.refundDao = refundDao;
+        this.bankAccountDao = bankAccountDao;
     }
 
     @Autowired(required = false)
@@ -251,6 +264,7 @@ public class UserProfileServiceImpl implements UserProfileService {
         if (!policy.enabled() || !policy.eligible()) {
             if ("ACTIVE_MISSIONS_BLOCKING".equals(policy.ineligibleReasonCode())
                     || "UNPAID_INVOICES_BLOCKING".equals(policy.ineligibleReasonCode())
+                    || "REFUND_PENDING_BLOCKING".equals(policy.ineligibleReasonCode())
                     || "PROVIDER_WALLET_BALANCE_BLOCKING".equals(policy.ineligibleReasonCode())) {
                 throw SystemException.conflict(
                         policy.ineligibleReason(), policy.ineligibleReasonCode());
@@ -311,6 +325,10 @@ public class UserProfileServiceImpl implements UserProfileService {
         }
         if (pushDeviceTokenDao != null && userId != null) {
             pushDeviceTokenDao.deleteByUserId(userId);
+        }
+
+        if (bankAccountDao != null && userId != null) {
+            bankAccountDao.deleteByUserId(userId);
         }
 
         ProviderProfile ownedProvider =
@@ -450,6 +468,11 @@ public class UserProfileServiceImpl implements UserProfileService {
                     "Bạn đang có "
                             + unpaidInvoiceCount
                             + " hóa đơn chờ thanh toán. Vui lòng hoàn tất thanh toán trước khi xoá tài khoản.";
+        } else if (isOwedMoney(user.getId())) {
+            eligible = false;
+            ineligibleReasonCode = "REFUND_PENDING_BLOCKING";
+            ineligibleReason =
+                    "Bạn còn khoản tiền đang chờ hoàn hoặc đang tranh chấp. Vui lòng chờ xử lý xong trước khi xoá tài khoản để không mất tiền.";
         } else if (hasUnsettledProviderFunds(user.getId())) {
             eligible = false;
             ineligibleReasonCode = "PROVIDER_WALLET_BALANCE_BLOCKING";
@@ -472,6 +495,16 @@ public class UserProfileServiceImpl implements UserProfileService {
                 activeMissionCount,
                 unpaidInvoiceCount,
                 noticeMessage);
+    }
+
+    /** Never configurable: a deleted account can no longer be paid back. */
+    private boolean isOwedMoney(Long userId) {
+        if (userId == null) return false;
+        return refundDao != null
+                        && refundDao.countByCustomerIdAndStatus(userId, RefundStatus.PENDING) > 0
+                || invoiceDao != null
+                        && invoiceDao.countByUserIdAndEscrowStatus(userId, EscrowStatus.DISPUTED)
+                                > 0;
     }
 
     private boolean hasUnsettledProviderFunds(Long userId) {

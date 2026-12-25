@@ -677,6 +677,32 @@
           "actions": "Actions"
         }
       }
+    },
+    "refunds": {
+      "pageTitle": "Refunds & disputes",
+      "pending": "To refund",
+      "refunded": "Refunded",
+      "disputes": "Disputes",
+      "sendTo": "Send to",
+      "noAccount": "The customer has not picked an account yet",
+      "completed": "Refund recorded for order {code}",
+      "empty": {
+        "PENDING": "Nothing to refund",
+        "REFUNDED": "No refunds yet",
+        "DISPUTES": "No disputes"
+      },
+      "emptyDetail": "Paid orders that were cancelled, failed or refused by the customer show up here.",
+      "customer": "Customer",
+      "provider": "Partner",
+      "noComment": "The customer gave no reason.",
+      "decisionNote": "Reason for the decision",
+      "decisionHint": "Both the customer and the partner receive this reason. The decision is final.",
+      "refundCustomer": "Refund the customer",
+      "payProvider": "Pay the partner",
+      "confirmRefund": "Refund {amount} to {name}? This decision is final.",
+      "confirmPay": "Pay {amount} to {name}? This decision is final.",
+      "decided": "Decision recorded for order {code}",
+      "platform": "UAV PAS (platform service)"
     }
   }
 }

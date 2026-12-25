@@ -1,11 +1,13 @@
 import {apiClient, API_ROUTES, readLocalBlob, uploadToSignedUrl} from '@/lib/api/client';
 import {profilePayload} from '@/shared/forms/profile-form';
 import type {
+    BankAccountFields,
     BillingProfile,
     BillingProfileFields,
     CustomerProfile,
     ProfileFields,
     SignedAvatarUpload,
+    UserBankAccount,
 } from '@/shared/types/profile.types';
 
 /** A photo picked or taken on the phone (same shape as media.api's LocalFile). */
@@ -63,6 +65,10 @@ export const profileService = {
         apiClient.get<BillingProfile>(API_ROUTES.users.profileBilling, {signal}),
     updateBilling: (fields: BillingProfileFields, expectedVersion: number) =>
         apiClient.put<BillingProfile>(API_ROUTES.users.profileBilling, {expectedVersion, ...fields}),
+    bankAccounts: (signal?: AbortSignal) => apiClient.get<UserBankAccount[]>(API_ROUTES.users.bankAccounts, {signal}),
+    addBankAccount: (fields: BankAccountFields) => apiClient.post<UserBankAccount>(API_ROUTES.users.bankAccounts, fields),
+    makeDefaultBankAccount: (id: number) => apiClient.put<UserBankAccount[]>(API_ROUTES.users.bankAccountDefault(id)),
+    removeBankAccount: (id: number) => apiClient.delete<UserBankAccount[]>(API_ROUTES.users.bankAccount(id)),
     getDeletionPolicy: (signal?: AbortSignal) => apiClient.get<AccountDeletionPolicy>(API_ROUTES.users.deletionPolicy, {signal}),
     deleteOwnAccount: (payload: DeleteOwnAccountPayload) =>
         apiClient.post<{ message: string }>(API_ROUTES.users.deleteOwnAccount, {

@@ -1067,6 +1067,8 @@ class SonarBranch1BillingEscrowTest {
                         sysConfig);
         ReflectionTestUtils.setField(svc, "notifications", notifProvider);
         ReflectionTestUtils.setField(svc, "financialEvents", outbox);
+        ReflectionTestUtils.setField(
+                svc, "refunds", mock(com.uav.platform.service.CustomerRefundService.class));
 
         // effectivePlatformFeeRate branches
         ProviderProfile provOverride = new ProviderProfile();

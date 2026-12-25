@@ -134,7 +134,8 @@ public class MissionInvoiceServiceImpl implements MissionInvoiceService {
                                         == com.uav.platform.enums.MissionStatus.REJECTED) {
                             job.setStatus("FAILED");
                             job.setLastError("MISSION_NOT_BILLABLE");
-                            if (!"REFUND_PENDING".equals(mission.getBillingStatus())) {
+                            if (!"REFUND_PENDING".equals(mission.getBillingStatus())
+                                    && !"REFUNDED".equals(mission.getBillingStatus())) {
                                 mission.setBillingStatus("CANCELLED");
                             }
                             return;

@@ -126,7 +126,7 @@ export function OrderTrackingScreen() {
         (mission?.customerId === user?.id || can('MISSION_VIEW_ALL') || can('MISSION_CONFIRM')) &&
         canCancelCustomerOrder(rawStatus) &&
         can('MISSION_CANCEL');
-    const confirmCancel = () => Alert.alert(t('missionDetail.cancelQuestion'), t('missionDetail.cancelWarning'), [
+    const confirmCancel = () => Alert.alert(t('missionDetail.cancelQuestion'), t(mission?.billingStatus === 'PAID' ? 'refunds.cancelPromise' : 'missionDetail.cancelWarning'), [
         {text: t('missionDetail.keepRequest'), style: 'cancel'},
         {
             text: t('missionDetail.confirmCancel'),

@@ -429,5 +429,38 @@
     "heroTrustEscrow": "7-day escrow protection",
     "heroTrustKyc": "100% KYC-verified flight teams",
     "heroTrustWorkflow": "Live flight tracking & digital handover"
+  },
+  "bankAccounts": {
+    "title": "Bank accounts",
+    "hint": "Refunds go to the default account unless you pick another one for an order.",
+    "add": "Add account",
+    "bankName": "Bank",
+    "accountNumber": "Account number",
+    "accountHolder": "Account holder",
+    "save": "Save account",
+    "saved": "Bank account saved",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "remove": "Remove",
+    "removeConfirm": "Remove {account}? A refund already on its way to this account is not affected.",
+    "empty": "You have not saved an account yet.",
+    "errors": {
+      "bankName": "Pick or type a bank name.",
+      "accountNumber": "The account number has 4 to 19 letters or digits.",
+      "accountHolder": "Enter the account holder name."
+    }
+  },
+  "refunds": {
+    "title": "You will get {amount} back",
+    "hint": "The money goes to the account selected below. You can change it until we transfer the money.",
+    "chooseHint": "Pick a bank account to receive your money back.",
+    "pickAccount": "Pick the account that receives the refund",
+    "otherAccount": "Use another account",
+    "accountSaved": "Refund account saved",
+    "sendingTo": "The money goes to {account}.",
+    "done": "{amount} refunded",
+    "sentTo": "The money was sent to {account}.",
+    "reference": "Transaction {reference} · {time}",
+    "cancelPromise": "This order is paid: cancel now and you get 100% of the money back."
   }
 }

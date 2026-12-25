@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
-import {AlertTriangle, Download, Lock, QrCode, RefreshCcw, ShieldCheck} from 'lucide-react';
+import {AlertTriangle, Download, Lock, QrCode, ShieldCheck} from 'lucide-react';
 import {BankTransferDialog} from '@/components/billing/BankTransferDialog';
 import {Button} from '@/components/customer/CustomerUi';
 import {CustomerMissionRfqBids} from '@/components/marketplace/escrow/CustomerMissionRfqBids';
@@ -124,13 +124,6 @@ export function CustomerMissionMarketplaceCard({mission, isOwner}: { mission: Mi
                 <div className="mt-3 flex items-start gap-2 rounded-panel border border-primary/25 bg-uav-red-light/60 px-3.5 py-2.5 text-xs text-slate-900 tabular-nums" role="status">
                     <AlertTriangle size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true"/>
                     <span><strong>Đang khóa ký quỹ:</strong> {formatVndCompact(missionInvoice?.amount)} đang chờ xác nhận nghiệm thu.</span>
-                </div>
-            )}
-
-            {escrowStatus === 'REFUNDED' && (
-                <div className="mt-3 flex items-center gap-2 rounded-control border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-danger" role="status">
-                    <RefreshCcw size={14} className="shrink-0" aria-hidden="true"/>
-                    <span>Nhiệm vụ đã hủy hoặc từ chối — khoản Ký quỹ đã được ghi nhận hoàn trả vào sổ đối soát.</span>
                 </div>
             )}
 

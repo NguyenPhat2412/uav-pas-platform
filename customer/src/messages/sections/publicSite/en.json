@@ -344,7 +344,7 @@
       "q5": "How can I track my flight order progress?",
       "a5": "Every order shows a 5-stage status bar from Pending, Scheduled, In flight, and Delivered to Review, plus a simulated flight tracking map with planned waypoints, flown track, and UAV marker.",
       "q6": "Can I cancel an order before takeoff?",
-      "a6": "Yes. You can cancel an order directly from the Customer Portal as long as the simulated flight has not started.",
+      "a6": "Yes. You can cancel an order in the Customer Portal until the flight starts. If you already paid, you get 100% back to a bank account saved in your profile, and you can pick another account on the order page.",
       "q7": "How can a fleet owner receive orders from UAV PAS?",
       "a7": "Submit a Fleet Partner profile, register each UAV with its registration number and take-off weight, add control engineers with their licence class and expiry date, then create service listings. Once approved by an administrator, your fleet receives dispatched orders.",
       "q8": "Where do I inspect deliverables after a flight?",

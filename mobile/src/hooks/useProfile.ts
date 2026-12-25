@@ -10,7 +10,7 @@ import {
 } from '@/api/profile.api';
 import {apiImageSource} from '@/lib/api/client';
 import {useAuth} from '@/providers/AuthContext';
-import type {BillingProfile, BillingProfileFields, ProfileFields} from '@/shared/types/profile.types';
+import type {BankAccountFields, BillingProfile, BillingProfileFields, ProfileFields, UserBankAccount} from '@/shared/types/profile.types';
 
 export type {AccountDeletionPolicy, DeleteOwnAccountPayload};
 
@@ -93,4 +93,31 @@ export function useUpdateBillingProfile() {
         },
         retry: false,
     });
+}
+
+/** Bank accounts the user saved to receive refunds, default first. */
+export function useBankAccounts(enabled = true) {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: profileKeys.bankAccounts(user?.id),
+        queryFn: ({signal}) => profileService.bankAccounts(signal),
+        enabled: !!user && enabled,
+    });
+}
+
+export function useBankAccountMutations() {
+    const {user} = useAuth();
+    const client = useQueryClient();
+    const key = profileKeys.bankAccounts(user?.id);
+    const replace = (accounts: UserBankAccount[]) => client.setQueryData(key, accounts);
+    return {
+        add: useMutation({
+            mutationFn: (fields: BankAccountFields) => profileService.addBankAccount(fields),
+            // Not awaited: the form may disappear with the reload, and its caller must hear about the account first.
+            onSuccess: () => { void client.invalidateQueries({queryKey: key}); },
+            retry: false,
+        }),
+        makeDefault: useMutation({mutationFn: (id: number) => profileService.makeDefaultBankAccount(id), onSuccess: replace, retry: false}),
+        remove: useMutation({mutationFn: (id: number) => profileService.removeBankAccount(id), onSuccess: replace, retry: false}),
+    };
 }

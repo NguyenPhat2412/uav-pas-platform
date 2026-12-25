@@ -1239,8 +1239,6 @@
       "feeDeductionLabel": "Platform fee: {fee}",
       "invalidLinkError": "Invalid link or resource identifier.",
       "goBackBtn": "Go back",
-      "refundPendingTitle": "Escrow refund pending",
-      "refundPendingBody": "This paid order was cancelled. An administrator will process your escrow refund.",
       "missionCancelledToast": "Mission cancelled.",
       "missionCancelledRefundToast": "Order cancelled. Escrow refund is pending review.",
       "cancelSubConfirmTitle": "Cancel recurring subscription?",

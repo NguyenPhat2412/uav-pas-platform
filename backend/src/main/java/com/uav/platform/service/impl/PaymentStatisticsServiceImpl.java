@@ -9,6 +9,7 @@ import com.uav.platform.dto.response.PaymentStatisticsResponse.Outstanding;
 import com.uav.platform.dto.response.PaymentStatisticsResponse.Period;
 import com.uav.platform.dto.response.PaymentStatisticsResponse.Review;
 import com.uav.platform.dto.response.PaymentStatisticsResponse.Slice;
+import com.uav.platform.entity.CustomerRefund;
 import com.uav.platform.entity.Invoice;
 import com.uav.platform.entity.PaymentTransaction;
 import com.uav.platform.enums.InvoiceStatus;
@@ -54,6 +55,7 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
 
     private final IInvoiceDao invoices;
     private final IPaymentTransactionDao payments;
+    private final com.uav.platform.dao.ICustomerRefundDao refunds;
 
     @Override
     @Transactional(readOnly = true)
@@ -78,14 +80,15 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
         List<Invoice> invoiceRows =
                 invoices.findForStatistics(loadFrom, windowEnd, InvoiceStatus.PENDING);
         List<PaymentTransaction> txRows = payments.findForStatistics(loadFrom, windowEnd, REVIEW);
+        List<CustomerRefund> refundRows = refunds.findRefundedBetween(loadFrom, windowEnd);
 
         return new PaymentStatisticsResponse(
                 start,
                 end,
-                period(invoiceRows, txRows, windowStart, windowEnd),
-                period(invoiceRows, txRows, previousStart, windowStart),
+                period(invoiceRows, txRows, refundRows, windowStart, windowEnd),
+                period(invoiceRows, txRows, refundRows, previousStart, windowStart),
                 outstanding(invoiceRows, now),
-                monthly(invoiceRows, txRows, firstMonth),
+                monthly(invoiceRows, txRows, refundRows, firstMonth),
                 byGateway(txRows, windowStart, windowEnd),
                 bySource(invoiceRows, windowStart, windowEnd),
                 byPlan(invoiceRows, windowStart, windowEnd),
@@ -98,6 +101,7 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
     static Period period(
             List<Invoice> rows,
             List<PaymentTransaction> txs,
+            List<CustomerRefund> refunds,
             LocalDateTime from,
             LocalDateTime to) {
         List<Invoice> paid = rows.stream().filter(paidIn(from, to)).toList();
@@ -128,7 +132,12 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
                         .filter(t -> in(t.getResolvedAt(), from, to))
                         .map(PaymentTransaction::getAmount)
                         .filter(Objects::nonNull)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+                        .add(
+                                refunds.stream()
+                                        .filter(r -> in(r.getProcessedAt(), from, to))
+                                        .map(CustomerRefund::getAmountVnd)
+                                        .reduce(BigDecimal.ZERO, BigDecimal::add));
         return new Period(
                 collected,
                 paid.size(),
@@ -151,7 +160,10 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
     }
 
     static List<MonthPoint> monthly(
-            List<Invoice> rows, List<PaymentTransaction> txs, YearMonth firstMonth) {
+            List<Invoice> rows,
+            List<PaymentTransaction> txs,
+            List<CustomerRefund> refunds,
+            YearMonth firstMonth) {
         Map<YearMonth, BigDecimal[]> months = new TreeMap<>();
         for (int i = 0; i < TREND_MONTHS; i++)
             months.put(
@@ -165,6 +177,8 @@ public class PaymentStatisticsServiceImpl implements PaymentStatisticsService {
         for (PaymentTransaction tx : txs)
             if ("REFUNDED".equals(tx.getResolution()))
                 add(months, tx.getResolvedAt(), 2, tx.getAmount());
+        for (CustomerRefund refund : refunds)
+            add(months, refund.getProcessedAt(), 2, refund.getAmountVnd());
         return months.entrySet().stream()
                 .map(
                         e ->

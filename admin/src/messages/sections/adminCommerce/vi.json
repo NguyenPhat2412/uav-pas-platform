@@ -677,6 +677,32 @@
           "actions": "Thao tác"
         }
       }
+    },
+    "refunds": {
+      "pageTitle": "Hoàn tiền & tranh chấp",
+      "pending": "Cần hoàn",
+      "refunded": "Đã hoàn",
+      "disputes": "Tranh chấp",
+      "sendTo": "Chuyển về",
+      "noAccount": "Khách chưa chọn tài khoản nhận tiền",
+      "completed": "Đã ghi nhận hoàn tiền cho đơn {code}",
+      "empty": {
+        "PENDING": "Không có khoản nào cần hoàn",
+        "REFUNDED": "Chưa hoàn khoản nào",
+        "DISPUTES": "Không có tranh chấp"
+      },
+      "emptyDetail": "Đơn đã trả tiền mà bị huỷ, thất bại hoặc khách không nghiệm thu sẽ hiện ở đây.",
+      "customer": "Khách",
+      "provider": "Đối tác",
+      "noComment": "Khách không ghi lý do.",
+      "decisionNote": "Lý do quyết định",
+      "decisionHint": "Khách và đối tác đều nhận được lý do này. Quyết định không thể đổi lại.",
+      "refundCustomer": "Hoàn tiền cho khách",
+      "payProvider": "Trả tiền cho đối tác",
+      "confirmRefund": "Hoàn {amount} cho khách {name}? Không thể đổi lại quyết định này.",
+      "confirmPay": "Trả {amount} cho đối tác {name}? Không thể đổi lại quyết định này.",
+      "decided": "Đã ghi nhận quyết định cho đơn {code}",
+      "platform": "UAV PAS (dịch vụ của sàn)"
     }
   }
 }

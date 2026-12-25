@@ -61,11 +61,11 @@ class AllHibernateDaosIntegrationTest {
     @Autowired private ApplicationContext applicationContext;
 
     @Test
-    void all77HibernateDaoBeansExecuteCustomQueriesCleanly() throws Exception {
+    void all79HibernateDaoBeansExecuteCustomQueriesCleanly() throws Exception {
         @SuppressWarnings("rawtypes")
         Map<String, HibernateGenericDao> daos =
                 applicationContext.getBeansOfType(HibernateGenericDao.class);
-        assertEquals(77, daos.size(), "Expected all 77 Hibernate DAO implementations registered");
+        assertEquals(79, daos.size(), "Expected all 79 Hibernate DAO implementations registered");
 
         int executedMethods = 0;
         for (HibernateGenericDao<?, ?> bean : daos.values()) {

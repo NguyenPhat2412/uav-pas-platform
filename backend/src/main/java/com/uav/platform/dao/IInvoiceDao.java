@@ -36,6 +36,12 @@ public interface IInvoiceDao extends IGenericDao<Long, Invoice> {
 
     List<Invoice> findByMissionIdOrderByIdDesc(Long missionId);
 
+    /** Oldest first, with customer, provider and mission loaded. */
+    List<Invoice> findByEscrowStatus(com.uav.platform.enums.EscrowStatus status);
+
+    long countByUserIdAndEscrowStatus(
+            Long userId, com.uav.platform.enums.EscrowStatus escrowStatus);
+
     List<Invoice> findByStatusAndDueDateBeforeAndMissionIsNull(
             InvoiceStatus status, LocalDateTime dueBefore);
 

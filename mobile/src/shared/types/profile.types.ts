@@ -72,3 +72,15 @@ export interface AccountDeletionDraft {
 
 export type AccountDeletionFieldErrors = Partial<Record<keyof AccountDeletionDraft, string>>;
 
+/** A bank account the user saved to receive refunds. */
+export interface UserBankAccount {
+    id: number;
+    bankName: string;
+    accountNumber: string;
+    accountHolder: string;
+    defaultAccount: boolean;
+}
+
+export type BankAccountFields = Pick<UserBankAccount, 'bankName' | 'accountNumber' | 'accountHolder'>;
+
+export type BankAccountErrors = Partial<Record<keyof BankAccountFields, string>>;

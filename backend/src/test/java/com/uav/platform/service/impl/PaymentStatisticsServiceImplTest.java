@@ -30,8 +30,10 @@ class PaymentStatisticsServiceImplTest {
 
     private final IInvoiceDao invoices = mock(IInvoiceDao.class);
     private final IPaymentTransactionDao payments = mock(IPaymentTransactionDao.class);
+    private final com.uav.platform.dao.ICustomerRefundDao refunds =
+            mock(com.uav.platform.dao.ICustomerRefundDao.class);
     private final PaymentStatisticsServiceImpl service =
-            new PaymentStatisticsServiceImpl(invoices, payments);
+            new PaymentStatisticsServiceImpl(invoices, payments, refunds);
 
     @Test
     void reversedAndOverlongPeriodsAreRefused() {
@@ -76,6 +78,12 @@ class PaymentStatisticsServiceImplTest {
         when(payments.findForStatistics(any(), any(), any()))
                 .thenReturn(List.of(sepay, mismatch, refunded));
 
+        // A cancelled order's money sent back counts with the unmatched transfer.
+        var orderRefund = new com.uav.platform.entity.CustomerRefund();
+        orderRefund.setAmountVnd(new BigDecimal("250000"));
+        orderRefund.setProcessedAt(at(21));
+        when(refunds.findRefundedBetween(any(), any())).thenReturn(List.of(orderRefund));
+
         PaymentStatisticsResponse stats = service.compute(START, END, NOW);
 
         var period = stats.period();
@@ -85,7 +93,7 @@ class PaymentStatisticsServiceImplTest {
         // 15,000,000 paid of 15,800,000 billable (cancelled 999,000 excluded).
         assertThat(period.collectionRate()).isEqualTo(94.9);
         assertThat(period.avgDaysToPay()).isEqualTo(2.0);
-        assertThat(period.refunded()).isEqualByComparingTo("100000");
+        assertThat(period.refunded()).isEqualByComparingTo("350000");
         assertThat(stats.previous().collected()).isEqualByComparingTo("200000");
 
         assertThat(stats.outstanding().pendingAmount()).isEqualByComparingTo("800000");

@@ -12,6 +12,7 @@ import {
     ShieldCheck,
     Star,
 } from 'lucide-react-native';
+import {RefundCard} from '@/components/billing/RefundCard';
 import {
     AppText,
     Badge,
@@ -61,7 +62,7 @@ export function MobileMissionMarketplaceCard({
     if (!isMarketplace) return null;
 
     const invoice = invoices.data?.content.find(inv => inv.missionId === mission.id);
-    const isRefundPending = mission.billingStatus === 'REFUND_PENDING';
+    const isRefund = mission.billingStatus === 'REFUND_PENDING' || mission.billingStatus === 'REFUNDED';
     const escrowStatus = invoice?.escrowStatus ?? 'NONE';
     const stepIndex =
         escrowStatus === 'RELEASED'
@@ -204,13 +205,8 @@ export function MobileMissionMarketplaceCard({
                 </View>
             ) : null}
 
-            {isRefundPending ? (
-                <View style={styles.alertDanger}>
-                    <AlertTriangle size={16} color={colors.danger} strokeWidth={1.5}/>
-                    <AppText variant="caption" style={styles.dangerText}>
-                        {t('mobile.sync.refundPendingTitle')} — {t('mobile.sync.refundPendingBody')}
-                    </AppText>
-                </View>
+            {owned && isRefund ? (
+                <RefundCard mission={mission}/>
             ) : escrowStatus === 'DISPUTED' ? (
                 <View style={styles.alertDanger}>
                     <AlertTriangle size={16} color={colors.danger} strokeWidth={1.5}/>

@@ -7,10 +7,12 @@ import {authService} from '@/api/auth.api';
 import {profileKeys} from '@/hooks/profile-query-keys';
 import type {
     AccountDeletionPolicy,
+    BankAccountFields,
     BillingProfile,
     BillingProfileFields,
     DeleteOwnAccountRequest,
     ProfileFields,
+    UserBankAccount,
 } from '@/types/profile.types';
 import type {TwoFactorMethod, TwoFactorSetupResponse, TwoFactorStatusResponse, TwoFactorVerifyRequest} from '@/types/auth.types';
 
@@ -63,6 +65,33 @@ export function useUpdateBillingProfile(options?: MutationOptions<BillingProfile
         mutationFn: ({fields, version}: { fields: BillingProfileFields; version: number }) => profileService.updateBilling(fields, version),
         onSuccess: afterSuccess(options, data => client.setQueryData(profileKeys.billing(user?.id), data)),
     });
+}
+
+export function useBankAccounts(enabled = true) {
+    const {user} = useAuth();
+    return useQuery({
+        queryKey: profileKeys.bankAccounts(user?.id),
+        enabled: !!user && enabled,
+        queryFn: ({signal}) => profileService.bankAccounts(signal),
+    });
+}
+
+/** Adds, removes or changes the default saved account; callers show failures next to the form. */
+export function useBankAccountMutations() {
+    const {user} = useAuth();
+    const client = useQueryClient();
+    const key = profileKeys.bankAccounts(user?.id);
+    const replace = (accounts: UserBankAccount[]) => client.setQueryData(key, accounts);
+    return {
+        add: useMutation({
+            meta: QUIET,
+            mutationFn: (fields: BankAccountFields) => profileService.addBankAccount(fields),
+            // Not awaited: the form may disappear with the reload, and its caller must hear about the account first.
+            onSuccess: () => { void client.invalidateQueries({queryKey: key}); },
+        }),
+        makeDefault: useMutation({mutationFn: (id: number) => profileService.makeDefaultBankAccount(id), onSuccess: replace}),
+        remove: useMutation({mutationFn: (id: number) => profileService.removeBankAccount(id), onSuccess: replace}),
+    };
 }
 
 export function useTwoFactorStatus() {

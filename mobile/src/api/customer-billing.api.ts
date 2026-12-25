@@ -1,6 +1,6 @@
 import {apiClient, API_ROUTES, fetchApiBase64DataUri} from '@/lib/api/client';
 import type {Invoice, PageResponse, ServicePlan, UserQuota} from '@/shared/types/customer';
-import type {BankTransferInstructions, BankTransferStatus, InvoiceEmailDispatchResult} from '@/shared/types/billing.types';
+import type {BankTransferInstructions, BankTransferStatus, CustomerRefund, InvoiceEmailDispatchResult} from '@/shared/types/billing.types';
 
 export const customerBillingService = {
     quota: (signal?: AbortSignal) => apiClient.get<UserQuota>(API_ROUTES.billing.subscription, {signal}),
@@ -10,6 +10,9 @@ export const customerBillingService = {
     /** Only an unpaid plan invoice can be cancelled by its customer. */
     cancel: (invoiceId: number, reason?: string) =>
         apiClient.post<Invoice>(API_ROUTES.billing.invoiceCancel(invoiceId), {reason}),
+    refunds: (signal?: AbortSignal) => apiClient.get<CustomerRefund[]>(API_ROUTES.billing.refunds, {signal}),
+    chooseRefundAccount: (id: number, bankAccountId: number) =>
+        apiClient.put<CustomerRefund>(API_ROUTES.billing.refundAccount(id), {bankAccountId}),
     receiptDataUri: (invoiceId: number, signal?: AbortSignal) =>
         fetchApiBase64DataUri(API_ROUTES.billing.invoiceReceipt(invoiceId), 'application/pdf', signal),
     sendInvoiceEmail: (invoiceId: number) =>

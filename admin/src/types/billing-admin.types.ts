@@ -129,3 +129,30 @@ export interface PaymentStatistics {
     };
     topCustomers: {userId: number; name: string; paidCount: number; paid: number; outstanding: number}[];
 }
+
+/** Money held because the customer refused the delivered result. */
+export interface EscrowDispute {
+    invoiceId: number;
+    invoiceCode: string;
+    amountVnd: number;
+    providerNetVnd: number | null;
+    missionId: number | null;
+    missionCode: string | null;
+    customerName: string | null;
+    providerName: string | null;
+    rating: number | null;
+    customerComment: string | null;
+    reviewedAt: string | null;
+}
+
+export interface RefundCompleteInput {
+    bankReference: string;
+    /** The account on screen when the admin paid; the server refuses if the customer changed it since. */
+    paidAccountNumber: string;
+    note?: string;
+}
+
+export interface DisputeDecision {
+    refundCustomer: boolean;
+    note: string;
+}

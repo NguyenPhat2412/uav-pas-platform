@@ -29,6 +29,7 @@ const h = vi.hoisted(() => ({
     twoFactor: {} as Record<string, unknown>,
 }));
 
+vi.mock('@/components/profile/BankAccountsCard', () => ({BankAccountsCard: () => null}));
 vi.mock('@/providers/AuthContext', () => import('../_setup/auth-mock'));
 vi.mock('@/providers/ToastContext', () => import('../_setup/toast-mock'));
 vi.mock('@/hooks/useProfile', async () => {

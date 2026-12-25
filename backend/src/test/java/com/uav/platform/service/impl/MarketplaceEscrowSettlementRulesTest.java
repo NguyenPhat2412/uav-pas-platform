@@ -29,7 +29,6 @@ import com.uav.platform.enums.InvoiceStatus;
 import com.uav.platform.enums.MissionStatus;
 import com.uav.platform.enums.NotificationType;
 import com.uav.platform.enums.PayoutStatus;
-import com.uav.platform.enums.UserRole;
 import com.uav.platform.error.SystemException;
 import com.uav.platform.mapper.MarketplaceMapper;
 import com.uav.platform.service.AuditLogService;
@@ -54,6 +53,7 @@ class MarketplaceEscrowSettlementRulesTest {
     private IMissionReviewDao reviews;
     private NotificationEventOperations notificationEvents;
     private MarketplaceEscrowServiceImpl escrow;
+    private com.uav.platform.service.CustomerRefundService refunds;
 
     private ProviderProfile provider;
     private ProviderWallet wallet;
@@ -78,6 +78,8 @@ class MarketplaceEscrowSettlementRulesTest {
                         reviews,
                         null);
         ReflectionTestUtils.setField(escrow, "notificationEvents", notificationEvents);
+        refunds = mock(com.uav.platform.service.CustomerRefundService.class);
+        ReflectionTestUtils.setField(escrow, "refunds", refunds);
 
         AppUser providerUser = new AppUser();
         providerUser.setId(30L);
@@ -185,22 +187,16 @@ class MarketplaceEscrowSettlementRulesTest {
     // ---- Bug 13 ----
 
     @Test
-    void cancelledPaidOrderIsMarkedRefundPendingAndAdminsAreNotified() {
+    void cancelledPaidOrderOpensOneCustomerRefund() {
         escrow.onMissionCancelledOrFailed(10L, "Khách hủy");
 
         assertEquals(EscrowStatus.REFUNDED, invoice.getEscrowStatus());
         assertEquals(InvoiceStatus.PAID, invoice.getStatus());
-        assertTrue(invoice.getNotes().contains("Chờ hoàn tiền thủ công"));
         assertEquals("REFUND_PENDING", mission.getBillingStatus());
-        verify(notificationEvents)
-                .notifyRoles(
-                        eq(List.of(UserRole.ROLE_ADMIN)),
-                        isNull(),
-                        anyString(),
-                        anyString(),
-                        eq(NotificationType.PAYMENT),
-                        eq("INVOICE"),
-                        eq(77L));
+        assertEquals(0, wallet.getEscrowHeldVnd().signum());
+
+        escrow.onMissionCancelledOrFailed(10L, "Gọi lại");
+        verify(refunds, times(1)).open(invoice, "Khách hủy");
     }
 
     // ---- Bug 12 ----

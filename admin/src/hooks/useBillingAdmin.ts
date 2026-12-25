@@ -9,15 +9,17 @@ import {bankTransferService, invoicesService, plansService} from '@/api/billing.
 import {billingAdminService} from '@/api/billing-admin.api';
 import {triggerReceiptDownload} from '@/utils/receipt-download';
 import type {
+    DisputeDecision,
     FinancialOutboxEvent,
     PaymentGatewayConfig,
     PaymentGatewayConfigInput,
+    RefundCompleteInput,
     TransactionFilters,
 } from '@/types/billing-admin.types';
 import {quotasService} from '@/api/quotas.api';
 import {usersService} from '@/api/users.api';
 import {billingKeys} from '@/hooks/billing-query-keys';
-import type {InvoiceEmailDispatchResult, InvoiceFilters, PlanInput} from '@/types/billing.types';
+import type {CustomerRefund, InvoiceEmailDispatchResult, InvoiceFilters, PlanInput} from '@/types/billing.types';
 import type {Invoice} from '@/types';
 
 /** Subscribes finance workspaces to real-time INVOICE_UPDATED WebSocket events. */
@@ -253,5 +255,48 @@ export function useRefundTransaction() {
             void client.invalidateQueries({queryKey: billingKeys.admin(user?.id)});
             void client.invalidateQueries({predicate: q => q.queryKey.includes('payments')});
         },
+    });
+}
+
+/** Paid orders that did not happen: what is still owed to customers, or what was already paid back. */
+export function useCustomerRefunds(status: CustomerRefund['status'], page: number) {
+    const {user, can, permissionsReady} = useAuth();
+    return useQuery({
+        queryKey: [...billingKeys.admin(user?.id), 'refunds', status, page],
+        queryFn: ({signal}) => billingAdminService.refunds(status, page, signal),
+        placeholderData: keepPreviousData,
+        enabled: permissionsReady && can('PAYOUT_MANAGE'),
+    });
+}
+
+export function useEscrowDisputes() {
+    const {user, can, permissionsReady} = useAuth();
+    return useQuery({
+        queryKey: [...billingKeys.admin(user?.id), 'disputes'],
+        queryFn: ({signal}) => billingAdminService.disputes(signal),
+        enabled: permissionsReady && can('PAYOUT_MANAGE'),
+    });
+}
+
+/** Both reload the whole finance console even after a refusal: that usually means the list is out of date. */
+export function useCompleteRefund() {
+    const {user} = useAuth();
+    const client = useQueryClient();
+    return useMutation({
+        meta: QUIET,
+        mutationFn: ({id, input}: { id: number; input: RefundCompleteInput }) => billingAdminService.completeRefund(id, input),
+        // Not awaited: the row unmounts once the list reloads, and its own success message must run before that.
+        onSettled: () => { void client.invalidateQueries({queryKey: billingKeys.admin(user?.id)}); },
+    });
+}
+
+export function useResolveDispute() {
+    const {user} = useAuth();
+    const client = useQueryClient();
+    return useMutation({
+        meta: QUIET,
+        mutationFn: ({invoiceId, decision}: { invoiceId: number; decision: DisputeDecision }) =>
+            billingAdminService.resolveDispute(invoiceId, decision),
+        onSettled: () => { void client.invalidateQueries({queryKey: billingKeys.admin(user?.id)}); },
     });
 }

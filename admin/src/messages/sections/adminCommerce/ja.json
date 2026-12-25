@@ -677,6 +677,32 @@
           "actions": "操作"
         }
       }
+    },
+    "refunds": {
+      "pageTitle": "返金と異議",
+      "pending": "要返金",
+      "refunded": "返金済み",
+      "disputes": "異議",
+      "sendTo": "振込先",
+      "noAccount": "顧客が口座を選択していません",
+      "completed": "注文 {code} の返金を記録しました",
+      "empty": {
+        "PENDING": "返金待ちはありません",
+        "REFUNDED": "返金履歴はありません",
+        "DISPUTES": "異議はありません"
+      },
+      "emptyDetail": "支払い後にキャンセル・失敗・検収拒否となった注文がここに表示されます。",
+      "customer": "顧客",
+      "provider": "パートナー",
+      "noComment": "顧客は理由を記入していません。",
+      "decisionNote": "決定理由",
+      "decisionHint": "理由は顧客とパートナーの双方に通知されます。決定は変更できません。",
+      "refundCustomer": "顧客に返金",
+      "payProvider": "パートナーに支払う",
+      "confirmRefund": "{name} に {amount} を返金しますか？決定は変更できません。",
+      "confirmPay": "{name} に {amount} を支払いますか？決定は変更できません。",
+      "decided": "注文 {code} の決定を記録しました",
+      "platform": "UAV PAS（自社サービス）"
     }
   }
 }

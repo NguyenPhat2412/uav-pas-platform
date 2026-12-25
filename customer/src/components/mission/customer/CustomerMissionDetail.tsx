@@ -1,6 +1,7 @@
 'use client';
 import {useCustomerMissionWorkflow} from '@/hooks/useMissionWorkflow';
 import Link from 'next/link';
+import {RefundCard} from '@/components/billing/RefundCard';
 import {MissionRequestDetails} from '@/components/mission/MissionRequestDetails';
 import {useParams, useRouter} from 'next/navigation';
 import {useState} from 'react';
@@ -181,9 +182,11 @@ function MissionDetail() {
             </div>
         </section>
         <MissionProgress status={mission.status}/>
+        {mission.customerId === user?.id && <RefundCard mission={mission}/>}
         <CustomerMissionMarketplaceCard mission={mission} isOwner={mission.customerId === user?.id}/>
         {confirmCancel && canCancel &&
             <div className="grid gap-3 rounded-panel border border-border bg-background p-4 md:p-5" role="group" aria-label={t('missionDetail.cancelConfirmLabel')}><strong>{t('missionDetail.cancelQuestion')}</strong><p className={mutedClass}>{t('missionDetail.cancelWarning')}</p>
+                {mission.billingStatus === 'PAID' && <p className={mutedClass}><strong>{t('refunds.cancelPromise')}</strong></p>}
                 <div className="flex flex-wrap items-center gap-2.5"><Button variant="secondary"
                                                          disabled={actions.cancel.isPending || actions.submit.isPending}
                                                          onClick={() => setConfirmCancel(false)}>{t('missionDetail.keepRequest')}</Button><Button variant="danger" disabled={actions.cancel.isPending || actions.submit.isPending}

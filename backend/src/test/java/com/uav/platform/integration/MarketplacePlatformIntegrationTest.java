@@ -935,7 +935,7 @@ class MarketplacePlatformIntegrationTest {
                 notificationDao
                         .findByUserIdAndIsReadFalseOrderByCreatedAtDesc(admin.getId())
                         .stream()
-                        .anyMatch(n -> n.getTitle().startsWith("Cần hoàn tiền thủ công")));
+                        .anyMatch(n -> n.getTitle().startsWith("Cần hoàn tiền ")));
         assertTrue(
                 notificationDao
                         .findByUserIdAndIsReadFalseOrderByCreatedAtDesc(buyer.getId())

@@ -132,6 +132,7 @@ export function resolveNotificationPortalHref(
         return '/admin/billing';
     }
     if (ref === 'PAYOUT') return '/admin/billing/payouts';
+    if (ref === 'REFUND') return '/admin/billing/refunds';
     if (ref === 'MARKETPLACE' || ref === 'ESCROW') {
         return '/admin/marketplace/orders';
     }

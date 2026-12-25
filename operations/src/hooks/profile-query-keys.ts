@@ -6,6 +6,7 @@ type UserId = number | undefined;
 export const profileKeys = {
     own: (userId: UserId) => queryKeys.of(userId, 'profile'),
     billing: (userId: UserId) => queryKeys.of(userId, 'profile', 'billing'),
+    bankAccounts: (userId: UserId) => queryKeys.of(userId, 'profile', 'bank-accounts'),
     twoFactor: (userId: UserId) => queryKeys.of(userId, 'profile', '2fa-status'),
     deletionPolicy: (userId: UserId) => queryKeys.of(userId, 'profile', 'deletion-policy'),
 };

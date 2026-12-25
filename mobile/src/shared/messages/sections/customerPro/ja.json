@@ -429,5 +429,38 @@
     "heroTrustEscrow": "7日間のエスクロー保護",
     "heroTrustKyc": "審査済み運航チームのみ掲載",
     "heroTrustWorkflow": "飛行追跡とデジタル納品検収"
+  },
+  "bankAccounts": {
+    "title": "銀行口座",
+    "hint": "注文ごとに別の口座を選ばない限り、返金は既定の口座に振り込まれます。",
+    "add": "口座を追加",
+    "bankName": "銀行名",
+    "accountNumber": "口座番号",
+    "accountHolder": "口座名義",
+    "save": "口座を保存",
+    "saved": "銀行口座を保存しました",
+    "default": "既定",
+    "makeDefault": "既定にする",
+    "remove": "削除",
+    "removeConfirm": "{account} を削除しますか？この口座への処理中の返金には影響しません。",
+    "empty": "保存された口座はまだありません。",
+    "errors": {
+      "bankName": "銀行名を選択または入力してください。",
+      "accountNumber": "口座番号は英数字4～19文字です。",
+      "accountHolder": "口座名義を入力してください。"
+    }
+  },
+  "refunds": {
+    "title": "{amount} が返金されます",
+    "hint": "下で選択中の口座に振り込まれます。送金が完了するまで変更できます。",
+    "chooseHint": "返金を受け取る銀行口座を選択してください。",
+    "pickAccount": "返金先の口座を選択",
+    "otherAccount": "別の口座を使う",
+    "accountSaved": "返金先の口座を保存しました",
+    "sendingTo": "返金先：{account}",
+    "done": "{amount} を返金しました",
+    "sentTo": "{account} に振り込みました。",
+    "reference": "取引番号 {reference} · {time}",
+    "cancelPromise": "お支払い済みの注文です。今キャンセルすると全額返金されます。"
   }
 }

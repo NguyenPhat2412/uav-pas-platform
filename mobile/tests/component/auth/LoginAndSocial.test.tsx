@@ -115,11 +115,13 @@ describe('LoginScreen, RegisterScreen & Social Sign-In buttons', () => {
         fireEvent.click(submitBtn);
         await waitFor(() => expect(router.push).toHaveBeenCalledWith(expect.objectContaining({pathname: '/verify'})));
 
+        await waitFor(() => expect(submitBtn.getAttribute('aria-disabled')).not.toBe('true'));
         // Pending approval branch
         h.login.mockResolvedValueOnce({mfaMethod: 'PENDING_APPROVAL'});
         fireEvent.click(submitBtn);
         await waitFor(() => expect(toast.show).toHaveBeenCalledWith(expect.any(String), 'info'));
 
+        await waitFor(() => expect(submitBtn.getAttribute('aria-disabled')).not.toBe('true'));
         // Error branch
         h.login.mockRejectedValueOnce(new Error('Invalid password'));
         fireEvent.click(submitBtn);

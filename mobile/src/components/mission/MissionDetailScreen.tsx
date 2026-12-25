@@ -104,7 +104,7 @@ export function MissionDetailScreen() {
         actions.submit.mutate(mission.id, {onSuccess: () => toast.show(t('mobile.missions.submitted'), 'success'), onError: fail});
     };
 
-    const cancel = () => Alert.alert(t('missionDetail.cancelQuestion'), t('missionDetail.cancelWarning'), [
+    const cancel = () => Alert.alert(t('missionDetail.cancelQuestion'), t(mission.billingStatus === 'PAID' ? 'refunds.cancelPromise' : 'missionDetail.cancelWarning'), [
         {text: t('missionDetail.keepRequest'), style: 'cancel'},
         {
             text: t('missionDetail.confirmCancel'),

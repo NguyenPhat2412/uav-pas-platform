@@ -32,6 +32,7 @@ const m = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('@/components/billing/RefundCard', () => ({RefundCard: () => null}));
 vi.mock('next/link', () => ({
     default: ({href, children, className}: {href: string; children: ReactNode; className?: string}) => (
         <a href={href} className={className}>{children}</a>

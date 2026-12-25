@@ -160,7 +160,7 @@ export const ADMIN_SIDEBAR_ROUTES: SidebarRouteItem<AdminNavGroup, AdminNavSubGr
         group: 'commerce',
         icon: ReceiptText,
         permission: 'USER_MANAGE',
-        aliases: ['/admin/billing/payouts', '/admin/marketplace/payouts', '/admin/billing/outbox'],
+        aliases: ['/admin/billing/payouts', '/admin/billing/refunds', '/admin/marketplace/payouts', '/admin/billing/outbox'],
     },
 
     // 3. Nhóm: Người dùng & Phân quyền (access — 2 mục)
