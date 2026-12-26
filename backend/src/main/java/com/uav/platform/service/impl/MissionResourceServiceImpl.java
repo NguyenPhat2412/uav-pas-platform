@@ -240,12 +240,37 @@ public class MissionResourceServiceImpl implements MissionResourceService {
                         actor);
             }
         }
-        if (aircraft != null
-                && (aircraft.getStatus() == UavStatus.ASSIGNED
-                        || aircraft.getStatus() == UavStatus.IN_USE)
-                && !missions.existsByUavIdAndIdNotAndStatusNotIn(
-                        aircraft.getId(), mission.getId(), excludedStatuses())) {
+        if (aircraft != null && !isStillHeld(aircraft, mission)) {
             changeUavStatus(aircraft, UavStatus.AVAILABLE, "Mission resources released", actor);
+        }
+        releasePilot(mission);
+    }
+
+    /** A booked drone waits for its other orders; a flying one only for another flight. */
+    private boolean isStillHeld(Uav aircraft, Mission mission) {
+        return switch (aircraft.getStatus()) {
+            case ASSIGNED ->
+                    missions.existsByUavIdAndIdNotAndStatusNotIn(
+                            aircraft.getId(), mission.getId(), excludedStatuses());
+            case IN_USE ->
+                    missions.existsByUavIdAndIdNotAndStatus(
+                            aircraft.getId(), mission.getId(), MissionStatus.IN_PROGRESS);
+            default -> true;
+        };
+    }
+
+    private void releasePilot(Mission mission) {
+        if (providerPilots == null
+                || mission.getOperator() == null
+                || missions.existsByOperatorIdAndIdNotAndStatus(
+                        mission.getOperator().getId(), mission.getId(), MissionStatus.IN_PROGRESS))
+            return;
+        for (ProviderPilot pilot :
+                providerPilots.findByPilotUserIdAndDeletedFalse(mission.getOperator().getId())) {
+            if (pilot.getPilotStatus() == ProviderPilotStatus.IN_FLIGHT) {
+                pilot.setPilotStatus(ProviderPilotStatus.AVAILABLE);
+                providerPilots.save(pilot);
+            }
         }
     }
 

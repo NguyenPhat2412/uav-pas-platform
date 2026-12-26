@@ -88,6 +88,10 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
     @Autowired(required = false)
     private com.uav.platform.dao.IProviderProfileDao providerProfiles;
 
+    /** Lazy: the partner workflow itself uses this service for the start gates. */
+    @Autowired(required = false)
+    private ObjectProvider<com.uav.platform.service.MarketplaceProviderService> partnerOrders;
+
     @Autowired(required = false)
     private com.uav.platform.service.SystemConfigService systemConfig;
 
@@ -316,6 +320,15 @@ public class MissionLifecycleServiceImpl implements MissionLifecycleService {
 
     @Override
     public MissionResponse start(Long id, Authentication authentication) {
+        Mission mission = access.accessibleForUpdate(id, authentication);
+        // A partner flies its own drone: no station or reserved kit, so in-house checks never pass.
+        if (partnerOrders != null
+                && mission.getProvider() != null
+                && mission.getStation() == null) {
+            access.requireAssignedOperator(mission, authentication);
+            partnerOrders.getObject().startOrder(id, authentication.getName());
+            return toViewerSafeResponse(mission, authentication);
+        }
         return executionLifecycleWorkflow()
                 .start(
                         id,

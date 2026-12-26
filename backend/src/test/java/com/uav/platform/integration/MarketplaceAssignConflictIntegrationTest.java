@@ -580,6 +580,57 @@ class MarketplaceAssignConflictIntegrationTest {
         refused(filePermit(permit, owner, start, start.plusDays(2)), 409, "MISSION_INVALID_STATUS");
     }
 
+    /** The Start button on the mission page uses the general endpoint, also for partner orders. */
+    @Test
+    void assignedPilotStartsPartnerOrdersFromTheMissionPageWhileTheDroneHasALaterOrder()
+            throws Exception {
+        Mission first = createProviderOrder(9, 11, MissionStatus.CONFIRMED);
+        Mission later = createProviderOrder(13, 15, MissionStatus.CONFIRMED);
+        assign(first).andExpect(status().isOk());
+        assign(later).andExpect(status().isOk());
+        // Like demo_pilot: a fleet pilot whose account may start missions (role OPERATOR).
+        jdbc.update(
+                "UPDATE users SET role='ROLE_OPERATOR' WHERE id IN (?, ?)",
+                pilot1.userId(),
+                otherFleetOwner.getId());
+        var pilot = authToken(users.findById(pilot1.userId()).orElseThrow());
+        String missionUrl = "/api/v1/missions/";
+
+        send(post(missionUrl + first.getId() + "/start"), authToken(otherFleetOwner), Map.of())
+                .andExpect(status().isForbidden());
+        jdbc.update("UPDATE uavs SET status='MAINTENANCE' WHERE id=?", uav1.id());
+        refused(
+                send(post(missionUrl + first.getId() + "/start"), pilot, Map.of()),
+                409,
+                "UAV_NOT_AVAILABLE");
+        jdbc.update("UPDATE uavs SET status='AVAILABLE' WHERE id=?", uav1.id());
+
+        send(post(missionUrl + first.getId() + "/start"), pilot, Map.of())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+        refused(
+                send(post(missionUrl + later.getId() + "/start"), pilot, Map.of()),
+                409,
+                "UAV_IN_USE");
+
+        // Ending the flight frees the drone and the pilot although the later order is still open.
+        send(
+                        post(missionUrl + first.getId() + "/fail"),
+                        pilot,
+                        Map.of("failureReason", "Gió giật", "notes", "Bay lại sau"))
+                .andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "AVAILABLE/AVAILABLE",
+                jdbc.queryForObject(
+                        "SELECT CONCAT(u.status, '/', p.pilot_status) FROM uavs u, provider_pilots p WHERE u.id=? AND p.id=?",
+                        String.class,
+                        uav1.id(),
+                        pilot1.id()));
+        send(post(missionUrl + later.getId() + "/start"), pilot, Map.of())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
     @Test
     void remindersSayWhatHasExpiredWhatExpiresTodayAndShortenLongLists() {
         jdbc.update(
